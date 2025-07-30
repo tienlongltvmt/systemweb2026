@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="request_request_warning_job_form_view_inherit" model="ir.ui.view">
+            <field name="name">Request Warning Job Form View Inherit</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook[1]" position="inside">
+                    <page string="Warning Jobs" name="warning_job">
+                        <group>
+                            <group colspan="4">
+                                <field name="warning_before_deadline_job_id"/>
+                                <field name="warning_over_deadline_job_id"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

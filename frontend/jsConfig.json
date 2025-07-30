@@ -1,0 +1,38 @@
+{
+    "compilerOptions": {
+        "allowSyntheticDefaultImports": true,
+        "jsx": "react",
+        "module": "commonjs",
+        "outDir": "./build",
+        "preserveConstEnums": true,
+        "removeComments": true,
+        "sourceMap": true,
+        "target": "es6",
+        "lib": ["es6", "dom"],
+        "noImplicitAny": true,
+        "noImplicitThis": true,
+        "strictNullChecks": true,
+        "skipLibCheck": true,
+        "baseUrl": "./",
+        "paths": {
+            "@components/*": ["src/components/*"],
+            "@assets/*": ["src/assets/*"],
+            "@commons/*": ["src/commons/*"],
+            "@constants/*": ["src/constants/*"],
+            "@containers/*": ["src/containers/*"],
+            "@helpers/*": ["src/helpers/*"],
+            "@hook/*": ["src/hook/*"],
+            "@services/*": ["src/services/*"],
+            "@apis/*": ["src/services/apis/*"],
+            "@actions/*": ["src/services/actions/*"],
+            "@reducers/*": ["src/services/reducers/*"],
+            "@redux/*": ["src/services/redux/*"],
+            "@sagas/*": ["src/services/sagas/*"],
+            "@types/*": ["src/services/types/*"],
+            "@i18n/*": ["src/i18n/*"],
+            "@locales/*": ["src/locales/*"]
+        }
+    },
+    "include": ["src/**/*"],
+    "exclude": ["node_modules"]
+}

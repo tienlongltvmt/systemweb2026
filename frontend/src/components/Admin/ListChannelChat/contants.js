@@ -1,0 +1,14 @@
+export const TYPE_DIALOG = {
+    GROUP_CHAT : "GROUP_CHAT",
+    DIRECT_CHAT: "DIRECT_CHAT"
+}
+
+export const TYPE_SHOW_IFRAME ={
+    CHANNEL:"CHANNEL",
+    DIRECT:"DIRECT"
+}
+
+export const EXPANDED_TAB = {
+    CHANNEL:"CHANNEL",
+    DIRECT:"DIRECT"
+}

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="systemz_synchronize_sap_sap_category_url" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.sap_category_url</field>
+        <field name="value">https://api44.sapsf.com/odata/v2/PickListValueV2</field>
+    </record>
+    <record id="systemz_synchronize_sap_sap_bank_category_url" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.sap_bank_category_url</field>
+        <field name="value">https://api44.sapsf.com/odata/v2/Bank</field>
+    </record>
+    <record id="systemz_synchronize_sap_sap_category_user" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.sap_category_username</field>
+        <field name="value">SFAPI01@systemzinD</field>
+    </record>
+    <record id="systemz_synchronize_sap_sap_category_password" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.sap_category_password</field>
+        <field name="value">123456789a@A</field>
+    </record>
+    <record model="ir.config_parameter" id="systemz_synchronize_sap_sap_synchronize_category_types">
+        <field name="key">sz_synchronize_sap.sap_synchronize_category_types</field>
+        <field name="value">
+            [
+            'VNM_City',
+            'ISOCountryList',
+            'degree',
+            'rewardDegree',
+            'rewardtype',
+            'rewardScope',
+            'rewardSubject',
+            'disciplineDegree',
+            'disciplineScope',
+            'disciplineSubject',
+            'disciplinetype',
+            'EthnicGroup',
+            'religion_VNM',
+            'academiclevel',
+            'learningtype',
+            'major',
+            'relationship',
+            'school',
+            'occupationalLevel',
+            'VNM_District',
+            'VNM_subDistrict',
+            'industry',
+            'Gender',
+            'academicdegree',
+            'ecEmailType',
+            'ecPhoneType',
+            'jobRelType',
+            'COVID_VACCINE_AUTHORIZED',
+            'ecMaritalStatus'
+            ]
+        </field>
+    </record>
+    <record id="systemz_synchronize_sap_restriction_properties" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.s_restriction_properties</field>
+        <field name="value">label_defaultValue,label_en_US,label_localized,label_vi_VN,externalCode,optionId,status,PickListV2_id,parentPickListValue,PickListV2_effectiveStartDate</field>
+    </record>
+    <record id="systemz_synchronize_sap_s_bank_restriction_properties" model="ir.config_parameter">
+        <field name="key">sz_synchronize_sap.s_bank_restriction_properties</field>
+        <field name="value">bankName,externalCode,effectiveStatus</field>
+    </record>
+    <data noupdate="1">
+        <!-- Redis Paperless Config -->
+        <record id="param_redis_paperless_host" model="ir.config_parameter">
+            <field name="key">redis_paperless_host</field>
+            <field name="value">dev-paperless.redis.cache.windows.net</field>
+        </record>
+        <record id="param_redis_paperless_port" model="ir.config_parameter">
+            <field name="key">redis_paperless_port</field>
+            <field name="value">6379</field>
+        </record>
+        <record id="param_redis_paperless_password" model="ir.config_parameter">
+            <field name="key">redis_paperless_password</field>
+            <field name="value">Kl3nHi3mnphcvWMsN76COW59lxHe2NBlBAzCaLsEXPI=</field>
+        </record>
+        <record id="param_redis_paperless_pattern_key_category" model="ir.config_parameter">
+            <field name="key">redis_paperless_pattern_key_category</field>
+            <field name="value">pick-list*</field>
+        </record>
+    </data>
+</odoo>

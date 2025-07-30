@@ -1,0 +1,175 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_project_timesheet
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 13.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-07-27 15:53+0000\n"
+"PO-Revision-Date: 2020-07-27 15:53+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: generic_request_project_timesheet
+#: model:project.task,legend_blocked:generic_request_project_timesheet.project_task_analyse_sla_per_resource
+#: model:project.task,legend_blocked:generic_request_project_timesheet.project_task_development
+#: model:project.task,legend_blocked:generic_request_project_timesheet.project_task_technical_auto_tests
+#: model:project.task,legend_blocked:generic_request_project_timesheet.project_task_technical_development
+#: model:project.task,legend_blocked:generic_request_project_timesheet.project_task_update_docs
+msgid "Blocked"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.request_wizard_work_log_form_view
+msgid "Cancel"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.view_request_request_project_timesheet_form
+msgid "Create new task"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_request_request__display_name
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.request_wizard_work_log_form_view
+msgid "Duration"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.actions.act_window,name:generic_request_project_timesheet.action_wizard_work_log
+msgid "Edit work log"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_request_request__id
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:project.task,legend_normal:generic_request_project_timesheet.project_task_analyse_sla_per_resource
+#: model:project.task,legend_normal:generic_request_project_timesheet.project_task_development
+#: model:project.task,legend_normal:generic_request_project_timesheet.project_task_technical_auto_tests
+#: model:project.task,legend_normal:generic_request_project_timesheet.project_task_technical_development
+#: model:project.task,legend_normal:generic_request_project_timesheet.project_task_update_docs
+msgid "In Progress"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_request_request____last_update
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.view_request_request_project_timesheet_form
+msgid "Log your work"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__project_id
+msgid "Project"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:project.task,legend_done:generic_request_project_timesheet.project_task_analyse_sla_per_resource
+#: model:project.task,legend_done:generic_request_project_timesheet.project_task_development
+#: model:project.task,legend_done:generic_request_project_timesheet.project_task_technical_auto_tests
+#: model:project.task,legend_done:generic_request_project_timesheet.project_task_technical_development
+#: model:project.task,legend_done:generic_request_project_timesheet.project_task_update_docs
+msgid "Ready"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model,name:generic_request_project_timesheet.model_request_request
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__request_id
+msgid "Request"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model,name:generic_request_project_timesheet.model_work_log_wizard
+msgid "Request Wizard: Work Log"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.request_wizard_work_log_form_view
+msgid "Save"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__task_id
+msgid "Task"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_request_request__project_task_timesheet_ids
+msgid "Task Timesheets"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:project.project,label_tasks:generic_request_project_timesheet.project_functional_support
+#: model:project.project,label_tasks:generic_request_project_timesheet.project_technical_support
+msgid "Tasks"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:request.request,help_html:generic_request_project_timesheet.demo_request_with_complex_task
+msgid ""
+"This is demo request type to demonstrate automatic actions and triggers on "
+"routes.\n"
+"            That automatic triggers will be triggered when related task "
+"changes its stage."
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model:ir.model.fields,field_description:generic_request_project_timesheet.field_work_log_wizard__timesheet_ids
+msgid "Timesheets"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.view_request_request_project_timesheet_form
+msgid "Work Log"
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.view_request_request_project_timesheet_form
+msgid ""
+"You have to create task for this timesheet to be able to log working time "
+"spent on that task."
+msgstr ""
+
+#. module: generic_request_project_timesheet
+#: model_terms:ir.ui.view,arch_db:generic_request_project_timesheet.view_request_request_project_timesheet_form
+msgid "or"
+msgstr ""

@@ -1,0 +1,238 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--        Email tạo mới dự án từ SystemZ-->
+        <record id="template_mail_create_project_management" model="mail.template">
+            <field name="name">Mail tạo mới dự án từ SystemZ</field>
+            <field name="model_id" ref="sz_project_management.model_project_management"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">create_project_management</field>
+            <field name="subject">Tạo mới dự án từ SystemZ</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
+                        THÔNG TIN DỰ ÁN
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã dự án:</strong>
+                        ${object.code}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên dự án:</strong>
+                        ${object.name}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Loại dự án:</strong>
+                        ${object.get_value_type_project()}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người tạo:</strong>
+                        ${object.create_uid.name}
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Một dự án được tạo mới từ SystemZ.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_project_detail_url()}">${object.get_project_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_person_in_charge_email_list()|safe}</field>
+        </record>
+
+        <!--        Email chỉnh sửa dự án từ SystemZ-->
+        <record id="template_mail_update_project_management" model="mail.template">
+            <field name="name">Mail chỉnh sửa dự án từ SystemZ</field>
+            <field name="model_id" ref="sz_project_management.model_project_management"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">update_project_management</field>
+            <field name="subject">Chỉnh sửa dự án từ SystemZ</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
+                        THÔNG TIN DỰ ÁN
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã dự án:</strong>
+                        ${object.code}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên dự án:</strong>
+                        ${object.name}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Loại dự án:</strong>
+                        ${object.get_value_type_project()}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người chỉnh sửa:</strong>
+                        ${object.write_uid.name}
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Một dự án đã được chỉnh sửa thông tin từ SystemZ.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_project_detail_url()}">${object.get_project_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_person_in_charge_email_list()|safe}</field>
+        </record>
+
+        <!--        Email mở hiệu lực dự án từ SystemZ-->
+        <record id="template_mail_active_project_management" model="mail.template">
+            <field name="name">Mail mở hiệu lực dự án từ SystemZ</field>
+            <field name="model_id" ref="sz_project_management.model_send_mail_noti_project_wizard"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">active_project_management</field>
+            <field name="subject">Mở hiệu lực dự án từ SystemZ</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo: ${object.create_uid.name}</strong>
+                        đã mở hiệu lực
+                        <strong>${object.count_project}</strong>
+                        dự án từ SystemZ.
+                        <br/>
+                        <br/>
+                        Danh sách dự án:
+                        <table border="1" style="border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 70px; font-weight: bold; text-align: center;">STT</th>
+                                    <th style="width: 150px; font-weight: bold; text-align: center;">Mã dự án</th>
+                                    <th style="width: 300px; font-weight: bold; text-align: center;">Tên dự án</th>
+                                </tr>
+                                % for row in range(len(object.info_project_ids)):
+                                <tr>
+                                    <td style="text-align: center; ">${row+1}</td>
+                                    <td><a href="${object.info_project_ids[row].project_link}" target="blank">${object.info_project_ids[row].project_code or ''}</a></td>
+                                    <td>${object.info_project_ids[row].project_name or ''}</td>
+                                </tr>
+                                % endfor
+                            </tbody>
+                        </table>
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_project_list_url()}">${object.get_project_list_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail_wizard()|safe}</field>
+            <field name="email_to">${object.get_person_in_charge_email_list_wizard()|safe}</field>
+        </record>
+
+        <!--        Email hết hiệu lực dự án từ SystemZ-->
+        <record id="template_mail_inactive_project_management" model="mail.template">
+            <field name="name">Mail hết hiệu lực dự án từ SystemZ</field>
+            <field name="model_id" ref="sz_project_management.model_send_mail_noti_project_wizard"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">inactive_project_management</field>
+            <field name="subject">Hết hiệu lực dự án từ SystemZ</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo: ${object.create_uid.name}</strong>
+                        đã đóng hiệu lực
+                        <strong>${object.count_project}</strong>
+                        dự án từ SystemZ.
+                        <br/>
+                        <br/>
+                        Danh sách dự án:
+                        <table border="1" style="border-collapse: collapse;">
+                            <tbody>
+                                <tr>
+                                    <th style="width: 70px; font-weight: bold; text-align: center;">STT</th>
+                                    <th style="width: 150px; font-weight: bold; text-align: center;">Mã dự án</th>
+                                    <th style="width: 300px; font-weight: bold; text-align: center;">Tên dự án</th>
+                                </tr>
+                                % for row in range(len(object.info_project_ids)):
+                                <tr>
+                                    <td style="text-align: center;">${row+1}</td>
+                                    <td><a href="${object.info_project_ids[row].project_link}" target="blank">${object.info_project_ids[row].project_code or ''}</a></td>
+                                    <td>${object.info_project_ids[row].project_name or ''}</td>
+                                </tr>
+                                % endfor
+                            </tbody>
+                        </table>
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_project_list_url()}">${object.get_project_list_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail_wizard()|safe}</field>
+            <field name="email_to">${object.get_person_in_charge_email_list_wizard()|safe}</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!--request event category-->
+    <record id="event_category_project_task_events" model="request.event.category">
+        <field name="name">Project Task Events</field>
+        <field name="code">project_task_events</field>
+    </record>
+
+    <!--request event type-->
+    <record id="request_event_type_task_stage_changed" model="request.event.type">
+        <field name="name">Task stage changed</field>
+        <field name="code">task-stage-changed</field>
+        <field name="category_id" ref="event_category_project_task_events"/>
+    </record>
+    <record id="request_event_type_task_closed" model="request.event.type">
+        <field name="name">Task closed</field>
+        <field name="code">task-closed</field>
+        <field name="category_id" ref="event_category_project_task_events"/>
+    </record>
+    <record id="request_event_type_task_all_tasks_closed" model="request.event.type">
+        <field name="name">All tasks closed</field>
+        <field name="code">task-all-tasks-closed</field>
+        <field name="category_id" ref="event_category_project_task_events"/>
+    </record>
+</odoo>

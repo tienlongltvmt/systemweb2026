@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_report_rating_personal" model="res.permissions">
+            <field name="name">Báo cáo đánh giá: Xem báo cáo đánh chi tiết theo cá nhân</field>
+            <field name="code">REPORT_RATING_PERSONAL</field>
+        </record>
+
+        <record id="res_permissions_report_rating_department" model="res.permissions">
+            <field name="name">Báo cáo đánh giá: Xem báo cáo đánh giá chi tiết và tổng hợp theo đơn vị</field>
+            <field name="code">REPORT_RATING_DEPARTMENT</field>
+        </record>
+
+        <record id="res_permissions_report_rating_region" model="res.permissions">
+            <field name="name">Báo cáo đánh giá: Xem báo cáo đánh giá cấp vùng khối</field>
+            <field name="code">REPORT_RATING_REGION</field>
+        </record>
+
+        <record id="res_permissions_report_rating_group" model="res.permissions">
+            <field name="name">Báo cáo đánh giá: Xem báo cáo đánh giá toàn tập đoàn</field>
+            <field name="code">REPORT_RATING_GROUP</field>
+        </record>
+
+    </data>
+</odoo>

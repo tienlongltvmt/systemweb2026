@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_title_request_view_tree">
+        <field name="name">bas_title_request_view_tree</field>
+        <field name="model">bas.title.request</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_title_request_view_form">
+        <field name="name">bas_title_request_view_form</field>
+        <field name="model">bas.title.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_title_request">
+        <field name="name">Title Request</field>
+        <field name="res_model">bas.title.request</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_title_request"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_title_request"
+              sequence="35"
+              name="Title Request"/>
+</odoo>

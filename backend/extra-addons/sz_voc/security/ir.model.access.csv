@@ -1,0 +1,40 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_systemz_voc_period_user,Access VOC Period for VOC User,model_voc_ass_period,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_ass_group_user,Access Assessment Group for VOC User,model_voc_ass_group,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_group_user,Access View Group for VOC User,model_voc_group,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_assignment_user,Access Assessment Assignment for VOC User,model_voc_ass_assignment,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_ass_group_detail_user,Access Assessment Group Detail for VOC User,model_voc_ass_group_detail,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_ranking_group_user,Access Ranking Group for VOC User,model_voc_ranking_group,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_ranking_group_detail_user,Access Ranking Group Detail for VOC User,model_voc_ranking_group_detail,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_delegate_user,Access Delegate VOC User,model_voc_delegate,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_delegate_level_user,Access Delegate Level VOC User,model_voc_delegate_level,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_delegate_detail_user,Access Delegate Detail VOC User,model_voc_delegate_detail,sz_voc.voc_group_user,1,0,0,0
+access_systemz_config_voters_users,Access config_voters VOC User,model_voc_config_voters,sz_voc.voc_group_user,1,1,1,1
+access_systemz_voc_assessment_hdr_user,Access Assessment HDR for VOC User,model_voc_assessment_hdr,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_assessment_detail_user,Access Assessment Detail VOC User,model_voc_assessment_detail,sz_voc.voc_group_user,1,1,1,1
+access_systemz_voc_assessment_user,Access Assessment VOC User,model_voc_assessment,sz_voc.voc_group_user,1,1,1,0
+access_systemz_voc_assessment_ranking_user,Access Assessment Ranking for VOC User,model_voc_assessment_ranking,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_category_user,Access Assessment Category for VOC User,model_voc_ass_category,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_category_detail_user,Access Assessment Category Detail for VOC User,model_voc_ass_category_detail,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_employee_user,Access Employee for VOC User,hr.model_hr_employee,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_department_user,Access Department Category Detail for VOC User,hr.model_hr_department,sz_voc.voc_group_user,1,0,0,0
+access_systemz_voc_period_admin,Access VOC Period for VOC Admin,model_voc_ass_period,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_assignment_admin,Access Assessment Assignment for VOC Admin,model_voc_ass_assignment,sz_voc.voc_group_user,1,1,1,1
+access_systemz_voc_ass_group_admin,Access Assessment Group for VOC Admin,model_voc_ass_group,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_ass_group_detail_admin,Access Assessment Group Detail for VOC Admin,model_voc_ass_group_detail,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_ranking_group_admin,Access Ranking Group for VOC Admin,model_voc_ranking_group,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_ranking_group_detail_admin,Access Ranking Group Detail for VOC Admin,model_voc_ranking_group_detail,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_delegate_admin,Access Delegate VOC Admin,model_voc_delegate,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_delegate_level_admin,Access Delegate Level VOC Admin,model_voc_delegate_level,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_delegate_detail_admin,Access Delegate Detail VOC Admin,model_voc_delegate_detail,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_assessment_hdr_admin,Access Assessment HDR for VOC Admin,model_voc_assessment_hdr,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_assessment_admin,Access Assessment VOC Admin,model_voc_assessment,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_assessment_detail_admin,Access Assessment Detail VOC Admin,model_voc_assessment_detail,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_assessment_ranking_admin,Access Assessment Ranking for VOC Admin,model_voc_assessment_ranking,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_category_admin,Access Assessment Category for VOC Admin,model_voc_ass_category,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_category_detail_admin,Access Assessment Category Detail for VOC Admin,model_voc_ass_category_detail,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_voc_group_admin,Access VOC Combined For VOC Admin,model_voc_group,sz_voc.voc_group_admin,1,1,1,1
+access_systemz_config_voters_admin,Access config_voters VOC Admin,model_voc_config_voters,sz_voc.voc_group_admin,1,1,1,1
+access_hr_department_service_users,Access Department Service User,model_hr_department_service,base.group_user,1,1,1,1
+access_access_role_delegate_log_managers,access_role_delegate_log_managers,model_access_role_delegate_log,,1,1,1,1
+

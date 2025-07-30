@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_fund_center_tree">
+        <field name="name">bas_fund_center_tree</field>
+        <field name="model">fund.center</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="department_id"/>
+                <field name="fm_area"/>
+                <field name="active" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_fund_center_view_form">
+        <field name="name">bas_fund_center_view_form</field>
+        <field name="model">fund.center</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="department_id"/>
+                            <field name="fm_area"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_fund_center">
+        <field name="name">Fund Center</field>
+        <field name="res_model">fund.center</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_fund_center"
+              parent="generic_request.menu_configuration_requests"
+              action="action_fund_center"
+              sequence="200"
+              name="Fund center"/>
+</odoo>

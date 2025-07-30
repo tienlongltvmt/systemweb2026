@@ -1,0 +1,154 @@
+import { Box, FormHelperText, TextField, Typography } from '@material-ui/core';
+import clsx from 'clsx';
+import React, { useEffect } from 'react';
+import { useController } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import useStyles from './styles';
+
+const TextFieldDefault = (props) => {
+    const {
+        name,
+        control,
+        error,
+        value,
+        setValue,
+        title,
+        placeholder,
+        require,
+        isNoLabel,
+        isCountLength,
+        maxLength,
+        disabled,
+        type = 'text',
+        handleOnBlur,
+        idError,
+        handleOnChange,
+        isTel,
+        suffixComponent,
+    } = props;
+    const classes = useStyles();
+    const {
+        field: { ref, ...inputProps },
+        fieldState: { invalid, isTouched, isDirty },
+        formState: { touchedFields, dirtyFields },
+    } = useController({
+        name,
+        control,
+        rules: { required: require },
+        defaultValue: value,
+    });
+    const isError = Boolean(error);
+    const { t } = useTranslation();
+    const handleChange = (event) => {
+        setValue && setValue(event.target.value, name);
+        handleOnChange && handleOnChange(name, event.target.value);
+    };
+    const handleBlur = (event) => {
+        handleOnBlur(name, event.target.value);
+        event.preventDefault();
+        return event;
+    };
+    return (
+        <Box
+            className={clsx(classes.formContainer, {
+                [classes.formContainerShowBorderErrorSubmit]: isError,
+            })}
+        >
+            {!isNoLabel ? (
+                require ? (
+                    <Box display='flex' style={{ justifyContent: 'space-between' }}>
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={classes.required}> &nbsp;*</Typography>
+                            &nbsp;
+                        </div>
+                        {isCountLength && (
+                            <Typography>
+                                {t('so_ky_tu')}:
+                                <span
+                                    style={
+                                        value?.length > maxLength ? styleTextError : styleTextLength
+                                    }
+                                >
+                                    {value?.length ? value?.length : 0}/{maxLength}
+                                </span>
+                            </Typography>
+                        )}
+                        {suffixComponent && suffixComponent}
+                    </Box>
+                ) : (
+                    <Box
+                        style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            position: 'relative',
+                        }}
+                    >
+                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            &nbsp;
+                            {isCountLength && (
+                                <Typography style={{ position: 'absolute', right: 0 }}>
+                                    {t('so_ky_tu')}:
+                                    <span
+                                        style={
+                                            value?.length > maxLength
+                                                ? styleTextError
+                                                : styleTextLength
+                                        }
+                                    >
+                                        {value?.length ? value?.length : 0}/{maxLength}
+                                    </span>
+                                </Typography>
+                            )}
+                            {suffixComponent && suffixComponent}
+                        </div>
+                    </Box>
+                )
+            ) : null}
+            <TextField
+                type={type}
+                value={value}
+                defaultValue={inputProps?.value}
+                inputRef={ref}
+                disabled={disabled}
+                className={clsx(
+                    classes.contentInput,
+                    { [classes.contentInputError]: !disabled && isError },
+                    { [classes.contentInputDisable]: disabled },
+                    { [classes.contentInputTel]: isTel }
+                )}
+                placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
+                control={control}
+                InputProps={{
+                    // fix bug not decimal
+
+                    disableUnderline: true,
+                }}
+                onChange={(val) => {
+                    handleChange(val);
+                    inputProps.onChange(val);
+                }}
+                onBlur={(val) => inputProps.onBlur(handleOnBlur ? handleBlur(val) : val)}
+                onInput={(e) => {
+                    if (maxLength) return (e.target.value = e.target.value.slice(0, maxLength));
+                }}
+            />
+
+            <FormHelperText className={classes.textErrorForm} id={idError}>
+                {isError && t(error.message)}
+            </FormHelperText>
+        </Box>
+    );
+};
+
+export default TextFieldDefault;
+
+const styleTextLength = {
+    marginLeft: 2,
+};
+
+const styleTextError = {
+    ...styleTextLength,
+    color: '#F64E60',
+};

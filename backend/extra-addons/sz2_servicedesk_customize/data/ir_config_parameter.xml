@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="limit_number_records_response_by_request" model="ir.config_parameter">
+            <field name="key">limit_number_records_response_by_request</field>
+            <field name="value">200</field>
+        </record>
+    </data>
+</odoo>

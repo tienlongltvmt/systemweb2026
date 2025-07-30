@@ -1,0 +1,24 @@
+import { Box } from '@material-ui/core';
+import React from 'react';
+import { styles } from './styles';
+import downloadIcon from '@assets/icon/configuration/download.svg';
+import ButtonActions from '@helpers/ButtonAction';
+import { useTranslation } from 'react-i18next';
+
+const DownloadButton = (props) => {
+    const { iconDowload, onClick, title } = props;
+    const { t } = useTranslation();
+    return (
+        <Box>
+            <ButtonActions
+                onClick={onClick}
+                style={styles.buttonDownload}
+                icon={iconDowload ? iconDowload : downloadIcon}
+                title={title ? t(title) : t('Tải tệp mẫu')}
+                titleStyles={styles.titleDownload}
+            />
+        </Box>
+    );
+};
+
+export default DownloadButton;

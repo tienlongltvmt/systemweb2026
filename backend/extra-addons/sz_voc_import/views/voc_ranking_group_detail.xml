@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_ranking_group_detail_tree_view" model="ir.ui.view">
+            <field name="name">voc_ranking_group_detail - Tree View</field>
+            <field name="model">voc.ranking_group.detail</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="group_id"/>
+                    <field name="period_id"/>
+                    <field name="recommended_department_id"/>
+                    <field name="confirmed_department_id"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_ranking_group_detail_view_action" model="ir.actions.act_window">
+            <field name="name">Categories</field>
+            <field name="res_model">voc.ranking_group.detail</field>
+            <field name="view_mode">tree</field>
+        </record>
+
+    </data>
+</odoo>

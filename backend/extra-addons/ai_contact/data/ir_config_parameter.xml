@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="param_redit_host" model="ir.config_parameter">
+            <field name="key">redit_host</field>
+            <field name="value">118.70.239.209</field>
+        </record>
+        <record id="param_redit_port" model="ir.config_parameter">
+            <field name="key">redit_port</field>
+            <field name="value">6379</field>
+        </record>
+        <record id="param_redit_password" model="ir.config_parameter">
+            <field name="key">redit_password</field>
+            <field name="value">SystemZ@2022!</field>
+        </record>
+
+        <record id="ai_contact.time_save_count_view_in_second" model="ir.config_parameter">
+            <field name="key">ai_contact.time_save_count_view_in_second</field>
+            <field name="value">3600</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="request_category_form_view_inherit" model="ir.ui.view">
+            <field name="name">Request Category Form view Inherit</field>
+            <field name="model">request.category</field>
+            <field name="inherit_id" ref="generic_request.view_request_category_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='request_type_ids']" position="after">
+                    <field name="fund_approval" invisible="1"/>
+                    <field name="fund_advance_approval"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

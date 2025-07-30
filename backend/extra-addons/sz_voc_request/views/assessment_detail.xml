@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_assessment_detail_form_view_inherit" model="ir.ui.view">
+            <field name="name">Assessment Detail - Inherited Form view</field>
+            <field name="model">voc.assessment.detail</field>
+            <field name="inherit_id" ref="sz_voc.voc_assessment_detail_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='good_request_type_codes']" position="before">
+                    <field name="good_request_type_ids" widget="many2many_tags" readonly="1"/>
+                    <field name="bad_request_type_ids" widget="many2many_tags" readonly="1"/>
+                </xpath>
+                <xpath expr="//field[@name='good_request_type_codes']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='bad_request_type_codes']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

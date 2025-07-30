@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="view_request_stage_route_form">
+        <field name="name">view.request.stage.route.form</field>
+        <field name="model">request.stage.route</field>
+        <field name="inherit_id" ref="generic_request.view_request_stage_route_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='stage_to_id']" position="after">
+                <field name="reopen_as_type_ids"
+                       widget="many2many_tags"
+                       attrs="{'invisible': [('close', '=', False)]}"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

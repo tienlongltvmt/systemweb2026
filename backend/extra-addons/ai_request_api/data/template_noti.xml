@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+
+        <record id="template_noti_action_approved_request_request" model="mail.template">
+            <field name="name">Noti duyệt hồ sơ</field>
+            <field name="model_id" ref="ai_request_api.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">approved_request_request</field>
+            <field name="subject">Hồ sơ đã được phê duyệt</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()} -  Một hồ sơ đã được phê duyệt</p></field>
+            <field name="partner_to">${object.get_receiver_for_done_root_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse_request_request" model="mail.template">
+            <field name="name">Noti hồ sơ không được duyệt</field>
+            <field name="model_id" ref="ai_request_api.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_request_request</field>
+            <field name="subject">Hồ sơ không được duyệt</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()} -  Một hồ sơ không được duyệt</p></field>
+            <field name="partner_to">${object.get_receiver_for_done_root_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_save_request_request" model="mail.template">
+            <field name="name">Noti lưu hồ sơ</field>
+            <field name="model_id" ref="ai_request_api.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">save_request_request</field>
+            <field name="subject">Hồ sơ đã được lưu</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()} -  Một hồ sơ đã được lưu</p></field>
+            <field name="partner_to">${object.get_receiver_for_done_root_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse_after_approved_request_request" model="mail.template">
+            <field name="name">Noti hủy sau duyệt hồ sơ</field>
+            <field name="model_id" ref="ai_request_api.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_after_approved_request_request</field>
+            <field name="subject">Hồ sơ đã bị hủy</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()} -  Một hồ sơ đã bị hủy</p></field>
+            <field name="partner_to">${object.get_receiver_for_done_root_request_notify()}</field>
+        </record>
+
+    </data>
+</odoo>
+

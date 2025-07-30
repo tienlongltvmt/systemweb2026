@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_request_log_action" model="ir.actions.act_window">
+            <field name="name">Request Request Log</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">request.request.log</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem
+                id="menu_request_request_log"
+                name="Request Log"
+                parent="generic_request.menu_configuration_requests"
+                action="request_request_log_action"
+                sequence="28"/>
+    </data>
+</odoo>

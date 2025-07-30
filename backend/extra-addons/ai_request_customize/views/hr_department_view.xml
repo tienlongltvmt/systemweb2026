@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="ai_request_customize_form_view_hr_department">
+        <field name="name">ai_request_customize_form_view_hr_department</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="approval_permission"/>
+            </field>
+        </field>
+    </record>
+</odoo>

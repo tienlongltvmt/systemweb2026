@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Danh sách cử tri-->
+<odoo>
+    <data>
+        <record id="voc_delegate_detail_tree_view" model="ir.ui.view">
+            <field name="name">Assessment Delegate - Tree view</field>
+            <field name="model">voc.delegate.detail</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="delegate_id"/>
+                    <field name="period_id"/>
+                    <field name="department_id"/>
+                    <field name="level"/>
+                    <field name="position"/>
+                    <field name="recommended_employee_id"/>
+                    <field name="confirmed_employee_id"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <record id="voc_delegate_detail_view_action" model="ir.actions.act_window">
+            <field name="name">Delegates detail</field>
+            <field name="res_model">voc.delegate.detail</field>
+            <field name="view_mode">tree</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_request_log_user,Access for Request Request Log,sz_request_history.model_request_request_log,,1,1,1,1

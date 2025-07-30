@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+option csharp_namespace = "SGR.DocumentPreviewService.GRPCAPIs";
+
+package document_tools;
+
+// The greeting service definition.
+service DocumentToolsService {
+  // Sends a greeting
+  rpc AddWatermark (DocumentRequest) returns (ResultMessage);
+}
+
+// The request message containing the user's name.
+message DocumentRequest {
+  string watermark = 1;
+  string filename = 2;
+  bytes filedata = 3;
+  string documentid = 4;
+}
+
+// The response message containing the greetings.
+message ResultMessage {
+  string status = 1;
+  string message = 2;
+  bytes data = 3;
+}

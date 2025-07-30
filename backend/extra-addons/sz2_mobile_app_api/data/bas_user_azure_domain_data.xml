@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<odoo>
+	<record model="bas.user.azure.domain" id="bas_user_azure_domain_1">
+        <field name="user_domain">eurowindow.biz</field>
+    </record>
+    <record model="bas.user.azure.domain" id="bas_user_azure_domain_2">
+        <field name="user_domain">eurowindow-holding.com</field>
+    </record>
+</odoo>

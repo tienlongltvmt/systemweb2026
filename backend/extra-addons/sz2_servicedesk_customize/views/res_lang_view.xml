@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_lang_view_form" model="ir.ui.view">
+            <field name="name">res.lang.form</field>
+            <field name="model">res.lang</field>
+            <field name="inherit_id" ref="base.res_lang_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='date_format']" position="before">
+                    <field name="datetime_format"/>
+                    <field name="date_format_in_fe"/>
+                    <field name="time_format_in_fe"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

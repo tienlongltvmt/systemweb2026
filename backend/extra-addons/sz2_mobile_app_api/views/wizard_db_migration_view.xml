@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="wizard_db_migration_form_view_inherit" model="ir.ui.view">
+            <field name="name">wizard_db_migration_form_view_inherit</field>
+            <field name="model">wizard.db_migration</field>
+            <field name="inherit_id" ref="sz2_servicedesk_customize.wizard_db_migration_form_view"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[@name='main']" position="inside">
+                    <hr/>
+                    <button name="button_migration_request_attachments"
+                            type="object"
+                            string="Migration Request Attachments"
+                            class="btn-primary"/>
+                    <p>This function for migration all request attachments to new version. It's was description in feature #7686</p>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

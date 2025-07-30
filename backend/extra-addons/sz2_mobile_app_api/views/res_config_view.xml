@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<odoo>
+    <record id="systemz2_firebase_settings_view" model="ir.ui.view">
+        <field name="name">Cấu hình Firebase</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('settings')]" position="inside">
+                <div class="app_settings_block" data-string="Cấu hình Firebase" string="Cấu hình Firebase" data-key="sz2_mobile_app_api">
+                    <h2>Cấu hình Firebase</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-xs-12 col-md-12 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="firebase_server_key" string="Firebase server key"/>
+                                <div class="content-group">
+                                    <div class="mt16">
+                                        <field name="firebase_server_key" class="o_light_label"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="app_settings_block" data-string="Cấu hình PO Code" string="Cấu hình Mã chủ đề" data-key="scf_po_code">
+                    <h2>Cấu hình danh sách mã chủ đề</h2>
+                    <div class="row mt16 o_settings_container">
+                        <div class="col-xs-12 col-md-12 o_setting_box">
+                            <div class="o_setting_right_pane">
+                                <label for="scf_po_code"/>
+                                <div class="text-muted col-lg-8">
+                                    Cấu hình danh sách mã chủ đề<br/>
+                                    Ex: xx/../..
+                                </div>
+                                <div class="content-group">
+                                    <div class="mt16">
+                                        <field name="scf_po_code" class="o_light_label"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="request_category_default_undefined_type_res_config_settings_view_form" model="ir.ui.view">
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="generic_request.generic_request_res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='request_global_settings']" position="inside">
+                <div class="col-xs-12 col-md-6 o_setting_box">
+                    <div class="o_setting_right_pane">
+                        <label for="email_from_for_notification"/>
+                        <div class="mt16">
+                            <field name="email_from_for_notification" />
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="systemz2_firebase_settings_action" model="ir.actions.act_window">
+        <field name="name">Cấu hình Firebase</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_id" ref="systemz2_firebase_settings_view"/>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module' : 'sz2_mobile_app_api'}</field>
+    </record>
+
+    <menuitem id="systemz2_firebase_settings_menu" name="Cấu hình Firebase"
+              parent="generic_request.menu_configuration_requests" action="systemz2_firebase_settings_action" sequence="200"/>
+
+<!--    fix bug security-->
+    <record model="ir.ui.view" id="systemz2_view_totp_field">
+        <field name="name">users preference: totp</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="auth_totp.view_totp_field"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='auth']//group[1]" position="attributes">
+                <attribute name="attrs">{'invisible': 1}</attribute>
+            </xpath>
+            <xpath expr="//group[@name='auth']//group[2]" position="attributes">
+                <attribute name="attrs">{'invisible': 1}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

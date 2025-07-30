@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+
+        <record id="ir_cron_queue_job_warning_state_pending" model="ir.cron">
+            <field name="name">Queue job: warning record state pending is not run</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">hours</field>
+            <field name="numbercall">-1</field>
+            <field name="model_id" ref="model_queue_job"/>
+            <field name="state">code</field>
+            <field name="code">model.ir_cron_queue_waring_record_pending()</field>
+        </record>
+
+        <record id="ir_cron_process_enqueued_jobs" model="ir.cron">
+            <field name="name">Process Enqueued Queue Jobs</field>
+            <field name="model_id" ref="model_queue_job"/>
+            <field name="state">code</field>
+            <field name="interval_number">15</field>
+            <field name="interval_type">minutes</field>
+            <field name="numbercall">-1</field>
+            <field name="code">model.process_enqueued_jobs()</field>
+        </record>
+
+    </data>
+</odoo>

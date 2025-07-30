@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_insider_news_all,access_insider_news_all,sz_news_management.model_insider_news,,1,0,0,0
+access_insider_news,access_insider_news,sz_news_management.model_insider_news,,1,1,1,1
+access_insider_news_liked_all,access_insider_news_liked_all,sz_news_management.model_insider_news_liked,,1,1,1,1
+access_kind_of_news,access_kind_of_news,sz_news_management.model_kind_of_news,,1,1,1,1
+access_config_insider_news,access_config_insider_news,sz_news_management.model_config_insider_news,,1,1,1,1
+access_insider_news_comment,access_insider_news_comment,sz_news_management.model_insider_news_comment,,1,1,1,1
+access_insider_news_comment_v2,access_insider_news_comment_v2,sz_news_management.model_insider_news_comment_v2,,1,1,1,1
+

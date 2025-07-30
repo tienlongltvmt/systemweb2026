@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_insider_news_comment_tree" model="ir.ui.view">
+        <field name="name">Comments</field>
+        <field name="model">insider.news.comment</field>
+        <field name="arch" type="xml">
+            <tree delete="0">
+                <field name="name"/>
+                <field name="comment_mongo_id"/>
+                <field name="news_id"/>
+                <field name="parent_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_insider_news_comment" model="ir.ui.view">
+        <field name="name">Comments</field>
+        <field name="model">insider.news.comment</field>
+        <field name="arch" type="xml">
+            <form delete="0" string="Comments">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="comment_mongo_id"/>
+                        <field name="news_id"/>
+                        <field name="parent_id"/>
+                        <field name="active" widget="checkbox"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_attachment_search" model="ir.ui.view">
+        <field name="model">insider.news.comment</field>
+        <field name="arch" type="xml">
+            <search string="Attachments">
+                <field name="name"/>
+                <field name="comment_mongo_id"/>
+                <field name="news_id"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_view_insider_news_comment" model="ir.actions.act_window">
+        <field name="name">Comments</field>
+        <field name="res_model">insider.news.comment</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sz_news_management.view_insider_news_comment_tree"/>
+    </record>
+
+    <menuitem id="menu_action_view_insider_news_comment" name="Comments"
+              action="sz_news_management.action_view_insider_news_comment"
+              parent="sz_news_management.menu_news_management_root"
+              sequence="12"/>
+</odoo>

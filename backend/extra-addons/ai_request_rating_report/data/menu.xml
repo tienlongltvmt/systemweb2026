@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="systemz_request_rating_report" model="access.menu">
+        <field name="name">Báo cáo đánh giá</field>
+        <field name="url">REPORT_RATING</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager')),
+        (4, ref('ai_request_rating_report.bas_group_view_org_level_4_department_report')),
+        (4, ref('ai_request_rating_report.bas_group_view_whole_groups_report'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_group')),
+               (4, ref('ai_request_rating_report.res_permissions_report_rating_region')),
+               (4, ref('ai_request_rating_report.res_permissions_report_rating_department')),
+               (4, ref('ai_request_rating_report.res_permissions_report_rating_personal'))]"/>
+        <field name="sequence" eval="100"/>
+        <field name="is_active" eval="True"/>
+    </record>
+
+    <record id="systemz_request_rating_whole_groups_report" model="access.menu">
+        <field name="name">Toàn tập đoàn</field>
+        <field name="url">GENERAL_CORPORATION</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="parent_id" ref="systemz_request_rating_report"/>
+        <field name="group_ids"
+               eval="[(4, ref('ai_request_rating_report.bas_group_view_whole_groups_report'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_group'))]"/>
+        <field name="sequence" eval="10"/>
+        <field name="is_active" eval="True"/>
+    </record>
+
+    <record id="systemz_request_rating_org_level_4_department_report" model="access.menu">
+        <field name="name">Ban/Vùng/Khối/ĐVTV</field>
+        <field name="url">GENERAL_DEPARTMENT</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="parent_id" ref="systemz_request_rating_report"/>
+        <field name="group_ids"
+               eval="[(4, ref('ai_request_rating_report.bas_group_view_org_level_4_department_report'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_region'))]"/>
+        <field name="sequence" eval="20"/>
+        <field name="is_active" eval="True"/>
+    </record>
+
+    <record id="systemz_request_rating_login_department_report" model="access.menu">
+        <field name="name">Tổng hợp theo đơn vị</field>
+        <field name="url">SUMMARY_BY_DEPARTMENT</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="parent_id" ref="systemz_request_rating_report"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_department'))]"/>
+        <field name="sequence" eval="30"/>
+        <field name="is_active" eval="True"/>
+    </record>
+
+    <record id="systemz_request_rating_request_type_of_department_report" model="access.menu">
+        <field name="name">Tổng hợp theo chủ đề của đơn vị</field>
+        <field name="url">DETAIL_BY_DEPARTMENT</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="parent_id" ref="systemz_request_rating_report"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_department'))]"/>
+        <field name="sequence" eval="40"/>
+        <field name="is_active" eval="True"/>
+    </record>
+
+    <record id="systemz_request_rating_report_by_user" model="access.menu">
+        <field name="name">Chi tiết theo cá nhân</field>
+        <field name="url">PERSONAL_DETAILS</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+        <field name="parent_id" ref="systemz_request_rating_report"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_personal'))]"/>
+        <field name="sequence" eval="50"/>
+        <field name="is_active" eval="True"/>
+    </record>
+</odoo>

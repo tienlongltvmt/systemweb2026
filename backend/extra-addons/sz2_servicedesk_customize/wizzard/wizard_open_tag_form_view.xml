@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="wizard_open_tag_form_view" model="ir.ui.view">
+        <field name="name">wizard_open_tag_form_view</field>
+        <field name="model">wizard.open.tag.form</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="kind_line_id" invisible="1"/>
+                        <field name="kind_id" invisible="1"/>
+                        <field name="stage_id" invisible="1"/>
+                        <field name="request_type_id" invisible="1"/>
+                    </group>
+<!--                    <notebook>-->
+<!--                        <page string="Kind line tag" name="kind_line_tag">-->
+                            <field name="tag_ids" widget="one2many" context="{'default_kind_line_id': kind_line_id, 'default_kind_id': kind_id, 'default_stage_id': stage_id}">
+                                <tree editable="bottom" default_order="id">
+                                    <field name="name" invisible="1"/>
+                                    <field name="kind_line_id" invisible="1"/>
+                                    <field name="kind_id" invisible="1"/>
+                                    <field name="stage_domain_ids" invisible="1"/>
+                                    <field name="stage_id" domain="[('id', 'in', stage_domain_ids)]" required="1"/>
+<!--                                    <field name="title_request_id"/>-->
+                                    <field name="r_department_id"/>
+                                    <field name="categ_domain_ids" widget="many2many_tags" invisible="1"/>
+                                    <field name="categ_ids" widget="many2many_tags" domain="[('id', 'in', categ_domain_ids)]"/>
+                                    <field name="child_stage_id" domain="[('parent_id', '!=', False)]" invisible="1"/>
+                                    <field name="attr_value_ids" widget="many2many_tags"/>
+                                    <field name="department_id"/>
+                                    <field name="step" required="1"/>
+                                    <field name="group"/>
+                                    <field name="type_id"/>
+                                    <field name="category_id"/>
+                                    <field name="sequence" invisible="1"/>
+<!--                                    <field name="worklist_id"/>-->
+<!--                                    <field name="deliverables_id"/>-->
+                                    <field name="receive_info" invisible="1"/>
+<!--                                    <field name="method_receive_info" attrs="{'readonly': [('receive_info', '=', False)], 'required': [('receive_info', '!=', False)]}"/>-->
+                                    <field name="warn_time" invisible="1"/>
+                                    <field name="limit_time" invisible="1"/>
+                                    <field name="active"/>
+                                </tree>
+                            </field>
+<!--                        </page>-->
+<!--                    </notebook>-->
+                </sheet>
+                <footer>
+                    <button string="Apply" name="action_apply_tag" class="btn-primary" type="object"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_wizard_open_tag" model="ir.actions.act_window">
+        <field name="name">Open tag form</field>
+        <field name="res_model">wizard.open.tag.form</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

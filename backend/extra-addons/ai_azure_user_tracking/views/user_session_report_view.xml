@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <report
+        id="user_session_report"
+        model="user.session.report"
+        string="Export Report Excel"
+        report_type="xlsx"
+        name="ai_azure_user_tracking.user_session_report"
+        file="Báo cáo thống kê đăng nhập"
+    />
+
+    <record id="user_session_report_view_form" model="ir.ui.view">
+        <field name="name">user_session_report_view_form</field>
+        <field name="model">user.session.report</field>
+        <field name="arch" type="xml">
+            <form string="Export User Session">
+               <group states="new" string="Export Settings">
+                    <field name="state" invisible="1"/>
+                    <field name="user_ids" widget="many2many_tags"/>
+                    <field name="department_ids" widget="many2many_tags"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </group>
+
+                <div states="done">
+                    <h2>Export Complete</h2>
+                </div>
+
+                <footer states="new">
+                    <button name="report_excel" string="Export" type="object" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" type="object" class="btn-secondary"/>
+                </footer>
+                <footer states="done">
+                    <button special="cancel" string="Close" type="object" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_user_session_report" model="ir.actions.act_window">
+        <field name="name">Export User Login Report</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">user.session.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_user_session_report"
+              action="action_user_session_report"
+              parent="ai_azure_user_tracking.menu_view_inherit"
+              sequence="2"
+    />
+
+</odoo>

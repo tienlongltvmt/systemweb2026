@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_category_search_view" model="ir.ui.view">
+            <field name="name">Assessment Category - Search View</field>
+            <field name="model">voc.ass_category</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="period_id" filter_domain="['|', ('period_id.name', 'ilike', self), ('period_id.code', 'ilike', self)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Period" name="group_period" domain="[]" context="{'group_by': 'period_id'}"/>
+                        <filter string="Category" name="group_category" domain="[]" context="{'group_by': 'category_type'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="voc_category_tree_view" model="ir.ui.view">
+            <field name="name">Assessment Category - Tree View</field>
+            <field name="model">voc.ass_category</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="period_id"/>
+                    <field name="category_type"/>
+<!--                    <field name="org_department_id"/>-->
+                    <field name="org_department_ids" widget="many2many_tags"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_category_form_view" model="ir.ui.view">
+            <field name="name">Assessment Category - Form View</field>
+            <field name="model">voc.ass_category</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="button_generate_details" type="object" string="Generate Details"
+                                class="btn-primary" attrs="{'invisible': [('locked', '=', True)]}"
+                                confirm="If you use this function, all created details of this category will be deleted"/>
+                    </header>
+                    <sheet>
+                        <div name="button_box" class="oe_button_box">
+                            <button class="oe_stat_button" name="action_lock" string="Lock"
+                                    type="object" icon="fa-unlock" attrs="{'invisible': [('locked', '=', True)]}"/>
+                            <button class="oe_stat_button" name="action_unlock" string="Un-lock"
+                                    type="object" icon="fa-lock" attrs="{'invisible': [('locked', '=', False)]}"/>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="period_id" attrs="{'readonly': [('locked', '=', True)]}" domain="[('state', '=', 'setting')]"/>
+                                <field name="locked" readonly="1"/>
+                            </group>
+                            <group string="Conditions">
+                                <field name="category_type" attrs="{'readonly': [('locked', '=', True)]}"/>
+<!--                                <field name="org_department_id" attrs="{'readonly': [('locked', '=', True)]}"/>-->
+                                <field name="org_department_ids" attrs="{'readonly': [('locked', '=', True)]}" widget="many2many_tags"/>
+                                <field name="org_id"/>
+                                <field name="org_level"/>
+                                <field name="active_month" attrs="{'readonly': [('locked', '=', True)]}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Details" name="detail">
+                                <field name="detail_ids" attrs="{'readonly': [('locked', '=', True)]}"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="voc_category_detail_tree_view" model="ir.ui.view">
+            <field name="name">Assessment Category Detail - Tree View</field>
+            <field name="model">voc.ass_category.detail</field>
+            <field name="arch" type="xml">
+                <tree editable="bottom">
+                    <field name="department_id"/>
+                    <field name="status"/>
+                    <field name="status_adjusted"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_category_view_action" model="ir.actions.act_window">
+            <field name="name">Categories</field>
+            <field name="res_model">voc.ass_category</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{}</field>
+            <field name="domain">[]</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="voc_category_menu"
+                  name="Assessment Categories"
+                  action="voc_category_view_action"
+                  parent="voc_configurations_parent_menu"
+                  sequence="20"/>
+
+    </data>
+</odoo>

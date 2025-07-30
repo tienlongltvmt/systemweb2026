@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="import_users_view_form">
+        <field name="name">import_users_view_form</field>
+        <field name="model">import.users</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Tạo Users" name="action_run" states="draft" type="object" class="oe_highlight"/>
+                    <button string="Test Update" name="test" states="draft" type="object" class="oe_highlight"/>
+                    <button string="Update lại dữ liệu department sai" name="fix_data_department" states="draft" type="object" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="import_users_action">
+        <field name="name">Import Users</field>
+        <field name="res_model">import.users</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_import_users"
+              name="Import Users"
+              parent="base.menu_users"
+              action="import_users_action"
+              sequence="1000"/>
+
+</odoo>

@@ -1,0 +1,19 @@
+{
+    "default": {
+        "email": "Email",
+        "email_address": "Địa chỉ email",
+        "password": "Mật khẩu",
+        "copyright": "© Bản quyền website thuộc về Tập đoàn Zzz Group"
+    },
+    "login": {
+        "title": "Đăng nhập tài khoản",
+        "remember": "Nhớ mật khẩu",
+        "forgot": "Quên mật khẩu?"
+    },
+    "forgot": {
+        "title": "Quên mật khẩu",
+        "description": "Vui lòng nhập email của tài khoản.",
+        "description_2": "Hệ thống sẽ gửi yêu cầu thay đổi mật khẩu vào email",
+        "button": "Gửi yêu cầu"
+    }
+}

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="bas_group_view_whole_groups_report" model="res.groups">
+            <field name="name">SZ: Xem báo cáo đánh giá tổng hợp toàn tập đoàn</field>
+            <field name="is_systemz">True</field>
+        </record>
+
+        <record id="bas_group_view_org_level_4_department_report" model="res.groups">
+            <field name="name">SZ: Xem báo cáo đánh giá tổng hợp theo ban</field>
+            <field name="is_systemz">True</field>
+        </record>
+
+    </data>
+</odoo>

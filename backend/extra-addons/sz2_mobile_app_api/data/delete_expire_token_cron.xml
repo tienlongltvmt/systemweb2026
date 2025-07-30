@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding='UTF-8'?>
+<odoo>
+
+    <record model="ir.cron" id="delete_expire_token_cron">
+        <field name="name">BAS TOKEN: Delete expire token</field>
+        <field name="model_id" ref="model_bas_token"/>
+        <field name="state">code</field>
+        <field name="code">model.automation_delete_expire_token()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">-1</field>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

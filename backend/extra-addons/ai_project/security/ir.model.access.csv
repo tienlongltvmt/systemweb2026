@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_type_base_group_user,project_type_base_group_user,model_project_type,base.group_user,1,0,0,0
+access_project_type_base_group_system,project_type_base_group_system,model_project_type,base.group_system,1,1,1,1
+
+access_project_milestone_base_group_user,project_milestone_base_group_user,sz2_servicedesk_customize.model_project_milestone,base.group_user,1,0,0,0
+access_project_milestone_base_group_system,project_milestone_base_group_system,sz2_servicedesk_customize.model_project_milestone,base.group_user,1,1,1,1
+
+
+access_project_comment_popup_base_group_user,project_comment_popup_base_group_user,model_project_comment_popup,base.group_user,1,1,1,1

@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_project_management,Access for Project Management,sz_project_management.model_project_management,,1,1,1,1
+access_project_investor,Access for Project Investor,sz_project_management.model_project_investor,,1,1,1,1
+access_project_branch_investor,Access for Project Branch Investor,sz_project_management.model_project_branch_investor,,1,1,1,1
+access_person_in_charge,Access for Person In Charge,sz_project_management.model_person_in_charge,,1,1,1,1
+access_project_history,Access for Project History,sz_project_management.model_project_history,,1,1,1,1
+access_send_mail_noti_project_wizard,Access for Send Email Noti Project,sz_project_management.model_send_mail_noti_project_wizard,,1,1,1,1
+access_information_project_change_status_wizard,Access for Infor Project,sz_project_management.model_information_project_change_status_wizard,,1,1,1,1

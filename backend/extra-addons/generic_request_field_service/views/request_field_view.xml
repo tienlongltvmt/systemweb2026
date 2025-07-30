@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_field_service_form">
+        <field name="model">request.field</field>
+        <field name="inherit_id" ref="generic_request_field.view_request_field_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//h3[@name='header_category']"
+                   position="before">
+                <h3 name="header_service">
+                    <label for="service_ids" class="oe_edit_only"/><br/>
+                    <field name="service_ids"
+                           widget="many2many_tags"
+                           domain="[('request_type_ids', '=', request_type_id)]"
+                           options="{'no_create': True, 'no_quick_create': True}"
+                           placeholder="Service"/>
+                </h3>
+            </xpath>
+        </field>
+    </record>
+</odoo>

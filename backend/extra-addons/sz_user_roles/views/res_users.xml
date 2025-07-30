@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="bas_view_group_users_form" model="ir.ui.view">
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="base.view_users_form"/>
+            <field name="priority">2000</field>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook" position="inside">
+                    <page name="page_group_security" string="Phân quyền theo phòng ban">
+                        <group>
+                            <group>
+                                <field name="allowed_department_ids" invisible="1"/>
+                                <field name="current_department_id" options="{'no_create': True, 'no_create_edit': True}" required="0" domain="[('id', 'in', allowed_department_ids)]"/>
+                            </group>
+                            <group>
+                            </group>
+                        </group>
+                        <field name="department_role_ids" string="Config security" context="{'default_locked': False}">
+                            <tree editable="bottom">
+                                <field name="department_id"
+                                       attrs="{'readonly': [('locked', '=', True)]}"
+                                       options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="job_id"/>
+                                <field name="is_main_department"/>
+                                <field name="role_id" options="{'no_create': True, 'no_create_edit': True}"/>
+                                <field name="locked"/>
+                            </tree>
+                        </field>
+                    </page>
+                    <page name="page_permission" string="Permissions">
+                        <field name="permission_ids" string="Permissions">
+                        </field>
+                    </page>
+                    <page name="page_all_permission" string="ALL Permissions">
+                        <field name="all_permission_ids" string="ALL Permissions">
+                        </field>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="bas_res_users_view_form_user_department" model="ir.ui.view">
+            <field name="name">bas_res_users_view_form_user_department</field>
+            <field name="model">res.users</field>
+            <field name="inherit_id" ref="hr.res_users_view_form_profile" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='work_email']" position="before">
+                    <field name="allowed_department_ids" invisible="1"/>
+                    <field name="current_department_id" options="{'no_create': True, 'no_create_edit': True}" domain="[('id', 'in', allowed_department_ids)]"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

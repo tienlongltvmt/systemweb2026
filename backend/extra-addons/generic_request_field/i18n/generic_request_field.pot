@@ -1,0 +1,313 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_field
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Report-Msgid-Bugs-To: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__active
+msgid "Active"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields.selection,name:generic_request_field.selection__request_field__position__after
+msgid "After request text"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields.selection,name:generic_request_field.selection__request_field__position__before
+msgid "Before request text"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.field,name:generic_request_field.request_stage_field_cpu
+msgid "CPU"
+msgstr ""
+
+#. module: generic_request_field
+#: model_terms:ir.ui.view,arch_db:generic_request_field.view_request_field_form
+msgid "Category"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__code
+msgid "Code"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.field,name:generic_request_field.request_stage_field_comment
+msgid "Comment"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.type,name:generic_request_field.request_type_field
+msgid "Create VM"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.stage,name:generic_request_field.request_stage_type_field_closed
+msgid "Created"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__create_uid
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__create_date
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__default
+msgid "Default"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__display_name
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__display_name
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__display_name
+#: model:ir.model.fields,field_description:generic_request_field.field_request_type__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__field_id
+msgid "Field"
+msgstr ""
+
+#. module: generic_request_field
+#: code:addons/generic_request_field/models/request_field_value.py:0
+#, python-format
+msgid "Field %s is required!"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_type__field_count
+msgid "Field Count"
+msgstr ""
+
+#. module: generic_request_field
+#: model_terms:ir.ui.view,arch_db:generic_request_field.view_request_field_form
+msgid "Field code"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.constraint,message:generic_request_field.constraint_request_field_code_uniq
+msgid "Field code must be unique."
+msgstr ""
+
+#. module: generic_request_field
+#: model_terms:ir.ui.view,arch_db:generic_request_field.view_request_field_form
+msgid "Field name"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.constraint,message:generic_request_field.constraint_request_field_name_uniq
+msgid "Field name must be unique."
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.actions.act_window,name:generic_request_field.action_request_type_fields
+#: model:ir.model.fields,field_description:generic_request_field.field_request_type__field_ids
+#: model_terms:ir.ui.view,arch_db:generic_request_field.request_type_field_view_dashboard
+#: model_terms:ir.ui.view,arch_db:generic_request_field.view_request_type_form
+msgid "Fields"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__request_fields_json_bottom
+msgid "Fields Info (JSON) [BOTTOM]"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__request_fields_json_top
+msgid "Fields Info (JSON) [TOP]"
+msgstr ""
+
+#. module: generic_request_field
+#: model_terms:request.request,help_html:generic_request_field.request_request_type_field_new_vm
+#: model_terms:request.type,help_html:generic_request_field.request_type_field
+msgid "Fill <i>Data</i> tab below with desired machine configuration"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__grid_classes
+msgid "Grid Classes"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.field,name:generic_request_field.request_stage_field_hdd
+msgid "HDD"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__id
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__id
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__id
+#: model:ir.model.fields,field_description:generic_request_field.field_request_type__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field____last_update
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value____last_update
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request____last_update
+#: model:ir.model.fields,field_description:generic_request_field.field_request_type____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__write_uid
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__write_date
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__mandatory
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__field_mandatory
+msgid "Mandatory"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.field,name:generic_request_field.request_stage_field_memory
+msgid "Memory"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__name
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__field_name
+msgid "Name"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.stage,name:generic_request_field.request_stage_type_field_new
+msgid "New"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.field,name:generic_request_field.request_stage_field_os
+msgid "OS"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__position
+msgid "Position"
+msgstr ""
+
+#. module: generic_request_field
+#: model:request.stage,name:generic_request_field.request_stage_type_field_rejected
+msgid "Rejected"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model,name:generic_request_field.model_request_request
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__request_id
+msgid "Request"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__category_ids
+msgid "Request Categories"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model,name:generic_request_field.model_request_field
+msgid "Request Field"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model,name:generic_request_field.model_request_field_value
+msgid "Request Field Value"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__request_has_fields_bottom
+msgid "Request Has Fields Bottom"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__request_has_fields_top
+msgid "Request Has Fields Top"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model,name:generic_request_field.model_request_type
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__request_type_id
+msgid "Request Type"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field__sequence
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,help:generic_request_field.field_request_field__code
+msgid "System field name, not translateble, ASCII-only"
+msgstr ""
+
+#. module: generic_request_field
+#: code:addons/generic_request_field/models/request_field.py:0
+#, python-format
+msgid ""
+"The request categories %s used in the '%s' field do not belong to the "
+"categories allowed for the request type '%s'."
+msgstr ""
+
+#. module: generic_request_field
+#: code:addons/generic_request_field/models/request_type.py:0
+#, python-format
+msgid ""
+"The request categories %s used in the request fields do not belong to the "
+"categories allowed for the request type '%s'."
+msgstr ""
+
+#. module: generic_request_field
+#: code:addons/generic_request_field/models/request_request.py:0
+#, python-format
+msgid ""
+"There is following errors in request fields:\n"
+"%s"
+msgstr ""
+
+#. module: generic_request_field
+#: model_terms:request.request,stage_help_html:generic_request_field.request_request_type_field_new_vm
+#: model_terms:request.stage,help_html:generic_request_field.request_stage_type_field_new
+msgid "To close this request, just click 'Closed' stage in statusbar!"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_field_value__value
+msgid "Value"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,field_description:generic_request_field.field_request_request__value_ids
+msgid "Values"
+msgstr ""
+
+#. module: generic_request_field
+#: model:ir.model.fields,help:generic_request_field.field_request_field__grid_classes
+msgid ""
+"You can use bootstrap grid classes, that could be applied to this field"
+msgstr ""

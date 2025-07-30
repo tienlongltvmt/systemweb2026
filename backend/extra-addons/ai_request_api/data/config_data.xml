@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="request_dashboard_screen" model="access.info.screen">
+            <field name="name">Request Dashboard</field>
+            <field name="code">request_dashboard</field>
+            <field name="model_id" search="[('model', '=', 'request.dashboard')]"/>
+            <field name="field_name">status</field>
+        </record>
+
+    </data>
+</odoo>

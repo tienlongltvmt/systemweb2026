@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_roles_news_director" model="res.roles">
+            <field name="name">Tin tức: Tổng biên tập</field>
+            <field name="code">NEWS_DIRECTOR</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general')),
+                   (4, ref('sz_news_management.res_permissions_news_user')),
+                   (4, ref('sz_news_management.res_permissions_news_approval')),
+                   (4, ref('sz_news_management.res_permissions_news_publish')),
+                   (4, ref('sz_news_management.res_permissions_delete_comment'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--        Email yêu cầu xem loại hồ sơ-->
+        <record id="template_mail_create_tracking_request_group" model="mail.template">
+            <field name="name">Mail yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">send_tracking_request_group</field>
+            <field name="subject">[${object.name}] - Yêu cầu phê duyệt kiểm tra hồ sơ </field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Anh/ chị có một yêu cầu kiểm tra hồ sơ cần phê duyệt từ ${object.create_uid.name}.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_tracking_request_group_detail_url()}">${object.get_request_tracking_request_group_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_current_appover_tracking_request_group_email()|safe}</field>
+        </record>
+
+        <!--        Email phê duyệt toàn bộ yêu cầu xem loại hồ sơ-->
+        <record id="template_mail_aprroved_all_step_tracking_request_group" model="mail.template">
+            <field name="name">Mail phê duyệt toàn bộ yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">approved_all_step_tracking_request</field>
+            <field name="subject">[${object.name}] - Phê duyệt yêu cầu kiểm tra hồ sơ </field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Yêu cầu kiểm tra hồ sơ của anh/ chị đã được phê duyệt.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_tracking_request_group_detail_url()}">${object.get_request_tracking_request_group_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.create_uid.email_formatted|safe}</field>
+        </record>
+
+        <!--        Email từ chối yêu cầu xem loại hồ sơ (Cho người yêu cầu)-->
+        <record id="template_mail_refuse_tracking_request_group_for_created_person" model="mail.template">
+            <field name="name">Mail từ chối yêu cầu xem loại hồ sơ (Cho người yêu cầu)</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_tracking_request_group</field>
+            <field name="subject">[${object.name}] - Từ chối yêu cầu kiểm tra hồ sơ </field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Yêu cầu kiểm tra hồ sơ của anh/ chị đã bị ${object.get_person_refuse_tracking_request_group()} từ chối với lý do: ${object.get_reason_refuse_tracking_request_group()}.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_tracking_request_group_detail_url()}">${object.get_request_tracking_request_group_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.create_uid.email_formatted|safe}</field>
+        </record>
+
+        <!--        Email từ chối yêu cầu xem loại hồ sơ (Cho người phê duyệt trước)-->
+        <record id="template_mail_refuse_tracking_request_group_for_approver" model="mail.template">
+            <field name="name">Mail từ chối yêu cầu xem loại hồ sơ (Cho người phê duyệt trước)</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_tracking_request_group</field>
+            <field name="subject">[${object.name}] - Từ chối yêu cầu kiểm tra hồ sơ </field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Yêu cầu kiểm tra hồ sơ của ${object.create_uid.name} đã bị ${object.get_person_refuse_tracking_request_group()} từ chối với lý do: ${object.get_reason_refuse_tracking_request_group()}.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_tracking_request_group_detail_url()}">${object.get_request_tracking_request_group_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_list_appover_tracking_request_group_email()|safe}</field>
+        </record>
+
+    </data>
+</odoo>

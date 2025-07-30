@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_function_auto_config_user_department,access_function_auto_config_user_department,model_wizard_user_department_permission,base.group_user,1,1,1,1

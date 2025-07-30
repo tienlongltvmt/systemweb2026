@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="systemz_request_request_view_inherit" model="ir.ui.view">
+            <field name="name">Request Request Protect View</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='default_urgency']" position="after">
+                    <field name="protected_request_type"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--        Noti bổ sung nội dung ý kiến-->
+        <record id="template_noti_add_action_reason_request" model="mail.template">
+            <field name="name">Noti yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_action_reason.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">add_action_reason</field>
+            <field name="subject">Bổ sung nội dung ý kiến</field>
+            <field name="body_html" type="html">
+                <p>[${object.root_request_id.name or ''}]/ [${object.name}]- Công việc đã được bổ sung nội dung ý kiến: ${object.name_request}.
+                </p>
+            </field>
+            <field name="partner_to">${object.get_receiver_for_add_action_reason_request_notify()}</field>
+        </record>
+
+    </data>
+</odoo>

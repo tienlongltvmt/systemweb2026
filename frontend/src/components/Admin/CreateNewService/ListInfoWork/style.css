@@ -1,0 +1,50 @@
+nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 12px;
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+.tab {
+  cursor: pointer;
+  position: relative;
+  text-decoration: none;
+  padding: 2px 22px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 160px;
+  font-weight: 500;
+  color: #7E7E7E;
+  min-height: 48px;
+  font-family: 'Roboto';
+}
+
+.tab::before {
+  border: 0.1em solid rgba(231, 38, 9, 0.4);
+}
+
+.tab::before {
+  content: ''; /* To generate the box */
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: -1;
+  border-bottom: none;
+  border-radius: 0.5em 0.5em 0 0;
+  border: none;
+}
+
+.tab.selected {
+  z-index: 100;
+  color: #794F20;
+  background: #F9F1DA;
+  border-bottom: 4px solid #007FFF;
+  font-weight: 600;
+  min-height: 48px;
+}

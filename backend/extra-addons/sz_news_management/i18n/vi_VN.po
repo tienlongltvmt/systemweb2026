@@ -1,0 +1,763 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sz_news_management
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0-20210913\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-05-30 06:36+0000\n"
+"PO-Revision-Date: 2022-05-30 13:44+0700\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: vi_VN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"X-Generator: Poedit 3.0.1\n"
+
+#. module: sz_news_management
+#: model:res.groups,comment:sz_news_management.group_approve_news
+msgid ""
+"\n"
+"            Approve news\n"
+"        "
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.mail_template_action_request_approval_post
+msgid ""
+"<p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Dear Mr/Mrs ${object.create_uid.name or ''}</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Bạn có một bài đăng ${object.id or ''} cần thực hiện phê duyệt.</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Trân trọng,</p>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">SystemZ Team</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Đây là email tự động từ hệ thống SystemZ</p>\n"
+"            "
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.mail_template_action_refuse_post
+msgid ""
+"<p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Dear Mr/Mrs ${object.create_uid.name or ''}</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Bạn có một bài đăng ${object.id or ''} đã bị từ chối.\n"
+"                    Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Trân trọng,</p>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">SystemZ Team</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Đây là email tự động từ hệ thống SystemZ</p>\n"
+"            "
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.mail_template_action_approved_post
+msgid ""
+"<p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Dear Mr/Mrs ${object.create_uid.name or ''}</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Bạn có một bài đăng ${object.id or ''} đã được phê duyệt.\n"
+"                    Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Trân trọng,</p>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">SystemZ Team</p>\n"
+"                <br/>\n"
+"                <p style=\"margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;\">Đây là email tự động từ hệ thống SystemZ</p>\n"
+"            "
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.template_noti_action_refuse_post
+msgid "<p>[${object.name}]-Bạn có một bài đăng bị từ chối</p>"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.template_noti_action_request_approval_post
+msgid "<p>[${object.name}]-Bạn có một bài đăng cần phê duyệt</p>"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,body_html:sz_news_management.template_noti_action_approved_post
+msgid "<p>[${object.name}]-Bạn có một bài đăng được phê duyệt</p>"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__active
+msgid "Active"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__state__approved
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Approved"
+msgstr "Đã duyệt"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__avatar
+msgid "Avatar"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__banner
+msgid "Banner"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/kind_of_news.py:0
+#, python-format
+msgid "Banner là bắt buộc!"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,subject:sz_news_management.template_noti_action_refuse_post
+msgid "Bài đăng bị từ chối"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,subject:sz_news_management.template_noti_action_approved_post
+msgid "Bài đăng được phê duyệt"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__count_comment
+msgid "Bình luận"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Bạn chưa bình luận!"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Bạn chưa thích bài viết!"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Bạn không có quyền thực hiện thao tác này!"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Bạn không có quyền xem bản ghi này!"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__code
+msgid "Code"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.actions.act_window,name:sz_news_management.action_view_insider_news_comment
+#: model:ir.ui.menu,name:sz_news_management.menu_action_view_insider_news_comment
+#: model_terms:ir.ui.view,arch_db:sz_news_management.view_insider_news_comment
+msgid "Comments"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_config_insider_news
+msgid "Config insider news"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__content
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Content"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__count_like
+msgid "Count like"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__count_view
+msgid "Count view"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__create_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__create_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__create_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__create_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__create_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__create_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__create_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__create_date
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.actions.act_window,name:sz_news_management.action_view_config_insider_news
+#: model:ir.ui.menu,name:sz_news_management.menu_action_view_config_insider_news
+msgid "Cấu hình web tin tức"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__date
+msgid "Date"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__date_submit
+msgid "Date Submit"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_template__display_name
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_thread__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__state__draft
+msgid "Draft"
+msgstr "Bản nháp"
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#: code:addons/sz_news_management/models/mail_thread.py:0
+#, python-format
+msgid "ERROR"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_mail_template
+msgid "Email Templates"
+msgstr "Mẫu Email"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_channel_ids
+msgid "Followers (Channels)"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/mail_thread.py:0
+#, python-format
+msgid "Ghi chú thành công!"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__hot_news
+msgid "Hot News"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__id
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__id
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__id
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__id
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__id
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_template__id
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_thread__id
+msgid "ID"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_needaction
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_unread
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_has_error
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_insider_news
+msgid "Insider News"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.actions.act_window,name:sz_news_management.action_insider_news
+#: model:ir.ui.menu,name:sz_news_management.menu_action_insider_news
+msgid "Insider news"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_insider_news_comment
+msgid "Insider news comment"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_insider_news_liked
+msgid "Insider news liked"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__is_competition
+msgid "Is competition"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Không có thông tin chi tiết công việc!"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/mail_thread.py:0
+#, python-format
+msgid "Không thể tải lên file có dung lượng trên 64mb!"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Không tồn tại tin tức có id !"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/kind_of_news.py:0
+#, python-format
+msgid "Không được nhập trùng sequence!"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__kind_of_news_id
+msgid "Kind Of News"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_kind_of_news
+msgid "Kind of News"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_template____last_update
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_thread____last_update
+msgid "Last Modified on"
+msgstr "Sửa lần cuối vào"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__write_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__write_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__write_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__write_uid
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__write_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__write_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__write_date
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__write_date
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.actions.act_window,name:sz_news_management.action_view_insider_news_liked
+#: model:ir.ui.menu,name:sz_news_management.menu_action_view_insider_news_liked
+#: model_terms:ir.ui.view,arch_db:sz_news_management.view_insider_news_liked
+msgid "Liked"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__links_name
+msgid "Links name"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__links_url
+msgid "Links url"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_mail_template__bas_type
+msgid "Loại hành động"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.actions.act_window,name:sz_news_management.action_view_kind_of_news
+#: model:ir.ui.menu,name:sz_news_management.menu_action_view_kind_of_news
+#: model_terms:ir.ui.view,arch_db:sz_news_management.view_kind_of_news
+msgid "Loại tin tức"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model,name:sz_news_management.model_mail_thread
+msgid "Mail Thread Inherit"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_main_attachment_id
+msgid "Main Attachment"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__name
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__name
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: sz_news_management
+#: model:ir.ui.menu,name:sz_news_management.menu_insider_news_parent
+msgid "New"
+msgstr "Tin tức"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__news_id
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__news_id
+msgid "News"
+msgstr "Tin tức"
+
+#. module: sz_news_management
+#: model:ir.ui.menu,name:sz_news_management.menu_news_management_root
+msgid "News Management"
+msgstr ""
+
+#. module: sz_news_management
+#: model:res.groups,name:sz_news_management.group_approve_news
+msgid "News approve"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__author_approve_id
+msgid "Người phê duyệt"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__count_kind_of_news
+msgid "Nhóm tin hiển thị"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_needaction_counter
+msgid "Number of messages which requires an action"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__message_unread_counter
+msgid "Number of unread messages"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_comment__parent_id
+msgid "Parent"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__status__public
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Public"
+msgstr "Công khai"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__reason_refuse
+msgid "Reason refuse"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__state__refuse
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Refuse"
+msgstr "Từ chối"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__row
+msgid "STT"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/mail_thread.py:0
+#, python-format
+msgid "SUCCESS"
+msgstr ""
+
+#. module: sz_news_management
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Send"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/kind_of_news.py:0
+#, python-format
+msgid "Sequence không được âm!"
+msgstr ""
+
+#. module: sz_news_management
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Set Draft"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_kind_of_news__show_on_front_page
+msgid "Show on front page"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__state
+msgid "State"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__status
+msgid "Status"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__summary
+msgid "Summary"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__text_content
+msgid "Text Content"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__count_news_depend
+msgid "Tin liên quan"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__count_new_news
+msgid "Tin mới nhất"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_config_insider_news__count_hot_news
+msgid "Tin nổi bật"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Trạng thái không phù hợp !"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__status__undisclosed
+#: model_terms:ir.ui.view,arch_db:sz_news_management.insider_news_form_view
+msgid "Undisclosed"
+msgstr "Bỏ Công khai"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_unread
+msgid "Unread Messages"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__message_unread_counter
+msgid "Unread Messages Counter"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news_liked__user_id
+msgid "User"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__insider_news__state__wait_approve
+msgid "Wait approve"
+msgstr "Chờ duyệt"
+
+#. module: sz_news_management
+#: model:ir.model.fields,field_description:sz_news_management.field_insider_news__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields,help:sz_news_management.field_insider_news__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__mail_template__bas_type__request_approval_post
+#: model:mail.template,subject:sz_news_management.template_noti_action_request_approval_post
+msgid "Yêu cầu phê duyệt bài đăng"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,subject:sz_news_management.mail_template_action_refuse_post
+msgid "[${object.id or ''}]-Bài đăng bị từ chối"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,subject:sz_news_management.mail_template_action_approved_post
+msgid "[${object.id or ''}]-Bài đăng được phê duyệt"
+msgstr ""
+
+#. module: sz_news_management
+#: model:mail.template,subject:sz_news_management.mail_template_action_request_approval_post
+msgid "[${object.id or ''}]-Yêu cầu phê duyệt bài đăng"
+msgstr ""
+
+#. module: sz_news_management
+#: model:ir.model.fields.selection,name:sz_news_management.selection__mail_template__bas_type__approved_post
+#: model:ir.model.fields.selection,name:sz_news_management.selection__mail_template__bas_type__refuse_post
+msgid "Đã phê duyệt"
+msgstr ""
+
+#. module: sz_news_management
+#: code:addons/sz_news_management/models/insider_news.py:0
+#, python-format
+msgid "Đã thích bài viết!"
+msgstr ""

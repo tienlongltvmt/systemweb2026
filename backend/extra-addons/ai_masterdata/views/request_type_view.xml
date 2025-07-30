@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_request_type_form_inherit" model="ir.ui.view">
+        <field name="name">request.type.inherited</field>
+        <field name="model">request.type</field>
+        <field name="inherit_id" ref="generic_request.view_request_type_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='attribute_ids']" position="after">
+                <field name="categ_ids" placeholder="Loại công việc..." widget="many2many_tags"/>
+                <group>
+                    <field name="is_fund" string="Có ngân sách"/>
+                    <field name="key_topic" string="Chủ đề trọng tâm"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_request_type_tree_inherit" model="ir.ui.view">
+        <field name="name">request.type.tree.inherited</field>
+        <field name="model">request.type</field>
+        <field name="inherit_id" ref="generic_request.view_request_type_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='kind_id']" position="replace">
+                <field name="categ_ids" widget="many2many_tags"/>
+                <field name="service_ids" widget="many2many_tags"/>
+                <field name="attribute_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_request_type_search_inherit" model="ir.ui.view">
+        <field name="name">request.type.search.inherited</field>
+        <field name="model">request.type</field>
+        <field name="inherit_id" ref="generic_request.view_request_type_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_ids']" position="replace">
+                <field name="categ_ids"/>
+                <field name="service_ids"/>
+            </xpath>
+            <xpath expr="//field[@name='kind_id']" position="replace">
+                <field name="attribute_ids"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

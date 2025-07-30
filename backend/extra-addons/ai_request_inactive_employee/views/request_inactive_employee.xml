@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_inactive_employee_cron_job_view_form" model="ir.ui.view">
+            <field name="name">request_inactive_employee_cron_job_view_form</field>
+            <field name="model">request.inactive.employee</field>
+            <field name="arch" type="xml">
+                <form string="request_not_done_inactive_employee_cron_job_view_form">
+                    <sheet>
+                        <group>
+                            <group>
+                                <h1><field name="name"/></h1>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="planner_id"/>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <label for="log_ids"/>
+                        <field name="log_ids">
+                            <tree>
+                                <field name="time"/>
+                                <field name="employee_id"/>
+                                <field name="request_ids"/>
+                                <field name="log"/>
+                            </tree>
+                        </field>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_inactive_employee_cron_job_action_server" model="ir.actions.server">
+            <field name="name">Công việc dang dở</field>
+            <field name="model_id" ref="ai_request_inactive_employee.model_request_inactive_employee"/>
+            <field name="state">code</field>
+            <field name="code">action = model.open_request_inactive_employee_form()</field>
+        </record>
+
+        <menuitem id="menu_request_inactive_employee_cron_job"
+                  action="request_inactive_employee_cron_job_action_server"
+                  parent="generic_request.menu_configuration_requests"
+                  sequence="36"/>
+
+    </data>
+</odoo>

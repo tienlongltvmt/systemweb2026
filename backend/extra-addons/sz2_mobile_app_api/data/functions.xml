@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+     <function name="write" model="ir.model.data">
+        <function name="search" model="ir.model.data">
+            <value eval="[('module', '=', 'sz2_mobile_app_api'), ('model', '=', 'mail.template')]"/>
+        </function>
+        <value eval="{'noupdate': False}"/>
+    </function>
+</odoo>

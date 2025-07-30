@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="wizard_db_migration_form_view" model="ir.ui.view">
+            <field name="name">DB Migration Wizard</field>
+            <field name="model">wizard.db_migration</field>
+            <field name="arch" type="xml">
+                <form>
+                    <h2>Warning! This wizard using for db migration only.</h2>
+                    <h4>All of migration functions will be listed below, please make sure you know what you need to do before using them</h4>
+                    <div name="main">
+
+                    </div>
+                    <footer>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="wizard_db_migration_action" model="ir.actions.act_window">
+            <field name="name">Database Migrations</field>
+            <field name="res_model">wizard.db_migration</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+        <menuitem name="Database Migrations"
+                  id="wizard_db_migration_menuitem"
+                  action="wizard_db_migration_action"
+                  parent="base.menu_administration"
+                  groups="base.group_no_one"
+                  sequence="105"/>
+    </data>
+</odoo>

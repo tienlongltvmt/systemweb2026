@@ -1,0 +1,156 @@
+.mySwiper {
+    .swiper {
+        width: 100%;
+        height: 100%;
+        border-radius: 16px;
+    }
+    .swiper-div {
+        background-repeat: no-repeat;
+        background-position: top;
+        background-size: cover;
+        position: relative;
+        border-radius: 16px;
+        width: 100%;
+        height: 100%;
+        height: 400px;
+    }
+    .swiper-slide {
+        text-align: center;
+        font-size: 18px;
+        background: #fff;
+
+        /* Center slide text vertically */
+        display: -webkit-box;
+        display: -ms-flexbox;
+        display: -webkit-flex;
+        display: flex;
+        -webkit-box-pack: center;
+        -ms-flex-pack: center;
+        -webkit-justify-content: center;
+        justify-content: center;
+        -webkit-box-align: center;
+        -ms-flex-align: center;
+        -webkit-align-items: center;
+        align-items: center;
+        border-radius: 16px;
+    }
+
+    .swiper-slide img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 16px;
+    }
+
+    .swiper {
+        margin-left: auto;
+        margin-right: auto;
+    }
+    .swiper-button-prev {
+        left: 63px;
+        top: 348px;
+    }
+    .swiper-button-next {
+        left: 153px;
+        top: 348px;
+    }
+    .swiper-button-prev:after,
+    .swiper-button-next:after {
+        color: black;
+        font-size: 12px;
+        font-weight: bold;
+        background: white;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+
+    .swipper-slider {
+        .swipper-title {
+            position: absolute;
+            top: 70px;
+            left: 63px;
+            display: flex;
+            justify-content: flex-start;
+            &__text {
+                font-family: 'Roboto';
+                font-style: normal;
+                font-weight: 500;
+                font-size: 14px;
+                line-height: 16px;
+                color: #ffffff;
+            }
+            &__icon {
+                border-radius: 50%;
+                height: 8px;
+                width: 8px;
+                margin: 4px 16px 0 0;
+                background: #007FFF;
+            }
+        }
+        .view-news__info {
+            position: absolute;
+            max-width: 650px;
+            width: 100%;
+            left: 63px;
+            top: 106px;
+            gap: 8px;
+            .info-head {
+                &__title {
+                    font-family: 'Roboto';
+                    font-weight: 600;
+                    font-size: 40px;
+                    line-height: 47px;
+                    text-align: left;
+                    color: #ffffff;
+                }
+            }
+        }
+        .paginate {
+            position: absolute;
+            top: 341px;
+            left: 109px;
+            .text-paginate {
+                font-family: 'Roboto';
+                font-style: normal;
+                font-weight: 600;
+                font-size: 14px;
+                line-height: 16px;
+                color: #ffffff;
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 750px) {
+    .mySwiper {
+        .swipper-slider {
+            .swipper-title {
+                left: 24px;
+            }
+            .view-news__info {
+                left: 24px;
+                .info-head {
+                    &__title {
+                        font-size: 24px;
+                        line-height: 28px;
+                    }
+                }
+            }
+            .paginate {
+                left: 63px;
+            }
+        }
+
+        .swiper-button-prev {
+            left: 24px;
+        }
+        .swiper-button-next {
+            left: 103px;
+        }
+    }
+}

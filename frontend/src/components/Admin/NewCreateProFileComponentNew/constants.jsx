@@ -1,0 +1,47 @@
+export const mapKeyTab ={
+    "noidunghoso":"cms_content_tab",
+    'noidungcongviec': 'task_content_tab',
+    'noidungdichvuhotro': 'service_desk_content_tab',
+    "ketquaxuly":"process_result",
+    "filedinhkem":"attachments_tab",
+    "noidungtraodoi":"discuss_content_tab",
+    "nhomtraodoi":"discuss_group_tab",
+    "ttngansach":"fund_tab",
+    "ttbs":"addition_info_tab",
+    "tv":"tv",
+    "ndykcc":"last_approval_content_block",
+    "danhgia": "rating_tab",
+    "lichsuSLA":"history_SLA_tab",
+  };
+
+  export const mapLabelTabPosition = {
+    [mapKeyTab["noidunghoso"]]:0,
+    [mapKeyTab["noidungcongviec"]]:1,
+    [mapKeyTab["noidungdichvuhotro"]]:2,
+    [mapKeyTab["ketquaxuly"]]:4,
+    [mapKeyTab["filedinhkem"]]:6,
+    [mapKeyTab["noidungtraodoi"]]:7,
+    [mapKeyTab["nhomtraodoi"]]:9,
+    [mapKeyTab["ttngansach"]]:3,
+    [mapKeyTab["danhgia"]]:9,
+    [mapKeyTab["ttbs"]]:8,
+    [mapKeyTab["lichsuSLA"]]:5,
+    // [mapKeyTab["tv"]]:7,
+    // [mapKeyTab["ndykcc"]]:'Nội dung ý kiến cuối cùng',
+  }
+  
+  export const mapLabelTab = {
+    [mapKeyTab["noidunghoso"]]:'Nội dung hồ sơ',
+    [mapKeyTab["ketquaxuly"]]:'Kết quả xử lý',
+    [mapKeyTab["filedinhkem"]]:'File đính kèm',
+    [mapKeyTab["noidungtraodoi"]]:'Nội dung trao đổi',
+    [mapKeyTab["nhomtraodoi"]]:'Nhóm trao đổi',
+    [mapKeyTab["ttngansach"]]:'Thông tin ngân sách',
+    [mapKeyTab["ttbs"]]:'Thông tin bổ sung',
+    [mapKeyTab["tv"]]:'Tác vụ',
+    [mapKeyTab["noidungcongviec"]]:'Nội dung công việc',
+    [mapKeyTab["noidungdichvuhotro"]]:'Nội dung dịch vụ hỗ trợ',
+    [mapKeyTab["danhgia"]]:'Đánh giá',
+    [mapKeyTab["lichsuSLA"]]:'Lịch sử SLA',
+    // [mapKeyTab["ndykcc"]]:'Nội dung ý kiến cuối cùng',
+  }

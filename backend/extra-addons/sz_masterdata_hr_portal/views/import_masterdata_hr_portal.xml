@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="import_masterdata_hr_portal_tree" model="ir.ui.view">
+        <field name="name">import.masterdata.hr.portal.tree</field>
+        <field name="model">import.masterdata.hr.portal</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="type"/>
+                <field name="file"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="import_masterdata_hr_portal_form" model="ir.ui.view">
+        <field name="name">import.masterdata.hr.portal.form</field>
+        <field name="model">import.masterdata.hr.portal</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="update_data" string="Cập nhật dữ liệu"
+                            class="oe_highlight" attrs="{'invisible': [('state', '=', 'posted')]}"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,posted"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="template_file_url" widget="url" readonly="1"/>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="type"/>
+                        </group>
+                        <group>
+                            <field name="file" filename="file_name" attrs="{'readonly': [('state', '=', 'posted')]}"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                    </group>
+                    <div class="text-center">
+                        <button name="generate_data_file" type="object" string="Nhập dữ liệu"
+                                class="oe_highlight" attrs="{'invisible': [('state', '=', 'posted')]}"/>
+                    </div>
+                    <br/>
+                    <notebook>
+                        <page string="Chủ đề"
+                                   attrs="{'invisible': [('type', '!=', 'request_type')]}" >
+                            <field name="request_type_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="log"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Thuộc tính"
+                                   attrs="{'invisible': [('type', '!=', 'attribute')]}">
+                            <field name="attribute_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="log"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Giá trị thuộc tính" attrs="{'invisible': [('type', '!=', 'attribute_value')]}">
+                            <field name="attribute_value_ids" readonly="1">
+                                <tree>
+                                    <field name="name_attribute"/>
+                                    <field name="code_attribute"/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="log"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Quy tắc giao việc"
+                                   attrs="{'invisible': [('type', '!=', 'rule')]}">
+                            <field name="rule_ids" readonly="1">
+                                <tree>
+                                    <field name="name_request_type"/>
+                                    <field name="code_request_type"/>
+                                    <field name="code_attribute"/>
+                                    <field name="code_attribute_values"/>
+                                    <field name="name_department"/>
+                                    <field name="code_department"/>
+                                    <field name="assignment_rule_code"/>
+                                    <field name="log"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="import_masterdata_hr_portal_action" model="ir.actions.act_window">
+        <field name="name">Import Materdata Paperless</field>
+        <field name="res_model">import.masterdata.hr.portal</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                Thêm file!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_import_masterdata_hr_portal"
+              action="import_masterdata_hr_portal_action"
+              sequence="100"/>
+</odoo>

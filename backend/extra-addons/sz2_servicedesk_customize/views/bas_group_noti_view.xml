@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="bas_group_noti_view_tree" model="ir.ui.view">
+        <field name="model">bas.group.noti</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="bas_group_noti_view_form" model="ir.ui.view">
+        <field name="model">bas.group.noti</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group name="group_left">
+                        <field name="name"/>
+                    </group>
+                    <notebook>
+                        <page name="user_ids" string="Người dùng">
+                            <field name="user_ids">
+                                <tree>
+                                    <field name="name"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_bas_group_noti" model="ir.actions.act_window">
+        <field name="name">Nhóm nhận thông tin</field>
+        <field name="res_model">bas.group.noti</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem name="Nhóm nhận thông tin"
+              id="menu_bas_group_noti"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_group_noti"
+              sequence="70"/>
+</odoo>

@@ -1,0 +1,18 @@
+<svg width="28" height="29" viewBox="0 0 28 29" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g filter="url(#filter0_d_805_34486)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M18.084 3.97035C20.767 3.97035 22.5 5.61455 22.5 8.15878V16.8766C22.5 19.4208 20.767 21.066 18.084 21.066H9.916C7.233 21.066 5.5 19.4208 5.5 16.8766V8.15878C5.5 5.61455 7.233 3.97035 9.916 3.97035L18.084 3.97035ZM9.916 22.5744H18.084C21.622 22.5744 24 20.2846 24 16.8766V8.15879C24 4.75072 21.622 2.46191 18.084 2.46191L9.916 2.46191C6.378 2.46191 4 4.75072 4 8.15879V16.8766C4 20.2846 6.378 22.5744 9.916 22.5744Z" fill="#007FFF"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M9.91394 13.2721L18.0859 13.2721C18.4999 13.2721 18.8359 12.9342 18.8359 12.5179C18.8359 12.1016 18.4999 11.7637 18.0859 11.7637L9.91394 11.7637C9.49994 11.7637 9.16394 12.1016 9.16394 12.5179C9.16394 12.9342 9.49994 13.2721 9.91394 13.2721Z" fill="#007FFF"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M13.6779 17.0415C13.8699 17.0415 14.0629 16.9681 14.2089 16.8192C14.5009 16.5236 14.4999 16.0469 14.2069 15.7533L10.9769 12.5182L14.2069 9.28307C14.4999 8.98943 14.5009 8.51276 14.2089 8.21711C13.9169 7.92146 13.4429 7.92146 13.1489 8.2151L9.38487 11.9842C9.24287 12.125 9.16387 12.3181 9.16387 12.5182C9.16387 12.7183 9.24287 12.9114 9.38487 13.0522L13.1489 16.8212C13.2949 16.9681 13.4869 17.0415 13.6779 17.0415Z" fill="#007FFF"/>
+</g>
+<defs>
+<filter id="filter0_d_805_34486" x="-1.45" y="-0.999805" width="30.9" height="31.0348" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset dy="2"/>
+<feGaussianBlur stdDeviation="1.725"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.0666667 0 0 0 0 0.160784 0 0 0 0 0.247059 0 0 0 0.12 0"/>
+<feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_805_34486"/>
+<feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_805_34486" result="shape"/>
+</filter>
+</defs>
+</svg>

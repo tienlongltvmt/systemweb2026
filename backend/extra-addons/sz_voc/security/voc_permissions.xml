@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_voc_assess_assessment" model="res.permissions">
+            <field name="name">VOC: Xem và update phiếu đánh giá của mình và xem phiếu đánh giá phòng ban nếu mình là phiếu chính</field>
+            <field name="code">VOC_ASSESS_ASSESSMENT</field>
+        </record>
+
+        <record id="res_permissions_voc_view_hdr" model="res.permissions">
+            <field name="name">VOC: Xem tổng hợp kết quả đánh giá HDR của phòng ban</field>
+            <field name="code">VOC_VIEW_HDR</field>
+        </record>
+
+        <record id="res_permissions_voc_manage_ass_period" model="res.permissions">
+            <field name="name">VOC: Cấu hình Kỳ đánh giá (tạo, xem, sửa, chạy, đóng kỳ đánh giá)</field>
+            <field name="code">VOC_MANAGE_ASS_PERIOD</field>
+        </record>
+
+        <record id="res_permissions_voc_manage_master_data" model="res.permissions">
+            <field name="name">VOC: Cấu hình Lớp đánh giá, Đại biểu và trọng số, Nhóm xếp hạng và nhóm đánh giá và ma trận đánh giá (xem kỳ đánh giá; tạo, xem, sửa các đối tượng)</field>
+            <field name="code">VOC_MANAGE_MASTER_DATA</field>
+        </record>
+
+        <record id="res_permissions_voc_manage_result" model="res.permissions">
+            <field name="name">VOC: Kết quả xếp hạng</field>
+            <field name="code">VOC_MANAGE_RESULT</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,70 @@
+.styleButtonCommon {
+    width: 150px !important;
+    height: 32px !important;
+    padding: 0px !important;
+    border-radius: 5px !important;
+    display:flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+}
+
+.titleStyles {
+    font-size: 14px !important;
+    padding-bottom: 0px !important;
+    line-height: 17px !important;
+
+};
+
+.group-button {
+    &__create {
+        @extend .styleButtonCommon;
+        color: white !important;
+        background-color: #007FFF !important;
+    }
+    &__delete {
+        @extend .styleButtonCommon;
+        color: red !important;
+        background-color: white !important;
+        border: 1px solid #FF0000 !important;
+    }
+    &__public {
+        @extend .styleButtonCommon;
+        color: rgba(76, 139, 255, 1) !important;
+        background-color: white !important;
+        border: 1px solid rgba(76, 139, 255, 1) !important;
+    }
+    &__undisclosed {
+        @extend .styleButtonCommon;
+        color: #555555 !important;
+        background-color: white !important;
+        border: 1px solid #555555 !important;
+    }
+    &__exportexcel {
+        @extend .styleButtonCommon;
+        background-color: #219653 !important;
+        color: white !important;
+    }
+    &__textcreate {
+        @extend .titleStyles;
+        color: white !important;
+    }
+    &__textdelete {
+        @extend .titleStyles;
+        color: #FF0000 !important;
+        width: 40px !important;
+        text-decoration: auto !important;
+    }
+    &__textpublic {
+        @extend .titleStyles;
+        color: rgba(76, 139, 255, 1) !important;
+    }
+    &__textundisclosed {
+        @extend .titleStyles;
+        color: #555555 !important;
+    }
+    &__textexportexcel {
+        @extend .titleStyles;
+        color: white !important;
+    }
+}

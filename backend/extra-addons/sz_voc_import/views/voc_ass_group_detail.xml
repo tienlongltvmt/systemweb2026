@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--Danh sách cử tri-->
+<odoo>
+    <data>
+        <record id="voc_ass_group_detail_tree_view" model="ir.ui.view">
+            <field name="name">Assessment group detail - Tree view</field>
+            <field name="model">voc.ass_group.detail</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="group_id"/>
+                    <field name="period_id"/>
+                    <field name="recommended_department_id"/>
+                    <field name="confirmed_department_id"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <record id="voc_ass_group_detail_view_action" model="ir.actions.act_window">
+            <field name="name">Assessment group detail</field>
+            <field name="res_model">voc.ass_group.detail</field>
+            <field name="view_mode">tree</field>
+        </record>
+
+    </data>
+</odoo>

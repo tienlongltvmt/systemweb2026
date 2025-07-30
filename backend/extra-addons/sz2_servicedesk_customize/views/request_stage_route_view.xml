@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_stage_route_tree_inherit">
+        <field name="name">view_request_stage_tree_inherit</field>
+        <field name="model">request.stage.route</field>
+        <field name="inherit_id" ref="generic_request.view_request_stage_route_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='close']" position="before">
+                <field name="start"/>
+                <field name="default_create"/>
+            </xpath>
+<!--            <xpath expr="//field[@name='request_type_id']" position="after">-->
+<!--                <field name="categ_ids" widget="many2many_tags"/>-->
+<!--            </xpath>-->
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="z_view_request_stage_route_default_create">
+        <field name="name">z_view_request_stage_route_default_create</field>
+        <field name="model">request.stage.route</field>
+        <field name="inherit_id" ref="generic_request.view_request_stage_route_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='close']" position="before">
+                <field name="default_create"/>
+            </xpath>
+        </field>
+    </record>
+
+<!--    <record model="ir.ui.view" id="view_request_stage_route_form_inherit">-->
+<!--        <field name="name">view_request_stage_form_inherit</field>-->
+<!--        <field name="model">request.stage.route</field>-->
+<!--        <field name="inherit_id" ref="generic_request.view_request_stage_route_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//h2" position="after">-->
+<!--                <h2>-->
+<!--                    <field name="categ_ids" widget="many2many_tags"/>-->
+<!--                </h2>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <record model="ir.actions.act_window" id="bas_action_request_stage_route">
+        <field name="name">Route</field>
+        <field name="res_model">request.stage.route</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_request_stage_route"
+              parent="generic_request.menu_configuration_requests"
+              action="bas_action_request_stage_route"
+              sequence="17"
+              name="Route"/>
+</odoo>

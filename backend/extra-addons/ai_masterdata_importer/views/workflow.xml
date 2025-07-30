@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_request_kind_line_form_inherit" model="ir.ui.view">
+        <field name="name">request.kind.line.inherit</field>
+        <field name="model">request.kind.line</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.view_request_kind_line_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button type="object" name="action_request_workflow_line_assignment_rule"
+                            string="Update related assignment rule"/>
+<!--                    <button type="object" name="export_workflow" string="Export"/>-->
+                </header>
+            </xpath>
+        </field>
+    </record>
+    <menuitem id="menu_request_workflow_name_wizard"
+              parent="generic_request.menu_configuration_requests"
+              sequence="26"
+              action="request_workflow_name_wizard"/>
+</odoo>

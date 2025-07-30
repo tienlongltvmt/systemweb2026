@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="request_for_biding_form_view_inherit" model="ir.ui.view">
+            <field name="name">Request for Bidding</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//page[last()]" position="after">
+                    <page string="Bid Info" name="request_bid">
+                        <group>
+                            <group>
+                                <field name="is_bid_forwarding"/>
+                                <field name="bid_request_ids" widget="many2many_tags"/>
+                            </group>
+                            <group attrs="{'invisible': [('is_bid_forwarding', '=', True)]}">
+                                <field name="bid_forwarding_request_id"/>
+                            </group>
+                        </group>
+                    </page>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

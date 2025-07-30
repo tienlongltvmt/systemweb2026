@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="request_event_type_started" model="request.event.type">
+        <field name="name">Started</field>
+        <field name="code">started</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+</odoo>

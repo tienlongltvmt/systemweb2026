@@ -1,0 +1,237 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <template id="external_layout">
+            <t t-raw="0"/>
+        </template>
+
+        <template id="request_results_template">
+            <t t-call="ai_request_api.external_layout">
+                <!--
+                FIXME: Don't know why template not apply css in file, show we decide to create css class in here @@
+                -->
+                <link rel="preconnect" href="https://fonts.googleapis.com"/>
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="1"/>
+                <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
+                <style>
+                    * {
+                      box-sizing: border-box;
+                      font-size: 13pt !important;
+                    }
+                    .text-center {
+                        text-align: center;
+                    }
+                    .text-right {
+                        text-align: right;
+                    }
+                    .text-top {
+                        vertical-align: top;
+                    }
+                    .border-top {
+                        border-top: 1px solid black;
+                    }
+                    .border-bottom {
+                        border-bottom: 1px solid black;
+                    }
+                    .border-left {
+                        border-left: 1px solid black;
+                    }
+                    .border-right {
+                        border-right: 1px solid black;
+                    }
+                    .border-full {
+                        border: 1px solid black;
+                    }
+                    .text-bold {
+                        font-weight: 600;
+                    }
+                    .text-italic {
+                        font-style: italic;
+                    }
+                    .text-large {
+                        font-size: 1.15rem;
+                    }
+                    .text-title {
+                        font-size: 16pt;
+                    }
+                    table {
+                        width: 100%;
+                        border-collapse: collapse;
+                    }
+                    table td, table th {
+                        padding: 7px;
+                        vertical-align: top;
+                    }
+                    table.systemz-report-header td {
+                        padding: 5px;
+                    }
+                    .systemz-request-report {
+                        font-family: 'Times-Roman', serif;
+                    }
+                    .systemz-request-report {
+                        font-size: 1.15rem;
+                    }
+                    .systemz-comment {
+                        padding: 7px;
+                        margin-top: 17px;
+                        margin-bottom: 5px;
+                    }
+                    .table-border-full td, .table-border-full th {
+                        border: 1px solid black;
+                    }
+                    .border-bottom-dots {
+                        border-bottom: 1px dotted black;
+                        height: 30pt;
+                    }
+                    .systemz-signature {
+                        border-bottom: 2px solid black;
+                        margin-top: 30px;
+                        height: 70pt;
+                        vertical-align: top;
+                    }
+                    .systemz-logo {
+                        max-width: 90%;
+                    }
+                    .systemz-report-title {
+                        position: relative;
+                        margin-top: 30pt;
+                    }
+                    .systemz-approval-icon {
+                        width: 17%;
+                        position: absolute;
+                        top: -20pt;
+                        right: 20pt;
+                    }
+                    .systemz-approval-icon img {
+                        width: 100%;
+                    }
+                    .systemz-page {
+                        page-break-after: always;
+                    }
+                    .systemz-page:last-child {
+                        page-break-after: avoid;
+                    }
+                    .mb-2 {
+                        margin-bottom: 10pt;
+                    }
+                    .mb-3 {
+                        margin-bottom: 15pt;
+                    }
+                    .systemz-reason-protected {
+                        color: grey;
+                        font-style: italic;
+                    }
+                    .systemz-reason-protected > .lock {
+                        background: grey;
+                        border-radius: 1px;
+                        width: 16px;
+                        height: 10px;
+                        margin-top: 14px;
+                        position: relative;
+                        display: inline-block;
+                    }
+                    .systemz-reason-protected > .lock:before {
+                        content: "";
+                        display: block;
+                        position: absolute;
+                        border: 2px solid grey;
+                        top: -8px;
+                        left: 2px;
+                        width: 8px;
+                        height: 10px;
+                        border-radius: 20px 20px 0 0;
+                    }
+                </style>
+                <t t-set="o" t-value="o.with_context(lang=lang)"/>
+                <div class="page systemz-request-report">
+                    <div class="text-center mb-3 text-title">
+                        <h2>NỘI DUNG Ý KIẾN</h2>
+                    </div>
+                    <div t-foreach="requests" t-as="request" class="systemz-page">
+                        <table>
+                            <tr>
+                                <td class="text-bold" width="30%">
+                                    Mã công việc
+                                </td>
+                                <td width="70%">: <span class="text-bold" t-field="request.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Tên loại công việc
+                                </td>
+                                <td>: <span t-field="request.category_id"/></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Phòng ban thực hiện
+                                </td>
+                                <td>: <span t-esc="'[' + request.assign_department.code + '] ' + request.assign_department.name"/></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    SLA
+                                </td>
+                                <td>: <span t-esc="request.get_bas_limit_time_format(request.bas_limit_time)"/></td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    Deadline
+                                </td>
+                                <td>: <span t-esc="request.format_datetime(request.deadline_date)"/></td>
+                            </tr>
+                            <tr>
+                                <td colspan="2" class="border-full">
+                                    <div class="text-bold mb-2">Nội dung ý kiến:</div>
+                                    <t t-foreach="request.action_reason_ids" t-as="action_reason">
+                                        <div><b><span t-field="action_reason.user_id"/></b> <span t-esc="request.format_datetime(action_reason.action_date)"/></div>
+                                        <div>
+                                            <span t-if="not request.is_protected_action_reason()" t-field="action_reason.reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                            <span t-else="" class="systemz-reason-protected"><div class="lock"/> Nội dung bảo mật</span>
+                                        </div>
+                                    </t>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </t>
+        </template>
+
+        <template id="report_request_results">
+            <t t-call="web.html_container">
+                <t t-foreach="docs" t-as="o">
+                    <t t-set="lang" t-value="o.partner_id.lang or o.company_id.partner_id.lang"/>
+                    <t t-call="ai_request_api.request_results_template" t-lang="lang"/>
+                </t>
+            </t>
+        </template>
+
+        <record id="paperformat_request_result_report" model="report.paperformat">
+            <field name="name">SystemZ Request's Result Report</field>
+            <field name="default" eval="False" />
+            <field name="format">A4</field>
+            <field name="orientation">Portrait</field>
+            <field name="margin_top">15</field>
+            <field name="margin_bottom">15</field>
+            <field name="margin_left">15</field>
+            <field name="margin_right">15</field>
+            <field name="header_line" eval="False"/>
+            <field name="header_spacing">0</field>
+            <field name="dpi">90</field>
+        </record>
+
+        <record id="report_request_results_action" model="ir.actions.report">
+            <field name="name">Request's Results Report</field>
+            <field name="model">request.request</field>
+            <field name="report_type">qweb-pdf</field>
+            <field name="report_name">ai_request_api.report_request_results</field>
+            <field name="report_file">ai_request_api.report_request_results</field>
+            <field name="print_report_name">'%s_%s' % (object.name, object.name_request)</field>
+            <field name="paperformat_id" ref="paperformat_request_result_report"/>
+            <field name="binding_model_id" ref="model_request_request"/>
+            <field name="binding_type">report</field>
+            <field name="groups_id" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        </record>
+
+    </data>
+</odoo>

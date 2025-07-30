@@ -1,0 +1,49 @@
+import { makeStyles } from '@material-ui/styles';
+import { colors } from '@constants/colors';
+
+export default makeStyles((theme) => ({
+    formControl: {
+        '& .MuiOutlinedInput-root': {
+            marginTop: 0,
+            marginBottom: 0,
+            borderRadius: 20,
+            height:40,
+            backgroundColor:'#FFFFFF'
+        },
+        '& .select__single-value--is-disabled':{
+            color: "#000",
+        },
+        width: '100%',
+    },
+    textErrorForm: {
+        fontStyle: 'italic',
+        color: colors.pink,
+        fontSize: 12,
+        marginTop: 0,
+    },
+    menu: {
+        height: 300,
+        overflowX: 'hidden',
+        overflowY: 'auto',
+    },
+    title:{
+        fontSize: 14,
+        color: '#000000',
+        fontWeight: 400
+    },
+    titleVertical: {
+        color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+    },
+    required: {
+        color: colors.pink
+    },
+    formControlDisable: {
+        "& .select__indicator":{
+            display:'none'
+        }
+    },
+    BoxCheckboxDepartment:{
+        display:'flex',
+        alignItems:'center',
+    },
+}));

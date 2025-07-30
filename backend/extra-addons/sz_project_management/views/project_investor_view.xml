@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="project_investor_view_tree" model="ir.ui.view">
+            <field name="name">project.investor.view.tree</field>
+            <field name="model">project.investor</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="business_place_code"/>
+                    <field name="is_contractor"/>
+                    <field name="company_code"/>
+                    <field name="address"/>
+                    <field name="tax_number"/>
+                    <field name="last_sync_systemz_date"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="project_investor_view_form" model="ir.ui.view">
+            <field name="name">project.investor.view.form</field>
+            <field name="model">project.investor</field>
+            <field name="arch" type="xml">
+                <form>
+<!--                    <header>-->
+<!--                        <button name="_synchronize_investor" type="object" string="Update" class="btn-primary"/>-->
+<!--                    </header>-->
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <field name="business_place_code"/>
+                            <field name="active"/>
+                            <field name="is_contractor"/>
+                            <field name="company_code"/>
+                            <field name="tax_number"/>
+                            <field name="address"/>
+                            <field name="last_sync_systemz_date"/>
+                        </group>
+                        <notebook>
+                            <page name="branch_project_id" string="Dự án">
+                                <field name="project_id" readonly="1">
+                                    <tree editable="bottom">
+                                        <field name="name"/>
+                                        <field name="code"/>
+                                        <field name="name_sap"/>
+                                        <field name="level"/>
+                                        <field name="type"/>
+                                        <field name="region"/>
+                                        <field name="fund_center"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page name="history_ids_page" string="Lịch sử">
+                                <field name="history_ids">
+                                    <tree>
+                                        <field name="create_date"/>
+                                        <field name="action_from"/>
+                                        <field name="create_uid"/>
+                                        <field name="description"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="project_investor_search" model="ir.ui.view">
+            <field name="name">project.investor.search</field>
+            <field name="model">project.investor</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="business_place_code"/>
+                    <field name="is_contractor"/>
+                    <field name="last_sync_systemz_date"/>
+                    <separator/>
+                    <filter name="filter_is_contractor_false"
+                            string="Không Là Tổng Thầu"
+                            domain="[('is_contractor', '=', False)]"/>
+                    <filter name="filter_is_contractor_true"
+                            string="Là Tổng Thầu"
+                            domain="[('is_contractor', '=', True)]"/>
+                    <separator/>
+                    <group expand="0" string="Group By">
+                        <filter string="Is Contractor" name="group_is_contractor"
+                                context="{'group_by':'is_contractor'}"/>
+                        <separator/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="project_investor_action" model="ir.actions.act_window">
+            <field name="name">Project Investor</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">project.investor</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="template_mail_warning_request_before_deadline_notification" model="mail.template">
+        <field name="name">Notify cảnh báo công việc sắp đến hạn</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="auto_delete">True</field>
+        <field name="bas_type">warning_request_before_deadline</field>
+        <field name="is_noti">True</field>
+        <field name="subject">Công việc sắp đến hạn</field>
+        <field name="body_html" type="html"><p>${object.get_request_name_str()} - Một công việc sắp đến hạn deadline: ${object.name_request}</p></field>
+        <field name="partner_to">${object.user_id.id}</field>
+    </record>
+    <record id="template_mail_warning_request_over_deadline_notification" model="mail.template">
+        <field name="name">Notify thông báo công việc quá hạn</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="auto_delete">True</field>
+        <field name="bas_type">warning_request_over_deadline</field>
+        <field name="is_noti">True</field>
+        <field name="subject">Công việc đã quá hạn</field>
+        <field name="body_html" type="html"><p>${object.get_request_name_str()} - Một công việc đã quá hạn deadline: ${object.name_request}</p></field>
+        <field name="partner_to">${object.user_id.id}</field>
+    </record>
+</odoo>

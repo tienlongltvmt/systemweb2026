@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_fund,Access Fund,model_request_fund,ai_request_fund.request_fund_access,1,1,1,1
+access_request_fund_line,Access Fund,model_request_fund_line,ai_request_fund.request_fund_access,1,1,1,1
+access_request_summary,Access Fund,model_request_fund_summary,ai_request_fund.request_fund_access,1,0,0,0

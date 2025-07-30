@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="request_action_reason_tree_view" model="ir.ui.view">
+        <field name="name">request.action.reason.view</field>
+        <field name="model">request.action.reason</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="request_id"/>
+                <field name="user_id"/>
+                <field name="reason"/>
+                <field name="action_type"/>
+                <field name="action_date"/>
+                <field name="attachment_ids"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="request_action_reason_form_view" model="ir.ui.view">
+        <field name="name">request.action.reason.form.view</field>
+        <field name="model">request.action.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="request_id"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="action_type"/>
+                            <field name="action_date"/>
+                        </group>
+                    </group>
+                    <field name="attachment_ids"/>
+                    <field name="reason"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_systemz_request_reason" model="ir.actions.act_window">
+            <field name="name">Request Reason</field>
+            <field name="res_model">request.action.reason</field>
+            <field name="context">{}</field>
+            <field name="domain">[]</field>
+            <field name="view_mode">tree,form</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="systemz_request_reason_menuitem"
+                  action="action_systemz_request_reason"
+                  parent="generic_request.menu_configuration_requests"
+                  sequence="90"
+                  name="Request Action Reason"/>
+</odoo>

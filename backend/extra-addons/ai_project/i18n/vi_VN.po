@@ -1,0 +1,695 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* ai_project
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0-20210720\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2022-03-04 11:50+0000\n"
+"PO-Revision-Date: 2022-03-04 11:50+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__code
+msgid ""
+"\n"
+" -Mã dự án cấp 1 gồm 4 ký tự: GXXX, trong đó G tương ứng với mã cấp 1/Profit Center Group, XXX là 3 số lũy tiến từ 001-999.\n"
+" -Mã cấp 2 (mã tiểu dự án) gồm 4 ký tự:YYYY, từ 0001-9999. \n"
+" -Mã cấp 3 (hạng mục/công trình), quy ước: 08 ký tự dưới dạng AAYYYYZZ\n"
+" AA: Thuộc tính của dự án, trong đó:\n"
+" BD: hạng mục hình thành BĐS để bán;\n"
+" XD: hạng mục hình thành tài sản cố định;\n"
+" Tx: dự án thực hiện bởi tổng thầu, x là số thứ tự của tổng thầu;\n"
+" YYYY: Mã tiểu dự án cấp 2 (được lấy theo mã tiếu dự án cấp 2 ở trên)\n"
+" ZZ: Đánh số thứ tự lần lượt theo từng hạng mục công trình của tiểu dự án cấp 2"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__project_level__01
+msgid "01. Dự án trọng điểm cấp tập đoàn"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__project_level__02
+msgid "02. Dự án cấp khối"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__project_level__03
+msgid "03. Dự án cấp vùng"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__project_level__04
+msgid "04. Dự án cấp đơn vị"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__active
+#: model:ir.model.fields,field_description:ai_project.field_project_type__active
+msgid "Active"
+msgstr "Hiệu lực"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__active_date_from
+msgid "Active Date From"
+msgstr "Hiệu lực từ"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__active_date_to
+msgid "Active Date To"
+msgstr "Hiệu lực đến"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Active date from"
+msgstr "Hiệu lực từ"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_ids
+msgid "Activities"
+msgstr "Các hoạt động"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__actual_fund_amount_total
+msgid "Actual Fund Amount Total"
+msgstr "Tổng ngân sách thực tế"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__actual_end_date
+msgid "Actual end date"
+msgstr "Ngày kết thúc DA thực tế"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__actual_start_date
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Actual start date"
+msgstr "Ngày bắt đầu DA thực tế"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Approve"
+msgstr "Duyệt"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__attachment_ids
+msgid "Attachment"
+msgstr "Đính kèm"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_attachment_count
+msgid "Attachment Count"
+msgstr "Số lượng đính kèm"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Attachments"
+msgstr "Các đính kèm"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__cancel
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__child_ids
+msgid "Child Project"
+msgstr "Dự án con"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Childs"
+msgstr "Các DA con"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Chủ đề"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__closed
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Closed"
+msgstr "Đóng"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__code
+msgid "Code"
+msgstr "Mã"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Completed"
+msgstr "Hoàn thành"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Create task"
+msgstr "Tạo task"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__create_uid
+msgid "Created by"
+msgstr "Người tạo"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__create_date
+msgid "Created on"
+msgstr "Ngày tạo"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee__department_id
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__department_id
+msgid "Department"
+msgstr "Phòng ban"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__description
+msgid "Description"
+msgstr "Giới thiệu"
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__project_level
+msgid "Determines level of project"
+msgstr "Xác định cấp dự án"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__director_id
+msgid "Director"
+msgstr "Giám đốc"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee__display_name
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__display_name
+#: model:ir.model.fields,field_description:ai_project.field_project_type__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__doing
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Doing"
+msgstr "Bắt đầu"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__draft
+msgid "Draft"
+msgstr "Dự thảo"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__project_employee_ids
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__request_ids
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Employee"
+msgstr "Nhân sự"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__employee_domain_ids
+msgid "Employee Domain"
+msgstr ""
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only approve projects you are the project director"
+msgstr "Lỗi: bạn chỉ có thể duyệt dự án mà bạn là giám đốc"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only cancel projects you are the project director"
+msgstr "Lỗi: bạn chỉ có thể hủy dự án mà bạn là giám đốc"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only closed projects you are the project director"
+msgstr "Lỗi: Bạn chỉ có thể đóng dự án bạn là giám đốc"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only completed projects you are the project director"
+msgstr "Lỗi: bạn chỉ có thể hoàn thành dự án mà bạn là giám đốc"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only doing projects you are the project manager"
+msgstr "Lỗi: bạn chỉ có thể đang thực hiện dự án bạn là quản lý"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You can only hold projects you are the project director"
+msgstr "Lỗi: bạn chỉ có thể tạm dừng dự án bạn là giám đốc"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid ""
+"Error: You can only submit projects created by you or you are the project "
+"manager"
+msgstr ""
+"Lỗi: bạn chỉ có thể gửi phê duyệt dự án bạn tạo hoặc bạn là quản lý dự án"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can approve waiting approve projects"
+msgstr "Lỗi: bạn chỉ có thể duyệt dự án đang chờ phê duyệt"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can cancel doing or hold projects"
+msgstr "Lỗi: bạn chỉ có thể hủy dự án đang thực hiện hoặc tạm dừng"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can closed completed projects"
+msgstr "Lỗi: bạn chỉ có thể đóng dự án đã hoàn thành"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can completed doing projects"
+msgstr "Lỗi: bạn chỉ có thể hoàn thành dự án đang thực hiện"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can doing for approved or hold projects"
+msgstr ""
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can hold doing projects"
+msgstr "Lỗi: bạn chỉ có thể tạm dừng dự án đang thực hiện"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can reject waiting approve projects"
+msgstr "Lỗi: bạn chỉ có thể từ chối dự án đang chờ phê duyệt"
+
+#. module: ai_project
+#: code:addons/ai_project/models/project.py:0
+#, python-format
+msgid "Error: You only can send approval draft projects"
+msgstr "Lỗi: bạn chỉ có thể gửi phê duyệt dự án dự thảo"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__estimate_end_date
+msgid "Estimate end date"
+msgstr "Ngày kết thúc DA dự kiến"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__estimate_start_date
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Estimate start date"
+msgstr "Ngày bắt đầu DA dự kiến"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_channel_ids
+msgid "Followers (Channels)"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__fund_amount_total
+msgid "Fund Amount Total"
+msgstr "Tổng ngân sách"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__hold
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Hold"
+msgstr "Tạm dừng"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee__id
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__id
+#: model:ir.model.fields,field_description:ai_project.field_project_type__id
+msgid "ID"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_needaction
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_unread
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_has_error
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_is_follower
+msgid "Is Follower"
+msgstr "Là người theo dõi"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__is_dtxdcb_project
+msgid "Is ĐTXDCB Project"
+msgstr "Là dự án ĐTXDCB"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee____last_update
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management____last_update
+#: model:ir.model.fields,field_description:ai_project.field_project_type____last_update
+msgid "Last Modified on"
+msgstr "Sửa lần cuối vào"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_main_attachment_id
+msgid "Main Attachment"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__manager_id
+msgid "Manager"
+msgstr "Quản lý"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__member_user_ids
+msgid "Member User"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__milestone_ids
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Milestone"
+msgstr "Cột mốc"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__my_activity_date_deadline
+msgid "My Activity Deadline"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_project_type__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_needaction_counter
+msgid "Number of messages which requires an action"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__message_unread_counter
+msgid "Number of unread messages"
+msgstr ""
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Other"
+msgstr "Khác"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__parent_domain_ids
+msgid "Parent Domain"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__parent_id
+msgid "Parent Project"
+msgstr "Dự án cha"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__partner_id
+msgid "Partner"
+msgstr "Nhà thầu"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__approved
+msgid "Project Approved"
+msgstr "Đã duyệt"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__code
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Project Code"
+msgstr "Mã dự án"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__completed
+msgid "Project Completed"
+msgstr "Đã hoàn thành"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__project_level
+msgid "Project Level"
+msgstr "Cấp dự án"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__name
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Project Name"
+msgstr "Tên dự án"
+
+#. module: ai_project
+#: model:ir.actions.act_window,name:ai_project.project_type_action
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__project_type
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__project_type_id
+#: model:ir.ui.menu,name:ai_project.menu_project_type_action
+msgid "Project Type"
+msgstr "Loại dự án"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Reject"
+msgstr "Từ chối"
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__reject
+msgid "Rejected"
+msgstr "Đã từ chối"
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_employee__user_id
+msgid "Related user name for the resource to manage its access."
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__project_count_request
+msgid "Request Count"
+msgstr "Sl yêu cầu"
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Requests"
+msgstr "Các task"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__activity_user_id
+msgid "Responsible User"
+msgstr "Người chịu trách nhiệm"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__service_id
+msgid "Service"
+msgstr "Dịch vụ"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: ai_project
+#: model_terms:ir.ui.view,arch_db:ai_project.project_management_view_form
+msgid "Subbmit to waiting approval"
+msgstr "Gửi phê duyệt"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__type_id
+msgid "Type"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__type_id
+msgid "Type of project"
+msgstr "Loại dự án"
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_unread
+msgid "Unread Messages"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__message_unread_counter
+msgid "Unread Messages Counter"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee__user_id
+msgid "User"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields.selection,name:ai_project.selection__bas_project_management__state__waiting_approve
+msgid "Waiting Approve"
+msgstr "Chờ phê duyệt"
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_management__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,help:ai_project.field_bas_project_management__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model.fields,field_description:ai_project.field_bas_project_employee__email
+msgid "Work Email"
+msgstr "email công việc"
+
+#. module: ai_project
+#: model:ir.model,name:ai_project.model_bas_project_employee
+msgid "bas.project.employee"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model,name:ai_project.model_bas_project_management
+msgid "bas.project.management"
+msgstr ""
+
+#. module: ai_project
+#: model:ir.model,name:ai_project.model_project_type
+msgid "project.type"
+msgstr ""

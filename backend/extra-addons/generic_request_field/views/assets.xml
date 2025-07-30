@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="assets_backend" name="Generic Request Fields Assets" inherit_id="web.assets_backend">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/generic_request_field/static/src/js/fields_widget.js"></script>
+            <link rel="stylesheet"
+                  type="text/less"
+                  href='/generic_request_field/static/src/less/request_field.less'/>
+        </xpath>
+    </template>
+</odoo>
+

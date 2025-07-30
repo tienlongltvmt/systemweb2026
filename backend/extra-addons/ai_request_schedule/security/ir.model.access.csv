@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_request_schedule_group_admin,request.schedule,model_request_schedule,base.group_system,1,1,1,1
+access_request_schedule_group_schedule_recurring_requests,request.schedule,model_request_schedule,group_schedule_recurring_requests,1,1,1,0
+access_request_schedule_group_user,request.schedule,model_request_schedule,base.group_user,1,0,0,0
+
+access_schedule_week_day_group_admin,schedule.week.day,model_schedule_week_day,base.group_system,1,1,1,1
+access_schedule_week_day_group_schedule_recurring_requests,schedule.week.day,model_schedule_week_day,group_schedule_recurring_requests,1,1,1,0
+access_schedule_week_day_group_user,schedule.week.day,model_schedule_week_day,base.group_user,1,0,0,0
+
+access_schedule_month_day_group_admin,schedule.month.day,model_schedule_month_day,base.group_system,1,1,1,1
+access_schedule_month_day_group_schedule_recurring_requests,schedule.month.day,model_schedule_month_day,group_schedule_recurring_requests,1,1,1,0
+access_schedule_month_day_group_user,schedule.month.day,model_schedule_month_day,base.group_user,1,0,0,0
+
+access_schedule_month_group_admin,schedule.month,model_schedule_month,base.group_system,1,1,1,1
+access_schedule_month_group_schedule_recurring_requests,schedule.month,model_schedule_month,group_schedule_recurring_requests,1,1,1,0
+access_schedule_month_group_user,schedule.month,model_schedule_month,base.group_user,1,0,0,0

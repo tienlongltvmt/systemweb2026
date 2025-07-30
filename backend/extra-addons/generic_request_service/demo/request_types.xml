@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="generic_request.request_type_access" model="request.type">
+        <field name="service_ids" eval="[(4, ref('generic_service.generic_service_default'))]"/>
+    </record>
+    <record id="generic_request.request_type_non_ascii" model="request.type">
+        <field name="service_ids" eval="[(4, ref('generic_service.generic_service_default'))]"/>
+    </record>
+    <record id="generic_request.request_type_sequence" model="request.type">
+        <field name="service_ids" eval="[(4, ref('generic_service.generic_service_default'))]"/>
+    </record>
+    <record id="generic_request.request_type_simple" model="request.type">
+        <field name="service_ids" eval="[(4, ref('generic_service.generic_service_default'))]"/>
+    </record>
+</odoo>

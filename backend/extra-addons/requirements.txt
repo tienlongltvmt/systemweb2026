@@ -1,0 +1,11 @@
+xlrd==1.2.0
+openpyxl==3.0.9
+mistletoe==0.8.2            # 18/02/2022
+html2text==2020.1.16        # 18/02/2022
+bs4==0.0.1                  # 18/02/2022
+azure-storage-blob==12.13.0
+python-magic==0.4.20
+shareplum==0.5.1
+grpcio-tools==1.48.2
+pycryptodome==3.16.0
+langcodes==3.3.0

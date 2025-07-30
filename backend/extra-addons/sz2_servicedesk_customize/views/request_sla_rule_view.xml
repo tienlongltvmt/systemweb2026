@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="request_sla_rule_view_form_button_config">
+        <field name="name">request_sla_rule_view_form_button_config</field>
+        <field name="model">request.sla.rule</field>
+        <field name="inherit_id" ref="generic_request_sla.generic_request_sla_rule_view_form"/>
+        <field name="arch" type="xml">
+            <field name="sequence" position="before">
+                <button name="action_update_khanh"
+                        type="object" string="button cho khanh bam chi dung 1 lan, nho back up db + test truoc"
+                        class="oe_highlight"/>
+                <field name="categ_line_ids" widget="many2many_tags" invisible="1"/>
+                <field name="bas_categ_line_id" domain="[('id', 'in', categ_line_ids)]"/>
+            </field>
+<!--            <xpath expr="//field[@name='rule_line_ids']//tree//field[@name='limit_time']" position="after">-->
+<!--                <button name="open_config"-->
+<!--                        type="object" string="Open tag config"-->
+<!--                        class="oe_highlight"/>-->
+<!--            </xpath>-->
+<!--            <field name="rule_line_ids" position="attributes">-->
+<!--                <attribute name="invisible">1</attribute>-->
+<!--            </field>-->
+            <xpath expr="//div[@name='line_description']" position="after">
+                <notebook>
+                    <page string="Details">
+                        <field name="line_ids" force_save="1">
+                            <tree editable="bottom">
+                                <field name="stage_id"/>
+                                <field name="r_department_id"/>
+                                <field name="type_id"/>
+                                <field name="categ_ids" widget="many2many_tags"/>
+                                <field name="attr_value_ids" widget="many2many_tags"/>
+                                <field name="department_id"/>
+                                <field name="step"/>
+                                <button name="open_config_tag_line"
+                                        type="object" string="Open config"
+                                        class="oe_highlight"/>
+                            </tree>
+                        </field>
+                    </page>
+                </notebook>
+            </xpath>
+<!--            <field name="rule_line_ids" position="after">-->
+<!--                <notebook>-->
+<!--                    <page string="Details">-->
+<!--                        <field name="line_ids" force_save="1">-->
+<!--                            <tree editable="bottom">-->
+<!--                                <field name="stage_id"/>-->
+<!--                                <field name="r_department_id"/>-->
+<!--                                <field name="type_id"/>-->
+<!--                                <field name="categ_ids" widget="many2many_tags"/>-->
+<!--                                <field name="attr_value_ids" widget="many2many_tags"/>-->
+<!--                                <field name="department_id"/>-->
+<!--                                <field name="step"/>-->
+<!--                                <button name="open_config_tag_line"-->
+<!--                                        type="object" string="Open config"-->
+<!--                                        class="oe_highlight"/>-->
+<!--                            </tree>-->
+<!--                        </field>-->
+<!--                    </page>-->
+<!--                </notebook>-->
+<!--            </field>-->
+        </field>
+    </record>
+</odoo>

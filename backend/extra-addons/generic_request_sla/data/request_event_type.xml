@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="event_type_sla_failed" model="request.event.type">
+        <field name="name">SLA Failed</field>
+        <field name="code">sla_failed</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="event_type_sla_warning" model="request.event.type">
+        <field name="name">SLA Warning</field>
+        <field name="code">sla_warning</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+</odoo>

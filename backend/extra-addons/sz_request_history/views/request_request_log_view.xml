@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_request_log_view_tree" model="ir.ui.view">
+            <field name="name">request.request.log.view.tree</field>
+            <field name="model">request.request.log</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="timelog"/>
+                    <field name="user_id"/>
+                    <field name="name"/>
+                    <field name="request_id"/>
+                    <field name="action_type"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_request_log_view_form" model="ir.ui.view">
+            <field name="name">request.request.log.view.form</field>
+            <field name="model">request.request.log</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="user_id"/>
+                                <field name="request_id" options="{'no_create': True}"/>
+                                <field name="action_type"/>
+                            </group>
+                            <group>
+                                <field name="timelog"/>
+                                <field name="name"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_request_log_search" model="ir.ui.view">
+            <field name="name">request.request.log.search</field>
+            <field name="model">request.request.log</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="request_id"/>
+                    <field name="user_id"/>
+                    <separator/>
+                    <filter name="filter_action_create"
+                            string="Action Create"
+                            domain="[('action_type', '=', 'action_create')]"/>
+                    <filter name="filter_action_create_subrequest"
+                            string="Action Create"
+                            domain="[('action_type', '=', 'action_create_subrequest')]"/>
+                    <filter name="filter_action_start"
+                            string="Action Start"
+                            domain="[('action_type', '=', 'action_start')]"/>
+                    <filter name="filter_action_refuse"
+                            string="Action Refuse"
+                            domain="[('action_type', '=', 'action_refuse')]"/>
+                    <filter name="filter_action_reject"
+                            string="Action Reject"
+                            domain="[('action_type', '=', 'action_reject')]"/>
+                    <filter name="filter_action_done"
+                            string="Action Done"
+                            domain="[('action_type', '=', 'action_done')]"/>
+                    <filter name="filter_action_wait_done"
+                            string="Action Wait Done"
+                            domain="[('action_type', '=', 'action_wait_done')]"/>
+                    <filter name="filter_action_confirm_done"
+                            string="Action Confirm Done"
+                            domain="[('action_type', '=', 'action_confirm_done')]"/>
+                    <filter name="filter_action_cancel"
+                            string="Action Cancel"
+                            domain="[('action_type', '=', 'action_cancel')]"/>
+                    <filter name="filter_action_offer_change_sla"
+                            string="Action Offer Change Sla"
+                            domain="[('action_type', '=', 'action_offer_change_sla')]"/>
+                    <filter name="filter_action_confirm_change_sla"
+                            string="Action Confirm Change Sla"
+                            domain="[('action_type', '=', 'action_confirm_change_sla')]"/>
+                    <filter name="filter_action_update"
+                            string="Action Update"
+                            domain="[('action_type', '=', 'action_update')]"/>
+                    <filter name="filter_action_reassign"
+                            string="Action Reassign"
+                            domain="[('action_type', '=', 'action_reassign')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Action Type" name="group_action_type" context="{'group_by':'action_type'}" />
+                        <separator/>
+                        <filter string="Request ID" name="group_request_id" context="{'group_by':'request_id'}" />
+                        <separator/>
+                        <filter string="Request ID" name="group_user_id" context="{'group_by':'user_id'}" />
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_attribute_value_view_tree">
+        <field name="name">bas_attribute_value_view_tree</field>
+        <field name="model">bas.attribute.value</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+<!--                <field name="time_active"/>-->
+                <field name="from_active"/>
+                <field name="to_active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_attribute_value_view_form">
+        <field name="name">bas_attribute_value_view_form</field>
+        <field name="model">bas.attribute.value</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+<!--                            <field name="time_active"/>-->
+                            <field name="from_active"/>
+                            <field name="to_active"/>
+                            <field name="active" invisible="1"/>
+                            <field name="is_number_value"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="condition_value_lines" string="Chi tiết giá trị thuộc tính" attrs="{'invisible': [('is_number_value', '=', False)]}">
+                            <field name="condition_value_lines">
+                                <tree editable="bottom">
+                                    <field name="attribute_value_id" invisible="1"/>
+                                    <field name="condition"/>
+                                    <field name="condition_value" width="0.5"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_attribute_value">
+        <field name="name">Attributes Value</field>
+        <field name="res_model">bas.attribute.value</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+<!--    <menuitem id="menu_bas_attribute_value"-->
+<!--              parent="generic_request.menu_configuration_requests"-->
+<!--              action="action_bas_attribute_value"-->
+<!--              sequence="16"-->
+<!--              name="Attributes Value"/>-->
+
+</odoo>

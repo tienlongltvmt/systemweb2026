@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_api_synchronize_log_base_user,sap.api.synchronize.log base_user,model_sap_api_synchronize_log,base.group_user,1,1,0,0
+access_bas_import_sap_base_user,bas.import.sap base_user,model_bas_import_sap,base.group_user,1,1,1,1
+access_bas_import_sap_log_base_user,bas.import.sap.log base_user,model_bas_import_sap_log,base.group_user,1,1,0,0
+access_daily_sap_sync_log_base_user,daily.sap.sync.log base_user,model_daily_sap_sync_log,base.group_user,1,0,0,0
+access_daily_sap_sync_log_group_system,daily.sap.sync.log group_system,model_daily_sap_sync_log,base.group_system,1,1,1,0
+access_sap_update_queue_group_system,sap_update_queue group_system,model_sap_update_queue,base.group_system,1,1,1,0
+access_sap_update_queue_line_group_system,sap_update_queue_line_group_system,model_sap_update_queue_line,base.group_system,1,1,1,0
+access_hr_employee_position_base_user,hr_employee_position base_user,model_hr_employee_position,base.group_user,1,0,0,0
+access_hr_employee_position_group_system,hr_employee_position group_system,model_hr_employee_position,base.group_system,1,1,1,0
+access_sap_error_data_log_user,sap_error_data_log group_user,model_sap_error_data_log,base.group_user,1,0,0,0
+access_sap_error_data_log_system,sap_error_data_log group_system,model_sap_error_data_log,base.group_system,1,1,1,1

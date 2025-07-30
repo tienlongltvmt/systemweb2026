@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="systemz_ir_config_parameter_form_view_inherit" model="ir.ui.view">
+            <field name="name">SystemZ Config Parameter Form view</field>
+            <field name="model">ir.config_parameter</field>
+            <field name="inherit_id" ref="base.view_ir_config_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='value']" position="after">
+                    <field name="environment_variable"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

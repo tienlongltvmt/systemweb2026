@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <menuitem id="voc_root_menu"
+                  name="VOC"
+                  sequence="55"
+                  groups="voc_group_user"/>
+
+        <menuitem id="voc_configurations_parent_menu"
+                  name="Configurations"
+                  parent="voc_root_menu"
+                  sequence="10"
+                  groups="voc_group_admin"/>
+
+        <menuitem id="voc_assessment_parent_menu"
+                  name="Assessments"
+                  parent="voc_root_menu"
+                  sequence="20"
+                  groups="voc_group_user"/>
+    </data>
+</odoo>

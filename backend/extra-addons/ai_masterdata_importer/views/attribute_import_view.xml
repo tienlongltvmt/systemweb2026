@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="attribute_import_tree" model="ir.ui.view">
+        <field name="name">attribute.import.tree</field>
+        <field name="model">attribute.import</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" />
+                <field name="date_action" />
+                <field name="file" />
+                <field name="state" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="attribute_import_form" model="ir.ui.view">
+        <field name="name">attribute.import.form</field>
+        <field name="model">attribute.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button type="object" name="update_attribute" string="Cập nhật dữ liệu"
+                            class="oe_highlight" attrs="{'invisible': [('state', '=', 'posted')]}" />
+                    <field name="state" widget="statusbar" statusbar_visible="new,posted"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="template_file_url" widget="url" readonly="1" />
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name" />
+                            <field name="date_action" />
+                            <field name="user_id" />
+                        </group>
+                        <group>
+                            <field name="file" filename="file_name" attrs="{'readonly': [('state', '=', 'posted')]}" />
+                            <field name="file_name" invisible="1" />
+                        </group>
+                    </group>
+                    <div class="text-center">
+                            <button name="generate_data_file" type="object" string="Nhập dữ liệu"
+                                    class="oe_highlight" attrs="{'invisible': [('state', '=', 'posted')]}" />
+                    </div>
+                    <br />
+                    <field name="bas_attribute_import_ids" attrs="{'readonly': [('state', '=', 'posted')]}">
+                        <tree>
+                            <field name="name" />
+                            <field name="code" />
+                            <field name="value_name" />
+                            <field name="value_code" />
+                            <field name="log" />
+                        </tree>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="attribute_import_action" model="ir.actions.act_window">
+        <field name="name">Import thuộc tính</field>
+        <field name="res_model">attribute.import</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                Thêm file thuộc tính!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_attribute_import"
+              action="attribute_import_action"
+              parent="ai_masterdata.menu_additional_import"
+              sequence="0" />
+</odoo>

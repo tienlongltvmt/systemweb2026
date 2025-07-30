@@ -1,0 +1,26 @@
+.emoji-sizer{
+    width: 20px;
+    height: 20px;
+    margin: 0 2px;
+} 
+.emoji-outer{
+    display: inline-block;
+    overflow: hidden;
+    letter-spacing: 50px;
+    color: transparent;
+    text-shadow: none;
+}
+.div-emoji{
+    display: inline-flex;
+    pointer-events: none;
+    user-select: all;
+    background-size: 20px 20px;
+}
+.span-emoji{
+    white-space: pre-wrap;
+}
+.emoji-comment{
+    width: 20px !important;
+    height: 20px !important;
+}
+

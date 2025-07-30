@@ -1,0 +1,14 @@
+<odoo>
+    <data noupdate="0">
+        <record id="mongodb_connector_insider_news_comment" model="mongodb.connector">
+            <field name="name">Insider news comment</field>
+            <field name="code">insider_news_comment</field>
+            <field name="collection">news_management.news_comments</field>
+        </record>
+        <record id="mongodb_connector_counters" model="mongodb.connector">
+            <field name="name">Counters</field>
+            <field name="code">counters</field>
+            <field name="collection">systemz.counters</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="message_request_notification__request_info_service"
+        inherit_id="generic_request.message_request_notification__request_info">
+        <xpath expr="//tr[hasclass('request-info-category')]" position="before">
+            <tr t-if="object.sudo().service_id" style="vertical-align: top" class="request-info-service">
+                <th style="border-bottom: 1px solid #ccc; text-align: left;">Service</th>
+                <td style="border-bottom: 1px solid #ccc;"><span t-esc="object.sudo().service_id.display_name"/></td>
+            </tr>
+        </xpath>
+    </template>
+</odoo>

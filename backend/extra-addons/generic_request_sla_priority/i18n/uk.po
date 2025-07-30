@@ -1,0 +1,91 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_sla_priority
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 12.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-09-16 11:43+0000\n"
+"PO-Revision-Date: 2019-09-16 11:43+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: generic_request_sla_priority
+#: model_terms:ir.ui.view,arch_db:generic_request_sla_priority.generic_request_sla_priority_rule_view_form
+msgid ""
+"<i>Priority</i>: select a priority. For requests of the selected priority, "
+"the current rule line will be active. If no priority is selected, this rule "
+"applies to requests of any priority."
+msgstr ""
+"<i>Пріоритет</i>: виберіть пріоритет запитів, для яких буде активна дана "
+"лінія. Якщо пріоритет не обрано, ця лінія може застосовуватись для запитів з "
+"будь-яким пріоритетом."
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__5
+msgid "Critical"
+msgstr "Критичний"
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_request__display_name
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_sla_rule_line__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__4
+msgid "High"
+msgstr "Високий"
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_request__id
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_sla_rule_line__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_request____last_update
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_sla_rule_line____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__2
+msgid "Low"
+msgstr "Низький"
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__3
+msgid "Medium"
+msgstr "Середній"
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__0
+msgid "Not set"
+msgstr ""
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields,field_description:generic_request_sla_priority.field_request_sla_rule_line__priority
+msgid "Priority"
+msgstr "Пріоритет"
+
+#. module: generic_request_sla_priority
+#: model:ir.model,name:generic_request_sla_priority.model_request_request
+msgid "Request"
+msgstr "Запит"
+
+#. module: generic_request_sla_priority
+#: model:ir.model,name:generic_request_sla_priority.model_request_sla_rule_line
+msgid "Request SLA Rule Line"
+msgstr "Лінії правила SLA запиту"
+
+#. module: generic_request_sla_priority
+#: model:ir.model.fields.selection,name:generic_request_sla_priority.selection__request_sla_rule_line__priority__1
+msgid "Very Low"
+msgstr "Дуже низький"

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="person_in_charge_view_tree" model="ir.ui.view">
+            <field name="name">person.in.charge.view.tree</field>
+            <field name="model">person.in.charge</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="user_id"/>
+                    <field name="email"/>
+                    <field name="create_date"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="person_in_charge_view_form" model="ir.ui.view">
+            <field name="name">person.in.charge.view.form</field>
+            <field name="model">person.in.charge</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="user_id"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <field name="email"/>
+                            <group>
+                                <field name="active"/>
+                                <field name="create_date"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="person_in_charge_search" model="ir.ui.view">
+            <field name="name">person.in.charge.search</field>
+            <field name="model">person.in.charge</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="user_id"/>
+                    <field name="email"/>
+                    <separator/>
+                    <group expand="0" string="Group By">
+                        <filter string="name" name="name" context="{'group_by':'name'}"/>
+                        <separator/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="person_in_charge_action" model="ir.actions.act_window">
+            <field name="name">Person In Charge</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">person.in.charge</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+    </data>
+</odoo>

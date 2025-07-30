@@ -1,0 +1,168 @@
+import { makeStyles } from '@material-ui/styles';
+import { colors } from '@constants/colors';
+
+export default makeStyles((theme) => ({
+    container: {
+        
+    },
+    headerContainer: {
+        display: 'flex',
+        flexDirection:'column',
+        width: '100%',
+        borderWidth:0,
+        paddingTop:21
+    },
+    headerFilter: {
+        width: '3%',
+        backgroundColor: colors?.lightGray,
+        '& focus': {
+            backgroundColor: colors.mediumGray,
+        },
+        '&:hover': {
+            backgroundColor: colors.mediumGray,
+        },
+    },
+    headerSearch: {
+        width: '97%',
+        display: 'flex',
+        flexDirection:'column',
+        backgroundColor: colors?.smokeWhite,
+        marginLeft:10,
+        paddingLeft: 10, paddingRight: 22,
+        paddingTop:20,paddingBottom:20
+    },
+    headerSelect: {
+        width: '100%',flexWrap: 'wrap',
+        display: 'flex', flexDirection: 'row',
+        alignItems:'center',
+    },
+    headerSearchTitle: {
+        fontSize: 24, fontWeight: '400',
+        color: colors?.black,
+        marginBottom: 25,
+        marginTop:-10
+    },
+    staffInfo: {
+        display: 'flex',alignItems:'center',justifyContent:'space-between',
+        width: '100%', height: 60, backgroundColor: colors?.smokeWhite,
+        paddingLeft:15,paddingRight:20, marginBottom:10
+    },
+    contentDialog: {
+        display:'flex',flexDirection:'column',
+        justifyContent: 'center', alignItems: 'center',
+        paddingBottom:50,
+    },
+    checkCircleIcon: {
+        width:30,height:30
+    },
+    txtNameStaff: {
+        fontSize:16,fontWeight:'500'
+    },
+    txtDepartmentName: {
+        fontSize: 14, fontWeight: '400',
+        color: colors?.darkGray
+    },
+    formInfoStaff: {
+        paddingLeft: 14,
+    },
+    boxRatingStar: {
+        width:'50%',height:121, backgroundColor:colors?.borderGray 
+    },
+    imgAvatar:{
+        width:40,height:40,
+        borderRadius:'50%'
+    },
+    BoxSearchInput: {
+        '& .MuiGrid-root': {
+          height: 32,
+        },
+        '& .MuiFormControl-root': {
+          height: 32,
+        },
+        '& .MuiInputBase-root': {
+          height: '32px !important',
+        },
+      },
+    boxSearchButton:{
+        "& .MuiButtonBase-root":{
+          height:'32px !important',
+          marginBottom:10,
+        }
+    },
+    formImport: {
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingBottom: 50,
+        width: 600,
+        minHeight: 80,
+    },
+    fileSelect: {
+        width: 500,
+        marginTop: 20,
+        textAlign: 'center',
+    },
+    cancel: {
+        marginTop: 30,
+        height: 40,
+        backgroundColor: '#ffffff',
+        color: '#949494',
+        borderRadius: 5,
+        borderWidth: 1,
+        borderColor: '#949494',
+        borderStyle: 'solid',
+        '&:hover': {
+          backgroundColor: '#ffffff',
+          color: '#222',
+        },
+        marginRight: 14,
+        width: 162,
+        cursor: 'pointer',
+    },
+    submitActionBottom: {
+        marginTop: 30,
+        height: 40,
+        backgroundColor: '#007FFF',
+        color: 'white',
+        '&:hover': {
+          backgroundColor: '#007FFF',
+        },
+        borderRadius: 5,
+        width: 162,
+        cursor: 'pointer',
+    },
+    errorStatistic: {
+        margin: 'auto',
+        color: colors?.black,
+        textAlign: 'left',
+        display: 'flex',
+    },
+    errorDetail: {
+        backgroundColor: '#dedad9',
+        borderRadius: '0.25rem',
+        paddingTop: 10,
+        paddingBottom: 10,
+        paddingLeft: 15,
+    },
+    errorLine: {
+        margin: 'auto',
+        color: colors?.red,
+        textAlign: 'left',
+    },
+    submitDownloadErrorBottom: {
+        marginTop: 30,
+        height: 40,
+        backgroundColor: '#007FFF',
+        color: 'white',
+        '&:hover': {
+          backgroundColor: '#007FFF',
+        },
+        borderRadius: 5,
+        width: 162,
+        cursor: 'pointer',
+    },
+    stylePlaceHoler: {
+        color: "#C0C0C0 !important", fontStyle: 'italic'
+    }
+}));

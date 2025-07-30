@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wsd_service_tests"
+              name="Website Service Desk Tests (Service)"
+              inherit_id="web.assets_common">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/crnd_wsd_service/static/src/js/tours/request_new_with_service.js"></script>
+        </xpath>
+    </template>
+
+<!--    <template id="wsd_requests_new_progress"-->
+<!--              inherit_id="crnd_wsd.wsd_requests_new_progress"-->
+<!--              name="New request (progress)">-->
+<!--        <xpath expr="//li[@id='step_category']" position="before">-->
+<!--            <li id="step_service" t-att-class="(step=='service' and 'active') or 'text-muted'">-->
+<!--                Service-->
+<!--                <span/>-->
+<!--            </li>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+<!--    <template id="wsd_requests_new_select_service"-->
+<!--              name="New request (select service)">-->
+<!--        <t t-call="crnd_wsd.wsd_layout">-->
+<!--            <div class="container wsd_request_new">-->
+<!--                <t t-call="crnd_wsd.wsd_request_navigation">-->
+<!--                    <t t-set="request_name" t-value="'new'"/>-->
+<!--                    <t t-call="crnd_wsd.wsd_requests_new_progress">-->
+<!--                        <t t-set="step" t-value="'service'"/>-->
+<!--                    </t>-->
+<!--                </t>-->
+
+<!--                <form id="request_service"-->
+<!--                      t-att-action="keep('/requests/new/step/service')"-->
+<!--                      method="POST">-->
+<!--                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>-->
+
+<!--                    <div class="row">-->
+<!--                        <div class="oe_structure col-sm-12">-->
+<!--                            <h3 class="mt4">Select service</h3>-->
+<!--                        </div>-->
+<!--                    </div>-->
+
+<!--                    <section class="row">-->
+<!--                        <t t-foreach="req_services" t-as="req_service">-->
+<!--                            <div class="col-lg-4 col-sm-6">-->
+<!--                                <h4>-->
+<!--                                    <t t-if="req_service_sel and req_service == req_service_sel">-->
+<!--                                        <input name="service_id"-->
+<!--                                            required="required"-->
+<!--                                            type="radio"-->
+<!--                                            checked="checked"-->
+<!--                                            t-att-value="req_service.id"-->
+<!--                                            aria-label="..."/>-->
+<!--                                    </t>-->
+<!--                                    <t t-else="">-->
+<!--                                        <input name="service_id"-->
+<!--                                            required="required"-->
+<!--                                            type="radio"-->
+<!--                                            t-att-value="req_service.id"-->
+<!--                                            aria-label="..."/>-->
+<!--                                    </t>-->
+<!--                                    <span><t t-esc="req_service.display_name"/></span>-->
+<!--                                    <span t-if="req_service.description"-->
+<!--                                        role="button" data-toggle="popover"-->
+<!--                                        title="Description"-->
+<!--                                        data-placement="right"-->
+<!--                                        data-trigger="hover"-->
+<!--                                        class="fa fa-question text-muted"-->
+<!--                                        t-attf-data-content="{{ req_service.description }}"/>-->
+<!--                                </h4>-->
+<!--                            </div>-->
+<!--                        </t>-->
+<!--                    </section>-->
+
+<!--                    <div class="row">-->
+<!--                    <div class="oe_structure col-sm-12"/>-->
+<!--                    <div class="col-sm-12 mt24 text-center">-->
+<!--                        <a class="btn btn-default request-new-btn-back" onclick="window.history.back();">Cancel</a>-->
+<!--                        <button class="btn btn-primary request-new-btn-back" type="submit">Next</button>-->
+<!--                    </div>-->
+<!--                    <div class="oe_structure col-sm-12"/>-->
+<!--                    </div>-->
+
+<!--                    <t t-if="request.website.is_public_user()">-->
+<!--                        <div class="row">-->
+<!--                            <div class="oe_structure text-center col-md-12 mt16">-->
+<!--                                <p class="text-muted">Please,-->
+<!--                                    <t t-if="request.env['res.users']._get_signup_invitation_scope() == 'b2c'">-->
+<!--                                        <a t-attf-href="/web/signup?{{ get_redirect() }}">Sign Up</a>-->
+<!--                                        or-->
+<!--                                    </t>-->
+<!--                                    <a t-attf-href="/web/login?{{ get_redirect() }}">Sign In</a>-->
+<!--                                    to be able to view and create requests.-->
+<!--                                </p>-->
+<!--                            </div>-->
+<!--                        </div>-->
+<!--                    </t>-->
+
+<!--                </form>-->
+<!--            </div>-->
+<!--        </t>-->
+<!--    </template>-->
+
+    <!-- Save on type selection form ID of selected service -->
+<!--    <template id="wsd_requests_new_select_category_service"-->
+<!--              inherit_id="crnd_wsd.wsd_requests_new_select_category">-->
+<!--        <xpath expr="//input[@name='csrf_token']" position="after">-->
+<!--            <input type="hidden" name="service_id" t-att-value="service.id"/>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//div[@id='request-selection-box']/div" position="inside">-->
+<!--            <div t-if="service" id="request-service">-->
+<!--                <span class="fa fa-square-o mr4" title="Service"/>-->
+<!--                <span t-field="service.display_name" title="Service"/>-->
+<!--                <span t-if="service.description"-->
+<!--                      role="button" data-toggle="popover"-->
+<!--                      title="Service"-->
+<!--                      data-placement="right"-->
+<!--                      data-trigger="hover"-->
+<!--                      class="fa fa-question text-muted"-->
+<!--                      t-attf-data-content="{{ service.description }}"/>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+<!--    &lt;!&ndash; Save on type selection form ID of selected service &ndash;&gt;-->
+<!--    <template id="wsd_requests_new_select_type_service"-->
+<!--              inherit_id="crnd_wsd.wsd_requests_new_select_type">-->
+<!--        <xpath expr="//input[@name='csrf_token']" position="after">-->
+<!--            <input type="hidden" name="service_id" t-att-value="service.id"/>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//div[@id='request-selection-box']/div/div[@id='request-category']" position="before">-->
+<!--            <div t-if="service" id="request-service">-->
+<!--                <span class="fa fa-square-o mr4" title="Service"/>-->
+<!--                <span t-field="service.display_name" title="Service"/>-->
+<!--                <span t-if="service.description"-->
+<!--                      role="button" data-toggle="popover"-->
+<!--                      title="Service"-->
+<!--                      data-placement="right"-->
+<!--                      data-trigger="hover"-->
+<!--                      class="fa fa-question text-muted"-->
+<!--                      t-attf-data-content="{{ service.description }}"/>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+    <!-- Save on request data step form ID of selected service -->
+<!--    <template id="wsd_requests_new_request_data_service"-->
+<!--              inherit_id="crnd_wsd.wsd_requests_new_request_data">-->
+<!--        <xpath expr="//input[@name='csrf_token']" position="after">-->
+<!--            <input type="hidden" name="service_id" t-att-value="service.id"/>-->
+<!--            <div class="oe_structure col-sm-12"/>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//div[@id='request-selection-box']/div/div[@id='request-category']" position="before">-->
+<!--            <div t-if="service" id="request-service">-->
+<!--                <span class="fa fa-square-o mr4" title="Service"/>-->
+<!--                <span t-field="service.display_name" title="Service"/>-->
+<!--                <span t-if="service.description"-->
+<!--                      role="button" data-toggle="popover"-->
+<!--                      title="Service"-->
+<!--                      data-placement="right"-->
+<!--                      data-trigger="hover"-->
+<!--                      class="fa fa-question text-muted"-->
+<!--                      t-attf-data-content="{{ service.description }}"/>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+    <!-- Show service on requests list -->
+<!--    <template id="wsd_request_table"-->
+<!--              inherit_id="crnd_wsd.wsd_request_table">-->
+<!--        <xpath expr="//div[hasclass('content-info-category')]"-->
+<!--               position="before">-->
+<!--            <div t-if="req.service_id" class="content-info-service">-->
+<!--                <span class="fa fa-square-o mr4" title="Service"/>-->
+<!--                <span t-field="req.service_id.display_name" title="Service"/>-->
+<!--                <span t-if="req.service_id.description"-->
+<!--                      role="button" data-toggle="popover"-->
+<!--                      title="Service"-->
+<!--                      data-placement="right"-->
+<!--                      data-trigger="hover"-->
+<!--                      class="fa fa-question text-muted"-->
+<!--                      t-attf-data-content="{{ req.service_id.description }}"/>-->
+<!--            </div>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+    <!-- Show service on requests form -->
+    <template id="wsd_request"
+              inherit_id="crnd_wsd.wsd_request_body">
+        <xpath expr="//div[@id='request-category']"
+               position="before">
+            <div t-if="req.service_id" id="request-service">
+                <span class="fa fa-square-o mr4" title="Service"/>
+                <span t-field="req.service_id.display_name" title="Service"/>
+                <span t-if="req.service_id.description"
+                      role="button" data-toggle="popover"
+                      title="Service"
+                      data-placement="right"
+                      data-trigger="hover"
+                      class="fa fa-question text-muted"
+                      t-attf-data-content="{{ req.service_id.description }}"/>
+            </div>
+        </xpath>
+    </template>
+
+<!--    <template id="request_service_short_info" inherit_id="crnd_wsd.request_short_info">-->
+<!--        <xpath expr="//div[hasclass('content-info-category')]" position="before">-->
+<!--            <div t-if="rel_req.service_id" class="content-info-service">-->
+<!--                <span class="fa fa-square-o mr4" title="Service"/>-->
+<!--                <span t-field="rel_req.service_id.display_name" title="Service"/>-->
+<!--            </div>-->
+<!--        </xpath>-->
+
+<!--    </template>-->
+</odoo>

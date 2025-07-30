@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+<!--    #6415: comment do đánh giá không gửi mail-->
+<!--    <record id="request_rating_noti_mail_template" model="mail.template">-->
+<!--        <field name="name">Noti Yêu cầu đánh giá</field>-->
+<!--        <field name="model_id" ref="ai_request_rating.model_request_rating"/>-->
+<!--        <field name="auto_delete">False</field>-->
+<!--        <field name="is_noti">False</field>-->
+<!--        <field name="bas_type">rating_noti</field>-->
+<!--        <field name="subject">${object.request_id.name or ''} Yêu cầu đánh giá</field>-->
+<!--        <field name="email_to">${(object.reviewer_id.email or '')|safe}</field>-->
+<!--        <field name="body_html" type="html">-->
+<!--            <p>Dear Mr/Mrs ${object.reviewer_id.name or ''}</p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Bạn có một công việc ${object.request_id.name or ''} cần thực hiện đánh giá</p>-->
+<!--            <p>Để xem chi tiết click vào đường link sau: <a href="${object.fe_url or ''}">link</a></p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Trân trọng,</p>-->
+<!--            <p>SystemZ Team</p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không PHẢN HỒI.</p>-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    <record id="wfk_root_request_rating_noti_mail_template" model="mail.template">-->
+<!--        <field name="name">Noti Yêu cầu đánh giá task gốc</field>-->
+<!--        <field name="model_id" ref="ai_request_rating.model_request_request"/>-->
+<!--        <field name="auto_delete">False</field>-->
+<!--        <field name="is_noti">False</field>-->
+<!--        <field name="bas_type">request_rating_noti</field>-->
+<!--        <field name="subject">${object.name or ''} Yêu cầu đánh giá</field>-->
+<!--        <field name="email_to">${(object.s_user_id.email or object.create_uid.email or '')|safe}</field>-->
+<!--        <field name="partner_to">${(object.s_user_id.id or '')|safe},${(object.create_uid.id or '')|safe}</field>-->
+<!--        <field name="body_html" type="html">-->
+<!--            <p>Dear Mr/Mrs ${object.s_user_id.name or object.create_uid.name}</p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Bạn có một công việc ${object.name or ''} cần thực hiện đánh giá</p>-->
+<!--            <p>Để xem chi tiết click vào đường link sau: <a href="${object.fe_rating_url or ''}">link</a> </p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Trân trọng,</p>-->
+<!--            <p>SystemZ Team</p>-->
+<!--            <p>-->
+<!--                <br/>-->
+<!--            </p>-->
+<!--            <p>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không PHẢN HỒI.</p>-->
+<!--        </field>-->
+<!--    </record>-->
+
+<!--    Email-->
+    <record id="template_mail_request_rating" model="mail.template">
+        <field name="name">Mail yêu cầu đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="auto_delete">False</field>
+        <field name="bas_type">request_rating</field>
+        <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong>${object.request_id.root_request_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong><a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.author_department_id.get_name_above_tow_levels() or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.created_by_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nhóm chức năng: </strong>${object.request_id.root_request_id.service_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Chủ đề: </strong>${object.request_id.root_request_id.type_id.name or ''}</p>
+                % for attr in object.request_id.root_request_id.get_attributes_list():
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>${attr[0].name}: </strong>${attr[1].name}</p>
+                % endfor
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                    Anh/ chị có một công việc cần đánh giá.<br/>
+                    <br/>
+                    Để xem chi tiết click vào đường link sau:
+                    <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                </p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                <br/>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+            </div>
+        </field>
+        <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+        <field name="email_to">${(object.reviewer_id.email_formatted or '')|safe}</field>
+    </record>
+
+    <record id="template_mail_invitation_rating" model="mail.template">
+        <field name="name">Mail mời đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="auto_delete">False</field>
+        <field name="bas_type">invitation_rating</field>
+        <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong>${object.request_id.root_request_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong><a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.author_department_id.get_name_above_tow_levels() or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.created_by_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nhóm chức năng: </strong>${object.request_id.root_request_id.service_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Chủ đề: </strong>${object.request_id.root_request_id.type_id.name or ''}</p>
+                % for attr in object.request_id.root_request_id.get_attributes_list():
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>${attr[0].name}: </strong>${attr[1].name}</p>
+                % endfor
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                    Anh/ chị có một công việc được mời đánh giá từ ${object.request_id.get_user_action()}<br/>
+                    <br/>
+                    Để xem chi tiết click vào đường link sau:
+                    <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                </p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                <br/>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+            </div>
+        </field>
+        <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+        <field name="email_to">${(object.reviewer_id.email_formatted or '')|safe}</field>
+    </record>
+
+    <record id="template_mail_rated_rating" model="mail.template">
+        <field name="name">Mail công việc đã được đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="auto_delete">False</field>
+        <field name="bas_type">rated</field>
+        <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong>${object.request_id.root_request_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}: </strong><a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.author_department_id.get_name_above_tow_levels() or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}: </strong>${object.request_id.root_request_id.created_by_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nhóm chức năng: </strong>${object.request_id.root_request_id.service_id.name or ''}</p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Chủ đề: </strong>${object.request_id.root_request_id.type_id.name or ''}</p>
+                % for attr in object.request_id.root_request_id.get_attributes_list():
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>${attr[0].name}: </strong>${attr[1].name}</p>
+                % endfor
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                    Anh/ chị có một công việc đã được đánh giá từ ${object.request_id.get_user_action()}<br/>
+                    <br/>
+                    Để xem chi tiết click vào đường link sau:
+                    <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                </p>
+            </div>
+            <div>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                <br/>
+                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+            </div>
+        </field>
+        <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+        <field name="email_to">${(object.reviewee_id.email_formatted or '')|safe}</field>
+    </record>
+
+<!--    Notify-->
+    <record id="template_noti_request_rating" model="mail.template">
+        <field name="name">Notify Yêu cầu đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="is_noti">True</field>
+        <field name="bas_type">request_rating</field>
+        <field name="subject">Công việc cần đánh giá</field>
+        <field name="body_html" type="html">
+            <p>${object.request_id.get_request_name_str()}-Một công việc cần đánh giá: ${object.request_id.name_request}</p>
+        </field>
+        <field name="partner_to">${(object.reviewer_id.id or '')|safe}</field>
+    </record>
+
+    <record id="template_noti_invitation_rating" model="mail.template">
+        <field name="name">Notify Mời đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="is_noti">True</field>
+        <field name="bas_type">invitation_rating</field>
+        <field name="subject">Mời đánh giá</field>
+        <field name="body_html" type="html">
+            <p>${object.request_id.get_request_name_str()}-Bạn có yêu cầu cần đánh giá: ${object.request_id.name_request}</p>
+        </field>
+        <field name="partner_to">${(object.reviewer_id.id or '')|safe}</field>
+    </record>
+
+    <record id="template_noti_rated_rating" model="mail.template">
+        <field name="name">Công việc đã được đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="is_noti">True</field>
+        <field name="bas_type">rated</field>
+        <field name="subject">Công việc đã được đánh giá</field>
+        <field name="body_html" type="html">
+            <p>${object.request_id.get_request_name_str()}-Một công việc đã được đánh giá: ${object.request_id.name_request}</p>
+        </field>
+        <field name="partner_to">${(object.reviewee_id.id or '')|safe}</field>
+    </record>
+
+<!--    # Không dùng nhưng không comment tránh lỗi function-->
+    <record id="noti_request_rating_noti_mail_template" model="mail.template">
+        <field name="name">Noti Yêu cầu đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_rating"/>
+        <field name="auto_delete">False</field>
+        <field name="is_noti">False</field>
+        <field name="subject">Công việc cần đánh giá</field>
+        <field name="email_to">${(object.reviewer_id.email or '')|safe}</field>
+        <field name="partner_to">${(object.reviewer_id.id or '')|safe}</field>
+        <field name="body_html" type="html">
+            <p>${object.request_id.get_request_name_str()}-Một công việc cần đánh giá: ${object.request_id.name_request}</p>
+        </field>
+    </record>
+
+    <record id="noti_request_rating_mail_template" model="mail.template">
+        <field name="name">Noti Yêu cầu đánh giá</field>
+        <field name="model_id" ref="ai_request_rating.model_request_request"/>
+        <field name="auto_delete">False</field>
+        <field name="is_noti">False</field>
+        <field name="subject">${object.get_request_type_value_add_string()} cần đánh giá</field>
+        <field name="email_to">${(object.s_user_id.id or object.create_uid.id or '')|safe}</field>
+        <field name="partner_to">${(object.s_user_id.id or '')|safe},${(object.create_uid.id or '')|safe}</field>
+        <field name="body_html" type="html">
+            <p>${object.get_request_name_str()}-Một ${object.get_request_type_value_add_string().lower()} cần đánh giá: ${object.name_request}</p>
+        </field>
+    </record>
+<!--    Không dùng-->
+
+</odoo>

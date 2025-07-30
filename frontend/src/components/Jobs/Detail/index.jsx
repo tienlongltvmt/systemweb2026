@@ -1,0 +1,903 @@
+import PageComponent from '@commons/PageComponent';
+import { getUserInfoAruze } from '@commons/storage';
+import { toastFail, toastSuccess } from '@commons/utils';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import {
+    changeDocumentTitle,
+    convertDateStringLocalToISOUTC,
+    convertDateStringToLocal,
+} from '@constants/shared';
+import { LoadingHelper } from '@helpers/';
+import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Box, CircularProgress } from '@material-ui/core';
+import { getDeadline } from '@services/actions/config';
+import { actionResetWorkStart } from '@services/actions/work';
+import { uploadFileApi } from '@services/apis/uploadFile';
+import {
+    apiGetDetailRequestV2,
+    apiGetRequestAdditionalRequest,
+    apiGetRequestAttachment,
+    apiGetRequestMessages,
+    apiGetRequestOfferChanges,
+    apiGetRequestRefundInfo,
+    apiGetRequestSubTask,
+    apiGetViewDetail,
+    downloadFileRequest,
+    updateProfileApi,
+} from '@services/apis/work';
+import moment from 'moment';
+import queryString from 'query-string';
+import React, { useEffect, useRef, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory, useLocation, useParams } from 'react-router';
+import ViewFlowProcess from './DialogHandle/ViewFlowProcess';
+import Footer from './Footer';
+import HeaderDetail from './HeaderDetail';
+import Infomation from './Infomation';
+import InfomationForView from './InfomationForView';
+import ResultDoneComponent from './ResultDoneComponent';
+import Tabs from './Tabs';
+import UrgencyImpact from './UrgencyImpact';
+import useStyles from './styles';
+import validate from './validate';
+import _ from 'lodash';
+
+export const tabKeys = {
+    cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
+    process_result: 'process_result', //Kết quả xử lý
+    attachments_tab: 'attachments_tab', //File đính kèm
+    discuss_content_tab: 'discuss_content_tab', //Nội dung nhóm trao đổi
+    addition_info_tab: 'addition_info_tab', //Thông tin bổ sung
+    discuss_group_tab: 'discuss_group_tab', //Nhóm trao đổi
+    fund_tab: 'fund_tab', //Thông tin ngân sách
+    history_SLA_tab: 'history_SLA_tab', //Lịch sử SLA
+    rating_tab: 'rating_tab', //Đánh giá
+    cms_related_tab: 'cms_related_tab', // hồ sơ liên quan
+    history_tab: 'history_tab', // nhật ký
+};
+
+function Detail(props) {
+    const {
+        formState: { errors },
+        control,
+        handleSubmit,
+        reset,
+        setValue,
+        getValues,
+    } = useForm({
+        resolver: yupResolver(validate),
+    });
+    const classes = useStyles();
+    const userInfo = getUserInfoAruze();
+    const { t } = useTranslation();
+    // selector
+    const workStatus = useSelector((s) => s.work.status);
+    const { id } = useParams();
+    const TabRef = React.useRef();
+    const dispatch = useDispatch();
+    const [dataSource, setDataSource] = useState(null);
+    const [isViewsLastApprove, setIsViewsLastApprove] = useState(false);
+    const [dataForEdit, setDataForEdit] = useState();
+    const [views, setViews] = useState(null);
+    const [wfPrivate, setWFPrivate] = useState(false);
+    const [isDisabled, setIsDisabled] = useState(true);
+    const [reload, setReload] = useState(false);
+    const [fileUpload, setFileUpload] = useState([]);
+    const [fileErrors, setFileErrors] = useState([]);
+    const [deleteFileIds, setDeleteFileIds] = useState([]);
+    const [changeData, setChangeData] = useState([]);
+    const [isLoadingGetData, setIsLoadingGetData] = useState(false);
+    const [visibleDialog, setVisibleDialog] = useState(false);
+    const [typeDialog, setTypeDialog] = useState('');
+    const [returnRequestIds, setReturnRequestIds] = useState([]);
+    const [isShowReasonUrgency, setIsShowReasonUrgency] = useState(false);
+    const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
+    const [dataPayload, setDataPayload] = useState(null);
+    // History SLA
+    const [idSLA, setIdSLA] = useState(0);
+    const [keySLA, setKeySLA] = useState('');
+    // reset files after create comment
+    const [isReloadFiles, setIsReloadFiles] = useState(false);
+    const [filesProgessing, setFilesProgessing] = useState([]);
+    const [messages, setMessages] = useState([]);
+    const [loadingTab, setLoadingTab] = useState(false);
+    const [loadingAttachment, setLoadingAttachment] = useState(true);
+    const [loadingGetDetail, setLoadingGetDetail] = useState(false);
+    const [loadingRequestMessages, setLoadingRequestMessages] = useState(false);
+
+    const [loadingSubtask, setLoadingSubtask] = useState(false);
+    const [loadingAdditionalRequest, setLoadingAdditionalRequest] = useState(false);
+
+    const location = useLocation();
+    const history = useHistory();
+    const { state } = location;
+    // Param dùng trong redirect tư công việc chung
+    const params = queryString.parse(location?.search);
+
+    const isCheckProfilePage =
+        location.pathname?.split('/')[2] === 'view-check-profile' ? true : false;
+    const dataViewStage = views?.state_style?.light_mode;
+    const buttons = views?.buttons;
+    // Always show related request tab when editing
+    let tabs =
+        views?.fields?.filter(
+            (val) => val.invisible === false || (val.key === 'cms_related_tab' && !isDisabled)
+        ) || [];
+    tabs = tabs?.filter((val) => Object.keys(tabKeys).includes(val?.key));
+    const isParent = id && dataSource?.root_request_id?.id === dataSource?.id ? true : false;
+
+    // Check show last approve
+    const isHaveChildren = dataSource?.children?.length > 0 ? true : false;
+    const lastApproved = isHaveChildren
+        ? dataSource?.children
+              ?.find((item) => {
+                  if (item?.subtask?.length > 0) {
+                      const isLast = item?.subtask?.some((s) => s?.last_approval_request === true);
+                      return isLast;
+                  }
+              })
+              ?.subtask?.find((s) => {
+                  return s?.last_approval_request === true;
+              })
+        : {};
+
+    const isLastApproved =
+        lastApproved?.id === dataSource?.id || (!_.isEmpty(lastApproved) && isParent)
+            ? true
+            : false;
+    const checkStateCode = (code = '') => {
+        if (_.isEmpty(code)) return false;
+
+        return code === 'closed' || code === 'flag_reject' ? true : false;
+    };
+    const isShowResultApproved =
+        id && checkStateCode(dataSource?.state?.code) && isLastApproved ? true : false;
+
+    const checkPermissions = (res) => {
+        if (
+            res?.data?.result?.STATUS_CODE === '04' &&
+            res?.data?.result?.MESSAGE?.[0] === 'Bạn không có quyền xem bản ghi này!'
+        ) {
+            history.push({
+                pathname: PATH_ROUTE.businessCompleted,
+            });
+        }
+    };
+    const newGetDetailV2 = async () => {
+        setLoadingGetDetail(true);
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const res = await apiGetDetailRequestV2(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+            setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
+            setLoadingGetDetail(false);
+        } else {
+            toastFail(
+                res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            setLoadingGetDetail(false);
+            checkPermissions(res);
+        }
+    };
+
+    const newGetViewTab = async () => {
+        setLoadingTab(true);
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const res = await apiGetViewDetail(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+            const data = res?.data?.result?.DATA;
+            const newViews = {
+                ...data.VIEW,
+                fields:
+                    data?.VIEW?.fields?.filter(
+                        (field) => field?.key !== 'last_approval_content_block'
+                    ) || [],
+            };
+            setViews(newViews);
+            const isViewLast = data?.VIEW?.fields?.find(
+                (field) => field.key === 'last_approval_content_block'
+            )?.invisible;
+            setIsViewsLastApprove(!isViewLast);
+            setLoadingTab(false);
+        } else {
+            toastFail(
+                res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            setLoadingTab(false);
+            checkPermissions(res);
+        }
+    };
+
+    const getRequestSubtask = async () => {
+        setLoadingSubtask(true);
+        const payload = {
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const response = await apiGetRequestSubTask(payload);
+        setLoadingSubtask(false);
+
+        if (response?.data?.result?.RESULT === 'SUCCESS' && response?.data?.result?.RESULT) {
+            setDataSource((pre) => ({
+                ...pre,
+                ...response.data?.result?.DATA,
+            }));
+        } else {
+            toastFail(
+                response?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            checkPermissions(response);
+        }
+    };
+
+    const getRequestAdditionalRequest = async () => {
+        setLoadingAdditionalRequest(true);
+        const payload = {
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const response = await apiGetRequestAdditionalRequest(payload);
+        setLoadingAdditionalRequest(false);
+
+        if (response?.data?.result?.RESULT === 'SUCCESS' && response?.data?.result?.RESULT) {
+            setDataSource((pre) => ({
+                ...pre,
+                ...response.data?.result?.DATA,
+            }));
+        } else {
+            toastFail(
+                response?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            checkPermissions(response);
+        }
+    };
+
+    const getRequestOfferChanges = async () => {
+        const payload = {
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const response = await apiGetRequestOfferChanges(payload);
+
+        if (response?.data?.result?.RESULT === 'SUCCESS' && response?.data?.result?.DATA) {
+            setDataSource((pre) => ({
+                ...pre,
+                ...response.data?.result?.DATA,
+            }));
+        } else {
+            toastFail(
+                response?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+        }
+    };
+
+    const newGetFileAttachments = async () => {
+        setLoadingAttachment(true);
+
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const res = await apiGetRequestAttachment(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+            setDataSource((pre) => ({ ...pre, ...{ attachments: res.data?.result?.DATA } }));
+
+            setFileUpload(res.data?.result?.DATA?.original);
+            setFilesProgessing(res.data?.result?.DATA?.processing);
+            setLoadingAttachment(false);
+            setIsReloadFiles(false);
+        } else {
+            setLoadingAttachment(false);
+            toastFail(
+                res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            checkPermissions(res);
+            setIsReloadFiles(false);
+        }
+    };
+    const newGetRefundInfo = async () => {
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const res = await apiGetRequestRefundInfo(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+            setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA }));
+        } else {
+            toastFail(
+                res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            checkPermissions(res);
+        }
+    };
+    const newGetRequestMessages = async () => {
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
+        };
+        const res = await apiGetRequestMessages(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+            setLoadingRequestMessages(false);
+            setDataSource((pre) => ({ ...pre, messages: res?.data?.result?.DATA }));
+            setMessages(res?.data?.result?.DATA);
+            setIsReloadFiles(false);
+        } else {
+            toastFail(
+                res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+            );
+            checkPermissions(res);
+            setLoadingRequestMessages(false);
+            setIsReloadFiles(false);
+        }
+    };
+    //
+    const setChangeDataCustom = (key, value) => {
+        if (key && dataForEdit && changeData) {
+            const tempChangeData = changeData;
+            const newDataEdit = dataForEdit;
+            newDataEdit[key] = value;
+            if (key === 'department_id') {
+                tempChangeData['user_id'] = null;
+                newDataEdit['user_id'] = null;
+            }
+            if (typeof value === 'object') {
+                tempChangeData[key] = value?.id;
+            } else {
+                tempChangeData[key] = value;
+            }
+            if (key === 'deadline_date') {
+                const date = moment(value).format('DD-MM-YYYY HH:mm:ss');
+                tempChangeData[key] = date === 'Invalid date' ? value : date;
+            }
+        }
+    };
+
+    // button action
+
+    //History SLA
+    const handleButtonApproveHistorySLA = (id) => {
+        setIdSLA(id);
+        setKeySLA('action_change_approve_SLA');
+    };
+    const handleButtonRejectHistorySLA = (id) => {
+        setIdSLA(id);
+        setKeySLA('action_change_reject_SLA');
+    };
+    ////////////////
+
+    //
+    const handleChangeFile = (data) => {
+        const { files, id, errors, fileDefault } = data;
+        if (id) {
+            setDeleteFileIds([...deleteFileIds, id]);
+        }
+        if (errors) {
+            setFileErrors(errors);
+        }
+        if (fileDefault?.length > 0) {
+            setFileUpload(fileDefault);
+        }
+    };
+
+    async function handleDownloadFile(attachmentID) {
+        const data = await downloadFileRequest({
+            request_id: +id,
+            attachment_ids: [attachmentID],
+        });
+        const result = data?.data?.result;
+        if (result?.RESULT == 'SUCCESS' && result?.list_file && result?.list_file.length > 0) {
+            result?.list_file.map((item) => {
+                // eslint-disable-next-line no-undef
+                var a = window.document.createElement('a');
+                a.href = 'data:application/octet-stream;base64,' + item?.b64_file;
+                a.download = `${item?.file_name}`;
+                a.click();
+            });
+        }
+    }
+
+    const onClickSave = (params) => {
+        if (typeDialog === '' && !visibleDialog && typeDialog !== 'chat') {
+            const { fund_lines = [], fund_reason_id } = dataSource;
+            const fund_lines_payload = fund_lines.map((e) => {
+                const {
+                    amount_fund = 0,
+                    amount_related_fund = 0,
+                    amount_advance = 0,
+                    amount_related_advance = 0,
+                } = e;
+                const ob = {
+                    ...e,
+                    amount_fund: amount_fund - amount_related_fund,
+                    amount_advance: amount_advance - amount_related_advance,
+                    fund_center_id: e?.fund_center_id?.id,
+                    commitment_group_id: e?.commitment_group_id?.id,
+                    fund_id: e?.fund_id?.id,
+                };
+                return _.omit(ob, ['request']);
+            });
+            const fund_reason_id_payload = fund_reason_id?.id;
+            const payloadWork = {
+                request_id: id ? +id : null,
+                login: userInfo.login,
+                data: {
+                    ...changeData,
+                    fund_lines: fund_lines_payload,
+                    fund_reason_id: fund_reason_id_payload,
+                    to_delete_attachment_ids: deleteFileIds,
+                    assign_department_id: changeData?.department_id,
+                    user_id: changeData?.user_id,
+                    deadline_date: convertDateStringLocalToISOUTC(changeData?.deadline_date), // deadline 'YYYY-MM-DD HH:mm:ss'
+                    returned_request_ids:
+                        returnRequestIds?.length > 0
+                            ? returnRequestIds?.filter((item) => item?.id).map((i) => i?.id)
+                            : [],
+                    urgency_reason: changeData?.urgency_reason || '',
+                    project_id: params?.project_id?.id ? Number(params?.project_id?.id) : false,
+                },
+            };
+            // todo
+            if (!changeData?.department_id) {
+                delete payloadWork.data.assign_department_id;
+            }
+            if (!changeData?.user_id) {
+                delete payloadWork.data.user_id;
+            }
+            if (!changeData?.deadline_date) {
+                delete payloadWork.data.deadline_date;
+            }
+            if (checkProcessWorkFlow) {
+                setTypeDialog('viewFlow');
+                setVisibleDialog(true);
+                setCheckProcessWorkFlow(false);
+                setDataPayload({
+                    ...payloadWork,
+                    fund_lines: fund_lines_payload,
+                    category_id: dataForEdit?.category_id,
+                    type_id: dataForEdit?.request_type,
+                    attributes:
+                        dataForEdit?.attribute_value_ids?.length > 0
+                            ? dataForEdit?.attribute_value_ids.map((i) => {
+                                  return {
+                                      attribute_value_id: {
+                                          id: i.id,
+                                          value: i.id,
+                                      },
+                                      attribute_id: {
+                                          id: i?.attribute?.id,
+                                          value: i?.attribute?.id,
+                                      },
+                                  };
+                              })
+                            : [],
+                    assign_department_id: dataForEdit?.assign_department_id?.name
+                        ? dataForEdit?.assign_department_id
+                        : null,
+                    default_urgency: {
+                        value:
+                            dataForEdit?.default_urgency ||
+                            dataSource?.default_urgency.find((val) => val.active === true)?.code ||
+                            '1',
+                    },
+                    default_impact: {
+                        value:
+                            (!_.isArray(dataForEdit?.default_impact) &&
+                                dataForEdit?.default_impact) ||
+                            dataForEdit?.default_impact?.find((val) => val?.active === true)
+                                ?.code ||
+                            '1',
+                    },
+                    date_assigned:
+                        (dataForEdit?.deadline_date !== 'Invalid date' &&
+                            dataForEdit?.deadline_date) ||
+                        dataSource?.deadline_date
+                            ? convertDateStringToLocal(dataSource?.deadline_date)
+                            : null,
+                    user_id: dataForEdit?.user_id || null,
+                });
+            } else {
+                setIsLoadingGetData(true);
+                updateProfileApi(payloadWork)
+                    .then((response) => {
+                        const { RESULT = '', MESSAGE = '' } = response?.data?.result;
+                        if (RESULT === 'SUCCESS') {
+                            toastSuccess(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
+                            const fls = fileUpload.filter((val) => !val.id);
+                            if (fls?.length > 0) {
+                                return handleUploadToServer(fls);
+                            }
+                            setReload(true);
+                            reset();
+                            setIsDisabled(true);
+                        } else {
+                            toastFail(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
+                        }
+                    })
+                    .catch((error) => {
+                        toastFail(
+                            error?.data?.MESSAGE ? error?.data?.MESSAGE : t('chinh_sua_thanh_cong')
+                        );
+                        console.error('error---->', error);
+                    })
+                    .finally(() => {
+                        setDeleteFileIds([]);
+                        setIsLoadingGetData(false);
+                    });
+            }
+        }
+    };
+
+    const handleUploadToServer = (fileUpload) => {
+        if (fileUpload.length > 0) {
+            const formDataAttachments = new FormData();
+            formDataAttachments.append('login', userInfo.login);
+            formDataAttachments.append('request_id', id ? id : null);
+            formDataAttachments.append('request_action', 'original');
+            for (let i = 0; i < fileUpload.length; i++) {
+                formDataAttachments.append('file', fileUpload[i]);
+            }
+            setIsLoadingGetData(true);
+            uploadFileApi(formDataAttachments)
+                .then((res) => {
+                    const { RESULT = '', MESSAGE = '' } = res?.data?.result;
+                    if (RESULT === 'SUCCESS') {
+                        toastSuccess(MESSAGE ? MESSAGE : t('gui_file_thanh_cong'));
+                    } else {
+                        toastFail(MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_gui_file'));
+                    }
+                })
+                .catch((error) => {
+                    toastFail(
+                        error?.data?.MESSAGE
+                            ? error?.data?.MESSAGE
+                            : t('da_co_loi_xay_ra_khi_gui_file')
+                    );
+                    console.error(error, '<---error');
+                })
+                .finally(() => {
+                    setReload(true);
+                    setFileUpload([]);
+                    setFileErrors([]);
+                    reset();
+                    setIsDisabled(true);
+                    setIsLoadingGetData(false);
+                });
+        }
+    };
+
+    const getDeadLineRequest = (params) => {
+        const { department_id, default_urgency } = params;
+        dispatch(
+            getDeadline({
+                login: userInfo?.login,
+                category_id: dataSource?.category_id?.id,
+                type_id: dataSource?.request_type?.id,
+                default_urgency: default_urgency || dataForEdit?.default_urgency || '1',
+                assign_department: department_id ? department_id : dataForEdit?.department_id?.id,
+                attribute_ids: dataSource?.attribute_value_ids?.map((i) => i.attribute?.id),
+                attribute_value_ids: dataSource?.attribute_value_ids?.map((i) => i.id),
+                date_created: convertDateStringLocalToISOUTC(
+                    moment(Date().now).format('DD-MM-YYYY HH:mm:ss')
+                ),
+            })
+        );
+    };
+    const isEdit = id && isDisabled ? true : false;
+
+    const addFollowerRef = useRef();
+    const showListUser = () => {
+        addFollowerRef.current.handleClickItem('views-follower');
+    };
+
+    const closeDialog = (type) => {
+        setDataPayload(null);
+        setVisibleDialog(false);
+        setTypeDialog('');
+    };
+
+    useEffect(() => {
+        const title = dataSource?.name_request
+            ? `${dataSource?.root_request_id?.name}- ${dataSource?.name_request}`
+            : '';
+        changeDocumentTitle(title);
+    }, [dataSource]);
+
+    useEffect(() => {
+        if (reload || id) {
+            if (reload) {
+                dispatch(actionResetWorkStart());
+            }
+            getRequestSubtask();
+            getRequestAdditionalRequest();
+            newGetDetailV2();
+            newGetViewTab();
+            getRequestOfferChanges();
+            newGetRefundInfo();
+            newGetFileAttachments();
+            setLoadingRequestMessages(true);
+            newGetRequestMessages();
+            setReload(false);   
+        }
+    }, [reload, id]);
+
+    useEffect(() => {
+        if (errors && Object.keys(errors)?.length > 0) {
+            setCheckProcessWorkFlow(false);
+        }
+    }, [errors]);
+
+    useEffect(() => {
+        // set validate for news field
+        setValue('isShowReasonUrgency', isShowReasonUrgency);
+    }, [isShowReasonUrgency]);
+
+    useEffect(() => {
+        if (isReloadFiles) {
+            newGetFileAttachments();
+            newGetRequestMessages();
+        }
+    }, [isReloadFiles]);
+
+    useEffect(() => {
+        if (checkProcessWorkFlow && isEdit) {
+            setTypeDialog('viewFlow');
+            setVisibleDialog(true);
+            setCheckProcessWorkFlow(false);
+            const { fund_lines = [], fund_reason_id } = dataSource;
+            const fund_lines_payload = fund_lines.map((e) => {
+                const {
+                    amount_fund = 0,
+                    amount_related_fund = 0,
+                    amount_advance = 0,
+                    amount_related_advance = 0,
+                } = e;
+                const ob = {
+                    ...e,
+                    amount_fund: amount_fund - amount_related_fund,
+                    amount_advance: amount_advance - amount_related_advance,
+                    fund_center_id: e?.fund_center_id?.id,
+                    commitment_group_id: e?.commitment_group_id?.id,
+                    fund_id: e?.fund_id?.id,
+                };
+                return _.omit(ob, ['request']);
+            });
+            setDataPayload({
+                ...dataSource,
+                fund_lines: fund_lines_payload,
+                type_id: dataSource?.request_type,
+                attributes:
+                    dataSource?.attribute_value_ids?.length > 0
+                        ? dataSource?.attribute_value_ids.map((i) => {
+                              return {
+                                  attribute_value_id: {
+                                      id: i.id,
+                                      value: i.id,
+                                  },
+                                  attribute_id: {
+                                      id: i?.attribute?.id,
+                                      value: i?.attribute?.id,
+                                  },
+                              };
+                          })
+                        : [],
+                assign_department_id: dataSource?.assign_department_id?.name
+                    ? dataSource?.assign_department_id
+                    : null,
+                default_urgency: {
+                    value:
+                        dataSource?.default_urgency?.length > 0
+                            ? dataSource?.default_urgency.find((val) => val.active === true).code
+                            : '1',
+                },
+                default_impact: {
+                    value:
+                        dataSource?.default_impact?.length > 0
+                            ? dataSource?.default_impact.find((val) => val.active === true).code
+                            : '1',
+                },
+                date_assigned: dataSource?.deadline_date
+                    ? convertDateStringToLocal(dataSource?.deadline_date)
+                    : null,
+            });
+        }
+    }, [checkProcessWorkFlow]);
+
+
+    return (
+        <PageComponent onClickSave={onClickSave} handleSubmit={handleSubmit}>
+            <LoadingHelper
+                openDialog={isLoadingGetData || workStatus?.isLoading}
+                onCloseDialog={() => setIsLoadingGetData(false)}
+            />
+            {typeDialog == 'viewFlow' && (
+                <ViewFlowProcess
+                    openDialog={visibleDialog}
+                    closeDialog={closeDialog}
+                    typeDialog={typeDialog}
+                    dataPayload={dataPayload}
+                />
+            )}
+            <Box>
+                <Box className={classes.root}>
+                    <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2} mt={2}>
+                        <HeaderDetail
+                            control={control}
+                            id={id}
+                            dataSource={dataSource}
+                            setReload={setReload}
+                            addFollowerRef={addFollowerRef}
+                            setCheckProcessWorkFlow={setCheckProcessWorkFlow}
+                            isEdit={isEdit}
+                            loading={loadingGetDetail}
+                        />
+                    </Box>
+                    <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2}>
+                        <CollapseTaskComponent
+                            title={t('thong_tin_chung')}
+                            defaultShow={true}
+                            actionsRight
+                        >
+                            {!isEdit ? (
+                                <>
+                                    <Infomation
+                                        dataSource={dataSource}
+                                        control={control}
+                                        setChangeDataCustom={setChangeDataCustom}
+                                        errors={errors}
+                                        isDisabled={isDisabled}
+                                        getDeadLineRequest={getDeadLineRequest}
+                                        setValue={setValue}
+                                        dataReturnProfile={dataSource}
+                                        setDataForEdit={setDataForEdit}
+                                        getValues={getValues}
+                                    />
+                                    <Box style={{ marginTop: 8 }}>
+                                        <UrgencyImpact
+                                            dataSource={dataSource}
+                                            setChangeDataCustom={setChangeDataCustom}
+                                            isDisabled={isDisabled}
+                                            id={id}
+                                            getDeadLineRequest={getDeadLineRequest}
+                                            control={control}
+                                            errors={errors}
+                                            setIsShow={setIsShowReasonUrgency}
+                                            isShow={isShowReasonUrgency}
+                                        />
+                                    </Box>
+                                </>
+                            ) : (
+                                <InfomationForView
+                                    dataSource={dataSource}
+                                    setDataSource={setDataSource}
+                                />
+                            )}
+                        </CollapseTaskComponent>
+                    </Box>
+                    {isViewsLastApprove ? (
+                        <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2}>
+                            <CollapseTaskComponent
+                                title={t('noi_dung_phe_duyet')}
+                                defaultShow={true}
+                                actionsRight
+                            >
+                                <ResultDoneComponent
+                                    processWork={dataSource?.last_approval_request}
+                                    isParent={isParent}
+                                    handleDownloadFile={handleDownloadFile}
+                                />
+                            </CollapseTaskComponent>
+                        </Box>
+                    ) : null}
+                    <Box bgcolor='#FFFFFF' borderRadius='10px' px={2} py={1} mb={1}>
+                        {loadingTab && (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    // minHeight: 500,
+                                }}
+                            >
+                                <CircularProgress />
+                            </div>
+                        )}
+                        {tabs && tabs?.length > 0 && !loadingTab ? (
+                            <Tabs
+                                showListUser={showListUser}
+                                dataSource={dataSource}
+                                tabs={tabs}
+                                handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}
+                                handleButtonRejectHistorySLA={handleButtonRejectHistorySLA}
+                                control={control}
+                                setValue={setValue}
+                                isDisabled={!isDisabled}
+                                attachments={dataSource?.attachments}
+                                errors={errors}
+                                handleChangeFile={handleChangeFile}
+                                setDataForEdit={setDataForEdit}
+                                dataForEdit={dataForEdit}
+                                setChangeDataCustom={setChangeDataCustom}
+                                setReload={setReload}
+                                handleDownloadFile={handleDownloadFile}
+                                fileUpload={fileUpload}
+                                setReturnRequestIds={setReturnRequestIds}
+                                returnRequestIds={returnRequestIds}
+                                ref={TabRef}
+                                selectHistoryTab={params && params?.redirectSummary ? true : false}
+                                setTypeDialog={setTypeDialog}
+                                deleteFileIds={deleteFileIds}
+                                setIsReloadFiles={setIsReloadFiles}
+                                filesProgessing={filesProgessing}
+                                isReloadFiles={isReloadFiles}
+                                messages={messages}
+                                isCheckProfilePage={isCheckProfilePage}
+                                setDataSource={setDataSource}
+                                loadingSubtask={loadingSubtask}
+                                loadingAdditionalRequest={loadingAdditionalRequest}
+                                loadingAttachment={loadingAttachment}
+                                loadingRequestMessages={loadingRequestMessages}
+                                state={state}
+                            />
+                        ) : undefined}
+                    </Box>
+                </Box>
+                <Footer
+                    idSLA={idSLA}
+                    keySLA={keySLA}
+                    setIsDisabled={setIsDisabled}
+                    isDisabled={isDisabled}
+                    listActions={buttons}
+                    setReload={setReload}
+                    dataSource={dataSource}
+                    control={control}
+                    visibleDialog={visibleDialog}
+                    typeDialog={typeDialog}
+                    setTypeDialog={setTypeDialog}
+                    setVisibleDialog={setVisibleDialog}
+                    wfPrivate={wfPrivate}
+                    handleUploadToServer={handleUploadToServer}
+                    isCheckProfilePage={isCheckProfilePage}
+                    // add loading for action
+                    setLoadingAction={setIsLoadingGetData}
+                    setKeySLA={setKeySLA}
+                    loadingTab={loadingTab}
+                />
+            </Box>
+        </PageComponent>
+    );
+}
+
+// NewCreateProFile.propTypes = {
+//   onClickSave: PropTypes.func,
+// };
+
+export default Detail;

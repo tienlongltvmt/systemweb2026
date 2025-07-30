@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Redis Config -->
+        <record id="param_redis_host" model="ir.config_parameter">
+            <field name="key">redis_host</field>
+            <field name="value">118.70.239.209</field>
+        </record>
+        <record id="param_redis_port" model="ir.config_parameter">
+            <field name="key">redis_port</field>
+            <field name="value">6379</field>
+        </record>
+        <record id="param_redis_password" model="ir.config_parameter">
+            <field name="key">redis_password</field>
+            <field name="value">sz@2022!</field>
+        </record>
+    </data>
+</odoo>

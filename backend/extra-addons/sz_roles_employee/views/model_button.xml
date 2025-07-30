@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_model_button_tree" model="ir.ui.view">
+        <field name="name">Cấu hình button</field>
+        <field name="model">model.button</field>
+        <field name="arch" type="xml">
+            <tree delete="0" editable="top">
+                <field name="name" required="1"/>
+                <field name="key" required="1"/>
+                <field name="sequence" required="1"/>
+                <field name="model" required="1"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+    
+    <record id="action_view_model_button" model="ir.actions.act_window">
+        <field name="name">Cấu hình button</field>
+        <field name="res_model">model.button</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="sz_roles_employee.view_model_button_tree"/>
+    </record>
+
+</odoo>

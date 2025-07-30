@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_reason_view_tree">
+        <field name="name">bas_reason_view_tree</field>
+        <field name="model">bas.reason</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="from_active"/>
+                <field name="to_active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_reason_view_form">
+        <field name="name">bas_reason_view_form</field>
+        <field name="model">bas.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="from_active"/>
+                            <field name="to_active"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_reason">
+        <field name="name">Reason</field>
+        <field name="res_model">bas.reason</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_reason"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_reason"
+              sequence="36"
+              name="Reason"/>
+
+    <record model="ir.ui.view" id="budget_submission_reason_view_tree">
+        <field name="name">budget_submission_reason_view_tree</field>
+        <field name="model">budget.submission.reason</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="budget_submission_reason_view_form">
+        <field name="name">budget_submission_reason_view_form</field>
+        <field name="model">budget.submission.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_budget_submission_reason">
+        <field name="name">Budget Submission Reason</field>
+        <field name="res_model">budget.submission.reason</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_budget_submission_reason"
+              parent="generic_request.menu_configuration_requests"
+              action="action_budget_submission_reason"
+              sequence="36"
+              name="Budget Submission Reason"/>
+
+<!--    menu cấu hình Loại hồ sơ-->
+
+    <record model="ir.ui.view" id="bas_document_type_view_tree">
+        <field name="name">bas_document_type_view_tree</field>
+        <field name="model">bas.document.type</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_document_type_view_form">
+        <field name="name">bas_document_type_view_form</field>
+        <field name="model">bas.document.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_document_type">
+        <field name="name">Loại hồ sơ</field>
+        <field name="res_model">bas.document.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_document_type"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_document_type"
+              sequence="36"
+              name="Loại hồ sơ"/>
+
+</odoo>

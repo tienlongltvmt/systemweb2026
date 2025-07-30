@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="systemz_sharepoint_base_url_config" model="ir.config_parameter">
+            <field name="key">sharepoint.base_url</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_BASE_URL</field>
+        </record>
+        <record id="systemz_sharepoint_username_config" model="ir.config_parameter">
+            <field name="key">sharepoint.username</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_USERNAME</field>
+        </record>
+        <record id="systemz_sharepoint_password_config" model="ir.config_parameter">
+            <field name="key">sharepoint.password</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_PASSWORD</field>
+        </record>
+
+        <record id="systemz_sharepoint_default_site_config" model="ir.config_parameter">
+            <field name="key">sharepoint.default_site</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_DEFAULT_SITE</field>
+        </record>
+        <record id="systemz_sharepoint_default_site_folder_config" model="ir.config_parameter">
+            <field name="key">sharepoint.default_site_folder</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_DEFAULT_SITE_FOLDER</field>
+        </record>
+
+        <record id="systemz_sharepoint_preview_document_site_config" model="ir.config_parameter">
+            <field name="key">sharepoint.preview_document_site</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_PREVIEW_DOCUMENT_SITE</field>
+        </record>
+        <record id="systemz_sharepoint_preview_document_folder_config" model="ir.config_parameter">
+            <field name="key">sharepoint.preview_document_folder</field>
+            <field name="value">ODOO_CONFIG_SHAREPOINT_PREVIEW_DOCUMENT_FOLDER</field>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="wizard_convert_base64_content_view" model="ir.ui.view">
+            <field name="name">Auto Convert Base64 Content</field>
+            <field name="model">wizard.convert.base64.content</field>
+            <field name="arch" type="xml">
+                <form>
+                    <p>
+                        Detect base64 in content, upload to CDN then replace base64 in content with CDN url of uploaded base64 image
+                    </p>
+                    <footer>
+                        <button name="action_convert" string="Convert" type="object" class="btn-primary"/>
+                        or
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_convert_base64_content" model="ir.actions.act_window">
+            <field name="name">Convert Base64 Content</field>
+            <field name="res_model">wizard.convert.base64.content</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+
+        <menuitem id="menu_insider_news_action_parent" sequence="20" parent="menu_news_management_root" name="Action"/>
+        <menuitem id="menu_action_convert_base64_content" action="action_convert_base64_content" parent="menu_insider_news_action_parent"
+                  sequence="10"/>
+    </data>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Application -->
+        <record id="ai_request_security.systemz_application_masterdata" model="systemz.application">
+            <field name="permission_ids"
+               eval="[(4, ref('sz_project_management.res_permissions_project_manage_project')),
+                      (4, ref('sz_project_management.res_permissions_project_view_project'))]"/>
+        </record>
+
+            <!-- Menus -->
+        <record id="systemz_menu_project_management" model="access.menu">
+            <field name="name">Dự án</field>
+            <field name="url">CONFIGURATION_PROJECT</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+<!--            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>-->
+            <field name="sequence" eval="160"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">project</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_project_management.res_permissions_project_manage_project')),
+                      (4, ref('sz_project_management.res_permissions_project_view_project'))]"/>
+        </record>
+
+        <record id="systemz_menu_project_investor" model="access.menu">
+            <field name="name">Công ty</field>
+            <field name="url">CONFIGURATION_INVESTOR</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+<!--            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>-->
+            <field name="sequence" eval="161"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">investor-list</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_project_management.res_permissions_project_manage_project'))]"/>
+        </record>
+
+        <record id="systemz_menu_project_person_in_charge" model="access.menu">
+            <field name="name">Người phụ trách</field>
+            <field name="url">CONFIGURATION_CHARGE_PERSON</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+<!--            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>-->
+            <field name="sequence" eval="162"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">charge-person-branch</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_project_management.res_permissions_project_manage_project'))]"/>
+        </record>
+
+    </data>
+</odoo>

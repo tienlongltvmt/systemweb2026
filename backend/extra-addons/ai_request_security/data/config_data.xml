@@ -1,0 +1,1368 @@
+<odoo noupdate="0">
+    <record id="detail_request_screen" model="access.info.screen">
+        <field name="name">Request detail</field>
+        <field name="code">detail_request</field>
+        <field name="model_id" search="[('model', '=', 'request.request')]"/>
+        <field name="field_name">status</field>
+    </record>
+
+    <!-- button -->
+
+    <record id="button_start_request" model="model.button">
+        <field name="name">Gửi hồ sơ</field>
+        <field name="key">start_request</field>
+        <field name="sequence">10</field>
+        <field name="model">request.request</field>
+    </record>
+
+<!--    <record id="button_action_done_2" model="model.button">-->
+<!--        <field name="name">Thực hiện</field>-->
+<!--        <field name="key">action_done</field>-->
+<!--        <field name="sequence">1</field>-->
+<!--        <field name="model">request.request</field>-->
+<!--    </record>-->
+
+    <record id="button_cancel" model="model.button">
+        <field name="name">Hủy</field>
+        <field name="key">action_cancel</field>
+        <field name="sequence">20</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_edit" model="model.button">
+        <field name="name">Chỉnh sửa</field>
+        <field name="key">edit</field>
+        <field name="sequence">30</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_start_request_receipt" model="model.button">
+        <field name="name">Tiếp nhận</field>
+        <field name="key">start_request_receipt</field>
+        <field name="sequence">40</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_done" model="model.button">
+        <field name="name">Phê duyệt</field>
+        <field name="key">action_done</field>
+        <field name="sequence">50</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_execute_done" model="model.button">
+        <field name="name">Thực hiện</field>
+        <field name="key">action_execute_done</field>
+        <field name="sequence">51</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_wait_done" model="model.button">
+        <field name="name">Thực hiện</field>
+        <field name="key">action_wait_done</field>
+        <field name="sequence">60</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_refuse" model="model.button">
+        <field name="name">Từ chối</field>
+        <field name="key">action_refuse</field>
+        <field name="sequence">70</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_refuse_done" model="model.button">
+        <field name="name">Từ chối hoan thanh</field>
+        <field name="key">action_refuse_done</field>
+        <field name="sequence">75</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_reject" model="model.button">
+        <field name="name">Trả lại</field>
+        <field name="key">action_reject</field>
+        <field name="sequence">80</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_reject_approve" model="model.button">
+        <field name="name">Từ chối</field>
+        <field name="key">action_reject_approve</field>
+        <field name="sequence">70</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_confirm_done" model="model.button">
+        <field name="name">Xác nhận hoàn thành</field>
+        <field name="key">confirm_done</field>
+        <field name="sequence">90</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_reject_done" model="model.button">
+        <field name="name">Từ chối xác nhận</field>
+        <field name="key">reject_done</field>
+        <field name="sequence">100</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_reassign" model="model.button">
+        <field name="name">Phân công lại</field>
+        <field name="key">action_reassign</field>
+        <field name="sequence">110</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_add_request" model="model.button">
+        <field name="name">Thêm công việc</field>
+        <field name="key">add_request</field>
+        <field name="sequence">120</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_department_reviews" model="model.button">
+        <field name="name">Đánh giá phòng ban</field>
+        <field name="key">department_reviews</field>
+        <field name="sequence">135</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_personal_reviews" model="model.button">
+        <field name="name">Đánh giá cá nhân</field>
+        <field name="key">personal_reviews</field>
+        <field name="sequence">145</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_invite_rating" model="model.button">
+        <field name="name">Mời đánh giá</field>
+        <field name="key">invite_rating</field>
+        <field name="sequence">150</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_level_pass" model="model.button">
+        <field name="name">Trình vượt cấp</field>
+        <field name="key">level_pass</field>
+        <field name="sequence">160</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_download_report" model="model.button">
+        <field name="name">Tải tờ trình</field>
+        <field name="key">download_report</field>
+        <field name="sequence">170</field>
+        <field name="model">request.request</field>
+    </record>
+
+
+    <record id="button_adjust_sla" model="model.button">
+        <field name="name">Điều chỉnh SLA</field>
+        <field name="key">adjust_sla</field>
+        <field name="sequence">180</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_un_private" model="model.button">
+        <field name="name">Công khai</field>
+        <field name="key">action_un_private</field>
+        <field name="sequence">190</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_make_private" model="model.button">
+        <field name="name">Bỏ công khai</field>
+        <field name="key">action_make_private</field>
+        <field name="sequence">200</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_add_file_attachments" model="model.button">
+        <field name="name">Bổ sung File đính kèm</field>
+        <field name="key">add_file_attachments</field>
+        <field name="sequence">210</field>
+        <field name="model">request.request</field>
+    </record>
+
+
+    <record id="button_action_refuse_request_request" model="model.button">
+        <field name="name">Từ chối duyệt</field>
+        <field name="key">action_refuse_request_request</field>
+        <field name="sequence">230</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_save_request_request" model="model.button">
+        <field name="name">Lưu hồ sơ</field>
+        <field name="key">action_save_request_request</field>
+        <field name="sequence">240</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_refuse_after_approved_request_request" model="model.button">
+        <field name="name">Hủy sau duyệt</field>
+        <field name="key">action_refuse_after_approved_request_request</field>
+        <field name="sequence">250</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_action_approved_request_request" model="model.button">
+        <field name="name">Duyệt hồ sơ</field>
+        <field name="key">action_approved_request_request</field>
+        <field name="sequence">220</field>
+        <field name="model">request.request</field>
+    </record>
+
+
+    <record id="button_started" model="access.info.screen.state">
+        <field name="code">started</field>
+        <field name="name">Nháp/Cần tiếp nhận/Chờ tiếp nhận</field>
+        <field name="sequence">1</field>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(255, 194, 20, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_started_start_request_1_1" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'start_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_edit_2_1" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'edit')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(47, 128, 237, 1)</field>
+        <field name="border_color">rgba(47, 128, 237, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_cancel_3_1" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'action_cancel')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_add_request_4_1" model="access.info.screen.state.button">
+        <field name="sequence">4</field>
+        <field name="button_id" search="[('key', '=', 'add_request')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_action_done_5_1" model="access.info.screen.state.button">
+        <field name="sequence">45</field>
+        <field name="button_id" search="[('key', '=', 'action_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_action_wait_done_5_1" model="access.info.screen.state.button">
+        <field name="sequence">46</field>
+        <field name="button_id" search="[('key', '=', 'action_wait_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_start_request_receipt_5_1" model="access.info.screen.state.button">
+        <field name="sequence">5</field>
+        <field name="button_id" search="[('key', '=', 'start_request_receipt')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_action_reject_6_1" model="access.info.screen.state.button">
+        <field name="sequence">6</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_action_reassign_7_1" model="access.info.screen.state.button">
+        <field name="sequence">7</field>
+        <field name="button_id" search="[('key', '=', 'action_reassign')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="state_button_started_action_adjust_sla_8_1" model="access.info.screen.state.button">
+        <field name="sequence">8</field>
+        <field name="button_id" search="[('key', '=', 'adjust_sla')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_private_9_1" model="access.info.screen.state.button">
+        <field name="sequence">9</field>
+        <field name="button_id" search="[('key', '=', 'action_make_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_public_10_1" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_un_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_add_file_attachments_11_1" model="access.info.screen.state.button">
+        <field name="sequence">11</field>
+        <field name="button_id" search="[('key', '=', 'add_file_attachments')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_action_refuse_request_request_12_1" model="access.info.screen.state.button">
+        <field name="sequence">12</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_action_action_save_request_request_13_1" model="access.info.screen.state.button">
+        <field name="sequence">13</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_action_refuse_after_approved_request_request_14_1" model="access.info.screen.state.button">
+        <field name="sequence">14</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <record id="state_button_started_action_approved_request_request_15_1" model="access.info.screen.state.button">
+        <field name="sequence">15</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+
+    <record id="button_doing" model="access.info.screen.state">
+        <field name="code">doing</field>
+        <field name="name">Đang thực hiện</field>
+        <field name="sequence">2</field>
+        <field name="bg_color">rgba(77, 139, 255, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(117, 167, 251, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_add_request_1_2" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'add_request')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_cancel_2_2" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_cancel')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_level_pass_3_2" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'level_pass')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_download_report_4_2" model="access.info.screen.state.button">
+        <field name="sequence">4</field>
+        <field name="button_id" search="[('key', '=', 'download_report')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_action_validation_5_2" model="access.info.screen.state.button">
+        <field name="sequence">5</field>
+        <field name="button_id" search="[('key', '=', 'action_reject')]"/>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_action_validation_11_2" model="access.info.screen.state.button">
+        <field name="sequence">6</field>
+        <field name="button_id" search="[('key', '=', 'action_reject_approve')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_action_wait_done_6_2" model="access.info.screen.state.button">
+        <field name="sequence">7</field>
+        <field name="button_id" search="[('key', '=', 'action_wait_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_action_done_7_2" model="access.info.screen.state.button">
+        <field name="sequence">8</field>
+        <field name="button_id" search="[('key', '=', 'action_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_action_execute_done_8_2" model="access.info.screen.state.button">
+        <field name="sequence">8</field>
+        <field name="button_id" search="[('key', '=', 'action_execute_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_action_reassign_9_2" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_reassign')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_button_action_adjust_sla_10_2" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'adjust_sla')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_private_13_2" model="access.info.screen.state.button">
+        <field name="sequence">13</field>
+        <field name="button_id" search="[('key', '=', 'action_make_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_public_14_2" model="access.info.screen.state.button">
+        <field name="sequence">14</field>
+        <field name="button_id" search="[('key', '=', 'action_un_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_add_file_attachments_15_2" model="access.info.screen.state.button">
+        <field name="sequence">15</field>
+        <field name="button_id" search="[('key', '=', 'add_file_attachments')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_action_refuse_request_request_16_2" model="access.info.screen.state.button">
+        <field name="sequence">16</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_action_action_save_request_request_17_2" model="access.info.screen.state.button">
+        <field name="sequence">17</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_action_refuse_after_approved_request_request_18_2" model="access.info.screen.state.button">
+        <field name="sequence">18</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+    <record id="state_button_doing_action_approved_request_request_19_2" model="access.info.screen.state.button">
+        <field name="sequence">19</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+
+
+    <record id="state_approved_request_request" model="access.info.screen.state">
+        <field name="code">approved_request_request</field>
+        <field name="name">Đã duyệt</field>
+        <field name="sequence">8</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <record id="state_approved_request_request_action_refuse_request_request_1_8" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_approved_request_request"/>
+    </record>
+
+    <record id="state_approved_request_request_action_save_request_request_2_8" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_approved_request_request"/>
+    </record>
+
+    <record id="state_approved_request_request_action_refuse_after_approved_request_request_3_8" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_approved_request_request"/>
+    </record>
+
+    <record id="state_refuse_request_request" model="access.info.screen.state">
+        <field name="code">refuse_request_request</field>
+        <field name="name">Không duyệt</field>
+        <field name="sequence">9</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <record id="state_refuse_request_request_action_approved_request_request_1_9" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_request_request"/>
+    </record>
+
+    <record id="state_refuse_request_request_action_save_request_request_2_9" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_request_request"/>
+    </record>
+
+    <record id="state_refuse_request_request_action_refuse_after_approved_request_request_3_9" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_request_request"/>
+    </record>
+
+    <record id="state_save_request_request" model="access.info.screen.state">
+        <field name="code">save_request_request</field>
+        <field name="name">Lưu hồ sơ</field>
+        <field name="sequence">10</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <record id="state_save_request_request_action_approved_request_request_1_10" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_save_request_request"/>
+    </record>
+
+    <record id="state_save_request_request_action_refuse_request_request_2_10" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_save_request_request"/>
+    </record>
+
+    <record id="state_save_request_request_action_refuse_after_approved_request_request_3_10" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_save_request_request"/>
+    </record>
+
+    <record id="state_refuse_after_approved_request_request" model="access.info.screen.state">
+        <field name="code">refuse_after_approved_request_request</field>
+        <field name="name">Hủy sau duyệt</field>
+        <field name="sequence">11</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <record id="state_refuse_after_approved_request_request_action_approved_request_request_1_11" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_after_approved_request_request"/>
+    </record>
+
+    <record id="state_refuse_after_approved_request_request_action_refuse_request_request_2_11" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_after_approved_request_request"/>
+    </record>
+
+    <record id="state_refuse_after_approved_request_request_action_save_request_request_3_11" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.state_refuse_after_approved_request_request"/>
+    </record>
+
+    <record id="button_closed" model="access.info.screen.state">
+        <field name="code">closed</field>
+        <field name="name">Hoàn thành</field>
+        <field name="sequence">3</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_download_report_1_3" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'download_report')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_department_reviews_2_3" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'department_reviews')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+
+    <record id="state_button_invite_rating_3_3" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'invite_rating')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_personal_reviews_4_3" model="access.info.screen.state.button">
+        <field name="sequence">4</field>
+        <field name="button_id" search="[('key', '=', 'personal_reviews')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_private_5_3" model="access.info.screen.state.button">
+        <field name="sequence">5</field>
+        <field name="button_id" search="[('key', '=', 'action_make_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_public_6_3" model="access.info.screen.state.button">
+        <field name="sequence">6</field>
+        <field name="button_id" search="[('key', '=', 'action_un_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_action_refuse_request_request_7_3" model="access.info.screen.state.button">
+        <field name="sequence">7</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_action_save_request_request_8_3" model="access.info.screen.state.button">
+        <field name="sequence">8</field>
+        <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_action_refuse_after_approved_request_request_9_3" model="access.info.screen.state.button">
+        <field name="sequence">9</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="state_button_closed_action_approved_request_request_10_3" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_closed"/>
+    </record>
+
+    <record id="button_flag_reject" model="access.info.screen.state">
+        <field name="code">flag_reject</field>
+        <field name="name">Từ chối</field>
+        <field name="sequence">4</field>
+        <field name="bg_color">rgba(130, 130, 130, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(253, 72, 72, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_download_report_1_4" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'download_report')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_flag_reject"/>
+    </record>
+
+
+    <record id="button_flag_cancel" model="access.info.screen.state">
+        <field name="code">flag_cancel</field>
+        <field name="name">Hủy</field>
+        <field name="sequence">5</field>
+        <field name="bg_color">rgba(130, 130, 130, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(253, 72, 72, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <record id="button_waiting_done" model="access.info.screen.state">
+        <field name="code">waiting_done</field>
+        <field name="name">Chờ xác nhận</field>
+        <field name="sequence">6</field>
+        <field name="bg_color">rgba(68, 68, 68, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(118, 223, 255, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_add_request_1_6" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'add_request')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_waiting_done"/>
+    </record>
+
+
+    <record id="state_button_confirm_done_2_6" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'confirm_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_waiting_done"/>
+    </record>
+
+
+    <record id="state_button_reject_done_3_6" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'reject_done')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_waiting_done"/>
+    </record>
+
+    <record id="state_button_waiting_done_private_4_6" model="access.info.screen.state.button">
+        <field name="sequence">4</field>
+        <field name="button_id" search="[('key', '=', 'action_make_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_waiting_done"/>
+    </record>
+
+    <record id="state_button_waiting_done_public_5_6" model="access.info.screen.state.button">
+        <field name="sequence">5</field>
+        <field name="button_id" search="[('key', '=', 'action_un_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_waiting_done"/>
+    </record>
+
+
+    <record id="button_refuse_done" model="access.info.screen.state">
+        <field name="code">refuse_done</field>
+        <field name="name">Thực hiện lại</field>
+        <field name="sequence">7</field>
+        <field name="bg_color">rgba(77, 139, 255, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color"></field>
+        <field name="bg_color_dark_mode"></field>
+        <field name="label_color_dark_mode">rgba(118, 223, 255, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="state_button_add_request_1_7" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'add_request')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
+
+    <record id="state_button_action_reassign_2_7" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_reassign')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+    <record id="state_button_action_reassign_3_7" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'action_wait_done')]"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+    <record id="state_button_action_reassign_4_7" model="access.info.screen.state.button">
+        <field name="sequence">4</field>
+        <field name="button_id" search="[('key', '=', 'action_reject')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(235, 87, 87, 1)</field>
+        <field name="border_color">rgba(235, 87, 87, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
+    <record id="state_button_action_adjust_sla_5_7" model="access.info.screen.state.button">
+        <field name="sequence">5</field>
+        <field name="button_id" search="[('key', '=', 'adjust_sla')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
+    <record id="state_button_refuse_done_private_6_7" model="access.info.screen.state.button">
+        <field name="sequence">6</field>
+        <field name="button_id" search="[('key', '=', 'action_make_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
+    <record id="state_button_refuse_done_public_7_7" model="access.info.screen.state.button">
+        <field name="sequence">7</field>
+        <field name="button_id" search="[('key', '=', 'action_un_private')]"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+        <field name="label_color">rgba(247, 194, 69, 1)</field>
+        <field name="border_color">rgba(247, 194, 69, 1)</field>
+        <field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+        <field name="label_color_dark_mode">rgba(41, 45, 50, 1)</field>
+        <field name="border_color_dark_mode"></field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
+
+</odoo>

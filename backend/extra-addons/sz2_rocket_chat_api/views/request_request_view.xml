@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_view_rc_channel_request_form">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.view_request_request_form_add_kindline"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='channel_ids']" position="before">
+                <group>
+                     <button name="action_update_rocket_chat_info"
+                        type="object" string="Cập nhật DS kênh chat từ RC" class="oe_highlight"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

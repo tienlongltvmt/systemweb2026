@@ -1,0 +1,146 @@
+import { makeStyles } from '@material-ui/core/styles';
+import { colors } from '@constants/colors';
+import FONT_CONST from '@constants/fontSize';
+const styleBoxStatus = {
+    borderRadius: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '4px 8px',
+    height: 25,
+    minWidth: 149,
+    fontSize: '14px',
+    lineHeight: '16px',
+    background: 'rgba(160, 160, 160, 0.16)',
+};
+export default makeStyles((theme) => ({
+    root: {
+        marginBottom: 64,
+    },
+    rootHeader: {
+        gap: 8,
+        width: '100%',
+        display: 'flex',
+        paddingBottom: 8,
+        borderBottom: '1px solid #E6E8EC',
+        flexDirection: 'column',
+        '& .MuiBox-root-198': {
+            // width: '20%',
+        },
+        '& .MuiGrid-root': {
+            padding: 0,
+            borderBottom: 'unset',
+        },
+    },
+    rootTitle: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+    },
+    rootStatus: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 8,
+    },
+    headingStatus: {
+        color: '#FFFFFF',
+        ...styleBoxStatus,
+    },
+    headingNameRequest: {
+        color: '#292D32',
+        fontWeight: 'bold',
+        ...styleBoxStatus,
+    },
+    heading: {
+        fontWeight: 600,
+        color: '#000000',
+        fontSize: 16,
+    },
+    footer: {
+        zIndex: 100,
+        position: 'fixed',
+        width: '100%',
+        bottom: 0,
+        left: 0,
+        padding: '18px 16px',
+        paddingLeft: 288,
+        height: 60,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
+        background: '#ffffff',
+    },
+    checkboxFooter: {
+        display: 'flex',
+        gap: 9,
+    },
+    groupButton: {
+        display: 'flex',
+        gap: 16,
+        alignItems: 'center',
+    },
+    boxMargin: {
+        '& .MuiTextField-root': {
+            display: 'flex',
+            alignItems: 'center',
+            borderRadius: 10,
+            background: '#FFFFFF',
+            border: '1px solid #D8D8D8',
+            height: 36,
+            '& .MuiInputBase-root': {
+                height: 36,
+            },
+            '&::placeholder': {
+                fontWeight: 400,
+                fontSize: 14,
+                lineHeight: '16px',
+                color: '#646464',
+            },
+        },
+    },
+    btnAdd: {
+        border: '1px solid #007FFF',
+        boxSizing: 'border-box',
+        borderRadius: '4px',
+        height: 36,
+        width: 120,
+
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+
+        fontSize: '14px',
+        lineHeight: '16px',
+        textAlign: 'center',
+        color: '#007FFF',
+    },
+    divBtn: {
+        display: 'flex',
+        gap: 16,
+    },
+    divNoData: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '18px',
+        lineHeight: '22px',
+        color: '#000',
+        fontWeight: 'bold',
+    },
+    '@media(max-width:500px)': {
+        rootTitle: {
+            flexDirection: 'column',
+            alignItems: 'unset',
+            justifyContent: 'unset',
+            '& .MuiBox-root': {
+                width: '100% !important',
+                justifyContent: 'unset',
+            },
+            '& .MuiGrid-root':{
+                justifyContent: 'start !important',
+            }
+        },
+    },
+}));

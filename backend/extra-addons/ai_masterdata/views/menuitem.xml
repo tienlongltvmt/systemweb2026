@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="sz2_servicedesk_customize.menu_bas_rule_remind" groups="empty_group"/>
+    <menuitem id="sz2_synchronize_sap.menu_bas_import_log" groups="empty_group"/>
+    <menuitem id="sz2_rocket_chat_api.systemz2_synchronize_rc_settings_menu" groups="empty_group"/>
+    <menuitem id="sz2_servicedesk_customize.menu_bas_group_noti" groups="empty_group"/>
+    <menuitem id="sz2_servicedesk_customize.menu_bas_title_request" groups="empty_group"/>
+
+    <menuitem id="menu_additional_import"
+              parent="generic_request.menu_request_root"
+              sequence="80"
+              name="Import" />
+
+    <menuitem id="generic_assign_policy_rule"
+              parent="generic_request.menu_configuration_requests"
+              sequence="31"
+              name="Chi tiết quy tắc giao việc"
+              action="generic_assignment.action_assign_policy_rule" />
+
+    <menuitem id="generic_request_sla.menu_request_sla_rule"
+              parent="generic_request.menu_configuration_requests"
+              action="generic_request_sla.generic_request_sla_rule_action"
+              name="Khai SLA"
+              sequence="70"/>
+
+    <menuitem id="ai_masterdata.menu_request_sla_rule_tag_line"
+              parent="generic_request.menu_configuration_requests"
+              action="ai_masterdata.sla_rule_tag_line_action"
+              name="SLA Lines"
+              sequence="80"/>
+
+    <record id="generic_request_sla.generic_request_sla_rule_action" model="ir.actions.act_window">
+        <field name="name">Khai SLA</field>
+    </record>
+</odoo>

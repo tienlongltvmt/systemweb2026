@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_bas_user_azure_domain_base_user,bas_user_azure_domain base_user,model_bas_user_azure_domain,base.group_user,1,1,1,1

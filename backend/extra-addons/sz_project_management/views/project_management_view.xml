@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="project_management_view_tree" model="ir.ui.view">
+            <field name="name">project.management.view.tree</field>
+            <field name="model">project.management</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="name_sap"/>
+                    <field name="parent_id" optional="hide"/>
+                    <field name="level"/>
+                    <field name="type"/>
+                    <field name="investor_id"/>
+                    <field name="contractor_ids" widget="many2many_tags"/>
+                    <field name="region"/>
+                    <field name="fund_center"/>
+                    <field name="check_cms"/>
+                    <field name="sync_sap" optional="hide"/>
+                    <field name="last_sync_sap_time" optional="hide"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="project_management_view_form" model="ir.ui.view">
+            <field name="name">project.management.view.form</field>
+            <field name="model">project.management</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="sync_sap" widget="statusbar" nolabel="1"/>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="name_sap"/>
+                                <field name="parent_id"/>
+                                <field name="level"/>
+                                <field name="type"/>
+                                <field name="active"/>
+                            </group>
+                            <group>
+                                <field name="investor_id" options="{'no_create': True, 'no_open': True}"/>
+                                <field name="region"/>
+                                <field name="fund_center"/>
+                                <field name="check_cms"/>
+                                <field name="last_sync_sap_time"
+                                       attrs="{'invisible':[('last_sync_sap_time','=',False)]}"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page name="contractor_ids_page" string="Tổng thầu">
+                                <field name="contractor_ids">
+                                    <tree editable="bottom">
+                                        <field name="name"/>
+                                        <field name="business_place_code"/>
+                                        <field name="is_contractor"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page name="history_ids_page" string="Lịch sử">
+                                <field name="history_ids">
+                                    <tree>
+                                        <field name="create_date"/>
+                                        <field name="action_from"/>
+                                        <field name="create_uid"/>
+                                        <field name="description"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="project_management_search" model="ir.ui.view">
+            <field name="name">project.management.search</field>
+            <field name="model">project.management</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="name_sap"/>
+                    <field name="level"/>
+                    <field name="type"/>
+                    <field name="region"/>
+                    <field name="fund_center"/>
+                    <field name="check_cms"/>
+                    <field name="sync_sap"/>
+                    <separator/>
+                    <filter name="filter_type_property"
+                            string="Bất động sản"
+                            domain="[('type', '=', 'property')]"/>
+                    <filter name="filter_type_construction"
+                            string="Xây dựng cơ bản"
+                            domain="[('type', '=', 'construction')]"/>
+                    <separator/>
+                    <filter name="filter_region_capital"
+                            string="Vùng Thủ Đô"
+                            domain="[('region', '=', 'capital')]"/>
+                    <filter name="filter_region_northeast"
+                            string="Vùng Đông Bắc"
+                            domain="[('region', '=', 'northeast')]"/>
+                    <filter name="filter_region_northwest"
+                            string="Vùng Tây Bắc"
+                            domain="[('region', '=', 'northwest')]"/>
+                    <filter name="filter_region_southern"
+                            string="Vùng Miền Nam"
+                            domain="[('region', '=', 'southern')]"/>
+                    <filter name="filter_region_central"
+                            string="Vùng Miền Trung"
+                            domain="[('region', '=', 'central')]"/>
+                    <filter name="filter_region_other"
+                            string="Khác"
+                            domain="[('region', '=', 'other')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Level" name="group_level" context="{'group_by':'level'}"/>
+                        <separator/>
+                        <filter string="Type" name="group_type" context="{'group_by':'type'}"/>
+                        <separator/>
+                        <filter string="Region" name="group_region" context="{'group_by':'region'}"/>
+                        <separator/>
+                        <filter string="Check CMS" name="group_check_cms" context="{'group_by':'check_cms'}"/>
+                        <separator/>
+                        <filter string="Sync SAP" name="group_sync_sap" context="{'group_by':'sync_sap'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="project_management_action" model="ir.actions.act_window">
+            <field name="name">Project Management</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">project.management</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+    </data>
+</odoo>

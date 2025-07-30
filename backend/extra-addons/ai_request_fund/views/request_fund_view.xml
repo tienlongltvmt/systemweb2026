@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="request_fund_search_view" model="ir.ui.view">
+            <field name="name">request.fund search view</field>
+            <field name="model">request.fund</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" string="Name or Code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                    <separator/>
+                    <filter string="My Request" name="make_by_me"
+                        domain="[('request_user_id', '=', uid)]"/>
+                    <filter string="New" name="new_fund"
+                        domain="[('state', '=', 'new')]"/>
+                    <filter string="Waiting for Approval" name="wait_fund"
+                        domain="[('state', '=', 'wait')]"/>
+                    <filter string="Approved" name="approved_fund"
+                        domain="[('state', '=', 'approved')]"/>
+                    <filter string="Done" name="done_fund"
+                        domain="[('state', '=', 'done')]"/>
+                    <separator/>
+                    <group expand="0" string="Group By" colspan="16">
+                        <filter string="Status" name="state" context="{'group_by':'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="request_fund_tree_view" model="ir.ui.view">
+            <field name="name">request.fund tree view</field>
+            <field name="model">request.fund</field>
+            <field name="arch" type="xml">
+                <tree create="false" edit="false">
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="origin_request_id"/>
+                    <field name="date_create" optional="show"/>
+                    <field name="date_approve" optional="hide"/>
+                    <field name="date_done" optional="hide"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_fund_tree_admin_view" model="ir.ui.view">
+            <field name="name">request.fund admin tree view</field>
+            <field name="model">request.fund</field>
+            <field name="inherit_id" ref="request_fund_tree_view"/>
+            <field name="groups_id" eval="[(4, ref('base.group_no_one'))]"/>
+            <field name="arch" type="xml">
+                <xpath expr="//tree[1]" position="attributes">
+                    <attribute name="create">true</attribute>
+                    <attribute name="edit">true</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="request_fund_form_view" model="ir.ui.view">
+            <field name="name">request.fund form view</field>
+            <field name="model">request.fund</field>
+            <field name="arch" type="xml">
+                <form create="false" edit="false">
+                    <header>
+                        <button name="action_resync_error_lines" type="object" string="Re-sync for Error Lines"
+                                class="btn-primary" states="error"/>
+                        <button name="action_get_from_sap" type="object" string="Get from SAP" class="btn-primary"/>
+                        <field name="state" widget="statusbar" statusbar_visible="new,wait,approved,done"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="sap_fund_code" attrs="{'invisible': [('sap_fund_code', '=', False)]}"/>
+                                <field name="origin_request_id"/>
+                            </group>
+                            <group>
+                                <field name="date_create"/>
+                                <field name="date_approve"/>
+                                <field name="date_done"/>
+                            </group>
+                            <group attrs="{'invisible': [('error', '=', False)]}">
+                                <field name="error"/>
+                                <field name="error_msg"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Details" name="fund_details" groups="base.group_no_one">
+                                <field name="line_ids">
+                                    <tree editable="bottom">
+                                        <field name="fund_center_id"/>
+                                        <field name="commitment_group_id"/>
+                                        <field name="commitment_department_id" invisible="1"/>
+                                        <field name="type"/>
+                                        <field name="amount"/>
+                                        <field name="amount_residual"/>
+                                        <button type="object" name="action_confirm" string="Confirm" class="btn-primary"/>
+                                        <button type="object" name="action_cancel" string="Cancel" class="btn-primary"/>
+                                        <button type="object" name="action_approve" string="Approve" class="btn-primary"/>
+                                        <button type="object" name="action_done" string="Done" class="btn-primary"/>
+                                        <field name="sync_sap_time" optional="hide"/>
+                                        <field name="sync_sap_msg" optional="hide"/>
+                                        <field name="sync_sap_state" optional="hide"/>
+                                        <field name="excluded"/>
+                                        <field name="state"/>
+                                    </tree>
+                                </field>
+                            </page>
+                            <page string="Summary" name="fund_summary">
+                                <field name="summary_ids">
+                                    <tree editable="bottom">
+                                        <field name="fund_center_id"/>
+                                        <field name="commitment_group_id"/>
+                                        <field name="commitment_department_id"/>
+                                        <field name="amount_fund"/>
+                                        <field name="amount_advance"/>
+                                        <field name="excluded"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <div class="oe_chatter">
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_fund_form_admin_view" model="ir.ui.view">
+            <field name="name">request.fund admin form view</field>
+            <field name="model">request.fund</field>
+            <field name="inherit_id" ref="request_fund_form_view"/>
+            <field name="groups_id" eval="[(4, ref('base.group_no_one'))]"/>
+            <field name="arch" type="xml">
+                <xpath expr="//form[1]" position="attributes">
+                    <attribute name="create">true</attribute>
+                    <attribute name="edit">true</attribute>
+                </xpath>
+                <xpath expr="//field[@name='line_ids']" position="attributes">
+                    <attribute name="readonly">0</attribute>
+                </xpath>
+                <xpath expr="//field[@name='origin_request_id']" position="attributes">
+                    <attribute name="readonly">0</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="request_fund_view_action" model="ir.actions.act_window">
+            <field name="name">Request Fund</field>
+            <field name="res_model">request.fund</field>
+            <field name="view_mode">tree,form</field>
+            <field name="target">current</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+        </record>
+
+        <menuitem id="request_fund_menuitem"
+                  action="request_fund_view_action"
+                  groups="base.group_no_one"
+                  parent="generic_request.menu_request"
+                  sequence="100"
+        />
+
+    </data>
+</odoo>

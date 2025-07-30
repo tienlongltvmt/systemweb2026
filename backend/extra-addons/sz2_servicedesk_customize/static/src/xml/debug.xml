@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="templates" inherit_id="account.templates" xml:space="preserve">
+<!--    <t t-extend="WebClient.DebugManager">-->
+<!--        <t t-jquery=".o_debug_manager:first" t-operation="replace"/>-->
+<!--    </t>-->
+</templates>

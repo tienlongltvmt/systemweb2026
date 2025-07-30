@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_kind_line_inherit_form_view" model="ir.ui.view">
+            <field name="name">kind_line_inherit_form_view</field>
+            <field name="model">request.kind.line</field>
+            <field name="inherit_id" ref="sz2_servicedesk_customize.view_request_kind_line_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet" position="inside">
+                    <notebook>
+                        <page string="Lịch sử" name="wkf_history">
+                            <group>
+                                <field name="history_ids"/>
+                            </group>
+                        </page>
+                        <page string="Giá trị thuộc tính" name="attribute_value">
+                            <group>
+                                <field name="attribute_value_ids"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

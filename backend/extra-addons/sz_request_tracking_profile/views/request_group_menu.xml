@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_group_action" model="ir.actions.act_window">
+            <field name="name">Request Group</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">request.group</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <record id="request_tracking_profile_action" model="ir.actions.act_window">
+            <field name="name">Tracking Profile Type</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">request.tracking.profile</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem
+                id="menu_request_group"
+                name="Request Group"
+                parent="generic_request.menu_configuration_requests"
+                action="request_group_action"
+                sequence="28"/>
+        <menuitem
+                id="menu_tracking_profile"
+                name="Request Tracking Profile"
+                parent="generic_request.menu_configuration_requests"
+                action="request_tracking_profile_action"
+                sequence="29"/>
+    </data>
+</odoo>

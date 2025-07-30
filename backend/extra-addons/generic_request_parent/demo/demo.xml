@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="generic_request.request_request_type_access_demo_1"
+            model="request.request">
+        <field name="parent_id" ref="generic_request.request_request_type_simple_demo_1"/>
+    </record>
+    <record id="generic_request.request_request_type_sequence_demo_1"
+            model="request.request">
+        <field name="parent_id" ref="generic_request.request_request_type_simple_demo_1"/>
+    </record>
+</odoo>

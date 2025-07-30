@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <menuitem
+                id="menu_project_management_root"
+                name="Project Management"
+                sequence="41"/>
+
+        <menuitem
+                id="menu_project_management"
+                name="Project Management"
+                parent="sz_project_management.menu_project_management_root"
+                action="sz_project_management.project_management_action"
+                sequence="1"/>
+
+        <menuitem
+                id="menu_project_investor"
+                name="Project Investor"
+                parent="sz_project_management.menu_project_management_root"
+                action="sz_project_management.project_investor_action"
+                sequence="2"/>
+
+        <menuitem
+                id="menu_project_branch_investor"
+                name="Project Branch Investor"
+                parent="sz_project_management.menu_project_management_root"
+                action="sz_project_management.project_branch_investor_action"
+                sequence="3"/>
+
+        <menuitem
+                id="menu_person_in_charge"
+                name="Person In Charge"
+                parent="sz_project_management.menu_project_management_root"
+                action="sz_project_management.person_in_charge_action"
+                sequence="4"/>
+
+        <menuitem
+                id="menu_project_history"
+                name="Project History"
+                parent="sz_project_management.menu_project_management_root"
+                action="sz_project_management.project_history_action"
+                sequence="5"/>
+
+        <menuitem
+                id="project_management_menu"
+                name="Cấu hình"
+                parent="sz_project_management.menu_project_management_root" sequence="10"/>
+
+        <menuitem
+                id="project_management_settings_menu"
+                name="Cấu hình đồng bộ SAP"
+                parent="sz_project_management.project_management_menu"
+                action="sz2_synchronize_sap.systemz2_synchronize_sap_settings_action"
+                sequence="20"/>
+    </data>
+</odoo>

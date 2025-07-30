@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="request_sla_rule_view_form_button_config_inherit" model="ir.ui.view">
+        <field name="name">request.sla.rule.inherit</field>
+        <field name="model">request.sla.rule</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.request_sla_rule_view_form_button_config" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='line_ids']//field[@name='step']" position="after">
+                <field name="active" />
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

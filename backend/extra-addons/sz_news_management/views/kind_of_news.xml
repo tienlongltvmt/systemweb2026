@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_kind_of_news_tree" model="ir.ui.view">
+        <field name="name">Loại tin tức</field>
+        <field name="model">kind.of.news</field>
+        <field name="arch" type="xml">
+            <tree delete="0">
+                <field name="name"/>
+                <field name="sequence"/>
+                <field name="active"/>
+                <field name="is_competition"/>
+                <field name="show_on_front_page"/>
+                <field name="links_name"/>
+                <field name="links_url"/>
+                <field name="banner"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_kind_of_news" model="ir.ui.view">
+        <field name="name">Loại tin tức</field>
+        <field name="model">kind.of.news</field>
+        <field name="arch" type="xml">
+            <form delete="0" string="Loại tin tức">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="sequence"/>
+                        <field name="active"/>
+                        <field name="is_competition"/>
+                        <field name="show_on_front_page"/>
+                        <field name="links_name" attrs="{'invisible': [('is_competition', '=', False)]}"/>
+                        <field name="links_url" attrs="{'invisible': [('is_competition', '=', False)]}"/>
+                        <field name="banner" attrs="{'invisible': [('is_competition', '=', False)]}"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_kind_of_news" model="ir.actions.act_window">
+        <field name="name">Loại tin tức</field>
+        <field name="res_model">kind.of.news</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sz_news_management.view_kind_of_news_tree"/>
+    </record>
+
+    <menuitem id="menu_action_view_kind_of_news" name="Loại tin tức"
+              action="sz_news_management.action_view_kind_of_news"
+              parent="sz_news_management.menu_news_management_root"
+              sequence="10"/>
+</odoo>

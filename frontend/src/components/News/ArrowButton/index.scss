@@ -1,0 +1,50 @@
+  .arrow-container{
+    width: calc(35% - 20px - 48px);
+    margin: 0 auto;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    cursor: pointer;
+    display: none;
+  
+  .arrow-1{
+    width: 55px;
+    height: 55px;
+    background: #FFC10C;
+    opacity: 0.3;
+    border-radius: 50%;
+    position: absolute;
+    bottom: -15px;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  
+  .arrow-2{
+    width: 40px;
+    height: 40px;
+    background: #FFC10C;
+    border-radius: 50%;
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    display: table;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .MuiSvgIcon-root{
+    color: #fff;
+  }
+}
+
+  .arrow-block{
+    display: block;
+  }
+
+  .tiny-disabled{
+    .tox-edit-area__iframe{
+      background-color: #F5F5F5 !important;
+    }
+  }

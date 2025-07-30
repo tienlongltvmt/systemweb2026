@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="systemz_application_voc" model="systemz.application">
+            <field name="name">VOC</field>
+            <field name="code">voc</field>
+            <field name="default" eval="False"/>
+            <field name="sequence" eval="20"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">voc</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_assess_assessment')),
+                   (4, ref('sz_voc.res_permissions_voc_view_hdr')),
+                   (4, ref('sz_voc.res_permissions_voc_manage_ass_period')),
+                   (4, ref('sz_voc.res_permissions_voc_manage_master_data')),
+                   (4, ref('sz_voc.res_permissions_voc_manage_result'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_period" model="access.menu">
+            <field name="name">Kỳ đánh giá</field>
+            <field name="url">VOC_PERIOD</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_admin'))]"/>
+            <field name="sequence" eval="10"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">period</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_manage_ass_period')),
+                   (4, ref('sz_voc.res_permissions_voc_assess_assessment'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_assessment_category" model="access.menu">
+            <field name="name">Lớp đánh giá</field>
+            <field name="url">VOC_CATEGORY_ASSESSMENT</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_admin'))]"/>
+            <field name="sequence" eval="15"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">list-category-assessment</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_manage_master_data'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_assessment_group" model="access.menu">
+            <field name="name">Nhóm đánh giá</field>
+            <field name="url">VOC_GROUP_ASSESSMENT</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_admin'))]"/>
+            <field name="sequence" eval="20"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">group-assessment</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_manage_result'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_assessment_detail" model="access.menu">
+            <field name="name">Phiếu đánh giá</field>
+            <field name="url">VOC_ASSESSMENT</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_user'))]"/>
+            <field name="sequence" eval="30"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">assessment</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_assess_assessment'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_assessment_hdr" model="access.menu">
+            <field name="name">Tổng hợp kết quả đánh giá</field>
+            <field name="url">VOC_SUMMARY_ASSESSMENT</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_admin'))]"/>
+            <field name="sequence" eval="40"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">summary-assessment</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_view_hdr'))]"/>
+        </record>
+
+        <record id="systemz_menu_voc_internal_assessment_ranking" model="access.menu">
+            <field name="name">Tổng hợp báo cáo đánh giá</field>
+            <field name="url">VOC_SUMARY_REPORT_VOC</field>
+            <field name="application_id" ref="systemz_application_voc"/>
+            <field name="group_ids" eval="[(4, ref('sz_voc.voc_group_admin'))]"/>
+            <field name="sequence" eval="45"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">report-internal</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_manage_result')),
+                   (4, ref('sz_voc.res_permissions_voc_view_hdr'))
+                   ]"/>
+        </record>
+
+        <record id="systemz_application_voc" model="systemz.application">
+            <field name="default_menu_id" ref="systemz_menu_voc_assessment_detail"/>
+        </record>
+
+    </data>
+</odoo>

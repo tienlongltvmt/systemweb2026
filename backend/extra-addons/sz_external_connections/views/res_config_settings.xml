@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="systemz_res_config_settings_connector" model="ir.ui.view">
+            <field name="name">External Connection Configurations</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[hasclass('settings')]" position="inside">
+                    <div class="app_settings_block" data-string="External Connections" string="External Connections" data-key="systemz_mongo_connector">
+                        <h2>Mongodb Connections</h2>
+                        <div class="row mt16 o_settings_container" name="mongodb_config">
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="mongo_host"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="mongo_host" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="mongo_database"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="mongo_database" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="mongo_user"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="mongo_user" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="mongo_password"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="mongo_password" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <h2>Redis Connections</h2>
+                        <div class="row mt16 o_settings_container" name="redis_config">
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="redis_host"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="redis_host" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="redis_config">
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="redis_port"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="redis_port" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="redis_config">
+                            <div class="col-xs-12 col-md-12 o_setting_box">
+                                <div class="o_setting_right_pane">
+                                    <label for="redis_password"/>
+                                    <div class="content-group">
+                                        <div class="mt16">
+                                            <field name="redis_password" class="o_light_label"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

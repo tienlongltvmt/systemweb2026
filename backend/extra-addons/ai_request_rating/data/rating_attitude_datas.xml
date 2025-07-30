@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <record id="request_rating_attitude_option_1" model="request.rating.attitude.option">
+        <field name="name">Mức 1</field>
+        <field name="code">1</field>
+        <field name="scores">1</field>
+    </record>
+
+    <record id="request_rating_attitude_option_2" model="request.rating.attitude.option">
+        <field name="name">Mức 2</field>
+        <field name="code">2</field>
+        <field name="scores">2</field>
+    </record>
+
+    <record id="request_rating_attitude_option_3" model="request.rating.attitude.option">
+        <field name="name">Mức 3</field>
+        <field name="code">3</field>
+        <field name="scores">3</field>
+    </record>
+
+    <record id="request_rating_attitude_option_4" model="request.rating.attitude.option">
+        <field name="name">Mức 4</field>
+        <field name="code">4</field>
+        <field name="scores">4</field>
+    </record>
+
+    <record id="request_rating_attitude_option_5" model="request.rating.attitude.option">
+        <field name="name">Mức 5</field>
+        <field name="code">5</field>
+        <field name="scores">5</field>
+    </record>
+</odoo>

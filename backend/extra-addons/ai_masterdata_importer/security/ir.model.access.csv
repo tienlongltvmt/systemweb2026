@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_attribute_import,access.attribute.import,ai_masterdata_importer.model_attribute_import,base.group_user,1,1,1,1
+access_attribute_import_line,access.attribute.import.line,ai_masterdata_importer.model_attribute_import_line,base.group_user,1,1,1,1
+access_assignment_rule_sla_import_template_base_group_user,assignment_rule_sla_import_template_base_group_user,ai_masterdata_importer.model_assignment_rule_sla_import_template,base.group_user,1,1,1,0
+access_request_workflow_name_wizard,access.request.workflow.name.wizard,ai_masterdata_importer.model_request_workflow_name_wizard,base.group_user,1,1,1,1

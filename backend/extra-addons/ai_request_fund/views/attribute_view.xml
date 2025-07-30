@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="attribute_form_view_inherit" model="ir.ui.view">
+        <field name="name">Attribute Form view for Fund Request</field>
+        <field name="model">bas.attribute</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.bas_attribute_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='is_submission_group']" position="after">
+                <group>
+                    <field name="is_fund" string="Giá trị ngân sách"/>
+                    <field name="is_fund_advance" string="Giá trị ngân sách tạm ứng" invisible="1"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

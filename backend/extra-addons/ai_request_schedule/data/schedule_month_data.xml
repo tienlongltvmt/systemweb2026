@@ -1,0 +1,65 @@
+<odoo>
+    <data>
+
+        <record id="january" model="schedule.month">
+            <field name="name">Tháng 1</field>
+            <field name="value">1</field>
+        </record>
+
+        <record id="february" model="schedule.month">
+            <field name="name">Tháng 2</field>
+            <field name="value">2</field>
+        </record>
+
+        <record id="march" model="schedule.month">
+            <field name="name">Tháng 3</field>
+            <field name="value">3</field>
+        </record>
+
+        <record id="april" model="schedule.month">
+            <field name="name">Tháng 4</field>
+            <field name="value">4</field>
+        </record>
+
+        <record id="may" model="schedule.month">
+            <field name="name">Tháng 5</field>
+            <field name="value">5</field>
+        </record>
+
+        <record id="june" model="schedule.month">
+            <field name="name">Tháng 6</field>
+            <field name="value">6</field>
+        </record>
+
+        <record id="july" model="schedule.month">
+            <field name="name">Tháng 7</field>
+            <field name="value">7</field>
+        </record>
+
+        <record id="august" model="schedule.month">
+            <field name="name">Tháng 8</field>
+            <field name="value">8</field>
+        </record>
+
+        <record id="september" model="schedule.month">
+            <field name="name">Tháng 9</field>
+            <field name="value">9</field>
+        </record>
+
+        <record id="october" model="schedule.month">
+            <field name="name">Tháng 10</field>
+            <field name="value">10</field>
+        </record>
+
+        <record id="november" model="schedule.month">
+            <field name="name">Tháng 11</field>
+            <field name="value">11</field>
+        </record>
+
+        <record id="december" model="schedule.month">
+            <field name="name">Tháng 12</field>
+            <field name="value">12</field>
+        </record>
+
+    </data>
+</odoo>

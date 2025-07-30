@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="request_event_mail_comment" model="request.event.type">
+        <field name="name">Mail Comment</field>
+        <field name="code">mail_comment</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="request_event_type_mail_note" model="request.event.type">
+        <field name="name">Mail Note</field>
+        <field name="code">mail_note</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="request_event_type_mail_activity_new" model="request.event.type">
+        <field name="name">New Mail Activity</field>
+        <field name="code">mail_activity_new</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="request_event_type_mail_activity_done" model="request.event.type">
+        <field name="name">Mail Activity Done</field>
+        <field name="code">mail_activity_done</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="request_event_type_mail_activity_delete" model="request.event.type">
+        <field name="name">Mail Activity Delete</field>
+        <field name="code">mail_activity_delete</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+    <record id="request_event_type_mail_activity_changed" model="request.event.type">
+        <field name="name">Mail Activity Changed</field>
+        <field name="code">mail_activity_changed</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+</odoo>

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_group_view_tree" model="ir.ui.view">
+            <field name="name">request.group.view.tree</field>
+            <field name="model">request.group</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="impact"/>
+                    <field name="urgency"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_group_view_form" model="ir.ui.view">
+            <field name="name">request.group.view.form</field>
+            <field name="model">request.group</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="impact"/>
+                            <field name="urgency"/>
+                            <field name="active"/>
+                            <field name="create_uid"/>
+                            <field name="create_date"/>
+                        </group>
+                        <notebook>
+                            <page name="page_generic_service_ids" string="Nhóm chức năng">
+                                <field name="generic_service_ids" options="{'no_create': True}"/>
+                            </page>
+                            <page name="page_request_type_ids" string="Chủ đề">
+                                <field name="request_type_ids" options="{'no_create': True}"/>
+                            </page>
+                            <page name="page_author_department_ids" string="Đơn vị trình">
+                                <field name="author_department_ids" options="{'no_create': True}"/>
+                            </page>
+                            <page name="page_assign_department_ids" string="Đơn vị nhận">
+                                <field name="assign_department_ids" options="{'no_create': True}"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_group_search" model="ir.ui.view">
+            <field name="name">request.group.search</field>
+            <field name="model">request.group</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="impact"/>
+                    <field name="urgency"/>
+                    <separator/>
+                    <filter name="filter_impact_usually"
+                            string="Usually"
+                            domain="[('impact', '=', '1')]"/>
+                    <filter name="filter_impact_important"
+                            string="Important"
+                            domain="[('impact', '=', '2')]"/>
+                    <filter name="filter_impact_extremely_important"
+                            string="Extremely Important"
+                            domain="[('impact', '=', '3')]"/>
+                    <separator/>
+                    <filter name="filter_urgency_normal"
+                            string="Normal"
+                            domain="[('urgency', '=', '1')]"/>
+                    <filter name="filter_urgency_emergency"
+                            string="Emergency"
+                            domain="[('urgency', '=', '2')]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Mức độ quan trọng" name="group_impact" context="{'group_by':'impact'}"/>
+                        <separator/>
+                        <filter string="Mức độ ưu tiên" name="group_urgency" context="{'group_by':'urgency'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+    </data>
+</odoo>

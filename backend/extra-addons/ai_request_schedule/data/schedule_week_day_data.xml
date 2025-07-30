@@ -1,0 +1,40 @@
+<odoo>
+    <data>
+
+        <record id="monday" model="schedule.week.day">
+            <field name="name">Thứ 2</field>
+            <field name="value">monday</field>
+        </record>
+
+        <record id="tuesday" model="schedule.week.day">
+            <field name="name">Thứ 3</field>
+            <field name="value">tuesday</field>
+        </record>
+
+        <record id="wednesday" model="schedule.week.day">
+            <field name="name">Thứ 4</field>
+            <field name="value">wednesday</field>
+        </record>
+
+        <record id="thursday" model="schedule.week.day">
+            <field name="name">Thứ 5</field>
+            <field name="value">thursday</field>
+        </record>
+
+        <record id="friday" model="schedule.week.day">
+            <field name="name">Thứ 6</field>
+            <field name="value">friday</field>
+        </record>
+
+        <record id="saturday" model="schedule.week.day">
+            <field name="name">Thứ 7</field>
+            <field name="value">saturday</field>
+        </record>
+
+        <record id="sunday" model="schedule.week.day">
+            <field name="name">Chủ nhật</field>
+            <field name="value">sunday</field>
+        </record>
+
+    </data>
+</odoo>

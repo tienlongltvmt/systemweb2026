@@ -1,0 +1,307 @@
+<?xml version="1.0"?>
+<odoo noupdate="1">
+    <record id="detail_project_screen" model="access.info.screen">
+        <field name="name">Project detail</field>
+        <field name="code">project_detail</field>
+        <field name="model_id" search="[('model', '=', 'bas.project.management')]"/>
+        <field name="field_name">state</field>
+    </record>
+
+    <!-- button -->
+    <record id="button_action_edit" model="model.button">
+        <field name="name">Chỉnh sửa</field>
+        <field name="key">action_edit</field>
+        <field name="sequence">5</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_doing" model="model.button">
+        <field name="name">Bắt đầu thực hiện</field>
+        <field name="key">action_doing</field>
+        <field name="sequence">10</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_hold" model="model.button">
+        <field name="name">Tạm dừng</field>
+        <field name="key">action_hold</field>
+        <field name="sequence">20</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_hold_to_doing" model="model.button">
+        <field name="name">Tiếp tục thực hiện</field>
+        <field name="key">action_hold_to_doing</field>
+        <field name="sequence">15</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_cancel" model="model.button">
+        <field name="name">Hủy</field>
+        <field name="key">action_cancel</field>
+        <field name="sequence">30</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_completed" model="model.button">
+        <field name="name">Đã hoàn thành</field>
+        <field name="key">action_completed</field>
+        <field name="sequence">40</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_continue_doing" model="model.button">
+        <field name="name">Tiếp tục thực hiện</field>
+        <field name="key">action_continue_doing</field>
+        <field name="sequence">50</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_action_closed" model="model.button">
+        <field name="name">Đã đóng</field>
+        <field name="key">action_closed</field>
+        <field name="sequence">60</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <record id="button_dashboard_and_gantt" model="model.button">
+        <field name="name">Dashboard &amp; gantt</field>
+        <field name="key">dashboard_and_gantt</field>
+        <field name="sequence">70</field>
+        <field name="model">bas.project.management</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_draft" model="access.info.screen.state">
+        <field name="code">draft</field>
+        <field name="name">Dự thảo</field>
+        <field name="sequence">10</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(141, 146, 152, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(141, 146, 152, 1)</field>
+        <field name="bg_color_dark_mode">rgba(141, 146, 152, 1)</field>
+        <field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+        <field name="border_color_dark_mode">rgba(141, 146, 152, 1)</field>
+    </record>
+
+    <!-- state button -->
+    <record id="state_draft_button_action_doing" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_doing')]"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_draft"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">False</field>
+		<field name="label_color_dark_mode">False</field>
+		<field name="border_color_dark_mode">False</field>
+    </record>
+
+<!--    state field -->
+    <record id="state_draft_button_action_edit" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" ref="button_action_edit"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_draft"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+		<field name="label_color">rgba(247, 194, 69, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">False</field>
+		<field name="label_color_dark_mode">False</field>
+		<field name="border_color_dark_mode">False</field>
+    </record>
+
+    <record id="state_draft_button_action_doing" model="access.info.screen.state.button">
+        <field name="sequence">20</field>
+        <field name="button_id" ref="button_action_doing"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_draft"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">False</field>
+		<field name="label_color_dark_mode">False</field>
+		<field name="border_color_dark_mode">False</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_doing" model="access.info.screen.state">
+        <field name="code">doing</field>
+        <field name="name">Đang làm</field>
+        <field name="sequence">20</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(117, 167, 251, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(117, 167, 251, 1)</field>
+        <field name="bg_color_dark_mode">rgba(117, 167, 251, 1)</field>
+        <field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+        <field name="border_color_dark_mode">rgba(117, 167, 251, 1)</field>
+    </record>
+
+    <!-- state button -->
+    <record id="state_doing_button_action_hold" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" ref="button_action_hold"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_doing"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+		<field name="label_color">rgba(247, 194, 69, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+		<field name="label_color_dark_mode">rgba(27, 29, 49, 1)</field>
+		<field name="border_color_dark_mode">rgba(255, 194, 14, 1)</field>
+    </record>
+
+    <record id="state_doing_button_action_cancel" model="access.info.screen.state.button">
+        <field name="sequence">20</field>
+        <field name="button_id" ref="button_action_cancel"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_doing"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+		<field name="label_color">rgba(253, 72, 72, 1)</field>
+		<field name="border_color">rgba(253, 72, 72, 1)</field>
+		<field name="bg_color_dark_mode">rgba(253, 72, 72, 1)</field>
+		<field name="label_color_dark_mode">rgba(253, 72, 72, 1)</field>
+		<field name="border_color_dark_mode">rgba(255, 255, 255, 1)</field>
+    </record>
+
+    <record id="state_doing_button_action_completed" model="access.info.screen.state.button">
+        <field name="sequence">30</field>
+        <field name="button_id" ref="button_action_completed"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_doing"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+		<field name="label_color_dark_mode">rgba(27, 29, 49, 1)</field>
+		<field name="border_color_dark_mode">rgba(255, 194, 14, 1)</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_hold" model="access.info.screen.state">
+        <field name="code">hold</field>
+        <field name="name">Tạm dừng</field>
+        <field name="sequence">30</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(209, 126, 248, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(209, 126, 248, 1)</field>
+        <field name="bg_color_dark_mode">rgba(209, 126, 248, 1)</field>
+        <field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+        <field name="border_color_dark_mode">rgba(209, 126, 248, 1)</field>
+    </record>
+
+    <!-- state button -->
+    <record id="state_hold_action_hold_to_doing" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_hold_to_doing')]"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_hold"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+		<field name="label_color_dark_mode">rgba(27, 29, 49, 1)</field>
+		<field name="border_color_dark_mode">rgba(255, 194, 14, 1)</field>
+    </record>
+
+    <record id="state_hold_button_action_cancel" model="access.info.screen.state.button">
+        <field name="sequence">20</field>
+        <field name="button_id" search="[('key', '=', 'action_cancel')]"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_hold"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+		<field name="label_color">rgba(253, 72, 72, 1)</field>
+		<field name="border_color">rgba(253, 72, 72, 1)</field>
+		<field name="bg_color_dark_mode">rgba(253, 72, 72, 1)</field>
+		<field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+		<field name="border_color_dark_mode">rgba(253, 72, 72, 1)</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_completed" model="access.info.screen.state">
+        <field name="code">completed</field>
+        <field name="name">Đã hoàn thành</field>
+        <field name="sequence">40</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(46, 211, 97, 1)</field>
+        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="border_color">rgba(46, 211, 97, 1)</field>
+        <field name="bg_color_dark_mode">rgba(46, 211, 97, 1)</field>
+        <field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+        <field name="border_color_dark_mode">rgba(46, 211, 97, 1)</field>
+    </record>
+
+    <!-- state button -->
+    <record id="state_completed_button_action_closed" model="access.info.screen.state.button">
+        <field name="sequence">10</field>
+        <field name="button_id" search="[('key', '=', 'action_closed')]"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_completed"/>
+        <field name="bg_color">rgba(247, 194, 69, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">rgba(253, 72, 72, 1)</field>
+		<field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+		<field name="border_color_dark_mode">rgba(253, 72, 72, 1)</field>
+    </record>
+
+    <record id="state_completed_action_continue_doing" model="access.info.screen.state.button">
+        <field name="sequence">20</field>
+        <field name="button_id" search="[('key', '=', 'action_continue_doing')]"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_project.state_completed"/>
+        <field name="bg_color">rgba(255, 255, 255, 1)</field>
+		<field name="label_color">rgba(247, 194, 69, 1)</field>
+		<field name="border_color">rgba(247, 194, 69, 1)</field>
+		<field name="bg_color_dark_mode">rgba(255, 194, 14, 1)</field>
+		<field name="label_color_dark_mode">rgba(27, 29, 49, 1)</field>
+		<field name="border_color_dark_mode">rgba(255, 194, 14, 1)</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_closed" model="access.info.screen.state">
+        <field name="code">closed</field>
+        <field name="name">Đã đóng</field>
+        <field name="sequence">50</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(242, 153, 74, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(242, 153, 74, 1)</field>
+		<field name="bg_color_dark_mode">rgba(242, 153, 74, 1)</field>
+		<field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+		<field name="border_color_dark_mode">rgba(242, 153, 74, 1)</field>
+    </record>
+
+    <!-- state -->
+    <record id="state_cancel" model="access.info.screen.state">
+        <field name="code">cancel</field>
+        <field name="name">Hủy</field>
+        <field name="sequence">60</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="bg_color">rgba(253, 72, 72, 1)</field>
+		<field name="label_color">rgba(255, 255, 255, 1)</field>
+		<field name="border_color">rgba(253, 72, 72, 1)</field>
+		<field name="bg_color_dark_mode">rgba(253, 72, 72, 1)</field>
+		<field name="label_color_dark_mode">rgba(255, 255, 255, 1)</field>
+		<field name="border_color_dark_mode">rgba(253, 72, 72, 1)</field>
+    </record>
+
+<!--    fields-->
+    <record id="web_detail_project_screen_field_fund_amount_total" model="access.info.screen.field">
+        <field name="name">Tổng giá trị ngân sách</field>
+        <field name="key">fund_amount_total</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_detail_project_screen_field_actual_fund_amount_total" model="access.info.screen.field">
+        <field name="name">Tổng giá trị thực tế</field>
+        <field name="key">actual_fund_amount_total</field>
+        <field name="parent_id" ref="ai_project.detail_project_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+</odoo>

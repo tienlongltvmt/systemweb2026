@@ -1,0 +1,75 @@
+<?xml version="1.0"?>
+<odoo>
+    <record model="ir.ui.view" id="sap_category_synchronize_log_tree">
+        <field name="name">sap_category_synchronize_log_tree</field>
+        <field name="model">sap.category.synchronize.log</field>
+        <field name="arch" type="xml">
+            <tree default_order="create_date desc">
+                <field name="name"/>
+                <field name="url"/>
+                <field name="result"/>
+                <field name="create_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="sap_category_synchronize_log_form">
+        <field name="name">sap_category_synchronize_log_form</field>
+        <field name="model">sap.category.synchronize.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="url"/>
+                        <field name="create_date"/>
+                    </group>
+                    <group>
+                        <field name="result"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sap_category_synchronize_log">
+        <field name="name">Synchronize SAP Category Log</field>
+        <field name="res_model">sap.category.synchronize.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sap_category_synchronize_log_tree"/>
+    </record>
+
+    <menuitem id="menu_action_sap_category_synchronize_log"
+              parent="base.menu_users"
+              action="action_sap_category_synchronize_log"
+              sequence="220"
+              name="Synchronize SAP Category Log"/>
+
+    <record model="ir.ui.view" id="view_sap_category_synchronize_log_search">
+        <field name="model">sap.category.synchronize.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="url"/>
+                <field name="result"/>
+
+                <filter name="state_success"
+                        string="Synchronize Success"
+                        domain="[('state', '=', 'success')]"/>
+
+                 <filter name="state_success"
+                        string="Synchronize Error"
+                        domain="[('state', '=', 'error')]"/>
+
+                <group name="group_group_by" expand="0" string="Group by...">
+                    <filter name="filter_group_by_state"
+                            string="State" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

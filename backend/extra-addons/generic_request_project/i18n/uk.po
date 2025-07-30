@@ -1,0 +1,209 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_project
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 12.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-09-16 11:45+0000\n"
+"PO-Revision-Date: 2020-07-28 12:23+0000\n"
+"Last-Translator: Ostap Yakovenko <ceo@crnd.pro>\n"
+"Language-Team: Ukrainian <http://weblate.crnd.pro/projects/bureaucrat-"
+"itsm-13/generic_request_project/uk/>\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
+"%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Weblate 3.10.3\n"
+
+#. module: generic_request_project
+#: model_terms:ir.ui.view,arch_db:generic_request_project.view_request_request_kanban
+msgid "<span title=\"Tasks\" class=\"fa fa-briefcase mr4\"/>"
+msgstr ""
+
+#. module: generic_request_project
+#: model:request.event.type,name:generic_request_project.request_event_type_task_all_tasks_closed
+msgid "All tasks closed"
+msgstr ""
+
+#. module: generic_request_project
+#: model:project.task,legend_blocked:generic_request_project.request_with_task_task_1
+#: model:project.task,legend_blocked:generic_request_project.request_with_task_task_2
+msgid "Blocked"
+msgstr ""
+
+#. module: generic_request_project
+#: model_terms:ir.ui.view,arch_db:generic_request_project.view_generic_request_project_task_request_request
+msgid "Create Task"
+msgstr "Створити завдання"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_project_task__display_name
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event__display_name
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_project
+#: model:request.stage,name:generic_request_project.request_stage_type_with_task_done
+msgid "Done"
+msgstr "Зроблено"
+
+#. module: generic_request_project
+#: model:request.stage,name:generic_request_project.request_stage_type_with_task_draft
+msgid "Draft"
+msgstr "Чорновик"
+
+#. module: generic_request_project
+#: model:request.stage.route,name:generic_request_project.request_stage_type_with_task_draft_to_new
+msgid "Draft to New"
+msgstr "Від стадії Чернетка до стадії Новий"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_project_task__id
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event__id
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_project
+#: model:project.task,legend_normal:generic_request_project.request_with_task_task_1
+#: model:project.task,legend_normal:generic_request_project.request_with_task_task_2
+msgid "In Progress"
+msgstr "В процесі"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_project_task____last_update
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event____last_update
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_project
+#: model:request.stage,name:generic_request_project.request_stage_type_with_task_new
+msgid "New"
+msgstr "Новий"
+
+#. module: generic_request_project
+#: model:request.stage.route,name:generic_request_project.request_stage_type_with_task_new_to_done
+msgid "New to Done"
+msgstr "Від стадії Новий до стадії Готово"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request__project_task_count
+msgid "Project Task Count"
+msgstr "Кількість завдань проекту"
+
+#. module: generic_request_project
+#: model:request.event.category,name:generic_request_project.event_category_project_task_events
+msgid "Project Task Events"
+msgstr ""
+
+#. module: generic_request_project
+#: model:project.task,legend_done:generic_request_project.request_with_task_task_1
+#: model:project.task,legend_done:generic_request_project.request_with_task_task_2
+msgid "Ready"
+msgstr ""
+
+#. module: generic_request_project
+#: model:ir.model,name:generic_request_project.model_request_request
+#: model:ir.model.fields,field_description:generic_request_project.field_project_task__request_id
+msgid "Request"
+msgstr "Запит"
+
+#. module: generic_request_project
+#: code:addons/generic_request_project/models/request_request.py:0
+#, python-format
+msgid "Request %s"
+msgstr "Запит %s"
+
+#. module: generic_request_project
+#: model:ir.model,name:generic_request_project.model_request_event
+msgid "Request Event"
+msgstr ""
+
+#. module: generic_request_project
+#: model:ir.model.fields,help:generic_request_project.field_project_task__request_id
+msgid "Request this task is related to"
+msgstr "Запит, повʼязаний з цим завданням"
+
+#. module: generic_request_project
+#: model:request.type,name:generic_request_project.request_type_with_task
+msgid "Request with task"
+msgstr "Запит з пов'язаним завданням"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_project_task__request_ids
+msgid "Requests (Deprecated)"
+msgstr "Запити (Поле застаріло)"
+
+#. module: generic_request_project
+#: model:ir.model,name:generic_request_project.model_project_task
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event__task_id
+msgid "Task"
+msgstr "Завдання"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event__task_new_stage_id
+msgid "Task New Stage"
+msgstr ""
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_request_event__task_old_stage_id
+msgid "Task Old Stage"
+msgstr ""
+
+#. module: generic_request_project
+#: model:request.event.type,name:generic_request_project.request_event_type_task_closed
+msgid "Task closed"
+msgstr ""
+
+#. module: generic_request_project
+#: model:request.event.type,name:generic_request_project.request_event_type_task_stage_changed
+msgid "Task stage changed"
+msgstr ""
+
+#. module: generic_request_project
+#: model:ir.actions.act_window,name:generic_request_project.action_request_project_task
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request__project_task_ids
+#: model:project.project,label_tasks:generic_request_project.request_with_task_project_1
+#: model_terms:ir.ui.view,arch_db:generic_request_project.view_generic_request_project_task_request_request
+msgid "Tasks"
+msgstr "Завдання"
+
+#. module: generic_request_project
+#: model:ir.model.fields,field_description:generic_request_project.field_request_request__project_task_recursive_ids
+msgid "Tasks (Recursive)"
+msgstr "Запити (рекурсивно)"
+
+#. module: generic_request_project
+#: model:ir.model.fields,help:generic_request_project.field_project_task__request_ids
+msgid ""
+"This field is deprecated! Do not use it. If you still need it, then contact "
+"us (CR&D)"
+msgstr ""
+"Це поле застаріло! Не використовуйте його. Якщо вам потрібно надалі його "
+"використовувати, звʼяжіться з нами (CR&D)"
+
+#. module: generic_request_project
+#: model_terms:request.request,help_html:generic_request_project.demo_request_with_task
+#: model_terms:request.type,help_html:generic_request_project.request_type_with_task
+msgid ""
+"This is demo request type to demonstrate automatic actions and triggers on "
+"routes.\n"
+"            That automatic triggers will be triggered when related task "
+"changes its stage."
+msgstr ""
+"Цей тип запиту призначений для демонстрації автоматичних дій і тригерів на "
+"маршруті.\n"
+"            Автоматичний тригер спрацьовує коли пов'язане завдання змінює "
+"свою стадію."
+
+#~ msgid "Not validated"
+#~ msgstr "Не підтверджено"
+
+#~ msgid "Ready for Next Stage"
+#~ msgstr "Готовий до наступного етапу"

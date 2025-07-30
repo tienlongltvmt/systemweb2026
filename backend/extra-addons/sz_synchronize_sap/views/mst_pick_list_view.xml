@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<odoo>
+    <record model="ir.ui.view" id="mst_pick_list_tree">
+        <field name="name">mst_pick_list_tree</field>
+        <field name="model">mst.pick.list</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="value"/>
+                <field name="value_us"/>
+                <field name="value_localized"/>
+                <field name="value_vi"/>
+                <field name="default_value_vn"/>
+                <field name="external_code"/>
+                <field name="option_id"/>
+                <field name="status"/>
+                <field name="type"/>
+                <field name="parent_code"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="mst_pick_list_form">
+        <field name="name">mst_pick_list_form</field>
+        <field name="model">mst.pick.list</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="value"/>
+                        <field name="value_us"/>
+                        <field name="value_localized"/>
+                        <field name="value_vi"/>
+                        <field name="default_value_vn"/>
+                    </group>
+                    <group>
+                        <field name="external_code"/>
+                        <field name="option_id"/>
+                        <field name="status"/>
+                        <field name="type"/>
+                        <field name="parent_code"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_mst_pick_list">
+        <field name="name">SAP Category</field>
+        <field name="res_model">mst.pick.list</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="mst_pick_list_tree"/>
+    </record>
+
+    <menuitem id="menu_action_mst_pick_list"
+              parent="base.menu_users"
+              action="action_mst_pick_list"
+              sequence="225"
+              name="SAP Category"/>
+
+    <record model="ir.ui.view" id="view_mst_pick_list_search">
+        <field name="model">mst.pick.list</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="value"/>
+                <field name="value_us"/>
+                <field name="value_localized"/>
+                <field name="value_vi"/>
+                <field name="default_value_vn"/>
+                <field name="external_code"/>
+                <field name="option_id"/>
+                <field name="status"/>
+                <field name="type"/>
+                <field name="parent_code"/>
+                <group name="group_group_by" expand="0" string="Group by...">
+                    <filter name="filter_group_by_type"
+                            string="Type" context="{'group_by': 'type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+</odoo>

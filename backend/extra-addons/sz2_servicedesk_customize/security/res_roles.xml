@@ -1,0 +1,46 @@
+<odoo>
+    <data>
+        <record id="sz_user_roles.res_roles_general_leader" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_rating')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_change_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_approval_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_access_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_access_child_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_child_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_manage_recurrent')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_view_recurrent'))
+                   ]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_manager" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_rating')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_change_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_approval_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_access_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_department_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_manage_recurrent')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_view_recurrent'))
+                   ]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_employee" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_rating')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_change_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_approval_sla')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_reassign_request')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_manage_recurrent')),
+                   (4, ref('sz2_servicedesk_customize.res_permissions_request_view_recurrent'))
+                   ]"/>
+        </record>
+
+    </data>
+</odoo>

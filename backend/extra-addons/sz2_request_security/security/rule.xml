@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="systemz_xemdanhsachnhanviecbanthan" model="ir.rule">
+        <field name="name">Xem danh sách nhận việc bản thân</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemdanhsachnhanviectoandonvi" model="ir.rule">
+        <field name="name">Xem danh sách nhận việc của toàn đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="rule_systemz_danhsachnhanvieccuatatcadonviduoi1orglevel" model="ir.rule">
+        <field name="name">Xem danh sách nhận việc của tất cả đơn vị dưới 1 org level của đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_leader'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemdanhsachgiaoviecbanthan" model="ir.rule">
+        <field name="name">Xem danh giao việc bản thân</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemdanhsachgiaoviectoandonvi" model="ir.rule">
+        <field name="name">Xem danh sách giao việc của toàn đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="rule_systemz_danhsachgiaovieccuatatcadonviduoi1orglevel" model="ir.rule">
+        <field name="name">Xem danh sách giao việc của tất cả đơn vị dưới 1 org level của đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_leader'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_tiepnhancvbanthan" model="ir.rule">
+        <field name="name">Tiếp nhận công việc bản thân</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_tiepnhancvtoandonvi" model="ir.rule">
+        <field name="name">Tiếp nhận công việc toàn đơn vị</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_tiepnhancvtatcadonviduoi1orglevel" model="ir.rule">
+        <field name="name">Tiếp nhận công việc của tất cả đơn vị dưới 1 org level</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_leader'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemcvchodanhgiabanthan" model="ir.rule">
+        <field name="name">Xem công việc chờ đánh giá của bản thân</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemcvchodanhgiatoandonvi" model="ir.rule">
+        <field name="name">Xem công việc chờ đánh giá của đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="systemz_xemcvchodanhgiatatcadonviduoi1orglevel" model="ir.rule">
+        <field name="name">Xem công việc chờ đánh giá của tất cả đơn vị dưới 1 org level dưới đơn vị được phân công</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_leader'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">data</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_thongkechung" model="ir.rule">
+        <field name="name">Menu Thống kê chung/dashboard</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_tracuucongviec" model="ir.rule">
+        <field name="name">Menu Tra cứu công việc/business-completed</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_danhmuccongviec" model="ir.rule">
+        <field name="name">Menu Danh mục công việc/list-business-department</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_taomoihoso" model="ir.rule">
+        <field name="name">Menu Tạo mới hồ sơ/create-profile</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_taomoicongviec" model="ir.rule">
+        <field name="name">Menu Tạo mới công việc/create-business</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_taomoidichvuhotro" model="ir.rule">
+        <field name="name">Menu Tạo mới dịch vụ hỗ trợ/create-services</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_congviecchodanhgia" model="ir.rule">
+        <field name="name">Menu Công việc chờ đánh giá/business-await-review</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_duanthamgia" model="ir.rule">
+        <field name="name">Menu Dự án tham gia</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_baocaohoso" model="ir.rule">
+        <field name="name">Menu Báo cáo hồ sơ/report-profile</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_baocaocongviec" model="ir.rule">
+        <field name="name">Menu Báo cáo công việc/report-business</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_baocaodichvuhotro" model="ir.rule">
+        <field name="name">Menu Báo cáo dịch vụ hỗ trợ/report-service</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+
+    <record id="menu_nhomtraodoi" model="ir.rule">
+        <field name="name">Menu Nhóm trao đổi/chat-work</field>
+        <field name="model_id" ref="generic_request.model_request_request"/>
+        <field name="groups" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="domain_force">[(1,'=',1)]</field>
+        <field name="type">function</field>
+        <field name="is_systemz">True</field>
+        <field eval="1" name="perm_unlink"/>
+        <field eval="1" name="perm_write"/>
+        <field eval="1" name="perm_read"/>
+        <field eval="1" name="perm_create"/>
+    </record>
+</odoo>

@@ -1,0 +1,826 @@
+import icons from "@assets/icon";
+import { Box, Grid, FormHelperText, Typography, CircularProgress } from '@material-ui/core';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import useStyles from './styles';
+import { LoadingHelper } from '@helpers/index';
+import DialogComponent from '@helpers/DialogComponent';
+import { UploadFileHelper } from '@helpers/';
+import Button from '@material-ui/core/Button';
+import ErrorIcon from '@assets/icon/ErrorIcon.svg';
+import SuccessIcon from '@assets/icon/SuccessIcon.svg';
+import ButtonBase from '@components/MasterData/ButtonBase';
+import CustomizedDialogs from "@commons/CustomizedDialogs";
+import ButtonContainer from "@commons/Button/ButtonContainer";
+import CustomizedTabs from "@commons/Tabs";
+import TextFieldDefault from "@commons/TextFieldDefault";
+import SelectFieldSearch from "@commons/SelectFieldSearch";
+import TextareaAutosizeCustom from "@commons/TextFieldArea";
+import CustomizedCheckedLabel from "@commons/Checked/CustomizedCheckedLabel";
+import CustomizePagination from "@commons/CustomizePagination";
+import InputSearchComponent from "@commons/InputSearchComponent";
+import CustomizedChecked from "@commons/Checked/CustomizedChecked";
+import { useForm } from "react-hook-form";
+import { yupResolver } from '@hookform/resolvers/yup';
+import CustomizedTable from "@commons/CustomizedTable";
+import * as Yup from 'yup';
+import { getUserInfoAruze } from "@commons/storage";
+import { axiosBodyToAPI } from "@services/axiosServices";
+import { convertDataList } from "@constants/shared";
+import { API_END_POINT } from "@services/types/apiEndPoint";
+import { toastFail, toastSuccess } from "@commons/utils";
+
+const validate = Yup.object().shape({
+    topicCode: Yup.string()
+    .typeError('Nhập mã chủ đề')
+    .required('Nhập mã chủ đề'),
+    topicName: Yup.string()
+    .typeError('Nhập tên chủ đề')
+    .required('Nhập tên chủ đề'),
+    groupFunction: Yup.object()
+    .typeError('Chọn nhóm chức năng')
+    .required('Chọn nhóm chức năng')
+});
+
+const ActionTopic = (props) => {
+    const { onClickDownload, onClickExportExcel, isLoadingExport, onCloseDialogExport, handlePopupOpenActive, handlePopupOpenUnActive, onCloseDialog,
+            handleChangeFile, submitFile, downloadErrorFile, isDisable, openImportSucess, open, handleClickImport, isLoading , dataImport, setReloadCreate } = props;
+    const classes = useStyles();
+    //ref import
+    const refUploadImport = useRef();
+
+    const typeFileAccept = '.xls, .xlsx';
+    const [hasError, setHasError] = React.useState(false);
+    const [openCreate, setOpenCreate] = React.useState(false);
+    const [filesImport, setFilesImport] = useState([]);
+    const [errorMessageImport, setErrorMessageImport] = useState([]);
+    const listAllowTypeFile = [
+        'application/excel',
+        'application/vnd.ms-excel',
+        'application/x-excel',
+        'application/x-msexcel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ];
+
+    const onSubmitFile = (files) => {
+        if( files?.length <= 0 )  return setErrorMessageImport('Vui lòng chọn file import');
+        submitFile();
+        onClearDataImport();
+    }
+
+    const onChangeFileImport = (files) => {
+        handleChangeFile(files)
+        setFilesImport(files)
+        if(files.length > 0){
+          setErrorMessageImport('')
+        }
+    }
+
+    const handleGetDeleteFiles = (files) => {
+        setFilesImport(files)
+        handleChangeFile(files)
+    }
+
+    const onClearDataImport =()=>{
+        refUploadImport.current.onClearFile();
+        setErrorMessageImport('')
+        setFilesImport([])
+        handleChangeFile([])
+    }
+    // Create
+    const onCreate = () => {
+        setOpenCreate(true)
+    }
+
+    
+
+    const Content = () => {
+        const {
+            formState: { errors },
+            handleSubmit,
+            control,
+        } = useForm({
+            resolver: yupResolver(validate),
+        });
+        const userInfo = getUserInfoAruze();
+        const [valueTab, setValueTab] = useState(0);
+        const [loading, setLoading] = useState(false);
+        //Tab 1
+        const [isSearching, setIsSearching] = useState(false);
+        const [groupFunction, setGroupFunction] = useState('');
+        const [groupFunctions, setGroupFunctions] = useState([]);
+        const [groupFunctionOrigins, setGroupFunctionOrigins] = useState([]);
+        const [topicFather, setTopicFather] = useState('');
+        const [topicFathers, setTopicFathers] = useState([]);
+        const [topicFatherOrigins, setTopicFatherOrigins] = useState([]);
+        const [topicCode, setTopicCode] = useState('');
+        const [topicName, setTopicName] = useState('');
+        const [buget, setBuget] = useState(false);
+        const [topicFocus, setTopicFocus] = useState(false);
+        const [profileSecurity, setProfileSecurity] = useState(false);
+        const [description, setDescription] = useState('');
+        //Tab 2
+        const [dataSourceProperty, setDataSourceProperty] = useState([]);
+        const [selectedProperty, setSelectedProperty] = useState([]);
+        const [limitProperty, setLimitProperty] = React.useState(20);
+        const [pageProperty, setPageProperty] = React.useState(1);
+        const [totalProperty, setTotalProperty] = React.useState(0);
+        const [contentSearchProperty, setContentSearchProperty] = useState('');
+        //Tab 3
+        const [dataSourceTypeWorkSearching, setDataSourceTypeWorkSearching] = useState([]);
+        const [dataSourceTypeWorPaging, setDataSourceTypeWorPaging] = useState([]);
+        const [isSearchingTypeWork, setIsSearchingTypeWork] = useState(false);
+        const [dataSourceTypeWorkAll, setDataSourceTypeWorkAll] = useState([]);
+        const [selectedTypeWork, setSelectedTypeWork] = useState([]);
+        const [selectedTypeWorkObject, setSelectedTypeWorkObject] = useState([]);
+        const [limitTypeWork, setLimitTypeWork] = React.useState(20);
+        const [pageTypeWork, setPageTypeWork] = React.useState(1);
+        const [totalTypeWork, setTotalTypeWork] = React.useState(0);
+        const [contentSearchTypeWork, setContentSearchTypeWork] = useState('');
+        const labels = ['Thông tin chung', 'Thuộc tính', 'Loại công việc'];
+        
+        const propertyColums = [
+            {
+                id: 2,
+                title: 'Mã thuộc tính',
+                key: 'code',
+                minWidth: 100,
+            },
+            {
+                id: 3,
+                title: 'Tên thuộc tính',
+                key: 'name',
+                minWidth: 100,
+            },
+        ]
+
+        const typeWorksColums = [
+            {
+                id: 2,
+                title: 'Mã',
+                key: 'code',
+                minWidth: 70,
+            },
+            {
+                id: 3,
+                title: 'Loại công việc',
+                key: 'name',
+                minWidth: 200,
+            },
+            {
+                id: 4,
+                title: 'Hồ sơ',
+                key: 'cms',
+                minWidth: 70,
+                render: (row, handCheck) => {
+                    return (
+                        <CustomizedChecked checked={row?.cms} setChecked={(check) => handCheck('cms', row?.id, check)}/>
+                    );
+                },
+            },
+            {
+                id: 5,
+                title: 'Giao việc',
+                key: 'task',
+                minWidth: 70,
+                render: (row, handCheck) => {
+                    return (
+                        <CustomizedChecked checked={row?.task} setChecked={(check) => handCheck('task', row?.id, check)}/>
+                    );
+                },
+            },
+            {
+                id: 6,
+                title: 'Dịch vụ hỗ trợ',
+                key: 'service_desk',
+                minWidth: 100,
+                render: (row, handCheck) => {
+                    return (
+                        <CustomizedChecked checked={row?.service_desk} setChecked={(check) => handCheck('service_desk', row?.id, check)}/>
+                    );
+                },
+            },
+            {
+                id: 7,
+                title: 'Mô tả',
+                key: 'description',
+                minWidth: 100,
+            },
+        ]
+
+        //
+        const fetData = () => {
+            const groupFunctionParam = {
+                login: userInfo.login,
+                config_type: 'service',
+                page: 1,
+                limit: 100
+            }
+            const propertyParam = {
+                login: userInfo.login,
+                params: {
+                    page: 1,
+                    limit: limitProperty,
+                    filter_conditions: {
+                        active: true
+                    }
+                }
+            }
+            const typeWorkParam = {
+                login: userInfo.login,
+                params: {
+                    page: 1,
+                    limit: 200,
+                },
+                filter_condition: {
+                    keyword: ''
+                }
+            }
+            setLoading(true)
+            const groupFunctionRequest = axiosBodyToAPI('POST', `${API_END_POINT}/v1/get_config_info`, groupFunctionParam);
+            const propertyRequest = axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/bas.attribute/get_list`, propertyParam);
+            const typeWorkRequest = axiosBodyToAPI('POST', `${API_END_POINT}/v2/request_category/list`, typeWorkParam);
+            
+            Promise.all([groupFunctionRequest, propertyRequest,typeWorkRequest]).then(res => {
+                if(res[0]?.data?.result?.RESULT === 'SUCCESS') {
+                    const data = res[0]?.data?.result?.info_request?.list_service || [];
+                    const convertData = convertDataList(data);
+                    setGroupFunctions(convertData);
+                    setGroupFunctionOrigins(convertData);
+                }
+                if(res[1]?.data?.result?.RESULT === 'SUCCESS') {
+                    const data = res[1]?.data?.result?.DATA?.records || [];
+                    const total = res[1]?.data?.result?.DATA?.total_records || 0;
+                    setDataSourceProperty(data);
+                    setTotalProperty(total);
+                }
+                if(res[2]?.data?.result?.RESULT === 'SUCCESS') {
+                    const data = res[2]?.data?.result?.DATA || [];
+                    const total = res[2]?.data?.result?.TOTAL_RECORDS || 0;
+                    if(data?.length > 0) {
+                        const convertData = data.map(val => {
+                            const typeWork = {
+                                id: val?.id,
+                                code: val?.code,
+                                name: val?.name,
+                                cms: false,
+                                task: false,
+                                service_desk: false,
+                                description: ''
+                            }
+                            return typeWork;
+                        })
+                        setDataSourceTypeWorkAll(convertData);
+                        setTotalTypeWork(total);
+                    }
+                }
+            }).catch(err => console.log(err))
+            .finally(() => {
+                setLoading(false)
+            })
+        }
+        useEffect(() => {
+            fetData()
+        },[])
+
+        useEffect(() => {
+            const propertyParam = {
+                login: userInfo.login,
+                params: {
+                    page: pageProperty,
+                    limit: limitProperty,
+                    filter_conditions: {
+                        active: true
+                    }
+                }
+            }
+            setLoading(true)
+            const propertyRequest = axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/bas.attribute/get_list`, propertyParam).then(res => {
+                if(res?.data?.result?.RESULT === 'SUCCESS') {
+                    const data = res?.data?.result?.DATA?.records || [];
+                    const total = res?.data?.result?.DATA?.total_records || 0;
+                    setDataSourceProperty(data);
+                    setTotalProperty(total);
+                }
+            }).catch(err => console.log(err))
+            .finally(() => {
+                setLoading(false)
+            })
+        },[pageProperty, limitProperty])
+
+        useEffect(() => {
+            if(!isSearchingTypeWork) {
+                const data = dataSourceTypeWorkAll?.length > 0 ? dataSourceTypeWorkAll.slice((pageTypeWork - 1) * limitTypeWork, pageTypeWork * limitTypeWork) : [];
+                setDataSourceTypeWorPaging(data);
+            }
+            else {
+                if(dataSourceTypeWorkAll?.length > 0 && dataSourceTypeWorkSearching?.length > 0) {
+                    const ids = dataSourceTypeWorkSearching.map(val => val.id);
+                    const dataSearch = dataSourceTypeWorkAll.filter(val => ids.includes(val?.id));
+                    const data = dataSearch?.length > 0 ? dataSearch.slice((pageTypeWork - 1) * limitTypeWork, pageTypeWork * limitTypeWork) : [];
+                    setDataSourceTypeWorPaging(data);
+                }
+                else setDataSourceTypeWorPaging([]);
+            }
+        }, [isSearchingTypeWork, dataSourceTypeWorkSearching, dataSourceTypeWorkAll, limitTypeWork, pageTypeWork]);
+
+        useEffect(() => {
+            if(groupFunction) {
+                const param = {
+                    login: userInfo.login,
+                    page: 1,
+                    limit: 100,
+                    active: true,
+                    service_ids: [groupFunction?.id],
+                    type_menu: 'cms'
+                }
+                axiosBodyToAPI('POST', `${API_END_POINT}/v2/request_types/list`, param).then(res => {
+                    if(res?.data?.result?.RESULT === 'SUCCESS') {
+                        const data = res?.data?.result?.DATA || [];
+                        const convertData = convertDataList(data);
+                        setTopicFathers(convertData);
+                        setTopicFatherOrigins(convertData);
+                    }
+                }).catch(err => console.log(err))
+                .finally(() => {
+                })
+            }
+        },[groupFunction])
+
+        useEffect(() => {
+            const selects = dataSourceTypeWorkAll.filter(val => selectedTypeWork.includes(val?.id));
+            setSelectedTypeWorkObject(selects);
+        }, [selectedTypeWork])
+
+        const handSearchProperty = () => {
+            setPageProperty(1);
+            const propertyParam = {
+                login: userInfo.login,
+                params: {
+                    page: 1,
+                    limit: limitProperty,
+                    filter_conditions: {
+                        active: true,
+                        keyword: contentSearchProperty
+                    }
+                }
+            }
+            setLoading(true)
+            axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/bas.attribute/get_list`, propertyParam).then(res => {
+                if(res?.data?.result?.RESULT === 'SUCCESS') {
+                    const data = res?.data?.result?.DATA?.records || [];
+                    const total = res?.data?.result?.DATA?.total_records || 0;
+                    setDataSourceProperty(data);
+                    setTotalProperty(total);
+                }
+            }).catch(err => console.log(err))
+            .finally(() => {
+                setLoading(false)
+            })
+        }
+        const handSearchTypeWork = () => {
+            if(contentSearchTypeWork) setIsSearchingTypeWork(true)
+            else setIsSearchingTypeWork(false);
+            setPageTypeWork(1);
+            const typeWorkParam = {
+                login: userInfo.login,
+                params: {
+                    page: 1,
+                    limit: limitTypeWork
+                },
+                filter_condition: {
+                    keyword: contentSearchTypeWork
+                }
+            }
+            setLoading(true)
+            axiosBodyToAPI('POST', `${API_END_POINT}/v2/request_category/list`, typeWorkParam).then(res => {
+                const data = res?.data?.result?.DATA || [];
+                    const total = res?.data?.result?.TOTAL_RECORDS || 0;
+                    if(data?.length > 0) {
+                        const convertData = data.map(val => {
+                            const typeWork = {
+                                id: val?.id,
+                                code: val?.code,
+                                name: val?.name,
+                                cms: false,
+                                task: false,
+                                service_desk: false,
+                                description: ''
+                            }
+                            return typeWork;
+                        })
+                        setDataSourceTypeWorkSearching(convertData);
+                        setTotalTypeWork(total);
+                    }
+            }).catch(err => console.log(err))
+            .finally(() => {
+                setLoading(false)
+            })
+        }
+
+        const handleAction = () => {
+            const param = {
+                login: userInfo.login,
+                params: {
+                   code: topicCode,
+                   name: topicName,
+                   services: [groupFunction?.id],
+                   parent_id: topicFather ? topicFather?.id : undefined,
+                   // from_active: deadline && deadline.length > 0 ? deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
+                   // to_active: deadline && deadline.length > 0 ? deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
+                   description: description,
+                   is_fund: buget,
+                   key_topic: topicFocus,
+                   protected: profileSecurity,
+                   attributes: selectedProperty,
+                   categories: selectedTypeWorkObject ? selectedTypeWorkObject.map(val => {
+                       const cat = {
+                           categ_id: val?.id,
+                           cms: val?.cms,
+                           task: val?.task,
+                           service_desk: val?.service_desk
+                       }
+                       return cat;
+                   }) : []
+               }
+            }
+            axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/request.type/create_request_type`, param).then(res => {
+                if(res?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Tạo mới chủ đề thành công')
+                    setOpenCreate(false);
+                    setReloadCreate(true);
+                }
+                else {
+                    toastFail(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Đã có lỗi xảy ra khi tạo mới chủ đề')
+                }
+            }).catch(err => {
+                toastFail('Đã có lỗi xảy ra khi tạo mới chủ đề')
+            })
+            .finally(() => {
+            })
+        }
+
+        const handCheck = (type, id, check) => {
+            const data = [...dataSourceTypeWorkAll];
+            const idx = data.findIndex(val => val?.id === id);
+            if(idx !== -1) {
+                data[idx][type] = check;
+                setDataSourceTypeWorkAll(data)
+            }
+        }
+
+        return (
+            <form
+                autoComplete="off"
+                role="presentation"
+                onSubmit={handleSubmit && handleSubmit(handleAction)}
+                onKeyPress={(e) => {
+                    if (e.key === 'Enter') e.preventDefault();
+                }}
+            >
+            <Box height='580px' width='760px'>
+                <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />
+                {loading ?
+                    <Box style={{
+                        height: '580px',
+                        width: '760px',
+                        display: 'flex',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                    }} bgcolor='#FFFFFF' borderRadius='10px'>
+                        <CircularProgress />
+                    </Box> :
+                    <>
+                        {
+                            valueTab === 0 && 
+                            <Box height='500px' overflow='auto'>
+                                <Box display='flex' justifyContent='space-between' alignItems='center' pt={1}>
+                                    <Box width={350}>
+                                        <TextFieldDefault
+                                            require
+                                            isNoLabel={false}
+                                            title="Mã chủ đề"
+                                            placeholder="Nhập mã chủ đề"
+                                            control={control}
+                                            name="topicCode"
+                                            error={_.get(errors, 'topicCode', '')}
+                                            value={topicCode}
+                                            setValue={setTopicCode}
+                                        />
+                                    </Box>
+                                    <Box width={350}>
+                                        <TextFieldDefault
+                                            require
+                                            isNoLabel={false}
+                                            title="Tên chủ đề"
+                                            placeholder="Nhập tên chủ đề"
+                                            control={control}
+                                            name="topicName"
+                                            error={_.get(errors, 'topicName', '')}
+                                            value={topicName}
+                                            setValue={setTopicName}
+                                        />
+                                    </Box>
+                                </Box>
+                                <Box display='flex' justifyContent='space-between' alignItems='center' pt={1}>
+                                    <Box width={350}>
+                                        <SelectFieldSearch
+                                            require
+                                            name='groupFunction'
+                                            error={_.get(errors, 'groupFunction', '')}
+                                            control={control}
+                                            label='Nhóm chức năng'
+                                            placeholder='Chọn nhóm chức năng'
+                                            value={groupFunction}
+                                            setValue={setGroupFunction}
+                                            dataOption={isSearching ? groupFunctions : groupFunctionOrigins}
+                                        />
+                                    </Box>
+                                    <Box width={350}>
+                                        <SelectFieldSearch
+                                            name='topicFather'
+                                            error=''
+                                            control={control}
+                                            label='Chủ đề cha'
+                                            placeholder='Chọn chủ đề cha'
+                                            value={topicFather}
+                                            setValue={setTopicFather}
+                                            dataOption={isSearching ? topicFathers : topicFatherOrigins}
+                                        />
+                                    </Box>
+                                </Box>
+                                <Box pt={1}>
+                                    <TextareaAutosizeCustom 
+                                        name='description'
+                                        error=''
+                                        control={control}
+                                        title='Mô tả'
+                                        placeholder='Nhập mô tả'
+                                        value={description}
+                                        setValue={setDescription} 
+                                        rows={3}                          
+                                    />
+                                </Box>
+                                <Box pt={1} style={{ marginLeft: 2 }}>
+                                    <CustomizedCheckedLabel label='Có ngân sách' setChecked={setBuget} checked={buget}/>
+                                </Box>
+                                <Box pt={1} style={{ marginLeft: 2 }}>
+                                    <CustomizedCheckedLabel label='Chủ đề trọng tâm' setChecked={setTopicFocus} checked={topicFocus}/>
+                                </Box>
+                                <Box pt={1} style={{ marginLeft: 2 }}>
+                                    <CustomizedCheckedLabel label='Dành cho hồ sơ mật' setChecked={setProfileSecurity} checked={profileSecurity}/>
+                                </Box>
+                            </Box>
+                        }
+                        {
+                            valueTab === 1 && 
+                            <>
+                                <Box display='flex' justifyContent='flex-end' style={{ gap: 8 }} py={1}>
+                                    <Box width={220}>
+                                        <InputSearchComponent
+                                            isNoLabel={true}
+                                            name='contentSearchProperty'
+                                            error=''
+                                            control={control}
+                                            title='Nhập nội dung tìm kiếm'
+                                            placeholder='Nhập nội dung tìm kiếm'
+                                            value={contentSearchProperty}
+                                            setValue={setContentSearchProperty}
+                                            handleSearch={handSearchProperty}
+                                        />
+                                    </Box>
+                                    <ButtonContainer
+                                            onClick={handSearchProperty}
+                                            style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
+                                            title='Tìm kiếm'/>
+                                </Box>
+                                <CustomizedTable columns={propertyColums}
+                                    dataSource={dataSourceProperty}
+                                    isHasCheckbox={true}
+                                    selected={selectedProperty}
+                                    setSelected={setSelectedProperty} 
+                                    height='390px'
+                                />
+                                <CustomizePagination
+                                    limit={limitProperty}
+                                    setLimit={setLimitProperty}
+                                    setPage={setPageProperty}
+                                    page={pageProperty}
+                                    total={totalProperty}
+                                />
+                            </>
+                        }
+                        {
+                            valueTab === 2 && 
+                            <>
+                                <Box display='flex' justifyContent='flex-end' style={{ gap: 8 }} py={1}>
+                                    <Box width={220}>
+                                        <InputSearchComponent
+                                            isNoLabel={true}
+                                            name='contentSearchTypeWork'
+                                            error=''
+                                            control={control}
+                                            title='Nhập nội dung tìm kiếm'
+                                            placeholder='Nhập nội dung tìm kiếm'
+                                            value={contentSearchTypeWork}
+                                            setValue={setContentSearchTypeWork}
+                                            handleSearch={handSearchTypeWork}
+                                        />
+                                    </Box>
+                                    <ButtonContainer
+                                            onClick={handSearchTypeWork}
+                                            style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
+                                            title='Tìm kiếm'/>
+                                </Box>
+                                <CustomizedTable columns={typeWorksColums}
+                                    dataSource={dataSourceTypeWorPaging}
+                                    isHasCheckbox={true}
+                                    selected={selectedTypeWork}
+                                    setSelected={setSelectedTypeWork} 
+                                    height='390px'
+                                    handleClickActionHover={handCheck} // Xử lý tích chọn select box hồ sơ, giao việc, dịch vụ hỗ trợ
+                                />
+                                <CustomizePagination
+                                    limit={limitTypeWork}
+                                    setLimit={setLimitTypeWork}
+                                    setPage={setPageTypeWork}
+                                    page={pageTypeWork}
+                                    total={totalTypeWork}
+                                />
+                            </>
+                        }
+                        <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'}>
+                            <ButtonContainer
+                                onClick={() => setOpenCreate(false)}
+                                style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px',height:36}}
+                                title="Hủy bỏ"
+                            />
+                            <Button
+                                style={{ backgroundColor: '#007FFF', width: 90, color: '#343434', fontWeight: 500, fontSize: '14px', marginLeft: 8 , height:36, borderRadius: 10}}
+                                type="submit"
+                                >Tạo mới
+                            </Button>
+                        </Box>
+                    </>
+                }
+            </Box>
+            </form>
+        );
+    };
+    //
+    const totalRecord = dataImport?.total_records;
+    const totalRecordError = dataImport?.total_records;
+    const legalRecord = dataImport?.legal_records;
+    const illegalRecord = dataImport?.illegal_records;
+    const descriptionError = dataImport?.reason;
+    const isUploadFile = dataImport?.RESULT;
+    const errorId = dataImport?.error_id
+
+    return (
+        <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Box>
+                    <Grid container className={classes.container}>
+                       <LoadingHelper openDialog={isLoadingExport} onCloseDialog={onCloseDialogExport}/>
+                       <LoadingHelper openDialog={isLoading}/>
+                       <ButtonBase
+                            title='Tạo mới' 
+                            onClick={onCreate}></ButtonBase>
+                       <ButtonBase
+                            title='Tải tệp mẫu' 
+                            onClick={onClickDownload}></ButtonBase>
+                        <ButtonBase
+                            onClick={handleClickImport}
+                            title='Import excel'></ButtonBase>
+                        <ButtonBase
+                            title='Export excel'
+                            onClick={onClickExportExcel}></ButtonBase>
+                        <ButtonBase
+                            onClick={handlePopupOpenActive}
+                            title='Mở hiệu lực'></ButtonBase>
+                        <ButtonBase
+                            onClick={handlePopupOpenUnActive}
+                            title='Hết hiệu lực'></ButtonBase>
+                        <DialogComponent
+                        openDialog={open}
+                        onCloseDialog={onCloseDialog}
+                        dialogTitle="Import chủ đề"
+                        children="Bạn có thực sự muốn import không?"
+                        actionBottom={false}
+                        >
+                        <Grid item container className={classes.formImport} spacing={1}>
+                            <Grid md={12} xs={12} item className={classes.fileSelect}>
+                            <UploadFileHelper
+                                gridCustomMD={12}
+                                handleChangeFile={onChangeFileImport}
+                                typeFileAccept={typeFileAccept}
+                                hasError={hasError}
+                                setHasError={setHasError}
+                                listAllowType={listAllowTypeFile}
+                                multiple={false}
+                                handleGetDeleteFiles={handleGetDeleteFiles}
+                                ref={refUploadImport}
+                            />
+                            <FormHelperText 
+                            style={{
+                                fontStyle: 'italic',
+                                color: "#F64E60",
+                                fontSize: 12,
+                                marginTop: 0,
+                            }}>
+                                { errorMessageImport ? errorMessageImport : '' }
+                            </FormHelperText>
+                            <Button className={classes.cancel} onClick={onCloseDialog}>
+                                Hủy bỏ
+                            </Button>
+                            <Button
+                                className={classes.submitActionBottom}
+                                onClick={()=>onSubmitFile(filesImport)}
+                                disabled={isDisable && hasError}
+                            >
+                                Import
+                            </Button>
+                            </Grid>
+                        </Grid>
+                        </DialogComponent>
+                        <DialogComponent
+                        className={classes.Modal}
+                        openDialog={openImportSucess}
+                        dialogTitle="Import chủ đề"
+                        onCloseDialog={onCloseDialog}
+                        actionBottom={false}
+                        >
+                        <Grid item container className={classes.formImport} spacing={1}>
+                            <Grid md={12} xs={12} item className={classes.fileSelect}>
+                            {isUploadFile === 'SUCCESS' ? (
+                                <Box>
+                                <img src={SuccessIcon} />
+                                <h1 style={{ textAlign: 'center' }}>Import thành công</h1>
+                                <p className={classes.errorDetail}>
+                                    <h3 className={classes.errorStatistic}>
+                                    <Grid md={7}>Tổng số bản ghi</Grid>
+                                    <Grid md={5}>{totalRecord}</Grid>
+                                    </h3>
+                                </p>
+                                </Box>
+                            ) : isUploadFile === 'ERROR' ? (
+                                <Box>
+                                <img src={ErrorIcon} />
+                                <h1 style={{ textAlign: 'center' }}>Import thất bại</h1>
+                                <p className={classes.errorDetail}>
+                                    <h3 className={classes.errorStatistic}>
+                                    <Grid md={7}>Tổng số bản ghi</Grid>
+                                    <Grid md={5}>{totalRecordError}</Grid>
+                                    </h3>
+                                    <h3 className={classes.errorStatistic}>
+                                    <Grid md={7}>Tổng số bản ghi hợp lệ</Grid>
+                                    <Grid md={5}>{legalRecord}</Grid>
+                                    </h3>
+                                    <h3 className={classes.errorStatistic}>
+                                    <Grid md={7}>Tổng số bản ghi không hợp lệ</Grid>
+                                    <Grid md={5}>{illegalRecord}</Grid>
+                                    </h3>
+                                </p>
+                                <h2 style={{ textAlign: 'left' }}> Chi tiết lỗi</h2>
+                                <p className={classes.errorDetail}>
+                                    {Array.isArray(descriptionError) ? (
+                                    descriptionError.map((item) => {
+                                        return (
+                                        <h4 className={classes.errorLine}>{item}</h4>
+                                        );
+                                    })
+                                    ) : (
+                                    <h4 className={classes.errorLine}>
+                                        {descriptionError}
+                                    </h4>
+                                    )}
+
+                                </p>
+                                <div className={classes.errorLine}>Vui lòng sửa dữ liệu và import lại</div>
+                                <Button
+                                    className={classes.cancel}
+                                    onClick={onCloseDialog}
+                                >
+                                    Hủy bỏ
+                                </Button>
+                                <Button
+                                    className={classes.submitDownloadErrorBottom}
+                                    onClick={downloadErrorFile}
+                                    disabled={errorId === undefined}
+                                >
+                                    Tải file lỗi
+                                </Button>
+                                </Box>
+                            ) : (
+                                <LoadingHelper openDialog={true} />
+                            )}
+                            </Grid>
+                        </Grid>
+                        </DialogComponent>
+                    </Grid>
+
+                </Box>
+                <CustomizedDialogs open={openCreate} setOpen={setOpenCreate} title='Tạo mới chủ đề' content={<Content />} />
+            </Box>
+    )
+}
+
+export default ActionTopic;

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_tracking_profile_view_tree" model="ir.ui.view">
+            <field name="name">request.tracking.profile.tree</field>
+            <field name="model">request.tracking.profile</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name" readonly="1"/>
+                    <field name="create_uid" readonly="1"/>
+                    <field name="status"/>
+                    <field name="create_date" readonly="1"/>
+                    <field name="tracking_detail_ids"/>
+                    <field name="step_ids"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_tracking_profile_detail_view_tree" model="ir.ui.view">
+            <field name="name">request.tracking.profile.detail.tree</field>
+            <field name="model">request.tracking.profile.detail</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="person_in_charge"/>
+                    <field name="request_group_id"/>
+                    <field name="date_from"/>
+                    <field name="date_to"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_tracking_profile_step_view_tree" model="ir.ui.view">
+            <field name="name">request_tracking_profile_step.tree</field>
+            <field name="model">request.tracking.profile.step</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="step"/>
+                    <field name="approve_uid"/>
+                    <field name="status"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="request_tracking_profile_form" model="ir.ui.view">
+            <field name="name">request.tracking.profile.form</field>
+            <field name="model">request.tracking.profile</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="name"/>
+                            <field name="create_uid"/>
+                            <field name="create_date"/>
+                            <field name="status"/>
+                            <field name="root_tracking_id"/>
+                        </group>
+                        <field name="description"/>
+                        <notebook>
+                            <page name="page_tracking_detail_ids" string="Người phụ trách">
+                                <field name="tracking_detail_ids"/>
+                            </page>
+                            <page name="page_step_ids" string="Người phê duyệt">
+                                <field name="step_ids"/>
+                            </page>
+                            <page name="page_history_ids" string="Lịch sử">
+                                <field name="history_ids"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

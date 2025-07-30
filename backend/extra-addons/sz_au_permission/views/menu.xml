@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <menuitem id="menu_action_view_au_permission" name="Au permission"
+                  action="sz_au_permission.action_view_au_permission"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="1000"/>
+    </data>
+</odoo>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_service_request_request_form">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='type_id']" position="before">
+                <field name="can_change_service" invisible="1"/>
+                <field name="service_id_domain" invisible="1"/>
+<!--                <div colspan="2" name="header_service" class="request-head-info-item">-->
+<!--                    <span class="field-with-icon">-->
+                        <!--<span title="Service"-->
+                              <!--class="field-icon fa fa-square-o oe_inline"/>-->
+<!--                        <label for="service_id"><span><strong>Service</strong></span></label>&amp;nbsp;-->
+                        <field name="service_id" placeholder="Service..." required="True"
+                               attrs="{'readonly': [('id', '!=', False), ('can_change_service', '=', False)]}"
+                               options="{'no_create': true, 'no_quick_create': true}"
+                               context="{'request_service_id_domain': service_id_domain}"/>
+<!--                    </span>-->
+<!--                </div>-->
+            </xpath>
+            <xpath expr="sheet//notebook//page[@name='page_other']//group[@name='group_info_left']" position="inside">
+                <field name="service_level_id" groups="generic_service.group_use_service_level"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_service_request_request_tree">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='type_id']" position="before">
+                <field name="service_id"/>
+<!--                <field name="service_level_id" groups="generic_service.group_use_service_level"/>-->
+            </xpath>
+        </field>
+    </record>
+
+<!--    <record model="ir.ui.view" id="view_request_service_request_request_kanban">-->
+<!--        <field name="model">request.request</field>-->
+<!--        <field name="inherit_id" ref="generic_request.view_request_request_kanban"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//field[@name='type_id']" position="before">-->
+<!--                <field name="service_id"/>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//templates//div[@name='request_kanban_info_left']/div[1]" position="before">-->
+<!--                <div>-->
+<!--                    <span class="text-muted" title="Service">-->
+<!--                        <span class="fa fa-square-o mr4"/>-->
+<!--                        <t t-if="record.service_id.raw_value">-->
+<!--                            <field name="service_id"/>-->
+<!--                        </t>-->
+<!--                        <t t-if="!record.service_id.raw_value">-->
+<!--                            <span>Undefined</span>-->
+<!--                        </t>-->
+<!--                    </span>-->
+<!--                </div>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+
+    <record model="ir.ui.view" id="view_request_service_request_request_search">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_group_by']" position="inside">
+                <filter name="filter_group_by_service"
+                        string="Service"
+                        context="{'group_by': 'service_id'}"/>
+                <filter name="filter_group_by_service_level"
+                        string="Service Level"
+                        context="{'group_by': 'service_level_id'}"
+                        groups="generic_service.group_use_service_level"/>
+            </xpath>
+            <xpath expr="//field[@name='type_id']" position="before">
+                <field name="service_id"/>
+                <field name="service_level_id" groups="generic_service.group_use_service_level"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

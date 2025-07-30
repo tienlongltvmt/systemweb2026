@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_generic_request_request_2_request_sla_log" model="ir.actions.act_window">
+        <field name="name">SLA Log</field>
+        <field name="res_model">request.sla.log</field>
+        <field name="view_mode">tree,pivot</field>
+        <field name="domain">[('request_id', '=', active_id)]</field>
+    </record>
+    <record model="ir.ui.view" id="inherited_view_request_request_form_inherit_request_sla_log">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+        <field name="arch" type="xml">
+<!--            <group name="group_tech_links" position="inside">-->
+<!--                <button class="oe_link"-->
+<!--                        type="action"-->
+<!--                        name="%(generic_request_sla_log.action_generic_request_request_2_request_sla_log)d"-->
+<!--                        icon="fa-book">-->
+<!--                    <field string="SLA Log lines" name="sla_log_count" widget="statinfo"/>-->
+<!--                </button>-->
+<!--            </group>-->
+            <xpath expr="//form/sheet/notebook/page[1]" position="before">
+                <page string="SLA" name="page_sla">
+                    <group name="group_sla_main">
+                        <group name="group_sla_left">
+                        </group>
+                        <group name="group_sla_right">
+                        </group>
+                    </group>
+                </page>
+<!--                <page string="SLA Log">-->
+<!--                    <field name="sla_log_ids"/>-->
+<!--                </page>-->
+            </xpath>
+        </field>
+    </record>
+</odoo>

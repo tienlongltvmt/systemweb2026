@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="request_request_form_view_inherit" model="ir.ui.view">
+            <field name="name">Request Form - Request Fund</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//notebook[1]" position="inside">
+                    <page name="fund_info" string="Fund Detail" groups="ai_request_fund.request_fund_access">
+                        <group>
+                            <group>
+                                <field name="fund_id" readonly="0"/>
+                                <field name="related_fund_id"/>
+                                <field name="has_fund_advance" readonly="True"/>
+                            </group>
+                            <group>
+                                <field name="short_name"/>
+                                <field name="fund_reason_id"/>
+                            </group>
+                        </group>
+                        <field name="fund_line_ids">
+                            <tree editable="bottom">
+                                <field name="fund_id" optional="hide"/>
+                                <field name="fund_center_id"/>
+                                <field name="commitment_group_id"/>
+                                <field name="commitment_department_id"/>
+                                <field name="type"/>
+                                <field name="amount"/>
+                                <field name="state" optional="hide"/>
+                            </tree>
+                        </field>
+                    </page>
+                </xpath>
+                <xpath expr="//field[@name='stage_id']" position="before">
+                    <button name="button_bypass_rejection" class="btn-primary" string="Trình vượt cấp" type="object"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="request_request_admin_form_view_inherit" model="ir.ui.view">
+            <field name="name">Request Admin Form - Request Fund</field>
+            <field name="model">request.request</field>
+            <field name="groups_id" eval="[(4, ref('base.group_no_one'))]"/>
+            <field name="inherit_id" ref="request_request_form_view_inherit"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='related_fund_id']" position="attributes">
+                    <attribute name="readonly">0</attribute>
+                </xpath>
+                <xpath expr="//field[@name='fund_line_ids']" position="attributes">
+                    <attribute name="readonly">0</attribute>
+                </xpath>
+                <xpath expr="//header/field[@name='stage_id']" position="before">
+                    <button name="test_create_fund_advance_request" type="object" string="Create Fund Advance Request"
+                            class="btn" groups="base.group_no_one"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

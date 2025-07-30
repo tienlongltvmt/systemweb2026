@@ -1,0 +1,1 @@
+- Add service_agent field to res_partner model

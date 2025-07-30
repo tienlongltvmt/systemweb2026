@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_permissions_project_manage_project" model="res.permissions">
+            <field name="name">Quyền quản lý dự án &amp; người phụ trách</field>
+            <field name="code">PROJECT_MANAGE_PROJECT</field>
+        </record>
+        <record id="res_permissions_project_view_project" model="res.permissions">
+            <field name="name">Xem dự án</field>
+            <field name="code">PROJECT_VIEW_PROJECT</field>
+        </record>
+    </data>
+</odoo>

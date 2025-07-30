@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="request_schedule_view_form" model="ir.ui.view">
+            <field name="name">request_schedule_view_form</field>
+            <field name="model">request.schedule</field>
+            <field name="arch" type="xml">
+                <form string="request_schedule_form">
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="code" readonly="1"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="name" required="1"/>
+                            </group>
+                            <group>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="service_id" required="1"/>
+                                <field name="request_type_id" required="1"/>
+                                <field name="category_id" required="1"/>
+                                <field name="default_impact" required="1"/>
+                                <field name="default_urgency" required="1"/>
+<!--                                <button name="run" type="object" string="Run"/>-->
+                            </group>
+                            <group>
+                                <field name="attribute_ids" widget="many2many_tags"/>
+                                <field name="attribute_value_ids" widget="many2many_tags"/>
+                                <field name="bas_limit_time"/>
+                                <field name="sla_tag_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="assign_work_by_project"/>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="project_id"
+                                       attrs="{'invisible': [('assign_work_by_project','=',False)]}"/>
+                                <field name="department_id"
+                                       attrs="{'invisible': [('assign_work_by_project','=',True)]}"/>
+                            </group>
+                            <group>
+                                <field name="user_id"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="assign_for_other"/>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="presiding_department_id"
+                                       attrs="{'invisible': [('assign_for_other','=',False)]}"/>
+                            </group>
+                            <group>
+                                <field name="presiding_user_id"
+                                       attrs="{'invisible': [('assign_for_other','=',False)]}"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="start_date" required="1"/>
+                                <field name="end_date"/>
+                            </group>
+                            <group>
+                                <field name="last_run_to"/>
+                                <field name="last_request_id"/>
+                                <field name="request_count"/>
+                                <field name="last_month_day"/>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="type" required="1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="selected_week_day" widget="many2many_checkboxes"
+                                   attrs="{'invisible': [('type','!=','week')]}"/>
+
+                            <field name="selected_month" widget="many2many_checkboxes"
+                                   attrs="{'invisible': [('type','!=','month')]}"/>
+                            <field name="selected_day_in_month" widget="many2many_checkboxes"
+                                   attrs="{'invisible': [('type','!=','month')]}"/>
+                            <field name="last_month_day"
+                                   attrs="{'invisible': [('type','!=','month')]}"/>
+
+                        </group>
+
+                        <notebook>
+                            <page string="Queue job">
+                                <field name="job_ids"/>
+                            </page>
+
+                            <page string="Requests">
+                                <field name="request_ids"/>
+                            </page>
+
+                        </notebook>
+                    </sheet>
+
+                    <div class="oe_chatter">
+                        <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                        <field name="message_ids" widget="mail_thread"/>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_schedule_view_tree" model="ir.ui.view">
+            <field name="name">request_schedule_view_tree</field>
+            <field name="model">request.schedule</field>
+            <field name="arch" type="xml">
+                <tree string="request_schedule_tree">
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="service_id"/>
+                    <field name="request_type_id"/>
+                    <field name="category_id"/>
+                    <field name="start_date"/>
+                    <field name="end_date"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_request_schedule" model="ir.actions.act_window">
+            <field name="name">Cấu hình công việc định kỳ</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">request.schedule</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem id="menu_request_schedule"
+                  action="action_request_schedule"
+                  parent="generic_request.menu_configuration_requests"
+                  sequence="40"/>
+
+    </data>
+</odoo>

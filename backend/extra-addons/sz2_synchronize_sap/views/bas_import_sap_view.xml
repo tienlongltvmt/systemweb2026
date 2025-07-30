@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_import_sap_view_tree">
+        <field name="name">bas_import_sap_view_tree</field>
+        <field name="model">bas.import.sap</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="create_date"/>
+                <field name="type"/>
+                <field name="create_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_import_sap_view_form">
+        <field name="name">bas_import_sap_view_form</field>
+        <field name="model">bas.import.sap</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Đồng bộ" name="action_confirm" states="draft" type="object" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="type" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        <field name="name" attrs="{'readonly': [('state', '!=', 'draft')]}"/>
+                        <field name="create_date" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page name="log" string="Log" attrs="{'invisible': [('state', '=', 'draft')]}">
+                            <field name="log" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_import_sap_action">
+        <field name="name">Đồng bộ SAP</field>
+        <field name="res_model">bas.import.sap</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_import_sap"
+              name="Đồng bộ SAP"
+              parent="base.menu_users"
+              action="bas_import_sap_action"
+              sequence="100"/>
+
+</odoo>

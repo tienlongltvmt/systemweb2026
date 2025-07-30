@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_systemz_settings,access_systemz_settings,sz_filter_notifications.model_systemz_settings,,1,1,1,1
+access_systemz_user_settings,access_systemz_user_settings,sz_filter_notifications.model_systemz_user_settings,,1,1,1,1

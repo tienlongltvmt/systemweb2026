@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <data>
+
+        <record id="mail_template_action_request_approval_post" model="mail.template">
+            <field name="name">Mail yêu cầu phê duyệt bài đăng</field>
+            <field name="model_id" ref="sz_news_management.model_insider_news"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">request_approval_post</field>
+            <field name="subject">[${object.id or ''}]-Yêu cầu phê duyệt bài đăng</field>
+            <field name="body_html" type="html">
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Dear Mr/Mrs ${object.create_uid.name or ''}</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Bạn có một bài đăng ${object.id or ''} cần thực hiện phê duyệt.</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ</p>
+            </field>
+            <field name="email_to">${object.get_approval_email_list()}</field>
+        </record>
+
+        <record id="mail_template_action_approved_post" model="mail.template">
+            <field name="name">Mail thông báo bài đăng được phê duyệt</field>
+            <field name="model_id" ref="sz_news_management.model_insider_news"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">approved_post</field>
+            <field name="subject">[${object.id or ''}]-Bài đăng được phê duyệt</field>
+            <field name="body_html" type="html">
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Dear Mr/Mrs ${object.create_uid.name or ''}</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Bạn có một bài đăng ${object.id or ''} đã được phê duyệt.
+                    Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ</p>
+            </field>
+            <field name="email_to">${(object.create_uid.email_formatted or '')|safe}</field>
+        </record>
+
+        <record id="mail_template_action_refuse_post" model="mail.template">
+            <field name="name">Mail thông báo bài đăng bị từ chối</field>
+            <field name="model_id" ref="sz_news_management.model_insider_news"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_post</field>
+            <field name="subject">[${object.id or ''}]-Bài đăng bị từ chối</field>
+            <field name="body_html" type="html">
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Dear Mr/Mrs ${object.create_uid.name or ''}</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Bạn có một bài đăng ${object.id or ''} đã bị từ chối.
+                    Để xem chi tiết click vào đường link sau: ${object.get_news_link()}.</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ</p>
+            </field>
+            <field name="email_to">${(object.create_uid.email_formatted or '')|safe}</field>
+        </record>
+
+    </data>
+</odoo>

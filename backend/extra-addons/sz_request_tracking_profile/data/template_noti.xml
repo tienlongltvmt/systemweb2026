@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+
+        <!--        Noti gửi hồ sơ thành công-->
+        <record id="template_noti_send_check_request_cms" model="mail.template">
+            <field name="name">Noti gửi hồ sơ thành công</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">send_check_request_cms</field>
+            <field name="subject">Có 1 hồ sơ mới cần kiểm tra</field>
+            <field name="body_html" type="html">
+                <p>[${object.root_request_id.name}] - Một hồ sơ mới cần kiểm tra.
+                </p>
+            </field>
+            <field name="partner_to"></field>
+        </record>
+
+        <!--        Noti yêu cầu xem loại hồ sơ-->
+        <record id="template_noti_create_tracking_request_group" model="mail.template">
+            <field name="name">Noti yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">send_tracking_request_group</field>
+            <field name="subject">Yêu cầu kiểm tra hồ sơ cần phê duyệt</field>
+            <field name="body_html" type="html">
+                <p>[${object.name}] - Một yêu cầu kiểm tra hồ sơ cần phê duyệt.
+                </p>
+            </field>
+            <field name="partner_to">${object.get_current_appover_tracking_request_group_noti()}</field>
+        </record>
+
+        <!--        Noti phê duyệt một bước yêu cầu xem loại hồ sơ-->
+        <record id="template_noti_aprroved_one_step_tracking_request_group" model="mail.template">
+            <field name="name">Noti phê duyệt một bước yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">approved_one_step_tracking_request</field>
+            <field name="subject">Một bước trong yêu cầu kiểm tra hồ sơ được phê duyệt</field>
+            <field name="body_html" type="html">
+                <p>[${object.name}] - Một bước trong yêu cầu kiểm tra hồ sơ được phê duyệt.
+                </p>
+            </field>
+            <field name="partner_to">${object.create_uid.id or ''}</field>
+        </record>
+
+        <!--        Noti phê duyệt toàn bộ yêu cầu xem loại hồ sơ-->
+        <record id="template_noti_aprroved_all_step_tracking_request_group" model="mail.template">
+            <field name="name">Noti phê duyệt toàn bộ yêu cầu xem loại hồ sơ</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">approved_all_step_tracking_request</field>
+            <field name="subject">Yêu cầu kiểm tra hồ sơ được phê duyệt</field>
+            <field name="body_html" type="html">
+                <p>[${object.name}] - Một yêu cầu kiểm tra hồ sơ được phê duyệt.
+                </p>
+            </field>
+            <field name="partner_to">${object.create_uid.id or ''}</field>
+        </record>
+
+        <!--        Noti từ chối yêu cầu xem loại hồ sơ (Cho người yêu cầu)-->
+        <record id="template_noti_refuse_tracking_request_group_for_created_person" model="mail.template">
+            <field name="name">từ chối yêu cầu xem loại hồ sơ (Cho người yêu cầu)</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_tracking_request_group</field>
+            <field name="subject">Yêu cầu kiểm tra hồ sơ bị từ chối</field>
+            <field name="body_html" type="html">
+                <p>[${object.name}] - Yêu cầu kiểm tra hồ sơ bị từ chối.
+                </p>
+            </field>
+            <field name="partner_to">${object.create_uid.id or ''}</field>
+        </record>
+
+        <!--        Noti từ chối yêu cầu xem loại hồ sơ (Cho người phê duyệt trước)-->
+        <record id="template_noti_refuse_tracking_request_group_for_approver" model="mail.template">
+            <field name="name">từ chối yêu cầu xem loại hồ sơ (Cho người phê duyệt trước)</field>
+            <field name="model_id" ref="sz_request_tracking_profile.model_request_tracking_profile"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_tracking_request_group</field>
+            <field name="subject">Yêu cầu kiểm tra hồ sơ bị từ chối</field>
+            <field name="body_html" type="html">
+                <p>[${object.name}] - Yêu cầu kiểm tra hồ sơ bị từ chối.
+                </p>
+            </field>
+            <field name="partner_to">${object.get_list_appover_tracking_request_group_noti()}</field>
+        </record>
+
+    </data>
+</odoo>

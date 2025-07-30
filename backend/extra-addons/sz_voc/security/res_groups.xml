@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.module.category" id="module_systemz_voc">
+            <field name="name">VOC Permission</field>
+            <field name="description">VOC Permission</field>
+            <field name="sequence">100</field>
+        </record>
+
+        <record id="voc_group_user" model="res.groups">
+            <field name="name">VOC User</field>
+            <field name="category_id" ref="sz_voc.module_systemz_voc"/>
+            <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+
+        <record id="voc_group_admin" model="res.groups">
+            <field name="name">VOC Admin</field>
+            <field name="category_id" ref="module_systemz_voc"/>
+            <field name="implied_ids" eval="[(4, ref('sz_voc.voc_group_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

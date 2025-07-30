@@ -1,0 +1,101 @@
+import { makeStyles } from '@material-ui/core/styles';
+import { colors } from '@constants/colors';
+
+export default makeStyles((theme) => ({
+    headerRightText: {
+        display: 'flex',
+        flexDirection: 'rows',
+        float: 'right',
+        alignItems: 'baseline',
+    },
+    headerRight: {
+        display: 'flex',
+        flexDirection: 'rows',
+        float: 'right',
+    },
+    title: {
+        color: colors.titleBlack,
+        fontWeight: 700,
+    },
+    titleActive: {
+        color: '#007FFF',
+        fontWeight: 500,
+    },
+    blockHeader: {
+        padding: ' 0px 15px 21px 15px',
+        borderBottom: '1px solid #E6E8EC',
+    },
+    blockHeaderNoPadding: {
+        padding: '0px 0px 8px 0px',
+    },
+    blockHeaderCenter: {},
+    linkHelper: {
+        display: 'flex',
+        flexDirection: 'rows',
+        float: 'right',
+        fontSize: 14,
+        fontWeight: 400,
+        cursor: 'pointer',
+        color: '#000000',
+        '&:hover': {
+            color: '#4A90E2',
+        },
+        justifyContent: 'flex-end',
+    },
+    workAmount: {
+        display: 'flex',
+        flexDirection: 'row',
+        margin: 'auto',
+    },
+    blockLeft: {
+        display: 'flex',
+        width: 51,
+        height: 51,
+        borderRadius: 5,
+        backgroundColor: '#007FFF',
+        padding: 11,
+        marginRight: 12,
+        '& img': {},
+    },
+    blockRight: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+    },
+    treeLaf: {
+        backgroundColor: '#CCCCCC',
+        width: 1,
+        height: 16,
+        margin: 'auto',
+    },
+    listItem: {
+        padding: '24px 16px',
+        borderRadius: 6,
+    },
+    item: {
+        height: 50,
+        color: '#26200C',
+        '& img': {
+            marginRight: 8,
+            width: 14,
+            height: 12,
+        },
+    },
+    boxLinkHelper: {
+        display: 'flex',
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+    },
+    linkPopOver: {
+        justifyContent: 'flex-end',
+    },
+    '@media(max-width:600px)': {
+        boxLinkHelper: {
+            justifyContent: 'start',
+            marginTop:8
+        },
+        linkPopOver: {
+            justifyContent: 'start',
+        },
+    },
+}));

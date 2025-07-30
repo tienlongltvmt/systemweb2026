@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_systemz_request_warning_user,Access Request Warning Config for User,sz_request_warning.model_request_config_warning,base.group_user,1,1,1,1

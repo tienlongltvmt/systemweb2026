@@ -1,0 +1,1 @@
+export const RESET_INITIAL = 'RESET_INITIAL';

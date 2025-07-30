@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_assignment_rule_code_tree" model="ir.ui.view">
+        <field name="name">assignment.rule.code.tree</field>
+        <field name="model">assignment.rule.code</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code" />
+                <field name="department_id" />
+                <field name="department_code" />
+                <field name="employee_id" />
+                <field name="employee_code" />
+                <field name="active_from" />
+                <field name="active_to" />
+                <field name="active" />
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_assignment_rule_code_form" model="ir.ui.view">
+        <field name="name">assignment.rule.code.form</field>
+        <field name="model">assignment.rule.code</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <button string="Active" name="toggle_active" type="object" groups="base.group_user"
+                            class="oe_stat_button" icon="fa-archive">
+                        <field name="active" widget="boolean_button"
+                               options="{&quot;terminology&quot;: &quot;archive&quot;}" />
+                    </button>
+                    <button string="Deactivate Old" name="deactivate_old" type="object" groups="base.group_no_one"
+                            class="oe_highlight">
+                    </button>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="code" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_id" required="1" />
+                            <field name="department_code" />
+                            <field name="active_from" required="1" />
+                            <field name="active_to" required="1" />
+                            <field name="public"/>
+                        </group>
+                        <group>
+                            <field name="employee_id" required="1" />
+                            <field name="employee_code" />
+                            <field name="employee_mail" />
+                        </group>
+
+                    </group>
+                    <label for="note" />
+                    <field name="note" />
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_ids" />
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_assignment_rule_code_search" model="ir.ui.view">
+        <field name="name">assignment.rule.code.search</field>
+        <field name="model">assignment.rule.code</field>
+        <field name="arch" type="xml">
+            <search string="Assignment Rule Code">
+                <field name="code" />
+                <field name="department_id" />
+                <field name="department_code" />
+                <field name="employee_id" />
+                <field name="employee_code" />
+            </search>
+        </field>
+    </record>
+
+     <record id="action_assignment_rule_code" model="ir.actions.act_window">
+        <field name="name">Mã quy tắc giao việc</field>
+        <field name="res_model">assignment.rule.code</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                Tạo mã quy tắc giao việc!
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_assignment_rule_code"
+        action="action_assignment_rule_code"
+        parent="generic_request.menu_configuration_requests"
+        sequence="30" />
+</odoo>
+

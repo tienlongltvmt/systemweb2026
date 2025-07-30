@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="request_category_advance_fund" model="request.category">
+            <field name="name">Trình tạm ứng ngân sách</field>
+            <field name="code">999</field>
+            <field name="fund_advance_approval" eval="True"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="systemz_setting_tree_view" model="ir.ui.view">
+        <field name="name">systemz.setting.tree.view</field>
+        <field name="model">systemz.settings</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="type"/>
+                <field name="default_value"/>
+                <field name="application_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="systemz_user_setting_tree_view" model="ir.ui.view">
+        <field name="name">systemz.user.setting.tree.view</field>
+        <field name="model">systemz.user.settings</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="user_id"/>
+                <field name="setting_id"/>
+                <field name="value"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="systemz_user_setting_form_view" model="ir.ui.view">
+        <field name="name">systemz.user.setting.form.view</field>
+        <field name="model">systemz.user.settings</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="user_id"/>
+                        <field name="setting_id"/>
+                        <field name="value"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="systemz_setting_form_view" model="ir.ui.view">
+        <field name="name">systemz.setting.form.view</field>
+        <field name="model">systemz.settings</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="application_id"/>
+                        </group>
+                        <group>
+                            <field name="type"/>
+                            <field name="default_value"/>
+                        </group>
+                        <field name="description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_systemz_setting" model="ir.actions.act_window">
+        <field name="name">SystemZ setting</field>
+        <field name="res_model">systemz.settings</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <record id="action_systemz_user_setting" model="ir.actions.act_window">
+        <field name="name">SystemZ user settings</field>
+        <field name="res_model">systemz.user.settings</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="systemz_noti_setting_menuitem"
+              action="action_systemz_setting"
+              parent="base.menu_users"
+              sequence="120"
+              name="SystemZ setting"/>
+
+    <menuitem id="systemz_systemz_user_settings_menuitem"
+              action="action_systemz_user_setting"
+              parent="base.menu_users"
+              sequence="125"
+              name="SystemZ user settings"/>
+</odoo>

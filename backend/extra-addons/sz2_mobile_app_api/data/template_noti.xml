@@ -1,0 +1,265 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+        <record id="template_noti_action_create" model="mail.template">
+            <field name="name">Noti tạo request</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">create</field>
+            <field name="subject">Công việc cần thực hiện</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một công việc cần thực hiện: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_assignee_receiver_for_creating_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_create_for_u_user" model="mail.template">
+            <field name="name">Noti tạo request cho Người chủ trì</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">create</field>
+            <field name="subject">Giao việc thành công</field>
+            <field name="body_html" type="html"><p>[${object.root_request_id.name or ''}] - Giao việc được tạo thành công: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_s_user_id_for_noti_create()}</field>
+        </record>
+
+        <record id="template_noti_action_start" model="mail.template">
+            <field name="name">Noti tiếp nhận</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="subject">Tiếp nhận request</field>
+            <field name="is_noti">True</field>
+            <field name="bas_type">start</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} đã được tiếp nhận</field>
+            <field name="body_html" type="html"><p>[${object.name}]-Một ${object.get_request_type_value_notify().lower() or ''} đã được tiếp nhận: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_for_noti_start()}</field>
+        </record>
+
+<!--        <record id="template_noti_action_start_cms" model="mail.template">-->
+<!--            <field name="name">Noti Gửi hồ sơ</field>-->
+<!--            <field name="model_id" ref="generic_request.model_request_request"/>-->
+<!--            <field name="subject">Gửi hồ sơ</field>-->
+<!--            <field name="is_noti">True</field>-->
+<!--            <field name="bas_type">start_cms</field>-->
+<!--            <field name="subject">Gửi hồ sơ thành công</field>-->
+<!--            <field name="body_html" type="html"><p>[${object.name}]-Một hồ sơ đã được gửi từ ${object.created_by_id.name or ''}: ${object.name_request}</p></field>-->
+<!--            <field name="partner_to">${object.user_id.id or ''}</field>-->
+<!--        </record>-->
+
+        <record id="template_noti_action_create_over_level" model="mail.template">
+            <field name="name">Noti Giao việc vượt cấp</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">create_over_level</field>
+            <field name="subject">Công việc cần thực hiện</field>
+            <field name="body_html" type="html"><p>[${object.name}]-Một công việc cần thực hiện: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receiver_for_bypass_rejection_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_wait_done" model="mail.template">
+            <field name="name">Noti Chờ xác nhận hoàn thành request</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">wait_done</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} chờ xác nhận hoàn thành</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} chờ xác nhận hoàn thành: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_for_noti_wait_done()}</field>
+        </record>
+
+        <record id="template_noti_action_approved" model="mail.template">
+            <field name="name">Noti Phê duyệt request</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">approved</field>
+            <field name="subject">Phê duyệt công việc thành công</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một công việc đã được phê duyệt: ${object.name_request}</p></field>
+<!--            <field name="partner_to">${object.created_by_id.id or ''},${object.user_id.id or ''},${object.user_ids.get_id_for_noti()}</field>-->
+            <field name="partner_to">${object.get_receiver_for_approved_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse" model="mail.template">
+            <field name="name">Noti từ chối request</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse</field>
+            <field name="subject">Công việc bị từ chối</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một công việc bị từ chối thực hiện: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_for_noti_refuse()}</field>
+        </record>
+
+        <record id="template_noti_action_reassign" model="mail.template">
+            <field name="name">Noti phân công lại</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">reassign</field>
+            <field name="subject">Công việc được phân công lại</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một công việc đã được phân công lại: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_for_noti_reassign()}</field>
+        </record>
+
+        <record id="template_noti_action_noti_old_assignee" model="mail.template">
+            <field name="name">Noti lại người được giao cũ</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_request_assignment"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">noti_old_assignee</field>
+            <field name="subject">Công việc được phân công lại</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}-Một công việc đã được phân công lại: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.request_id.get_receipt_for_noti_old_reassign()}</field>
+        </record>
+
+        <record id="template_noti_action_cancel" model="mail.template">
+            <field name="name">Noti hủy</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">cancel</field>
+            <field name="subject">Hủy ${object.get_request_type_value_notify().lower() or ''}</field>
+            <field name="body_html" type="html"><p>[${object.name}]- Một ${object.get_request_type_value_notify().lower() or ''} đã bị hủy: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receiver_for_notify_cancel()}</field>
+        </record>
+
+        <record id="template_noti_action_done" model="mail.template">
+            <field name="name">Noti hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">done</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} đã hoàn thành</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} đã được hoàn thành: ${object.name_request}</p></field>
+<!--            <field name="partner_to">${object.s_user_id.id or ''},${object.created_by_id.id or ''}</field>-->
+            <field name="partner_to">${object.get_receiver_for_closed_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_done_root_request" model="mail.template">
+            <field name="name">Noti hoàn thành HS/CV/DV gốc</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">done_root_request</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} đã hoàn thành</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} đã được hoàn thành: ${object.name_request}</p></field>
+<!--            <field name="partner_to">${object.s_user_id.id or ''},${object.created_by_id.id or ''}</field>-->
+            <field name="partner_to">${object.get_receiver_for_done_root_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_confirm_done" model="mail.template">
+            <field name="name">Noti đã được xác nhận hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">confirm_done</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} đã được xác nhận hoàn thành</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} đã được xác nhận hoàn thành: ${object.name_request}</p></field>
+<!--            <field name="partner_to">${object.user_id.id or ''}</field>-->
+            <field name="partner_to">${object.get_receiver_for_confirmed_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse_done" model="mail.template">
+            <field name="name">Noti từ chối xác nhận hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_done</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} bị từ chối xác nhận hoàn thành</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} đã bị từ chối xác nhận hoàn thành: ${object.name_request}</p></field>
+<!--            <field name="partner_to">${object.user_id.id or ''}</field>-->
+            <field name="partner_to">${object.get_receiver_for_reject_done_request_notify()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse_root" model="mail.template">
+            <field name="name">Noti từ chối request gốc</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_root</field>
+            <field name="subject">${object.get_request_type_value_notify().capitalize() or ''} đã bị từ chối</field>
+            <field name="body_html" type="html"><p>${object.get_request_name_str()}-Một ${object.get_request_type_value_notify().lower() or ''} đã bị từ chối: ${object.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_for_noti_refuse()}</field>
+        </record>
+
+
+<!--        <record id="template_noti_action_active" model="mail.template">-->
+<!--            <field name="name">Noti lưu trữ</field>-->
+<!--            <field name="model_id" ref="generic_request.model_request_request"/>-->
+<!--            <field name="is_noti">True</field>-->
+<!--            <field name="bas_type">active</field>-->
+<!--            <field name="subject">Đã lưu trữ công việc</field>-->
+<!--            <field name="body_html" type="html"><p>[${object.name}]-Một công việc đã được lưu trữ: ${object.name_request}</p></field>-->
+<!--            <field name="partner_to">${object.created_by_id.id or ''}</field>-->
+<!--        </record>-->
+
+<!--        <record id="template_noti_action_continue" model="mail.template">-->
+<!--            <field name="name">Noti tiếp tục</field>-->
+<!--            <field name="model_id" ref="generic_request.model_request_request"/>-->
+<!--            <field name="is_noti">True</field>-->
+<!--            <field name="bas_type">continue</field>-->
+<!--            <field name="subject">Đã tiếp tục công việc</field>-->
+<!--            <field name="body_html" type="html"><p>[${object.name}]-Một công việc đã được tiếp tục: ${object.name_request}</p></field>-->
+<!--            <field name="partner_to">${object.created_by_id.id or ''}</field>-->
+<!--        </record>-->
+
+        <record id="template_noti_for_creator_action_change_sla" model="mail.template">
+            <field name="name">Noti Phê duyệt điều chỉnh SLA cho người tạo</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">change_sla</field>
+            <field name="subject">Đề xuất điều chỉnh SLA cần phê duyệt</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}- Một công việc cần phê duyệt điều chỉnh SLA: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_noti_creator_change_sla()}</field>
+        </record>
+
+        <record id="template_noti_action_change_sla" model="mail.template">
+            <field name="name">Noti điều chỉnh SLA cho người thực hiện</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">change_sla</field>
+            <field name="subject">Công việc đã được điều chỉnh SLA</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}- Một công việc đã được điều chỉnh SLA: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_noti_change_sla()}</field>
+        </record>
+
+        <record id="template_noti_action_confirm_sla" model="mail.template">
+            <field name="name">Noti Phê duyệt điều chỉnh SLA thành công</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">confirm_sla</field>
+            <field name="subject">Đề xuất điều chỉnh SLA được phê duyệt</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}- Một công việc đã được phê duyệt điều chỉnh SLA: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_noti_for_confirm_sla()}</field>
+        </record>
+
+        <record id="template_noti_action_refuse_sla" model="mail.template">
+            <field name="name">Noti Từ chối phê duyệt SLA</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">refuse_sla</field>
+            <field name="subject">Đề xuất điều chỉnh SLA bị từ chối</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}- Một công việc đã bị từ chối điều chỉnh SLA: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_noti_for_confirm_sla()}</field>
+        </record>
+
+        <record id="template_noti_action_change_deadline" model="mail.template">
+            <field name="name">Noti Điều chỉnh SLA</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">change_deadline</field>
+            <field name="subject">Công việc đã được điều chỉnh SLA</field>
+            <field name="body_html" type="html"><p>${object.request_id.get_request_name_str()}- Một công việc đã được điều chỉnh SLA: ${object.request_id.name_request}</p></field>
+            <field name="partner_to">${object.get_receipt_noti_change_sla()}</field>
+        </record>
+
+        <record id="template_noti_action_hashtag_user" model="mail.template">
+            <field name="name">Noti Tag Người Dùng Vào Comment</field>
+            <field name="model_id" ref="mail.model_mail_message"/>
+            <field name="is_noti">True</field>
+            <field name="bas_type">hashtag_user</field>
+            <field name="subject">Nội Dung Trao Đổi Mới</field>
+            <field name="body_html" type="html"><p>${object.get_request_type_value_notify_from_message().upper() or ''} - Bạn được nhắc đến trong nội dung trao đổi</p></field>
+            <field name="partner_to"></field>
+        </record>
+
+<!--        Mẫu Noti gửi đến danh sách những người liên quan đến HS/GV/DVHT-->
+<!--        <record id="template_noti_action_hashtag_user_related_user" model="mail.template">-->
+<!--            <field name="name">Noti Tag Người Dùng Liên Quan Vào Comment</field>-->
+<!--            <field name="model_id" ref="ai_request_api.model_mail_message"/>-->
+<!--            <field name="is_noti">True</field>-->
+<!--            <field name="bas_type">hashtag_related_user</field>-->
+<!--            <field name="subject">Nội Dung Trao Đổi Mới</field>-->
+<!--            <field name="body_html" type="html"><p>${object.get_request_type_value_notify_from_message().upper() or ''} - ${object.create_uid.name} thêm nội dung trao đổi </p></field>-->
+<!--            <field name="partner_to"></field>-->
+<!--        </record>-->
+
+    </data>
+</odoo>
+

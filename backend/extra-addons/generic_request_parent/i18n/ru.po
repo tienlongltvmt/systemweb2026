@@ -1,0 +1,270 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_parent
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 12.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-09-16 11:53+0000\n"
+"PO-Revision-Date: 2019-09-16 11:53+0000\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.iherited_view_request_request_kanban_inherit_request_parent
+msgid "<span title=\"Subrequests\" class=\"fa fa-sitemap mr4\"/>"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:request.event.type,name:generic_request_parent.request_event_type_task_all_tasks_closed
+msgid "All subrequests closed"
+msgstr ""
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.request_wizard_set_parent_form_view
+msgid "Apply"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,help:generic_request_parent.field_request_wizard_set_parent__author_id
+msgid "Author of this request"
+msgstr ""
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.request_wizard_set_parent_form_view
+msgid "Cancel"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.actions.act_window,name:generic_request_parent.action_request_wizard_set_parent
+msgid "Change parent request"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__display_name
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__display_name
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_parent
+#: code:addons/generic_request_parent/models/request_request.py:0
+#, python-format
+msgid "Error! You cannot create recursive requests."
+msgstr "Ошибка! Вы не можете создавать рекурсивные запросы."
+
+#. module: generic_request_parent
+#: model:ir.model.fields.selection,name:generic_request_parent.selection__request_wizard_set_parent__warning_type__few_parent
+msgid "Few parent"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__id
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__id
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event____last_update
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request____last_update
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields.selection,name:generic_request_parent.selection__request_wizard_set_parent__warning_type__one_parent
+msgid "One  parent"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__parent_id
+msgid "Parent"
+msgstr "Родительский"
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__parent_new_id
+msgid "Parent New"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__parent_new_stage_id
+msgid "Parent New Stage"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__parent_old_id
+msgid "Parent Old"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__parent_old_stage_id
+msgid "Parent Old Stage"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__parent_path
+msgid "Parent Path"
+msgstr "Родительский путь"
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__parent_id
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.message_request_notification__request_info_parent
+msgid "Parent Request"
+msgstr "Родительский запрос"
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__parent_route_id
+msgid "Parent Route"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,help:generic_request_parent.field_request_request__parent_id
+msgid "Parent request"
+msgstr "Родительский запрос"
+
+#. module: generic_request_parent
+#: model:request.event.category,name:generic_request_parent.event_category_parent_request_events
+msgid "Parent request Events"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__author_id
+msgid "Parent request author"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:request.event.type,name:generic_request_parent.request_event_type_parent_request_changed
+msgid "Parent request changed"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:request.event.type,name:generic_request_parent.request_event_type_parent_request_closed
+msgid "Parent request closed"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:request.event.type,name:generic_request_parent.request_event_type_parent_request_stage_changed
+msgid "Parent request stage changed"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__request_text_sample
+msgid "Parent request text"
+msgstr ""
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.view_request_request_form
+msgid "Parent..."
+msgstr "Родительский..."
+
+#. module: generic_request_parent
+#: model:ir.model,name:generic_request_parent.model_request_request
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__request_ids
+msgid "Request"
+msgstr "Запрос"
+
+#. module: generic_request_parent
+#: model:ir.model,name:generic_request_parent.model_request_event
+msgid "Request Event"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model,name:generic_request_parent.model_request_wizard_set_parent
+msgid "Request Wizard: Set Parent"
+msgstr ""
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.request_wizard_set_parent_form_view
+msgid "Selected requests has different parents!"
+msgstr ""
+
+#. module: generic_request_parent
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.request_wizard_set_parent_form_view
+msgid "Some of selected requests already has parent!"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__subrequest_id
+msgid "Subrequest"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__child_count
+msgid "Subrequest Count"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:request.event.category,name:generic_request_parent.event_category_subrequest_events
+msgid "Subrequest Events"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__subrequest_new_stage_id
+msgid "Subrequest New Stage"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_event__subrequest_old_stage_id
+msgid "Subrequest Old Stage"
+msgstr ""
+
+#. module: generic_request_parent
+#: model:mail.message.subtype,name:generic_request_parent.mt_request_subrequest_closed
+#: model:request.event.type,name:generic_request_parent.request_event_type_subrequest_closed
+msgid "Subrequest closed"
+msgstr "Подзапрос закрыт"
+
+#. module: generic_request_parent
+#: model:mail.message.subtype,name:generic_request_parent.mt_request_subrequest_created
+msgid "Subrequest created"
+msgstr "Подзапрос создан"
+
+#. module: generic_request_parent
+#: model:mail.message.subtype,name:generic_request_parent.mt_request_subrequest_reopened
+msgid "Subrequest reopened"
+msgstr "Подзапрос переоткрыт"
+
+#. module: generic_request_parent
+#: model:mail.message.subtype,name:generic_request_parent.mt_request_subrequest_stage_changed
+#: model:request.event.type,name:generic_request_parent.request_event_type_subrequest_stage_changed
+msgid "Subrequest stage changed"
+msgstr "Этап подзапроса изменен"
+
+#. module: generic_request_parent
+#: model:ir.actions.act_window,name:generic_request_parent.action_request_subrequests
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_request__child_ids
+#: model_terms:ir.ui.view,arch_db:generic_request_parent.view_request_request_form
+msgid "Subrequests"
+msgstr "Подзапросы"
+
+#. module: generic_request_parent
+#: model:ir.model.fields,field_description:generic_request_parent.field_request_wizard_set_parent__warning_type
+msgid "Warning Type"
+msgstr ""

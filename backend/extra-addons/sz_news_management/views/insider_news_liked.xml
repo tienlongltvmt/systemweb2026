@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_insider_news_liked_tree" model="ir.ui.view">
+        <field name="name">Liked</field>
+        <field name="model">insider.news.liked</field>
+        <field name="arch" type="xml">
+            <tree delete="0">
+                <field name="news_id"/>
+                <field name="user_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_insider_news_liked" model="ir.ui.view">
+        <field name="name">Liked</field>
+        <field name="model">insider.news.liked</field>
+        <field name="arch" type="xml">
+            <form delete="0" string="Liked">
+                <sheet>
+                    <group>
+                        <field name="news_id"/>
+                        <field name="user_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_insider_news_liked" model="ir.actions.act_window">
+        <field name="name">Liked</field>
+        <field name="res_model">insider.news.liked</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sz_news_management.view_insider_news_liked_tree"/>
+    </record>
+
+    <menuitem id="menu_action_view_insider_news_liked" name="Liked"
+              action="sz_news_management.action_view_insider_news_liked"
+              parent="sz_news_management.menu_news_management_root"
+              sequence="13"/>
+</odoo>

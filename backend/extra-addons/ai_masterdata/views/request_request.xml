@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="detail_work_evaluating_request_request_inherit_form_view" model="ir.ui.view">
+            <field name="name">detail_work_evaluating_request_request_inherit_form_view</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="sz2_servicedesk_customize.view_request_request_form_add_kindline"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='reason_validation']" position="after">
+                    <field name="public"/>
+                </xpath>
+
+                <xpath expr="//page[@name='work_evaluating']" position="after">
+                    <page string="Đánh giá theo người thực hiện" name="detail_work_evaluating">
+                        <group>
+                            <field name="quality_of_work_by_executor" widget="priority" readonly="1"/>
+                            <field name="comment_by_executor" readonly="1"/>
+                            <field name="personal_attitude_by_executor" widget="priority" readonly="1"/>
+                            <field name="comment_attitude_by_executor" readonly="1"/>
+                            <field name="executor_rate_id" readonly="1"/>
+                            <field name="time_rate_by_executor" readonly="1"/>
+                            <field name="progress_rate_by_executor" widget="priority" readonly="1"/>
+                        </group>
+                    </page>
+                </xpath>
+
+            </field>
+        </record>
+
+        <record id="view_request_request_tree_inherit" model="ir.ui.view">
+            <field name="name">request.request.tree.inherited</field>
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_tree" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='author_id']" position="replace">
+                    <field name="create_uid" />
+                </xpath>
+                <xpath expr="//field[@name='deadline_date']" position="before">
+                    <field name="bas_from_date" />
+                </xpath>
+                <xpath expr="//field[@name='stage_id']" position="after">
+                    <field name="active_to_noti" optional="hide" />
+                </xpath>
+                <xpath expr="//field[@name='date_closed']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+<!--                <xpath expr="//field[@name='sla_state']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='sla_warn_date']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='sla_limit_date']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
+<!--                <xpath expr="//field[@name='kanban_state']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
+                <xpath expr="//field[@name='tag_ids']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="request_request_search_inherit">
+            <field name="model">request.request</field>
+            <field name="inherit_id" ref="generic_request.view_request_request_search"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='author_id']" position="replace">
+                    <field name="create_uid" />
+                </xpath>
+                <xpath expr="//group/filter[@name='filter_group_by_author']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//group/filter[@name='filter_group_by_created_by']" position="replace">
+                    <filter name="filter_group_by_creator"
+                            string="Người tạo" context="{'group_by': 'create_uid'}"/>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

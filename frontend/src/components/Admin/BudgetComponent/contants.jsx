@@ -1,0 +1,16 @@
+  export const columns = [
+      {id:1,title:"",key:'expand',minWidth:50},
+      {id:2,title:"Loại",key:'category',minWidth:50},
+      {id:3,title:"Nội dung trình",key:'name_request',minWidth:150},
+      {id:3,title:"Loại công việc",key:'name',minWidth:150},
+      {id:4,title:"Loại hồ sơ",key:'request_type',minWidth:100},
+      {id:5,title:"Trạng thái",key:'status',minWidth:125},
+      {id:6,title:"Deadline",key:'deadline',minWidth:125},
+      {id:7,title:"SLA",key:'sla',minWidth:75},
+      // {id:8,title:"Tiến độ",key:'state',minWidth:125},
+      {id:9,title:"Phòng ban chủ trì",key:'department',minWidth:175},
+      {id:10,title:"Người gửi",key:'user',minWidth:175},
+      {id:11,title:"Người thực hiện",key:'user_action',minWidth:175},
+      {id:12,title:"Mức độ",key:'level',minWidth:100},
+      {id:13,title:"Sao chép",key:'copy',minWidth:100},
+  ]

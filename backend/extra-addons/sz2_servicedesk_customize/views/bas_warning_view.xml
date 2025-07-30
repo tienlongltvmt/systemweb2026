@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_warning_view_tree">
+        <field name="name">bas_warning_view_tree</field>
+        <field name="model">bas.warning</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="department_id"/>
+                <field name="rate"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_warning_view_form">
+        <field name="name">bas_warning_view_form</field>
+        <field name="model">bas.warning</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="rate"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="bas_warning_view_form_message" model="ir.ui.view">
+        <field name="name">bas_warning_view_form_message</field>
+        <field name="model">bas.warning</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <span>The number of request has exceeded the allowed rate</span>
+                    </group>
+                    <footer>
+                        <button string="OK" class="oe_highlight" name="action_button_ok" type="object"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_warning">
+        <field name="name">Warning</field>
+        <field name="res_model">bas.warning</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_warning"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_warning"
+              sequence="600"
+              name="Warning"/>
+
+</odoo>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bas_worklist_search" model="ir.ui.view">
+        <field name="name">bas.worklist.search</field>
+        <field name="model">bas.worklist</field>
+        <field name="arch" type="xml">
+             <search>
+                 <field name="name" />
+                 <field name="code" />
+                 <field name="request_type_ids" />
+             </search>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_search_view" model="ir.ui.view">
+            <field name="name">SystemZ Permissions - Search view</field>
+            <field name="model">res.permissions</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="['|', ('code', 'ilike', self), ('name', 'ilike', self)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="res_permissions_tree_view" model="ir.ui.view">
+            <field name="name">SystemZ Permissions - Tree view</field>
+            <field name="model">res.permissions</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="applicationid"/>
+                    <field name="type"/>
+                    <field name="resource_code"/>
+                    <field name="description"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res_permissions_form_view" model="ir.ui.view">
+            <field name="name">SystemZ Permissions - Form view</field>
+            <field name="model">res.permissions</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="applicationid"/>
+                                <field name="resource_code"/>
+                            </group>
+                            <group>
+                                <field name="code"/>
+                                <div>
+                                    Code is automatically generated with format: <br/>
+                                    <span class="text-warning">Application code_Permission Type_Resource code</span>
+                                </div>
+                                <field name="type"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_permissions_view_action" model="ir.actions.act_window">
+            <field name="name">Permissions</field>
+            <field name="res_model">res.permissions</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="res_permissions_menuitem"
+                  action="res_permissions_view_action"
+                  name="Permissions"
+                  parent="base.menu_users"
+                  sequence="2"/>
+
+        <!--   Res Resource     -->
+        <record id="res_resource_search_view" model="ir.ui.view">
+            <field name="name">SystemZ Resources - Search view</field>
+            <field name="model">res.resources</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="['|', ('code', 'ilike', self), ('name', 'ilike', self)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="res_resource_tree_view" model="ir.ui.view">
+            <field name="name">SystemZ Resources - Tree view</field>
+            <field name="model">res.resources</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="code"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res_resource_form_view" model="ir.ui.view">
+            <field name="name">SystemZ Resources - Form view</field>
+            <field name="model">res.resources</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name" required="1"/>
+                            </group>
+                            <group>
+                                <field name="code" required="1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="description"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="res_resource_view_action" model="ir.actions.act_window">
+            <field name="name">Resources</field>
+            <field name="res_model">res.resources</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="res_resource_menuitem"
+                  action="res_resource_view_action"
+                  name="Resources"
+                  parent="base.menu_users"
+                  sequence="5"/>
+    </data>
+</odoo>

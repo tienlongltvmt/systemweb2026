@@ -1,0 +1,210 @@
+<?xml version="1.0"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_import_sap_log_tree">
+        <field name="name">bas_import_sap_log_tree</field>
+        <field name="model">bas.import.sap.log</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="create_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_import_sap_log_form">
+        <field name="name">bas_import_sap_log_form</field>
+        <field name="model">bas.import.sap.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <group>
+                        <field name="name" readonly="1"/>
+                        <field name="create_date"/>
+                    </group>
+                    <notebook>
+                        <page string="Log">
+                            <field name="log"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_import_sap_log">
+        <field name="name">API synchronize log</field>
+        <field name="res_model">bas.import.sap.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="bas_import_sap_log_tree"/>
+    </record>
+
+    <menuitem id="menu_bas_import_log"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_import_sap_log"
+              sequence="205"
+              name="Log Đồng bộ"/>
+
+
+    <!--    daily log-->
+    <record model="ir.ui.view" id="daily_sap_sync_log_search">
+        <field name="name">daily_sap_sync_log_search</field>
+        <field name="model">daily.sap.sync.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="from_date" string="From" filter_domain="[('from_date', '&gt;=', self)]"/>
+                <field name="to_date" string="To" filter_domain="[('to_date', '&lt;=', self)]"/>
+                <field name="state"/>
+
+                <filter name="state_not_cancel" string="Not cancel" domain="[('state', '!=', 'cancel')]"/>
+                <filter name="state_gr" string="State" context="{'group_by': 'state'}"/>
+                <filter name="name_gr" string="Type" context="{'group_by': 'name'}"/>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="daily_sap_sync_log_tree">
+        <field name="name">daily_sap_sync_log_tree</field>
+        <field name="model">daily.sap.sync.log</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="from_date"/>
+                <field name="to_date"/>
+                <field name="create_date"/>
+                <field name="in_queue"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="daily_sap_sync_log_form">
+        <field name="name">daily.sap.sync.log.form</field>
+        <field name="model">daily.sap.sync.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run" string="Run" type="object"
+                            attrs="{'invisible':['|', ('in_queue', '=', True), ('state', 'not in', ('failure','draft'))]}"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            attrs="{'invisible':['|', ('in_queue', '=', True), ('state', 'not in', ('failure','draft'))]}"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" attrs="{'readonly':[('state', '!=', 'draft')]}"/>
+                            <field name="result_length" readonly="1" attrs="{'readonly':[('state', '=', 'draft')]}"/>
+                            <field name="in_queue" readonly="1"/>
+                            <field name="code"/>
+                            <field name="create_date"/>
+                        </group>
+
+                        <group>
+                            <field name="from_date" attrs="{'readonly':[('state', '!=', 'draft')]}"/>
+                            <field name="to_date" attrs="{'readonly':[('state', '!=', 'draft')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Queue jobs">
+                            <field name="queue_job_ids"/>
+                        </page>
+                        <page string="Data">
+                            <field name="queue_ids">
+                                <tree>
+                                    <field name="create_uid"/>
+                                    <field name="log"/>
+                                    <field name="state"/>
+                                </tree>
+                                <form>
+                                    <notebook>
+                                        <page string="Line">
+                                            <field name="line_ids">
+                                                <tree>
+                                                    <field name="json_sap_value"/>
+                                                    <field name="log"/>
+                                                    <field name="state"/>
+                                                </tree>
+                                            </field>
+                                        </page>
+                                    </notebook>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Log">
+                            <field name="log"/>
+                        </page>
+
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_daily_sap_sync_log">
+        <field name="name">Daily SAP sync log</field>
+        <field name="res_model">daily.sap.sync.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_state_not_cancel':1}</field>
+    </record>
+
+    <menuitem id="menu_action_daily_sap_sync_log"
+              parent="generic_request.menu_configuration_requests"
+              action="action_daily_sap_sync_log"
+              sequence="206"/>
+
+    <record id="sap_error_data_log_tree_view" model="ir.ui.view">
+        <field name="model">sap.error_data.log</field>
+        <field name="name">SAP Error Data</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="data_type"/>
+                <field name="name"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="sap_error_data_log_form_view" model="ir.ui.view">
+        <field name="model">sap.error_data.log</field>
+        <field name="name">SAP Error Data</field>
+        <field name="arch" type="xml">
+            <form edit="false" create="false">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="data_type"/>
+                            <field name="name"/>
+                        </group>
+                        <group>
+                            <field name="create_date"/>
+                        </group>
+                    </group>
+                    <label for="json_sap_value" string="Data Info"/>
+                    <field name="json_sap_value"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="sap_error_data_log_action" model="ir.actions.act_window">
+        <field name="name">SAP Error Data Log</field>
+        <field name="res_model">sap.error_data.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{}</field>
+        <field name="domain">[]</field>
+    </record>
+
+    <menuitem id="sap_error_data_log_menu"
+              action="sap_error_data_log_action"
+              parent="generic_request.menu_configuration_requests"
+              sequence="210"/>
+
+
+</odoo>

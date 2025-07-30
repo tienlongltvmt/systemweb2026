@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="wsd_fields_tests"
+              name="Website Service Desk Tests (fields)"
+              inherit_id="web.assets_common">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/crnd_wsd_field/static/js/request_fields_tour.js"></script>
+            <script type="text/javascript" src="/crnd_wsd_field/static/js/request_public_user_tour.js"></script>
+            <script type="text/javascript" src="/crnd_wsd_field/static/js/request_public_user_redirect_tour.js"></script>
+        </xpath>
+    </template>
+
+    <template id="wsd_requests_fields"
+              inherit_id="crnd_wsd.wsd_request_body"
+              name="Display Fields"
+              customize_show="True"
+              active="True">
+        <xpath expr="//div[@id='request-body-text']" position="after">
+            <div t-if="req.value_ids" id="request-body-fields" class="col-md-12">
+                <h4 class="wsd_request header-separator">
+                    <span class="wsd_request header-bg-filler">Data</span>
+                    <span class="header-separator-splitter"/>
+                </h4>
+                <div class="row">
+                    <t t-foreach="req.value_ids" t-as="value">
+                        <div t-attf-class="{{ value.field_id.grid_classes or 'col-md-4' }}">
+                            <strong t-raw="value.field_id.name"/><span class="mr4">:</span>
+                            <span t-raw="value.value"/>
+                        </div>
+                    </t>
+
+
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <template id="crnd_wsd_field_fields_form_body">
+        <div t-attf-class="{{ request_field.grid_classes or 'col-md-4' }} {{'has-error' if request_field.website_name in validation_errors.keys() else ''}}">
+            <t t-if="request_field.mandatory">
+                <label t-att-for="request_field.website_name"
+                       class="control-label" t-esc="request_field.name"/>
+                *
+            </t>
+            <t t-else="">
+                <label t-att-for="request_field.website_name"
+                       class="control-label" t-esc="request_field.name"/>
+            </t>
+            <t t-if="request.website.is_public_user()">
+                <input t-att-id="request_field.website_name"
+                       t-att-name="request_field.website_name"
+                       t-att-value="request_field_values.get(request_field.website_name, '')"
+                       disabled="disabled"
+                       class="form-control"/>
+            </t>
+            <t t-else="">
+
+                <input t-att-id="request_field.website_name"
+                       t-att-name="request_field.website_name"
+                       t-att-value="request_field_values.get(request_field.website_name, '')"
+                       class="form-control"/>
+
+            </t>
+        </div>
+    </template>
+
+<!--    <template id="wsd_requests_new_request_data_extra_fields"-->
+<!--              inherit_id="crnd_wsd.wsd_requests_new_request_data"-->
+<!--              name="Request Fields"-->
+<!--              customize_show="True"-->
+<!--              active="True">-->
+<!--        <xpath expr="//section[@id='request-body']" position="before">-->
+<!--            <div class="ml8" t-if="request_fields_top or request_fields_bottom">-->
+<!--                <small>* - required fields</small>-->
+<!--            </div>-->
+<!--            <div t-if="request_fields_top" id="request-data-fields" class="col-sm-12 row">-->
+<!--                <t t-foreach="request_fields_top" t-as="request_field">-->
+<!--                    <t t-call="crnd_wsd_field.crnd_wsd_field_fields_form_body"/>-->
+<!--                </t>-->
+<!--            </div>-->
+<!--            <div t-if="request_fields_top" class="oe_structure col-sm-12"/>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//section[@id='request-body']" position="after">-->
+<!--            <div t-if="request_fields_bottom" id="request-data-fields" class="col-sm-12 row">-->
+<!--                <t t-foreach="request_fields_bottom" t-as="request_field">-->
+<!--                    <t t-call="crnd_wsd_field.crnd_wsd_field_fields_form_body"/>-->
+<!--                </t>-->
+<!--            </div>-->
+<!--            <div t-if="request_fields_bottom" class="oe_structure col-sm-12"/>-->
+<!--        </xpath>-->
+<!--    </template>-->
+
+</odoo>

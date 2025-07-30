@@ -1,0 +1,34 @@
+.flex-column-sider {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.footer-news {
+    width: 100%;
+    // height: 100%;
+    display: flex;
+    gap: 20px;
+    &__right {
+        width: 65%;
+        @extend .flex-column-sider;
+    }
+    &__left {
+        flex: 1;
+        @extend .flex-column-sider;
+    }
+}
+
+@media screen and (max-width: 900px) {
+    .footer-news {
+        width: 100%;
+        display: flex;
+        gap: 20px;
+        &__left {
+            display: none;
+        }
+        &__right {
+            width: 100%;
+        }
+    }
+}

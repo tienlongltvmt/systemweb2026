@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="project_management_view_form">
+        <field name="name">bas_project_management_view_form</field>
+        <field name="model">bas.project.management</field>
+        <field name="priority">4</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Doing" name="action_doing" states="draft" type="object"
+                            class="oe_highlight"/>
+<!--                    <button string="Hold to Doing" name="action_hold_to_doing" states="hold" type="object"-->
+<!--                            class="oe_highlight"/>-->
+                    <button string="Hold to Doing" name="open_action_hold_to_doing_form" states="hold" type="object"
+                            class="oe_highlight"/>
+
+<!--                    <button string="Hold" name="action_hold" states="doing" type="object"-->
+<!--                            class="oe_highlight"/>-->
+                    <button string="Hold" name="open_action_hold_form" states="doing" type="object" class="oe_highlight"/>
+<!--                    <button string="Cancel" name="action_cancel" states="doing,hold" type="object"-->
+<!--                            class="oe_highlight"/>-->
+                    <button string="Cancel" name="open_action_cancel_form" states="doing,hold" type="object"
+                            class="oe_highlight"/>
+                    <button string="Completed" name="action_completed" states="doing" type="object"
+                            class="oe_highlight"/>
+<!--                    <button string="Continue doing" name="action_continue_doing" states="completed" type="object"-->
+<!--                            class="oe_highlight"/>-->
+                    <button string="Continue doing" name="open_action_continue_doing_form" states="completed" type="object"
+                            class="oe_highlight"/>
+<!--                    <button string="Closed" name="action_closed" states="completed" type="object"-->
+<!--                            class="oe_highlight"/>-->
+                    <button string="Closed" name="open_action_closed_form" states="completed" type="object"
+                            class="oe_highlight"/>
+
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="create_task_from_project"
+                            type="object"
+                            class="oe_stat_button" icon="fa-briefcase"
+                            string="Create task">
+                        </button>
+                        <button name="view_request_from_project"
+                            type="object"
+                            class="oe_stat_button" icon="fa-sitemap">
+                            <field string="Requests" name="project_count_request"
+                                    widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Project Name" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code" placeholder="Project Code" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="project_level" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="project_type_id" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="department_id" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="service_id" attrs="{'readonly': [('state', '=', 'completed')]}" string="Nhóm chức năng"/>
+                            <field name="fund_amount_total" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="actual_fund_amount_total" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="partner_id" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="parent_id" domain="[('id', 'in', parent_domain_ids)]" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="parent_domain_ids" widget="many2many_tags" invisible="1"/>
+                            <field name="employee_domain_ids" widget="many2many_tags" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="director_id"/>
+                            <field name="manager_id"/>
+                            <label for="active_date_from" string="Active date from"/>
+                            <div>
+                                <field name="active_date_from" class="oe_inline" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                                -
+                                <field name="active_date_to" class="oe_inline" nolabel="1" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            </div>
+                            <label for="estimate_start_date" string="Estimate start date"/>
+                            <div>
+                                <field name="estimate_start_date" class="oe_inline" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                                -
+                                <field name="estimate_end_date" class="oe_inline" nolabel="1" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            </div>
+                            <label for="actual_start_date" string="Actual start date"/>
+                            <div>
+                                <field name="actual_start_date" class="oe_inline"/>
+                                -
+                                <field name="actual_end_date" class="oe_inline" nolabel="1"/>
+                            </div>
+                            <field name="active" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Employee" name="employee_page">
+                            <field name="project_employee_ids" attrs="{'readonly': [('state', '=', 'completed')]}">
+                                <tree string="Employee" editable="bottom">
+<!--                                    <field name="employee_id" domain="[('id', 'not in', parent.employee_domain_ids)]"/>-->
+                                    <field name="user_id" required="1"/>
+                                    <field name="email"/>
+                                    <field name="department_id"/>
+                                    <field name="employee_role"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Milestone" name="milestone_page">
+                            <field name="milestone_ids" attrs="{'readonly': [('state', '=', 'completed')]}">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="target"/>
+                                    <field name="deadline"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Attachments" name="attachments">
+                            <field name="attachment_ids"/>
+                        </page>
+
+                        <page string="Other" name="other_ifo">
+                            <group>
+                                <field name="description" required="1"/>
+                            </group>
+                        </page>
+
+                        <page string="Childs" name="childs">
+                            <field name="child_ids" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                        </page>
+
+                        <page string="Requests">
+                            <field name="request_ids"/>
+                        </page>
+
+                    </notebook>
+                </sheet>
+
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers" groups="base.group_user"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+
+            </form>
+        </field>
+    </record>
+</odoo>

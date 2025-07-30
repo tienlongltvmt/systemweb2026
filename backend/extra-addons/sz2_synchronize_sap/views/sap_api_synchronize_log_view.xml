@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<odoo>
+    <record model="ir.ui.view" id="sap_api_synchronize_log_tree">
+        <field name="name">sap_api_synchronize_log_tree</field>
+        <field name="model">sap.api.synchronize.log</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="url"/>
+                <field name="res_model"/>
+                <field name="result"/>
+                <field name="create_date"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="sap_api_synchronize_log_form">
+        <field name="name">sap_api_synchronize_log_form</field>
+        <field name="model">sap.api.synchronize.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="url"/>
+                        <field name="create_date"/>
+                    </group>
+                    <group>
+                        <field name="res_model"/>
+                        <field name="result"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_sap_api_synchronize_log">
+        <field name="name">API synchronize log</field>
+        <field name="res_model">sap.api.synchronize.log</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sap_api_synchronize_log_tree"/>
+    </record>
+
+    <menuitem id="menu_api_synchronize_log"
+              parent="generic_request.menu_configuration_requests"
+              action="action_sap_api_synchronize_log"
+              sequence="200"
+              name="Synchronize Log"/>
+</odoo>

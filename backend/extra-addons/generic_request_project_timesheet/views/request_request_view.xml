@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+<!--   <record model="ir.ui.view" id="view_request_request_project_timesheet_form">-->
+<!--        <field name="name">view.request.request.project.timesheet</field>-->
+<!--        <field name="model">request.request</field>-->
+<!--        <field name="inherit_id" ref="generic_request.view_request_request_form"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="//notebook//page[@name='page_help']"-->
+<!--                   position="before">-->
+<!--                <page string="Work Log"-->
+<!--                      name="page_work_log"-->
+<!--                      groups="hr_timesheet.group_hr_timesheet_user" invisible="1">-->
+<!--                    <field name="project_task_timesheet_ids" colspan="4" readonly="1"-->
+<!--                           attrs="{'invisible': [('project_task_count', '=', 0)]}"/>-->
+<!--                    <group class="mt0">-->
+<!--                        <group colspan="2" class="mt0">-->
+<!--                            <div>-->
+<!--                                <div attrs="{'invisible': [('project_task_count', '!=', 0)]}">-->
+<!--                                    You have to create task for this timesheet to be able to log working time spent on that task.</div>-->
+<!--                                <div>-->
+<!--                                    <span attrs="{'invisible': [('project_task_count', '=', 0)]}">-->
+<!--                                    <button name="action_request_work_log"-->
+<!--                                            type="object"-->
+<!--                                            string="Log your work"-->
+<!--                                            class="btn-xs oe_link"-->
+<!--                                            colspan="2"/> or-->
+<!--                                    </span>-->
+<!--                                    <button name="action_create_task"-->
+<!--                                            type="object"-->
+<!--                                            string="Create new task"-->
+<!--                                            class="btn-xs oe_link"-->
+<!--                                            colspan="2"/>-->
+<!--                                </div>-->
+<!--                            </div>-->
+<!--                        </group>-->
+<!--                    </group>-->
+<!--                </page>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--   </record>-->
+</odoo>

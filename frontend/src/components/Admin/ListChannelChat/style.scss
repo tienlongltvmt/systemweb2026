@@ -1,0 +1,31 @@
+.container-channel-chat{
+    iframe{
+        border: 1px solid #E7E7E7;}
+
+    .box-chat-group{
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        .box-create-group{
+            display: flex;
+            align-items: center;
+        }
+        .btn-create-group{
+            .typo-create-group{
+                color: #4A90E2;
+                font-size: 14px;
+                font-weight: 400;
+            }
+        }
+        .title-tab{
+            padding: 7px 10px;
+        }
+    }
+    .list-group-chat{
+        max-height: calc(80vh - 223px);
+        overflow-x: hidden;
+    }
+    .list-direct-chat{
+        max-height: calc(80vh - 172px);
+    }
+}

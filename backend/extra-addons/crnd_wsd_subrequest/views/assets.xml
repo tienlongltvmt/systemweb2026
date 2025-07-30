@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="wsd_assets"
+              inherit_id="website.assets_frontend"
+              name="Service Desk Website Assets (Subrequest)">
+        <xpath expr="." position="inside">
+            <link rel='stylesheet' type="text/less" href='/crnd_wsd_subrequest/static/src/less/wsd_subrequest.less'/>
+        </xpath>
+    </template>
+    <template id="crnd_crnd_wsd_subrequest_tests"
+              name="crnd wsd subrequest Tests"
+              inherit_id="web.assets_common">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/crnd_wsd_subrequest/static/src/js/tours/crnd_wsd_subrequest.js"></script>
+            <script type="text/javascript" src="/crnd_wsd_subrequest/static/src/js/tours/crnd_wsd_subrequest_additional.js"></script>
+        </xpath>
+    </template>
+
+</odoo>

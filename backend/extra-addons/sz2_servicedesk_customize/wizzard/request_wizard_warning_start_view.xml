@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="bas_request_warning_start_view_form_message" model="ir.ui.view">
+        <field name="name">bas_request_warning_start_view_form_message</field>
+        <field name="model">request.wizard.warning.start</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <span>Người thực hiện đang không đúng chức năng nhiệm vụ như đã cấu hình trong Quy tắc giao việc. Bấm Ok để tiếp tục.</span>
+                    </group>
+                    <footer>
+                        <button string="OK" class="oe_highlight" name="action_button_ok" type="object"/>
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

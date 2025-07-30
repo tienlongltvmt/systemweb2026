@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+<odoo noupdate="1">
+    <record id="project_list_screen" model="access.info.screen">
+        <field name="name">Project list</field>
+        <field name="code">project_list</field>
+        <field name="model_id" search="[('model', '=', 'bas.project.management')]"/>
+        <field name="field_name">state</field>
+    </record>
+
+    <record id="web_project_list_screen_field_code" model="access.info.screen.field">
+        <field name="name">Mã dự án</field>
+        <field name="key">code</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_name" model="access.info.screen.field">
+        <field name="name">Tên dự án</field>
+        <field name="key">name</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_project_level" model="access.info.screen.field">
+        <field name="name">Cấp dự án</field>
+        <field name="key">project_level</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_project_type_id" model="access.info.screen.field">
+        <field name="name">Loại dự án</field>
+        <field name="key">project_type_id</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_department_id" model="access.info.screen.field">
+        <field name="name">Phòng ban</field>
+        <field name="key">department_id</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_director_id" model="access.info.screen.field">
+        <field name="name">Giám đốc</field>
+        <field name="key">director_id</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_manager_id" model="access.info.screen.field">
+        <field name="name">Quản lý</field>
+        <field name="key">manager_id</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_state" model="access.info.screen.field">
+        <field name="name">Trạng thái</field>
+        <field name="key">state</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_actual_start_date" model="access.info.screen.field">
+        <field name="name">Ngày bắt đầu thực tế</field>
+        <field name="key">actual_start_date</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_actual_end_date" model="access.info.screen.field">
+        <field name="name">Ngày kết thúc thực tế</field>
+        <field name="key">actual_end_date</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_actual_create_uid" model="access.info.screen.field">
+        <field name="name">Người tạo</field>
+        <field name="key">create_uid</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_project_list_screen_field_actual_create_date" model="access.info.screen.field">
+        <field name="name">Ngày tạo</field>
+        <field name="key">create_date</field>
+        <field name="parent_id" ref="project_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+</odoo>

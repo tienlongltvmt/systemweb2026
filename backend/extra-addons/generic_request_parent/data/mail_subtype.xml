@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <!-- Subrequest mail message subtypes -->
+    <record id="mt_request_subrequest_created" model="mail.message.subtype">
+        <field name="name">Subrequest created</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="res_model">request.request</field>
+        <field name="parent_id" eval="ref('generic_request.mt_request_created')"/>
+        <field name="relation_field">parent_id</field>
+    </record>
+    <record id="mt_request_subrequest_stage_changed" model="mail.message.subtype">
+        <field name="name">Subrequest stage changed</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="res_model">request.request</field>
+        <field name="parent_id" eval="ref('generic_request.mt_request_stage_changed')"/>
+        <field name="relation_field">parent_id</field>
+    </record>
+    <record id="mt_request_subrequest_closed" model="mail.message.subtype">
+        <field name="name">Subrequest closed</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="res_model">request.request</field>
+        <field name="parent_id" eval="ref('generic_request.mt_request_closed')"/>
+        <field name="relation_field">parent_id</field>
+    </record>
+    <record id="mt_request_subrequest_reopened" model="mail.message.subtype">
+        <field name="name">Subrequest reopened</field>
+        <field name="default" eval="False"/>
+        <field name="internal" eval="True"/>
+        <field name="res_model">request.request</field>
+        <field name="parent_id" eval="ref('generic_request.mt_request_reopened')"/>
+        <field name="relation_field">parent_id</field>
+    </record>
+</odoo>

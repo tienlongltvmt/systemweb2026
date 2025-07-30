@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="sla_rule_tag_line_view_form_config">
+        <field name="name">sla_rule_tag_line_view_form_config</field>
+        <field name="model">sla.rule.tag.line</field>
+        <field name="arch" type="xml">
+            <form string="Kind line tag">
+                <sheet>
+                    <group>
+                        <group>
+                        </group>
+                        <group>
+                        </group>
+                        <field name="tag_line_ids">
+                            <tree editable="bottom">
+                                <field name="default_urgency"/>
+                                <field name="time"/>
+                                <field name="day" force_save="1" attrs="{'readonly': [('time', '!=', 'day')]}"/>
+                                <field name="compute_time" force_save="1"/>
+                                <field name="sla_calendar_id" attrs="{'readonly': [('compute_time', '==', 'absolute')], 'required': [('compute_time', '=', 'calendar')]}" force_save="1"/>
+                                <field name="warn_time" widget="float_time"/>
+                                <field name="limit_time" widget="float_time" force_save="1" attrs="{'readonly': [('time', '!=', 'hour')]}"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

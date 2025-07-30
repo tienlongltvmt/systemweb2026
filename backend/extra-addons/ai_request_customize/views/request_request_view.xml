@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_do_multi_assign" model="ir.actions.server">
+        <field name="name">Reassign</field>
+        <field name="type">ir.actions.server</field>
+        <field name="model_id" ref="generic_request.model_request_request" />
+        <field name="binding_model_id" ref="generic_request.model_request_request" />
+        <field name="state">code</field>
+        <field name="code">action = records.action_request_assign()</field>
+    </record>
+</odoo>

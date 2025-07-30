@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_permissions_news_user" model="res.permissions">
+            <field name="name">Quyền cơ bản đăng bài</field>
+            <field name="code">NEWS_USER</field>
+        </record>
+
+        <record id="res_permissions_news_approval" model="res.permissions">
+            <field name="name">Quyền phê duyệt bài đăng</field>
+            <field name="code">NEWS_APPROVAL</field>
+        </record>
+
+        <record id="res_permissions_news_publish" model="res.permissions">
+            <field name="name">Quyền công khai bài đăng</field>
+            <field name="code">NEWS_PUBLISH</field>
+        </record>
+
+        <record id="res_permissions_delete_comment" model="res.permissions">
+            <field name="name">Quyền xóa bình luận bài đăng</field>
+            <field name="code">NEWS_DELETE_COMMENT</field>
+        </record>
+
+    </data>
+</odoo>

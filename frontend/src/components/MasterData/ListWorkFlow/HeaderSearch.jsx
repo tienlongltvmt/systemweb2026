@@ -1,0 +1,463 @@
+import React, { useState, useEffect, memo } from 'react';
+import { Grid, Box } from '@material-ui/core';
+import useStyles from './styles';
+import * as _ from 'lodash';
+import { useForm } from 'react-hook-form';
+import SearchButton from '@helpers/GroupButton/SearchButton';
+import { getUserInfoAruze } from '@commons/storage';
+import { convertDataList, convertDataListDescription } from '@constants/shared';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+import { getListRequestTypesApi } from '@services/apis/configurationTopic';
+import { getConfigInfoApi } from '@services/apis/config';
+import { searchApi } from '@services/apis/search';
+import { getListDepartmentApi } from '@services/apis/assignCode';
+import { getListCategoryV2 } from "@services/apis/workflow";
+import ButtonSearch from '@components/MasterData/ButtonSearch';
+import TextFieldDefault from "@commons/TextFieldDefault";
+
+const listOptionAction = [
+    {
+        id: 1,
+        value: 'none',
+        label: 'Tất cả',
+    },
+    {
+        id: 2,
+        value: true,
+        label: 'Hiệu lực',
+    },
+    {
+        id: 3,
+        value: false,
+        label: 'Hết hiệu lực',
+    },
+];
+
+const listOptionMapping = [
+    {
+        id: 1,
+        value: true,
+        label: 'Đã khai báo đủ',
+    },
+    {
+        id: 2,
+        value: false,
+        label: 'Chưa khai báo',
+    },
+]
+
+const HeaderSearch = (props) => {
+    const { handleChangeFilterWork, filterWork, actionSearchWorkFlow, contentSearch, setContentSearch } = props;
+    const classes = useStyles();
+    const { control } = useForm();
+    //contants
+    const userInfo = getUserInfoAruze()?.login;
+    // state
+    const [isSearchSuccess, setIsSearchSuccess] = useState(false);
+    // type_id
+    const [dataSearchType, setDataSearchType] = React.useState();
+    const [dataListType, setDataListType] = useState([]);
+    const [dataSearchListType, setDataSearchListType] = useState([]);
+    //department
+    const [dataSearchDepartment, setDataSearchDepartment] = useState(null);
+    const [ListDepartment,setListDepartment] = useState([]);
+    const [listSearchDepartment,setListSearchDepartment] = useState([]);
+    //service
+    const [dataListService, setDataListService] = useState([]);
+    const [dataSearchListService, setDataSearchListService] = useState([]);
+    const [dataSearchService, setDataSearchService] = useState(null);
+    //category
+    const [dataCategory, setDataCategory] = useState([]);
+    const [dataSearchCategory, setDataSearchCategory] = useState([]);
+    const [listSearchCategory, setListSearchCategory] = useState([]);
+    //searching
+    const [isSearching, setIsSearching] = useState(false);
+
+    // selector
+    // department
+    const listOptionDepartment =
+        !_.isEmpty(listSearchDepartment) && isSearchSuccess
+            ? listSearchDepartment
+            : ListDepartment
+
+    useEffect(()=>{
+        getDepartment();
+        getCategory({
+            filter_condition: {},
+            limit: 100,
+            login: userInfo,
+            type_menu: "cms",
+        });
+    },[])
+
+    const getDepartment = () => {
+        getListDepartmentApi(
+        {filter_condition: {},
+            limit: 20,
+            login: userInfo,
+            page: 1
+        })
+        .then(response =>{
+            const { result = {} } = response?.data;
+            const { RESULT = '', department_list = [] } = result;
+            if (RESULT === 'SUCCESS') {
+                const newArr = convertDataListDescription(department_list);
+                setListDepartment(newArr);
+            }
+        })
+        .catch(error => {console.error("error-->",error)})
+    }
+    
+    const getCategory = (data) => {
+        getListCategoryV2(data)
+            .then(response =>{
+                const { result = {} } = response?.data;
+                const { RESULT = '', DATA = [] } = result;
+                if (RESULT === 'SUCCESS') {
+                    const newArr = convertDataList(DATA);
+                    setDataCategory(newArr);
+                }
+            })
+            .catch(error => {console.error("error-->",error)})
+    }
+    //choose
+    const handleChooseOptions = (key, value) => {
+        if (key == 'service_id') {
+            getListRequestType({
+                ...dataSearchType,
+                service_ids: value?.value ? [value?.value] : [],
+                limit: 20,
+                page: 1,
+            });
+        }
+        if(key === 'request_type_id') {
+            getCategory({
+                filter_condition: {
+                    type_id: value?.value
+                },
+                limit: 100,
+                login: userInfo,
+                type_menu: "cms",
+            });
+        }
+        return handleChangeFilterWork(key, value);
+    };
+
+    const renderFooterPopup = () => {
+        return (
+            <Box className={classes.footer}>
+                <ButtonSearch onClick={actionSearchWorkFlow} title='Tìm kiếm'/>
+            </Box>
+        );
+    };
+    //list option convert
+
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                actionSearchWorkFlow();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [filterWork]);
+    // department
+    useEffect(() => {
+        if (dataSearchDepartment) {
+            const timeOutId = setTimeout(() => {
+                getListDepartmentApi(dataSearchDepartment)
+                    .then(response =>{
+                        const { result = {} } = response?.data;
+                        const { RESULT = '', department_list = [] } = result;
+                        if (RESULT === 'SUCCESS') {
+                            const newArr = convertDataListDescription(department_list);
+                            setListSearchDepartment(newArr);
+                        }
+                    })
+                    .catch(error => {console.error("error-->",error)})
+                    .finally(() => {
+                        setIsSearchSuccess(true);
+                        setIsSearching(false);
+                    });
+            }, 700);
+            return () => clearTimeout(timeOutId);
+        }
+    }, [dataSearchDepartment]);
+
+    const onChangeSearch = (params) => {
+        const { fieldName, inputValue } = params;
+        if (!_.isEmpty(String(params.inputValue))) {
+            setIsSearching(true);
+            if (fieldName === 'service_id') {
+                const payload = {
+                    key_word: inputValue,
+                    limit: 20,
+                    page: 1,
+                    login: userInfo?.login,
+                    model: 'generic.service',
+                    modelName: 'service',
+                    type_menu: 'cms',
+                };
+                return setDataSearchService(payload);
+            }
+            if (fieldName === 'department_id') {
+                const payload = {
+                    login: userInfo,
+                    limit: 20,
+                    page: 1,
+                    filter_condition: {
+                        keyword: inputValue,
+                    },
+                };
+                return setDataSearchDepartment(payload);
+            }
+            if (fieldName === 'request_type_id') {
+                const payload = {
+                    limit: 20,
+                    page: 1,
+                    login: userInfo?.login,
+                    type_menu: 'cms',
+                    service_ids: filterWork?.filter_condition?.service_id
+                        ? [filterWork?.filter_condition?.service_id]
+                        : [],
+                    keyword: String(inputValue),
+                };
+                return setDataSearchType(payload);
+            }
+            if (fieldName === 'category_id') {
+                const payload = {
+                    login: userInfo,
+                    filter_domain_type: filterWork?.value['request_type_id']?.value,
+                    key_word: inputValue,
+                    limit: 100,
+                    model: "request.category",
+                    modelName: "typeWork",
+                    type_menu: "cms",
+                };
+                setDataSearchCategory(payload)
+            }
+        }
+        if (_.isEmpty(String(params.inputValue))) {
+            setIsSearching(false);
+            setDataSearchDepartment(null);
+            setDataSearchService(null);
+            setDataSearchType(null);
+            setDataSearchListType([]);
+            setIsSearchSuccess(false);
+            setListSearchDepartment([]);
+            setDataSearchListService([]);
+        }
+    };
+    // type
+    useEffect(() => {
+        if (dataSearchType) {
+            const timeOutId = setTimeout(() => {
+                getListRequestTypesApi(dataSearchType)
+                    .then((response) => {
+                        const { result = {} } = response?.data;
+                        const { RESULT = '', DATA = [] } = result;
+                        if (RESULT === 'SUCCESS') {
+                            const newArr = convertDataList(DATA);
+                            setDataSearchListType(newArr);
+                        }
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    })
+                    .finally(() => {
+                        setIsSearchSuccess(true);
+                        setIsSearching(false);
+                    });
+            }, 700);
+            return () => clearTimeout(timeOutId);
+        }
+    }, [dataSearchType]);
+
+    useEffect(() => {
+        getListRequestType({
+            login: userInfo?.login,
+            type_menu: 'cms',
+            service_ids: [],
+            limit: 20, // optional,
+            page: 1, // optional
+        });
+    }, []);
+
+    const getListRequestType = (data) => {
+        getListRequestTypesApi(data)
+            .then((response) => {
+                const { result = {} } = response?.data;
+                const { RESULT = '', DATA = [] } = result;
+                if (RESULT === 'SUCCESS') {
+                    const newArr = convertDataList(DATA);
+                    setDataListType(newArr);
+                }
+            })
+            .catch((err) => {
+                console.error(err);
+            });
+    };
+    const listOptionsType =
+        !_.isEmpty(dataSearchListType) && isSearchSuccess ? dataSearchListType : dataListType;
+    //service
+    useEffect(() => {
+        if (dataSearchService) {
+            const timeOutId = setTimeout(() => {
+                searchApi(dataSearchService)
+                    .then((response) => {
+                        const { result = {} } = response?.data;
+                        const { RESULT = '', list_result = [] } = result;
+                        if (RESULT === 'SUCCESS') {
+                            const newArr = convertDataList(list_result);
+                            setDataSearchListService(newArr);
+                        }
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    })
+                    .finally(() => {
+                        setIsSearchSuccess(true);
+                        setIsSearching(false);
+                    });
+            }, 700);
+            return () => clearTimeout(timeOutId);
+        }
+    }, [dataSearchService]);
+
+    useEffect(() => {
+        if (dataSearchCategory) {
+            const timeOutId = setTimeout(() => {
+                searchApi(dataSearchCategory)
+                    .then((response) => {
+                        const { result = {} } = response?.data;
+                        const { RESULT = '', list_result = [] } = result;
+                        if (RESULT === 'SUCCESS') {
+                            const newArr = convertDataList(list_result);
+                            setListSearchCategory(newArr);
+                        }
+                    })
+                    .catch((err) => {
+                        console.error(err);
+                    })
+                    .finally(() => {
+                        setIsSearchSuccess(true);
+                        setIsSearching(false);
+                    });
+            }, 700);
+            return () => clearTimeout(timeOutId);
+        }
+    }, [dataSearchCategory]);
+
+    useEffect(() => {
+        getListService({
+            config_type: 'service',
+            limit: 100,
+            page: 1,
+        });
+    }, []);
+
+    const getListService = (data) => {
+        getConfigInfoApi(data)
+            .then((response) => {
+                const { result = {} } = response?.data;
+                const { RESULT = '', info_request = {} } = result;
+                const { list_service = [] } = info_request;
+                if (RESULT === 'SUCCESS') {
+                    const newArr = convertDataList(list_service);
+                    setDataListService(newArr);
+                }
+            })
+            .catch((err) => {
+                console.error(err);
+            });
+    };
+    const listOptionsService =
+        !_.isEmpty(dataSearchListService) && isSearchSuccess
+            ? dataSearchListService
+            : dataListService;
+
+    const listOptionsCategory = !_.isEmpty(dataSearchCategory) && isSearchSuccess ? listSearchCategory : dataCategory;
+    return (
+        <Box className={classes.headerContainer}>
+            <Grid container className={classes.headerSelect}>
+                <SelectFieldSearch
+                    name={'service_id'}
+                    placeholder="Chọn nhóm chức năng"
+                    label="Nhóm chức năng"
+                    control={control}
+                    isSearching={isSearching}
+                    dataOption={isSearching ? [] : _.uniqBy(listOptionsService, 'id')}
+                    handleChange={(event) => handleChooseOptions('service_id', event)}
+                    onChangeSearch={_.debounce(onChangeSearch, 20)}
+                    value={filterWork?.value['service_id']}
+                />
+                <SelectFieldSearch
+                    name={'request_type_id'}
+                    control={control}
+                    placeholder="Chọn chủ đề"
+                    label="Chủ đề"
+                    dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
+                    isSearching={isSearching}
+                    onChangeSearch={_.debounce(onChangeSearch, 20)}
+                    handleChange={(event) => handleChooseOptions('request_type_id', event)}
+                    value={filterWork?.value['request_type_id']}
+                />
+                <SelectFieldSearch
+                    name={'department_id'}
+                    placeholder="Tất cả đơn vị"
+                    label="Đơn vị"
+                    control={control}
+                    dataOption={isSearching ? [] : _.uniqBy(listOptionDepartment, 'id')}
+                    isSearching={isSearching}
+                    handleChange={(event) => handleChooseOptions('department_id', event)}
+                    onChangeSearch={_.debounce(onChangeSearch, 20)}
+                    value={filterWork?.value['department_id']}
+                />
+                <SelectFieldSearch
+                    name={'active'}
+                    label="Trạng thái"
+                    control={control}
+                    placeholder="Chọn trạng thái"
+                    dataOption={listOptionAction || []}
+                    handleChange={(event) => handleChooseOptions('active', event)}
+                    value={filterWork?.value['active']}
+                />
+                <SelectFieldSearch
+                    name={'has_assignment_rule'}
+                    label="Quy tắc giao việc"
+                    control={control}
+                    placeholder="Chọn quy tắc giao việc"
+                    dataOption={listOptionMapping || []}
+                    handleChange={(event) => handleChooseOptions('has_assignment_rule', event)}
+                    value={filterWork?.value['has_assignment_rule']}
+                />
+                <SelectFieldSearch
+                    name={'category_id'}
+                    label="Loại công việc"
+                    control={control}
+                    placeholder="Chọn loại công việc"
+                    isSearching={isSearching}
+                    dataOption={isSearching ? [] : _.uniqBy(listOptionsCategory, 'id')}
+                    handleChange={(event) => handleChooseOptions('category_id', event)}
+                    onChangeSearch={_.debounce(onChangeSearch, 20)}
+                    value={filterWork?.value['category_id']}
+                />
+                <TextFieldDefault
+                    name='keyword'
+                    error=''
+                    control={control}
+                    title='Workflow'
+                    placeholder='Tìm kiếm theo mã workflow'
+                    value={contentSearch}
+                    setValue={setContentSearch}
+                />
+                {renderFooterPopup()}
+            </Grid>
+        </Box>
+    );
+};
+
+export default memo(HeaderSearch);

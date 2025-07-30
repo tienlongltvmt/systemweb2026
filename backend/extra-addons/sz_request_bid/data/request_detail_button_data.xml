@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="0">
+    <record id="button_action_create_bid_cms" model="model.button">
+        <field name="name">Chuyển thầu</field>
+        <field name="key">action_create_bid_cms</field>
+        <field name="sequence">120</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="state_button_action_create_bid_cms_12_2" model="access.info.screen.state.button">
+        <field name="sequence">12</field>
+        <field name="button_id" search="[('key', '=', 'action_create_bid_cms')]"/>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
+    </record>
+</odoo>

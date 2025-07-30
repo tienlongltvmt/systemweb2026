@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_kind_line_tag_tree">
+        <field name="name">view_request_kind_line_tag_tree</field>
+        <field name="model">request.kind.line.tag</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="kind_id"/>
+                <field name="stage_id"/>
+                <field name="child_stage_id" domain="[('parent_id', '!=', False)]"/>
+                <field name="department_id"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_kine_line_tag_view">
+        <field name="name">Kind Line Tag</field>
+        <field name="res_model">request.kind.line.tag</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <!--    <menuitem id="menu_kine_line_tag_view"-->
+    <!--              parent="generic_request.menu_configuration_requests"-->
+    <!--              action="action_kine_line_tag_view" sequence="30" name="Kind line tag"/>-->
+
+    <record model="ir.ui.view" id="view_request_kind_line_form">
+        <field name="name">view_request_kind_line_form</field>
+        <field name="model">request.kind.line</field>
+        <field name="arch" type="xml">
+            <form string="Kind line">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" required="True"/>
+                            <field name="kind_id"/>
+                        </group>
+                        <group>
+                            <field name="request_type_id"/>
+                            <field name="categ_line_ids" widget="many2many_tags"/>
+                            <field name="attribute_ids"/>
+                            <field name="attribute_value_id"/>
+                            <field name="department_id"/>
+                            <field name="stage_id"/>
+                            <field name="tag_ids"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="request_kind_line_view_form_noti">
+        <field name="name">view_request_kind_line_form</field>
+        <field name="model">request.kind.line</field>
+        <field name="arch" type="xml">
+            <form string="Kind line">
+                <sheet>
+                    <group>
+                        <field name="group_noti_ids" widget="many2many_tags"/>
+                    </group>
+                    <notebook>
+                        <page name="user_ids" string="Người dùng">
+                            <field name="user_ids">
+                                <tree>
+                                    <field name="name"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_kine_line_view_noti">
+        <field name="name">Kind Line</field>
+        <field name="res_model">request.kind.line</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'form_view_ref': 'sz2_servicedesk_customize.request_kind_line_view_form_noti'}</field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_kind_line_tree">
+        <field name="name">view.request.kind.line.tree</field>
+        <field name="model">request.kind.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="sequence" widget="handle"/>
+                <field name="name" invisible="1"/>
+                <field name="kind_id" invisible="1"/>
+                <field name="r_department_id" invisible="1"/>
+                <field name="request_type_id" required="1"/>
+                <field name="categ_line_ids" widget="many2many_tags"/>
+                <field name="attribute_ids" widget="many2many_tags"/>
+                <field name="attribute_value_ids" widget="many2many_tags"/>
+                <field name="attribute_value_id" invisible="1"/>
+                <field name="department_id"/>
+                <field name="stage_id" invisible="1"/>
+<!--                <field name="worklist_id"/>-->
+<!--                <field name="deliverables_id"/>-->
+                <field name="warn_time" invisible="1"/>
+                <field name="limit_time" invisible="1"/>
+<!--                <field name="rule_remind_id" options="{'no_create': True, 'no_create_edit': True}"/>-->
+                <button name="%(action_wizard_open_tag)d"
+                        type="action" string="Detail"
+                        class="oe_highlight"/>
+                <button name="%(action_kine_line_view_noti)d"
+                        type="action" string="Nhận thông tin"
+                        class="oe_highlight"/>
+                <button type="object" class="fa fa-trash-o" name="unlink" confirm="Bạn có chắc chắn muốn xóa cấu hình WF này không?"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_kine_line_view">
+        <field name="name">Kind Line</field>
+        <field name="res_model">request.kind.line</field>
+        <field name="view_mode">tree</field>
+    </record>
+
+    <menuitem id="menu_kine_line_view"
+              parent="generic_request.menu_configuration_requests"
+              action="action_kine_line_view" sequence="25" name="Kind line"/>
+</odoo>

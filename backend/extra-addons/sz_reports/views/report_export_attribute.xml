@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="report_export_attribute_view_form">
+        <field name="name">report_export_attribute_view_form</field>
+        <field name="model">report.export.attribute</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Export" name="action_export" states="draft" type="object" class="oe_highlight"/>
+                    <button string="Export data fix" name="action_export_fix" states="draft" type="object" class="oe_highlight"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="department_code"/>
+                            <field name="ma_chu_de"/>
+                        </group>
+                        <group>
+                            <field name="ma_loai_cong_viec"/>
+                            <field name="ma_thuoc_tinh"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="report_export_attribute_action">
+        <field name="name">Export attribute</field>
+        <field name="res_model">report.export.attribute</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_report_export_attribute"
+              name="Export attribute"
+              parent="sz_reports.menu_report_root"
+              action="report_export_attribute_action"
+              sequence="1"/>
+
+</odoo>

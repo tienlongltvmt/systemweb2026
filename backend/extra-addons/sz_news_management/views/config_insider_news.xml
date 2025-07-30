@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_config_insider_news_tree" model="ir.ui.view">
+        <field name="name">Loại tin tức</field>
+        <field name="model">config.insider.news</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+                <field name="count_hot_news"/>
+                <field name="count_new_news"/>
+                <field name="count_comment"/>
+                <field name="count_news_depend"/>
+                <field name="count_kind_of_news"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="action_view_config_insider_news" model="ir.actions.act_window">
+        <field name="name">Cấu hình web tin tức</field>
+        <field name="res_model">config.insider.news</field>
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="sz_news_management.view_config_insider_news_tree"/>
+    </record>
+
+    <menuitem id="menu_action_view_config_insider_news" name="Cấu hình web tin tức"
+              action="sz_news_management.action_view_config_insider_news"
+              parent="sz_news_management.menu_news_management_root"
+              sequence="12"/>
+</odoo>

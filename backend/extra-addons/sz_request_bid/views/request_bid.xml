@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="request_bid_tree_view" model="ir.ui.view">
+        <field name="name">request.bid.tree.view</field>
+        <field name="model">request.bid</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="service_id"/>
+                <field name="request_type_id"/>
+                <field name="request_category_id"/>
+                <field name="department_id"/>
+                <field name="create_uid"/>
+                <field name="create_date"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_bid_search">
+        <field name="name">request.bid.search.view</field>
+        <field name="model">request.bid</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="service_id" string="Nhóm chức năng" filter_domain="['|', ('service_id.name', 'ilike', self), ('service_id.code', 'ilike', self)]"/>
+                <field name="request_type_id" string="Chủ đề" filter_domain="['|', ('request_type_id.name', 'ilike', self), ('request_type_id.code', 'ilike', self)]"/>
+                <field name="request_category_id" string="Loại công việc" filter_domain="['|', ('request_category_id.name', 'ilike', self), ('request_category_id.code', 'ilike', self)]"/>
+                <field name="department_id" string="Đơn vị thẩm định" filter_domain="['|', ('department_id.name', 'ilike', self), ('department_id.code', 'ilike', self)]"/>
+
+                <group expand="0" string="Group By">
+                    <filter name="group_by_service_id" string="Nhóm chức năng" domain="[]"
+                            context="{'group_by':'service_id'}"/>
+                     <filter name="group_by_request_type_id" string="Chủ đề" domain="[]"
+                            context="{'group_by':'request_type_id'}"/>
+                     <filter name="group_by_request_category_id" string="Loại công việc" domain="[]"
+                            context="{'group_by':'request_category_id'}"/>
+                     <filter name="group_by_department_id" string="Đơn vị thẩm định" domain="[]"
+                            context="{'group_by':'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="request_bid_form_view" model="ir.ui.view">
+        <field name="name">request.bid.form.view</field>
+        <field name="model">request.bid</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                </header>
+                <sheet>
+                    <h2>
+                        <field name="name" readonly="1"/>
+                    </h2>
+                    <group>
+                        <group>
+                            <field name="service_id"/>
+                            <field name="request_type_id"/>
+                            <field name="request_category_id"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="create_uid" readonly="1"/>
+                            <field name="create_date" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_request_bid" model="ir.actions.act_window">
+        <field name="name">Request Bid</field>
+        <field name="res_model">request.bid</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="request_bid"
+              parent="generic_request.menu_configuration_requests"
+              sequence="32"
+              name="Đấu thầu thẩm định"
+              action="action_request_bid"/>
+</odoo>

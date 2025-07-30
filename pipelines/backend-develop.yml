@@ -1,0 +1,79 @@
+# Docker image and Azure Container Registry
+# Build a Docker image and push it to an Azure Container Registry.
+# https://docs.microsoft.com/azure/devops/pipelines/languages/docker
+
+pool:
+  name: 'vm-systemz-runner01'
+
+trigger:
+  branches:
+    include:
+    - develop
+  paths:
+    include:
+    - backend
+    - pipelines/backend-develop.yml
+
+resources:
+- repo: self
+
+variables:
+
+  #===============================
+  # Service Connections
+  #===============================
+  dockerRegistryServiceConnection: systemz01
+  kubernetesServiceEndpoint: systemz-dev
+  #===============================
+  # Build Variables
+  #===============================
+  imageRepository: 'systemz/backend'
+  containerRegistry: 'systemz01.azurecr.io'
+  dockerfilePath: '$(Build.SourcesDirectory)/backend/Dockerfile'
+  buildContext: '$(Build.SourcesDirectory)/backend'
+  certName: 'DigiCertGlobalRootCA.crt.pem'
+  tag: '$(Build.BuildNumber)'
+
+stages:
+- stage: Build
+  displayName: Build stage
+  jobs:
+  - job: Build
+    displayName: Build
+    steps:
+    - task: Bash@3
+      inputs:
+        targetType: 'inline'
+        script: |
+          sed -i 's/PSQLCERT/$(certName)/g' $(buildContext)/Dockerfile && cat $(buildContext)/Dockerfile
+    - task: Docker@2
+      displayName: Build and push an image to container registry
+      inputs:
+        command: buildAndPush
+        repository: $(imageRepository)
+        containerRegistry: $(dockerRegistryServiceConnection)
+        dockerfile: $(dockerfilePath)
+        buildContext: $(buildContext)
+        tags: |
+          $(tag)
+          latest
+- stage: Deploy
+  displayName: Deploy stage
+  dependsOn: Build
+  jobs:
+  - deployment: deploy
+    displayName: Deploy to Development environment
+    environment: develop
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - task: Kubernetes@1
+            name: change_image_tag
+            displayName: 'Change image tag/version'
+            continueOnError: true
+            inputs:
+              command: set
+              namespace: systemz-dev
+              arguments: image deployment/systemzbe systemzbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)

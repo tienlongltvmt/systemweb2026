@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_project_role_view_tree">
+        <field name="name">bas_project_role_view_tree</field>
+        <field name="model">bas.project.role</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="level"/>
+                <field name="parent_id" invisible="1"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_project_role_view_form">
+        <field name="name">bas_project_role_view_form</field>
+        <field name="model">bas.project.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="level"/>
+                            <field name="parent_id" domain="[('id', 'in', parent_domain_ids)]" invisible="1"/>
+                            <field name="parent_domain_ids" widget="many2many_tags" invisible="1"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_project_role_action">
+        <field name="name">Project Role</field>
+        <field name="res_model">bas.project.role</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_project_role"
+              parent="menu_configuration_requests"
+              sequence="33"
+              name="Project Role"
+              action="bas_project_role_action"/>
+
+</odoo>

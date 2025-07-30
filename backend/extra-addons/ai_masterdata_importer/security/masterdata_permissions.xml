@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_permissions_masterdata_request_type" model="res.permissions">
+        <field name="name">Quản lý chủ đề: Tạo, sửa, xem chủ đề</field>
+        <field name="code">MASTER_DATA_MANAGE_REQUEST_TYPE</field>
+    </record>
+
+    <record id="res_permissions_masterdata_assignment_code" model="res.permissions">
+        <field name="name">Quản lý Mã giao việc: Tạo sửa xem mã giao việc</field>
+        <field name="code">MASTER_DATA_MANAGE_ASSIGNMENT_CODE</field>
+    </record>
+
+    <record id="res_permissions_masterdata_assignment_rule" model="res.permissions">
+        <field name="name">Quản lý Quy tắc giao việc và SLA: Tạo, sửa, xem QTGV</field>
+        <field name="code">MASTER_DATA_MANAGE_ASSIGNMENT_RULE</field>
+    </record>
+
+    <record id="res_permissions_masterdata_attribute" model="res.permissions">
+        <field name="name">Quản lý Thuộc tính</field>
+        <field name="code">MASTER_DATA_MANAGE_ATTRIBUTE</field>
+    </record>
+
+    <record id="res_permissions_masterdata_workflow" model="res.permissions">
+        <field name="name">Quản lý Workflow</field>
+        <field name="code">MASTER_DATA_MANAGE_WORKFLOW</field>
+    </record>
+
+    <record id="res_permissions_master_data_view" model="res.permissions">
+        <field name="name">Xem cấu hình master data liên quan (xem danh sách và chi tiết các đối tượng chủ đề, QTGV, Mã giao việc, thuộc tính, Workflow)</field>
+        <field name="code">MASTER_DATA_VIEW</field>
+    </record>
+
+    <record id="res_permissions_master_data_view_all" model="res.permissions">
+        <field name="name">Xem toàn bộ cấu hình master data (xem tất)</field>
+        <field name="code">MASTER_DATA_VIEW_ALL</field>
+    </record>
+</odoo>

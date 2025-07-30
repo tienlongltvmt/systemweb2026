@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="wsd_fields_tests"
+              name="Website Service Desk Tests (fields)"
+              inherit_id="web.assets_common">
+        <xpath expr="." position="inside">
+            <script type="text/javascript" src="/crnd_wsd_field_service/static/js/request_fields_tour.js"></script>
+        </xpath>
+    </template>
+</odoo>

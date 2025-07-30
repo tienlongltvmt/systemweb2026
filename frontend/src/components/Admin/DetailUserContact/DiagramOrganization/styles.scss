@@ -1,0 +1,299 @@
+.body-diagram {
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    min-height: 100%;
+    padding: 24px;
+    overflow: auto;
+    height: 100%;
+    overflow-x: hidden;
+}
+.head_diagram {
+    span {
+        font-family: 'Roboto';
+        font-size: 14px;
+        font-weight: 600;
+        color: #343434;
+    }
+}
+body {
+    margin-bottom: 6em;
+}
+
+.popover-container {
+    width: 300px;
+    padding: 20px;
+
+    .avatar-popover{
+        margin:auto;
+    }
+
+    .level-title-self {
+        cursor: pointer;
+        user-select: none;
+        font-family: 'Roboto';
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 19px;
+        color: #794F20; 
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+    .sub-info-title {
+        padding: 20px 0 0 5px;
+        font-family: 'Roboto';
+        font-weight: 400;
+        font-size: 14px;
+    }
+    .sub-info-title-total {
+        padding: 10px 0 0 5px;
+        margin-top: 10px;
+        font-family: 'Roboto';
+        font-weight: 600;
+        font-size: 14px;
+        border-top: 1px solid #F4F4F4
+    }
+}
+
+
+$border-color: #e3e5ef;
+$primary-color: #bada55;
+
+.treeview {
+    //Variables
+    $_treeview-level-size: 55px;
+    //General styles for bootstrap
+    .treeview__level > div > span {
+        padding-left: 10px;
+    }
+    
+    .btn-default {
+        border-color: $border-color;
+
+        &:hover {
+            background-color: #f7faea;
+            color: $primary-color;
+        }
+    }
+    .treeview__level {
+        padding-right: 40px;
+        .avatar {
+            & .MuiAvatar-img {
+                object-fit: fill
+            }
+        }
+        .content {
+            padding-left: 10px;
+        }
+    }
+    // Targetting the HTML Elements for treeview
+    &__list{
+        padding-left: 0;
+    }
+    ul {
+        list-style: none;
+        margin-left: -20px;
+        list-style: none;
+        margin-top: 0;
+        li {
+            padding: 16px 0px 0px 20px;
+            position: relative;
+
+            &:before {
+                content: '';
+                position: absolute;
+                top: -30px;
+                left: 13px;
+                border-left: 1px solid #a2a5b5;
+                width: 1px;
+                height: 100%;
+                min-height: 76px;
+            }
+
+            &:after {
+                content: '';
+                position: absolute;
+                border-top: 1px solid #a2a5b5;
+                top: 45px;
+                left: 13px;
+                width: 45px;
+            }
+
+            &:last-child:before {
+                top: -30px;
+                height: 76px;
+            }
+        }
+    }
+    // First Level Elements
+    & > ul {
+        & > li {
+            &:after,
+            &:last-child:before {
+                content: unset;
+            }
+
+            &:before {
+                top: 50px;
+                left: 42px;
+            }
+
+            &:not(:last-child) > ul > li {
+                &:before {
+                    content: unset;
+                }
+            }
+
+            & > .treeview__level {
+                display: flex;
+            }
+
+            & > ul {
+                margin-left: -28px;
+                & > li > ul{
+                    margin-left: -26px;
+                }
+            }
+        }
+    }
+    // Treeview Components
+    &__level {
+        display: flex;
+        width:100%;
+        padding: 7px;
+        border-radius: 5px;
+        font-weight: 700;
+        position: relative;
+        z-index: 1;
+        &-btns {
+            margin-left: 15px;
+            display: inline-block;
+            position: relative;
+        }
+        .content{
+            width: 90%;
+        }
+        
+
+        .level {
+            &-same,
+            &-sub {
+                position: absolute;
+                display: none;
+                transition: opacity 250ms cubic-bezier(0.7, 0, 0.3, 1);
+                &.in {
+                    display: block;
+                    .btn-default {
+                        background-color: #faeaea;
+                        color: #da5555;
+                    }
+                }
+            }
+
+            &-same {
+                top: 0;
+                left: 45px;
+            }
+            &-sub {
+                top: 42px;
+                left: 0px;
+            }
+            &-remove {
+                display: none;
+            }
+        }
+
+        &.selected {
+            background-color: #f9f9fb;
+            box-shadow: 0px 3px 15px 0px rgba(0, 0, 0, 0.1);
+
+            .level {
+                &-remove {
+                    display: inline-block;
+                }
+                &-add {
+                    display: none;
+                }
+                &-same,
+                &-sub {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    .level-title {
+        cursor: pointer;
+        padding-bottom:5px;
+        user-select: none;
+        font-family: 'Roboto';
+        font-weight: 600;
+        font-size: 16px;
+        color: #222222; 
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+    .level-title-self {
+        cursor: pointer;
+        padding-bottom:5px;
+        user-select: none;
+        font-family: 'Roboto';
+        font-weight: 600;
+        font-size: 16px;
+        line-height: 19px;
+        color: #794F20; 
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+    .sub-title {
+        font-family: 'Roboto';
+        font-weight: 400;
+        font-size: 12px;
+        line-height: 14px;
+        color: #7E7E7E;
+    }
+    .button-direct {
+        color: #794F20;
+        background-color: #F8DA8F;
+        border-radius: 4px;
+        padding: 2px 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        position: absolute;
+        right: 10px;
+        top: 15px;
+    }
+    .button-direct-active {
+        color: #FFB300;
+        background-color: #675A38;
+        border-radius: 90px;
+        padding: 2px 8px;
+        font-size: 13px;
+        font-weight: 600;
+        border: none;
+        position: absolute;
+        right: 20px;
+        top: 15px;
+    }
+
+    &--mapview {
+        ul {
+            justify-content: center;
+            display: flex;
+
+            li {
+                &:before {
+                    content: unset;
+                }
+
+                &:after {
+                    content: unset;
+                }
+            }
+        }
+    }
+}

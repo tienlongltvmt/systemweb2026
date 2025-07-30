@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  odoo:
+    image: backend:latest
+    ports:
+      - "8069:8069"
+    environment:
+      - USER=${ODOO_DB_USER}
+      - PASSWORD=${ODOO_DB_PASSWORD}
+      - HOST=172.17.0.1
+      - DB_NAME=systemzdb
+      - ACCESS_KEY=pzprwyznaawxxjpdenpjtsfgiipkvkpr
+      - CRON_ID=38
+      - DOMAIN=szapi-dev.systemzlabs.tech
+      - ODOO_CONFIG_CDN_INSIDER_NEWS_CONNECTION_STRING= DefaultEndpointsProtocol=https;AccountName=strsystemzdev;AccountKey=vMhk9vVVMQnY8xx62igfMjjzv+9A9eG44qSwDVFNi8YnOJVDPqVENW6F53m8vk9PvJ7OA5tkXMOP+AStToxt5w==;EndpointSuffix=core.windows.net=
+      - ODOO_CONFIG_DATABASE_SECRET=6332d475-41bd-4e2d-b5ed-7d90c7f18673
+      - ODOO_CONFIG_REDIS_PAPERLESS_PASSWORD=BJy32f71zUmzuE23z5QVQMjWWGHsnXyTMAzCaDCOSWs=
+      - ODOO_CONFIG_REDIS_PASSWORD=BJy32f71zUmzuE23z5QVQMjWWGHsnXyTMAzCaDCOSWs=
+    networks:
+      - odoo-network
+    volumes:
+      - ./odoo.conf:/etc/odoo/odoo.conf:ro
+      - /media/developer/odoo:/var/lib/odoo
+networks:
+  odoo-network:
+    driver: bridge

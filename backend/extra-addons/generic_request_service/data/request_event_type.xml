@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="request_event_type_service_changed" model="request.event.type">
+        <field name="name">Service changed</field>
+        <field name="code">service-changed</field>
+        <field name="category_id" ref="generic_request.event_category_request_events"/>
+    </record>
+</odoo>

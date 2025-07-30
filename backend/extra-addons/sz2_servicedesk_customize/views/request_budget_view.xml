@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_request_budget_view_tree">
+        <field name="name">bas_request_budget_view_tree</field>
+        <field name="model">request.budget</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="department_id" invisible="1"/>
+                <field name="fund_center_id"/>
+                <field name="cost_department_id"/>
+                <field name="commitment_group_id"/>
+                <field name="budget_amount"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_request_budget_view_form">
+        <field name="name">bas_request_budget_view_form</field>
+        <field name="model">request.budget</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="department_id" invisible="1"/>
+                            <field name="fund_center_id"/>
+                            <field name="cost_department_id"/>
+                        </group>
+                        <group>
+                            <field name="commitment_group_id"/>
+                            <field name="budget_amount"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_request_budget">
+        <field name="name">Request Budget</field>
+        <field name="res_model">request.budget</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!--<menuitem id="menu_bas_reason"-->
+    <!--parent="generic_request.menu_configuration_requests"-->
+    <!--action="action_bas_reason"-->
+    <!--sequence="36"-->
+    <!--name="Reason"/>-->
+
+</odoo>

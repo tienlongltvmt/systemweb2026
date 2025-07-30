@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_au_permission_tree" model="ir.ui.view">
+        <field name="name">Au permission</field>
+        <field name="model">au.permission</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" required="1"/>
+                <field name="code" readonly="1"/>
+                <field name="group_ids" widget="many2many_tags"/>
+                <field name="type"/>
+                <field name="applicationid"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_au_permission" model="ir.ui.view">
+        <field name="name">Au Permission</field>
+        <field name="model">au.permission</field>
+        <field name="arch" type="xml">
+            <form string="Au Permission">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name" required="1"/>
+                            <field name="code" readonly="1"/>
+                            <field name="type"/>
+                        </group>
+                        <group>
+                            <field name="applicationid"/>
+                            <field name="description"/>
+                        </group>
+                    </group>
+                    <field name="group_ids" options='{"no_open": True, "no_create": True}'/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_au_permission" model="ir.actions.act_window">
+        <field name="name">Au Permission</field>
+        <field name="res_model">au.permission</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sz_au_permission.view_au_permission_tree"/>
+    </record>
+</odoo>

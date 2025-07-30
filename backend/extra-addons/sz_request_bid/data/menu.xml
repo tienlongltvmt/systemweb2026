@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="systemz_menu_request_bidding_config" model="access.menu">
+            <field name="name">Đấu thầu thẩm định</field>
+            <field name="url">CONFIGURATION_BIDDING</field>
+            <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+            <field name="sequence" eval="145"/>
+            <field name="is_active" eval="True"/>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_bid.res_permissions_master_data_manage_bid')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+        </record>
+
+    </data>
+</odoo>

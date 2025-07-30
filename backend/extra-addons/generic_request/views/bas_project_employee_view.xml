@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_project_employee_view_tree">
+        <field name="name">bas_project_employee_view_tree</field>
+        <field name="model">bas.project.employee</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="project_management_id"/>
+                <field name="employee_id"/>
+                <field name="employee_role"/>
+                <field name="date_active_from"/>
+                <field name="date_active_to"/>
+                <field name="active"/>
+                <field name="company_id" invisible="1"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_project_employee_view_form">
+        <field name="name">bas_project_employee_view_form</field>
+        <field name="model">bas.project.employee</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="employee_id"/>
+                            <field name="employee_role"/>
+                            <field name="project_management_id" required="True"/>
+                        </group>
+                        <group>
+                            <label for="date_active_from" string="Active date from"/>
+                            <div>
+                                <field name="date_active_from" class="oe_inline" required="True"/>
+                                -
+                                <field name="date_active_to" class="oe_inline" nolabel="1" required="True"/>
+                            </div>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_project_employee_action">
+        <field name="name">Project Employee</field>
+        <field name="res_model">bas.project.employee</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <!--<menuitem id="menu_bas_project_employee"-->
+              <!--parent="menu_configuration_requests"-->
+              <!--sequence="33"-->
+              <!--name="Project Employee"-->
+              <!--action="bas_project_employee_action"/>-->
+
+</odoo>

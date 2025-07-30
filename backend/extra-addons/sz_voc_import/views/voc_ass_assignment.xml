@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="voc_ass_assignment_tree_view" model="ir.ui.view">
+            <field name="name">voc.ass_assignment - Tree View</field>
+            <field name="model">voc.ass_assignment</field>
+            <field name="arch" type="xml">
+                <tree editable="bottom">
+                    <field name="period_id"/>
+                    <field name="employee_id"/>
+                    <field name="level"/>
+                    <field name="response_department_id"/>
+                    <field name="target_department_id"/>
+                    <field name="status"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_ass_assignment_view_action" model="ir.actions.act_window">
+            <field name="name">voc.ass_assignment</field>
+            <field name="res_model">voc.ass_assignment</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+
+    </data>
+</odoo>

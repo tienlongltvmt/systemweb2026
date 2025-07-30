@@ -1,0 +1,66 @@
+import { makeStyles } from '@material-ui/core/styles';
+const styleBoxStatus = {
+    borderRadius: '20px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '4px 8px',
+    height: 25,
+    minWidth: 149,
+    fontSize: '14px',
+    lineHeight: '16px',
+    background: 'rgba(160, 160, 160, 0.16)',
+};
+
+export default makeStyles((theme) => ({
+    footer: {
+        zIndex: 100,
+        position: 'fixed',
+        width: '100%',
+        bottom: 0,
+        left: 0,
+        padding: '18px 16px',
+        paddingLeft: 288,
+        height: 60,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
+        background: '#ffffff',
+    },
+    groupButton: {
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'flex-end',
+        gap: 16,
+        alignItems: 'center',
+        paddingRight: '15px',
+    },
+    rootStatus: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: 8,
+    },
+    headingStatus: {
+        color: '#FFFFFF',
+        ...styleBoxStatus,
+    },
+    headingNameRequest: {
+        color: '#292D32',
+        fontWeight: 'bold',
+        ...styleBoxStatus,
+    },
+    spacingButton: {
+        paddingTop: 20,
+        paddingBottom: 36,
+        display: 'flex',
+        justifyContent: 'flex-end',
+    },
+    divBtn: {
+        display: 'flex',
+        gap: 16,
+        width: '100%',
+        justifyContent: 'flex-end',
+    },
+}));

@@ -1,0 +1,34 @@
+<odoo>
+    <data noupdate="1">
+        <record model="ir.config_parameter" id="systemz2_mobile_app_api_valid_attachment_file_types">
+            <field name="key">valid_attachment_file_types</field>
+            <field name="value">[
+                'JPEG image data',
+                'PNG image data',
+                'GIF image data',
+                'PDF document',
+                'Composite Document File V2 Document',
+                'RAR archive data',
+                'Zip archive data',
+                'Microsoft PowerPoint 2007+',
+                'Microsoft Excel 2007+',
+                'CDFV2 Microsoft Outlook Message',
+                'UTF-8 Unicode text',
+                'Microsoft Word 2007+',
+                'PDF document (UTF-8)'
+                ]
+            </field>
+        </record>
+
+        <record id="allowed_warehouse_parameter" model="ir.config_parameter">
+            <field name="key">sz2_mobile_app_api.allowed_mime_types_file</field>
+            <field name="value">jpg,jpeg,png,gif,bmp,txt,rtf,doc,docx,xls,xlsx,ppt,pptx,pdf,mp3,wav,m4a,wma,mp4,mov,wmv,flv,avi,json,msg,zip,rar,7z,gz,csv,epub,ods,ico,odp</field>
+        </record>
+
+        <record id="sz2_mobile_app_api.azure_ad_tenant_id" model="ir.config_parameter">
+            <field name="key">sz2_mobile_app_api.azure_ad_tenant_id</field>
+            <field name="value">24fbb0b2-32f5-492f-8fd9-3a2a7597e431</field>
+        </record>
+
+    </data>
+</odoo>

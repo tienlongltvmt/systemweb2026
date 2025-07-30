@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <record id="request_rating_progress_config_1" model="request.rating.progress.config">
+        <field name="name">Mức 1</field>
+        <field name="code">1</field>
+        <field name="scores">1</field>
+        <field name="from_percentage">150</field>
+        <field name="to_percentage">-1</field>
+    </record>
+
+    <record id="request_rating_progress_config_2" model="request.rating.progress.config">
+        <field name="name">Mức 2</field>
+        <field name="code">2</field>
+        <field name="scores">2</field>
+        <field name="from_percentage">120</field>
+        <field name="to_percentage">150</field>
+    </record>
+
+    <record id="request_rating_progress_config_3" model="request.rating.progress.config">
+        <field name="name">Mức 3</field>
+        <field name="code">3</field>
+        <field name="scores">3</field>
+        <field name="from_percentage">90</field>
+        <field name="to_percentage">120</field>
+    </record>
+
+    <record id="request_rating_progress_config_4" model="request.rating.progress.config">
+        <field name="name">Mức 4</field>
+        <field name="code">4</field>
+        <field name="scores">4</field>
+        <field name="from_percentage">75</field>
+        <field name="to_percentage">90</field>
+    </record>
+
+    <record id="request_rating_progress_config_5" model="request.rating.progress.config">
+        <field name="name">Mức 5</field>
+        <field name="code">5</field>
+        <field name="scores">5</field>
+        <field name="from_percentage">-1</field>
+        <field name="to_percentage">75</field>
+    </record>
+</odoo>

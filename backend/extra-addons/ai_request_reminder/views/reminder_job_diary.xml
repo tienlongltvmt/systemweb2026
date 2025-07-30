@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        
+        <record id="reminder_job_diary_view_form" model="ir.ui.view">
+            <field name="name">reminder_job_diary_view_form</field>
+            <field name="model">reminder.job.diary</field>
+            <field name="arch" type="xml">
+                <form string="reminder_job_diary_form" create="false" edit="false" delete="false">
+                    <header>
+                        <button name="action_re_send" class="oe_highlight" type="object" string="Gửi lại" attrs="{'invisible':[('state','=','done')]}"/>
+
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="datetime"/>
+                                <field name="receivers"/>
+                            </group>
+                            <group>
+                                <field name="error_reason"/>
+                                <field name="user_id"/>
+                                <field name="status"/>
+                                <field name="mail_id"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="reminder_job_diary_view_tree" model="ir.ui.view">
+            <field name="name">reminder_job_diary_view_tree</field>
+            <field name="model">reminder.job.diary</field>
+            <field name="arch" type="xml">
+                <tree string="reminder_job_diary_tree" create="false" edit="false">
+                    <field name="name"/>
+                    <field name="datetime"/>
+                    <field name="user_id"/>
+                    <field name="error_reason"/>
+                    <field name="status"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="action_reminder_job_diary" model="ir.actions.act_window">
+            <field name="name">Nhật ký nhắc việc</field>
+            <field name="res_model">reminder.job.diary</field>
+            <field name="view_mode">tree,form</field>
+            <field name="context">{}</field>
+        </record>
+
+        <menuitem id="menu_reminder_job_diary"
+                  action="action_reminder_job_diary"
+                  parent="generic_request.menu_configuration_requests"
+                  sequence="35"/>
+    
+    </data>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_type_for_voc_user,Access Request Type for VOC User,generic_request.model_request_type,sz_voc.voc_group_user,1,0,0,0

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="request_template_action" model="ir.actions.act_window">
+            <field name="name">Request Template</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">request.template</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+        <menuitem
+                id="menu_request_template"
+                name="Template"
+                parent="generic_request.menu_configuration_requests"
+                action="request_template_action"
+                sequence="27"/>
+    </data>
+</odoo>

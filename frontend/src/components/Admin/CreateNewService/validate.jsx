@@ -1,0 +1,62 @@
+import * as Yup from 'yup';
+const validate = Yup.object().shape({
+    service_id: Yup.object().typeError('chon_nhom_chuc_nang').required('chon_nhom_chuc_nang'),
+    type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
+    category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
+    user_id: Yup.object().typeError('chon_nguoi_thuc_hien').required('chon_nguoi_thuc_hien'),
+    // Yup.mixed()
+    //     .when('isProject', {
+    //         is: false,
+    //         then: Yup.object()
+    //             .typeError('Chọn người thực hiện')
+    //             .required('Chọn người thực hiện'),
+    //         otherwise:  Yup.object().nullable(true),
+    // }),
+    date_assigned: Yup.string()
+        .typeError('chon_deadline_yeu_cau')
+        .required('chon_deadline_yeu_cau'),
+    name_request: Yup.string()
+        .required('nhap_tieu_de')
+        .typeError('nhap_tieu_de')
+        .required('nhap_tieu_de')
+        .max(150, 'nhap_tieu_de (150 ký tự)'),
+    request_text_validate: Yup.string()
+        .required('nhap_mo_ta_cong_viec')
+        .max(35000, 'nhap_mo_ta_cong_viec_nho_hon_8000_ki_tu'),
+    assign_department_id: Yup.object()
+        .typeError('chon_don_vi_thuc_hien')
+        .required('chon_don_vi_thuc_hien'),
+    isProject: Yup.boolean(),
+    project_id: Yup.mixed().when('isProject', {
+        is: true,
+        then: Yup.object().typeError('chon_du_an').required('chon_du_an'),
+        otherwise: Yup.object().nullable(true),
+    }),
+    isAssigned: Yup.boolean(),
+    isUnitCode: Yup.boolean(),
+    unit_code_id: Yup.mixed().when('isUnitCode', {
+        is: true,
+        then: Yup.object().typeError('chon_ma_co_so').required('chon_ma_co_so'),
+        otherwise: Yup.object().nullable(),
+    }),
+    attributes: Yup.array().of(
+        Yup.object().shape({
+            isFund: Yup.boolean(),
+            attribute_value_id: Yup.object()
+                .when(['isFund'], {
+                    is: false,
+                    then: Yup.object()
+                        .typeError('chon_gia_tri_thuoc_tinh')
+                        .required('chon_gia_tri_thuoc_tinh'),
+                })
+                .typeError('chon_gia_tri_thuoc_tinh'),
+        })
+    ),
+    isShowReasonUrgency: Yup.boolean(),
+    urgency_reason: Yup.mixed().when('isShowReasonUrgency', {
+        is: true,
+        then: Yup.string().typeError('nhap_li_do_khan').required('nhap_li_do_khan'),
+    }),
+});
+
+export default validate;

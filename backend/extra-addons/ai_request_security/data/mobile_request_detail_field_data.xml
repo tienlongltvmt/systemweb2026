@@ -1,0 +1,81 @@
+<odoo noupdate="1">
+<!--    CMS-->
+    <record id="mobile_field_cms_content_block" model="access.info.screen.field.mobile">
+        <field name="name">Thông tin hồ sơ</field>
+        <field name="key">mobile_cms_content_block</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_final_opinion_block" model="access.info.screen.field.mobile">
+        <field name="name">Nội dung ý kiến cuối cùng</field>
+        <field name="key">mobile_final_opinion_block</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_hr_info_block" model="access.info.screen.field.mobile">
+        <field name="name">Thông tin nhân sự</field>
+        <field name="key">mobile_hr_info_block</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_process_result_tab" model="access.info.screen.field.mobile">
+        <field name="name">Kết quả xử lý</field>
+        <field name="key">mobile_process_result_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_attachment_tab" model="access.info.screen.field.mobile">
+        <field name="name">File đính kèm</field>
+        <field name="key">mobile_attachment_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_discuss_content_tab" model="access.info.screen.field.mobile">
+        <field name="name">Nội dung trao đổi</field>
+        <field name="key">mobile_discuss_content_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_additional_info_tab" model="access.info.screen.field.mobile">
+        <field name="name">Thông tin bổ sung</field>
+        <field name="key">mobile_additional_info_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_chat_group_tab" model="access.info.screen.field.mobile">
+        <field name="name">Nhóm trao đổi</field>
+        <field name="key">mobile_chat_group_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_fund_info_tab" model="access.info.screen.field.mobile">
+        <field name="name">Thông tin Ngân Sách</field>
+        <field name="key">mobile_fund_info_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_field_rating_tab" model="access.info.screen.field.mobile">
+        <field name="name">Đánh giá</field>
+        <field name="key">mobile_rating_tab</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+<!--    TASK/SERVICE DESK-->
+    <record id="mobile_field_task_service_desk_block" model="access.info.screen.field.mobile">
+        <field name="name">Thông tin công việc/dịch vụ</field>
+        <field name="key">mobile_task_service_desk_block</field>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+</odoo>

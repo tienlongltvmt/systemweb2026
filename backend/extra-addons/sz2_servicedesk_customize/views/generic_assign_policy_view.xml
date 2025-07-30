@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record model="ir.ui.view" id="bas_view_generic_assign_policy_form">
+        <field name="name">bas_view_generic_assign_policy_form</field>
+        <field name="model">generic.assign.policy</field>
+        <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='rule_ids']//tree//field[@name='stage_id']" position="before">
+                <field name="unit_code_ids" widget="many2many_tags" options="{'no_create': True, 'no_create_edit': True}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

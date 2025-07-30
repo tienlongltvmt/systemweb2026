@@ -1,0 +1,61 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="1">
+        <record id="template_mail_action_inactive_employee_assigned" model="mail.template">
+            <field name="name">Mail thông báo request được giao cho nhân viên không còn làm việc</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">inactive_employee_assigned</field>
+            <field name="subject">[${object.get_request_type_value() or ''}-${object.name or ''}] - [${object.name_request}] - ${object.parent_stage_id.name or ''}</field>
+            <field name="body_html" type="html">
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Dear Mr/Mrs ${object.assign_department.manager_id.name or ''}!</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Có một công việc mang tên ${object.name_request} với mã [${object.name}] được giao cho nhân viên đã không còn làm việc trực thuộc phòng ban của anh/chị.</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ.</p>
+            </field>
+            <field name="email_to">${(object.assign_department.manager_id.work_email or '')|safe}</field>
+        </record>
+
+        <record id="template_mail_action_manager_request" model="mail.template">
+            <field name="name">Mail thông báo các công việc chưa hoàn thành của nhân sự nghỉ việc</field>
+            <field name="model_id" ref="hr.model_hr_employee"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">manager_request</field>
+            <field name="subject">[Nhắc nhở] - Danh sách công việc chưa hoàn thành của nhân sự nghỉ việc</field>
+            <field name="body_html" type="html">
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Dear Mr/Mrs ${object.parent_id.name or ''}!</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Danh sách công việc chưa hoàn thành của nhân sự nghỉ việc - ${object.name or ''}:</p>
+                <br/>
+                <table border="1">
+                    <tbody>
+                        <tr>
+                            <th style="width: 70px; font-weight: bold; text-align: center;">STT</th>
+                            <th style="width: 150px; font-weight: bold; text-align: center;">Mã công việc</th>
+                            <th style="width: 300px; font-weight: bold; text-align: center;">Tên công việc</th>
+                            <th style="width: 170px; font-weight: bold; text-align: center;">Deadline</th>
+                        </tr>
+                        % for row in range(len(object.request_ids)):
+                            <tr>
+                                <td style="text-align: center;">${row+1}</td>
+                                <td><a href="${object.get_related_request_url(object.request_ids[row])}" target="_blank" style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">${object.request_ids[row].name or ''}</a></td>
+                                <td>${object.request_ids[row].name_request or ''}</td>
+                                <td style="text-align: center;">${object.get_format_deadline_date(object.request_ids[row])}</td>
+                            </tr>
+                        % endfor
+                    </tbody>
+                </table>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
+                <br/>
+                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ.</p>
+            </field>
+            <field name="email_to">${(object.parent_id.work_email or '')|safe}</field>
+        </record>
+    </data>
+</odoo>

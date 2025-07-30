@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="bas_group_expert" model="res.groups">
+        <field name="name">SZ: Chuyên viên</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_department_manager" model="res.groups">
+        <field name="name">SZ: Quản lý</field>
+        <field name="is_systemz">True</field>
+        <field name="implied_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+    </record>
+
+    <record id="bas_group_leader" model="res.groups">
+        <field name="name">SZ: Lãnh Đạo</field>
+        <field name="is_systemz">True</field>
+        <field name="implied_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_department_manager'))]"/>
+    </record>
+
+    <record id="bas_group_dx" model="res.groups">
+        <field name="name">SZ: Đề xuất</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_dmtn" model="res.groups">
+        <field name="name">SZ: ĐMTN</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_thcv" model="res.groups">
+        <field name="name">SZ: THCV</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_td" model="res.groups">
+        <field name="name">SZ: TĐ</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_ph" model="res.groups">
+        <field name="name">SZ: PH</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_pd" model="res.groups">
+        <field name="name">SZ: PD</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_ntt" model="res.groups">
+        <field name="name">SZ: NTT</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="bas_group_ttk" model="res.groups">
+        <field name="name">SZ: Tổ thư ký</field>
+        <field name="is_systemz">True</field>
+    </record>
+    <record id="bas_group_request_configuration" model="res.groups">
+        <field name="name">SZ: Cấu hình Master Data</field>
+        <field name="is_systemz">True</field>
+    </record>
+
+    <record id="group_superpower" model="res.groups">
+        <field name="name">View Invisible Menu</field>
+        <field name="category_id" ref="base.module_category_extra"/>
+        <field name="comment">
+            The group has permission to see invisible menus
+        </field>
+    </record>
+</odoo>

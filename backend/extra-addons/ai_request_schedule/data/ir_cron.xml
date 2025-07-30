@@ -1,0 +1,14 @@
+<odoo>
+    <record model="ir.cron" id="generate_create_schedule_request_queue_job">
+        <field name="name">Generate create schedule request queue job</field>
+        <field name="model_id" ref="model_request_schedule"/>
+        <field name="state">code</field>
+        <field name="code">model.action_for_cron_job()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="numbercall">0</field>
+        <field name="doall" eval="False"/>
+        <field name="user_id" ref="base.user_root" />
+    </record>
+
+</odoo>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_bas_group_department_pp_tree" model="ir.ui.view">
+        <field name="name">Bas Group Department</field>
+        <field name="model">bas.group.department.pp</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="group_id"/>
+                <field name="department_id"/>
+                <field name="user_id"/>
+                <field name="is_main_department"/>
+                <field name="job_id"/>
+                <field name="is_manual"/>
+                <field name="position_employee_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_bas_group_department_pp" model="ir.ui.view">
+        <field name="name">Bas Group Department</field>
+        <field name="model">bas.group.department.pp</field>
+        <field name="arch" type="xml">
+            <form string="Bas Group Department">
+                <sheet>
+                    <group>
+                        <field name="group_id"/>
+                        <field name="department_id"/>
+                        <field name="user_id"/>
+                        <field name="is_main_department"/>
+                        <field name="job_id"/>
+                        <field name="is_manual"/>
+                        <field name="position_employee_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_view_bas_group_department_pp" model="ir.actions.act_window">
+        <field name="name">Bas Group Department</field>
+        <field name="res_model">bas.group.department.pp</field>
+        <field name="view_mode">tree,form</field>
+        <field name="view_id" ref="sz2_synchronize_sap.view_bas_group_department_pp_tree"/>
+    </record>
+
+    <menuitem id="menu_action_view_bas_group_department_pp" name="Bas Group Department"
+              action="sz2_synchronize_sap.action_view_bas_group_department_pp"
+              parent="base.menu_users"
+              groups="base.group_no_one"
+              sequence="1001"/>
+
+</odoo>

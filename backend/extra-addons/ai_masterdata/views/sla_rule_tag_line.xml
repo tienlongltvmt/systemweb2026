@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="sla_rule_tag_line_view_tree" model="ir.ui.view">
+            <field name="name">sla_rule_tag_line_view_tree</field>
+            <field name="model">sla.rule.tag.line</field>
+            <field name="arch" type="xml">
+                <tree string="sla_rule_tag_line_tree">
+                    <field name="type_id"/>
+                    <field name="categ_ids" widget="many2many_tags"/>
+                    <field name="department_id"/>
+                    <field name="assignment_rule_linked"/>
+                    <field name="admin"/>
+                    <field name="active"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="sla_rule_tag_line_view_form" model="ir.ui.view">
+            <field name="name">sla_rule_tag_line_view_form</field>
+            <field name="model">sla.rule.tag.line</field>
+            <field name="arch" type="xml">
+                <form string="sla_rule_tag_line_form">
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="sla_rule_id"/>
+                                <field name="active"/>
+                            </group>
+                            <group string="Mapping Params">
+                                <field name="type_id"/>
+                                <field name="department_id"/>
+                                <field name="categ_ids" widget="many2many_tags"/>
+                                <field name="attr_value_ids" widget="many2many_tags"/>
+                                <field name="admin"/>
+                            </group>
+                            <group string="Related Info">
+                                <field name="assignment_rule_linked" readonly="1"/>
+                            </group>
+                        </group>
+                        <group>
+                            <field name="tag_line_ids">
+                                <tree>
+                                    <field name="default_urgency"/>
+                                    <field name="time"/>
+                                    <field name="day"/>
+                                    <field name="compute_time"/>
+                                    <field name="sla_calendar_id"/>
+                                    <field name="warn_time"/>
+                                    <field name="limit_time"/>
+                                </tree>
+                            </field>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="sla_rule_tag_line_search_form" model="ir.ui.view">
+            <field name="name">sla_rule_tag_line_search_form</field>
+            <field name="model">sla.rule.tag.line</field>
+            <field name="arch" type="xml">
+                <search string="SLA Rule Tag Line Search">
+                    <field name="type_id" filter_domain="[('type_id','ilike',self)]" string="Chủ đề"/>
+                    <field name="categ_ids" filter_domain="[('categ_ids','ilike',self)]" string="Loại công việc"/>
+                    <field name="department_id" filter_domain="[('department_id','ilike',self)]" string="Phòng ban"/>
+                    <filter name="admin" domain="[('admin', '=', True)]" string="Admin"/>
+                    <filter name="active" domain="[('active', '=', True)]" string="Active"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="sla_rule_tag_line_action" model="ir.actions.act_window">
+            <field name="name">SLA Lines</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sla.rule.tag.line</field>
+            <field name="view_mode">tree,form</field>
+        </record>
+
+    </data>
+</odoo>

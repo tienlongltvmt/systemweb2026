@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="request_wizard_waiting_done_form_view" model="ir.ui.view">
+        <field name="name">request_wizard_waiting_done_form_view</field>
+        <field name="model">request.wizard.waiting.done</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="request_id" invisible="1"/>
+                        <field name="hr_rate_id" options="{'no_create': True, 'no_quick_create': True}"/>
+                    </group>
+
+                </sheet>
+                <footer>
+                    <button string="Confirm" name="action_confirm" class="btn-primary" type="object"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

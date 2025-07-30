@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+   <record model="ir.ui.view" id="bas_hr_department_form_view_service">
+        <field name="name">bas_hr_department_form_view_service</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_form"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="service_id" options="{'no_create': True, 'no_create_edit': True}" invisible="1"/>
+                <field name="service_ids" widget="many2many_tags"/>
+                <field name="org_level"/>
+                <field name="name_short"/>
+                <field name="company_code"/>
+                <field name="company_code_name"/>
+                <field name="group_code"/>
+                <field name="group_code_name"/>
+                <field name="attribute_value_ids" widget="many2many_tags" context="{'nhomtrinh': True}"/>
+            </field>
+            <xpath expr="//form/sheet" position="before">
+                <header>
+                    <button name="update_nhomtrinh"
+                        type="object" string="button cho update nhom trinh, nho test ky trc khi dung"
+                        class="oe_highlight"/>
+                </header>
+            </xpath>
+        </field>
+    </record>
+</odoo>

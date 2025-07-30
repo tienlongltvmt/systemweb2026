@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="systemz_voc_info_user_support_voc" model="ir.config_parameter">
+            <field name="key">sz_voc.info_user_support_voc</field>
+            <field name="value">Ban CNTT Tập đoàn: Bộ phận vận hành ứng dụng</field>
+        </record>
+
+    </data>
+</odoo>

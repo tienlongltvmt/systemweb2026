@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- User groups -->
+    <record id="generic_request.group_request_user_implicit_ro" model="res.groups">
+        <field name="implied_ids"
+               eval="[(4, ref('generic_service.group_generic_service_user_implicit'))]"/>
+    </record>
+</odoo>

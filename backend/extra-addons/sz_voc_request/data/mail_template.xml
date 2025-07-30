@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="template_mail_action_new_assessment" model="mail.template">
+            <field name="name">Mail Template - Assessment Email VOC</field>
+            <field name="model_id" ref="sz_voc.model_voc_assessment" />
+            <field name="auto_delete">False</field>
+            <field name="bas_type">new_assessment</field>
+            <field name="subject">[VOC] Kỳ đánh giá ${object.period_id.name}</field>
+            <field name="body_html" type="html">
+                <div/>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <!--            <field name="email_to">${(object.user_id.email_formatted or '')|safe}</field>-->
+            <field name="email_to">${object.employee_id.user_id.email_formatted|safe}</field>
+        </record>
+
+        <record id="template_notify_action_new_assessment" model="mail.template">
+            <field name="name">Noti thư mời đánh giá VOC</field>
+            <field name="model_id" ref="sz_voc.model_voc_assessment" />
+            <field name="is_noti">True</field>
+            <field name="bas_type">new_assessment</field>
+            <field name="subject">Bản đánh giá cần thực hiện</field>
+            <field name="body_html" type="html">
+                <p>${object.period_id.name} - Bản đánh giá VOC cần thực hiện: ${object.name}</p>
+            </field>
+            <field name="partner_to">${object.employee_id.user_id.id}</field>
+        </record>
+    </data>
+</odoo>

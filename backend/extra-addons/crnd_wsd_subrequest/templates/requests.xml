@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+<!--    <template id="wsd_request_table_subrequests"-->
+<!--              inherit_id="crnd_wsd.wsd_request_table"-->
+<!--              name="Display subrequests">-->
+<!--        <xpath expr="//table[hasclass('wsd_requests_table')]//a[hasclass('request-name')]"-->
+<!--               position="before">-->
+<!--            <t t-if="req.parent_id">-->
+<!--                <a t-attf-href="/requests/request/{{ req.parent_id.id }}"-->
+<!--                   class="request-parent"-->
+<!--                   title="Parent Request"-->
+<!--                   t-esc="req.parent_id.name"/> / -->
+<!--            </t>-->
+<!--        </xpath>-->
+<!--        <xpath expr="//table[hasclass('wsd_requests_table')]//span[hasclass('request-shortcuts')]"-->
+<!--               position="inside">-->
+<!--            <a t-if="req.child_ids"-->
+<!--               t-attf-href="/requests?parent_id={{ req.id }}"-->
+<!--               title="Subrequests"-->
+<!--               class="fa fa-sitemap"/>-->
+<!--        </xpath>-->
+<!--    </template>-->
+    <template id="wsd_request_info_subrequest"
+              inherit_id="crnd_wsd.wsd_request_body"
+              name="Display subrequests">
+        <xpath expr="//span[@id='request-top-head-name']" position="before">
+            <t t-if="req.parent_id">
+                <a t-attf-href="/requests/request/{{ req.parent_id.id }}"
+                   title="Parent Request"
+                   class="request-parent"
+                   t-esc="req.parent_id.name"/> /
+            </t>
+        </xpath>
+        <xpath expr="//span[@id='request-top-head-actions']" position="inside">
+            <a t-if="req.child_ids"
+               t-attf-href="/requests?parent_id={{ req.id }}"
+               title="Subrequests"
+               class="fa fa-sitemap"/>
+        </xpath>
+    </template>
+
+    <template id="wsd_requests_subrequest"
+              inherit_id="crnd_wsd.wsd_request_body"
+              name="Display Subrequests"
+              customize_show="True"
+              active="True">
+        <xpath expr="//div[@id='request-body-response']" position="after">
+            <t t-if="req.child_ids">
+                <div id="request-body-related-request" class="col-md-12">
+                    <h4 class="wsd_request header-separator">
+                        <span class="wsd_request header-bg-filler">Subrequests</span>
+                        <span class="header-separator-splitter"/>
+                    </h4>
+                    <table class="table mt16 wsd_requests_table wsd_requests_table_subrequest">
+                    <tbody>
+                    <t t-foreach="req.child_ids" t-as="rel_req">
+                        <t t-call="crnd_wsd.wsd_request_simplified_line"/>
+                     </t>
+                    </tbody>
+                    </table>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>

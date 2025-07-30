@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+<!--    rating-->
+    <record id="request_rating_tree_view" model="ir.ui.view">
+        <field name="name">request.rating.tree.view</field>
+        <field name="model">request.rating</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="original"/>
+                <field name="rate_type"/>
+                <field name="inviter_id"/>
+                <field name="reviewer_id"/>
+                <field name="reviewee_id"/>
+                <field name="reviewee_department_id"/>
+                <field name="rating_datetime"/>
+                <field name="rating_progress_id"/>
+                <field name="rating_attitude_id"/>
+                <field name="rating_quality_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="request_rating_search_view" model="ir.ui.view">
+        <field name="name">request.rating.search.view</field>
+        <field name="model">request.rating</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="original"/>
+                <field name="rate_type"/>
+                <field name="inviter_id"/>
+                <field name="reviewer_id"/>
+                <field name="reviewee_id"/>
+                <field name="reviewee_department_id"/>
+                <field name="rating_datetime"/>
+                <field name="rating_progress_id"/>
+                <field name="rating_attitude_id"/>
+                <field name="rating_quality_id"/>
+                <field name="state"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="request_rating_form_view" model="ir.ui.view">
+        <field name="name">request.rating.form.view</field>
+        <field name="model">request.rating</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_cancel" type="object" string="Cancel" states="draft"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <h1><field name="name"/></h1>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="request_id"/>
+                            <field name="original"/>
+                            <field name="rate_type"/>
+                            <field name="request_type" invisible="0"/>
+                            <field name="from_reassign" invisible="0"/>
+                        </group>
+                        <group>
+                            <field name="inviter_id"/>
+                            <field name="reviewer_id"/>
+                            <field name="reviewee_id"/>
+                            <field name="reviewee_department_id"/>
+                            <field name="rating_datetime"/>
+                        </group>
+                    </group>
+
+                    <group string="Progress">
+                        <group>
+                            <field name="rating_progress_id"/>
+                            <field name="progress_percent"/>
+                        </group>
+                    </group>
+
+                    <group string="Attitude">
+                        <group>
+                            <field name="rating_attitude_id"/>
+                        </group>
+                        <group>
+                            <field name="rating_attitude_comment"/>
+                        </group>
+                    </group>
+
+                    <group string="Quality" attrs="{'invisible': [('request_type', '=', 'cms')]}">
+                        <group>
+                            <field name="rating_quality_id"/>
+                        </group>
+                        <group>
+                            <field name="rating_quality_comment"/>
+                        </group>
+                    </group>
+
+                    <group>
+                        <group>
+                            <field name="create_date"/>
+                        </group>
+                        <group>
+                            <field name="create_uid"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_request_rating" model="ir.actions.act_window">
+        <field name="name">Rating</field>
+        <field name="res_model">request.rating</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_action_request_rating"
+              parent="menu_request_rating_config"
+              action="action_request_rating"
+              sequence="5"/>
+
+    <record model="ir.ui.view" id="view_request_request_form_add_kindline_inherit">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.view_request_request_form_add_kindline"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='attribute_value_ids']" position="after">
+                <field name="done_rating_user_ids"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

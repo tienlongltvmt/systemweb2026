@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_inactive_employee,request.inactive.employee,model_request_inactive_employee,base.group_user,1,1,1,1
+access_request_inactive_employee_log,request.inactive.employee.log,model_request_inactive_employee_log,base.group_user,1,1,1,1

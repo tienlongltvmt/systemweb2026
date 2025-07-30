@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_department_filter_inherit">
+        <field name="name">view_department_filter.inherit</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="hr.view_department_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="code"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="hr_department_assignment_view_form_inherit">
+        <field name="name">hr_department_assignment_view_form.inherit</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="generic_assignment_hr.hr_department_assignment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="active_from"/>
+                <field name="active_to"/>
+                <field name="active"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

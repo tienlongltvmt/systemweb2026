@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_workflow_history,access_workflow_history,sz_workflow_history.model_workflow_history,,1,1,1,1
+access_request_kind_line,access_request_kind_line,sz_workflow_history.model_request_kind_line,,1,1,1,1

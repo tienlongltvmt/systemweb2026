@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="bas_project_management_search" model="ir.ui.view">
+        <field name="name">bas.project.management.search</field>
+        <field name="model">bas.project.management</field>
+        <field name="arch" type="xml">
+             <search>
+                 <field name="name" />
+                 <field name="code" />
+                 <field name="project_level" />
+                 <field name="parent_id" />
+                 <field name="department_id" />
+                 <field name="project_type" />
+                 <field name="type_id" />
+             </search>
+        </field>
+    </record>
+</odoo>

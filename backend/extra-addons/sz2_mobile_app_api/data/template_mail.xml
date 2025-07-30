@@ -1,0 +1,1214 @@
+<?xml version="1.0"?>
+<odoo>
+    <data noupdate="0">
+        <record id="template_mail_action_create" model="mail.template">
+            <field name="name">Mail tạo request cho người thực hiện</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">create</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline: </strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một ${object.get_request_type_value_add_string().lower() or ''} cần thực hiện. <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+<!--            <field name="email_to">${(object.user_id.email_formatted or '')|safe}</field>-->
+            <field name="email_to">${object.get_assignee_email_to_for_created_request()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_create_for_s_user" model="mail.template">
+            <field name="name">Mail tạo request cho Người chủ trì</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">create</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_user_action()} đã tạo một giao việc hộ.<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_s_user_id_for_email_create()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_create_over_level" model="mail.template">
+            <field name="name">Mail trình vượt cấp</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">create_over_level</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một ${object.get_request_type_value_add_string_body().lower() or ''} cần thực hiện. <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+<!--            <field name="email_to">${(object.user_id.employee_id.parent_id.user_id.email_formatted or '')|safe}</field>-->
+            <field name="email_to">${object.get_receiver_for_bypass_rejection_mail()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_refuse" model="mail.template">
+            <field name="name">Mail từ chối request</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một ${object.get_request_type_value_add_string_body().lower() or ''} bị từ chối.<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${(object.get_receipt_for_mail_refuse())|safe}</field>
+        </record>
+
+        <record id="template_mail_action_refuse_root" model="mail.template">
+            <field name="name">Mail từ chối request gốc</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_root</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_request_type_value_add_string() or ''} bị từ chối.<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${(object.get_receipt_for_mail_refuse())|safe}</field>
+        </record>
+
+        <record id="template_mail_action_reassign_to_receipt" model="mail.template">
+            <field name="name">Mail giao lại request cho người nhận</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">reassign</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một công việc được phân công lại từ ${object.get_user_action()}
+                        với lý do: ${object.get_reassign_reason()|safe}<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_receipt_for_email_reassign()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_reassign_to_old_receipt" model="mail.template">
+            <field name="name">Mail giao lại request cho gửi người nhận cũ</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">reassign</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Công việc của anh/ chị đã được phân công lại từ ${object.get_user_action()}
+                        với lý do: ${object.get_reassign_reason()|safe}<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_old_assignee_for_email_reassign()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_cancel" model="mail.template">
+            <field name="name">Mail Hủy request cho người tạo</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">cancel</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_request_type_value_add_string() or ''} của anh/ chị đã bị hủy
+                        với lý do: ${object.reason_cancellation}<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_creator_receiver_for_email_cancel()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_cancel_author" model="mail.template">
+            <field name="name">Mail Hủy request cho chủ trì</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">cancel</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_request_type_value_add_string() or ''} của anh/ chị đã bị hủy
+                        với lý do: ${object.reason_cancellation}<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_author_receiver_for_email_cancel()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_cancel_user_id" model="mail.template">
+            <field name="name">Mail Hủy request cho người thực hiện</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">cancel</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_request_type_value_add_string() or ''} đã bị hủy
+                        với lý do: ${object.reason_cancellation}<br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_assignee_receiver_for_email_cancel()|safe}</field>
+        </record>
+
+<!--        xác nhận hòan thành-->
+        <record id="template_mail_action_confirm_done" model="mail.template">
+            <field name="name">Mail xác nhận hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">confirm_done</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một ${object.get_request_type_value_add_string_body() or ''} đã được xác nhận hoàn thành.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_receiver_for_confirmed_request_email()|safe}</field>
+        </record>
+
+
+        <record id="template_mail_action_refuse_done" model="mail.template">
+            <field name="name">Mail từ chối xác nhận hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_done</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một ${object.get_request_type_value_add_string_body() or ''} bị từ chối xác nhận hoàn thành với nội dung ý kiến: ${(object.refuse_done_reason) | safe}.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_receiver_for_reject_done_request_mail()|safe}</field>
+        </record>
+
+<!--        Hoàn thành HS/GV/DV gốc-->
+        <record id="template_mail_action_done_root_request" model="mail.template">
+            <field name="name">Mail hoàn thành HS/GV/DV gốc</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">done_root_request</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        ${object.get_request_type_value_add_string() or ''} đã được hoàn thành.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${(object.get_receiver_for_done_root_request_mail())|safe}</field>
+        </record>
+
+<!--        for change SLA-->
+        <record id="template_mail_for_creator_action_change_sla" model="mail.template">
+            <field name="name">Mail đề xuất điều chỉnh SLA cho người tạo</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">change_sla</field>
+            <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.request_id.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.request_id.root_request_id.partner_department_id or object.request_id.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.request_id.root_request_id.s_user_id.name or object.request_id.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.request_id.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.request_id.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.request_id.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Anh/ chị có một đề xuất điều chỉnh SLA từ ${object.request_id.get_user_action()}
+                        với lý do: ${object.name}
+                        <br/>
+                        ${object.request_id.get_text_content_deadline_email_sla()}
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_receipt_email_creator_change_sla()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_confirm_sla" model="mail.template">
+            <field name="name">Mail phê duyệt điều chỉnh SLA</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">confirm_sla</field>
+            <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.request_id.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.request_id.root_request_id.partner_department_id or object.request_id.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.request_id.root_request_id.s_user_id.name or object.request_id.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.request_id.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.request_id.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.request_id.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Đề xuất điều chỉnh SLA của anh/ chị đã được phê duyệt từ ${object.request_id.get_user_action()}
+                        <br/>
+                        ${object.request_id.get_text_content_deadline_email_sla()}
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_receipt_email_for_confirm_sla()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_reject_sla" model="mail.template">
+            <field name="name">Mail Từ chối điều chỉnh SLA</field>
+            <field name="model_id" ref="sz2_servicedesk_customize.model_deadline_log"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">refuse_sla</field>
+            <field name="subject">${object.request_id.root_request_id.get_status_str()}-[${object.request_id.root_request_id.name or ''}] ${object.request_id.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">THÔNG TIN XỬ LÝ ${object.request_id.root_request_id.get_request_type_value_add_string().upper() or ''}</p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.request_id.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.request_id.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.request_id.root_request_id.get_request_detail_url()}">${object.request_id.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.request_id.root_request_id.partner_department_id or object.request_id.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.request_id.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.request_id.root_request_id.s_user_id.name or object.request_id.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.request_id.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.request_id.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.request_id.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Nội dung thông báo: </strong>
+                        Đề xuất điều chỉnh SLA của anh/ chị bị từ chối phê duyệt từ ${object.request_id.get_user_action()}
+                        <br/>
+                        ${object.request_id.get_text_content_deadline_email_sla()}
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.request_id.get_request_detail_url()}">${object.request_id.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
+                </div>
+            </field>
+            <field name="email_from">${object.request_id.get_email_from_for_notification_mail()|safe}</field>
+            <!-- Use same function of confirm sla to get receiver for this mail -->
+            <field name="email_to">${object.get_receipt_email_for_confirm_sla()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_done" model="mail.template">
+            <field name="name">Mail công việc đã hoàn thành</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">done</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
+                        THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-user.partner_id.email_formatted or ''family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        ${object.get_request_type_value_add_string_body() or ''} đã hoàn thành
+                        với nội dung ý kiến: ${(object.done_reason) | safe}.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+            <field name="email_to">${object.get_creator_receiver_for_email_done()|safe}</field>
+        </record>
+
+        <record id="template_mail_action_wait_done_request" model="mail.template">
+            <field name="name">Mail cho xac nhan hoan thanh</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="auto_delete">False</field>
+            <field name="bas_type">wait_done</field>
+            <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] ${object.root_request_id.name_request}</field>
+            <field name="body_html" type="html">
+                <div>
+                    <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
+                        THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        ${object.root_request_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
+                        <a href="${object.root_request_id.get_request_detail_url()}">${object.root_request_id.name_request or ''}</a>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
+                        ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nhóm chức năng:</strong>
+                        ${object.root_request_id.service_id.name or ''}</p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Chủ đề:</strong>
+                        ${object.root_request_id.type_id.name or ''}</p>
+                    % for attr in object.root_request_id.get_attributes_list():
+                        <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                            <strong>${attr[0].name}:</strong>
+                            ${attr[1].name}</p>
+                    % endfor
+                    % if not object.child_ids:
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Deadline:</strong>
+                        % if object.deadline_date:
+                            ${object.get_deadline_date_email()}
+                        % endif
+                        <br/>
+                    </p>
+                    % endif
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Nội dung thông báo:</strong>
+                        Anh/ chị có một công việc cần xác nhận hoàn thành.
+                        <br/>
+                        <br/>
+                        Để xem chi tiết click vào đường link sau:
+                        <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
+                    </p>
+                </div>
+                <div>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>Trân trọng,</strong>
+                    </p>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <strong>SystemZ Team</strong>
+                    </p>
+                    <br/>
+                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
+                        <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
+                        </i>
+                    </p>
+                </div>
+            </field>
+            <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
+                <field name="email_to">${object.get_receipt_for_email_wait_done_request()|safe}</field>
+        </record>
+
+    </data>
+</odoo>

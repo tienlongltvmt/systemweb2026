@@ -1,0 +1,31 @@
+import { makeStyles} from '@material-ui/core/styles';
+import { colors } from '@constants/colors';
+
+export default makeStyles((theme)=>({
+    root:{
+        
+    },
+    container: {
+        width: 1006,
+        maxHeight: 540,
+        '& .MuiTimeline-root': {
+            padding: 0
+        }
+    },
+    contentTask: {
+        display:'flex',
+        flexDirection: 'row',
+    },
+    title: {
+        marginLeft: 8,
+        fontSize: 14,
+        color: '#000000'
+    },
+    listWork: {
+        width: '100%'
+    },
+    timeLineContent: {
+        padding: 30
+    },
+    
+}));

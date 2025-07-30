@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_roles_general_leader" model="res.roles">
+            <field name="name">General: Lãnh đạo</field>
+            <field name="code">GENERAL_LEADER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_general_manager" model="res.roles">
+            <field name="name">General: Quản lý</field>
+            <field name="code">GENERAL_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_general_employee" model="res.roles">
+            <field name="name">General: Chuyên viên</field>
+            <field name="code">GENERAL_EMPLOYEE</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_master_data_bid_manager" model="res.roles">
+            <field name="name">General: Quản lý đấu thầu / thẩm định</field>
+            <field name="code">MASTER_DATA_BID_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+    </data>
+</odoo>

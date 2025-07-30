@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_view_request_service_request_category_form">
+        <field name="name">bas.view.request.service.request.category.form</field>
+        <field name="model">request.category</field>
+        <field name="inherit_id" ref="generic_request.view_request_category_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='code']" position="after">
+<!--                <field name="time_active"/>-->
+                <field name="from_active"/>
+                <field name="to_active"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

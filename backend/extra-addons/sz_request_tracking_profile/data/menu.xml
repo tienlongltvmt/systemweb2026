@@ -1,0 +1,67 @@
+<odoo>
+    <data noupdate="1">
+
+        <!-- Menus -->
+        <record id="systemz_menu_master_data_request_tracking_profile" model="access.menu">
+            <field name="name">Thanh kiểm tra hồ sơ</field>
+            <field name="url">CONFIGURATION_PROFILE_CHECK</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+            <field name="sequence" eval="151"/>
+            <field name="is_active" eval="True"/>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                        (4, ref('sz_request_tracking_profile.res_permissions_approval_supervise_request')),
+                      (4, ref('sz_request_tracking_profile.res_permissions_manage_request_group'))]"/>
+        </record>
+
+        <record id="systemz_menu_person_in_charge" model="access.menu">
+            <field name="name">Người phụ trách</field>
+            <field name="url">CONFIGURATION_PROFILE_CHECK_CHARGE_PERSON</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+            <field name="parent_id" ref="sz_request_tracking_profile.systemz_menu_master_data_request_tracking_profile"/>
+            <field name="sequence" eval="1"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">profile-check-charge-person</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                        (4, ref('sz_request_tracking_profile.res_permissions_approval_supervise_request'))]"/>
+        </record>
+
+        <record id="systemz_menu_request_group" model="access.menu">
+            <field name="name">Loại hồ sơ</field>
+            <field name="url">CONFIGURATION_REQUEST_GROUP</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+            <field name="parent_id" ref="sz_request_tracking_profile.systemz_menu_master_data_request_tracking_profile"/>
+            <field name="sequence" eval="2"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">request-group</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_request_group'))]"/>
+        </record>
+
+        <record id="systemz_menu_request_tracking_profile" model="access.menu">
+            <field name="name">Yêu cầu kiểm tra hồ sơ</field>
+            <field name="url">REQUEST_CHECK_CMS</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+            <field name="sequence" eval="51"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">list-request-check</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                      (4, ref('sz_request_tracking_profile.res_permissions_approval_supervise_request')),
+                      (4, ref('sz_request_tracking_profile.res_permissions_manage_request_group'))]"/>
+        </record>
+
+        <record id="systemz_menu_tracking_request_group" model="access.menu">
+            <field name="name">Kiểm tra hồ sơ</field>
+            <field name="url">CHECK_REQUEST_GROUP</field>
+            <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+            <field name="sequence" eval="41"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">check-profile</field>
+            <field name="permission_ids"
+               eval="[(4, ref('sz_request_tracking_profile.res_permissions_tracking_list_profile'))]"/>
+        </record>
+
+    </data>
+</odoo>

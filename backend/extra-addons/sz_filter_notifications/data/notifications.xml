@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="systemz_notification_news" model="systemz.settings">
+        <field name="name">Tin tức</field>
+        <field name="code">news</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+    </record>
+    <record id="systemz_notification_request" model="systemz.settings">
+        <field name="name">Công việc</field>
+        <field name="code">request</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id" ref="ai_request_security.systemz_application_request"/>
+    </record>
+    <record id="systemz_notification_configmasterdata" model="systemz.settings">
+        <field name="name">Master data</field>
+        <field name="code">configmasterdata</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+    </record>
+    <record id="systemz_notification_project" model="systemz.settings">
+        <field name="name">Dự án</field>
+        <field name="code">project</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id" ref="ai_request_security.systemz_application_project"/>
+    </record>
+    <record id="systemz_notification_help" model="systemz.settings">
+        <field name="name">Hướng dẫn sử dụng</field>
+        <field name="code">help</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id" ref="ai_request_security.systemz_application_help"/>
+    </record>
+    <record id="systemz_notification_employeeinfo" model="systemz.settings">
+        <field name="name">Thông tin nhân viên</field>
+        <field name="code">employeeInfo</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_booking" model="systemz.settings">
+        <field name="name">Đặt phòng</field>
+        <field name="code">booking</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_timemanagement" model="systemz.settings">
+        <field name="name">Quản lý thời gian</field>
+        <field name="code">timemanagement</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_travel" model="systemz.settings">
+        <field name="name">Quản lý công tác</field>
+        <field name="code">travel</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_thanks" model="systemz.settings">
+        <field name="name">Cảm ơn</field>
+        <field name="code">thanks</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_assets" model="systemz.settings">
+        <field name="name">Kiểm kê</field>
+        <field name="code">assets</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_okrs" model="systemz.settings">
+        <field name="name">OKRs</field>
+        <field name="code">okrs</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_kpi" model="systemz.settings">
+        <field name="name">KPI</field>
+        <field name="code">kpi</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_voc" model="systemz.settings">
+        <field name="name">VOC</field>
+        <field name="code">voc</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+    <record id="systemz_notification_vehicle" model="systemz.settings">
+        <field name="name">Quản lý xe</field>
+        <field name="code">vehicle</field>
+        <field name="description"></field>
+        <field name="type">notification</field>
+        <field name="default_value" eval="True"/>
+        <field name="application_id"></field>
+    </record>
+</odoo>

@@ -1,0 +1,132 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* crnd_wsd_service
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 13.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2020-07-27 15:57+0000\n"
+"PO-Revision-Date: 2020-07-27 15:57+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.request_service_short_info
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_request
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_request_table
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_request_data_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_category_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_type_service
+msgid "<span class=\"fa fa-square-o mr4\" title=\"Service\"/>"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Cancel"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Description"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model.fields,field_description:crnd_wsd_service.field_generic_service__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model,name:crnd_wsd_service.model_generic_service
+msgid "Generic Service"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model.fields,field_description:crnd_wsd_service.field_generic_service__id
+msgid "ID"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model.fields,field_description:crnd_wsd_service.field_generic_service____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Next"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Please,"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Select service"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: code:addons/crnd_wsd_service/controllers/main.py:0
+#, python-format
+msgid "Selected request type require service!"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: code:addons/crnd_wsd_service/controllers/main.py:0
+#, python-format
+msgid "Selected service and request type are incompatible!"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.request_service_short_info
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_request
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_request_table
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_request_data_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_category_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_type_service
+msgid "Service"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_progress
+msgid ""
+"Service\n"
+"                <span/>"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Sign In"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "Sign Up"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model.fields,field_description:crnd_wsd_service.field_generic_service__website_published
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.generic_service_view_search
+msgid "Visible in Website"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model:ir.model.fields,field_description:crnd_wsd_service.field_generic_service__website_ids
+msgid "Website"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "or"
+msgstr ""
+
+#. module: crnd_wsd_service
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_service.wsd_requests_new_select_service
+msgid "to be able to view and create requests."
+msgstr ""

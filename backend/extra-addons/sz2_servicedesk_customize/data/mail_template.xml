@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <template id="message_request_start__user_id">
+        <t t-call="generic_request.message_request_notification__template">
+            <p>Dear <t t-esc="partner.name"/>,</p>
+            <p>Your request <strong><a t-att-href="object.get_mail_url()" target="_blank" t-esc="object.display_name"/></strong> has been started.</p>
+        </t>
+    </template>
+</odoo>

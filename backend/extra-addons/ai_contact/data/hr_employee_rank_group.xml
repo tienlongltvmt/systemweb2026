@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="rank_group_1" model="hr.employee.rank.group">
+            <field name="code">1</field>
+        </record>
+
+        <record id="rank_1a_group_1" model="hr.employee.rank">
+            <field name="code">A</field>
+            <field name="priority">1</field>
+            <field name="rank_group_id" ref="ai_contact.rank_group_1"/>
+        </record>
+
+        <record id="rank_1b_group_1" model="hr.employee.rank">
+            <field name="code">B</field>
+            <field name="priority">2</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_1"/>
+        </record>
+
+        <record id="rank_1c_group_1" model="hr.employee.rank">
+            <field name="code">C</field>
+            <field name="priority">3</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_1"/>
+        </record>
+
+        <record id="rank_1d_group_1" model="hr.employee.rank">
+            <field name="code">D</field>
+            <field name="priority">4</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_1"/>
+        </record>
+
+        <record id="rank_group_2" model="hr.employee.rank.group">
+            <field name="code">2</field>
+        </record>
+
+        <record id="rank_2a_group_2" model="hr.employee.rank">
+            <field name="code">A</field>
+            <field name="priority">5</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_2"/>
+        </record>
+
+        <record id="rank_2b_group_2" model="hr.employee.rank">
+            <field name="code">B</field>
+            <field name="priority">6</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_2"/>
+        </record>
+
+        <record id="rank_2c_group_2" model="hr.employee.rank">
+            <field name="code">C</field>
+            <field name="priority">7</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_2"/>
+        </record>
+
+        <record id="rank_2d_group_2" model="hr.employee.rank">
+            <field name="code">D</field>
+            <field name="priority">8</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_2"/>
+        </record>
+
+        <record id="rank_group_3" model="hr.employee.rank.group">
+            <field name="code">3</field>
+        </record>
+
+        <record id="rank_3a_group_3" model="hr.employee.rank">
+            <field name="code">A</field>
+            <field name="priority">9</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_3"/>
+        </record>
+
+        <record id="rank_3b_group_3" model="hr.employee.rank">
+            <field name="code">B</field>
+            <field name="priority">10</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_3"/>
+        </record>
+
+        <record id="rank_3c_group_3" model="hr.employee.rank">
+            <field name="code">C</field>
+            <field name="priority">11</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_3"/>
+        </record>
+
+        <record id="rank_3d_group_3" model="hr.employee.rank">
+            <field name="code">D</field>
+            <field name="priority">12</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_3"/>
+        </record>
+
+        <record id="rank_group_4" model="hr.employee.rank.group">
+            <field name="code">4</field>
+        </record>
+
+        <record id="rank_4a_group_4" model="hr.employee.rank">
+            <field name="code">A</field>
+            <field name="priority">13</field>
+
+            <field name="rank_group_id" ref="ai_contact.rank_group_4"/>
+        </record>
+
+        <record id="rank_4b_group_4" model="hr.employee.rank">
+            <field name="code">B</field>
+            <field name="priority">14</field>
+            <field name="rank_group_id" ref="ai_contact.rank_group_4"/>
+        </record>
+
+        <record id="rank_4c_group_4" model="hr.employee.rank">
+            <field name="code">C</field>
+            <field name="priority">15</field>
+            <field name="rank_group_id" ref="ai_contact.rank_group_4"/>
+        </record>
+
+        <record id="rank_4d_group_4" model="hr.employee.rank">
+            <field name="code">D</field>
+            <field name="priority">16</field>
+            <field name="rank_group_id" ref="ai_contact.rank_group_4"/>
+        </record>
+
+    </data>
+</odoo>

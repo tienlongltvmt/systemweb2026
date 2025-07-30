@@ -1,0 +1,67 @@
+.add-comment {
+    display: flex;
+    gap: 13px;
+    padding: 8px 24px;
+    padding-bottom: 16px;
+    align-items: center;
+    width: 100%;
+    .MuiBox-root {
+        width: 100%;
+        height: 36px;
+    }
+    .MuiOutlinedInput-root {
+        height: 36px;
+    }
+    .MuiInputBase-root {
+        height: 36px;
+        cursor: pointer;
+    }
+    .MuiFormControl-root {
+        width: 100%;
+        background: #FFFFFF;
+        border: 1px solid #C3C3C3;
+        border-radius: 12px;
+        // border: none;
+        // outline: none;
+    }
+    .MuiOutlinedInput-notchedOutline {
+        // border: none;
+        // outline: none;
+    }
+}
+
+input{
+    cursor: pointer;
+}
+
+.div-chat{
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow: auto;
+    overflow-x: hidden;
+    padding: 8px 16px;
+    box-shadow: 0px -0.7px 0.45px rgb(17 41 63 / 14%), 0px 0.8px 2.5px rgb(17 41 63 / 32%);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.root-chat{
+    user-select: text;
+    box-sizing: border-box;
+    min-height: 32px;
+    justify-content: center;
+    flex-direction: column;
+    line-height: normal;
+    font-weight: 400;
+    font-size: 15px;
+    letter-spacing: normal;
+    overflow: auto;
+    flex: 1 1 auto;
+    position: relative;
+    word-break: break-all;
+    word-break: break-word;
+    word-wrap: break-word;
+    border: none;
+    outline: none;
+}

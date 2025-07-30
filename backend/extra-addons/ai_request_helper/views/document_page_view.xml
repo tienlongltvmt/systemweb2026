@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="document_page_search_view" model="ir.ui.view">
+            <field name="name">Document Page - Search view</field>
+            <field name="model">document.page</field>
+            <field name="arch" type="xml">
+                <search string="Document Page">
+                    <field name="name" string="Content" filter_domain="['|',('content', 'ilike', self), ('name', 'ilike', self)]"/>
+                    <field name="tag_ids" string="Hashtag" filter_domain="[('tag_ids.name', 'ilike', self)]"/>
+                    <separator/>
+                    <filter name="published_filter" string="Published" domain="[('publish', '=', True)]"/>
+                    <filter name="un_published_filter" string="Un-published" domain="[('publish', '!=', True)]"/>
+                    <separator/>
+                    <group expand="0" string="Group By">
+                        <filter string="Parent" name="group_parent" domain="[]" context="{'group_by':'parent_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="document_page_tree_view" model="ir.ui.view">
+            <field name="name">Document Page - List view</field>
+            <field name="model">document.page</field>
+            <field name="arch" type="xml">
+                <tree default_order="fully_sequence">
+                    <field name="sequence"/>
+                    <field name="fully_sequence" optional="hide"/>
+                    <field name="name"/>
+                    <field name="parent_id"/>
+                    <field name="tag_ids" widget="many2many_tags"/>
+                    <field name="publish"/>
+                    <field name="create_date" optional="hide"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="document_page_form_view" model="ir.ui.view">
+            <field name="name">Document Page - Form view</field>
+            <field name="model">document.page</field>
+            <field name="arch" type="xml">
+                <form name="Document">
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_toggle_publish" type="object"
+                                class="oe_stat_button" icon="fa-globe">
+                            <field name="publish" widget="boolean_button"
+                                   options='{"terminology": "archive"}'/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Title"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="parent_id"/>
+                            <field name="sequence"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="fully_sequence"/>
+                            <field name="author_id"/>
+                            <field name="date_create" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Content">
+                            <field name="html_content"/>
+                        </page>
+                        <page string="External Videos">
+                            <field name="link_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="link"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Subpages">
+                            <field name="child_ids" readonly="1">
+                                <tree>
+                                    <field name="sequence"/>
+                                    <field name="name"/>
+                                    <field name="tag_ids" widget="many2many_tags"/>
+                                    <field name="publish"/>
+                                    <field name="create_date" optional="hide"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </form>
+            </field>
+        </record>
+
+        <record id="document_page_view_action" model="ir.actions.act_window">
+            <field name="name">Documents</field>
+            <field name="res_model">document.page</field>
+            <field name="view_mode">tree,form</field>
+            <field name="target">current</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p>You can create new document here</p>
+            </field>
+        </record>
+
+        <menuitem id="documents_menu_root"
+                  name="Documents"
+                  sequence="100"
+                  groups="base.group_user"/>
+
+        <menuitem id="document_page_menuitem"
+                  name="Documents"
+                  sequence="5"
+                  parent="documents_menu_root"
+                  action="document_page_view_action"/>
+    </data>
+</odoo>

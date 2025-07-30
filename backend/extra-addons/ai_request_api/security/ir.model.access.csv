@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+
+access_request_dashboard_group_user,request.dashboard,model_request_dashboard,base.group_user,1,1,1,1
+access_action_change_status_request,Access for Action Change Status Request,ai_request_api.model_action_change_status_request,,1,1,1,1
+access_information_pin_record,Access for Information Pin Record,ai_request_api.model_information_pin_record,,1,1,1,1

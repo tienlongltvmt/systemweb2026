@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="personal_reminder_object" model="reminder.job.object">
+            <field name="name">personal</field>
+            <field name="original_name">Cá nhân</field>
+        </record>
+
+        <record id="superior_management_reminder_object" model="reminder.job.object">
+            <field name="name">superior_management</field>
+            <field name="original_name">Quản lý cấp trên</field>
+        </record>
+
+        <record id="departments_reminder_object" model="reminder.job.object">
+            <field name="name">department_ids</field>
+            <field name="original_name">Phòng/ban</field>
+        </record>
+
+        <record id="groups_reminder_object" model="reminder.job.object">
+            <field name="name">group_ids</field>
+            <field name="original_name">Nhóm quyền</field>
+        </record>
+
+        <record id="others_reminder_object" model="reminder.job.object">
+            <field name="name">other_ids</field>
+            <field name="original_name">Người nhận khác</field>
+        </record>
+
+    </data>
+</odoo>

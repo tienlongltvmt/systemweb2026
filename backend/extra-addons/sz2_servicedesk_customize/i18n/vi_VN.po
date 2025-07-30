@@ -1,0 +1,3255 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sz2_servicedesk_customize
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-11-17 08:26+0000\n"
+"PO-Revision-Date: 2021-11-17 08:26+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,comment:sz2_servicedesk_customize.group_superpower
+msgid ""
+"\n"
+"            The group has permission to see invisible menus\n"
+"        "
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_config_type_stage.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "%s (copy)"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_kind_line_tag__step__10
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__sla_rule_tag_line__step__10
+msgid "10"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_kind_line_tag__step__11
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__sla_rule_tag_line__step__11
+msgid "11"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid ""
+"<span class=\"fa fa-arrow-right mr16\" title=\"Urgency and Impact converted "
+"to Priority\" attrs=\"{'invisible': ['|', ('is_priority_complex', '=', "
+"False), ('id', '=', False)]}\"/>"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid ""
+"<span class=\"field-icon fa fa-clock-o oe_inline\" title=\"Urgency\" aria-"
+"label=\"Urgency\" style=\"margin-right: 12px;\"/>"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid ""
+"<span class=\"field-icon fa fa-star-half-empty oe_inline\" title=\"Impact\" "
+"aria-label=\"Impact\" style=\"margin-right: 12px;\"/>"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_request_warning_start_view_form_message
+msgid ""
+"<span>Người thực hiện đang không đúng chức năng nhiệm vụ như đã cấu hình "
+"trong Quy tắc giao việc. Bấm Ok để tiếp tục.</span>"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_warning_view_form_message
+msgid "<span>The number of request has exceeded the allowed rate</span>"
+msgstr "<span>Số lượng công việc ghi khẩn đã vượt quá tỷ lệ cho phép</span>"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "A request can only create up to 3 chat groups"
+msgstr "Một yêu cầu chỉ được tạo tối đa 3 nhóm chat"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__name_short
+msgid "Abbreviations"
+msgstr "Tên viết tắt"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__compute_time__absolute
+msgid "Absolute time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_needaction
+msgid "Action Needed"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__flag_active
+msgid "Active"
+msgstr "Lưu trữ"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_ids
+msgid "Activities"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_exception_decoration
+msgid "Activity Exception Decoration"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_state
+msgid "Activity State"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_type_icon
+msgid "Activity Type Icon"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__fund_type__additional_budget
+msgid "Additional Budget"
+msgstr "Ngân sách bổ sung"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__advance_amount
+msgid "Advance Amount"
+msgstr "GT tạm ứng"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/report_tinhhinhxulydichvunoibo.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/report_tinhhinhxulydichvunoibo.py:0
+#, python-format
+msgid "All"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.wizard_open_tag_form_view
+msgid "Apply"
+msgstr "Áp dụng"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Approve"
+msgstr "Phê duyệt"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_approved
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__deadline_log__state__app
+msgid "Approved"
+msgstr "Phê duyệt"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__app_user_id
+msgid "Approver"
+msgstr "Người phê duyệt"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Archive"
+msgstr "Lưu trữ"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Are you sure to refuse proposal ?"
+msgstr "Bạn có chắc muốn từ chối đề nghị ?"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Are you sure to update deadline date ?"
+msgstr "Bạn có chắc muốn cập nhật deadline ?"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__assign_department_ids
+msgid "Assign Department"
+msgstr "Phòng ban thực hiện"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__assign_user_ids
+msgid "Assigned to"
+msgstr "Người thực hiện"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Assignment"
+msgstr "Phân công"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_generic_assign_policy_rule
+msgid "Assignment Policy Rule"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_attachment_count
+msgid "Attachment Count"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_deliverables_line__attachment_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__attachment_ids
+msgid "Attachments"
+msgstr "Tệp đính kèm"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__attribute_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__attribute_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__attribute_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__attribute_ids
+msgid "Attribute"
+msgstr "Thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__attribute_value_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__attribute_value_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__attr_value_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__attribute_value_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__attr_value_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__attr_value_ids
+msgid "Attribute Value"
+msgstr "Giá trị thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Attribute Value..."
+msgstr "Giá trị thuộc tính..."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_attribute_view_form
+msgid "Attribute lines"
+msgstr "Chi tiết thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__attribute_value_id
+msgid "Attribute value"
+msgstr "Giá trị thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Attribute..."
+msgstr "Thuộc tính..."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_attribute
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_attribute
+msgid "Attributes"
+msgstr "Thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_attribute_value
+msgid "Attributes Value"
+msgstr "Giá trị thuộc tính"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_type_form
+msgid "Attributes..."
+msgstr "Thuộc tính..."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__bas_categ_line_id
+msgid "Bas Categ Line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_change_deadline
+msgid "Bas Change Deadline"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_from_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_resource_calendar_attendance__bas_from_date
+msgid "Bas From Date"
+msgstr "Từ ngày"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_invi_button_update_deadline
+msgid "Bas Invi Button Update Deadline"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__bas_limit_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_limit_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_log__bas_limit_time
+msgid "Bas Limit Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_resource_calendar_attendance__bas_minute
+msgid "Bas Minute"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_sla_warn_date
+msgid "Bas Sla Warn Date"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__bas_worked_time
+msgid "Bas Worked Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Budget"
+msgstr "Ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__budget_amount
+msgid "Budget Amount"
+msgstr "Giá trị NS (chưa có VAT)"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_budget_submission_reason
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__budget_submission_reason_id
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_budget_submission_reason
+msgid "Budget Submission Reason"
+msgstr "Lý do trình ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__budget_advance_stop_create
+msgid "Budget advance stop create"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__budget_lines
+msgid "Budget lines"
+msgstr "Chi tiết NS"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__budget_parent_id
+msgid "Budget parent id"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_budget_submission_reason
+msgid "Budget submission reason"
+msgstr "Lý do trình ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_report_tinhhinhxulydvnoibo
+msgid "BÁO CÁO TÌNH HÌNH XỬ LÝ DỊCH VỤ NỘI BỘ"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__default_urgency__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__default_urgency__1
+msgid "Bình thường"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_kind_line_tree
+msgid "Bạn có chắc chắn muốn xóa cấu hình WF này không?"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Bạn phải cáu hình stage từ chối hoàn thành."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Bạn phải cấu hình 1 giai đoạn Lưu trữ"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Bạn phải cấu hình 1 stage có cờ là chờ xác nhận hoàn thành."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Bạn phải hoàn thành subrequest trước khi chuyển trạng thái"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#, python-format
+msgid "Bạn phải nhập người thực hiện trước khi bắt đầu công việc!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#, python-format
+msgid "Bạn phải nhập phòng ban thực hiện trước khi bắt đầu công việc!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_categ_line
+msgid "Bảng cấu hình Loại công việc theo chủ đề"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_sub_stage_line
+msgid "Bảng cấu hình Stage, Route cho sub request theo request type"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_config_type_stage
+msgid "Bảng cấu hình stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_request_type
+msgid "Bảng cấu hình type cms, task, service desk"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_attribute_value_line__condition__eq
+msgid "Bằng"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__can_be_started
+msgid "Can Be Started"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Can not add more line because existed configuration with All"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Can not exist more than 1 configuration with Emergency"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Can not exist more than 1 configuration with Normal"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Can not find calendar"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Can not find start date"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_cancel
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__flag_cancel
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_request_warning_start_view_form_message
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_warning_view_form_message
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_rate_task_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_refuse_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_start_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_waiting_done_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.wizard_open_tag_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.wizard_update_deadline_view_form
+msgid "Cancel"
+msgstr "Hủy"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid ""
+"Cannot move request to this stage: no route.\n"
+"\tRequest: %s\n"
+"\tTo stage id: %s\n"
+"\tTo stage name: %s\n"
+"\tFrom stage name: %s\n"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__categ_line_ids
+msgid "Categ Line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__categ_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__categ_line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_type_form
+msgid "Categories"
+msgstr "Loại công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__categ_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__categ_line_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__categ_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__categ_ids
+msgid "Category"
+msgstr "Loại công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__name
+msgid "Category Name"
+msgstr "Tên loại công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_group_noti
+msgid "Cau hinh nhom user nhan noti theo wf"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_config_type_stage_line
+msgid "Chi tiết"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__condition_value_lines
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_attribute_value_view_form
+msgid "Chi tiết giá trị thuộc tính"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__child_ids
+msgid "Child request type"
+msgstr "Chủ đề con"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_refuse.py:0
+#, python-format
+msgid "Chưa cấu hình trạng thái từ chối"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_group_department.py:0
+#, python-format
+msgid "Chỉ được phép cấu hình 1 phòng ban gắn với 1 nhóm quyền."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_group_department.py:0
+#, python-format
+msgid "Chỉ được phép cấu hình 1 phòng ban là phòng ban chính."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__type_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__type_id
+msgid "Chủ đề"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__code
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__code
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__code
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__code
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__code
+msgid "Code"
+msgstr "Mã"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_attribute.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_category.py:0
+#: model:ir.model.constraint,message:sz2_servicedesk_customize.constraint_request_kind_line_code_uniq
+#, python-format
+msgid "Code must be unique."
+msgstr "Mã phải là duy nhất."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__comment
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__comment
+msgid "Comment"
+msgstr "Ghi chú"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__comment_attitude
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__comment_attitude
+msgid "Comment Attitude"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__code
+msgid "Commitment Code"
+msgstr "Mã"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__commitment_group_id
+msgid "Commitment Group"
+msgstr "Nhóm phí"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__name
+msgid "Commitment Name"
+msgstr "Tên"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__company_id
+msgid "Company"
+msgstr "Công ty"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__company_code
+msgid "Company code"
+msgstr "Mã đơn vị trực thuộc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__company_code_name
+msgid "Company code name"
+msgstr "Tên đơn vị trực thuộc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__completed
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__completed
+msgid "Completed"
+msgstr "Đã hoàn thành"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__compute_time
+msgid "Compute Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__condition
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__condition
+msgid "Condition"
+msgstr "Điều kiện"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_group_users_form2
+msgid "Config security"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_config_type_stage
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__config_type_id
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_config_type_stage
+msgid "Config type stage"
+msgstr "Cấu hình mẫu loại trạng thái"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_type.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_type.py:0
+#, python-format
+msgid "Configuration already exists"
+msgstr "Cấu hình đã tồn tại!"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_refuse_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_waiting_done_form_view
+msgid "Confirm"
+msgstr "Xác nhận"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Continue"
+msgstr "Tiếp tục"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__cost_department_id
+msgid "Cost Department"
+msgstr "Đơn vị chịu chi phí"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.server,name:sz2_servicedesk_customize.action_create_multi_employee
+msgid "Create multi employee"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__create_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__create_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/res_users.py:0
+#, python-format
+msgid ""
+"Current department not config security. Please config security for "
+"department: %s"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__type_ids
+msgid "Công việc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_close.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_close.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_close.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_rate_task.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_rate_task.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_rate_task.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#, python-format
+msgid ""
+"Công việc \"%s\" đang được xử lý. Vui lòng đợi các công việc trên hoàn thành"
+" !"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_warning_start
+msgid "Cảnh báo khi bắt đầu request"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_time_remind
+msgid "Cấu hình mốc thời gian nhắc nhở"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_group_department
+msgid "Cấu hình nhóm quyền theo phòng ban kiêm nghiệm"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_rule_remind
+msgid "Cấu hình rule nhắc nhở"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__data
+msgid "Data"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__day
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__time__day
+msgid "Day"
+msgstr "Ngày"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__deadline_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__deadline_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__deadline_date
+msgid "Deadline"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__deadline_log_ids
+msgid "Deadline Log"
+msgstr "Lịch sử thay đổi SLA"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_rule_remind_line__condition__deadline_exceed
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__condition__deadline_exceed
+msgid "Deadline exceed"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Dealine Log"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.message_request_start__user_id
+msgid "Dear"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__default_create
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage_route__default_create
+msgid "Default create"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__deliverables_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__deliverables_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__deliverables_line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Deliverables"
+msgstr "Danh mục kết quả"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__name
+msgid "Deliverables Line Name"
+msgstr "Loại kết quả"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_hr_department
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__department_id
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_service_generic_service_form
+msgid "Department"
+msgstr "Phòng/Ban"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__user_department_id
+msgid "Department Current"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__partner_department_ids
+msgid "Department Partner"
+msgstr "Phòng ban chủ trì"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_warning.py:0
+#, python-format
+msgid "Department must be unique."
+msgstr "Phòng ban phải là duy nhất."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service__department_ids
+msgid "Departments"
+msgstr "Phòng ban"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__description
+msgid "Description"
+msgstr "Mô tả"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_config_type_stage_view_form
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_kind_line_tree
+msgid "Detail"
+msgstr "Chi tiết"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_rule_remind_view_form
+msgid "Detail rule"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__time_remind_ids
+msgid "Detail time remind"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_sla_rule_view_form_button_config
+#, python-format
+msgid "Details"
+msgstr "Chi tiết"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_mail_channel
+msgid "Discussion Channel"
+msgstr "Kênh thảo luận"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_deliverables_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_worklist_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_assign_policy_rule__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_wizard_assign__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_employee__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_followers__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_category__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_control__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_log__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage_route__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_close__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_resource_calendar_attendance__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__display_name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_mail_followers
+msgid "Document Followers"
+msgstr "Người theo dõi Tài liệu"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_document_type
+msgid "Document type"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__categ_domain_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__department_domain_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__categ_domain_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__department_domain_ids
+msgid "Domain Category"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__stage_domain_ids
+msgid "Domain stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Done"
+msgstr "Hoàn thành"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Each option can only be configured once"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/report_tinhhinhxulydichvunoibo.py:0
+#, python-format
+msgid "Emergency"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_hr_employee
+msgid "Employee"
+msgstr "Nhân viên"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__hr_rate_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__hr_rate_id
+msgid "Employee rate"
+msgstr "Nhân sự đánh giá"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/wizard_pheduyeths.py:0
+#, python-format
+msgid "Error: Could not find template {}"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.server,name:sz2_servicedesk_customize.request_request_auto_start_ir_actions_server
+#: model:ir.cron,cron_name:sz2_servicedesk_customize.request_request_auto_start
+#: model:ir.cron,name:sz2_servicedesk_customize.request_request_auto_start
+msgid "Event: Start Request"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__mail_channel__bas_public__public
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__mail_channel__public__public
+msgid "Everyone"
+msgstr "Mọi người"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__fm_area
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__fm_area
+msgid "FM Area"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__state__fail
+msgid "Fail"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__data
+msgid "File"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__file_name
+msgid "File Name"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__name
+msgid "Filename"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_refuse
+msgid "Flag Refuse"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_follower_ids
+msgid "Followers"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_channel_ids
+msgid "Followers (Channels)"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_partner_ids
+msgid "Followers (Partners)"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_bas_attribute_value__activity_type_icon
+msgid "Font awesome icon e.g. fa-tasks"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__from_date
+msgid "From Date"
+msgstr "Từ ngày"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__from_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__from_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service__from_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_category__from_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__from_active
+msgid "From active"
+msgstr "Hiệu lực từ"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__fund_center_id
+msgid "Fund Center"
+msgstr "Đơn vị nhận NS"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__code
+msgid "Fund Code"
+msgstr "Mã"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__name
+msgid "Fund Name"
+msgstr "Tên"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__fund_type
+msgid "Fund type"
+msgstr "Loại ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_generic_service
+msgid "Generic Service"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_generic_wizard_assign
+msgid "Generic Wizard: Assign"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__condition_value
+msgid "Giá trị"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__group_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__group_department_id
+msgid "Group"
+msgstr "Nhóm quyền"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__group_code
+msgid "Group Code"
+msgstr "Mã nhóm/ đơn vị"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__group_code_name
+msgid "Group Name"
+msgstr "Tên nhóm/ đơn vị"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__channel_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__channel_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Group chat"
+msgstr "Nhóm chat"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_mail_channel
+msgid "Group chat of request"
+msgstr "Nhóm chat"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__group_department_ids
+msgid "Group department"
+msgstr "Nhóm quyền theo phòng ban"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__4
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__4
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__4
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__4
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__4
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__4
+msgid "High"
+msgstr "Cao"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__time__hour
+msgid "Hour"
+msgstr "Giờ"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_deliverables_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_worklist_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_assign_policy_rule__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_wizard_assign__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_employee__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_followers__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_category__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_control__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_log__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage_route__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_close__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_resource_calendar_attendance__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__id
+msgid "ID"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_exception_icon
+msgid "Icon"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_bas_attribute_value__activity_exception_icon
+msgid "Icon to indicate an exception activity."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_needaction
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_unread
+msgid "If checked, new messages require your attention."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_has_error
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_has_sms_error
+msgid "If checked, some messages have a delivery error."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_stage_route__start
+msgid "If set, then this route will start request"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_wizard_start__require_response
+msgid "If set, then user will be asked for comment on this route"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.server,name:sz2_servicedesk_customize.bas_ir_cron_inactive_by_to_active_ir_actions_server
+#: model:ir.cron,cron_name:sz2_servicedesk_customize.bas_ir_cron_inactive_by_to_active
+#: model:ir.cron,name:sz2_servicedesk_customize.bas_ir_cron_inactive_by_to_active
+msgid "Inactive Category, Type, worklist ..vv by to Active"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__fund_type__internal_budget
+msgid "Internal Budget"
+msgstr "Trong ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__mail_channel__bas_public__private
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__mail_channel__public__private
+msgid "Invited people only"
+msgstr "Chỉ người được mời"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_is_follower
+msgid "Is Follower"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__is_request_budget
+msgid "Is budget type"
+msgstr "Là loại ngân sách"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_request__flag_approved
+msgid "Is request on this stage approved?"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_request__started
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_stage__started
+msgid "Is request on this stage started?"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Join chat"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/generic_assign_policy_rule.py:0
+#: code:addons/sz2_servicedesk_customize/models/generic_assign_policy_rule.py:0
+#: code:addons/sz2_servicedesk_customize/models/generic_assign_policy_rule.py:0
+#: code:addons/sz2_servicedesk_customize/models/generic_assign_policy_rule.py:0
+#, python-format
+msgid ""
+"Không được phép tồn tại 2 dòng có dữ liệu Loại công việc, Mã đơn vị cơ sở, "
+"Giai đoạn, Phòng ban, Người thực hiện giống nhau"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__default_urgency__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__default_urgency__2
+msgid "Khẩn cấp"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__kind_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__kind_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__kind_id
+msgid "Kind"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_kine_line_view
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_kine_line_view_noti
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__kind_line_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__kind_line_id
+msgid "Kind Line"
+msgstr "WorkFlow"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind__kind_line_count
+msgid "Kind Line Count"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_kine_line_tag_view
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__tag_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__tag_ids
+msgid "Kind Line Tag"
+msgstr "Chi tiết WorkFlow"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__kind_line_ids
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_kine_line_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_kind_line_view_form_noti
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_kind_line_form
+msgid "Kind line"
+msgstr "Cấu hình WorkFlow"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.sla_rule_tag_line_view_form_config
+msgid "Kind line tag"
+msgstr "Chi tiết Cấu hình WF"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind__kind_line_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__kind_line_id
+msgid "Kinds line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__print_type__landscape
+msgid "Landscape Orientation"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_deliverables_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_worklist_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_assign_policy_rule____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_wizard_assign____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_employee____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_followers____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_category____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_control____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_log____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage_route____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_close____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_res_users____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_resource_calendar_attendance____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet____last_update
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline____last_update
+msgid "Last Modified on"
+msgstr "Sửa lần cuối vào"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__write_uid
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_budget_submission_reason__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_commitment_group__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_fund_center__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_pheduyet__write_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__limit_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__limit_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__limit_time
+msgid "Limit Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__line_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__line_ids
+msgid "Line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_sla_rule__line_tag_ids
+msgid "Line Tag"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__2
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__2
+msgid "Low"
+msgstr "Thấp"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__category_id
+msgid "Loại công việc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_document_type
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__document_type_id
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_document_type
+msgid "Loại hồ sơ"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__type_validation
+msgid "Loại thẩm định"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__is_budget_advance
+msgid "Là HS tạm ứng NS"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__is_budget_additional
+msgid "Là NS bổ sung"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__is_number_value
+msgid "Là giá trị dạng số"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__is_submission_group
+msgid "Là nhóm trình"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__reason_reject
+msgid "Lí do từ chối"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__reason_reject_sla
+msgid "Lí do từ chối SLA"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__reason_validation
+msgid "Lý do thẩm định"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__reason_reject
+msgid "Lý do từ chối"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_attribute_value_line__condition__gt
+msgid "Lớn hơn"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_attribute_value_line__condition__gt_or_eq
+msgid "Lớn hơn hoặc bằng"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_expert
+msgid "SZ: Chuyên viên"
+msgstr "SZ_Chuyên viên"
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_leader
+msgid "SZ: Lãnh Đạo"
+msgstr "SystemZ_Lãnh đạo"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_main_attachment_id
+msgid "Main Attachment"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__is_main_department
+msgid "Main department"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_has_error
+msgid "Message Delivery error"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_ids
+msgid "Messages"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__method_receive_info
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__method_receive_info
+msgid "Method receive info"
+msgstr "Phương thức NTT"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Missing parameter"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Missing parameter start_time and work_line_id"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_ntt
+msgid "SZ: NTT"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_pd
+msgid "SZ: PD"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_ph
+msgid "SZ: PH"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_department_manager
+msgid "SZ: Quản lý"
+msgstr "SZ_Quản lý"
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_thcv
+msgid "SZ: THCV"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_td
+msgid "SZ: TĐ"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_ttk
+msgid "SZ: Tổ thư ký"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_dmtn
+msgid "SZ: ĐMTN"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.bas_group_dx
+msgid "SZ: Đề xuất"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__root_document
+msgid "Mã HS ngân sách gốc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_unit_code
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_assign_policy_rule__unit_code_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__unit_code_id
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_unit_code
+msgid "Mã đơn vị cơ sở"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_waiting_done
+msgid "Mời người đánh giá"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_type__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__name
+msgid "Name"
+msgstr "Tên"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.constraint,message:sz2_servicedesk_customize.constraint_request_kind_line_name_uniq
+msgid "Name must be unique."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__name_request
+msgid "Name request"
+msgstr "Tên yêu cầu"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind__name
+msgid "Name rule"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__deadline_date
+msgid "New Deadline"
+msgstr "Deadline mới"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_date_deadline
+msgid "Next Activity Deadline"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_summary
+msgid "Next Activity Summary"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_type_id
+msgid "Next Activity Type"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__next_stage_ids
+msgid "Next Stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/wizard_update_dateline.py:0
+#, python-format
+msgid "Ngày cảnh báo không được phép lớn hơn ngày deadline!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__approver
+msgid "Người duyệt"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_group_noti_view_form
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_kind_line_view_form_noti
+msgid "Người dùng"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__service_ids
+msgid "Nhóm chức năng"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_group_noti
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__group_noti_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__group_noti_ids
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_group_noti
+msgid "Nhóm nhận thông tin"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_kind_line_tree
+msgid "Nhận thông tin"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Nhận thông tin tại task"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_attribute_value_line__condition__lt
+msgid "Nhỏ hơn"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_attribute_value_line__condition__lt_or_eq
+msgid "Nhỏ hơn hoặc bằng"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/report_tinhhinhxulydichvunoibo.py:0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__3
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__3
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__3
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__3
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__3
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__3
+#, python-format
+msgid "Normal"
+msgstr "Bình thường"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__security_level__not_security
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__security_level__not_security
+msgid "Not Security"
+msgstr "Không bảo mật"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__state__not_send
+msgid "Not send"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__0
+msgid "Not set"
+msgstr "Chưa chọn"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_rule_remind_line__condition__not_start
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__condition__not_start
+msgid "Not start"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__note
+msgid "Note"
+msgstr "Ghi chú"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__number
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__number
+msgid "Number (%)"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_needaction_counter
+msgid "Number of Actions"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_has_error_counter
+msgid "Number of errors"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_needaction_counter
+msgid "Number of messages which requires an action"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_has_error_counter
+msgid "Number of messages with delivery error"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__message_unread_counter
+msgid "Number of unread messages"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_request_warning_start_view_form_message
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_warning_view_form_message
+msgid "OK"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__deadline_log__state__offer
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.wizard_update_deadline_view_form
+msgid "Offer"
+msgstr "Đề xuất"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__old_deadline_date
+msgid "Old Deadline"
+msgstr "Deadline cũ"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__old_stage_active
+msgid "Old stage"
+msgstr "Giai đoạn trước khi tạm dừng"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid ""
+"Only one of the flags can be ticked: Receive Information / Cancel / "
+"Approved. Do not tick these flags at the same time."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_sla_rule_view_form_button_config
+msgid "Open config"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_sla_rule_view_form_button_config
+msgid "Open tag config"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_wizard_open_tag
+msgid "Open tag form"
+msgstr "Chi tiết"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__org_level
+msgid "Org level"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__original_request_id
+msgid "Original Request"
+msgstr "Yêu cầu gốc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__parent_id
+msgid "Parent"
+msgstr "Chủ đề cha"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__parent_domain_ids
+msgid "Parent Domain"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__parent_path
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__parent_path
+msgid "Parent Path"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__parent_stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__parent_stage_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__parent_id
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_bas_search
+msgid "Parent Stage"
+msgstr "Giai đoạn cha"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_stage__parent_id
+msgid "Parent stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_type_form
+msgid "Parent..."
+msgstr "Chủ đề cha..."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__personal_attitude
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__personal_attitude
+msgid "Personal Attitude"
+msgstr "Thái độ nhân sự"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__personal_responsible_id
+msgid "Personal Responsible"
+msgstr "Nhân sự phụ trách"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_group_users_form2
+msgid "Phân quyền theo phòng ban"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__print_type__portrait
+msgid "Portrait Orientation"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__prepare_close
+msgid "Prepare Close"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__preview_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Preview sub task"
+msgstr "Xem trước tác vụ"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Print"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__print_type
+msgid "Print type"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__default_urgency
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__default_urgency
+msgid "Priority Level"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__bas_public
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__public
+msgid "Privacy"
+msgstr "Tính riêng tư"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__progress_rate
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__progress_rate
+msgid "Progress Rate"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_project_request_request_form
+msgid "Project..."
+msgstr "Dự án ..."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__user_id
+msgid "Proponent"
+msgstr "Người đề xuất"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__quality_of_work
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__quality_of_work
+msgid "Quality"
+msgstr "Chất lượng công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_warning__rate
+msgid "Rate (%)"
+msgstr "Tỷ lệ ghi khẩn (%)"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Rate invitation task"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Rate task"
+msgstr "Đánh giá công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_reason
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__reason
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__reason_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__reason
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_reason
+msgid "Reason"
+msgstr "Lí do ghi khẩn"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__name
+msgid "Reason for change"
+msgstr "Lý do thay đổi"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__reason
+msgid "Reason for refusal"
+msgstr "Lý do từ chối"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_assignment__type__reassign
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Reassign"
+msgstr "Phân công"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__reassign_from_user_id
+msgid "Reassign From User"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__receive_info
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__receive_info
+msgid "Receive Information"
+msgstr "Nhận thông tin"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_kind_line_tag__method_receive_info__receive_info_full
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__method_receive_info__receive_info_full
+msgid "Receive info full"
+msgstr "Nhận thông tin đầy đủ"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_kind_line_tag__method_receive_info__receive_info_generic
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__method_receive_info__receive_info_generic
+msgid "Receive info generic"
+msgstr "Nhận thông tin tổng quát"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__department_id
+msgid "Reception Department"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_assignment__type__refuse
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+#, python-format
+msgid "Refuse"
+msgstr "Từ chối"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__deadline_log__state__refuse
+msgid "Refuse "
+msgstr "Từ chối"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__refuse_done
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__refuse_done
+msgid "Refuse done"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_reject
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__flag_reject
+msgid "Reject"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_assignment__type__reject_task
+msgid "Reject Task"
+msgstr "Từ chối công việc"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Remind"
+msgstr "Nhắc nhở"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__report_name
+msgid "Report Name"
+msgstr "Tên báo cáo"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_request
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_mail_channel__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_rate_task__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_refuse__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_waiting_done__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_warning_start__request_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__request_id
+msgid "Request"
+msgstr "Nội dung"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Request %s successfully started!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__request_assign_ids
+msgid "Request Assign"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_request_budget
+msgid "Request Budget"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_category
+msgid "Request Category"
+msgstr "Loại công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__r_department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__r_department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__r_department_id
+msgid "Request Department"
+msgstr "Phòng ban yêu cầu"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_type_form
+msgid "Request Department..."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_mail_channel__request_mail_channel_ids
+msgid "Request Mail Channel"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_sla_control
+msgid "Request SLA Control"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_sla_log
+msgid "Request SLA Log"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_sla_rule_line
+msgid "Request SLA Rule Line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_sla_rule
+msgid "Request SLA rule"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_stage
+msgid "Request Stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_stage_route
+msgid "Request Stage Route"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_type
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__type_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__request_type_id
+msgid "Request Type"
+msgstr "Chủ đề"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_close
+msgid "Request Wizard: Close"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_refuse
+msgid "Request Wizard: Refuse"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_start
+msgid "Request Wizard: Start"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_budget
+msgid "Request budget"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_kind
+msgid "Request kind"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_kind_line
+msgid "Request kind line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Request type: %s and Attribute: %s and Department: %s already exists"
+msgstr "Chủ đề: %s và thuộc tính: %s và phòng ban: %s đã tồn tại."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__require_complete
+msgid "Require Complete"
+msgstr "Bắt buộc hoàn thành"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__require_response
+msgid "Require Response"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__residual_amount
+msgid "Residual Amount"
+msgstr "GT còn lại"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__response_text
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_start_form_view
+msgid "Response"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_start.py:0
+#, python-format
+msgid "Response text is required!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_start_form_view
+msgid "Response..."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__activity_user_id
+msgid "Responsible User"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_deliverables_line__result
+msgid "Result"
+msgstr "Nội dung kết quả"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.bas_action_request_stage_route
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__route_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__route_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__sub_route_ids
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_request_stage_route
+msgid "Route"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_config_type_stage.py:0
+#, python-format
+msgid "Route phải có trạng thái kết thúc!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_rule_remind
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_rule_remind
+msgid "Rule Remind"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__rule_remind_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__rule_remind_id
+msgid "Rule remind"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__bas_config_stage_id
+msgid "Sample config"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__security_level__security
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__security_level__security
+msgid "Security"
+msgstr "Bảo mật"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__security_level
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__security_level
+msgid "Security Level"
+msgstr "Mức độ bảo mật"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__state__send
+msgid "Send"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_rule_remind_line__send_mail_manager
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__send_mail_manager
+msgid "Send mail manager"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.server,name:sz2_servicedesk_customize.bas_time_remind_send_mail_ir_actions_server
+#: model:ir.cron,cron_name:sz2_servicedesk_customize.bas_time_remind_send_mail
+#: model:ir.cron,name:sz2_servicedesk_customize.bas_time_remind_send_mail
+msgid "Send mail remind request"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_rate_task_form_view
+msgid "Send rate"
+msgstr "Gửi đánh giá"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__sequence
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__sequence
+msgid "Sequence"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__service_id
+msgid "Service"
+msgstr "Nhóm chức năng"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__short_name
+msgid "Short name"
+msgstr "Nội dung hồ sơ/ tờ trình (đồng bộ sang SAP)"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__sla_rule_id
+msgid "Sla Rule"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_config_type_stage_line__stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_preview_sub_task__stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_open_tag_form__stage_id
+msgid "Stage"
+msgstr "Giai đoạn"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__stage_waiting_done
+msgid "Stage Waiting Done"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.bas_action_request_stage
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__stage_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__sub_stage_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__stage_ids
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_request_stage
+msgid "Stages"
+msgstr "Giai đoạn"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_warning.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_request_wizard_start
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_wizard_start_form_view
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+#, python-format
+msgid "Start"
+msgstr "Bắt đầu"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_wizard_start__start_route_id
+msgid "Start as"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__started
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__started
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage_route__start
+#: model:request.event.type,name:sz2_servicedesk_customize.request_event_type_started
+msgid "Started"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__state
+msgid "State"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__state
+msgid "Status"
+msgstr "Trạng thái"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_bas_attribute_value__activity_state
+msgid ""
+"Status based on activities\n"
+"Overdue: Due date is already passed\n"
+"Today: Activity date is today\n"
+"Planned: Future activities."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__child_stage_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__step
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__child_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__step
+msgid "Step"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__stop_create_flag
+msgid "Stop create"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__sub_bas_limit_time
+msgid "Sub Bas Limit Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__sub_stage_line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_view_request_type_form
+msgid "Sub stage"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_budget__department_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__submission_department_id
+msgid "Submission Unit"
+msgstr "Đơn vị trình"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_hr_department__attribute_value_ids
+msgid "Submission group"
+msgstr "Nhóm trình"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Subrequest"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__synchronize_sap_flag
+msgid "Synchronize SAP"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__tag_id
+msgid "Tag"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__tag_line_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_sla_rule_tag_line__tag_line_ids
+msgid "Tag Line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__user_id
+msgid "Task Assignor"
+msgstr "Người giao việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__recipient_id
+msgid "Task Recipient"
+msgstr "Người nhận việc"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/mail_channel.py:0
+#, python-format
+msgid "The chat feature is not available when the job is closed!"
+msgstr "Tính năng chat không khả dụng khi đã đóng công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.constraint,message:sz2_servicedesk_customize.constraint_commitment_group_code_uniq
+#: model:ir.model.constraint,message:sz2_servicedesk_customize.constraint_fund_center_code_uniq
+msgid "The code must be unique !"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__department_ids
+msgid "The department sent the request"
+msgstr "Phòng ban gửi tạo yêu cầu"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_attribute_value.py:0
+#: code:addons/sz2_servicedesk_customize/models/bas_reason.py:0
+#: code:addons/sz2_servicedesk_customize/models/generic_service.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_category.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_type.py:0
+#, python-format
+msgid "The from active must be lower than to active."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__s_user_ids
+msgid "The person in charge of the work"
+msgstr "Người chủ trì"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_attribute_value.py:0
+#: code:addons/sz2_servicedesk_customize/models/bas_reason.py:0
+#: code:addons/sz2_servicedesk_customize/models/generic_service.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_category.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_type.py:0
+#, python-format
+msgid "The to active must be greater than to day."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid "There is already a stage that has been flagged as Approved"
+msgstr "Đã tồn tại 1 giai đoạn được gắn cờ là Phê duyệt."
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid "There is already a stage that has been flagged as Receive Information"
+msgstr "Đã tồn tại 1 giai đoạn được gắn cờ là Nhận thông tin."
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid "There is already a stage that has been flagged as Validation"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid "There is already a stage that has been flagged as refuse done"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_stage_route.py:0
+#, python-format
+msgid "There is already a stage that has been flagged as waiting done"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_mail_channel__bas_public
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_mail_channel__public
+msgid ""
+"This group is visible by non members. Invisible groups can add members "
+"through the invite button."
+msgstr ""
+"Nhóm này có thể được thấy bởi những người không phải là thành viên. "
+"Invisible groups can add members through the invite button."
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__flag_validation
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__flag_validation
+msgid "Thẩm định"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_time_remind__time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__time
+msgid "Time"
+msgstr "Thời gian"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Time of change"
+msgstr "Thời gian thay đổi"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__time_rate
+msgid "Time rate"
+msgstr "Thời gian đánh giá"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_title_request
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_title_request__name
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__title_request_id
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_title_request
+msgid "Title Request"
+msgstr "Tiêu đề công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_title_request
+msgid "Tiêu đề công việc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_report_tinhhinhxulydvnoibo__to_date
+msgid "To Date"
+msgstr "Đến ngày"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value__to_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_reason__to_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_generic_service__to_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_category__to_active
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_type__to_active
+msgid "To active"
+msgstr "Hiệu lực đến"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__total_advance_amount
+msgid "Total advance amount"
+msgstr "Tổng tiền tạm ứng"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__total_bqlg_approve_amount
+msgid "Total approve amount"
+msgstr "Tổng tiền BQLG duyệt"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__total_budget_amount
+msgid "Total budget amount"
+msgstr "Tổng giá trị NS"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/bas_config_type_stage.py:0
+#, python-format
+msgid "Trạng thái phải có bắt đầu!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_categ_line__request_type_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_sub_stage_line__request_type_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_assignment__type
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__request_type_id
+msgid "Type"
+msgstr "Chủ đề"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_bas_attribute_value__activity_exception_decoration
+msgid "Type of the exception activity on record."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_document_type__name
+msgid "Tên"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_unit_code__name
+msgid "Tên mã đơn vị cơ sở"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__name
+msgid "Tên nhóm"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__default_urgency__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__default_urgency__0
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__report_tinhhinhxulydvnoibo__security_level__0
+msgid "Tất cả"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__total_approved_amount
+msgid "Tổng NS đã duyệt"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__total_residual_amount
+msgid "Tổng tiền còn lại"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid ""
+"Tổng tiền ngân sách phê duyệt đang vượt quá giá trị trình ngân sách trên hồ "
+"sơ cha!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid ""
+"Tổng tiền ngân sách đang sai giá trị cho phép theo Giá trị thuộc tính của "
+"WF!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__type_validation__reject
+msgid "Từ chối"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_unread
+msgid "Unread Messages"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__message_unread_counter
+msgid "Unread Messages Counter"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "Update Deadline"
+msgstr "Đề xuất đổi SLA"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.wizard_update_deadline_action
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Update Deadline Date"
+msgstr "Đề xuất đổi SLA"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__user_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_noti__user_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__user_ids
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__user_ids
+msgid "User"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_res_users
+msgid "Users"
+msgstr "Người dùng"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__valid_date
+msgid "Valid date"
+msgstr "Ngày hiệu lực"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__5
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__5
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__5
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__5
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__5
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__5
+msgid "Very High"
+msgstr "Rất cao"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__personal_attitude__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__progress_rate__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__quality_of_work__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__personal_attitude__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__progress_rate__1
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_wizard_rate_task__quality_of_work__1
+msgid "Very Low"
+msgstr "Rất thấp"
+
+#. module: sz2_servicedesk_customize
+#: model:res.groups,name:sz2_servicedesk_customize.group_superpower
+msgid "View Invisible Menu"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_rate_task.py:0
+#, python-format
+msgid ""
+"Vui lòng xác nhận hoàn thành danh mục kết quả trước khi hoàn thành công "
+"việc!"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_group_department__job_id
+msgid "Vị trí"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__waiting_done
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_stage__waiting_done
+msgid "Waiting confirm done"
+msgstr "Chờ xác nhận hoàn thành"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__bas_time_remind__state__waiting_send
+msgid "Waiting send"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_deadline_log__warn_date
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_wizard_update_deadline__warn_date
+msgid "Warn Date"
+msgstr "Thời gian bắt đầu"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__warn_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__warn_time
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__warn_time
+msgid "Warn Time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#: model:ir.actions.act_window,name:sz2_servicedesk_customize.action_bas_warning
+#: model:ir.ui.menu,name:sz2_servicedesk_customize.menu_bas_warning
+#, python-format
+msgid "Warning"
+msgstr "Cảnh báo ghi khẩn"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__website_message_ids
+msgid "Website Messages"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,help:sz2_servicedesk_customize.field_request_kind_line__website_message_ids
+msgid "Website communication history"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_mail_channel_view_form
+msgid "Who can follow the group's activities?"
+msgstr "Ai có thể theo dõi các hoạt động của nhóm này?"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_wizard_open_tag_form
+msgid "Wizard open tag form"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_resource_calendar_attendance
+msgid "Work Detail"
+msgstr "Chi tiết Công việc"
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Work Evaluating"
+msgstr "Đánh giá công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__work_progress
+msgid "Work Progress"
+msgstr "Tiến độ công việc"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Working Hours"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_kind_line_tag_line__sla_calendar_id
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__kind_line_tag_line__compute_time__calendar
+msgid "Working time"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line__worklist_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_kind_line_tag__worklist_id
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__worklist_line_ids
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.view_request_request_form_add_kindline
+msgid "Worklist"
+msgstr "Danh mục công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__name
+msgid "Worklist Name"
+msgstr "Chi tiết công việc"
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_request_worklist_line__result
+msgid "Worklist Result"
+msgstr "Kết quả mong muốn"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "Wrong parameter in function _get_deadline_date"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "You can not configure general application with normal , emergency"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "You can only configure normal and emergency or general application"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_request.py:0
+#, python-format
+msgid "You have to configure 1 Stage Cancel"
+msgstr "Bạn phải cấu hình 1 Giai đoạn Hủy"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/wizzard/request_wizard_rate_task.py:0
+#, python-format
+msgid "You have to configure 1 Stage Closed"
+msgstr "Bạn phải cấu hình 1 giai đoạn hoàn thành"
+
+#. module: sz2_servicedesk_customize
+#: code:addons/sz2_servicedesk_customize/models/request_kind_line.py:0
+#, python-format
+msgid "You must configure normal and emergency"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.message_request_start__user_id
+msgid "Your request"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_attribute_value_line
+msgid "attribute value line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_attribute
+msgid "bas.attribute"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_attribute_line
+msgid "bas.attribute.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_attribute_value
+msgid "bas.attribute.value"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_deliverables_line
+msgid "bas.deliverables.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_preview_sub_task
+msgid "bas.preview.sub.task"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_reason
+msgid "bas.reason"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_request_deliverables_line
+msgid "bas.request.deliverables.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_request_worklist_line
+msgid "bas.request.worklist.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_rule_remind_line
+msgid "bas.rule.remind.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_unit_code
+msgid "bas.unit.code"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_warning
+msgid "bas.warning"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_bas_worklist_line
+msgid "bas.worklist.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.request_sla_rule_view_form_button_config
+msgid "button cho khanh bam chi dung 1 lan, nho back up db + test truoc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.bas_hr_department_form_view_service
+msgid "button cho update nhom trinh, nho test ky trc khi dung"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_commitment_group
+msgid "commitment.group"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_deadline_log
+msgid "deadline.log"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_fund_center
+msgid "fund.center"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model_terms:ir.ui.view,arch_db:sz2_servicedesk_customize.message_request_start__user_id
+msgid "has been started."
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_kind_line_tag_line
+msgid "kind.line.tag.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_assignment
+msgid "request.assignment"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_kind_line_tag
+msgid "request.kind.line.tag"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_sla_rule_tag_line
+msgid "sla.rule.tag.line"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_wizard_pheduyet
+msgid "wizard.pheduyet"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_wizard_update_deadline
+msgid "wizard.update.deadline"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_bas_attribute_value_line__condition
+msgid "Điều kiện"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model,name:sz2_servicedesk_customize.model_request_wizard_rate_task
+msgid "Đánh giá công việc"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__contract_unit
+msgid "Đơn vị ký HĐ"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields,field_description:sz2_servicedesk_customize.field_request_request__partner
+msgid "Đối tác"
+msgstr ""
+
+#. module: sz2_servicedesk_customize
+#: model:ir.model.fields.selection,name:sz2_servicedesk_customize.selection__request_request__type_validation__ok
+msgid "Đồng ý"
+msgstr ""

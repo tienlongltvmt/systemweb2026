@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="generic_assign_wizard_form_inherit" model="ir.ui.view">
+        <field name="name">generic.assign.wizard.form.inherited</field>
+        <field name="model">generic.wizard.assign</field>
+        <field name="inherit_id" ref="generic_assignment.generic_assign_wizard_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='assign_user_id']" position="before">
+                <field name="assign_department_id"
+                       attrs="{'invisible': [('assign_type', '!=', 'user')],
+                               'required': [('assign_type', '=', 'user')]}"
+                       options="{'create': false, 'create_edit': false}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

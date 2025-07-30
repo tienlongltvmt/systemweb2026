@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="sz_user_roles.res_roles_general_manager" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_personal')),
+                    (4, ref('ai_request_rating_report.res_permissions_report_rating_department'))]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_employee" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_personal'))]"/>
+        </record>
+
+        <record id="res_roles_reporting_region_manager" model="res.roles">
+            <field name="name">Rating Report: Lãnh đạo Vùng/Khối</field>
+            <field name="code">RATING_REPORT_REGION_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_personal')),
+                          (4, ref('ai_request_rating_report.res_permissions_report_rating_department')),
+                          (4, ref('ai_request_rating_report.res_permissions_report_rating_region'))]"/>
+        </record>
+
+        <record id="res_roles_reporting_company_manager" model="res.roles">
+            <field name="name">Rating Report: Lãnh đạo Tập đoàn</field>
+            <field name="code">RATING_REPORT_COMPANY_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_request_rating_report.res_permissions_report_rating_personal')),
+                          (4, ref('ai_request_rating_report.res_permissions_report_rating_department')),
+                          (4, ref('ai_request_rating_report.res_permissions_report_rating_region')),
+                          (4, ref('ai_request_rating_report.res_permissions_report_rating_group'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="voc_category_detail_tree_view" model="ir.ui.view">
+            <field name="name">Assessment Category Detail - Tree View</field>
+            <field name="model">voc.ass_category.detail</field>
+            <field name="arch" type="xml">
+                <tree editable="bottom">
+                    <field name="category_id"/>
+                    <field name="period_id"/>
+                    <field name="department_id"/>
+                    <field name="status"/>
+                    <field name="status_adjusted"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_category_detail_view_action" model="ir.actions.act_window">
+            <field name="name">Categories Detail</field>
+            <field name="res_model">voc.ass_category.detail</field>
+            <field name="view_mode">tree</field>
+        </record>
+
+
+    </data>
+</odoo>

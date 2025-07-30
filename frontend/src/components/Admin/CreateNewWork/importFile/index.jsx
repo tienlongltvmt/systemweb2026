@@ -1,0 +1,371 @@
+// import { UploadFileHelper } from '@helpers/';
+import DialogComponent from '@helpers/DialogComponent';
+import { Box, Button, Grid } from '@material-ui/core';
+import React, { useEffect, useState } from 'react';
+import useStyles from './styles';
+import ImportExcel from '@helpers/GroupButton/importExcel';
+import { useDropzone } from 'react-dropzone';
+import iconClose from '@assets/icon/iconClose.svg';
+import { getTokenAzure, getUserInfoAruze } from '@commons/storage';
+import { axiosBodyToAPI } from '@services/axiosServices';
+import { API_IMPORT_EXCEL_WORK } from '@services/types/apiEndPoint';
+import { LoadingHelper } from '@helpers/';
+import SuccessIcon from '@assets/icon/SuccessIcon.svg';
+import ErrorIcon from '@assets/icon/ErrorIcon.svg';
+import { API_DOWNLOAD_ERROR_FILE } from '@types/apiEndPoint';
+import axios from 'axios';
+import { toastSuccess ,toastFail } from '@commons/utils';
+
+function PopupImportFile({
+    handleSubmit,
+    title,
+}) {
+    const [listFile, setListFile] = useState([]);
+    const [open, setOpen] = useState(false);
+    const classes = useStyles();
+    const [hasError, setHasError] = useState(false);
+    const [listErrorsFile, setListErrorsFile] = useState([]);
+    const [listFileErrorType, setListFileErrorType] = useState([]);
+    const [openPopupResult, setOpenPopResult] = useState(false);
+    const [statusImport, setStatusImport] = useState();
+    const [resultImport, setResultImport] = useState();
+    const [isLoading, setIsLoading] = useState(false);
+    const userInfoAruze = getUserInfoAruze();
+    const typeFileAccept = '.xls, .xlsx';
+    const listAllowTypeFile = [
+        'application/excel',
+        'application/vnd.ms-excel',
+        'application/x-excel',
+        'application/x-msexcel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    ]; 
+    const onCloseDialog = () => {
+        setOpen(false);
+        setOpenPopResult(false);
+        setListFile([]);
+        setListErrorsFile([]);
+        setStatusImport([]);
+        setHasError([]);
+    };
+    const handleClick = () => {
+        setOpen(true);
+    };
+
+    const { getRootProps, getInputProps } = useDropzone({
+        maxFiles: 100,
+        accept: listAllowTypeFile ? listAllowTypeFile : typeFileAccept,
+        multiple: false,
+        onDrop: acceptedFiles => {
+            const listAcceptFiles = [];
+            const listErrorFiles = [];
+            const listErrorType = [];
+
+            if (!_.isEmpty(acceptedFiles)) {
+                acceptedFiles.map(item => {
+                    if (item.size > 10485760) {
+                        listErrorFiles.push(item);
+                    } else {
+                        listAcceptFiles.push(item);
+                    }
+                    if (typeFileAccept &&
+                        item.type !== 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+                        setHasError(true);
+                    }
+                });
+
+                setListErrorsFile(listErrorFiles);
+                setListFile(acceptedFiles);
+
+
+            }
+        }
+    });
+
+    const deleteFile = (data) => {
+        setListFile(listFile.filter((item) => item.lastModified !== data.lastModified));
+    };
+ 
+    const deleteFileEror = (data) => {
+        setListErrorsFile(listErrorsFile.filter((item) => item.name !== data.name));
+    };
+
+   const submitFile = () => {
+       setIsLoading(true);
+   }
+   useEffect(() => {
+    if(listFile.length > 0 && isLoading){
+      const paramRequest = new FormData();
+      paramRequest.append('login', userInfoAruze.login);
+      for (let i = 0; i < listFile.length; i++) {
+        paramRequest.append('file', listFile[i]);
+      }
+      axiosBodyToAPI("POST", API_IMPORT_EXCEL_WORK, paramRequest).then(response => {
+          let resultImportResponse = response.data;
+          if(response.data?.RESULT === 'SUCCESS'){
+            setOpenPopResult(!openPopupResult);
+            setResultImport(resultImportResponse);
+            setStatusImport('success');
+            toastSuccess(response?.data?.result?.MESSAGE || 'nhập dữ liệu thành công')
+        } else {
+            setOpenPopResult(!openPopupResult);
+            setStatusImport('error');
+            setResultImport(resultImportResponse);
+        }
+      })
+      .catch((err)=>{
+        toastFail("Đã có lỗi xảy ra khi import file")
+      })
+      .finally(() => {
+          setIsLoading(false)
+      })
+    }
+   }, [isLoading, listFile])
+
+  
+   const downloadErrorFile = () => {
+    // add action loading for import error file
+    setIsLoading(true)
+    const error_id = resultImport?.error_id;
+    if (error_id) {
+      if (listFile && listFile.length > 0) {
+        const emailLogin = userInfoAruze?.login;
+        const formDataUpload = new FormData();
+        formDataUpload.append('login', emailLogin);
+        formDataUpload.append('error_id', error_id);
+        const xAccessToken = getTokenAzure() ? getTokenAzure() : '';
+        const headers = {
+          Authorization: `Bearer ${xAccessToken}`,
+          'Content-Type': 'application/json',
+        };
+        axios({
+          url: API_DOWNLOAD_ERROR_FILE,
+          method: 'POST',
+          data: formDataUpload,
+          headers: headers,
+          responseType:'blob',
+        }).then((response) => {
+          const url = window.URL.createObjectURL(new Blob([response.data]));
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', 'error_file.xlsx'); //or any other extension
+          document.body.appendChild(link);
+          link.click();
+          setOpen(false);
+          // setFileUpload([]);
+          setOpenPopResult(false);
+        }).finally(()=>{
+      // break if done promise func
+        setIsLoading(false)
+        });
+      } else {
+      // break if error
+        setIsLoading(false)
+        toastFail('Có lỗi xảy ra trong quá trình download, vui lòng thử lại sau!');  
+      }
+    }else{
+      // break if not error
+      setIsLoading(false)
+    }
+  };
+  const handleClose = () => {
+    setIsLoading(false)
+  }
+    return (
+        <span>
+            <ImportExcel onClick={handleClick} />
+            <DialogComponent
+                openDialog={open}
+                handleSubmit={handleSubmit}
+                onCloseDialog={onCloseDialog}
+                dialogTitle={title}
+                actionBottom={false}
+            >
+                <LoadingHelper openDialog={isLoading} onCloseDialog={handleClose} />
+                <Grid item container className={classes.formImport} spacing={1}>
+                    <Grid md={12} xs={12} item className={classes.fileSelect}>
+                        <Grid item container>
+                            <Grid item md={12} xs={12}>
+                                <input
+                                    type="file"
+                                    id="button-file"
+                                    hidden
+                                    {...getInputProps()}
+                                    accept={typeFileAccept ? typeFileAccept : '*'}
+                                    multiple={false}
+                                // ref={uploadFileRef}
+                                // fix hard code
+                                // style={styleInputUploadFile}
+                                />
+                                <label htmlFor="button-file">
+                                    {
+
+                                        <Box className={classes.boxFile}>
+                                            <fieldset className={classes.fieldsetCustom}>
+                                                <Box className={classes.boxAttachment}>
+                                                    <Box className={classes.titleChooseFile}>Chọn file</Box>
+                                                </Box>
+                                            </fieldset>
+                                        </Box>
+
+                                    }
+                                </label>
+                            </Grid>
+                        </Grid>
+                        <Box style={{ marginTop: 22, marginLeft: 27 }}>
+                            {listErrorsFile && listErrorsFile.length > 0 && (
+                                <div style={{ marginBottom: 5 }}>
+                                    {listErrorsFile.map((file, index) => (
+                                        <Box className={classes.groupFile} key={index}>
+                                            <Box
+                                                className={classes.nameFileError}
+                                                style={customStyleName}
+                                            >
+                                                {file?.name} &nbsp; {'=> file vuot qua 10MB'}
+                                            </Box>
+                                            {
+                                                timeline && <Box className={classes.groupInfo}>
+                                                    <Typography className={classes.name}>
+                                                        {userInfo.name}
+                                                    </Typography>
+                                                    <Typography className={classes.time}>
+                                                        {moment(Date.now()).format('DD/MM/YYYY hh:mm')}
+                                                    </Typography>
+                                                </Box>
+                                            }
+
+                                            <Box onClick={() => deleteFileEror(file)}>
+                                                <img
+                                                    src={iconClose}
+                                                    alt=""
+                                                    className={classes.iconClose}
+                                                />
+                                            </Box>
+                                        </Box>
+                                    ))}
+                                </div>
+                            )}
+                            {listFile &&
+                                listFile.length > 0 &&
+                                listFile.map((file, index) => {
+                                    return <div style={{ display: 'block' }}>
+                                        <Box className={classes.groupFile} key={index}>
+                                            <Box className={classes.nameFile} style={customStyleName}>
+                                                {file?.name}
+                                            </Box>
+                                            <Box onClick={() => deleteFile(file)}>
+                                                <img
+                                                    src={iconClose}
+                                                    alt=""
+                                                    className={classes.iconClose}
+                                                />
+                                            </Box>
+                                        </Box>
+                                        <div>
+                                            {!file.name.includes('.xlsx') && typeFileAccept && (
+                                                <Box
+                                                    className={classes.nameFileError}
+                                                    style={customStyleName}
+                                                >
+                                                    Bạn đã đã chọn file sai định dạng hoặc không đúng theo
+                                                    mẫu quy định! Vui lòng kiểm tra lại
+                                                </Box>
+                                            )}
+                                        </div>
+                                    </div>
+                              })}
+                        </Box>
+                        <Button className={classes.cancel} onClick={onCloseDialog}>
+                            Hủy bỏ
+                        </Button>
+                        <Button
+                            className={classes.submitActionBottom}
+                            onClick={() => submitFile()}
+                            disabled={listFile.length > 0 ? false : true | isLoading}
+                        >
+                            Import
+                        </Button>
+                    </Grid>
+                </Grid>
+            </DialogComponent>
+            <DialogComponent
+              className={classes.Modal}
+              openDialog={openPopupResult}
+              // handleSubmit={handleSubmit}
+              dialogTitle="Import công việc"
+              onCloseDialog={onCloseDialog}
+              actionBottom={false}
+            >
+              <Grid item container className={classes.formImport} spacing={1}>
+                <Grid md={12} xs={12} item className={classes.fileSelect}>
+                  {statusImport === 'success' ? (
+                    <Box>
+                      <img src={SuccessIcon} />
+                      <h1 style={{ textAlign: 'center' }}>Import thành công</h1>
+                      <p className={classes.errorDetail}>
+                        <h3 className={classes.errorStatistic}>
+                          <Grid md={7}>Tổng số bản ghi</Grid>
+                          <Grid md={5}>{resultImport?.total_records ? resultImport?.total_records : 0}</Grid>
+                        </h3>
+                      </p>
+                    </Box>
+                  ) : (
+                    <Box>
+                      <img src={ErrorIcon} />
+                      <h1 style={{ textAlign: 'center' }}>Import thất bại</h1>
+                      <p className={classes.errorDetail}>
+                        <h3 className={classes.errorStatistic}>
+                          <Grid md={7}>Tổng số bản ghi</Grid>
+                          <Grid md={5}>{resultImport?.total_records ? resultImport?.total_records : 0}</Grid>
+                        </h3>
+                        <h3 className={classes.errorStatistic}>
+                          <Grid md={7}>Tổng số bản ghi hợp lệ</Grid>
+                          <Grid md={5}>{resultImport?.legal_records ? resultImport?.legal_records : 0}</Grid>
+                        </h3>
+                        <h3 className={classes.errorStatistic}>
+                          <Grid md={7}>Tổng số bản ghi không hợp lệ</Grid>
+                          <Grid md={5}>{resultImport?.illegal_records ? resultImport?.illegal_records : 0}</Grid>
+                        </h3>
+                      </p>
+                      <h2 style={{ textAlign: 'left' }}> Chi tiết lỗi</h2>
+                      <p className={classes.errorDetail}>
+                        {Array.isArray(resultImport?.MESSAGE) ? (
+                          resultImport?.MESSAGE?.map((item) => {
+                            return (
+                              <h4 className={classes.errorLine}>{item}</h4> 
+                            );
+                          })
+                        ) : (
+                          <h4 className={classes.errorLine}>
+                            error
+                          </h4>
+                        )}
+                        
+                      </p>
+                      <div className={classes.errorLine}>Vui lòng sửa dữ liệu và import lại</div>
+                      <Button
+                        className={classes.cancel}
+                        onClick={onCloseDialog}
+                      >
+                        Hủy bỏ
+                      </Button>
+                      <Button
+                        className={classes.submitDownloadErrorBottom}
+                        onClick={downloadErrorFile}
+                        disabled={resultImport?.error_id === undefined}
+                      >
+                        Tải file lỗi
+                      </Button>
+                    </Box>
+                  )}
+                </Grid>
+              </Grid>
+            </DialogComponent>
+        </span>
+    );
+}
+
+export default PopupImportFile;
+
+const customStyleName = {
+    fontSize: 14
+}

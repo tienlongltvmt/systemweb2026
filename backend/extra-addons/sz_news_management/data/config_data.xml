@@ -1,0 +1,315 @@
+<odoo noupdate="0">
+    <record id="insider_news_screen" model="access.info.screen">
+        <field name="name">Insider news</field>
+        <field name="code">insider_news</field>
+        <field name="model_id" search="[('model', '=', 'insider.news')]"/>
+        <field name="field_name">state</field>
+    </record>
+    
+    <record id="button_edit_news" model="model.button">
+        <field name="name">Chỉnh sửa</field>
+        <field name="key">edit</field>
+        <field name="sequence">10</field>
+        <field name="model">insider.news</field>
+    </record>
+
+    <record id="button_send" model="model.button">
+        <field name="name">Gửi duyệt</field>
+        <field name="key">action_send</field>
+        <field name="sequence">20</field>
+        <field name="model">insider.news</field>
+    </record>
+
+    <record id="button_approve" model="model.button">
+        <field name="name">Phê duyệt</field>
+        <field name="key">action_approve</field>
+        <field name="sequence">30</field>
+        <field name="model">insider.news</field>
+    </record>
+
+    <record id="button_refuse" model="model.button">
+        <field name="name">Từ chối</field>
+        <field name="key">action_refuse</field>
+        <field name="sequence">40</field>
+        <field name="model">insider.news</field>
+    </record>
+
+    <record id="button_set_draft" model="model.button">
+        <field name="name">Chuyển về bản nháp</field>
+        <field name="key">action_set_draft</field>
+        <field name="sequence">50</field>
+        <field name="model">insider.news</field>
+    </record>
+
+    <record id="insider_news_state_draft" model="access.info.screen.state">
+        <field name="code">draft</field>
+        <field name="name">Bản nháp</field>
+        <field name="sequence">1</field>
+        <field name="bg_color">#8D9298</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#8D9298</field>
+        <field name="bg_color_dark_mode">#8D9298</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#8D9298</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="insider_news_state_draft_button_edit" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_draft"/>
+    </record>
+
+    <record id="insider_news_state_draft_button_action_send" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_send'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_draft"/>
+    </record>
+
+    <record id="insider_news_state_draft_button_edit_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_draft"/>
+    </record>
+
+    <record id="insider_news_state_draft_button_action_send_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_send'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_draft"/>
+    </record>
+
+    <record id="insider_news_state_wait_approve" model="access.info.screen.state">
+        <field name="code">wait_approve</field>
+        <field name="name">Chờ duyệt</field>
+        <field name="sequence">2</field>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="insider_news_state_wait_approve_button_edit" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+
+    <record id="insider_news_state_wait_approve_button_action_approve" model="access.info.screen.state.button">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_approve'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+    <record id="insider_news_state_wait_approve_button_action_refuse" model="access.info.screen.state.button">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#EB5757</field>
+        <field name="border_color">#EB5757</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#EB5757</field>
+        <field name="border_color_dark_mode">#EB5757</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+    <record id="insider_news_state_wait_approve_button_edit_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+
+    <record id="insider_news_state_wait_approve_button_action_approve_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">2</field>
+        <field name="button_id" search="[('key', '=', 'action_approve'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+    <record id="insider_news_state_wait_approve_button_action_refuse_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">3</field>
+        <field name="button_id" search="[('key', '=', 'action_refuse'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#EB5757</field>
+        <field name="border_color">#EB5757</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#EB5757</field>
+        <field name="border_color_dark_mode">#EB5757</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
+    </record>
+
+    <record id="insider_news_state_approved" model="access.info.screen.state">
+        <field name="code">approved</field>
+        <field name="name">Phê duyệt</field>
+        <field name="sequence">3</field>
+        <field name="bg_color">#6FCF97</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#6FCF97</field>
+        <field name="bg_color_dark_mode">#6FCF97</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#6FCF97</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+    </record>
+
+    <record id="insider_news_state_approved_button_edit" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_approved"/>
+    </record>
+
+    <record id="insider_news_state_approved_button_edit_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'edit'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#FFFFFF</field>
+        <field name="label_color">#4C8BFF</field>
+        <field name="border_color">#4C8BFF</field>
+        <field name="bg_color_dark_mode">#FFFFFF</field>
+        <field name="label_color_dark_mode">#4C8BFF</field>
+        <field name="border_color_dark_mode">#4C8BFF</field>
+        <field name="group_ids"
+               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
+        <field name="parent_id" ref="sz_news_management.insider_news_state_approved"/>
+    </record>
+
+    <record id="insider_news_state_refuse" model="access.info.screen.state">
+        <field name="code">refuse</field>
+        <field name="name">Từ chối</field>
+        <field name="sequence">4</field>
+        <field name="bg_color">#FD4848</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#FD4848</field>
+        <field name="bg_color_dark_mode">#FD4848</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#FD4848</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+    </record>
+
+    <!-- state button -->
+
+    <record id="insider_news_state_refuse_button_set_draft" model="access.info.screen.state.button">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_set_draft'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_refuse"/>
+    </record>
+
+    <record id="insider_news_state_refuse_button_set_draft_mobile" model="access.info.screen.state.button.mobile">
+        <field name="sequence">1</field>
+        <field name="button_id" search="[('key', '=', 'action_set_draft'), ('model', '=', 'insider.news')]"/>
+        <field name="bg_color">#007FFF</field>
+        <field name="label_color">#FFFFFF</field>
+        <field name="border_color">#007FFF</field>
+        <field name="bg_color_dark_mode">#007FFF</field>
+        <field name="label_color_dark_mode">#FFFFFF</field>
+        <field name="border_color_dark_mode">#007FFF</field>
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_create_news')])]"/>-->
+        <field name="parent_id" ref="sz_news_management.insider_news_state_refuse"/>
+    </record>
+
+    <record id="insider_news_field_hot_news" model="access.info.screen.field">
+        <field name="name">Hot News</field>
+        <field name="key">hot_news</field>
+        <field name="readonly">1</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('base.group_user')])]"/>
+    </record>
+    <record id="insider_news_field_hot_news_mobile" model="access.info.screen.field.mobile">
+        <field name="name">Hot News</field>
+        <field name="key">hot_news</field>
+        <field name="readonly">1</field>
+        <field name="parent_id" ref="sz_news_management.insider_news_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('base.group_user')])]"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="view_user_session_form">
+        <field name="model">user.session</field>
+        <field name="arch" type="xml">
+            <form archive="false">
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="active" invisible="True"/>
+                    <group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="employee"/>
+                            <field name="email"/>
+                            <field name="job_id"/>
+                            <field name="department_id"/>
+                            <field name="date_login"/>
+                            <field name="active"/>
+                        </group>
+                        <group>
+                            <field name="status"/>
+                            <field name="action"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_user_session_tree">
+        <field name="model">user.session</field>
+        <field name="arch" type="xml">
+            <tree default_order="id desc">
+                <field name="user_id"/>
+                <field name="email"/>
+                <field name="employee"/>
+                <field name="job_id"/>
+                <field name="department_id"/>
+                <field name="date_login"/>
+                <field name="action"/>
+                <field name="active" invisible="True"/>
+                <field name="status"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_user_session_search">
+        <field name="model">user.session</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id" filter_domain="[('user_id.name', 'ilike', self)]"/>
+                <group expand="0" string="Filter by Login State">
+                    <filter name="filter_active" string="Active" domain="[('active','=',True)]" help="Active"/>
+                    <filter name="filter_inactive" string="Inactive" domain="[('active','=',False)]" help="Inactive"/>
+                </group>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_user" string="User" domain="[]" context="{'group_by':'user_id'}"/>
+                    <filter name="group_by_login_date" string="Login Date" domain="[]" context="{'group_by':'date_login'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+     <record id="action_user_session" model="ir.actions.act_window">
+        <field name="name">Lịch Sử Đăng Nhập</field>
+        <field name="res_model">user.session</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_view_inherit"
+              name="Thống Kê Đăng Nhập"
+              parent="base.menu_users"
+              sequence="10"
+    />
+
+    <menuitem id="menu_user_session_view"
+              action="action_user_session"
+              parent="menu_view_inherit"
+              sequence="1"
+    />
+
+</odoo>

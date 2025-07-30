@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_res_roles_for_admin,Access Res Roles for Admin,sz_user_roles.model_res_roles,base.group_system,1,1,1,1
+access_res_roles_for_user,Access Res Roles for User,sz_user_roles.model_res_roles,base.group_user,1,0,0,0
+access_res_permissions_for_admin,Access Res Permissions for Admin,sz_user_roles.model_res_permissions,base.group_system,1,1,1,1
+access_res_permissions_for_user,Access Res Permissions for User,sz_user_roles.model_res_permissions,base.group_user,1,0,0,0
+access_res_user_department_roles_for_admin,Access Res User Department Roles for Admin,sz_user_roles.model_res_user_department_roles,base.group_system,1,1,1,1
+access_res_user_department_roles_for_user,Access Res User Department Roles for User,sz_user_roles.model_res_user_department_roles,base.group_user,1,0,0,0
+access_res_resource_for_admin,Access Res Resource for Admin,sz_user_roles.model_res_resources,base.group_system,1,1,1,1
+access_res_resource_for_user,Access Res Resource for User,sz_user_roles.model_res_resources,base.group_user,1,0,0,0

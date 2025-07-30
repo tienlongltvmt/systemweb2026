@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_reminder_job_rule,access.reminder.job.rule,model_reminder_job_rule,base.group_user,1,1,1,1
+access_reminder_job_diary,access.reminder.job.diary,model_reminder_job_diary,base.group_user,1,1,1,1
+access_reminder_job_object,access.reminder.job.object,model_reminder_job_object,base.group_user,1,1,1,1

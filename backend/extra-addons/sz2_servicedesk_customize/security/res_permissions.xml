@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_common_get_menu_application" model="res.permissions">
+            <field name="name">Cho phép lấy thông tin danh sách ứng dụng</field>
+            <field name="code">COMMON_GET_MENU_APPLICATION</field>
+        </record>
+        <record id="res_permissions_common_get_user_menu" model="res.permissions">
+            <field name="name">Cho phép lấy thông tin Menu người dùng</field>
+            <field name="code">COMMON_GET_USER_MENU</field>
+        </record>
+
+        <record id="res_permissions_contact_get_list" model="res.permissions">
+            <field name="name">Cho phép lấy thông tin danh sách danh bạ</field>
+            <field name="code">CONTACT_GET_LIST</field>
+        </record>
+
+        <record id="res_permissions_contact_get_info" model="res.permissions">
+            <field name="name">Cho phép lấy thông tin chi tiết liên hệ</field>
+            <field name="code">CONTACT_GET_INFO</field>
+        </record>
+
+        <record id="res_permissions_contact_get_organization_chart" model="res.permissions">
+            <field name="name">Cho phép lấy thông tin cơ cấu tổ chức</field>
+            <field name="code">CONTACT_GET_ORGANIZATION_CHART</field>
+        </record>
+
+        <record id="res_permissions_request_general" model="res.permissions">
+            <field name="name">Quyền cơ bản của HS/CV/DV: tạo / xem / chỉnh sửa HS/CV/DV liên quan tới user (Chỉnh sửa gồm: sửa HS nháp, upload file attachment, tiếp nhận/thực hiện/phê duyệt CV, điều chỉnh SLA công việc được giao, bình luận, xem công việc chung, nhận công việc chung, thêm công việc bổ sung, hiển thị tab công việc của tôi / công việc chung tại màn thống kê chung)</field>
+            <field name="code">REQUEST_GENERAL</field>
+        </record>
+
+        <record id="res_permissions_request_rating" model="res.permissions">
+            <field name="name">Đánh giá CV cho user (Button đánh giá trên request detail và tab chờ đánh giá trên thống kê chung)</field>
+            <field name="code">REQUEST_RATING</field>
+        </record>
+
+        <record id="res_permissions_request_change_sla" model="res.permissions">
+            <field name="name">Điều chỉnh SLA công việc mình tạo</field>
+            <field name="code">REQUEST_CHANGE_SLA</field>
+        </record>
+
+        <record id="res_permissions_request_approval_sla" model="res.permissions">
+            <field name="name">Phê duyệt/Từ chối SLA</field>
+            <field name="code">REQUEST_APPROVAL_SLA</field>
+        </record>
+
+        <record id="res_permissions_request_access_department_request" model="res.permissions">
+            <field name="name">Xem CV của phòng ban</field>
+            <field name="code">REQUEST_ACCESS_DEPARTMENT_REQUEST</field>
+        </record>
+
+        <record id="res_permissions_request_access_child_department_request" model="res.permissions">
+            <field name="name">Xem CV của phòng ban cấp dưới</field>
+            <field name="code">REQUEST_ACCESS_CHILD_DEPARTMENT_REQUEST</field>
+        </record>
+
+        <record id="res_permissions_request_reassign_request" model="res.permissions">
+            <field name="name">Phân công lại CV được giao</field>
+            <field name="code">REQUEST_REASSIGN_REQUEST</field>
+        </record>
+
+        <record id="res_permissions_request_reassign_department_request" model="res.permissions">
+            <field name="name">Phân công lại CV phòng ban</field>
+            <field name="code">REQUEST_REASSIGN_DEPARTMENT_REQUEST</field>
+        </record>
+
+        <record id="res_permissions_request_reassign_child_department_request" model="res.permissions">
+            <field name="name">Phân công lại CV phòng ban cấp dưới</field>
+            <field name="code">REQUEST_REASSIGN_CHILD_DEPARTMENT_REQUEST</field>
+        </record>
+
+        <record id="res_permissions_request_manage_recurrent" model="res.permissions">
+            <field name="name">Quản lý công việc định kỳ (Tạo và xem/chỉnh sửa config và chạy công việc định kỳ)</field>
+            <field name="code">REQUEST_MANAGE_RECURRENT</field>
+        </record>
+
+        <record id="res_permissions_request_view_recurrent" model="res.permissions">
+            <field name="name">Xem các công việc định kỳ (Chỉ xem mà ko được action)</field>
+            <field name="code">REQUEST_VIEW_RECURRENT</field>
+        </record>
+
+    </data>
+</odoo>

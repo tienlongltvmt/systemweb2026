@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_stage_tree_inherit">
+        <field name="name">view_request_stage_tree_inherit</field>
+        <field name="model">request.stage</field>
+        <field name="inherit_id" ref="generic_request.view_request_stage_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='closed']" position="before">
+                <field name="started"/>
+                <field name="default_create"/>
+            </xpath>
+            <xpath expr="//field[@name='active']" position="after">
+                <field name="parent_id"/>
+            </xpath>
+            <xpath expr="//field[@name='approved']" position="after">
+                <field name="receive_info"/>
+                <field name="waiting_done"/>
+                <field name="refuse_done"/>
+                <field name="flag_active"/>
+                <field name="flag_reject"/>
+                <field name="flag_cancel"/>
+                <field name="flag_validation"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_stage_form_inherit">
+        <field name="name">view_request_stage_form_inherit</field>
+        <field name="model">request.stage</field>
+        <field name="inherit_id" ref="generic_request.view_request_stage_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='closed']" position="before">
+                <field name="started"/>
+                <field name="default_create"/>
+            </xpath>
+            <xpath expr="//field[@name='type_id']" position="before">
+                <field name="parent_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='approved']" position="after">
+                <field name="receive_info"/>
+                <field name="waiting_done"/>
+                <field name="refuse_done"/>
+                <field name="flag_active"/>
+                <field name="flag_reject"/>
+                <field name="flag_cancel"/>
+                <field name="flag_validation"/>
+            </xpath>
+            <field name="approved" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="res_label_color" position="after">
+                <field name="approved"/>
+                <field name="is_has_wkf"/>
+            </field>
+
+            <xpath expr="//field[@name='code']" position="after">
+                <field name="default_for_non_wkf"/>
+                <field name="default_category_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_action_request_stage">
+        <field name="name">Stages</field>
+        <field name="res_model">request.stage</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_request_stage"
+              parent="generic_request.menu_configuration_requests"
+              action="bas_action_request_stage"
+              sequence="17"
+              name="Stages"/>
+
+</odoo>

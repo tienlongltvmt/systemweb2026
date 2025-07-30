@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_config_settings_view_form" model="ir.ui.view">
+            <field name="name">Config UI</field>
+            <field name="model">res.config.settings</field>
+            <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+            <field name="priority" eval="80"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[hasclass('settings')]" position="inside">
+                    <div class="app_settings_block" data-string="Frontend" string="Frontend" data-key="frontend" groups="base.group_user">
+                        <h2>Appearance</h2>
+                        <div class="row mt16 o_settings_container" name="show_subtask_for_root_container">
+                            <div class="col-12 col-lg-6 o_setting_box" id="crm_lead" title="">
+                                <div class="o_setting_left_pane">
+                                    <field name="show_subtask_for_root"/>
+                                </div>
+                                <div class="o_setting_right_pane">
+                                    <label for="show_subtask_for_root"/>
+                                    <div class="text-muted">
+                                        Hiển thị sub-tasks của Hồ sơ gốc trên phần Nội dung xử lý
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="show_group_additional_request_by_department">
+                            <div class="col-12 col-lg-6 o_setting_box" id="crm_lead" title="">
+                                <div class="o_setting_left_pane">
+                                    <field name="show_group_additional_request_by_department"/>
+                                </div>
+                                <div class="o_setting_right_pane">
+                                    <label for="show_group_additional_request_by_department"/>
+                                    <div class="text-muted">
+                                        Nhóm công việc bổ sung theo phòng ban trên phần Kết quả xử lý
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="show_leaf_task_in_process_detail_container">
+                            <div class="col-12 col-lg-6 o_setting_box" id="crm_lead" title="">
+                                <div class="o_setting_left_pane">
+                                    <field name="show_leaf_task_in_process_detail"/>
+                                </div>
+                                <div class="o_setting_right_pane">
+                                    <label for="show_leaf_task_in_process_detail"/>
+                                    <div class="text-muted">
+                                        Hiển thị task con cuối cùng trên phần Nội dung xử lý
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="show_leaf_task_in_process_detail_container">
+                            <div class="col-12 col-lg-6 o_setting_box" id="crm_lead" title="">
+                                <div class="o_setting_left_pane">
+                                    <field name="show_leaf_task_in_group_request_list"/>
+                                </div>
+                                <div class="o_setting_right_pane">
+                                    <label for="show_leaf_task_in_group_request_list"/>
+                                    <div class="text-muted">
+                                        Chỉ hiển thị task con cuối cùng trên màn hình tra cứu công việc khi nhóm công việc theo công việc gốc
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt16 o_settings_container" name="show_leaf_task_in_process_detail_container">
+                            <div class="col-12 col-lg-6 o_setting_box" id="crm_lead" title="">
+
+                                <div class="o_setting_right_pane">
+                                    <label for="show_sorting_leaf_in_group_request_list"/>
+                                    <div>
+                                        <field name="show_sorting_leaf_in_group_request_list"/>
+                                    </div>
+                                    <div class="text-muted">
+                                        Sắp xếp công việc con cuối cùng trên màn tra cứu công việc khi nhóm công việc theo công việc gốc
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <h2>Behaviours</h2>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

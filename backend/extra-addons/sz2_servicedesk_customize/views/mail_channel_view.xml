@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_mail_channel_view_form">
+        <field name="name">bas_mail_channel_view_form</field>
+        <field name="model">mail.channel</field>
+        <field name="inherit_id" ref="hr.mail_channel_view_form_"/>
+        <field name="arch" type="xml">
+            <field name="group_ids" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="subscription_department_ids" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="group_public_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="public" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="public" position="after">
+                <field name="bas_public" widget="radio" string="Who can follow the group's activities?"/>
+            </field>
+        </field>
+    </record>
+</odoo>

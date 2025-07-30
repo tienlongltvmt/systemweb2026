@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <data>
+
+        <record id="systemz_sdp_cloud_syc_log_tree" model="ir.ui.view">
+            <field name="name">sdp.cloud.sync.log.tree</field>
+            <field name="model">sdp.cloud.sync.log</field>
+            <field name="arch" type="xml">
+                <tree string="sdp Cloud Sync log">
+                    <field name="name"/>
+                    <!--                    <field name="res_model"/>-->
+                    <field name="date"/>
+                    <field name="create_uid"/>
+                    <field name="create_date"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="systemz_sdp_cloud_syc_log_form" model="ir.ui.view">
+            <field name="name">sdp.cloud.sync.log.form</field>
+            <field name="model">sdp.cloud.sync.log</field>
+            <field name="arch" type="xml">
+                <form string="SDP Cloud Sync">
+                    <header>
+<!--                        <button name="test_connection"-->
+<!--                                string="Test connect"-->
+<!--                                class="oe_highlight"-->
+<!--                                type="object" />-->
+<!--                        <button name="test_send_attachment"-->
+<!--                                string="Test send file"-->
+<!--                                class="oe_highlight"-->
+<!--                                type="object" />-->
+                        <button name="action_create_data_connection"
+                                string="Create CV to SDP Cloud"
+                                class="oe_highlight"
+                                type="object" />
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="request_id"/>
+                                <field name="is_not_check_state"/>
+                                <field name="date"/>
+                                <field name="log_data" readonly="1"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+
+            </field>
+        </record>
+
+        <record id="systemz_sdp_cloud_syc_log_action" model="ir.actions.act_window">
+            <field name="name">SDP Cloud Sync</field>
+            <field name="type">ir.actions.act_window</field>
+            <field name="res_model">sdp.cloud.sync.log</field>
+            <field name="view_id" eval="False"/>
+<!--            <field name="search_view_id" ref="view_attachment_search"/>-->
+        </record>
+
+        <menuitem id="spc_cloud_sync_log_menu" name="SDP Cloud Sync"
+                  parent="queue_job.menu_queue_job_root" sequence="100"/>
+            <menuitem id="spc_cloud_sync_log_menu_item" name="SDP Cloud Sync log"
+                      action="systemz_sdp_cloud_syc_log_action"
+                      parent="queue_job.menu_queue_job_root" sequence="100"/>
+
+    </data>
+</odoo>

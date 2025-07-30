@@ -1,0 +1,262 @@
+import * as React from 'react';
+import { colors } from '@constants/colors';
+import clsx from 'clsx';
+import { Box, FormHelperText, Typography, FormControl } from '@material-ui/core';
+import Select, { components } from 'react-select';
+import useStyles from './styles';
+import { useController } from 'react-hook-form';
+import AsyncSelect from 'react-select/async';
+import { useTranslation } from 'react-i18next';
+
+function SelectFieldDefault(props) {
+    const {
+        name,
+        dataOption,
+        onAddAutoComplete,
+        isNotAddNew,
+        selectInTable,
+        onClick,
+        readOnly,
+        checkBoxDepartment,
+        validateSearch,
+        placeholder,
+        isNotRefresh,
+        apiName,
+        isDisableFullWidth,
+        isDisable,
+        disabled,
+        defaultValue,
+        register,
+        label,
+        require,
+        error,
+        control,
+        handleChange,
+        onChangeSearch,
+        customClasses,
+        isNoLabel,
+        notEmpty,
+        isSearching,
+        menuPosition,
+        className,
+        id,
+        requireSignal,
+        handleFocus,
+        isLoading,
+        isMulti,
+        onScroll,
+    } = props;
+    const {
+        field: { ref, ...inputProps },
+        fieldState: { invalid, isTouched, isDirty },
+        formState: { touchedFields, dirtyFields },
+    } = useController({
+        register,
+        name,
+        control,
+        rules: { required: require || requireSignal },
+        defaultValue: defaultValue,
+    });
+    const { t } = useTranslation();
+    const isError = Boolean(error);
+    const customStyles = {
+        control: (provided, state) => ({
+            ...provided,
+            // height: 36,
+            minHeight: 36,
+            borderRadius: 10,
+            borderColor: '#D8D8D8 !important',
+            boxShadow: 'none !important',
+            '&:hover': {
+                border: '1px solid #D8D8D8',
+            },
+        }),
+        menu: (provided, state) => ({
+            ...provided,
+            border: '1px solid #D8D8D8',
+            borderRadius: 5,
+        }),
+        option: (base, state) => ({
+            ...base,
+            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : 'white',
+            cursor: 'pointer',
+            '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+            },
+            color: '#000000',
+        }),
+        menuList: (base) => ({
+            ...base,
+            // kill the white space on first and last option
+            padding: 0,
+            overflowY: 'auto',
+        }),
+        menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+        menu: (provided, state) => ({
+            ...provided,
+            marginTop: 0,
+            zIndex: 9999,
+        }),
+    };
+    const classes = useStyles();
+    const handleChangeSelect = (data) => {
+        if (data?.label) {
+            data = {
+                ...data,
+                id: data?.id,
+                label: data?.label?.trim(),
+                value: data?.value,
+                is_fund: data?.is_fund,
+            };
+        }
+        handleChange(data);
+        return data;
+    };
+    const Option = (props) => {
+        const ref = React.useRef();
+
+        React.useEffect(() => {
+            props.isSelected &&
+                ref.current.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest',
+                    inline: 'start',
+                });
+        }, [props.isSelected]);
+
+        return <components.Option {...props} innerRef={ref} />;
+    };
+    const SelectMenuButton = (props) => {
+        const menuListRef = React.useRef(null);
+        React.useEffect(() => {
+            if (menuListRef.current) {
+                menuListRef.current.querySelector('div').onscroll = (event) => {
+                    const scrollHeight = parseInt(event.target.scrollHeight);
+                    const isScrollView = document.getElementsByClassName(name)[0].scrollTop + 190;
+                    const distanceScroll = Number(scrollHeight) - Number(isScrollView);
+                    onScroll && onScroll(name, distanceScroll);
+                };
+            }
+        }, [menuListRef]);
+        return (
+            <div ref={menuListRef}>
+                <components.MenuList {...props} className={name}>
+                    {props.children}
+                </components.MenuList>
+            </div>
+        );
+    };
+    const formatOptionLabel = ({ description, label, isDisabled, text }) => {
+        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+
+        return (
+            <div style={{ zIndex: 100000 }}>
+                {isDisabled ? (
+                    <div>{text}</div>
+                ) : (
+                    <div>{newLabel?.length > 0 ? t(newLabel[0]) : t(label)}</div>
+                )}
+                {description ? <div style={{ color: '#a29d9d' }}>{description}</div> : <></>}
+            </div>
+        );
+    };
+    const handleInputChange = (inputValue, { action }) => {
+        if (action === 'input-change' && onChangeSearch) {
+            onChangeSearch({
+                fieldName: props.name,
+                inputValue: inputValue || '',
+            });
+        }
+    };
+    return (
+        <>
+            <FormControl
+                className={clsx(classes.formControlStyle, {
+                    [classes.formControlDisable]: isDisable,
+                })}
+                fullWidth={!isDisableFullWidth}
+                id={id}
+            >
+                {!isNoLabel ? (
+                    require ? (
+                        <Box
+                            className={clsx({
+                                [classes.BoxCheckboxDepartment]: checkBoxDepartment,
+                            })}
+                        >
+                            <Box display="flex">
+                                <Typography className={classes.title}>{label}</Typography>
+                                <Typography className={classes.required}> &nbsp;*</Typography>
+                            </Box>
+                            {checkBoxDepartment && checkBoxDepartment()}
+                        </Box>
+                    ) : (
+                        <Typography className={classes.title}>{label}</Typography>
+                    )
+                ) : null}
+
+                <Select
+                    className={className}
+                    {...inputProps}
+                    error={isError}
+                    inputRef={ref}
+                    isDisabled={isDisable}
+                    disabled={disabled}
+                    defaultValue={defaultValue}
+                    formatOptionLabel={formatOptionLabel}
+                    // value={onChange.value}
+                    onFocus={(val) => (handleFocus ? handleFocus(val) : val)}
+                    onChange={(val) =>
+                        inputProps.onChange(handleChange ? handleChangeSelect(val) : val)
+                    }
+                    // onClick={inputProps.onClick || null}
+                    options={isSearching ? [] : dataOption}
+                    onInputChange={handleInputChange}
+                    classNamePrefix="select"
+                    styles={customStyles}
+                    autosize
+                    menuShouldBlockScroll
+                    menuPosition={menuPosition ? menuPosition : false}
+                    //comment because add react-draggable->wrong position menu option
+                    maxMenuHeight={190}
+                    noOptionsMessage={() =>
+                        isSearching
+                            ? 'Đang tìm kiếm'
+                            : isLoading
+                            ? 'Đang tải dữ liệu'
+                            : 'Không tìm thấy kết quả'
+                    }
+                    isClearable={!readOnly}
+                    menuIsOpen={readOnly ? false : undefined}
+                    isSearchable={!readOnly}
+                    isMulti={isMulti}
+                    placeholder={
+                        <>
+                            {require && isNoLabel ? (
+                                <Box display="flex">
+                                    <Typography className={classes.titleVertical}>
+                                        {placeholder}
+                                    </Typography>
+                                    <Typography className={classes.required}>&nbsp;*</Typography>
+                                </Box>
+                            ) : (
+                                <Typography className={classes.titleVertical}>
+                                    {placeholder}
+                                </Typography>
+                            )}
+                        </>
+                    }
+                    name={name}
+                    control={control}
+                    components={{ MenuList: SelectMenuButton, Option }}
+                    // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
+                    // defaultMenuIsOpen={true}
+                />
+                <FormHelperText className={classes.textErrorForm}>
+                    {isError && t(error.message)}
+                </FormHelperText>
+            </FormControl>
+        </>
+    );
+}
+export default SelectFieldDefault;

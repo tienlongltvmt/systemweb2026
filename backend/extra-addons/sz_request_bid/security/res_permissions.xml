@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_permissions_master_data_manage_bid" model="res.permissions">
+            <field name="name">Quản lý Đấu thầu/thẩm định</field>
+            <field name="code">MASTER_DATA_MANAGE_BID</field>
+        </record>
+
+        <record id="res_permissions_master_data_view_bid" model="res.permissions">
+            <field name="name">Xem cấu hình đấu thầu/định</field>
+            <field name="code">MASTER_DATA_VIEW_BID</field>
+        </record>
+
+    </data>
+</odoo>

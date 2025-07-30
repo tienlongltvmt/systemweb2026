@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="view_request_timesheet_report_search" model="ir.ui.view">
+        <field name="model">request.timesheet.report</field>
+        <field name="inherit_id" ref="generic_request.view_request_timesheet_report_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="/search/field[@name='request_category_id']"
+                   position="before">
+                <field name="request_service_id"/>
+            </xpath>
+            <xpath expr="/search/group[@name='groupby']/filter[@name='request_category_groupby']"
+                   position="before">
+                <filter name="request_service_groupby"
+                        string="Request Service"
+                        context="{'group_by': 'request_service_id'}"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_timesheet_report_tree" model="ir.ui.view">
+        <field name="model">request.timesheet.report</field>
+        <field name="inherit_id" ref="generic_request.view_timesheet_report_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="/tree/field[@name='request_category_id']"
+                   position="before">
+                <field name="request_service_id"/>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

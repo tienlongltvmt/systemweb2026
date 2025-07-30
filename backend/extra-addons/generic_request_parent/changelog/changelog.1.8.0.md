@@ -1,0 +1,3 @@
+- Added new request event types:
+    - Parent request changed
+- Added wizard to change parent request

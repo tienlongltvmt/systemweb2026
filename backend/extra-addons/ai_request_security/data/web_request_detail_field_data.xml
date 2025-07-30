@@ -1,0 +1,115 @@
+<odoo>
+
+    <record id="field_cms_content_block" model="access.info.screen.field">
+        <field name="name">Nội dung Hồ Sơ</field>
+        <field name="key">cms_content_block</field>
+        <field name="sequence" eval="0"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_last_approval_content_block" model="access.info.screen.field">
+        <field name="name">Nội dung ý kiến cuối cùng</field>
+        <field name="key">last_approval_content_block</field>
+        <field name="sequence" eval="0"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_public_last_request_content_block" model="access.info.screen.field">
+        <field name="name">Nội dung ý kiến cuối cùng công khai</field>
+        <field name="key">public_last_request_content_block</field>
+        <field name="sequence" eval="0"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_cms_content_tab" model="access.info.screen.field">
+        <field name="name">Nội dung</field>
+        <field name="key">cms_content_tab</field>
+        <field name="sequence" eval="5"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_fund_tab" model="access.info.screen.field">
+        <field name="name">Thông tin ngân sách</field>
+        <field name="key">fund_tab</field>
+        <field name="sequence" eval="10"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_process_result_tab" model="access.info.screen.field">
+        <field name="name">Kết quả xử lý</field>
+        <field name="key">process_result</field>
+        <field name="sequence" eval="15"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_attachments_tab" model="access.info.screen.field">
+        <field name="name">File đính kèm</field>
+        <field name="key">attachments_tab</field>
+        <field name="sequence" eval="20"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_discuss_content_tab" model="access.info.screen.field">
+        <field name="name">Nội dung trao đổi</field>
+        <field name="key">discuss_content_tab</field>
+        <field name="sequence" eval="25"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_discuss_group_tab" model="access.info.screen.field">
+        <field name="name">Nhóm trao đổi</field>
+        <field name="key">discuss_group_tab</field>
+        <field name="sequence" eval="30"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_addition_info_tab" model="access.info.screen.field">
+        <field name="name">Thông tin bổ sung</field>
+        <field name="key">addition_info_tab</field>
+        <field name="sequence" eval="35"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_history_SLA_tab" model="access.info.screen.field">
+        <field name="name">Lịch sử SLA</field>
+        <field name="key">history_SLA_tab</field>
+        <field name="sequence" eval="40"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_rating_tab" model="access.info.screen.field">
+        <field name="name">Đánh giá</field>
+        <field name="key">rating_tab</field>
+        <field name="sequence" eval="45"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_cms_related_tab" model="access.info.screen.field">
+        <field name="name">Hồ sơ liên quan</field>
+        <field name="key">cms_related_tab</field>
+        <field name="sequence" eval="50"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_history_tab" model="access.info.screen.field">
+        <field name="name">Lịch sử</field>
+        <field name="key">history_tab</field>
+        <field name="sequence" eval="55"/>
+        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+</odoo>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_roles_master_data_admin_request_group" model="res.roles">
+            <field name="name">Master data: Quản lý loại hồ sơ</field>
+            <field name="code">MASTER_DATA_MANAGER_REQUEST_GROUP</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_request_group')),
+                   (4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_master_data_admin_request_tracking_group" model="res.roles">
+            <field name="name">Master data: Phê duyệt yêu cầu thanh tra hồ sơ</field>
+            <field name="code">REQUEST_APPROVAL_SUPERVISE_REQUEST</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_approval_supervise_request')),
+                   (4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_manager" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                   (4, ref('sz_request_tracking_profile.res_permissions_tracking_list_profile'))]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_leader" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                   (4, ref('sz_request_tracking_profile.res_permissions_tracking_list_profile'))]"/>
+        </record>
+
+        <record id="sz_user_roles.res_roles_general_employee" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
+                   (4, ref('sz_request_tracking_profile.res_permissions_tracking_list_profile'))]"/>
+        </record>
+
+        <record id="ai_masterdata_importer.res_roles_master_data_manager" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_request_group'))]"/>
+        </record>
+
+        <record id="ai_masterdata_importer.res_roles_master_data_user" model="res.roles">
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_request_group'))]"/>
+        </record>
+
+    </data>
+</odoo>

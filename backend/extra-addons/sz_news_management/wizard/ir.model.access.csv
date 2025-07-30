@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_function_convert_base64_content,access_function_convert_base64_content,model_wizard_convert_base64_content,base.group_user,1,1,1,1
+access_function_migrate_news_comment,access_function_migrate_news_comment,model_wizard_migrate_news_comment,base.group_user,1,1,1,1
+

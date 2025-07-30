@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="request_stage_type_sequence_grant" model="request.stage">
+        <field name="sequence" eval="15"/>
+        <field name="name">Grant</field>
+        <field name="code">grant</field>
+        <field name="closed" eval="True"/>
+        <field name="request_type_id" ref="generic_request.request_type_sequence"/>
+    </record>
+    <record id="request_stage_route_type_sequence_sent_to_grant"
+            model="request.stage.route">
+        <field name="name">Grant</field>
+        <field name="sequence" eval="5"/>
+        <field name="stage_from_id" ref="generic_request.request_stage_type_sequence_sent"/>
+        <field name="stage_to_id" ref="request_stage_type_sequence_grant"/>
+        <field name="request_type_id" ref="generic_request.request_type_sequence"/>
+        <field name="reopen_as_type_ids" eval="[(6, 0, [ref('generic_request.request_type_access')])]"/>
+    </record>
+
+</odoo>

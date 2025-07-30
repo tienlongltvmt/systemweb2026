@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_permissions_general_general" model="res.permissions">
+            <field name="name">Quyền cơ bản của User</field>
+            <field name="code">GENERAL_GENERAL</field>
+        </record>
+
+    </data>
+</odoo>

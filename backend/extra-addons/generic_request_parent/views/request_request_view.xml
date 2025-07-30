@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_request_subrequests" model="ir.actions.act_window">
+        <field name="name">Subrequests</field>
+        <field name="res_model">request.request</field>
+        <field name="view_mode">tree,form,kanban</field>
+        <field name="domain">[('parent_id', '=', active_id)]</field>
+        <field name="context">{'default_parent_id': active_id, 'search_default_filter_open': 1}</field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_request_form">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//h2[@name='header_name']//field[@name='name']" position="before">
+                <span attrs="{'invisible': [('parent_id', '=', False)]}">
+                    <field name="parent_id" placeholder="Parent..."/>
+                    <span class="ml4 mr4">/</span>
+                </span>
+            </xpath>
+            <xpath expr="//form/sheet/div[@name='button_box']" position="inside">
+                <button name="%(action_request_subrequests)d"
+                        type="action"
+                        class="oe_stat_button" icon="fa-sitemap">
+                    <field string="Subrequests" name="child_count"
+                            widget="statinfo"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_request_tree">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_tree"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="parent_id"/>
+            </field>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_request_search">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_search"/>
+        <field name="arch" type="xml">
+            <field name="type_id" position="after">
+                <field name="parent_id"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Inherit Kanban view -->
+<!--    <record id="iherited_view_request_request_kanban_inherit_request_parent" model="ir.ui.view">-->
+<!--        <field name="model">request.request</field>-->
+<!--        <field name="inherit_id" ref="generic_request.view_request_request_kanban"/>-->
+<!--        <field name="arch" type="xml">-->
+<!--            <xpath expr="." position="inside">-->
+<!--                <field name="parent_id"></field>-->
+<!--                <field name="child_count"></field>-->
+<!--            </xpath>-->
+<!--            <xpath expr="//div[@name='icons_info']" position="inside">-->
+<!--                <span t-if="record.child_count.raw_value" class="icon">-->
+<!--                    <span title='Subrequests' class='fa fa-sitemap mr4'></span>-->
+<!--                    <t t-esc="record.child_count.raw_value"/>-->
+<!--                </span>-->
+<!--            </xpath>-->
+
+
+<!--            <xpath expr="//div[@name='title']" position="before">-->
+<!--                <div t-if="record.parent_id.value" class="o_header_box_item">-->
+<!--                    <a type="object" name="action_open_parent">-->
+<!--                        <span><field name="parent_id"/><span> / </span></span>-->
+<!--                    </a>-->
+<!--                </div>-->
+<!--            </xpath>-->
+<!--        </field>-->
+<!--    </record>-->
+</odoo>

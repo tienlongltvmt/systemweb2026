@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_roles_voc_delegate" model="res.roles">
+            <field name="name">VOC: Đại biểu</field>
+            <field name="code">VOC_DELEGATE</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_assess_assessment')),
+                          (4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_voc_user" model="res.roles">
+            <field name="name">VOC: User</field>
+            <field name="code">VOC_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_assess_assessment')),
+                          (4, ref('sz_voc.res_permissions_voc_manage_master_data')),
+                          (4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="res_roles_voc_manager" model="res.roles">
+            <field name="name">VOC: Manager</field>
+            <field name="code">VOC_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_voc.res_permissions_voc_assess_assessment')),
+                          (4, ref('sz_voc.res_permissions_voc_view_hdr')),
+                          (4, ref('sz_voc.res_permissions_voc_manage_ass_period')),
+                          (4, ref('sz_voc.res_permissions_voc_manage_master_data')),
+                          (4, ref('sz_voc.res_permissions_voc_manage_result')),
+                          (4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+
+        </record>
+    </data>
+</odoo>

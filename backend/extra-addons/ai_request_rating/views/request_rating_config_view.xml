@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_request_rating_config"
+              parent="generic_request.menu_request_root"
+              name="Rating"
+              sequence="30"/>
+
+<!--    progress config-->
+    <record id="request_rating_progress_config_tree_view" model="ir.ui.view">
+        <field name="name">request.rating.progress.config.tree.view</field>
+        <field name="model">request.rating.progress.config</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="scores"/>
+                <field name="from_percentage"/>
+                <field name="to_percentage"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="request_rating_progress_config_form_view" model="ir.ui.view">
+        <field name="name">request.rating.progress.config.form.view</field>
+        <field name="model">request.rating.progress.config</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <h1><field name="name"/></h1>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="scores"/>
+                        </group>
+                        <group>
+                            <field name="from_percentage"/>
+                            <field name="to_percentage"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_request_rating_progress_config" model="ir.actions.act_window">
+        <field name="name">Rating progress config</field>
+        <field name="res_model">request.rating.progress.config</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_action_request_rating_progress_config"
+              parent="menu_request_rating_config"
+              action="action_request_rating_progress_config"
+              sequence="10"/>
+
+<!--    attitude option-->
+    <record id="request_rating_attitude_option_tree_view" model="ir.ui.view">
+        <field name="name">request.rating.attitude.option.tree.view</field>
+        <field name="model">request.rating.attitude.option</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="scores"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="request_rating_attitude_option_form_view" model="ir.ui.view">
+        <field name="name">request.rating.attitude.option.form.view</field>
+        <field name="model">request.rating.attitude.option</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="scores"/>
+                        </group>
+                        <group>
+                            <field name="icon"/>
+                            <field name="note"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Suggests" name="suggests">
+                            <field name="suggest_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="note"/>
+                                    <field name="active"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_request_rating_attitude_option" model="ir.actions.act_window">
+        <field name="name">Rating attitude config</field>
+        <field name="res_model">request.rating.attitude.option</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_action_request_rating_attitude_option"
+              parent="menu_request_rating_config"
+              action="action_request_rating_attitude_option"
+              sequence="20"/>
+
+<!--    quality-->
+    <record id="request_rating_quality_option_tree_view" model="ir.ui.view">
+        <field name="name">request.rating.quality.option.tree.view</field>
+        <field name="model">request.rating.quality.option</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="scores"/>
+                <field name="note"/>
+                <field name="active"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="request_rating_quality_option_form_view" model="ir.ui.view">
+        <field name="name">request.rating.quality.option.form.view</field>
+        <field name="model">request.rating.quality.option</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </group>
+                    </group>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="scores"/>
+                        </group>
+                        <group>
+                            <field name="note"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Suggests" name="suggests">
+                            <field name="suggest_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="note"/>
+                                    <field name="active"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_request_rating_quality_option" model="ir.actions.act_window">
+        <field name="name">Rating quality config</field>
+        <field name="res_model">request.rating.quality.option</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_action_request_rating_quality_option"
+              parent="menu_request_rating_config"
+              action="action_request_rating_quality_option"
+              sequence="30"/>
+</odoo>

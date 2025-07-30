@@ -1,0 +1,117 @@
+import React, { useEffect,useState } from 'react';
+import { BrowserRouter, Route, Switch,Redirect } from 'react-router-dom';
+import { Slide, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import ThemeRoute from '@constants/Theme';
+import { Provider } from 'react-redux';
+import configureStore from '@services/redux/configureStore';
+import {ThemeProvider} from '@material-ui/core/styles';
+import CssBaseline from '@material-ui/core/CssBaseline';
+import PrivateRoute from '@commons/Layout/PrivateRoute';
+import NotFoundRoute from '@commons/Layout/NotFoundRoute';
+import DefaultLayoutRoute from '@commons/Layout/DefaultRoute';
+import HelpOnlineRoute from '@commons/Layout/HelpOnlineRoute';
+import { ADMIN_ROUTES } from '@constants/index';
+import { DEFAULT_ROUTES } from '@constants/index';
+import firebase from '../../firebase';
+import { setTokenFireBase,getNumberNoti,getListNoti,setListNoti,setNumberNoti, getLanguageStorage } from '@commons/storage';
+import { toast } from 'react-toastify';
+import * as _ from 'lodash';
+import {toastNoti} from '@commons/utils';
+import { Msg } from '@commons/utils';
+import './styles.css';
+// import IframeNone from '@components/Header/ChatBoxComponent/iframeNone';
+import ChatBox from '@components/Header/ChatBoxComponent';
+import { PATH_ROUTE } from '../../constants/pathRoute';
+import { handleTransLang, isIOS } from '@constants/shared';
+
+
+const store = configureStore();
+function App() {
+    const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
+    const getToken = async () => {
+        if(!isIOS){
+            try {
+                const messaging = firebase.messaging();
+                const token = await messaging.getToken();
+                setTokenFireBase(token);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    };
+    React.useEffect(()=>{
+        getToken();
+    },[]);
+  
+    const renderAdminRoutes = () => {
+        const xhtml = ADMIN_ROUTES_TEMP.map((route) => (
+            route.pathRoute === PATH_ROUTE.helpOnline ?
+            <HelpOnlineRoute
+                key={route.id}
+                path={route.pathRoute}
+                component={route.component}
+                exact={route.exact}
+                name={route.name}
+            /> :
+            <PrivateRoute
+                key={route.id}
+                path={route.pathRoute}
+                component={route.component}
+                exact={route.exact}
+                name={route.name}
+            />
+        ));
+        return xhtml;
+    };
+    const renderDefaultRoutes = () => {
+        const xhtml = DEFAULT_ROUTES.map((route) => (
+            <DefaultLayoutRoute
+                key={route.id}
+                path={route.pathRoute}
+                component={route.component}
+                exact={route.exact}
+                name={route.name}
+            />
+        ));
+        return xhtml;
+    };
+    console.disableYellowBox = true;
+    console.error = () => {};
+    const renderNotFoundRoute = () => <NotFoundRoute />;
+
+    useEffect(() => {
+        const lang = getLanguageStorage();
+        handleTransLang(lang)
+    },[])
+    return (
+        <Provider store={store}>
+            <BrowserRouter>
+                <ThemeProvider theme={ThemeRoute}>
+                    <CssBaseline/>
+                    <ToastContainer
+                        position="top-right"
+                        autoClose={2000}
+                        limit={1}
+                        hideProgressBar={false}
+                        newestOnTop={false}
+                        closeOnClick
+                        rtl={false}
+                        pauseOnFocusLoss
+                        draggable
+                        pauseOnHover={false}
+                    /> 
+                    <Switch>
+                        {renderDefaultRoutes()}
+                        {renderAdminRoutes()}
+                        {renderNotFoundRoute()}
+                    </Switch>
+                    <ChatBox/>
+                    {/* <IframeNone/> */}
+                </ThemeProvider>
+            </BrowserRouter>
+        </Provider>
+    );
+};
+
+export default React.memo(App);

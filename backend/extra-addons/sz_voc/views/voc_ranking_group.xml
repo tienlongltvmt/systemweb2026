@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_ranking_group_search_view" model="ir.ui.view">
+            <field name="name">Ranking Group - Search View</field>
+            <field name="model">voc.ranking_group</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="period_id" filter_domain="[('period_id.name', 'ilike', self)]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Period" name="group_period" domain="[]" context="{'group_by': 'period_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="voc_ranking_group_tree_view" model="ir.ui.view">
+            <field name="name">Ranking Group - Tree View</field>
+            <field name="model">voc.ranking_group</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="code"/>
+                    <field name="name"/>
+                    <field name="period_id"/>
+                    <field name="category_id"/>
+                    <field name="org_department_id"/>
+                    <field name="internal_ranking"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_ranking_group_form_view" model="ir.ui.view">
+            <field name="name">Ranking Group - Form View</field>
+            <field name="model">voc.ranking_group</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <button name="action_done" type="object" class="btn-primary" string="Done" states="processing"/>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="code"/>
+                                <field name="period_id" domain="[('state', '=', 'setting')]"/>
+                            </group>
+                            <group>
+                                <field name="category_id"/>
+                                <field name="internal_ranking"/>
+<!--                                <field name="org_department_id"/>-->
+<!--                                <field name="ass_group_ids"/>-->
+<!--                                <field name="ass_group_codes"/>-->
+                            </group>
+                        </group>
+                        <notebook>
+                            <page name="detail" string="Details">
+                                <field name="detail_ids" attrs="{'readonly': [('state', '=', 'done')]}" context="{'open_from_assessment_group': 1}">
+                                    <tree editable="bottom">
+                                        <field name="recommended_department_id" readonly="1"/>
+                                        <field name="confirmed_department_id"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="voc_ranking_group_view_action" model="ir.actions.act_window">
+            <field name="name">Ranking Groups</field>
+            <field name="res_model">voc.ranking_group</field>
+            <field name="view_mode">tree,form</field>
+            <field name="target">current</field>
+            <field name="context">{}</field>
+            <field name="domain">[]</field>
+        </record>
+
+        <menuitem id="voc_ranking_group_menu"
+                  name="Ranking Groups"
+                  action="voc_ranking_group_view_action"
+                  parent="voc_configurations_parent_menu"
+                  sequence="50"/>
+
+    </data>
+</odoo>

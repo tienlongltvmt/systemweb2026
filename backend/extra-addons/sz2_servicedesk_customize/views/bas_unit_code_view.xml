@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_unit_code_view_tree">
+        <field name="name">bas_unit_code_view_tree</field>
+        <field name="model">bas.unit.code</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_unit_code_view_form">
+        <field name="name">bas_unit_code_view_form</field>
+        <field name="model">bas.unit.code</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="action_bas_unit_code">
+        <field name="name">Mã đơn vị cơ sở</field>
+        <field name="res_model">bas.unit.code</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_unit_code"
+              parent="generic_request.menu_configuration_requests"
+              action="action_bas_unit_code"
+              sequence="100"
+              name="Mã đơn vị cơ sở"/>
+
+</odoo>

@@ -1,0 +1,76 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* crnd_wsd_subrequest
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 12.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-12-06 13:24+0000\n"
+"PO-Revision-Date: 2019-12-06 15:56+0200\n"
+"Last-Translator: <>\n"
+"Language-Team: \n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: \n"
+"X-Generator: Poedit 2.2.4\n"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_subrequest.wsd_requests_subrequest
+msgid ""
+"<span class=\"wsd_request header-bg-filler\">Subrequests</span>\n"
+"                        <span class=\"header-separator-splitter\"/>"
+msgstr ""
+
+#. module: crnd_wsd_subrequest
+#: model_terms:request.request,help_html:crnd_wsd_subrequest.crnd_wsd_subrequest_parent_request
+msgid ""
+"If you have some troubles with access (see access denied errors, etc)\n"
+"             then use this request type"
+msgstr ""
+"Якщо ви маєте якість проблеми з доступом (бачите помилки доступу, і т. п.)\n"
+"             тоді використовуйте цей тип запиту"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:request.request,stage_help_html:crnd_wsd_subrequest.crnd_wsd_subrequest_subrequest
+msgid ""
+"Now request is in <i>Draft</i> state.<br>\n"
+"            Please click 'Sent' stage on status bar (right-top corner)\n"
+"            to send it to our team."
+msgstr ""
+"На даний момент запит знаходиться в статусі <i>Чорновик</i>.<br>\n"
+"            Будь ласка, натисніть на етап 'Відправлено' у списку етапів "
+"(правий верхній кут)\n"
+"            щоб надіслати запит нашій команді."
+
+#. module: crnd_wsd_subrequest
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_subrequest.wsd_request_info_subrequest
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_subrequest.wsd_request_table_subrequests
+msgid "Parent Request"
+msgstr "Батьківський запит"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_subrequest.wsd_request_info_subrequest
+#: model_terms:ir.ui.view,arch_db:crnd_wsd_subrequest.wsd_request_table_subrequests
+msgid "Subrequests"
+msgstr "Підзапити"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:request.request,help_html:crnd_wsd_subrequest.crnd_wsd_subrequest_subrequest
+msgid "This is simple request type with simple routes:"
+msgstr "Це простий тип запиту із простими маршрутами:"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:request.request,help_html:crnd_wsd_subrequest.crnd_wsd_subrequest_subrequest
+msgid "draft -&gt; sent -&gt; confirmed"
+msgstr "чорновик -&gt; відправлено -&gt; підтверджено"
+
+#. module: crnd_wsd_subrequest
+#: model_terms:request.request,help_html:crnd_wsd_subrequest.crnd_wsd_subrequest_subrequest
+msgid "draft -&gt; sent -&gt; rejected"
+msgstr "чорновик -&gt; відправлено -&gt; відхилено"
+
+#~ msgid "<span class=\"wsd_request header-bg-filler\">Subrequests</span>"
+#~ msgstr "<span class=\"wsd_request header-bg-filler\">Підзапити</span>"

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <!-- Menu Applications -->
+        <record id="systemz_application_news" model="systemz.application">
+            <field name="name">Tin tức</field>
+            <field name="code">news</field>
+            <field name="default" eval="True"/>
+            <field name="sequence" eval="1"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">news</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <!-- Menus -->
+        <record id="systemz_menu_news" model="access.menu">
+            <field name="name">Tin tức</field>
+            <field name="url">NEWS</field>
+            <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+            <field name="sequence" eval="10"/>
+            <field name="is_active" eval="True"/>
+            <field name="path"></field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+        <record id="systemz_menu_new_news" model="access.menu">
+            <field name="name">Trang nhất</field>
+            <field name="url">NEWS</field>
+            <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+            <field name="parent_id" ref="systemz_menu_news"/>
+            <field name="sequence" eval="1"/>
+            <field name="is_active" eval="True"/>
+            <field name="path"></field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+        <record id="systemz_menu_new_new_post" model="access.menu">
+            <field name="name">Danh sách bài đăng</field>
+            <field name="url">NEWS_POST</field>
+            <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+            <field name="sequence" eval="20"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">posts</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_news_management.res_permissions_news_user'))]"/>
+        </record>
+        <record id="systemz_menu_contact" model="access.menu">
+            <field name="name">Danh bạ</field>
+            <field name="url">CONTACT_LIST</field>
+            <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+            <field name="sequence" eval="21"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">contacts</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="systemz_menu_chat" model="access.menu">
+            <field name="name">Nhóm trao đổi</field>
+            <field name="url">CHAT</field>
+            <field name="application_id" ref="sz_news_management.systemz_application_news"/>
+            <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+            <field name="sequence" eval="95"/>
+            <field name="is_active" eval="True"/>
+            <field name="path">chat</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
+        </record>
+
+        <record id="systemz_application_news" model="systemz.application">
+            <field name="default_menu_id" ref="systemz_menu_new_news"/>
+        </record>
+
+    </data>
+</odoo>

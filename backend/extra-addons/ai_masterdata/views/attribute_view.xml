@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="bas_attribute_line_tree_view" model="ir.ui.view">
+        <field name="name">Attribute List View</field>
+        <field name="model">bas.attribute.line</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="attribute_id"/>
+                <field name="attribute_value_code"/>
+                <field name="attribute_value_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="bas_attribute_view_tree_inherit" model="ir.ui.view">
+        <field name="name">Attribute List View Inherit</field>
+        <field name="model">bas.attribute</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.bas_attribute_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//tree" position="attributes">
+                <attribute name="edit">0</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="bas_attribute_value_view_form" model="ir.ui.view">
+        <field name="name">Bas Attribute Value Form View</field>
+        <field name="model">bas.attribute.value</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.bas_attribute_value_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="code"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="bas_attribute_search" model="ir.ui.view">
+        <field name="name">bas.attribute.search</field>
+        <field name="model">bas.attribute</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" />
+                <field name="code" />
+            </search>
+        </field>
+    </record>
+</odoo>

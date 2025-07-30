@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Base template extension -->
+    <template id="message_request_notification__request_info_parent" inherit_id="generic_request.message_request_notification__request_info">
+        <xpath expr="//div[@id='request-mail-request-info']//tr[@name='tr_request_name']" position="after">
+            <tr style="vertical-align: top" t-if="object.parent_id">
+                <th style="border-bottom: 1px solid #ccc; text-align: left;">Parent Request</th>
+                <td style="border-bottom: 1px solid #ccc;"><a t-att-href="object.parent_id.get_mail_url()" target="_blank" t-esc="object.parent_id.name"/></td>
+            </tr>
+        </xpath>
+    </template>
+    
+</odoo>

@@ -1,0 +1,164 @@
+<odoo noupdate="1">
+<!--    web list view-->
+    <record id="web_request_list_screen" model="access.info.screen">
+        <field name="name">Request list</field>
+        <field name="code">web_request_list</field>
+        <field name="model_id" search="[('model', '=', 'request.request')]"/>
+        <field name="field_name">status</field>
+    </record>
+
+    <record id="web_request_list_screen_field_type" model="access.info.screen.field">
+        <field name="name">Loại</field>
+        <field name="key">type</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_name" model="access.info.screen.field">
+        <field name="name">Mã công việc</field>
+        <field name="key">name</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_name_request" model="access.info.screen.field">
+        <field name="name">Tiêu đề</field>
+        <field name="key">name_request</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_category_id" model="access.info.screen.field">
+        <field name="name">Tên loại công việc</field>
+        <field name="key">category_id</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_assign_department" model="access.info.screen.field">
+        <field name="name">Phòng ban xử lý</field>
+        <field name="key">assign_department</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_status" model="access.info.screen.field">
+        <field name="name">Trạng thái</field>
+        <field name="key">status</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_create_date" model="access.info.screen.field">
+        <field name="name">Thời gian tạo</field>
+        <field name="key">create_date</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_deadline" model="access.info.screen.field">
+        <field name="name">Deadline</field>
+        <field name="key">deadline</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_create_uid" model="access.info.screen.field">
+        <field name="name">Người gửi</field>
+        <field name="key">create_uid</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_user_id" model="access.info.screen.field">
+        <field name="name">Người nhận</field>
+        <field name="key">user_id</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_default_urgency" model="access.info.screen.field">
+        <field name="name">Mức độ</field>
+        <field name="key">default_urgency</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <!--    mobile list view-->
+    <record id="mobile_request_list_screen_field_type" model="access.info.screen.field.mobile">
+        <field name="name">Loại</field>
+        <field name="key">type</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_name" model="access.info.screen.field.mobile">
+        <field name="name">Mã công việc</field>
+        <field name="key">name</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_name_request" model="access.info.screen.field.mobile">
+        <field name="name">Tiêu đề</field>
+        <field name="key">name_request</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_category_id" model="access.info.screen.field.mobile">
+        <field name="name">Tên loại công việc</field>
+        <field name="key">category_id</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_assign_department" model="access.info.screen.field.mobile">
+        <field name="name">Phòng ban xử lý</field>
+        <field name="key">assign_department</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_status" model="access.info.screen.field.mobile">
+        <field name="name">Trạng thái</field>
+        <field name="key">status</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_create_date" model="access.info.screen.field.mobile">
+        <field name="name">Thời gian tạo</field>
+        <field name="key">create_date</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_deadline" model="access.info.screen.field.mobile">
+        <field name="name">Deadline</field>
+        <field name="key">deadline</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_create_uid" model="access.info.screen.field.mobile">
+        <field name="name">Người gửi</field>
+        <field name="key">create_uid</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="mobile_request_list_screen_field_user_id" model="access.info.screen.field.mobile">
+        <field name="name">Người nhận</field>
+        <field name="key">user_id</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="web_request_list_screen_field_default_urgency" model="access.info.screen.field.mobile">
+        <field name="name">Mức độ</field>
+        <field name="key">default_urgency</field>
+        <field name="parent_id" ref="ai_request_security.web_request_list_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+</odoo>

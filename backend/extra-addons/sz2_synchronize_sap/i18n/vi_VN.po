@@ -1,0 +1,341 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* sz2_synchronize_sap
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 14.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2021-07-21 10:40+0000\n"
+"PO-Revision-Date: 2021-07-21 10:40+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__name
+msgid "API Name"
+msgstr "Tên API"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__url
+msgid "API url"
+msgstr "API URL"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields.selection,name:sz2_synchronize_sap.selection__sap_api_synchronize_log__state__cancel
+msgid "Canceled"
+msgstr "Đã hủy"
+
+#. module: sz2_synchronize_sap
+#: model:ir.actions.act_window,name:sz2_synchronize_sap.action_commitment_group
+msgid "Commitment Group"
+msgstr "Nhóm phí"
+
+#. module: sz2_synchronize_sap
+#: model:ir.actions.server,name:sz2_synchronize_sap.get_sap_commiment_cron_ir_actions_server
+#: model:ir.cron,cron_name:sz2_synchronize_sap.get_sap_commiment_cron
+#: model:ir.cron,name:sz2_synchronize_sap.get_sap_commiment_cron
+msgid "Commitment Item: get data from SAP"
+msgstr "Nhóm phí: Lấy thông tin từ SAP"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__commitment_sap_url
+msgid "Commitment SAP URL"
+msgstr "Đồng bộ Nhóm phí URL"
+
+#. module: sz2_synchronize_sap
+#: model:ir.ui.menu,name:sz2_synchronize_sap.menu_bas_commitment_group
+msgid "Commitment group"
+msgstr "Nhóm phí"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model,name:sz2_synchronize_sap.model_res_config_settings
+msgid "Config Settings"
+msgstr "Thiết lập cấu hình"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__create_funded_sap_url
+msgid "Create Funded Program SAP URL"
+msgstr "Tạo Funded Program URL"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "Cấu hình chung"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.actions.act_window,name:sz2_synchronize_sap.systemz2_synchronize_sap_settings_action
+#: model:ir.ui.menu,name:sz2_synchronize_sap.systemz2_synchronize_sap_settings_menu
+msgid "Cấu hình đồng bộ SAP"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Data is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model,name:sz2_synchronize_sap.model_hr_department
+msgid "Department"
+msgstr "Phòng/Ban"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_commitment_group__display_name
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_fund_center__display_name
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_hr_department__display_name
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__display_name
+msgid "Display Name"
+msgstr "Tên hiển thị"
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "ERROR"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "ERROR!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields.selection,name:sz2_synchronize_sap.selection__sap_api_synchronize_log__state__error
+msgid "Error"
+msgstr "Lỗi"
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Error data is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Error is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Error not found with id = {}!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Error!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.actions.act_window,name:sz2_synchronize_sap.action_fund_center
+msgid "Fund Center"
+msgstr "Đơn vị nhận NS"
+
+#. module: sz2_synchronize_sap
+#: model:ir.ui.menu,name:sz2_synchronize_sap.menu_bas_fund_center
+msgid "Fund center"
+msgstr "Đơn vị nhận NS"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__fundcenter_sap_url
+msgid "Fundcenter SAP URL"
+msgstr "Đồng bộ Đơn vị nhận NS URL"
+
+#. module: sz2_synchronize_sap
+#: model:ir.actions.server,name:sz2_synchronize_sap.get_sap_fundcenter_cron_ir_actions_server
+#: model:ir.cron,cron_name:sz2_synchronize_sap.get_sap_fundcenter_cron
+#: model:ir.cron,name:sz2_synchronize_sap.get_sap_fundcenter_cron
+msgid "Fundcenter: get data from SAP"
+msgstr "Đơn vị nhận NS: Lấy thông tin từ hệ thống SAP"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__http_proxy
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "HTTP PROXY"
+msgstr "HTTP PROXY"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__https_proxy
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "HTTPS PROXY"
+msgstr "HTTPS PROXY"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_commitment_group__id
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_fund_center__id
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_hr_department__id
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__id
+msgid "ID"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_commitment_group____last_update
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_fund_center____last_update
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_hr_department____last_update
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_res_config_settings____last_update
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log____last_update
+msgid "Last Modified on"
+msgstr "Sửa lần cuối vào"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__write_date
+msgid "Last Updated on"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "MANIFEST data is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "MANIFEST_IDS data is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields.selection,name:sz2_synchronize_sap.selection__sap_api_synchronize_log__state__pending
+msgid "Pending"
+msgstr "Tạm dừng"
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Picking data is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Picking is required but not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Picking not found with id = {}!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "Picking not found!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__result
+msgid "Result"
+msgstr "Kết quả"
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "SUCCESS"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__state
+msgid "State"
+msgstr "Trạng thái"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields.selection,name:sz2_synchronize_sap.selection__sap_api_synchronize_log__state__success
+msgid "Success"
+msgstr "Thành công"
+
+#. module: sz2_synchronize_sap
+#: model:ir.model.fields,field_description:sz2_synchronize_sap.field_sap_api_synchronize_log__res_model
+msgid "Synchronize Model"
+msgstr "Đối tượng đồng bộ"
+
+#. module: sz2_synchronize_sap
+#: code:addons/sz2_synchronize_sap/controllers/push_sap_api.py:0
+#, python-format
+msgid "This picking is delivered!"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "URL đồng bộ nhóm phí"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "URL đồng bộ đơn vị nhận ngân sách"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model,name:sz2_synchronize_sap.model_commitment_group
+msgid "commitment.group"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model,name:sz2_synchronize_sap.model_fund_center
+msgid "fund.center"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model:ir.model,name:sz2_synchronize_sap.model_sap_api_synchronize_log
+msgid "sap.api.synchronize.log"
+msgstr ""
+
+#. module: sz2_synchronize_sap
+#: model_terms:ir.ui.view,arch_db:sz2_synchronize_sap.systemz2_synchronize_sap_settings_view
+msgid "Đồng bộ SAP"
+msgstr ""

@@ -1,0 +1,5 @@
+- Add request event category Subrequest Events
+- Added new request event types:
+    - Subrequest stage changed
+    - Subrequest closed
+    - All subrequests closed

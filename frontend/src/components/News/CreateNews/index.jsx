@@ -1,0 +1,1041 @@
+import PageComponent from '@helpers/PageComponent';
+import React, { useCallback, useEffect, useState } from 'react';
+import { LoadingHelper, BoxHeader, SelectFieldDefault, TextFieldDefault } from '@helpers/';
+import { useForm } from 'react-hook-form';
+import GroupButton from '@helpers/GroupButton';
+import { Box, Button, debounce, Grid, Typography } from '@material-ui/core';
+import * as _ from 'lodash';
+import { convertDatetimeToDateMinutes, toastFail, toastSuccess } from '@commons/utils';
+import CheckboxLabelcustom from '@helpers/CheckboxLabel';
+import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
+import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
+import useStyles from './styles';
+import ImageUpload from './ImageUpload';
+import validate from './validate';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { getUserInfoAruze } from '@commons/storage';
+import { commonApi } from '@services/apis/common';
+import { convertObjectValue, convertDataList, convertDateStringToLocal } from '@constants/shared';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory, useParams } from 'react-router';
+import DialogNews from './DialogNews';
+import clsx from 'clsx';
+import CommentAndAttachComponent from '../../Admin/NewCreateProFileComponentNew/ListInfo/CommentAndAttachment';
+import { uploadFileToBlobAuze } from '@services/apis/uploadFile';
+import { useTranslation } from 'react-i18next';
+
+const CreateNewsComponent = (props) => {
+    const classes = useStyles();
+    const { ButtonOutLine, ButtonAccept } = GroupButton;
+    // form for search
+    const {
+        values,
+        handleSubmit,
+        register,
+        control,
+        getValues,
+        formState: { errors },
+        setError,
+        setValue,
+        reset,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(validate),
+    });
+
+    //
+    const { id } = useParams();
+    const userInfo = getUserInfoAruze();
+    const history = useHistory();
+    const { t } = useTranslation();
+    //
+    const [isLoading, setIsLoading] = useState(false);
+    const [searching, setSearching] = useState(false);
+    const [isHighlight, setIsHighlight] = React.useState(false);
+    const [dataSearchKindNews, setDataSearchKindNews] = useState([]);
+    const [listKindNews, setListKindNews] = useState([]);
+    const [typeDialog, setTypeDialog] = useState('');
+    const [dataDetail, setDataDetail] = useState({
+        DATA: {},
+        VIEW: {},
+    });
+    const [isView, setIsView] = useState(false);
+    const [isApprove, setIsApprove] = useState(false);
+    const [listDataComment, setListDataComment] = useState([]);
+    const [isLoadingComment, setIsLoadingComment] = useState(false);
+    const [dateTime, setDateTime] = useState(convertDateStringToLocal(new Date()));
+    // list selection kind news
+    const convertListKindNews = listKindNews?.length > 0 ? convertDataList(listKindNews, true) : [];
+
+    const dataOptionKindNews =
+        dataSearchKindNews?.length > 0
+            ? convertDataList(dataSearchKindNews, true)
+            : convertListKindNews;
+
+    const [openDialog, setOpenDialog] = React.useState(false);
+
+    // Bình luận
+    const [dataComment, setDataComment] = useState({
+        comment: '',
+        files: [],
+        errorFiles: [],
+        fileRejections: [],
+        isCheckfileMax: true,
+        isCheckTypeFileNotSupported: true,
+    });
+    const [isReloadComment, setIsReloadComment] = useState(false);
+    const [listAcceptFiles, setlistAcceptFiles] = useState([]);
+    const [listErrorFiles, setlistErrorFiles] = useState([]);
+    const [listfileRejections, setlistfileRejections] = useState([]);
+    const [txtMaxFile, setTxtMaxFile] = useState('');
+
+    const dataDefault = {
+        kind_of_news: null,
+        name: '',
+        summary: '',
+        content: '',
+        hot_news: false,
+        avatar: '',
+        create_date: convertDateStringToLocal(new Date()),
+        isNotRequireAvatar: false,
+    };
+
+    useEffect(() => {
+        reset(dataDefault);
+        checkRoleApproveUser();
+    }, []);
+    // lay du lieu chi tiet tin tuc
+    useEffect(() => {
+        if (id) {
+            fetchDataDetail(id);
+        }
+    }, [id]);
+
+    const fetchDataDetail = (id) => {
+        const payload = {
+            data: {
+                login: userInfo.login,
+                params: {
+                    id: +id,
+                    increase_view: false,
+                },
+            },
+            key: 'insider.news',
+            method: 'get_insider_news_detail',
+        };
+        setIsLoading(true);
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    setDataDetail(DATA);
+                    handleSetDataDetail(DATA?.DATA);
+                } else {
+                    toastFail(MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_lay_chi_tiet_bai_dang'));
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('da_co_loi_xay_ra_khi_lay_chi_tiet_bai_dang')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setIsLoading(false);
+            });
+    };
+    //
+    const handleCheckFileMax = (bool, check) => {
+        setDataComment({
+            ...dataComment,
+            isCheckfileMax: bool,
+        });
+        if (check) {
+            setlistErrorFiles([]);
+        }
+    };
+    const handleCheckTypeSupported = (bool, check) => {
+        setDataComment({
+            ...dataComment,
+            isCheckTypeFileNotSupported: bool,
+        });
+        if (check) {
+            setlistfileRejections([]);
+        }
+    };
+    const handleChangefileRejections = (item) => {
+        setlistfileRejections([...listfileRejections, ...item]);
+    };
+    var listFiles = [];
+    const handleDataComment = (key, value, remove) => {
+        let listAgree = [];
+        let listError = [];
+        if (key === 'files') {
+            if (!_.isEmpty(value)) {
+                value.map((item) => {
+                    if (item.size > 10485760) {
+                        listError = [...listError, item];
+                        setTxtMaxFile(t('file_se_khong_duoc_gui_do_vuot_qua_10mb'));
+                    } else {
+                        listAgree = [...listAgree, item];
+                        listFiles = [...listFiles, item];
+                    }
+                });
+                if (remove) {
+                    setlistErrorFiles([]);
+                    setlistAcceptFiles([...listAgree]);
+                    setlistfileRejections([]);
+                    setDataComment({
+                        ...dataComment,
+                        isCheckfileMax: false,
+                        isCheckTypeFileNotSupported: false,
+                    });
+                } else {
+                    // const data = {
+                    //   ...dataComment
+                    // }
+                    // data.files = [...dataComment.files, ...listAgree]
+                    // setDataComment(data)
+                    setlistErrorFiles([...listErrorFiles, ...listError]);
+                    setlistAcceptFiles([...listAcceptFiles, ...listAgree]);
+                }
+            } else {
+                setDataComment({
+                    ...dataComment,
+                    files: value,
+                    errorFiles: [],
+                    isCheckfileMax: false,
+                });
+            }
+        }
+        if (key === 'comment') {
+            setDataComment({
+                ...dataComment,
+                comment: value,
+            });
+        }
+    };
+    const onClickUploadComment = () => {
+        if (dataComment?.comment || dataComment?.files.length > 0) {
+            setIsLoadingComment(true);
+            const formDataCreate = new FormData();
+            formDataCreate.append('login', userInfo?.login);
+            formDataCreate.append('insider_news_id', +id);
+            formDataCreate.append('comment', dataComment.comment);
+            if (dataComment?.files?.length > 0) {
+                for (let i = 0; i < dataComment.files.length; i++) {
+                    formDataCreate.append('file', dataComment.files[i]);
+                }
+            }
+
+            setDataComment({
+                comment: '',
+                files: [],
+                errorFiles: [],
+                fileRejections: [],
+                isCheckfileMax: false,
+                isCheckTypeFileNotSupported: false,
+            });
+            setlistAcceptFiles([]);
+            setlistErrorFiles([]);
+            setlistfileRejections([]);
+            handleCreateComment(formDataCreate);
+        }
+    };
+    async function handleDownloadFile(attachmentID) {
+        const data = await commonApi({
+            data: {
+                login: userInfo.login,
+                params: {
+                    insider_new_id: +id,
+                    attachment_ids: [attachmentID],
+                },
+            },
+            key: 'insider.news',
+            method: 'action_download_attachment',
+        });
+        const result = data?.data?.result;
+        if (
+            result?.RESULT == 'SUCCESS' &&
+            result?.DATA?.list_file &&
+            result?.DATA?.list_file.length > 0
+        ) {
+            result?.DATA?.list_file.map((item) => {
+                // eslint-disable-next-line no-undef
+                var a = window.document.createElement('a');
+                a.href = 'data:application/octet-stream;base64,' + item?.b64_file;
+                a.download = `${item?.file_name}`;
+                a.click();
+                // IE: "Access is denied"; see: https://connect.microsoft.com/IE/feedback/details/797361/ie-10-treats-blob-url-as-cross-origin-and-denies-access
+            });
+        } else {
+            toastFail(result?.MESSAGE ? result?.MESSAGE : t('khong_tai_duoc_file_binh_luan'));
+        }
+    }
+    const onClickSave = (values) => {
+        const { type = '', avatar = '' } = values;
+        if (type) {
+            setTypeDialog(type);
+            return setOpenDialog(true);
+        }
+        if (!avatar) {
+            delete values.avatar;
+        }
+        handleActionNews(values);
+    };
+    const onPreview = (e) => {
+        history.push({
+            pathname: PATH_ROUTE.previewNews,
+            state: {
+                data: {
+                    ...getValues(),
+                    avatar: dataDetail?.DATA?.avatar || '',
+                },
+            },
+        });
+    };
+    // const onChangeTypeNews = (e) => {
+    //     console.log(e);
+    // };
+    const handleHighlight = (e) => {
+        if (isView) return;
+        setIsHighlight(!isHighlight);
+        setValue('hot_news', !isHighlight);
+    };
+    const onChangeSearch = (params) => {
+        setSearching(false);
+    };
+
+    const handleOnChangeTitle = (e, val) => {
+        setValue('name', val);
+    };
+    const handleOnChangeContent = (e, val, _, edtior) => {
+        setValue('content', edtior.getContent());
+        setValue('content_preview', edtior?.getContent({ format: 'text' }));
+    };
+    const handleOnChangeContentBrief = (e, val) => {
+        setValue('summary', val);
+    };
+
+    const handleCancel = () => {
+        if (id) {
+            return fetchDataDetail(id);
+        }
+        history.push(PATH_ROUTE.newsPost);
+    };
+    const styleCustomOutlineNoId = {
+        button: {
+            padding: '10px 16px !important',
+            border: '1px solid #EB5757',
+            width: 120,
+            height: 36,
+            marginLeft: 0,
+        },
+        title: {
+            color: '#EB5757',
+        },
+    };
+
+    const styleCustom = {
+        button: {
+            width: 120,
+            background: 'rgb(255, 194, 14)',
+            height: 36,
+        },
+        title: {
+            color: '#ffffff',
+        },
+    };
+
+    const styleCustomStartRequest = {
+        button: {
+            border: '1px solid  #4C8BFF',
+            width: '132px !important',
+            background: '#fff',
+            height: 36,
+            padding: 0,
+        },
+        title: {
+            color: '#4C8BFF',
+        },
+    };
+
+    const fetchDataSelection = (data) => {
+        const payload = {
+            data: {
+                ...data,
+                login: userInfo.login,
+            },
+            key: 'insider.news',
+            method: 'get_kind_of_news',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    const { DATA: list = [] } = DATA;
+                    setDataSearchKindNews(list);
+                    if (Array.isArray(listKindNews) && listKindNews?.length <= 0) {
+                        setListKindNews(list);
+                    }
+                } else {
+                    toastFail(MESSAGE);
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('loi_xay_ra_khi_lay_danh_sach_nhom_tin')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setSearching(false);
+            });
+    };
+
+    useEffect(() => {
+        fetchDataSelection();
+        reset();
+    }, []);
+
+    const handleClickSendApprove = () => {
+        setValue('type', 'action_send');
+    };
+
+    const onClose = (action) => {
+        setOpenDialog(false);
+        setTypeDialog('');
+        setValue('type', '');
+        if (action) {
+            fetchDataDetail(id);
+            getListDataComment(id);
+        }
+    };
+
+    const handleActionNews = (dataSubmit) => {
+        setIsLoading(true);
+        let data = {
+            login: userInfo.login,
+            params: {
+                data: {
+                    ...dataSubmit,
+                    kind_of_news_id: dataSubmit?.kind_of_news
+                        ? +dataSubmit?.kind_of_news?.id
+                        : null,
+                },
+            },
+        };
+        if (id) {
+            data.params.id = +id;
+        } else {
+            delete data.params.id;
+        }
+        const payload = {
+            data,
+            key: 'insider.news',
+            method: id ? 'update_insider_news' : 'create_insider_news',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = '', RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    toastSuccess(
+                        MESSAGE
+                            ? MESSAGE
+                            : id
+                            ? t('chinh_sua_bai_dang_thanh_cong')
+                            : t('tao_moi_bai_dang_thanh_cong')
+                    );
+                    history.push(`${PATH_ROUTE.viewNews}/${parseInt(+DATA)}`);
+                } else {
+                    toastFail(
+                        MESSAGE
+                            ? MESSAGE
+                            : id
+                            ? t('chinh_sua_bai_dang_khong_thanh_cong')
+                            : t('tao_moi_bai_dang_khong_thanh_cong')
+                    );
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : id
+                        ? t('da_co_loi_khi_chinh_sua')
+                        : t('da_co_loi_khi_tao_moi')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setIsLoading(false);
+                if (id) {
+                    fetchDataDetail(id);
+                }
+            });
+    };
+
+    const handleSetDataDetail = (data) => {
+        setIsView(true);
+        setValue('isNotRequireAvatar', true);
+        setIsHighlight(data?.hot_news);
+        setValue('hot_news', data?.hot_news);
+        setValue('content_preview', data?.content);
+        let res;
+        if (_.isEmpty(data)) return;
+        const listKey = Object.keys(data);
+        if (listKey?.length > 0) {
+            listKey?.forEach((key) => {
+                const keySplit = key.split('_');
+                if (typeof data[key] === 'object') {
+                    res = convertObjectValue(data[key], true);
+                    if (!_.isEmpty(res) && res?.id && res?.label !== '') {
+                        setValue(key, res);
+                    }
+                }
+                if (typeof data[key] === 'string' && key !== 'avatar') {
+                    res = data[key] ? data[key] : '';
+                    setValue(key, res);
+                }
+                if (typeof data[key] === 'number') {
+                    res = data[key] ? data[key] : 0;
+                    setValue(key, res);
+                }
+                if (keySplit[keySplit.length - 1] === 'date') {
+                    setValue(key, convertDateStringToLocal(data[key]));
+                    setDateTime(convertDateStringToLocal(data[key]));
+                }
+            });
+        }
+    };
+    // STATE PROJECT STYLE
+    const dataViewState = dataDetail?.DATA?.state?.light_mode;
+    // background color state
+    const bgColorStatus = dataViewState?.bg_color ? dataViewState?.bg_color : '';
+    // border state
+    const borderStatus =
+        dataViewState?.border_color && dataViewState?.border_color !== ''
+            ? `1px solid ${dataViewState.border_color}`
+            : '';
+    // text color state
+    const colorTextStatus = dataViewState?.label_color ? dataViewState?.label_color : '';
+    // label state project
+    const labelStatus = dataDetail?.DATA?.state?.name || '';
+
+    const checkRenderStyle = (key) => {
+        switch (key) {
+            case 'small':
+                return styles.btnSmall;
+            default:
+                return styles.btnLarge;
+        }
+    };
+
+    const handleActionNewButton = (key) => {
+        if (key === 'edit') {
+            return setIsView(false);
+        }
+        if (key === 'action_set_draft') {
+            return handleChangeToDraft();
+        }
+        setValue('type', key);
+        setTypeDialog(key);
+        setOpenDialog(true);
+    };
+
+    const handleChangeToDraft = () => {
+        let data = {
+            login: userInfo.login,
+            params: {
+                id: id ? +id : null,
+            },
+        };
+        const payload = {
+            data,
+            key: 'insider.news',
+            method: 'set_draft_insider_news',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = '', RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    toastSuccess(MESSAGE ? MESSAGE : t('chuyen_bai_dang_ve_ban_nhap_thanh_cong'));
+                    fetchDataDetail(id);
+                } else {
+                    toastFail(
+                        MESSAGE ? MESSAGE : t('chuyen_bai_dang_ve_ban_nhap_khong_thanh_cong')
+                    );
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('da_co_loi_khi_chuyen_bai_dang_ve_ban_nhap')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setIsLoading(false);
+            });
+    };
+
+    const isShowPreviewButton = id && isView ? true : false;
+
+    useEffect(() => {
+        setDataComment({
+            ...dataComment,
+            files: listAcceptFiles,
+            errorFiles: listErrorFiles,
+            fileRejections: listfileRejections,
+            isCheckfileMax: listErrorFiles?.length > 0,
+        });
+    }, [listAcceptFiles, listErrorFiles, listfileRejections]);
+
+    useEffect(() => {
+        if (id) {
+            getListDataComment(id);
+        }
+    }, [id]);
+
+    const getListDataComment = (id) => {
+        const payload = {
+            data: {
+                login: userInfo?.login,
+                params: {
+                    id: +id,
+                },
+            },
+            key: 'insider.news',
+            method: 'get_messages_api',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    setListDataComment(DATA);
+                } else {
+                    toastFail(MESSAGE ? MESSAGE : t('loi_xay_ra_khi_lay_danh_sach_binh_luan'));
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('loi_xay_ra_khi_lay_danh_sach_binh_luan')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setIsLoading(false);
+            });
+    };
+
+    const handleCreateComment = (params) => {
+        const payload = {
+            data: params,
+            key: 'insider.news',
+            method: 'create_comment_insider_news',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    getListDataComment(id);
+                    toastSuccess(MESSAGE ? MESSAGE : t('tao_moi_binh_luan_thanh_cong'));
+                } else {
+                    toastFail(MESSAGE ? MESSAGE : t('tao_moi_binh_luan_khong_thanh_cong'));
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('da_co_loi_xay_ra_khi_tao_moi_binh_luan')
+                );
+                console.log(error, '<<<------error');
+            })
+            .finally(() => {
+                setIsLoadingComment(false);
+            });
+    };
+
+    const checkRoleApproveUser = () => {
+        const payload = {
+            data: {
+                login: userInfo.login,
+            },
+            key: 'insider.news',
+            method: 'has_approve_insider_news',
+        };
+        commonApi(payload)
+            .then((response) => {
+                const { result = {} } = response.data;
+                const { DATA, RESULT, MESSAGE, STATUS_CODE } = result;
+                if (STATUS_CODE === '00' && RESULT === 'SUCCESS') {
+                    setIsApprove(DATA);
+                } else {
+                    toastFail(MESSAGE ? MESSAGE : t('da_co_loi_khi_kiem_tra_phan_quyen'));
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.data?.MESSAGE
+                        ? error?.data?.MESSAGE
+                        : t('da_co_loi_khi_kiem_tra_phan_quyen')
+                );
+                console.error(error, '<<<----error');
+            });
+    };
+    return (
+        <>
+            <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
+                <DialogNews
+                    open={openDialog}
+                    type={typeDialog}
+                    onClose={onClose}
+                    dataForm={getValues()}
+                    setIsLoading={setIsLoading}
+                />
+                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+                <BoxHeader
+                    noBlockHeader
+                    eleType='text'
+                    eleTitle={
+                        dataDetail?.DATA?.name ? dataDetail?.DATA?.name : t('tao_moi_bai_dang')
+                    }
+                    eleLeft={
+                        <div>
+                            {id && (
+                                <Box className={classes.rootStatus}>
+                                    <Typography
+                                        className={classes.headingStatus}
+                                        style={{
+                                            backgroundColor: bgColorStatus,
+                                            color: colorTextStatus,
+                                            border: borderStatus,
+                                        }}
+                                    >
+                                        {labelStatus}
+                                    </Typography>
+                                    <Typography className={classes.headingNameRequest}>
+                                        {dataDetail.DATA && dataDetail.DATA?.code
+                                            ? `${t('ma')}: ${dataDetail.DATA?.code} `
+                                            : ''}
+                                    </Typography>
+                                </Box>
+                            )}
+                            {isShowPreviewButton && (
+                                <div
+                                    className={clsx(classes.buttonPreview, {
+                                        [classes.spacingButton]: id ? true : false,
+                                    })}
+                                >
+                                    <ButtonOutLine
+                                        title={t('xem_truoc')}
+                                        onClick={onPreview}
+                                    ></ButtonOutLine>
+                                </div>
+                            )}
+                        </div>
+                    }
+                ></BoxHeader>
+                <Grid container spacing={3} style={{ paddingBottom: '60px', paddingTop: 24 }}>
+                    <Grid item xs={12} md={4}>
+                        <SelectFieldDefault
+                            require
+                            register={register}
+                            placeholder={t('chon_nhom_tin')}
+                            // handleChange={onChangeTypeNews}
+                            control={control}
+                            dataOption={searching ? [] : dataOptionKindNews}
+                            onChangeSearch={_.debounce(onChangeSearch, 100)}
+                            isSearching={searching}
+                            label={t('nhom_tin')}
+                            name='kind_of_news'
+                            error={_.get(errors, 'kind_of_news', '')}
+                            isDisable={isView}
+                        />
+                    </Grid>
+                    <Grid item xs={12} md={4}>
+                        <TextFieldDefault
+                            disabled
+                            title={t('ngay_tao')}
+                            placeholder={t('chon_ngay_tao')}
+                            textDefault={dateTime}
+                            control={control}
+                            name='create_date'
+                        />
+                    </Grid>
+                    <Grid item xs={12} md={4}>
+                        <Box style={{ paddingTop: '12px' }}>
+                            <CheckboxLabelcustom
+                                label='Tin nổi bật'
+                                checked={isHighlight}
+                                handleChange={handleHighlight}
+                                disabled={isView || !isApprove}
+                            />
+                        </Box>
+                    </Grid>
+                    <Grid item xs={12} md={12}>
+                        <TextFieldDefault
+                            title={t('tieu_de')}
+                            placeholder={t('nhap_tieu_de')}
+                            control={control}
+                            name='name'
+                            error={_.get(errors, 'name', '')}
+                            require
+                            requireSignal
+                            isCountLength={true}
+                            maxLength={100}
+                            handleOnChange={handleOnChangeTitle}
+                            disabled={isView}
+                            textDefault={dataDetail?.DATA?.name}
+                        />
+                    </Grid>
+                    <Grid item xs={12} md={12}>
+                        <ImageUpload
+                            control={control}
+                            title={t('anh_bia')}
+                            setValue={setValue}
+                            disabled={isView}
+                            errors={errors}
+                            clearErrors={clearErrors}
+                            {...dataDetail.DATA}
+                        />
+                    </Grid>
+                    <Grid item xs={12} md={12}>
+                        <TextareaAutosizeCustom
+                            title={t('tom_tat')}
+                            placeholder={t('nhap_noi_dung')}
+                            control={control}
+                            name='summary'
+                            error={_.get(errors, 'summary', '')}
+                            require
+                            requireSignal
+                            isCountLength={true}
+                            maxLength={2000}
+                            handleOnChange={handleOnChangeContentBrief}
+                            rows={5}
+                            disabled={isView}
+                            textDefault={dataDetail?.DATA?.summary}
+                        />
+                    </Grid>
+                    <Grid item xs={12} md={12}>
+                        <TinyMCEFieldCustom
+                            // require
+                            // requireSignal
+                            handleOnChange={_.debounce(handleOnChangeContent, 300)}
+                            title={t('noi_dung_bai_dang')}
+                            placeholder={t('nhap_noi_dung_bai_dang')}
+                            control={control}
+                            multiline
+                            rows={3}
+                            name='content_preview'
+                            error={_.get(errors, 'content_preview', '')}
+                            defaultValue={dataDetail?.DATA?.content}
+                            disabled={isView}
+                            initMCE={{
+                                menubar: true,
+                                plugins: [
+                                    'code',
+                                    'advlist autolink lists link charmap preview anchor',
+                                    'searchreplace visualblocks code fullscreen',
+                                    'insertdatetime media table paste code help wordcount image',
+                                    'textcolor colorpicker',
+                                ],
+                                toolbar:
+                                    'code | undo redo | styleselect | fontsizeselect | fontselect | alignleft aligncenter alignright alignjustify | outdent indent | bullist numlist | forecolor | backcolor',
+                                // 'removeformat | help',
+                                selector: 'textarea',
+                                paste_data_images: true,
+                                images_upload_credentials: true,
+                                automatic_uploads: false,
+                                block_unsupported_drop: false,
+                                file_picker_types: 'file image media',
+                                default_link_target: '_blank',
+                                target_list: false,
+                                font_formats:
+                                    'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
+                                content_style:
+                                    "@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px;}",
+                                fontsize_formats:
+                                    '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
+                                file_picker_callback: function (cb, value, meta) {
+                                    var input = document.createElement('input');
+                                    input.setAttribute('type', 'file');
+                                    input.setAttribute('accept', 'image/*');
+                                    // input.setAttribute('multiple','true');
+                                    input.onchange = function () {
+                                        const formData = new FormData();
+                                        formData.append('login', userInfo.login);
+                                        for (let i = 0; i < this.files.length; i++) {
+                                            formData.append('file', this.files[i]);
+                                        }
+                                        uploadFileToBlobAuze(formData)
+                                            .then((response) => {
+                                                if (response) {
+                                                    const { data = {} } = response;
+                                                    const {
+                                                        RESULT = '',
+                                                        MESSAGE = '',
+                                                        DATA,
+                                                        STATUS_CODE = '',
+                                                    } = data;
+                                                    if (
+                                                        STATUS_CODE === '00' &&
+                                                        RESULT === 'SUCCESS' &&
+                                                        DATA?.length === 1
+                                                    ) {
+                                                        cb(DATA[0]?.url, { title: DATA[0]?.file });
+                                                    } else {
+                                                        toastFail(
+                                                            MESSAGE
+                                                                ? MESSAGE
+                                                                : t('da_co_loi_khi_upload_anh')
+                                                        );
+                                                    }
+                                                }
+                                            })
+                                            .catch((error) => {
+                                                console.error(error, '<<<<<<<<--- error');
+                                            });
+                                    };
+                                    input.click();
+                                },
+                            }}
+                        />
+                    </Grid>
+                    {id && (
+                        <Grid item xs={12} md={12}>
+                            <CommentAndAttachComponent
+                                stateComment={dataComment}
+                                isReload={isLoadingComment}
+                                handleCheckFileMax={handleCheckFileMax}
+                                handleCheckTypeSupported={handleCheckTypeSupported}
+                                txtMaxFile={txtMaxFile}
+                                handleChangefileRejections={handleChangefileRejections}
+                                messages={listDataComment?.length > 0 ? listDataComment : []}
+                                handleDataComment={handleDataComment}
+                                onClickUploadComment={onClickUploadComment}
+                                handleDownloadFile={handleDownloadFile}
+                                control={control}
+                                setValue={setValue}
+                                getValues={getValues}
+                            />
+                        </Grid>
+                    )}
+                </Grid>
+                <div className={classes.footer}>
+                    <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
+                        <ButtonOutLine
+                            title={t('huy_bo')}
+                            styleCustom={styleCustomOutlineNoId}
+                            onClick={() => handleCancel()}
+                        />
+                        <ButtonAccept
+                            title={id && !isView ? t('luu') : t('luu_ban_nhap')}
+                            styleCustom={styleCustomStartRequest}
+                            type='submit'
+                            onClick={() => setValue('type', '')}
+                        />
+                        {!id && (
+                            <ButtonAccept
+                                title={t('gui_duyet')}
+                                styleCustom={styleCustom}
+                                type='submit'
+                                onClick={() => handleClickSendApprove()}
+                            />
+                        )}
+                    </Box>
+                    {id && isView && (
+                        <Box
+                            className={classes.divBtn}
+                            style={{
+                                display: dataDetail?.VIEW?.buttons?.length > 0 ? '' : 'none',
+                            }}
+                        >
+                            {Array.isArray(dataDetail?.VIEW?.buttons) &&
+                                dataDetail?.VIEW?.buttons.map((item, index) => {
+                                    const styleButtonApi = {
+                                        color: item?.light_mode?.label_color,
+                                        backgroundColor: item?.light_mode?.bg_color,
+                                        border:
+                                            item?.light_mode?.border_color &&
+                                            item?.light_mode?.border_color !== ''
+                                                ? `1px solid ${item?.light_mode?.border_color}`
+                                                : '',
+                                        width: item.key === 'checkRenderStyle' ? 170 : '',
+                                    };
+                                    return (
+                                        <ButtonCustom
+                                            titleButton={item?.name}
+                                            isDisable={false}
+                                            style={{
+                                                ...checkRenderStyle(item.key),
+                                                ...styleButtonApi,
+                                            }}
+                                            onClick={() => handleActionNewButton(item.key)}
+                                        />
+                                    );
+                                })}
+                        </Box>
+                    )}
+                </div>
+            </PageComponent>
+        </>
+    );
+};
+
+export default CreateNewsComponent;
+
+const ButtonCustom = (props) => {
+    const { titleButton, style, onClick, isDisable } = props;
+
+    return (
+        <Button disabled={isDisable} onClick={onClick} style={style}>
+            {titleButton}
+        </Button>
+    );
+};
+
+const styleButton = {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '10px 16px',
+    fontStyle: 'normal',
+    fontWeight: 'normal',
+    fontSize: 14,
+    lineHeight: '16px',
+    minWidth: 70,
+    height: 40,
+    borderRadius: 4,
+};
+
+const styles = {
+    btnSmall: {
+        ...styleButton,
+        width: 120,
+    },
+    btnLarge: {
+        ...styleButton,
+        width: 162,
+    },
+};

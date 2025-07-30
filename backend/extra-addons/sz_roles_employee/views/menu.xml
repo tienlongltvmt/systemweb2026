@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <data>
+        <menuitem id="menu_action_view_hr_roles_employee" name="Groups employee"
+                  action="sz_roles_employee.action_view_hr_roles_employee"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="10"/>
+        <menuitem id="menu_action_view_access_menu" name="Access menu"
+                  action="sz_roles_employee.action_view_access_menu"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="15"/>
+        <menuitem id="systemz_application_menuitem" name="Menu Applications"
+                  action="sz_roles_employee.systemz_application_view_action"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="20"/>
+        <menuitem id="menu_action_view_access_info_screen" name="Access info screen"
+                  action="sz_roles_employee.action_view_access_info_screen"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="25"/>
+        <menuitem id="menu_action_view_model_button" name="Cấu hình button"
+                  action="sz_roles_employee.action_view_model_button"
+                  parent="base.menu_users"
+                  groups="base.group_no_one"
+                  sequence="30"/>
+    </data>
+</odoo>

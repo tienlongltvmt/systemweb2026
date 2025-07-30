@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_user_department_roles_tree_view" model="ir.ui.view">
+            <field name="name">SystemZ User Department Roles - Tree view</field>
+            <field name="model">res.user.department_roles</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="user_id" required="1"/>
+                    <field name="department_id" required="1"/>
+                    <field name="role_id" required="1"/>
+                    <field name="locked"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="res_user_department_roles_form_view" model="ir.ui.view">
+            <field name="name">SystemZ User Department Roles - Form view</field>
+            <field name="model">res.user.department_roles</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="department_id"/>
+                            <field name="role_id"/>
+                            <field name="locked"/>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="systemz_res_user_role_view_action" model="ir.actions.act_window">
+            <field name="name">User Department Roles</field>
+            <field name="res_model">res.user.department_roles</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="res_user_department_roles_menuitem"
+                  action="systemz_res_user_role_view_action"
+                  name="User Department Roles"
+                  parent="base.menu_users"
+                  sequence="3"/>
+    </data>
+</odoo>

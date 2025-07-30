@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_config_voters_tree_view" model="ir.ui.view">
+            <field name="name">Config Voters - Tree view</field>
+            <field name="model">voc.config_voters</field>
+            <field name="arch" type="xml">
+                <tree editable="bottom">
+                    <field name="name" required="1"/>
+                    <field name="level" required="1"/>
+                    <field name="description" required="1"/>
+                </tree>
+            </field>
+        </record>
+
+
+        <record id="voc_config_voters_view_action" model="ir.actions.act_window">
+            <field name="name">Config Voters</field>
+            <field name="res_model">voc.config_voters</field>
+            <field name="view_mode">tree</field>
+        </record>
+
+
+        <menuitem id="voc_config_voters_menu"
+                  name="Config Voters"
+                  parent="voc_configurations_parent_menu"
+                  action="voc_config_voters_view_action"
+                  sequence="100"
+                  groups="voc_group_admin"/>
+
+    </data>
+</odoo>

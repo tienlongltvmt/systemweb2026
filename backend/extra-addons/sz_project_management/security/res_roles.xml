@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_roles_project_manager" model="res.roles">
+            <field name="name">Dự án: Quản lý</field>
+            <field name="code">PROJECT_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_project_management.res_permissions_project_manage_project'))]"/>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,242 @@
+# Created by trananhdung on 18/11/2022
+# -*- coding: utf-8 -*-
+
+from odoo import models, fields, api, _
+from odoo.exceptions import ValidationError, MissingError
+
+
+class ResUsers(models.Model):
+    _inherit = 'res.users'
+
+    @api.depends('department_role_ids', 'department_role_ids.department_id')
+    def _compute_allowed_department(self):
+        for user in self:
+            user.allowed_department_ids = user.department_role_ids.mapped('department_id').ids
+
+    @api.depends('current_department_id', 'department_role_ids', 'department_role_ids.department_id',
+                 'department_role_ids.role_id', 'department_role_ids.role_id.permission_ids')
+    def _compute_permissions(self):
+        """
+        Todo
+        @return:
+        """
+        for rec in self:
+            rec.permission_ids = rec.department_role_ids.filtered(lambda t: t.department_id == rec.current_department_id).role_id.permission_ids
+
+    @api.depends('department_role_ids.role_id', 'department_role_ids.role_id.permission_ids')
+    def _compute_all_permissions(self):
+        """
+        Todo
+        @return:
+        """
+        for rec in self:
+            rec.all_permission_ids = rec.department_role_ids.role_id.permission_ids
+
+    allowed_department_ids = fields.Many2many('hr.department', string="Domain Category",
+                                              compute='_compute_allowed_department')
+    current_department_id = fields.Many2one('hr.department', string="Current Department", copy=False)
+    department_role_ids = fields.One2many('res.user.department_roles', 'user_id', string="Roles department")
+    permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_permissions')
+    all_permission_ids = fields.Many2many(comodel_name='res.permissions', compute='_compute_all_permissions')
+
+    def _get_published_model_action(self):
+        actions = super(ResUsers, self)._get_published_model_action()
+        actions.extend([
+            'get_concurrently_departments',
+            'set_current_department'
+        ])
+        return actions
+
+    def _get_current_user_roles(self):
+        """
+
+        @return:
+        """
+        self.ensure_one()
+        current_department_id = self.current_department_id.id
+        return self.env['res.user.department_roles'].search([
+            ('department_id', '=', current_department_id),
+            ('user_id', '=', self.id)
+        ]).mapped('role_id')
+
+    def _get_roles_by_department(self, department_id):
+        return self.env['res.user.department_roles'].search([
+            ('department_id', '=', department_id),
+            ('user_id', '=', self.id)
+        ]).mapped('role_id')
+
+    def get_user_permissions(self):
+        """
+
+        @return:
+        """
+        self.ensure_one()
+        department_roles = self._get_current_user_roles()
+        return department_roles.get_permissions().ids
+
+    def get_list_user_has_permission(self, ext_id_str=None, permission_code=None):
+        users = self.env['res.users'].search([])
+        permission = self.env['res.permissions']
+        if ext_id_str:
+            permission = self.env.ref(ext_id_str)
+        if permission_code:
+            permission = self.env['res.permissions'].search([('code', '=', permission_code)], limit=1)
+        return [u for u in users.filtered(lambda x: permission.id in x.all_permission_ids.ids)]
+
+    def has_permission(self, ext_id_str=None, permission_code=None):
+        """
+        For checking user permission (seem it not cover case that permission not included in role, it's personal
+        Maybe we still need to use function has_group() instead
+        @param ext_id_str: str - External ID of res.groups() record that defined in xml data
+                                 ex: 'sz_voc.voc_group_user'
+        @param permission_code: str
+        @return: boolean
+        """
+        user_permissions = self.get_user_permissions()
+        if ext_id_str:
+            return self.env.ref(ext_id_str).id in user_permissions
+        if permission_code:
+            permission = self.env['res.permissions'].search([('code', '=', permission_code)], limit=1)
+            return permission.id in user_permissions if permission.id else False
+        return False
+
+    def get_concurrently_departments(self, keyword=None, limit=20, page=1, sort='name'):
+        """
+
+        @return:
+        """
+        user = self.env.user
+        # allow_departments = user.department_role_ids.mapped('department_id')
+        # get department which current user has general_general permission
+        approval_permission_id = self.env.ref('sz2_servicedesk_customize.res_permissions_request_general').id
+        self.env.cr.execute(f"""
+        SELECT 
+		distinct
+            "dr"."department_id"
+        FROM 
+            "res_users" AS "u"
+            INNER JOIN "res_user_department_roles" AS "dr" ON "dr"."user_id" = "u"."id"
+            INNER JOIN "res_roles" AS "r" ON "dr"."role_id" = "r"."id"
+            INNER JOIN "res_role_permission_rel" AS "rp" ON "rp"."role_id" = "r"."id"
+            INNER JOIN "res_permissions" AS "p" ON "rp"."permission_id" = "p"."id"
+			where "u"."id" = %s  and "p"."id" = %s 
+        """, (user.id, approval_permission_id))
+        allow_departments = self.env.cr.fetchall()
+        
+        domain = [('id', 'in', allow_departments)]
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)])
+        departments = self.env['hr.department'].search(domain, limit=limit, offset=(page - 1) * limit, order=sort)
+        count = self.env['hr.department'].search_count(domain)
+        records = [{
+            'id': d.id,
+            'name': d.name,
+            'code': d.code,
+            'parent_name': d.parent_id.name,
+            'parent_code': d.parent_id.code
+        } for d in departments]
+        return {
+            'records': records,
+            'total_records': count
+        }
+
+    def set_current_department(self, department_id):
+        """
+
+        @return:
+        """
+        user = self.env.user
+        department = self.env['hr.department'].search([('id', '=', department_id)])
+        if not department.id:
+            MissingError(_('Đơn vị với ID %s không tồn tại trong hệ thống hoặc đã hết hiệu lức!'))
+        if department.id not in user.department_role_ids.mapped('department_id').ids:
+            raise ValidationError(_('Đơn vị [%s] [%s] không nằm trong danh sách đơn vị kiêm nhiệm của %s')
+                                  % (department.code, department.name, user.name))
+        user.write({
+            'current_department_id': department.id
+        })
+        return {
+            'uid': user.id,
+            'name': user.name,
+            'login': user.login,
+            'current_department_id': user.current_department_id.id,
+            'current_department': {
+                'id': user.current_department_id.id,
+                'name': user.current_department_id.name,
+                'code': user.current_department_id.code
+            }
+        }
+
+    def auto_change_current_department_id(self, deselected_department_id):
+        available_departments = self.department_role_ids.filtered(
+            lambda x: x.department_id.id != deselected_department_id)
+        available_department = available_departments[:1]
+        self.write({'current_department_id': available_department.department_id.id})
+        return available_department
+
+
+    # def _remove_permissions(self, permissions):
+    #     """
+    #
+    #     @param permissions:
+    #     @return:
+    #     """
+    #     return self.write({'groups_id': [(3, gid) for gid in permissions.ids]})
+    #
+    # def _add_permissions(self, permissions):
+    #     """
+    #
+    #     @param permissions:
+    #     @return:
+    #     """
+    #     return self.write({'groups_id': [(4, gid) for gid in permissions.ids]})
+    #
+    # def _add_permission_by_roles(self, roles=None):
+    #     """
+    #     Auto set permission when create user
+    #     @param roles:
+    #     @return:
+    #     """
+    #     if roles is None:
+    #         roles = self._get_current_user_roles()
+    #     return self.write({'group_id': [(4, gid) for gid in roles.get_direct_permissions().ids]})
+    #
+    # @api.model_create_multi
+    # @api.returns('self', lambda value: value.id)
+    # def create(self, vals_list):
+    #     """
+    #
+    #     @param vals_list:
+    #     @return:
+    #     """
+    #     res = super(ResUsers, self).create(vals_list)
+    #     for user in res:
+    #         user._add_permission_by_roles()
+    #     return res
+    #
+    # def write(self, vals):
+    #     """
+    #
+    #     @param vals:
+    #     @return:
+    #     """
+    #
+    #     user_permissions = {}
+    #     if 'current_department_id' in vals:
+    #         user_permissions = {user.id: user.get_role_permissions() for user in self}
+    #
+    #     res = super(ResUsers, self).write(vals)
+    #
+    #     if 'current_department_id' in vals:
+    #         self._update_permissions(prev_permissions=user_permissions)
+    #
+    #     return res
+    #
+    # def _update_permissions(self, prev_permissions):
+    #     for user in self:
+    #         current_user_permissions = user.get_role_permissions()
+    #         prev_user_permissions = prev_permissions[user.id]
+    #         to_remove_permissions = prev_user_permissions - (prev_user_permissions & current_user_permissions)
+    #         to_add_permissions = current_user_permissions - (prev_user_permissions & current_user_permissions)
+    #         user._remove_permissions(to_remove_permissions)
+    #         user._add_permissions(to_add_permissions)

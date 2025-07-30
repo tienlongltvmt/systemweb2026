@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="template_noti_action_add_follower" model="mail.template">
+            <field name="name">Notify add request follower</field>
+            <field name="model_id" ref="sz_request_followers.model_request_follower"/>
+            <field name="is_noti" eval="True"/>
+            <field name="bas_type">add_follower</field>
+            <field name="subject">Thêm theo dõi</field>
+            <field name="body_html" type="html">
+                <p>${object.request_id.get_following_title_for_notify()} - Bạn được thêm theo dõi${(': ' + object.note) if object.note else ''}</p>
+            </field>
+            <field name="partner_to">${object.get_receipt_for_noti_add_follower()}</field>
+        </record>
+        <record id="template_noti_action_remove_follower" model="mail.template">
+            <field name="name">Notify remove request follower</field>
+            <field name="model_id" ref="generic_request.model_request_request"/>
+            <field name="is_noti" eval="True"/>
+            <field name="bas_type">remove_follower</field>
+            <field name="subject">Bỏ theo dõi</field>
+            <field name="body_html" type="html">
+                <p>${object.get_following_title_for_notify()} - Một công việc đã bỏ theo dõi: ${object.name_request}</p>
+            </field>
+        </record>
+    </data>
+</odoo>

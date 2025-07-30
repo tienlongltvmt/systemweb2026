@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_deliverables_view_tree">
+        <field name="name">bas_deliverables_view_tree</field>
+        <field name="model">bas.deliverables</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <!--<field name="bas_worklist_ids" widget="many2many_tags"/>-->
+                <field name="request_type_ids" widget="many2many_tags"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_deliverables_view_form">
+        <field name="name">bas_deliverables_view_form</field>
+        <field name="model">bas.deliverables</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <!--<field name="bas_worklist_ids" widget="many2many_tags"/>-->
+                        </group>
+                        <group>
+<!--                            <field name="time_active"/>-->
+                            <field name="from_active"/>
+                            <field name="to_active"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Details">
+                            <field name="line_ids">
+                                <tree editable="bottom">
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="result"/>
+                                    <field name="require_complete" width="0.7"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Chủ đề áp dụng">
+                            <field name="request_type_ids">
+                                <tree editable="bottom">
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="active"/>
+                                    <field name="category_ids" widget="many2many_tags" options="{'color_field': 'color'}" invisible="1"/>
+                                    <field name="kind_id"/>
+                                    <field name="stage_count" invisible="1"/>
+                                    <field name="route_count" invisible="1"/>
+                                    <field name="request_count"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_deliverables_action">
+        <field name="name">Deliverables</field>
+        <field name="res_model">bas.deliverables</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_deliverables"
+              parent="menu_configuration_requests"
+              sequence="34"
+              name="Deliverables"
+              action="bas_deliverables_action"/>
+
+</odoo>

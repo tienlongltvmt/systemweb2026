@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="voc_assessment_search_view" model="ir.ui.view">
+            <field name="name">Assessment - Search View</field>
+            <field name="model">voc.assessment</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="period_id"
+                           filter_domain="['|', ('period_id.name', 'ilike', self), ('period_id.code', 'ilike', self)]"/>
+                    <group expand="0" string="Filters">
+                        <filter name="filter_new" string="New" domain="[('state', '=', 'new')]"/>
+                        <filter name="filter_in_progress" string="In Progress"
+                                domain="[('state', '=', 'in_progress')]"/>
+                        <filter name="filter_done" string="Done" domain="[('state', '=', 'done')]"/>
+                    </group>
+                    <group expand="0" string="Group By">
+                        <filter string="Status" name="group_state" domain="[]" context="{'group_by': 'state'}"/>
+                        <filter string="Period" name="group_period" domain="[]" context="{'group_by': 'period_id'}"/>
+                        <filter string="Response Department" name="group_target_department" domain="[]"
+                                context="{'group_by': 'department_id'}"/>
+                        <filter string="Delegate" name="group_response_employee" domain="[]"
+                                context="{'group_by': 'employee_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="voc_assessment_tree_view" model="ir.ui.view">
+            <field name="name">Assessment - Tree View</field>
+            <field name="model">voc.assessment</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="period_id"/>
+                    <field name="department_id"/>
+                    <field name="employee_id"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="voc_assessment_form_view" model="ir.ui.view">
+            <field name="name">Assessment - Form View</field>
+            <field name="model">voc.assessment</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <field name="name"/>
+                        <group>
+                            <group>
+                                <field name="period_id" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                                <field name="department_id" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                                <field name="employee_id" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                                <field name="level" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                                <field name="level_id" required="1"
+                                       attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                            </group>
+                            <group>
+                                <field name="count_assessment_detail"/>
+                                <field name="count_done_assessment_detail"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Details">
+                                <field name="detail_ids" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="voc_assessment_view_action" model="ir.actions.act_window">
+            <field name="name">Assessments</field>
+            <field name="res_model">voc.assessment</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="voc_assessment_menuitem"
+                  action="voc_assessment_view_action"
+                  name="Assessments"
+                  parent="voc_assessment_parent_menu"
+                  sequence="5"/>
+
+        <record id="voc_assessment_detail_search_view" model="ir.ui.view">
+            <field name="name">Assessment Detail - Search View</field>
+            <field name="model">voc.assessment.detail</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="name" filter_domain="[('name', 'ilike', self)]"/>
+                    <field name="period_id"
+                           filter_domain="['|', ('assessment_id.period_id.name', 'ilike', self), ('assessment_id.period_id.code', 'ilike', self)]"/>
+                    <group expand="0" string="Filters">
+                        <filter name="filter_locked" string="Locked" domain="[('locked', '=', True)]"/>
+                        <filter name="filter_un_locked" string="Un-locked" domain="[('locked', '=', False)]"/>
+                    </group>
+                    <group expand="0" string="Group By">
+                        <filter string="Period" name="group_period" domain="[]" context="{'group_by': 'period_id'}"/>
+                        <filter string="Target Department" name="group_target_department" domain="[]"
+                                context="{'group_by': 'target_department_id'}"/>
+                        <filter string="Response Department" name="group_response_department" domain="[]"
+                                context="{'group_by': 'response_department_id'}"/>
+                        <filter string="Delegate" name="group_response_employee" domain="[]"
+                                context="{'group_by': 'employee_id'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="voc_assessment_detail_tree_view" model="ir.ui.view">
+            <field name="name">Assessment Detail - Tree View</field>
+            <field name="model">voc.assessment.detail</field>
+            <field name="arch" type="xml">
+                <tree>
+                    <field name="name"/>
+                    <field name="period_id"/>
+                    <field name="target_department_id"/>
+                    <field name="response_department_id"/>
+                    <field name="employee_id"/>
+                    <field name="state"/>
+                </tree>
+            </field>
+        </record>
+        <record id="voc_assessment_detail_form_view" model="ir.ui.view">
+            <field name="name">Assessment Detail - Form View</field>
+            <field name="model">voc.assessment.detail</field>
+            <field name="arch" type="xml">
+                <form>
+                    <header>
+                        <field name="state" widget="statusbar"/>
+                    </header>
+                    <sheet>
+                        <field name="name"/>
+                        <group>
+                            <group string="General Info">
+                                <field name="period_id" readonly="1"/>
+                                <field name="target_department_id" attrs="{'readonly': [('state', '!=', 'new')]}"/>
+                                <field name="response_department_id" readonly="1"/>
+                                <field name="employee_id" readonly="1"/>
+                                <field name="locked"/>
+                            </group>
+                            <group string="Score Info">
+                                <field name="ignore" readonly="1"/>
+                                <field name="score_quality" readonly="1"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="score_performance" readonly="1"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="score_attitude" readonly="1"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="good_request_type_codes" readonly="1"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="bad_request_type_codes" readonly="1"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="good_service_ids" readonly="1" widget="many2many_tags"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="bad_service_ids" readonly="1" widget="many2many_tags"
+                                       attrs="{'invisible': [('ignore', '=', True)]}"/>
+                                <field name="comment" readonly="1"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="voc_assessment_detail_view_action" model="ir.actions.act_window">
+            <field name="name">Assessment Detail</field>
+            <field name="res_model">voc.assessment.detail</field>
+            <field name="view_mode">tree,form</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="target">current</field>
+        </record>
+
+        <menuitem id="voc_assessment_detail_menuitem"
+                  action="voc_assessment_detail_view_action"
+                  name="Assessment Detail"
+                  parent="voc_assessment_parent_menu"
+                  sequence="10"/>
+    </data>
+</odoo>

@@ -1,0 +1,69 @@
+from odoo import models, fields, api, _
+
+
+class HrDepartment(models.Model):
+    _inherit = "hr.department"
+    _order = 'code'
+
+    def _get_published_model_action(self):
+        published_model_action = super(HrDepartment, self)._get_published_model_action()
+        published_model_action.extend([
+            'get_contact_department_list',
+        ])
+        return published_model_action
+
+    def get_contact_department_list(self, filter_conditions, limit=20, page=1, sort=False):
+        domain = []
+        keyword = filter_conditions.get('keyword', False)
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
+        offset = limit * (page - 1)
+
+        departments = self.search(domain, offset=offset, limit=limit, order=sort)
+        total_record = self.search(domain, count=True)
+
+        data = []
+        for department in departments:
+            result = {}
+            if department.parent_id:
+                if department.parent_id.parent_id:
+                    result = {
+                        "id": department.id or 0,
+                        "name": department.name or '',
+                        "code": department.code or '',
+                        "parent_department": {
+                            "id": department.parent_id.id or 0,
+                            "name": department.parent_id.name or '',
+                            "code": department.parent_id.code or ''
+                        },
+                        "grandparent_department": {
+                            "id": department.parent_id.parent_id.id or 0,
+                            "name": department.parent_id.parent_id.name or '',
+                            "code": department.parent_id.parent_id.code or ''
+                        }
+                    }
+                else:
+                    result = {
+                        "id": department.id or 0,
+                        "name": department.name or '',
+                        "code": department.code or '',
+                        "parent_department": {
+                            "id": department.parent_id.id or 0,
+                            "name": department.parent_id.name or '',
+                            "code": department.parent_id.code or ''
+                        },
+                    }
+            else:
+                result = {
+                    "id": department.id or 0,
+                    "name": department.name or '',
+                    "code": department.code or ''
+                }
+            data.append(result)
+        last_page = total_record <= offset + limit
+
+        return {
+            'records': data,
+            'total_record': total_record,
+            'last_page': last_page,
+        }

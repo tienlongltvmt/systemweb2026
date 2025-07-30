@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_request_wizard_start" model="ir.actions.act_window">
+        <field name="name">Start</field>
+        <field name="res_model">request.wizard.start</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_request_id': active_id, 'name_only': True}</field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_request_form_add_kindline">
+        <field name="name">view_request_request_form_add_kindline</field>
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form/sheet/notebook/page[1]" position="before">
+                <page string="SLA Log">
+                    <field name="sla_log_ids">
+                        <tree>
+                            <field name="request_id" invisible="1"/>
+                            <field name="date_prev"/>
+                            <field name="date"/>
+                            <field name="request_type_id"/>
+                            <field name="stage_id"/>
+    <!--                        <field name="stage_type_id"/>-->
+                            <field name="assignee_id"/>
+                            <field name="user_id"/>
+                            <field name="bas_limit_time"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+
+<!--            <field name="channel_id" position="after">-->
+<!--&lt;!&ndash;                <field name="active_to_noti"/>&ndash;&gt;-->
+<!--                <field name="status"/>-->
+<!--                <field name="wkf_request"/>-->
+
+<!--                <field name="prev_request_ids" widget="many2many_tags"/>-->
+<!--                <field name="next_request_ids" widget="many2many_tags"/>-->
+<!--            </field>-->
+
+            <field name="deadline_date" position="after">
+                <field name="bas_change_deadline" invisible="1"/>
+                <field name="type" readonly="1"/>
+                <field name="display_type" readonly="1"/>
+                <field name="flag_cancel" invisible="1"/>
+                <field name="flag_active" invisible="1"/>
+                <field name="flag_validation" invisible="1"/>
+            </field>
+            <field name="deadline_date" position="attributes">
+                <attribute name="attrs">{'readonly': [('can_change_deadline', '=', False)]}</attribute>
+            </field>
+            <xpath expr="//field[@name='closed']" position="before">
+                <field name="started" invisible="1"/>
+                <field name="can_be_started" invisible="1"/>
+                <field name="stage_waiting_done" invisible="1"/>
+                <field name="waiting_done" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='kind_id']" position="after">
+                <!--                <div colspan="2" name="header_kind_line" class="request-head-info-item">-->
+                <!--                    <span class="field-with-icon">-->
+                <!--<span class="field-icon fa fa-square oe_inline"-->
+                <!--title="Kind line"-->
+                <!--aria-label="Kind line"/>-->
+                <!--                        <label for="kind_line_id" string="Kind line"/>-->
+                <field name="attribute_ids" placeholder="Attribute..." widget="many2many_tags"
+                       options="{'no_create': true, 'no_quick_create': true}"
+                       attrs="{'readonly': [('stage_id', '!=', False),('started', '=', False)], 'invisible': [('type', 'in', ('task', 'project'))]}"/>
+                <field name="attribute_value_ids" placeholder="Attribute Value..." widget="many2many_tags"
+                       attrs="{'readonly': [('stage_id', '!=', False),('started', '=', False)], 'invisible': [('type', 'in', ('task', 'project'))]}"
+                       options="{'no_create': true, 'no_quick_create': true}"
+                       context="{'attribute_ids_domain': attribute_ids, 'attribute_value_ids_domain': attribute_value_ids, 'partner_department_id': partner_department_id, 'author_department_id': author_department_id, 'type': type}"/>
+                <!--                        <field name="kind_line_id" placeholder="Kind line..."-->
+                <!--                               options="{'no_create': true, 'no_quick_create': true}"/>-->
+                <!--                    </span>-->
+                <!--                </div>-->
+<!--                <field name="allow_level_pass" attrs="{'invisible': [('default_urgency', '=', '1')]}"/>-->
+            </xpath>
+            <xpath expr="//field[@name='kind_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//group[@name='request_head_info']" position="after">
+                <div style=" display: flex; align-items: center;" invisible="1">
+                    <div class="mr16" attrs="{'invisible': [('is_priority_complex', '=', False)]}">
+                        <div>
+                            <span class="field-icon fa fa-star-half-empty oe_inline"
+                                  title="Impact"
+                                  aria-label="Impact"
+                                  style="margin-right: 12px;"/>
+<!--                            <field name="impact" widget="priority" class="mb0"/>-->
+                        </div>
+                        <div>
+                            <span class="field-icon fa fa-clock-o oe_inline"
+                                  title="Urgency"
+                                  aria-label="Urgency"
+                                  style="margin-right: 12px;"/>
+<!--                            <field name="urgency" widget="priority"/>-->
+                        </div>
+                    </div>
+                    <div>
+                        <span class="fa fa-arrow-right mr16"
+                              title="Urgency and Impact converted to Priority"
+                              attrs="{'invisible': ['|', ('is_priority_complex', '=', False), ('id', '=', False)]}"/>
+                        <field name="is_priority_complex" invisible="1"/>
+<!--                        <field name="priority"-->
+<!--                               widget="priority"-->
+<!--                               attrs="{'readonly': [('is_priority_complex', '=', True)]}"-->
+                        />
+                    </div>
+                </div>
+            </xpath>
+            <xpath expr="//button[@name='%(generic_request.action_request_wizard_close)d']" position="after">
+                <button name="create_subrequests" string="Subrequest" type="object" class="oe_highlight" invisible="1">
+                    <!--                    <span>Subrequest</span>-->
+                </button>
+            </xpath>
+            <button name="action_request_assign" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </button>
+            <xpath expr="//button[@name='%(generic_request.action_request_wizard_close)d']" position="after">
+                <field name="flag_reject" invisible="1"/>
+                <button name="action_request_wizard_start"
+                        type="object" string="Start"
+                        attrs="{'invisible': ['|',( 'can_be_started', '=', False), ('id', '=', False)]}"
+                        class="oe_highlight"/>
+<!--                <field name="bas_invi_button_update_deadline" invisible="1"/>-->
+                <button name="action_open_wizard_update_deadline"
+                        type="object" string="Update Deadline Date"
+                        attrs="{'invisible': ['|',('id', '=', False), ('flag_reject', '=', True)]}"
+                        class="oe_highlight"/>
+                <button name="action_active"
+                        type="object" string="Archive" class="oe_highlight"
+                        attrs="{'invisible': ['|', '|', '|', '|', ('flag_reject', '=', True), ('flag_cancel', '=', True), ('closed', '=', True), ( 'flag_active', '=', True), ('id', '=', False)]}"/>
+                <button name="action_continue"
+                        type="object" string="Continue" class="oe_highlight"
+                        attrs="{'invisible': ['|', ('flag_active', '!=', True), ('id', '=', False)]}"/>
+                <field name="flag_refuse" invisible="1"/>
+                <button name="button_refuse"
+                        type="object" string="Refuse" class="oe_highlight"
+                        attrs="{'invisible': ['|', '|', ('flag_refuse', '=', False), ('id', '=', False), ('flag_reject', '=', True)]}"/>
+                <button name="action_cancel"
+                        type="object" string="Cancel"
+                        attrs="{'invisible': ['|', '|', '|', ('flag_active', '=', True), ( 'closed', '=', True), ( 'flag_cancel', '=', True), ('id', '=', False)]}"/>
+                <button name="action_waiting_done"
+                        attrs="{'invisible': [('stage_waiting_done', '!=', True)]}"
+                        type="object" string="Done" class="oe_highlight"/>
+                <button name="action_rate_invitation_task"
+                        attrs="{'invisible': [('closed', '!=', True)]}"
+                        type="object" string="Rate invitation task" class="oe_highlight"/>
+                <button name="button_rate_task"
+                        type="object" string="Rate task" class="oe_highlight"/>
+                <button name="action_request_assign"
+                        attrs="{'invisible': ['|', '|', '|', ('flag_active', '=', True), ( 'closed', '=', True), ( 'flag_cancel', '=', True), ('id', '=', False)]}"
+                        type="object" string="Reassign" class="oe_highlight"/>
+                <button name="action_print"
+                        type="object" string="Print" class="oe_highlight" invisible="1"/>
+            </xpath>
+            <field name="default_urgency" position="after">
+                <field name="security_level" attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)]}"/>
+<!--                <field name="method_receive_info" attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)], 'invisible': [('parent_id', '=', False)]}"/>-->
+                <field name="reason_id"
+                       attrs="{'required': [('default_urgency', '=', '2'), ('type', '=', 'cms')], 'invisible': [('default_urgency', '!=', '2'), ('type', '!=', 'cms')]}"/>
+                <field name="note" widget="char" attrs="{'invisible': [('default_urgency', '!=', '2')]}"/>
+                <field name="parent_stage_id" domain="[('id', 'in', parent_stage_ids)]"
+                       attrs="{'readonly': [('closed', '=', True)], 'invisible': [('parent_id', '=', False)]}"/>
+                <field name="parent_stage_ids" invisible="1"/>
+                <field name="original_request_id" readonly="1" force_save="1" attrs="{'invisible': ['|', ('parent_id', '=', False), ('original_request_id', '=', False)]}"/>
+                <field name="quality_of_work" widget="priority" invisible="1"/>
+                <field name="personal_attitude" widget="priority" invisible="1"/>
+<!--                <field name="work_progress" invisible="1"/>-->
+<!--                <field name="is_request_budget"-->
+<!--                       attrs="{'invisible': [('type', 'in', ('task', 'project', 'service_desk'))], 'readonly': [('stage_id', '!=', False),('started', '=', False)]}"/>-->
+<!--                <field name="is_budget_advance"-->
+<!--                       attrs="{'invisible': [('is_request_budget', '=', False)]}"/>-->
+<!--                <field name="is_budget_additional"-->
+<!--                       attrs="{'invisible': [('is_request_budget', '=', False)]}"/>-->
+<!--                <field name="root_document"-->
+<!--                       attrs="{'invisible': [('is_budget_additional', '=', False)]}"/>-->
+<!--                <field name="type_validation" readonly="1"/>-->
+                <field name="reason_validation" readonly="1" widget="html"/>
+                <field name="urgency_reason"/>
+                <field name="root_request_id"/>
+                <field name="type_undefined"/>
+            </field>
+            <page name="page_request" position="after">
+                <page string="Mapping Info" name="mapping_info">
+                    <group>
+                        <group string="Workflow">
+                            <field name="kind_line_id" string="Workflow"/>
+                            <field name="is_private_workflow" string="is Private Workflow"/>
+                            <field name="tag_id" string="Workflow Step"/>
+                            <field name="is_private" string="is Private Step"/>
+                        </group>
+                        <group string="Assignment &amp; SLA">
+                            <field name="sla_tag_id"/>
+                        </group>
+                    </group>
+                </page>
+<!--                <page string="Worklist" name="worklist_line">-->
+<!--                    <field name="worklist_line_ids" force_save="1">-->
+<!--                        <tree editable="bottom" create="false" delete="false">-->
+<!--                            <field name="code" readonly="1"/>-->
+<!--                            <field name="name" readonly="1"/>-->
+<!--                            <field name="result" readonly="1"/>-->
+<!--                            <field name="completed"/>-->
+<!--                            <field name="request_id" invisible="1"/>-->
+<!--                        </tree>-->
+<!--                    </field>-->
+<!--                </page>-->
+<!--                <page string="Deliverables" name="deliverables_line">-->
+<!--                    <field name="deliverables_line_ids" force_save="1">-->
+<!--                        <tree editable="bottom" create="false" delete="false">-->
+<!--                            <field name="code" readonly="1"/>-->
+<!--                            <field name="name" readonly="1"/>-->
+<!--                            <field name="result" readonly="1"/>-->
+<!--                            <field name="require_complete" width="0.7" readonly="1"/>-->
+<!--                            <field name="attachment_ids" widget="many2many_binary"/>-->
+<!--                            <field name="completed" width="0.7"/>-->
+<!--                            <field name="request_id" invisible="1"/>-->
+<!--                        </tree>-->
+<!--                    </field>-->
+<!--                </page>-->
+                <page string="Đánh giá tổng quan công việc" name="work_evaluating">
+                    <group>
+                        <field name="quality_of_work" widget="priority" readonly="1"/>
+                        <field name="comment" readonly="1"/>
+                        <field name="personal_attitude" widget="priority" readonly="1"/>
+                        <field name="comment_attitude" readonly="1"/>
+                        <field name="hr_rate_id" readonly="1"/>
+                        <field name="time_rate" readonly="1"/>
+                        <field name="progress_rate" widget="priority" readonly="1"/>
+                    </group>
+                </page>
+<!--                <page string="Remind" name="remind_line">-->
+<!--                    <field name="time_remind_ids">-->
+<!--                        <tree editable="bottom">-->
+<!--                            <field name="number"/>-->
+<!--                            <field name="send_mail_manager"/>-->
+<!--                            <field name="condition"/>-->
+<!--                            <field name="time"/>-->
+<!--                            <field name="state"/>-->
+<!--                        </tree>-->
+<!--                    </field>-->
+<!--                </page>-->
+                <page string="Group chat" name="channel_line">
+                    <field name="channel_ids">
+                        <tree editable="bottom" create="false">
+                            <field name="request_id" invisible="1"/>
+                            <field name="channel_id" domain="[('request_id', '=', parent.id)]"/>
+                            <button name="join_chat" string="Join chat" type="object" class="oe_highlight"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Lịch sử thay đổi SLA" name="deadline_log">
+                    <field name="deadline_log_ids">
+                        <tree>
+                            <field name="request_id" invisible="1"/>
+                            <field name="old_deadline_date"/>
+                            <field name="deadline_date" string="Thời gian hoàn thành theo SLA"/>
+                            <field name="user_id"/>
+                            <field name="app_user_id"/>
+                            <field name="name" optional="show"/>
+                            <field name="state"/>
+                            <field name="reason_reject"/>
+                            <field name="request_sla" optional="show"/>
+                            <field name="recommend_sla" optional="show"/>
+                            <field name="recommend_date" optional="show"/>
+                            <button name="action_approve" string="Approve" type="object" class="oe_highlight" confirm="Are you sure to update deadline date ?"
+                                    attrs="{'invisible': [('state', '!=', 'offer')]}"/>
+                            <button name="action_refuse" string="Refuse" type="object" class="oe_highlight" confirm="Are you sure to refuse proposal ?"
+                                    attrs="{'invisible': [('state', '!=', 'offer')]}"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Assignment" name="assignment">
+                    <field name="request_assign_ids" readonly="1" attrs="{'invisible': [('request_assign_ids', '=', [])]}">
+                        <tree editable="bottom" default_order="create_date desc">
+                            <field name="type"/>
+                            <field name="user_id"/>
+                            <field name="recipient_id"/>
+                            <field name="create_date" string="Time of change"/>
+                            <field name="reason"/>
+                        </tree>
+                    </field>
+                </page>
+                <page string="Nhận thông tin tại task" name="group_noti" attrs="{'invisible': [('parent_id', '!=', False)]}">
+                    <group>
+                        <field name="group_noti_ids" widget="many2many_tags"/>
+                    </group>
+                    <field name="user_ids">
+                        <tree>
+                            <field name="name"/>
+                        </tree>
+                    </field>
+                </page>
+
+                <page string="Done info" name="done_info">
+                    <group>
+                        <group>
+                            <field name="done_reason" widget="html"/>
+                            <field name="confirm_done_reason" widget="html"/>
+                        </group>
+                        <group>
+                            <field name="done_user_id"/>
+                            <field name="done_datetime"/>
+                            <field name="done_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                </page>
+
+                <page string="Wait done info" name="wait_done_info">
+                    <group>
+                        <group>
+                            <field name="wait_done_reason" widget="html"/>
+                        </group>
+                        <group>
+                            <field name="wait_done_user_id"/>
+                            <field name="wait_done_datetime"/>
+                            <field name="wait_done_attachment_ids" widget="many2many_binary"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="Hồ sơ bị trả lại" attrs="{'invisible': [('type', '!=', 'cms')]}">
+                    <field name="returned_request_ids"/>
+                </page>
+                <page string="Hồ sơ làm lại" attrs="{'invisible': [('type', '!=', 'cms')]}">
+                    <field name="rework_request_ids"/>
+                </page>
+
+            </page>
+
+            <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='partner_department_id']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='s_user_id']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='default_impact']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='default_urgency']" position="attributes">
+                <attribute name="attrs">{'readonly': ['|', ('allow_urgent', '=', False), '&amp;', ('stage_id', '!=', False), ('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name_request']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)]}</attribute>
+            </xpath>
+            <xpath expr="//page[last()]" position="after">
+                <page string="Request Graph" name="request_graph">
+                    <group>
+                        <group>
+                            <field name="prev_request_ids" widget="many2many_tags"/>
+                        </group>
+                        <group>
+                            <field name="next_request_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </page>
+<!--                <page string="Budget" attrs="{'invisible': [('is_request_budget', '=', False)]}">-->
+<!--                     <group>-->
+<!--                        <group>-->
+<!--                            <field name="short_name" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                            <field name="submission_department_id" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                            <field name="fund_type" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                        </group>-->
+<!--                        <group>-->
+<!--                            <field name="valid_date" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                            <field name="personal_responsible_id" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                            <field name="budget_submission_reason_id" attrs="{'required': [('is_request_budget', '=', True)]}"/>-->
+<!--                        </group>-->
+<!--                    </group>-->
+<!--                    <field name="budget_lines">-->
+<!--                        <tree editable="bottom">-->
+<!--                            <field name="department_id" invisible="1"/>-->
+<!--                            <field name="fund_center_id"/>-->
+<!--                            <field name="cost_department_id"/>-->
+<!--                            <field name="commitment_group_id"/>-->
+<!--                            <field name="budget_amount" widget='monetary' width="0.8"/>-->
+<!--                            <field name="advance_amount" widget='monetary' width="0.8"/>-->
+<!--                            <field name="residual_amount" widget='monetary' width="0.8"/>-->
+<!--                        </tree>-->
+<!--                    </field>-->
+<!--                    <group class="mt0">-->
+<!--                        <group class="oe_subtotal_footer oe_right mt0">-->
+<!--                            <field name="total_budget_amount" widget='monetary'/>-->
+<!--                            <field name="total_advance_amount" widget='monetary'/>-->
+<!--                            <field name="total_residual_amount" widget='monetary' invisible="1"/>-->
+<!--                            <field name="total_approved_amount" widget='monetary' attrs="{'invisible': [('parent_id', '!=', False)]}" readonly="1"/>-->
+<!--&lt;!&ndash;                            <field name="total_bqlg_approve_amount" widget='monetary'/>&ndash;&gt;-->
+<!--                        </group>-->
+<!--                    </group>-->
+<!--                </page>-->
+                <page string="Preview sub task" name="preview_sub_task_line">
+                    <field name="preview_ids">
+                        <tree editable="bottom" create="0">
+                            <field name="request_id" invisible="1"/>
+                            <field name="stage_id"/>
+                            <field name="department_id"/>
+                            <field name="deadline_date"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+            <xpath expr="//field[@name='state']" position="attributes">
+                <attribute name="attrs">{'readonly': 1, 'invisible': [('type', 'in', ('task', 'project', 'service_desk'))]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='approved_date']" position="attributes">
+                <attribute name="attrs">{'readonly': 1, 'invisible': [('type', 'in', ('task', 'project', 'service_desk'))]}</attribute>
+            </xpath>
+            <xpath expr="//field[@name='approved_date']" position="after">
+                <field name="approver" attrs="{'readonly': 1, 'invisible': [('type', 'in', ('task', 'project', 'service_desk'))]}"/>
+            </xpath>
+            <field name="request_text" position="attributes">
+                <attribute name="attrs">{'readonly': ['|', '|', ('flag_cancel', '=', True), ('closed', '=', True), ('flag_active', '=', True)]}</attribute>
+            </field>
+<!--            <xpath expr="//field[@name='assign_department']" position="before">-->
+<!--                <field name="unit_code_id" options="{'no_create': True, 'no_create_edit': True}"/>-->
+<!--            </xpath>-->
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_view_project_request_request_form">
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='service_id']" position="before">
+                <field name="document_type_id" options="{'no_create': true, 'no_quick_create': true}"
+                       attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)], 'invisible': [('type', '!=', ('cms'))]}"/>
+                <field name="partner" options="{'no_create': true, 'no_quick_create': true}"
+                       attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)], 'invisible': [('document_type_id', '=', False)]}"/>
+                <field name="contract_unit" options="{'no_create': true, 'no_quick_create': true}"
+                       attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)], 'invisible': [('document_type_id', '=', False)]}"/>
+<!--                <field name="project_id" placeholder="Dự án mới..." options="{'no_create': true, 'no_quick_create': true}"/>-->
+                <field name="project_management_id" placeholder="Project Management..." options="{'no_create': true, 'no_quick_create': true}"
+                       attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)]}"/>
+                <field name="project_milestone_id" placeholder="Milestone..." options="{'no_create': true, 'no_quick_create': true}"
+                       domain="[('project_id', '=', project_management_id)]"
+                       attrs="{'readonly': [('stage_id', '!=', False), ('started', '=', False)]}"/>
+            </xpath>
+            <xpath expr="//field[@name='assign_department']" position="attributes">
+                <attribute name="attrs">{'readonly': [('stage_id', '!=', False),('started', '=', False)], 'invisible': [('project_management_id', '!=', False)]}</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_request_request_bas_search">
+        <field name="name">view_request_request_bas_search</field>
+        <field name="model">request.request</field>
+        <field name="inherit_id" ref="generic_request.view_request_request_search"/>
+        <field name="arch" type="xml">
+            <filter name="filter_group_by_creation_date" position="before">
+                <filter name="filter_parent_stage_id" string="Parent Stage" context="{'group_by': 'parent_stage_id'}"/>
+            </filter>
+
+        </field>
+    </record>
+
+
+</odoo>

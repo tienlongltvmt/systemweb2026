@@ -1,0 +1,16 @@
+<svg width="104" height="31" xmlns="http://www.w3.org/2000/svg" xmlns:svg="http://www.w3.org/2000/svg">
+ <g class="layer">
+  <title>Layer 1</title>
+  <text fill="#007fff" font-family="Helvetica" font-size="24" font-weight="bold" id="svg_21" stroke="#ffffff" stroke-width="0" text-anchor="middle" transform="matrix(0.746237 0 0 0.703559 27.7464 -30.8851)" x="59.1" xml:space="preserve" y="74.2">MPANY</text>
+  <text fill="#007fff" font-family="Helvetica" font-size="24" font-weight="bold" id="svg_33" stroke="#ffffff" stroke-width="0" text-anchor="middle" transform="matrix(0.746237 0 0 0.703559 27.7464 -30.8851)" x="-29.07" xml:space="preserve" y="74.2">C</text>
+  <g id="svg_35">
+   <g id="svg_25">
+    <ellipse cx="26.17" cy="15.5" fill="#007fff" id="svg_20" rx="14" ry="14"/>
+    <ellipse cx="26.17" cy="15.25" fill="#ffffff" id="svg_22" rx="8" ry="8"/>
+    <rect fill="#007fff" height="2" id="svg_23" width="18" x="17.17" y="14.4"/>
+    <rect fill="#007fff" height="18" id="svg_24" width="2" x="25.17" y="6.4"/>
+   </g>
+   <ellipse cx="26.17" cy="15.5" fill="#007fff" id="svg_34" rx="2" ry="2" stroke="#000000" stroke-opacity="0"/>
+  </g>
+ </g>
+</svg>

@@ -1,0 +1,4 @@
+- Add request event category Parent request Events
+- Added new request event types:
+    - Parent request stage changed
+    - Parent request closed

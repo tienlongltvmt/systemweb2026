@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_request_group,Access for Request Group,sz_request_tracking_profile.model_request_group,,1,1,1,1
+access_request_tracking_profile,Access for request tracking profile,sz_request_tracking_profile.model_request_tracking_profile,,1,1,1,1
+access_request_tracking_profile_detail,Access for request tracking profile detail,sz_request_tracking_profile.model_request_tracking_profile_detail,,1,1,1,1
+access_request_tracking_profile_step,Access for request tracking profile step,sz_request_tracking_profile.model_request_tracking_profile_step,,1,1,1,1
+access_tracking_profile_history,Access for tracking profile history,sz_request_tracking_profile.model_tracking_profile_history,,1,1,1,1

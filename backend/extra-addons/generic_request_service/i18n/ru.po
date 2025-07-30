@@ -1,0 +1,258 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* generic_request_service
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 12.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2019-09-16 11:52+0000\n"
+"PO-Revision-Date: 2020-07-28 12:23+0000\n"
+"Last-Translator: Ostap Yakovenko <ceo@crnd.pro>\n"
+"Language-Team: Russian <http://weblate.crnd.pro/projects/bureaucrat-itsm-13/"
+"generic_request_service/ru/>\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n"
+"%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
+"X-Generator: Weblate 3.10.3\n"
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_form
+msgid "<span title=\"Service\" class=\"field-icon fa fa-square-o oe_inline\"/>"
+msgstr ""
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_kanban
+msgid "<span>Undefined</span>"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__can_change_service
+msgid "Can Change Service"
+msgstr ""
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_generic_service_form
+msgid "Categories"
+msgstr "Категории"
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_category__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_creation_template__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_event__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_timesheet_report__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_request_type__display_name
+#: model:ir.model.fields,field_description:generic_request_service.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_generic_service
+msgid "Generic Service"
+msgstr "Универсальный сервис"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_category__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_creation_template__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_event__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_timesheet_report__id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_type__id
+#: model:ir.model.fields,field_description:generic_request_service.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_category____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_creation_template____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_event____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_timesheet_report____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_request_type____last_update
+#: model:ir.model.fields,field_description:generic_request_service.field_res_partner____last_update
+msgid "Last Modified on"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_event__new_service_id
+msgid "New Service"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_event__old_service_id
+msgid "Old Service"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_request
+msgid "Request"
+msgstr "Запрос"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__category_ids
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_generic_service_kanban
+msgid "Request Categories"
+msgstr "Категории запроса"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__category_count
+msgid "Request Categories (Count)"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_category
+msgid "Request Category"
+msgstr "Категория запроса"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__request_count
+msgid "Request Count"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_event
+msgid "Request Event"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_creation_template__request_service_id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_timesheet_report__request_service_id
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_timesheet_report_search
+msgid "Request Service"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_timesheet_report
+msgid "Request Timesheet Report"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_type
+msgid "Request Type"
+msgstr "Тип запроса"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__request_type_count
+msgid "Request Type Count"
+msgstr ""
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_generic_service_kanban
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_generic_service_form
+msgid "Request Types"
+msgstr "Тип запроса"
+
+#. module: generic_request_service
+#: model:ir.model,name:generic_request_service.model_request_creation_template
+msgid "Request creation template"
+msgstr ""
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.generic_request_creation_template_view_form
+msgid "Request service..."
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__request_type_ids
+msgid "Request types"
+msgstr "Типы запроса"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_generic_service__request_ids
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_generic_service_kanban
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_generic_service_form
+msgid "Requests"
+msgstr "Запросы"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__service_id
+#: model:ir.model.fields,field_description:generic_request_service.field_request_type__service_ids
+#: model_terms:ir.ui.view,arch_db:generic_request_service.message_request_notification__request_info_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_kanban
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_search
+msgid "Service"
+msgstr "Сервис"
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_res_partner__service_agent_id
+#: model:ir.model.fields,field_description:generic_request_service.field_res_users__service_agent_id
+msgid "Service Agent"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__service_id_domain
+msgid "Service Id Domain"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_request__service_level_id
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_search
+msgid "Service Level"
+msgstr "Уровень сервиса"
+
+#. module: generic_request_service
+#: model:request.event.type,name:generic_request_service.request_event_type_service_changed
+msgid "Service changed"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,help:generic_request_service.field_request_request__service_id
+msgid "Service of request"
+msgstr ""
+
+#. module: generic_request_service
+#: model:ir.model.fields,help:generic_request_service.field_request_request__service_level_id
+msgid "Service of request. Used to compute SLA for request."
+msgstr ""
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_request_form
+msgid "Service..."
+msgstr "Сервис..."
+
+#. module: generic_request_service
+#: model:ir.model.fields,field_description:generic_request_service.field_request_category__service_ids
+#: model:ir.ui.menu,name:generic_request_service.menu_request_service
+msgid "Services"
+msgstr "Сервисы"
+
+#. module: generic_request_service
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_category_form
+#: model_terms:ir.ui.view,arch_db:generic_request_service.view_request_service_request_type_form
+msgid "Services..."
+msgstr "Сервисы..."
+
+#. module: generic_request_service
+#: model:ir.model.fields,help:generic_request_service.field_request_request__service_id_domain
+msgid ""
+"Technical field to provide domain to filter available request services in "
+"view."
+msgstr ""
+
+#~ msgid ""
+#~ "<span class=\"text-muted\">\n"
+#~ "                            <span class=\"fa fa-square-o mr4\" title="
+#~ "\"Service\"/>\n"
+#~ "                            <span>Undefined</span>\n"
+#~ "                        </span>"
+#~ msgstr ""
+#~ "<span class=\"text-muted\">\n"
+#~ "                            <span class=\"fa fa-square-o mr4\" title="
+#~ "\"Сервис\"/>\n"
+#~ "                            <span>Неопределен</span>\n"
+#~ "                        </span>"
+
+#~ msgid "It is not allowed to change request service."
+#~ msgstr "Смена сервиса запроса запрещена."

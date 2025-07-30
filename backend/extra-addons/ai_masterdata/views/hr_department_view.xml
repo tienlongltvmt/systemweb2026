@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+   <record model="ir.ui.view" id="hr_department_form_ai_masterdata">
+        <field name="name">hr_department_form_ai_masterdata</field>
+        <field name="model">hr.department</field>
+        <field name="inherit_id" ref="sz2_servicedesk_customize.bas_hr_department_form_view_service"/>
+        <field name="arch" type="xml">
+            <field name="org_level" position="after">
+                <field name="org_level_4"/>
+            </field>
+        </field>
+    </record>
+</odoo>

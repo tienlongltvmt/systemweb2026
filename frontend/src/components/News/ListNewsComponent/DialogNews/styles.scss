@@ -1,0 +1,14 @@
+
+.warning{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    .warningText{
+        font-size:14px;
+        line-height:20px;
+        font-weight:500;
+        color:#292D32;
+    }
+}
+    

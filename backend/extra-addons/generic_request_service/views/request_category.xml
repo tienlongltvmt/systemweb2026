@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="view_request_service_request_category_form">
+        <field name="name">view.request.service.request.category.form</field>
+        <field name="model">request.category</field>
+        <field name="inherit_id" ref="generic_request.view_request_category_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='request_type_ids']"
+                   position="after">
+                <field name="service_ids" widget="many2many_tags"
+                       placeholder="Services..."/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

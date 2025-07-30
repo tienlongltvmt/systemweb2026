@@ -1,0 +1,43 @@
+<odoo noupdate="1">
+
+    <record id="field_my_request_tab" model="access.info.screen.field">
+        <field name="name">Công việc của tôi</field>
+        <field name="key">my_request_tab</field>
+        <field name="sequence">1</field>
+        <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_general_request_tab" model="access.info.screen.field">
+        <field name="name">Công việc chung</field>
+        <field name="key">general_request_tab</field>
+        <field name="sequence">2</field>
+        <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_department_request_tab" model="access.info.screen.field">
+        <field name="name">Công việc phòng ban</field>
+        <field name="key">department_request_tab</field>
+        <field name="sequence">3</field>
+        <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_department_manager')])]"/>
+    </record>
+
+    <record id="field_approve_sla_tab" model="access.info.screen.field">
+        <field name="name">Phê duyệt SLA</field>
+        <field name="key">approve_sla_tab</field>
+        <field name="sequence">4</field>
+        <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+    <record id="field_wait_rating_tab" model="access.info.screen.field">
+        <field name="name">Chờ đánh giá</field>
+        <field name="key">wait_rating_tab</field>
+        <field name="sequence">5</field>
+        <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
+        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
+    </record>
+
+</odoo>

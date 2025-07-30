@@ -1,0 +1,12 @@
+<odoo>
+    <data>
+        <record id="res_roles_master_data_manager_bird" model="res.roles">
+            <field name="name">Master Data: Quản lý đấu thầu/thẩm định</field>
+            <field name="code">MASTER_DATA_MANAGER_BID</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('sz_request_bid.res_permissions_master_data_manage_bid')),
+                   (4, ref('sz_request_bid.res_permissions_master_data_view_bid'))]"/>
+        </record>
+
+    </data>
+</odoo>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="report_tinhhinhxulydvnoibo_view_form">
+        <field name="name">report_tinhhinhxulydvnoibo_view_form</field>
+        <field name="model">report.tinhhinhxulydvnoibo</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <group>
+                        <field name="from_date"/>
+                        <field name="to_date"/>
+                        <field name="categ_ids" widget="many2many_tags"/>
+                        <field name="type_ids" widget="many2many_tags"/>
+                        <field name="stage_ids" widget="many2many_tags"/>
+                        <field name="default_urgency"/>
+                        <field name="security_level"/>
+                    </group>
+                    <group>
+                        <field name="department_ids" widget="many2many_tags"/>
+                        <field name="partner_department_ids" widget="many2many_tags"/>
+                        <field name="s_user_ids" widget="many2many_tags"/>
+                        <field name="assign_department_ids" widget="many2many_tags"/>
+                        <field name="assign_user_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+                <group>
+                    <field name="report_name" required="1"/>
+                </group>
+                <footer>
+                    <button name="action_print" string="Print Report" class="oe_highlight" default_focus="1" type="object"/>
+                    or
+                    <button string="Cancel" class="oe_link" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="report_tinhhinhxulydvnoibo_action">
+        <field name="name">BÁO CÁO TÌNH HÌNH XỬ LÝ DỊCH VỤ NỘI BỘ</field>
+        <field name="res_model">report.tinhhinhxulydvnoibo</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

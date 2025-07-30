@@ -1,0 +1,92 @@
+import React, { memo, useEffect } from 'react';
+import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
+import { Box, Grid } from '@material-ui/core';
+import { TextFieldDefault } from '@helpers/index';
+import useStyles from './styles';
+import * as _ from 'lodash';
+import { useSelector } from 'react-redux';
+import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+
+const Content = (props) => {
+    const classes = useStyles();
+    const {
+        control,
+        errors,
+        handleOnChangeText,
+        getValues,
+        isDisabled,
+        clearErrors,
+        setValue,
+        handleChangeFilterProfile,
+        typePage,
+    } = props;
+    const dataContentProfile = useSelector((state) => state.work.dataContent);
+    const dataDetail = useSelector((state) => state.scheduleRequest.detailSchedule);
+    const processWorkResponse = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+    const processWork = processWorkResponse?.DATA?.DATA;
+    const { t } = useTranslation();
+    const { id } = useParams();
+    const handleOnChange = (e, val) => {
+        setValue('name_request', val);
+        handleChangeFilterProfile('name_request', val);
+    };
+
+    return (
+        <>
+            <Box className={classes.boxSecond}>
+                <Grid item container className={classes.listInfomation}>
+                    {!id && (
+                        <Grid md={12} xs={12}>
+                            <Box className={classes.boxMargin}>
+                                <TextFieldDefault
+                                    isNoLabel={false}
+                                    title={t('tieu_de')}
+                                    placeholder={t('nhap_tieu_de')}
+                                    control={control}
+                                    name="name_request"
+                                    error={_.get(errors, 'name_request', '')}
+                                    require
+                                    requireSignal
+                                    disabled={!isDisabled && id}
+                                    isCountLength={true}
+                                    textDefault={getValues().name_request}
+                                    maxLength={150}
+                                    handleOnChange={handleOnChange}
+                                />
+                            </Box>
+                        </Grid>
+                    )}
+
+                    <Grid md={12} xs={12}>
+                        <Box className={classes.boxMargin}>
+                            <TinyMCEFieldCustom
+                                handleOnChange={handleOnChangeText}
+                                require
+                                title={t('mo_ta_cong_viec')}
+                                isNoLabel={id ? true : false}
+                                idError="request_text"
+                                placeholder={t('them_mo_ta')}
+                                control={control}
+                                multiline
+                                rows={3}
+                                name="request_text_validate"
+                                error={_.get(errors, 'request_text_validate', '')}
+                                defaultValue={
+                                    typePage === 'schedule'
+                                        ? dataDetail?.description
+                                        : processWork?.request_text
+                                }
+                                disabled={id}
+                                maxLength={35000}
+                                minHeight={300}
+                            />
+                        </Box>
+                    </Grid>
+                </Grid>
+            </Box>
+        </>
+    );
+};
+
+export default Content;

@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record model="ir.ui.view" id="bas_view_generic_assign_policy_form">
+            <field name="name">Add attribute to assignment rule</field>
+            <field name="model">generic.assign.policy</field>
+            <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//sheet[1]" position="before">
+                    <header>
+                        <button type="object" name="button_test_standard_rules" class="btn-primary" string="1. Test Standard Format" groups="base.group_no_one"/>
+                        <button type="object" name="button_standard_rules" class="btn-primary" string="2. Standard Format" groups="base.group_no_one"/>
+                        <button type="object" name="button_reset_linked_sla" class="btn-primary" string="3. Reset Linked SLA" groups="base.group_no_one"/>
+                        <button type="object" name="button_update_sla_line" class="btn-primary" string="4. Update Linked SLA" groups="base.group_no_one"/>
+                        <button type="object" name="button_clean_data" class="btn-primary" string="5. Clean Un-used SLA lines" groups="base.group_no_one"/>
+                    </header>
+                </xpath>
+                <xpath expr="//field[@name='type_id']" position="after">
+                    <field name="active_from" required="1" />
+                    <field name="active_to" required="1" />
+                </xpath>
+                <xpath expr="//field[@name='rule_ids']//tree//field[@name='stage_id']" position="before">
+                    <field name="attribute_value_ids" widget="many2many_tags" options="{'no_create': True, 'no_create_edit': True}"/>
+                </xpath>
+                <xpath expr="//field[@name='rule_ids']//tree//field[@name='assign_user_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='rule_ids']//tree//field[@name='assign_user_id']" position="after">
+                    <field name="assignment_code_id"/>
+                    <field name="sla_normal" optional="hide"/>
+                    <field name="sla_emergency"  optional="hide"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="generic_assign_policy_search_inherit" model="ir.ui.view">
+            <field name="name">generic.assign.policy.search.inherited</field>
+            <field name="model">generic.assign.policy</field>
+            <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_search" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='model_id']" position="after">
+                    <field name="assign_user_field_id" />
+                    <field name="type_id" />
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_generic_assign_policy_search_inherit" model="ir.ui.view">
+            <field name="name">generic.assign.policy.rule.search.inherited</field>
+            <field name="model">generic.assign.policy.rule</field>
+            <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_rule_search" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="type_id" />
+                    <field name="department_id" />
+                </xpath>
+                <xpath expr="//filter[@name='filter_active']" position="after">
+                    <filter name="filter_admin" string="Admin" domain="[('admin', '=', True)]"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="view_generic_assign_policy_rule_tree_inherit" model="ir.ui.view">
+            <field name="name">generic.assign.policy.rule.tree.view.inherit</field>
+            <field name="model">generic.assign.policy.rule</field>
+            <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_rule_tree" />
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='policy_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='model_id']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+                <xpath expr="//field[@name='assign_type']" position="attributes">
+                    <attribute name="invisible">1</attribute>
+                </xpath>
+<!--                <xpath expr="//field[@name='condition_ids']" position="attributes">-->
+<!--                    <attribute name="invisible">1</attribute>-->
+<!--                </xpath>-->
+                <xpath expr="//field[@name='name']" position="after">
+                    <field name="type_id" />
+                    <field name="department_id" />
+                    <field name="assignment_code_id" />
+                    <field name="sla_tag_id" />
+                    <field name="admin"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="bas_view_generic_assign_policy_rule_form">
+            <field name="name">Add admin to assignment rule</field>
+            <field name="model">generic.assign.policy.rule</field>
+            <field name="inherit_id" ref="generic_assignment.view_generic_assign_policy_rule_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='assign_type']" position="after">
+                    <field name="assignment_code_id" />
+                    <field name="sla_tag_id" />
+                    <field name="admin"/>
+                </xpath>
+            </field>
+        </record>
+
+        <record model="ir.ui.view" id="ai_view_generic_assign_policy_rule_form">
+            <field name="name">Add admin to assignment rule</field>
+            <field name="model">generic.assign.policy.rule</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+                        <group>
+                            <group>
+                                <field name="policy_id"/>
+                                <field name="active"/>
+                            </group>
+                            <group string="Mapping">
+                                <field name="type_id"/>
+                                <field name="department_id"/>
+                                <field name="categ_ids" widget="many2many_tags"/>
+                                <field name="attribute_value_ids" widget="many2many_tags"/>
+                                <field name="admin"/>
+                            </group>
+                            <group string="Related Info">
+                                <field name="assignment_code_id"/>
+                                <field name="sla_tag_id" readonly="1"/>
+                                <field name="sla_normal"/>
+                                <field name="sla_emergency"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="hr_job_view_form_security">
+        <field name="name">hr_job_view_form_security</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[hasclass('oe_title')]" position="after">
+                <group>
+                    <field name="code"/>
+                    <field name="start_date"/>
+                    <field name="active"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

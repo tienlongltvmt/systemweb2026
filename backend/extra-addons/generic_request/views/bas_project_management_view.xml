@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="bas_project_management_view_tree">
+        <field name="name">bas_project_management_view_tree</field>
+        <field name="model">bas.project.management</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="project_level"/>
+                <field name="parent_id"/>
+                <field name="department_id"/>
+                <field name="project_type"/>
+                <field name="type_id"/>
+                <field name="active_date_from"/>
+                <field name="active_date_to"/>
+                <field name="estimate_start_date"/>
+                <field name="estimate_end_date"/>
+                <field name="actual_start_date"/>
+                <field name="actual_end_date"/>
+                <field name="active"/>
+                <field name="company_id" invisible="1"/>
+                <field name="is_dtxdcb_project"/>
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="bas_project_management_view_form">
+        <field name="name">bas_project_management_view_form</field>
+        <field name="model">bas.project.management</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button string="Confirm" name="action_confirm" states="draft" type="object"
+                            class="oe_highlight"/>
+                    <button string="Approve" name="action_approve" states="waiting_approve" type="object"
+                            class="oe_highlight"/>
+                    <button string="Complete" name="action_complete" states="approved" type="object"
+                            class="oe_highlight"/>
+                    <button string="Reset to Draft" name="action_set_draft" type="object" attrs="{'invisible': [('state', '=', 'draft')]}"/>
+                    <!--<button string="Cancel Budget" name="action_budget_cancel" states="confirm,validate" type="object"/>-->
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="create_task_from_project"
+                            type="object"
+                            class="oe_stat_button" icon="fa-briefcase"
+                            string="Create task">
+                        </button>
+                        <button name="view_request_from_project"
+                            type="object"
+                            class="oe_stat_button" icon="fa-sitemap">
+                            <field string="Requests" name="project_count_request"
+                                    widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <label for="name" class="oe_edit_only"/>
+                        <h1>
+                            <field name="name" placeholder="Project Name" required="True" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="is_dtxdcb_project" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="code" attrs="{'readonly': ['|', ('is_dtxdcb_project', '=', False), ('state', '=', 'completed')]}"/>
+                            <field name="project_level" required="True" attrs="{'readonly': ['|', ('parent_id', '!=', False), ('state', '=', 'completed')]}"/>
+                            <field name="parent_id" domain="[('id', 'in', parent_domain_ids)]" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="project_type" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            <field name="type_id" attrs="{'readonly': [('state', '=', 'completed')]}" string="Chủ đề"/>
+                            <field name="parent_domain_ids" widget="many2many_tags" invisible="1"/>
+                            <field name="employee_domain_ids" widget="many2many_tags" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="department_id" required="True" attrs="{'readonly': ['|', ('parent_id', '!=', False), ('state', '=', 'completed')]}"/>
+                            <label for="active_date_from" string="Active date from"/>
+                            <div>
+                                <field name="active_date_from" class="oe_inline" required="True" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                                -
+                                <field name="active_date_to" class="oe_inline" nolabel="1" required="True" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            </div>
+                            <label for="estimate_start_date" string="Estimate start date"/>
+                            <div>
+                                <field name="estimate_start_date" class="oe_inline" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                                -
+                                <field name="estimate_end_date" class="oe_inline" nolabel="1" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            </div>
+                            <label for="actual_start_date" string="Actual start date"/>
+                            <div>
+                                <field name="actual_start_date" class="oe_inline" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                                -
+                                <field name="actual_end_date" class="oe_inline" nolabel="1" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                            </div>
+                            <field name="active" attrs="{'readonly': [('state', '=', 'completed')]}"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Employee" name="employee_page">
+                            <field name="project_employee_ids" attrs="{'readonly': [('state', '=', 'completed')]}">
+                                <tree string="Employee" editable="bottom">
+                                    <field name="employee_id" domain="[('id', 'not in', parent.employee_domain_ids)]"/>
+                                    <field name="employee_role"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="bas_project_management_action">
+        <field name="name">Project Management</field>
+        <field name="res_model">bas.project.management</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_bas_project_management"
+              parent="menu_configuration_requests"
+              sequence="32"
+              name="Project Management"
+              action="bas_project_management_action"/>
+
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_document_page_group_admin,Access right for Admin on model document.page,model_document_page,base.group_erp_manager,1,1,1,1
+access_document_page_group_user,Access right for User on model document.page,model_document_page,base.group_user,1,0,0,0
+access_document_tag_group_admin,Access right for Admin on model document.tag,model_document_tag,base.group_erp_manager,1,1,1,1
+access_document_tag_group_user,Access right for User on model document.tag,model_document_tag,base.group_user,1,0,0,0
+access_document_external_link_group_admin,Access right for Admin on model document.external.link,model_document_external_link,base.group_erp_manager,1,1,1,1
+access_document_external_link_group_user,Access right for User on model document.external.link,model_document_external_link,base.group_user,1,0,0,0

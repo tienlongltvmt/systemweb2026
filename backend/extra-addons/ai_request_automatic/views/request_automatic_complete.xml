@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="request_automatic_complete_cron_job_view_form" model="ir.ui.view">
+            <field name="name">request_automatic_complete_cron_job_view_form</field>
+            <field name="model">request.automatic.complete</field>
+            <field name="arch" type="xml">
+                <form string="request_automatic_complete_cron_job_form">
+                    <sheet>
+                        <group>
+                            <group>
+                                <h1><field name="name"/></h1>
+                            </group>
+                        </group>
+                        <group>
+                            <group>
+                                <field name="planner_id"/>
+                                <label for="execute_time"/>
+                                <div>
+                                    <field name="execute_time" class="oe_inline mr-1"/>
+                                    <field name="execute_time_unit" class="oe_inline"/>
+                                </div>
+                                <label for="confirm_time"/>
+                                <div>
+                                    <field name="confirm_time" class="oe_inline mr-1"/>
+                                    <field name="confirm_time_unit" class="oe_inline"/>
+                                </div>
+                                <field name="active"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Running Logs" name="logs">
+                                <group>
+                                    <group>
+                                        <label for="keep_log" string="Keep logs in"/>
+                                        <div><field name="keep_log" class="oe_inline mr-1"/><span>Day(s)</span></div>
+                                    </group>
+                                </group>
+
+                                <field name="log_ids">
+                                    <tree default_order="time desc">
+                                        <field name="time"/>
+                                        <field name="request_id"/>
+                                        <field name="request_status"/>
+                                        <field name="note"/>
+                                        <button name="action_rerun" string="Retry" type="object" class="bnt-primary"
+                                                attrs="{'invisible': [('request_status', '=', 'closed')]}"/>
+                                    </tree>
+                                </field>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="request_automatic_complete_cron_job_action_server" model="ir.actions.server">
+            <field name="name">Thời gian xác nhận</field>
+            <field name="model_id" ref="ai_request_automatic.model_request_automatic_complete"/>
+            <field name="state">code</field>
+            <field name="code">action = model.open_request_automatic_complete_form()</field>
+        </record>
+        
+        <menuitem id="menu_request_automatic_complete_cron_job"
+                  action="request_automatic_complete_cron_job_action_server"
+                  parent="generic_request.menu_configuration_requests"
+                  sequence="35"/>
+
+    </data>
+</odoo>

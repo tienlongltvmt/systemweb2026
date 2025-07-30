@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record model="ir.ui.view" id="bas_view_request_service_generic_service_form">
+        <field name="name">bas.view.request.service.generic.service.form</field>
+        <field name="model">generic.service</field>
+        <field name="inherit_id" ref="generic_service.generic_service_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sequence']" position="before">
+                <field name="undefined"/>
+                <field name="from_active"/>
+                <field name="to_active"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Department" name="department_line">
+                    <field name="department_ids">
+                        <tree editable="top">
+                            <field name="code"/>
+                            <field name="name"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

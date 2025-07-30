@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='utf-8'?>
+<odoo>
+    <record id="generic_service_view_form_inherit" model="ir.ui.view">
+        <field name="name">generic.service.view.form.inherit</field>
+        <field name="model">generic.service</field>
+        <field name="inherit_id" ref="generic_service.generic_service_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='sequence']" position="after">
+                <field name="is_service_desk"/>
+            </xpath>
+            <xpath expr="//page[last()]" position="after">
+                <page string="Users" name="user_ids">
+                    <field name="user_ids">
+                        <tree editable="top" create="0">
+                            <field name="name"/>
+                            <field name="login"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="wizard_migrate_news_comment_view" model="ir.ui.view">
+            <field name="name">Migrate News Comment</field>
+            <field name="model">wizard.migrate.news.comment</field>
+            <field name="arch" type="xml">
+                <form>
+                    <p>
+                        Migrate insider news comment from postgres DB to mongo DB
+                    </p>
+                    <footer>
+                        <button name="action_migrate" string="Migrate" type="object" class="btn-primary"/>
+                        or
+                        <button string="Cancel" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+
+        <record id="action_migrate_news_comment" model="ir.actions.act_window">
+            <field name="name">Migrate News Comment</field>
+            <field name="res_model">wizard.migrate.news.comment</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+        </record>
+
+
+        <menuitem id="menu_action_migrate_news_comment" action="action_migrate_news_comment" parent="menu_insider_news_action_parent"
+                  sequence="11"/>
+    </data>
+</odoo>

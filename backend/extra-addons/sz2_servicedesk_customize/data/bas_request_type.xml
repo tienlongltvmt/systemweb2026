@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <record id="bas_request_type_cms" model="bas.request.type">
+        <field name="name">Hồ sơ</field>
+        <field name="code">cms</field>
+    </record>
+    <record id="bas_request_type_service_desk" model="bas.request.type">
+        <field name="name">Dịch vụ hỗ trợ</field>
+        <field name="code">service_desk</field>
+    </record>
+    <record id="bas_request_type_task" model="bas.request.type">
+        <field name="name">Giao việc</field>
+        <field name="code">task</field>
+    </record>
+</odoo>

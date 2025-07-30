@@ -1,0 +1,115 @@
+import { makeStyles } from '@material-ui/styles';
+import { colors } from '@constants/colors';
+
+export default makeStyles((theme) => ({
+  container: {},
+  headerContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    width: '100%',
+    paddingTop: 21,
+    borderWidth: 0,
+    marginBottom: 16,
+  },
+  headerFilter: {
+    width: '3%',
+    backgroundColor: colors?.lightGray,
+    '& focus': {
+      backgroundColor: colors.mediumGray,
+    },
+    '&:hover': {
+      backgroundColor: colors.mediumGray,
+    },
+  },
+  headerSearch: {
+    width: '97%',
+    display: 'flex',
+    flexDirection: 'column',
+    backgroundColor: colors?.smokeWhite,
+    marginLeft: 10,
+    paddingLeft: 10,
+    paddingRight: 22,
+    paddingTop: 20,
+    paddingBottom: 20,
+  },
+  headerSelect: {
+    width: '100%',
+    flexWrap: 'wrap',
+    display: 'flex',
+    alignItems: 'center',
+    gap: 12,
+  },
+  headerSelectBot: {
+    width: '100%',
+    marginTop: 20,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  headerSelectBotIpad: {
+    width: '100%',
+    marginTop: 20,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  headerSelectBottomIpad: {
+    width: '70%',
+    marginTop: 20,
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    marginLeft: '-2%',
+  },
+  iconFilter: {
+    width: 16.7,
+    height: 16.7,
+  },
+  headerSearchTitle: {
+    fontSize: 24,
+    fontWeight: '400',
+    color: colors?.black,
+    marginBottom: 25,
+    marginTop: -10,
+  },
+  boxBudget: {
+    '& .MuiTypography-root': {
+      margin: 0,
+    },
+  },
+  BoxSearchInput: {
+    '& .MuiGrid-root': {
+      height: 40,
+    },
+    '& .MuiFormControl-root': {
+      height: 40,
+    },
+    '& .MuiInputBase-root': {
+      height: '32px !important',
+    },
+  },
+  //////////////////////////
+  formControl: {
+    '& .MuiFormControl-marginNormal': {
+      marginTop: 0,
+      marginBottom: 0,
+    },
+    minHeight: 40,
+  },
+  stateCell:{
+    "& .MuiBox-root":{
+        justifyContent:'flex-start',
+    }
+  },
+  boxSearchButton:{
+    "& .MuiButtonBase-root":{
+      height:'32px !important',
+      marginBottom:10,
+    }
+  },
+  cellDeadLine:{
+    "& .MuiTableCell-root":{
+      color:"#FF4242",
+    }
+  }
+}));

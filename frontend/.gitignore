@@ -1,0 +1,10 @@
+/.idea
+/node_modules
+/build
+/gulpfile.js
+/package-lock.json
+/debug.log
+/.awcache
+/.vscode
+/.gulpfile.js
+/yarn.lock

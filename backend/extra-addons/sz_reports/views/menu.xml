@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+
+    <menuitem
+            id="menu_report_root"
+            name="Reports" sequence="11"/>
+</odoo>

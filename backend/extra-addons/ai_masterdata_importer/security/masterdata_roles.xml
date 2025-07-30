@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+
+        <record id="res_roles_master_data_manager" model="res.roles">
+            <field name="name">Master Data: Quản lý</field>
+            <field name="code">MASTER_DATA_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
+                   (4, ref('sz_user_roles.res_permissions_general_general')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow')),
+                   (4, ref('ai_masterdata_importer.res_permissions_master_data_view')),
+                   (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+        </record>
+
+        <record id="res_roles_master_data_user" model="res.roles">
+            <field name="name">Master Data: Người dùng</field>
+            <field name="code">MASTER_DATA_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
+                   (4, ref('sz_user_roles.res_permissions_general_general')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
+                   (4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow'))]"/>
+        </record>
+
+<!--        <record id="res_roles_master_data_bid_manager" model="res.roles">-->
+<!--            <field name="name">General: Quản lý đấu thầu / thẩm định</field>-->
+<!--            <field name="code">MASTER_DATA_BID_MANAGER</field>-->
+<!--            <field name="permission_ids"-->
+<!--                   eval="[(6, False, [ref('sz_user_roles.res_permissions_general_general')])]"/>-->
+<!--        </record>-->
+
+    </data>
+</odoo>

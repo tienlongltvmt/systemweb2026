@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="hr_employee_view_form_status">
+        <field name="name">hr_employee_view_form_status</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <field name="company_id" position="after">
+                <field name="employee_status"/>
+            </field>
+
+            <field name="job_id" position="after">
+                <field name="job_ids" widget="many2many_tags"/>
+                <field name="rank" readonly="1"/>
+                <field name="rankgroup" readonly="1"/>
+                <field name="pit_code" readonly="1"/>
+                <field name="social_insurance_no" readonly="1"/>
+                <field name="address_office" readonly="1"/>
+            </field>
+
+            <xpath expr="//notebook//page[last()]" position="after">
+                <page string="Positions">
+                    <field name="employee_position_ids">
+                        <tree>
+                            <field name="employee_code"/>
+                            <field name="name"/>
+                            <field name="job_title"/>
+                            <field name="work_email"/>
+                            <field name="department_id"/>
+                            <field name="job_id"/>
+                            <field name="manager_id"/>
+                            <field name="manage_code"/>
+                            <field name="employee_status"/>
+                            <field name="image_1920"/>
+                            <field name="rank"/>
+                            <field name="rankgroup"/>
+                            <field name="pit_code" readonly="1"/>
+                            <field name="social_insurance_no" readonly="1"/>
+                            <field name="address_office" readonly="1"/>
+                        </tree>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_filter_inherit" model="ir.ui.view">
+        <field name="name">hr.employee.view.search.inherit</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="work_email"/>
+                <field name="barcode"/>
+                <field name="department_id"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>

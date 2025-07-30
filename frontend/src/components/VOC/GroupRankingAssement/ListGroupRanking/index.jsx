@@ -1,0 +1,154 @@
+import CustomizedTable from "@commons/CustomizedTable";
+import CustomizePagination from '@commons/CustomizePagination';
+import PageComponent from "@commons/PageComponent";
+import { getUserInfoAruze, getListColumnSelectedDefault, setListColumnSelectedDefault } from '@commons/storage';
+import { toastFail } from '@commons/utils';
+import React, { useEffect, useState } from 'react';
+import { columns } from './colums';
+import { useHistory } from "react-router";
+import { PATH_ROUTE } from "@constants/pathRoute";
+import { commonApi } from "@services/apis/common";
+import FilterList from "./FilterList";
+import ActionList from "./ActionList";
+import { getPropertyByPath, handleSetListColumnChecked } from "@constants/shared";
+
+const ListGroupRanking = props => {
+    const history = useHistory();
+    const userInfo = getUserInfoAruze();
+    const [loading, setLoading] = useState(false);
+    //Filter
+    const [filterCondition, setFilterCondition] = useState({});
+    //Action
+    
+    // default checked colums
+    const property = getPropertyByPath()
+    const defaultColumnChecked = getListColumnSelectedDefault();
+    const colIds = columns.map(val => val.id);
+    const [checkedColumns, setCheckedColumns] = React.useState( defaultColumnChecked[property] ? defaultColumnChecked[property] : colIds);
+  
+    //Table
+    const [dataSource, setDataSource] = useState([]);
+    const cols = columns.filter(col => checkedColumns.includes(col.id))
+    //Paging
+    const [limit, setLimit] = React.useState(20);
+    const [page, setPage] = React.useState(1);
+    const [total, setTotal] = React.useState(0);
+
+    ///////////////Filter//////////////////////////////////////////
+    const handSearch = () => {
+        setLoading(true)
+        const param = {
+            data:{
+                login: userInfo?.login,
+                params: {
+                    limit: limit,
+                    page: page,
+                    filter_conditions: {
+                        ...filterCondition
+                    }
+                } 
+            },    
+            key:"voc.assessment.ranking",
+            method:"get_list_assessment_ranking",
+        }
+        commonApi(param).then((res)=>{
+            const { data = {} } = res
+            const { result = {} } = data
+            const { DATA  } = result
+            if(res.status === 200 && result.RESULT === 'SUCCESS'){
+                setTotal(DATA?.total_records);
+                setDataSource(DATA?.records);
+            }
+        }).finally(()=>{
+            setLoading(false)
+        })
+    }
+
+    ///////////////Action//////////////////////////////////////////
+
+    const handleClickRow = (id) => {
+        // return history.push({
+        //     pathname: `${PATH_ROUTE.groupRankingVoc}/${id}`
+        // });
+    }
+
+    /////////////// Table//////////////////////////////////////////
+    useEffect(() => {
+        setLoading(true)
+        const param = {
+            data:{
+                login: userInfo?.login,
+                params: {
+                    limit: limit,
+                    page: page,
+                    filter_conditions: {
+                        ...filterCondition
+                    }
+                } 
+            },    
+            key:"voc.assessment.ranking",
+            method:"get_list_assessment_ranking",
+        }
+        commonApi(param).then((res)=>{
+            const { data = {} } = res
+            const { result = {} } = data
+            const { DATA  } = result
+            if(res.status === 200 && result.RESULT === 'SUCCESS'){
+                setTotal(DATA?.total_records);
+                setDataSource(DATA?.records)
+            }
+        }).finally(()=>{
+            setLoading(false)
+        })
+    }, [limit, page])
+
+    // columns default selected 
+
+    useEffect(() => {
+        if(!defaultColumnChecked[property]){
+            handleSetListColumnChecked(colIds)
+        }
+    },[])
+
+    /////////////////////////////////////////////////////////////////////
+    return (
+        <>
+            <PageComponent
+                showHeader
+                headerTitle='Danh sách xếp hạng'
+                showFilter
+                filter={<FilterList
+                    handSearch={handSearch}
+                    filterCondition={filterCondition}
+                    setFilterCondition={setFilterCondition}
+                />}
+                showGroupButtonAction
+                groupButtonAction={
+                    <ActionList
+                        checkedColumns={checkedColumns}
+                        setCheckedColumns={setCheckedColumns}
+                    />}
+                showFooter
+                footer={
+                    <CustomizePagination
+                        limit={limit}
+                        setLimit={setLimit}
+                        setPage={setPage}
+                        page={page}
+                        total={total}
+                    />
+                }
+            >
+                <CustomizedTable
+                    handleClickRow={handleClickRow}
+                    columns={cols}
+                    isLoading={loading}
+                    dataSource={dataSource}
+                    isHasCheckbox={false}
+                />
+            </PageComponent>
+        </>
+    )
+}
+
+export default ListGroupRanking;

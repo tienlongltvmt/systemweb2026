@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="document_external_link_search_view" model="ir.ui.view">
+            <field name="name">Document External Link - Search view</field>
+            <field name="model">document.external.link</field>
+            <field name="arch" type="xml">
+                <search string="Document External Link">
+                    <field name="name" string="Name or Link" filter_domain="['|', ('link', 'ilike', self), ('name', 'ilike', self)]"/>
+                </search>
+            </field>
+        </record>
+
+        <record id="document_external_link_tree_view" model="ir.ui.view">
+            <field name="name">Document External Link - List view</field>
+            <field name="model">document.external.link</field>
+            <field name="arch" type="xml">
+                <tree default_order="name">
+                    <field name="name"/>
+                    <field name="link"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="document_external_link_form_view" model="ir.ui.view">
+            <field name="name">Document External Link - Form view</field>
+            <field name="model">document.external.link</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="link"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+        
+        <record id="document_external_link_view_action" model="ir.actions.act_window">
+            <field name="name">External Links</field>
+            <field name="res_model">document.external.link</field>
+            <field name="view_mode">tree,form</field>
+            <field name="target">current</field>
+            <field name="domain">[]</field>
+            <field name="context">{}</field>
+            <field name="help" type="html">
+                <p>You can create new link here</p>
+            </field>
+        </record>
+
+        <menuitem id="document_external_link_menuitem"
+                  name="External Links"
+                  sequence="15"
+                  parent="documents_menu_root"
+                  action="document_external_link_view_action"/>
+        
+    </data>
+</odoo>

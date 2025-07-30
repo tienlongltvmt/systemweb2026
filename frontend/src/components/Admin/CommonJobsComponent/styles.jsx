@@ -1,0 +1,89 @@
+import { colors } from "@constants/colors";
+import { makeStyles } from "@material-ui/styles";
+
+export default makeStyles((theme) => ({
+  container: {},
+  headerContainer: {
+    display: "flex",
+    flexDirection: "column",
+    width: "100%",
+    borderWidth: 0,
+  },
+  headerFilter: {
+    width: "3%",
+    backgroundColor: colors?.lightGray,
+    "& focus": {
+      backgroundColor: colors.mediumGray,
+    },
+    "&:hover": {
+      backgroundColor: colors.mediumGray,
+    },
+  },
+  headerSearch: {
+    width: "97%",
+    display: "flex",
+    flexDirection: "column",
+    backgroundColor: colors?.smokeWhite,
+    marginLeft: 10,
+    paddingLeft: 10,
+    paddingRight: 22,
+    paddingTop: 20,
+    paddingBottom: 20,
+  },
+  headerSelect: {
+    width: "100%",
+    flexWrap: "wrap",
+    display: "flex",
+    alignItems: "center",
+  },
+  headerSelectBot: {
+    width: "100%",
+    marginTop: 20,
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  headerSelectBotIpad: {
+    width: "100%",
+    marginTop: 20,
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  headerSelectBottomIpad: {
+    width: "70%",
+    marginTop: 20,
+    display: "flex",
+    flexDirection: "row",
+    justifyContent: "space-evenly",
+    marginLeft: "-2%",
+  },
+  iconFilter: {
+    width: 16.7,
+    height: 16.7,
+  },
+  headerSearchTitle: {
+    fontSize: 24,
+    fontWeight: "400",
+    color: colors?.black,
+    marginBottom: 25,
+    marginTop: -10,
+  },
+  //////////////////////////
+  formControl: {
+    "& .MuiFormControl-marginNormal": {
+      marginTop: 0,
+      marginBottom: 0,
+    },
+    minHeight: 40,
+  },
+  SearchButton: {
+    paddingLeft: 12,
+    paddingBottom: 10,
+  },
+  cloneWork:{
+    "& .MuiBox-root":{
+      justifyContent: "flex-start"
+    }
+  }
+}));

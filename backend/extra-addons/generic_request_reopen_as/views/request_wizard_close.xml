@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record model="ir.ui.view" id="request_wizard_close_form_view">
+        <field name="name">request.wizard.close.form</field>
+        <field name="model">request.wizard.close</field>
+        <field name="inherit_id" ref="generic_request.request_wizard_close_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='response']" position="after">
+                <page string="Reopen as" name="reopen_as"
+                      attrs="{'invisible': [('reopen', '=', False)]}">
+                    <field name="reopen" invisible="1"/>
+                    <group>
+                        <field name="new_request_type_id"
+                               attrs="{'required': [('reopen', '=', True)]}"/>
+                        <field name="new_request_category_id"
+                               attrs="{'required': [('reopen', '=', True)]}"/>
+                    </group>
+                    <separator/>
+                    <field name="new_request_text"
+                           attrs="{'required': [('reopen', '=', True)]}"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>

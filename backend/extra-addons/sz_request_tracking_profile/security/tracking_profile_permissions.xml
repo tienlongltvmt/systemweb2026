@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_manage_request_group" model="res.permissions">
+            <field name="name">Quản lý loại hồ sơ</field>
+            <field name="code">MASTER_DATA_MANAGE_REQUEST_GROUP</field>
+        </record>
+
+        <record id="res_permissions_manage_list_request_tracking" model="res.permissions">
+            <field name="name">Quản lý danh sách phiếu yêu cầu</field>
+            <field name="code">SystemZ_TRACKING_PROFILE_MANAGE_LIST_REQUEST_TRACKING</field>
+        </record>
+
+        <record id="res_permissions_tracking_list_profile" model="res.permissions">
+            <field name="name">Xem danh sách hồ sơ kiểm soát</field>
+            <field name="code">SystemZ_TRACKING_PROFILE_MANAGE_TRACKING_LIST_PROFILE</field>
+        </record>
+
+        <record id="res_permissions_approval_supervise_request" model="res.permissions">
+            <field name="name">Phê duyệt yêu cầu kiểm tra hồ sơ</field>
+            <field name="code">REQUEST_APPROVAL_SUPERVISE_REQUEST</field>
+        </record>
+    </data>
+
+</odoo>

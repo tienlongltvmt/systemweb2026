@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="res_groups_view_form_security">
+        <field name="name">res_groups_view_form_security</field>
+        <field name="model">res.groups</field>
+        <field name="inherit_id" ref="base.view_groups_form"/>
+        <field name="arch" type="xml">
+            <field name="share" position="after">
+                <field name="application_id"/>
+                <field name="is_systemz"/>
+            </field>
+            <field name="rule_groups" position="attributes">
+                <attribute name="context">{'is_systemz': is_systemz}</attribute>
+            </field>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='name']" position="after">
+                <field name="type" readonly="1"/>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='name']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='model_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='domain_force']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='name']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='perm_read']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='perm_write']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='perm_create']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='rule_groups']/tree/field[@name='perm_unlink']" position="attributes">
+                <attribute name="readonly">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="res_groups_view_search_security">
+        <field name="name">res_groups_view_search_security</field>
+        <field name="model">res.groups</field>
+        <field name="inherit_id" ref="base.view_groups_search"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <filter string="SystemZ" name="is_systemz" domain="[('is_systemz', '=', True)]"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="base.action_res_groups" model="ir.actions.act_window">
+        <field name="context">{'search_default_no_share': 1, 'search_default_is_sun': 1}</field>
+    </record>
+</odoo>
