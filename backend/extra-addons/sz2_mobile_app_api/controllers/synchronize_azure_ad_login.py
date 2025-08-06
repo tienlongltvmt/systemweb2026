@@ -185,6 +185,7 @@ class AzureADRestAPI(http.Controller):
                     res['service_name'] = user.current_department_id.service_ids[
                         0].name if user.current_department_id.service_ids else ''
                     res['position'] = user.employee_id.job_id.name or ''
+                    res['date_join_company'] = user.employee_id.date_join_company.strftime('%Y-%m-%d') if user.employee_id and user.employee_id.date_join_company else ''
                     res['flag_position'] = flag_position
                     # res['list_menu'] = user.get_list_menu()  # Do not get list menu in here
                     code = user.lang if user.lang else 'vi_VN'
@@ -228,6 +229,7 @@ class AzureADRestAPI(http.Controller):
                     res['service_name'] = user.current_department_id.service_ids[
                         0].name if user.current_department_id.service_ids else ''
                     res['position'] = user.employee_id.job_id.name or ''
+                    res['date_join_company'] = user.employee_id.date_join_company.strftime('%Y-%m-%d') if user.employee_id and user.employee_id.date_join_company else ''
                     res['flag_position'] = flag_position
                     # res['list_menu'] = user.get_list_menu()
                     code = user.lang if user.lang else 'vi_VN'
