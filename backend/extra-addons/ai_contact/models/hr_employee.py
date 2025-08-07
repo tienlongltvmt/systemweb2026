@@ -291,7 +291,8 @@ class HrEmployee(models.Model):
         return department_list_id
 
     def get_parent_department_ids(self, department_ids):
-        domain = [('id', 'in', department_ids)]
+        # chỉ hiển thị phòng ban cha là Khối (org_level = 3)
+        domain = [('id', 'in', department_ids), ('org_level', '=', 3)]
         departments = self.env['hr.department'].search(domain, order='org_level asc')
 
         data = []
