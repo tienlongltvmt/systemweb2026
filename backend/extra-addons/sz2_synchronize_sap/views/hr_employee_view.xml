@@ -16,6 +16,9 @@
                 <field name="pit_code" readonly="1"/>
                 <field name="social_insurance_no" readonly="1"/>
                 <field name="address_office" readonly="1"/>
+                <field name="personal_address" readonly="1"/>
+                <field name="marital_status" readonly="1"/>
+                <field name="contract_type" readonly="1"/>
             </field>
 
             <xpath expr="//notebook//page[last()]" position="after">
@@ -37,6 +40,9 @@
                             <field name="pit_code" readonly="1"/>
                             <field name="social_insurance_no" readonly="1"/>
                             <field name="address_office" readonly="1"/>
+                            <field name="personal_address" readonly="1"/>
+                            <field name="marital_status" readonly="1"/>
+                            <field name="contract_type" readonly="1"/>
                         </tree>
                     </field>
                 </page>
