@@ -56,6 +56,43 @@ class HrJob(models.Model):
 
     _response_fields = ['id', 'name', 'code']
 
+    def _get_published_model_action(self):
+        published_model_action = super(HrJob, self)._get_published_model_action()
+        published_model_action.extend([
+            'get_contact_job_list',
+        ])
+        return published_model_action
+
+    def get_contact_job_list(self, department_id=False, limit=20, page=1, sort=False):
+        offset = limit * (page - 1)
+        where_condition = ''
+        if department_id:
+            where_condition += f" AND hj.department_id = {department_id}"
+        order_str = ''
+        if sort:
+            order_str = f'ORDER BY {sort}'
+        offset_str = ''
+        if offset:
+            offset_str = f'OFFSET {offset}'
+        limit_str = ''
+        if limit:
+            limit_str = f'LIMIT {limit}'
+        sql = f"""
+            SELECT 
+                hj.id,
+                hj.name,
+                hj.code
+            FROM hr_job hj
+            LEFT JOIN hr_department hd ON hd.id = hj.department_id
+            WHERE hj.active = True {where_condition}
+            {order_str} 
+            {offset_str} 
+            {limit_str} 
+        """
+        self.env.cr.execute(sql)
+        result = self.env.cr.dictfetchall()
+        return result
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
