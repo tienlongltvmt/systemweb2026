@@ -225,6 +225,50 @@ class InsiderNews(models.Model):
     date = fields.Date()
     row = fields.Integer(string='STT')
     author_approve_id = fields.Many2one('res.users', string='Người phê duyệt')
+    image_ids = fields.One2many('insider.news.image', 'news_id', string='Images')
+
+    def _get_avatars_data(self):
+        self.ensure_one()
+        result = []
+        for image in self.image_ids:
+            result.append({
+                'image_id': image.id,
+                'url': self._get_avatar_url(image.id),
+            })
+        return result
+
+    def _get_avatar_url(self, res_id):
+        web_base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url', 'https://sz-dev.systemzlabs.tech')
+        image_att = self.env['ir.attachment'].sudo().search([('res_model', '=', 'insider.news.image'), ('res_field', '=', 'image'), ('res_id', '=', res_id)], limit=1)
+        if image_att:
+            if not image_att.public:
+                image_att.public = True
+            return f'{web_base_url}/web/content/{image_att.id}'
+        else:
+            return ''
+
+    def _update_avatar_list(self, avatar_list):
+        """
+            Cập nhật dữ liệu ảnh của bài viết.
+            param avatar_list:
+            {
+                "uploaded": [1, 2, 3] # danh sách id của các ảnh đã được upload (dựa theo API detail)
+                "new": ["/9j/4AAQSkZJRg", "/9j/4AAQSkZJRg1"] # danh sách data ảnh mới upload theo lần sửa hiện tại
+            }
+        """
+        if "uploaded" in avatar_list:
+            if len(avatar_list["uploaded"]) == 0:
+                self.image_ids.unlink()
+            else:
+                for image in self.image_ids:
+                    if image.id not in avatar_list["uploaded"]:
+                        image.unlink()
+        if "new" in avatar_list and len(avatar_list["new"]) > 0:
+            avatar_vals = []
+            for avatar in avatar_list["new"]:
+                avatar_vals.append((0, 0, {'image': avatar}))
+            self.image_ids = avatar_vals
+
 
     def _get_published_model_action(self):
         published_model_action = super(InsiderNews, self)._get_published_model_action()
@@ -494,6 +538,7 @@ class InsiderNews(models.Model):
             'summary': self.summary or '',
             'hot_news': self.hot_news or '',
             'avatar': self.avatar_url,
+            'avatar_list': self._get_avatars_data(),
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
             'count_liked': count_liked,
@@ -1326,6 +1371,7 @@ class InsiderNews(models.Model):
         summary = data.get('summary', False)
         hot_news = data.get('hot_news', False)
         avatar = data.get('avatar', False)
+        avatar_list = data.get('avatar_list', [])
         content = data.get('content', False)
         new_content = self._get_new_content(content)
         avatar_url = self._upload_azure_blob(avatar)
@@ -1339,6 +1385,11 @@ class InsiderNews(models.Model):
             'avatar_url': avatar_url,
             'content': new_content,
         }
+        if avatar_list:
+            avatar_vals = []
+            for avatar in avatar_list:
+                avatar_vals.append((0, 0, {'image': avatar}))
+            vals['image_ids'] = avatar_vals
 
         self._validate_record_insider_news(vals)
 
@@ -1391,6 +1442,9 @@ class InsiderNews(models.Model):
 
         is_change_content = vals['content'] != record.content
         record.write(vals)
+        avatar_list = data.get('avatar_list', False)
+        if avatar_list:
+            record._update_avatar_list(avatar_list)
         return id
 
     def __cache_content(self) -> None:
