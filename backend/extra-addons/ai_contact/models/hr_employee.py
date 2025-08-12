@@ -63,7 +63,7 @@ class HrJob(models.Model):
         ])
         return published_model_action
 
-    def get_contact_job_list(self, department_id=False, limit=20, page=1, sort=False):
+    def get_contact_job_list(self, department_id=False, limit=20, page=1, sort='name ASC'):
         offset = limit * (page - 1)
         where_condition = ''
         if department_id:
