@@ -3,53 +3,59 @@ import SZBackground from '@assets/images/backgroundImg.png';
 import { colors } from '@constants/colors';
 export default makeStyles((theme) => ({
     submit: {
-        marginTop: 26,
-        height: 50,
-        backgroundColor: '#007FFF',
-        color:'white',
+        height: 48,
+        width: 216,
+        borderRadius: 50,
+        backgroundColor: '#005FAF',
+        color: 'white',
         '&:hover': {
-            backgroundColor: '#007FFF',
+            backgroundColor: '#005FAF',
         },
-        marginBottom: 32
+        paddingTop: 8,
+        paddingBottom: 8,
+        paddingRight: 28,
+        paddingLeft: 28,
     },
     labelLogin: {
         color: colors.white,
         fontSize: 16,
+        fontWeight: 600,
     },
     copyright: {
         fontWeight: 400,
-        fontSize: 14,
-        color: '#999999',
-        textAlign: 'center',
-        marginBottom: 30
+        fontSize: 16,
+        color: '#151515',
+        width: 382,
+        height: 24,
+        marginBottom: 20,
+        marginLeft: 312,
     },
     blockForm: {
+        width: '100vh',
         height: '100vh',
         display: 'flex',
-        maxHeight: '100vh',
-        height: '100vh',
-        justifyContent:'center',
-        alignItems:'center'
+        justifyContent: 'space-between',
+        flexDirection: 'column',
     },
     formLogin: {
-        backgroundColor: colors.white,
-        width:'100%',
+        width: '526px',
+        height: '352px',
+        marginTop: '181px',
+        marginLeft: '312px',
         display: 'flex',
-        alignItems: 'center',
-        padding: 30,
+        justifyContent: 'space-between',
         flexDirection: 'column',
-        borderRadius: 5,
     },
     formInput: {
-        marginTop: 12
+        marginTop: 12,
     },
     styleLabelLogin: {
         marginTop: 25,
         fontSize: 16,
         fontWeight: 500,
-        textAlign:'left',
+        textAlign: 'left',
         color: colors.titleBlack,
-        marginBottom: 7
+        marginBottom: 7,
     },
     forgotPassword: {
         color: colors.titleBlack,
@@ -57,15 +63,14 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         fontStyle: 'italic',
         fontWeight: 400,
-        textDecoration: 'none'
+        textDecoration: 'none',
     },
     rememberMe: {
         marginTop: 10,
     },
     titleLogin: {
-        marginTop:26,
-        fontWeight:500,
-        fontSize:24,
-        color:colors.titleBlack
+        fontWeight: 500,
+        fontSize: 44,
+        color: colors.white,
     },
 }));
