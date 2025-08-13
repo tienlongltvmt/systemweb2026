@@ -211,6 +211,8 @@ class InsiderNews(models.Model):
     text_content = fields.Text(compute='_compute_text_content', store=True)
     summary = fields.Text(string='Summary', tracking=True)
     hot_news = fields.Boolean(string='Hot News', default=False, tracking=True)
+    video_news = fields.Boolean(string='Video News', default=False, tracking=True)
+    video_link = fields.Char(string='Video Link', tracking=True)
     avatar = fields.Image(string='Avatar', tracking=True)
     avatar_url = fields.Char(string='Avatar URL')
     count_view = fields.Integer(string='Count view')
@@ -528,6 +530,8 @@ class InsiderNews(models.Model):
             'content': content,
             'summary': self.summary or '',
             'hot_news': self.hot_news or '',
+            'video_news': self.video_news,
+            'video_link': self.video_link or '',
             'avatar': self.avatar_url,
             'slideshow': self._get_slideshow_data(),
             'liked': True if liked else False,
@@ -1361,6 +1365,8 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', False)
         summary = data.get('summary', False)
         hot_news = data.get('hot_news', False)
+        video_news = data.get('video_news', False)
+        video_link = data.get('video_link', '')
         avatar = data.get('avatar', False)
         slideshow = data.get('slideshow', [])
         content = data.get('content', False)
@@ -1372,6 +1378,8 @@ class InsiderNews(models.Model):
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
+            'video_news': video_news,
+            'video_link': video_link,
             # 'avatar': avatar or False,
             'avatar_url': avatar_url,
             'content': new_content,
@@ -1414,6 +1422,8 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', record.kind_of_news_id.id)
         summary = data.get('summary', record.summary)
         hot_news = data.get('hot_news', record.hot_news)
+        video_news = data.get('video_news', record.video_news)
+        video_link = data.get('video_link', record.video_link)
         avatar = data.get('avatar', record.avatar)
         content = data.get('content', record.content)
         new_content = record._get_new_content(content)
@@ -1428,6 +1438,8 @@ class InsiderNews(models.Model):
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
+            'video_news': video_news,
+            'video_link': video_link,
             # 'avatar': avatar,
             'avatar_url': avatar_url,
             'content': new_content

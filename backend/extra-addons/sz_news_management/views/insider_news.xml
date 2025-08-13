@@ -45,6 +45,8 @@
                             <field name="kind_of_news_id" attrs="{'readonly':[('state','!=','draft')]}"/>
                             <field name="summary" attrs="{'readonly':[('state','!=','draft')]}"/>
                             <field name="hot_news" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="video_news" attrs="{'readonly':[('state','!=','draft')]}"/>
+                            <field name="video_link" attrs="{'readonly':[('state','!=','draft')], 'invisible':[('video_news','!=',True)]}"/>
                             <field name="create_uid" readonly="1"/>
                             <field name="create_date" readonly="1"/>
                         </group>
