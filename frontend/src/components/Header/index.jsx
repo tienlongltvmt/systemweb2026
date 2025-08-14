@@ -55,6 +55,7 @@ import DragIndicatorIcon from '@material-ui/icons/DragIndicator';
 import DropdownSearchMobile from './DropdownSearchMobile';
 import DropListMultipleLanguage from './DropListMultipleLanguage';
 import CallIcon from '@material-ui/icons/Call';
+import { listConfiguration, listCreateKey, listJobs, listProject, listProjectKey } from '@constants/listMenuNew';
 export const getDefaultList = (type) => {
     switch (type) {
         case 'create':
@@ -419,7 +420,7 @@ function Header(props) {
                                     </IconButton>
                                 )}
                                 <>
-                                    {!isTablet && <SupportHotLine />}
+                                    {/* {!isTablet && <SupportHotLine />} */}
                                     <div className={classes.iconHeader}>
                                         {isTablet && (
                                             <>
@@ -587,7 +588,7 @@ function Header(props) {
                     isHelpOnline={isHelpOnline}
                     setIsLoading={setIsLoading}
                     setUrlVideo={setUrlVideo}
-                    application={menuActive?.code}
+                    application={menuActive}
                     handleClickLogo={handleClickLogo}
                     listMenu={listMenu}
                     isVisibleDrawer={isVisibleDrawer}
@@ -628,20 +629,21 @@ const ListMenuIconHeader = (props) => {
 
     return (
         <>
-            <ListApplication setMenuActive={setMenuActive} menuActive={menuActive} />
+            {/* <ListApplication setMenuActive={setMenuActive} menuActive={menuActive} />
             <ListDropDownMessage
                 listMessage={dataListSocket}
                 numberMessage={dataNumberNotiSocket}
                 payloadMessage={payloadMessage}
-            />
+            /> */}
             {/* <ToastContainer limit={1} /> */}
+
             <ListDropDownApi
                 dataOptions={dataListNoti?.list_notification}
                 isListNotificaltion={isListNotificaltion}
                 number={getNumberNoti() || 0}
                 payloadMessage={payloadMessage}
             />
-            <DropListMultipleLanguage />
+            {/* <DropListMultipleLanguage /> */}
         </>
     );
 };

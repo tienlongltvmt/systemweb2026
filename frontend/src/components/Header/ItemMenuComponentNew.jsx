@@ -9,65 +9,108 @@ import { MAP_MENU_OBJECT } from '@constants/mapMenuNew';
 import { icons } from '@assets/index';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useDispatch, useSelector } from 'react-redux';
+import { colors } from '@constants/colors';
 // import { getDefaultList } from "./index";
 export const ItemNormalNew = (props) => {
-    const { pathRoute, id, name, iconLight, iconDark, open } = props;
+    const { pathRoute, id, name, iconLight, iconDark, open, external, newtab } = props;
 
     const classes = useStyle();
     const location = useLocation();
     const history = useHistory();
-    const isActive = location.pathname.indexOf(pathRoute) !== -1;
-
+    const isActive = location.pathname === pathRoute || 
+                    (pathRoute !== '/' && location.pathname.startsWith(pathRoute + '/')) ||
+                    (pathRoute === '/' && location.pathname === '/');
     const handleSwitchLink = () => {
-
-        history.push(pathRoute);
+        if (external) {
+            // if external link, open in new tab or current tab
+            if (newtab) {
+                window.open(pathRoute, '_blank');
+            } else {
+                window.location.href = pathRoute;
+            }
+        } else {
+            history.push(pathRoute);
+        }
     };
 
     const isAlbum = false;
     return (
-        <div
-            className={clsx({
-                [classes.linkActive]: isActive,
-            })}
-        >
-            <Link
-                to={isAlbum ? '#' : pathRoute}
-                className={clsx(classes.buttonText, {
-                    [classes.buttonTextLight]: isActive,
-                })}
-                onClick={handleSwitchLink}
-            >
-                <ListItem
-                    button
-                    id={id}
-                    className={clsx(
-                        classes.listItemStyles,
-                        { [classes.listItemCloseActive]: !open && isActive },
-                        { [classes.listItemClose]: !open }
-                    )}
-                    style={{
-                        backgroundColor: isActive ? '#414042' : 'transparent',
-                    }}
-                    // onClick={() => handleSelectPage(keyField)}
+        <div>
+            {external ? (
+                // use a tag for external links
+                <a
+                    href={pathRoute}
+                    target={newtab ? '_blank' : '_self'}
+                    rel={newtab ? 'noopener noreferrer' : ''}
+                    className={clsx(classes.buttonText, {
+                        [classes.buttonTextLight]: isActive,
+                    })}
+                    onClick={handleSwitchLink}
                 >
-                    {isActive ? (
-                        <div className={classes.divImgActive}>
-                            <img src={iconLight} className={classes.imgActive} />{' '}
-                        </div>
-                    ) : (
-                        <img src={iconDark} className={classes.logoItem} />
-                    )}
-                    {open && (
-                        <ListItemText
-                            primary={name}
-                            className={clsx(classes.ButtonHeader, {
-                                [classes.activeText]: isActive,
-                            })}
-                            color={isActive ? '#AAB3BE' : '#AAB3BE'}
-                        />
-                    )}
-                </ListItem>
-            </Link>
+                    <ListItem
+                        button
+                        id={id}
+                        className={clsx(
+                            classes.listItemStyles,
+                            { [classes.listItemCloseActive]: !open && isActive },
+                            { [classes.listItemClose]: !open }
+                        )}
+                    >
+                        {isActive ? (
+                            <div className={classes.divImgActive}>
+                                <img src={iconLight} className={classes.imgActive} />{' '}
+                            </div>
+                        ) : (
+                            <img src={iconDark} className={classes.logoItem} />
+                        )}
+                        {open && (
+                            <ListItemText
+                                primary={name}
+                                className={clsx(classes.ButtonHeader, {
+                                    [classes.activeText]: isActive,
+                                })}
+                                color={isActive ? colors.white : colors.white}
+                            />
+                        )}
+                    </ListItem>
+                </a>
+            ) : (
+                // use Link for internal routes
+                <Link
+                    to={isAlbum ? '#' : pathRoute}
+                    className={clsx(classes.buttonText, {
+                        [classes.buttonTextLight]: isActive,
+                    })}
+                    onClick={handleSwitchLink}
+                >
+                    <ListItem
+                        button
+                        id={id}
+                        className={clsx(
+                            classes.listItemStyles,
+                            { [classes.listItemCloseActive]: !open && isActive },
+                            { [classes.listItemClose]: !open }
+                        )}
+                    >
+                        {isActive ? (
+                            <div className={classes.divImgActive}>
+                                <img src={iconLight} className={classes.imgActive} />{' '}
+                            </div>
+                        ) : (
+                            <img src={iconDark} className={classes.logoItem} />
+                        )}
+                        {open && (
+                            <ListItemText
+                                primary={name}
+                                className={clsx(classes.ButtonHeader, {
+                                    [classes.activeText]: isActive,
+                                })}
+                                color={colors.white}
+                            />
+                        )}
+                    </ListItem>
+                </Link>
+            )}
         </div>
     );
 };

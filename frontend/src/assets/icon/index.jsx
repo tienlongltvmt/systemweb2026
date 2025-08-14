@@ -270,6 +270,11 @@ import hrPortal from '@assets/icon/hrPortal.svg';
 import ems from '@assets/icon/ic-car-mini.svg';
 import isp from '@assets/icon/applicationISP.svg';
 import ATC from '@assets/icon/file-signature.png';
+import iconFacebookOutlineBlue from '@assets/icon/iconFacebookOutlineBlue.svg';
+import iconYoutubeOutlineGray from '@assets/icon/iconYoutubeOutlineGray.svg';
+import iconTiktokOutlineGray from '@assets/icon/iconTiktokOutlineGray.svg';
+
+import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
 
 const icons = {
     isp,
@@ -540,6 +545,10 @@ const icons = {
     hrPortal,
     ems,
     ATC,
+    downloadEWP,
+    iconFacebookOutlineBlue,
+    iconYoutubeOutlineGray,
+    iconTiktokOutlineGray,
 };
 
 export default icons;

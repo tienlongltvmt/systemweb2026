@@ -1,4 +1,4 @@
-import { getMenu, getUserInfoAruze, getUserMenu, setMenu } from '@commons/storage';
+import { getListApplicationDefault, getMenu, getUserInfoAruze, getUserMenu, setMenu } from '@commons/storage';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import icons from '@assets/icon';
@@ -15,13 +15,16 @@ import InputSearchComponent from './InputSearchComponent';
 import { ItemNormalNew, ItemTreeNew } from './ItemMenuComponentNew';
 import ItemMenuHelpOnline from './ItemMenuHelpOnline';
 import useStyles from './styles.jsx';
+import { useTranslation } from 'react-i18next';
 
 function MenuLeft(props) {
+  const { t } = useTranslation();
     const dispatch = useDispatch();
+    const applicationView = getListApplicationDefault();
     const open = useSelector((state) => state.common.statusMenu);
     const classes = useStyles();
     const {
-        isHelpOnline = false,
+        isHelpOnline = true,
         setIsLoading,
         setUrlVideo,
         application,
@@ -122,20 +125,21 @@ function MenuLeft(props) {
         return (
             menuPermissions?.length > 0 &&
             menuPermissions.map((item, index) => {
-                if (item.child && item.child.length > 0) {
-                    return (
-                        <ItemTreeNew
-                            id={index}
-                            keyField={item.key}
-                            isSelect={itemSelected}
-                            // checkRole={checkRole}
-                            name={item.name}
-                            child={item.child}
-                            open={open}
-                            {...MAP_MENU_OBJECT[item.key]}
-                        />
-                    );
-                }
+              // render child menu in sidebar in new version
+                // if (item.child && item.child.length > 0) {
+                //     return (
+                //         <ItemTreeNew
+                //             id={index}
+                //             keyField={item.key}
+                //             isSelect={itemSelected}
+                //             // checkRole={checkRole}
+                //             name={item.name}
+                //             child={item.child}
+                //             open={open}
+                //             {...MAP_MENU_OBJECT[item.key]}
+                //         />
+                //     );
+                // }
 
                 return (
                     <ItemNormalNew
@@ -150,13 +154,101 @@ function MenuLeft(props) {
             })
         );
     }, [menuPermissions, open]);
+
+    // function map applicationView to ItemNormalNew
+    const mapApplicationToMenuItem = (application) => {
+        const { name, code, application_path, default_menu_path, default_menu_key, external, newtab } = application;
+        
+        // create key for MAP_MENU_OBJECT
+        const menuKey = default_menu_key || code?.toUpperCase();
+        
+        // get information from MAP_MENU_OBJECT if have
+        const menuObject = MAP_MENU_OBJECT[menuKey];
+        
+        // handle path route
+        let pathRoute = default_menu_path;
+        if (external) {
+            // if external link, use application_path
+            pathRoute = application_path;
+        } else if (menuObject?.pathRoute) {
+            // if have in MAP_MENU_OBJECT, use pathRoute from there
+            pathRoute = menuObject.pathRoute;
+        }
+        
+        // handle icon based on application code
+        let iconLight = icons.ActivityLight; // default icon
+        let iconDark = icons.ActivityDark;   // default icon
+        
+        if (menuObject) {
+            iconLight = menuObject.iconLight || iconLight;
+            iconDark = menuObject.iconDark || iconDark;
+        } else {
+            // Map icon based on code if not have in MAP_MENU_OBJECT
+            const iconMapping = {
+                'news': { light: icons.taskSquareApplication, dark: icons.taskSquareApplication },
+                'employeeInfo': { light: icons.employeeInfo, dark: icons.employeeInfo },
+                'request': { light: icons.request, dark: icons.request },
+                'configmasterdata': 
+                { light: icons.applicationConfigMasterData, dark: icons.applicationConfigMasterData },
+                'help': { light: icons.settingApplication, dark: icons.settingApplication },
+                'timemanagement': { light: icons.timemanagement, dark: icons.timemanagement },
+                'hrPortal': { light: icons.hrPortal, dark: icons.hrPortal },
+                'voc': { light: icons.applicationVOC, dark: icons.applicationVOC },
+                'workflow': { light: icons.workflow, dark: icons.workflow }
+            };
+            
+            const iconConfig = iconMapping[code];
+            if (iconConfig) {
+                iconLight = iconConfig.light;
+                iconDark = iconConfig.dark;
+            } else {
+                // use default icon for other applications
+                iconLight = icons.application;
+                iconDark = icons.application;
+            }
+        }
+        
+        return {
+            id: code,
+            key: menuKey,
+            name: name,
+            pathRoute: pathRoute,
+            iconLight: iconLight,
+            iconDark: iconDark,
+            external: external,
+            newtab: newtab
+        };
+    };
+
+    const applicationMemo = useMemo(() => {
+        return (
+            applicationView?.length > 0 &&
+            applicationView.map((item, index) => {
+                const mappedItem = mapApplicationToMenuItem(item);
+                return (
+                    <ItemNormalNew
+                        id={index}
+                        isActive={itemSelected === mappedItem.key}
+                        keyField={mappedItem.key}
+                        name={mappedItem.name}
+                        pathRoute={mappedItem.pathRoute}
+                        iconLight={mappedItem.iconLight}
+                        iconDark={mappedItem.iconDark}
+                        open={open}
+                        external={mappedItem.external}
+                        newtab={mappedItem.newtab}
+                    />
+                );
+            })
+        );
+    }, [applicationView, open, itemSelected]);
     const onToggleMenu = () => {
         dispatch(actionExpandCollapse({ status: !open }));
     };
     return (
         <Drawer
             variant='permanent'
-            className={clsx({
+            className={clsx(classes.drawerMenuLeft, {
                 [classes.drawerOpen]: open,
                 [classes.drawerClose]: !open,
                 [classes.drawerVisible]: isVisibleDrawer && open,
@@ -168,6 +260,7 @@ function MenuLeft(props) {
                 }),
             }}
         >
+          <div>
             <div className={clsx(classes?.toolbar, { [classes.closeToolbar]: !open })}>
                 <IconButton
                     color='inherit'
@@ -178,8 +271,8 @@ function MenuLeft(props) {
                 >
                     <img
                         src={open ? icons.newLogo : icons.LogoSZGroup}
-                        height={30}
-                        width={open ? 103 : 25}
+                        height={open ? 70 : 30}
+                        width={open ? 184.23 : 25}
                     />
                 </IconButton>
                 {open && !isHelpOnline ? (
@@ -203,6 +296,7 @@ function MenuLeft(props) {
                     </div>
                 ) : null}
             </div>
+            <p className={classes.titleListMenu}>Danh mục</p>
             <TreeView
                 className={classes.root}
                 expanded={expanded}
@@ -237,7 +331,9 @@ function MenuLeft(props) {
                     )}
                     {!isHelpOnline && (
                         <>
+                        <div className={classes.menuLeftMain}>
                             {userMenuMemo}
+                        </div>
                             {open || isTablet ? null : (
                                 <div
                                     className={classes.divArrowCollapse}
@@ -255,6 +351,27 @@ function MenuLeft(props) {
                     )}
                 </List>
             </TreeView>
+            <p className={classes.titleListMenuApp}>EWH App</p>
+            <div className={classes.menuLeftMain}>
+              {applicationMemo}
+            </div>
+          </div>
+            
+            {/* Button Download EWH App */}
+            <div className={classes.downloadAppButton}>
+                <button 
+                    className={classes.downloadButton}
+                    onClick={() => {
+                        // handle download app logic here
+                        console.log('Download EWH App');
+                    }}
+                >
+                    <div className={classes.buttonContent}>
+                        <img src={icons.downloadEWP} height={18} width={18}/>
+                        {open && <span className={classes.downloadButtonText}>{t('tai_app_ewh')}</span>}
+                    </div>
+                </button>
+            </div>
         </Drawer>
     );
 }
