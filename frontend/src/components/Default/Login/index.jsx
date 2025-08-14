@@ -7,25 +7,33 @@ import { logicLogin } from './logic';
 import useStyles from './styles';
 
 export default function FormLogin(props) {
-    const { handleLoginAzure, loading, closeLoading,statusUserAzure } = logicLogin();
+    const { handleLoginAzure, loading, closeLoading, statusUserAzure } = logicLogin();
     const classes = useStyles();
     return (
         <Box className={classes.blockForm}>
             <LoadingHelper openDialog={loading} onCloseDialog={closeLoading} />
             <Box className={classes.formLogin}>
-                <img src={Logo} />
-                <Box className={classes.titleLogin}>Đăng nhập tài khoản</Box>
-                <Button
-                    fullWidth
-                    variant="contained"
-                    className={classes.submit}
-                    onClick={handleLoginAzure}
+                <img style={{ width: '237px', height: '90px' }} src={Logo} />
+                <Box
+                    sx={{
+                        height: '202px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        flexDirection: 'column',
+                    }}
                 >
-                    <Box className={classes.labelLogin}>Login With Azure</Box>
-                </Button>
-                <Box className={classes.copyright}>
-                    © Bản quyền website thuộc về Tập đoàn Zzz Group
+                    <Box className={classes.titleLogin}>Chào mừng bạn đến với hệ sinh thái EWH</Box>
+                    <Button
+                        variant='contained'
+                        className={classes.submit}
+                        onClick={handleLoginAzure}
+                    >
+                        <Box className={classes.labelLogin}>Đăng nhập với Azure</Box>
+                    </Button>
                 </Box>
+            </Box>
+            <Box className={classes.copyright}>
+                Liên hệ tổng đài để được hỗ trợ: (024) 37 474 700
             </Box>
         </Box>
     );
