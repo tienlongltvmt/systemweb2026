@@ -211,6 +211,8 @@ class InsiderNews(models.Model):
     text_content = fields.Text(compute='_compute_text_content', store=True)
     summary = fields.Text(string='Summary', tracking=True)
     hot_news = fields.Boolean(string='Hot News', default=False, tracking=True)
+    video_news = fields.Boolean(string='Video News', default=False, tracking=True)
+    video_link = fields.Char(string='Video Link', tracking=True)
     avatar = fields.Image(string='Avatar', tracking=True)
     avatar_url = fields.Char(string='Avatar URL')
     count_view = fields.Integer(string='Count view')
@@ -225,6 +227,41 @@ class InsiderNews(models.Model):
     date = fields.Date()
     row = fields.Integer(string='STT')
     author_approve_id = fields.Many2one('res.users', string='Người phê duyệt')
+    image_ids = fields.One2many('insider.news.image', 'news_id', string='Images')
+
+    def _get_slideshow_data(self):
+        self.ensure_one()
+        result = []
+        for image in self.image_ids:
+            result.append({
+                'image_id': image.id,
+                'url': image.url,
+            })
+        return result
+
+    def _update_slideshow_list(self, slideshow):
+        """
+            Cập nhật dữ liệu ảnh của bài viết.
+            param slideshow:
+            {
+                "uploaded": [1, 2, 3] # danh sách id của các ảnh đã được upload (dựa theo API detail)
+                "new": ["/9j/4AAQSkZJRg", "/9j/4AAQSkZJRg1"] # danh sách data ảnh mới upload theo lần sửa hiện tại
+            }
+        """
+        if "uploaded" in slideshow:
+            if len(slideshow["uploaded"]) == 0:
+                self.image_ids.unlink()
+            else:
+                for image in self.image_ids:
+                    if image.id not in slideshow["uploaded"]:
+                        image.unlink()
+        if "new" in slideshow and len(slideshow["new"]) > 0:
+            slideshow_vals = []
+            for slide in slideshow["new"]:
+                image_url = self._upload_azure_blob(slide)
+                slideshow_vals.append((0, 0, {'url': image_url}))
+            self.image_ids = slideshow_vals
+
 
     def _get_published_model_action(self):
         published_model_action = super(InsiderNews, self)._get_published_model_action()
@@ -493,7 +530,10 @@ class InsiderNews(models.Model):
             'content': content,
             'summary': self.summary or '',
             'hot_news': self.hot_news or '',
+            'video_news': self.video_news,
+            'video_link': self.video_link or '',
             'avatar': self.avatar_url,
+            'slideshow': self._get_slideshow_data(),
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
             'count_liked': count_liked,
@@ -1325,7 +1365,10 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', False)
         summary = data.get('summary', False)
         hot_news = data.get('hot_news', False)
+        video_news = data.get('video_news', False)
+        video_link = data.get('video_link', '')
         avatar = data.get('avatar', False)
+        slideshow = data.get('slideshow', [])
         content = data.get('content', False)
         new_content = self._get_new_content(content)
         avatar_url = self._upload_azure_blob(avatar)
@@ -1335,10 +1378,18 @@ class InsiderNews(models.Model):
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
-            'avatar': avatar or False,
+            'video_news': video_news,
+            'video_link': video_link,
+            # 'avatar': avatar or False,
             'avatar_url': avatar_url,
             'content': new_content,
         }
+        if slideshow:
+            slideshow_vals = []
+            for slide in slideshow:
+                slide_url = self._upload_azure_blob(slide)
+                slideshow_vals.append((0, 0, {'url': slide_url}))
+            vals['image_ids'] = slideshow_vals
 
         self._validate_record_insider_news(vals)
 
@@ -1354,7 +1405,7 @@ class InsiderNews(models.Model):
         #     raise ValidationError('Vui lòng nhập nội dung bài đăng!')
         if not obj['summary']:
             raise ValidationError('Vui lòng nhập tóm tắt tin tức!')
-        if not obj['avatar']:
+        if not obj['avatar_url']:
             raise ValidationError('Vui lòng chọn avatar!')
 
     def update_insider_news(self, id, data):
@@ -1371,18 +1422,25 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', record.kind_of_news_id.id)
         summary = data.get('summary', record.summary)
         hot_news = data.get('hot_news', record.hot_news)
+        video_news = data.get('video_news', record.video_news)
+        video_link = data.get('video_link', record.video_link)
         avatar = data.get('avatar', record.avatar)
         content = data.get('content', record.content)
         new_content = record._get_new_content(content)
 
-        avatar_url = self._upload_azure_blob(avatar)
+        if avatar:
+            avatar_url = self._upload_azure_blob(avatar)
+        else:
+            avatar_url = record.avatar_url
 
         vals = {
             'name': name,
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
-            'avatar': avatar,
+            'video_news': video_news,
+            'video_link': video_link,
+            # 'avatar': avatar,
             'avatar_url': avatar_url,
             'content': new_content
         }
@@ -1391,6 +1449,9 @@ class InsiderNews(models.Model):
 
         is_change_content = vals['content'] != record.content
         record.write(vals)
+        slideshow = data.get('slideshow', False)
+        if slideshow:
+            record._update_slideshow_list(slideshow)
         return id
 
     def __cache_content(self) -> None:

@@ -4,12 +4,14 @@ import { logicLogin } from './logic';
 import './index.scss';
 import Building from '@assets/images/building.png';
 import Button from '../../../newCommon/Button/index.jsx';
+import { LoadingHelper } from '@helpers/index';
 
 export default function FormLogin() {
-    const { handleLoginAzure } = logicLogin();
+    const { handleLoginAzure, loading, closeLoading } = logicLogin();
 
     return (
         <div className='login-container'>
+            <LoadingHelper openDialog={loading} onCloseDialog={closeLoading} />
             <div className='login-left'>
                 <div className='login-top'>
                     <img src={Logo} alt='Logo' className='logo' />

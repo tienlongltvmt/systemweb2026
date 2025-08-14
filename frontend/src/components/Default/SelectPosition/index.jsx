@@ -17,7 +17,10 @@ const SelectPosition = () => {
     const classes = useStyles();
     const userInfo = getUserInfoAruze();
     const history = useHistory();
-    const activeApplication = getListApplicationDefault()?.length > 0 ? getListApplicationDefault()?.find((i) => i.default) : '';
+    const activeApplication =
+        getListApplicationDefault()?.length > 0
+            ? getListApplicationDefault()?.find((i) => i.default)
+            : '';
     const applicationKey = listKeyRidrect[activeApplication?.code];
     const url = PATH_ROUTE[applicationKey] ? PATH_ROUTE[applicationKey] : PATH_ROUTE.progress;
     // state
@@ -53,7 +56,9 @@ const SelectPosition = () => {
             setListPosition(res?.data?.result?.DATA?.records);
             setIsLoading(false);
         } else {
-            toastFail(res?.data?.result?.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy danh sách vị trí phòng ban');
+            toastFail(
+                res?.data?.result?.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy danh sách vị trí phòng ban'
+            );
             setIsLoading(false);
         }
     };
@@ -82,45 +87,63 @@ const SelectPosition = () => {
                 method: 'set_current_department',
             };
 
-            const res = await commonApi(payload)
+            const res = await commonApi(payload);
 
             if (res?.data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(res?.data?.result?.MESSAGE ?? 'Thay đổi vị trí phòng ban thành công');
-                const data = res?.data?.result?.DATA?.current_department
+                const data = res?.data?.result?.DATA?.current_department;
                 setUserInfoAruze({
                     ...userInfo,
                     department_id: data?.id,
                     department_name: data?.name,
-                    flag_position:data?.flag_position,
+                    flag_position: data?.flag_position,
                 });
-                history.push(url)
+                history.push(url);
                 setIsLoading(false);
             } else {
-                toastFail(res?.data?.result?.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy danh sách vị trí phòng ban');
+                toastFail(
+                    res?.data?.result?.MESSAGE ??
+                        'Đã có lỗi xảy ra khi lấy danh sách vị trí phòng ban'
+                );
                 setIsLoading(false);
             }
         }
     };
     return (
-        <>
+        <Box justifyContent='center' display='flex'>
             <LoadingHelper openDialog={isLoading} />
-            <Box display="flex" borderRadius={4} justifyContent="center" className={classes.blockForm}>
+            <Box
+                display='flex'
+                borderRadius={4}
+                justifyContent='center'
+                className={classes.blockForm}
+            >
                 <div className={classes.titleSelectPosition}>Chọn vị trí</div>
                 <div className={classes.listPosition}>
                     {listPosition?.length > 0
                         ? listPosition.map((item) => {
                               return (
-                                  <Box className={classes.position} onClick={() => onSelectDeparment(item)}>
+                                  <Box
+                                      className={classes.position}
+                                      onClick={() => onSelectDeparment(item)}
+                                  >
                                       <div className={classes.avatar}>
-                                          <img src={getAvatarDepartmet(item?.flag_position)} alt="" />
+                                          <img
+                                              src={getAvatarDepartmet(item?.flag_position)}
+                                              alt=''
+                                          />
                                       </div>
                                       <div className={classes.blockDetail}>
                                           <div className={classes.detail}>
-                                              <div className={classes.detailDepartment}>{item?.name}</div>
-                                              <div className={classes.detailStaff}>{item?.position}</div>
+                                              <div className={classes.detailDepartment}>
+                                                  {item?.name}
+                                              </div>
+                                              <div className={classes.detailStaff}>
+                                                  {item?.position}
+                                              </div>
                                           </div>
                                           <div className={classes.iconDetail}>
-                                              <img src={arrowRightIcon} alt="" />
+                                              <img src={arrowRightIcon} alt='' />
                                           </div>
                                       </div>
                                   </Box>
@@ -129,7 +152,7 @@ const SelectPosition = () => {
                         : null}
                 </div>
             </Box>
-        </>
+        </Box>
     );
 };
 

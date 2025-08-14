@@ -56,6 +56,37 @@ class HrJob(models.Model):
 
     _response_fields = ['id', 'name', 'code']
 
+    def _get_published_model_action(self):
+        published_model_action = super(HrJob, self)._get_published_model_action()
+        published_model_action.extend([
+            'get_contact_job_list',
+        ])
+        return published_model_action
+
+    def get_contact_job_list(self, keyword=None, department_id=None, limit=20, page=1, sort='name ASC', count=False):
+        offset = limit * (page - 1)
+        domain = [('active', '=', True)]
+        if department_id is not None:
+            domain.append(('department_id', '=', department_id))
+        if keyword is not None:
+            domain.append(('name', 'ilike', keyword))
+        jobs = self.env['hr.job'].search(domain, limit=limit, offset=offset, order=sort)
+        result = []
+        for job in jobs:
+            result.append({
+                'id': job.id,
+                'name': job.name,
+                'code': job.code,
+            })
+        if count:
+            jobs_count = self.env['hr.job'].search_count(domain)
+            return {
+                'records': result,
+                'total_records': jobs_count,
+            }
+        else:
+            return result
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
@@ -217,6 +248,10 @@ class HrEmployee(models.Model):
             'mobile_phone': record.mobile_phone or '',
             'work_phone': record.work_phone or '',
             'id': record.id,
+            'address_office': record.address_office or '',
+            'personal_address': record.personal_address or '',
+            'marital_status': record.marital_status or '',
+            'contract_type': record.contract_type or '',
             'rank': rank,
             'rankgroup': rank_group,
             'list_parent_department_dict': list_parent_department_dict,
