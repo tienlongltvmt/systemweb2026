@@ -545,11 +545,13 @@ class InsiderNews(models.Model):
             'status': self.__get_status(self.status) or '',
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
             'author_approve': {
                 'id': self.author_approve_id.id,
+                'name': self.author_approve_id.name or '',
                 'email': self.author_approve_id.login,
                 'avatar': self.author_approve_id.get_avatar_url() or '',
             },
@@ -978,6 +980,7 @@ class InsiderNews(models.Model):
             'status': self.__get_status(self.status) or '',
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
@@ -1152,6 +1155,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1235,6 +1239,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1340,6 +1345,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1738,6 +1744,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
@@ -1964,11 +1971,13 @@ class InsiderNews(models.Model):
                 'status': record.__get_status(record.status) or '',
                 'author': {
                     'id': record.create_uid.id,
+                    'name': record.create_uid.name or '',
                     'email': record.create_uid.login,
                     'avatar': record.create_uid.get_avatar_url() or '',
                 },
                 'author_approve': {
                     'id': record.author_approve_id.id,
+                    'name': record.author_approve_id.name or '',
                     'email': record.author_approve_id.login or '',
                     'avatar': record.author_approve_id.get_avatar_url() or '',
                 },
