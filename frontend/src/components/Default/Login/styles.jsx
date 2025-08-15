@@ -2,6 +2,13 @@ import { makeStyles } from '@material-ui/core/styles';
 import SZBackground from '@assets/images/backgroundImg.png';
 import { colors } from '@constants/colors';
 export default makeStyles((theme) => ({
+    blockForm: {
+        width: '100vh',
+        height: '100vh',
+        display: 'flex',
+        justifyContent: 'space-between',
+        flexDirection: 'column',
+    },
     submit: {
         height: 48,
         width: 216,
@@ -30,13 +37,7 @@ export default makeStyles((theme) => ({
         marginBottom: 20,
         marginLeft: 312,
     },
-    blockForm: {
-        width: '100vh',
-        height: '100vh',
-        display: 'flex',
-        justifyContent: 'space-between',
-        flexDirection: 'column',
-    },
+
     formLogin: {
         width: '526px',
         height: '352px',
