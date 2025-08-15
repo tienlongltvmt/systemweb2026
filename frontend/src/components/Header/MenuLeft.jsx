@@ -7,7 +7,6 @@ import { MAP_MENU_OBJECT } from '@constants/mapMenuNew';
 import { Box, Drawer, IconButton, List } from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 import TreeView from '@material-ui/lab/TreeView';
-import { actionExpandCollapse } from '@services/actions/common';
 import { getContentHelp, getMenuHelp, searchMenuByKeywork } from '@services/apis/helpOnline';
 import clsx from 'clsx';
 import { useDispatch, useSelector } from 'react-redux';
@@ -126,20 +125,20 @@ function MenuLeft(props) {
             menuPermissions?.length > 0 &&
             menuPermissions.map((item, index) => {
               // render child menu in sidebar in new version
-                // if (item.child && item.child.length > 0) {
-                //     return (
-                //         <ItemTreeNew
-                //             id={index}
-                //             keyField={item.key}
-                //             isSelect={itemSelected}
-                //             // checkRole={checkRole}
-                //             name={item.name}
-                //             child={item.child}
-                //             open={open}
-                //             {...MAP_MENU_OBJECT[item.key]}
-                //         />
-                //     );
-                // }
+                if (item.child && item.child.length > 0) {
+                    return (
+                        <ItemTreeNew
+                            id={index}
+                            keyField={item.key}
+                            isSelect={itemSelected}
+                            // checkRole={checkRole}
+                            name={item.name}
+                            child={item.child}
+                            open={open}
+                            {...MAP_MENU_OBJECT[item.key]}
+                        />
+                    );
+                }
 
                 return (
                     <ItemNormalNew
@@ -242,9 +241,6 @@ function MenuLeft(props) {
             })
         );
     }, [applicationView, open, itemSelected]);
-    const onToggleMenu = () => {
-        dispatch(actionExpandCollapse({ status: !open }));
-    };
     return (
         <Drawer
             variant='permanent'
@@ -277,14 +273,6 @@ function MenuLeft(props) {
                 </IconButton>
                 {open && !isHelpOnline ? (
                     <div>
-                        {!isTablet && (
-                            <img
-                                src={icons.CloseMenuLeft}
-                                height={24}
-                                width={24}
-                                onClick={() => onToggleMenu()}
-                            />
-                        )}
                         {isTablet && (
                             <CloseIcon
                                 height={24}
@@ -296,7 +284,7 @@ function MenuLeft(props) {
                     </div>
                 ) : null}
             </div>
-            <p className={classes.titleListMenu}>Danh mục</p>
+            {open && <p className={classes.titleListMenu}>Danh mục</p>}
             <TreeView
                 className={classes.root}
                 expanded={expanded}
@@ -334,24 +322,11 @@ function MenuLeft(props) {
                         <div className={classes.menuLeftMain}>
                             {userMenuMemo}
                         </div>
-                            {open || isTablet ? null : (
-                                <div
-                                    className={classes.divArrowCollapse}
-                                    style={{ paddingTop: 8, marginLeft: 4 }}
-                                >
-                                    <img
-                                        src={iconMenu.ICON_RIGHT_ARROW}
-                                        height={24}
-                                        width={24}
-                                        onClick={() => onToggleMenu()}
-                                    />
-                                </div>
-                            )}
                         </>
                     )}
                 </List>
             </TreeView>
-            <p className={classes.titleListMenuApp}>EWH App</p>
+            {open && <p className={classes.titleListMenuApp}>EWH App</p>}
             <div className={classes.menuLeftMain}>
               {applicationMemo}
             </div>

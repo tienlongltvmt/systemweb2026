@@ -5,18 +5,25 @@ export default makeStyles((theme) => ({
     root:{
         borderRadius: 20,
         padding:4,
-        "& .MuiPopover-paper":{
+        '& .MuiPopover-paper':{
             marginTop:10
         }
     },
     iconNotificationStyles: {
-        border:`1px solid ${colors.hoverColor}`,
-        '&:hover': {
-            background:colors.hoverColor,
-        }
+      background: colors.brandThirdC100,
+      padding: 7,
+      '& .MuiBadge-badge': {
+        background: colors.textError,
+        color: colors.white,
+        fontSize: 12,
+        fontWeight: 500,
+        lineHeight: '150%',
+        padding: 5,
+        borderRadius: 100,
+      }
     },
     iconChecked:{
-        border:"none",
+        border:'none',
         outline:'none',
         background:colors.checkedColor,
         '&:hover': {
@@ -32,11 +39,11 @@ export default makeStyles((theme) => ({
         fontSize: 14, 
         fontWeight: 400,
         color: '#999999',
-        display: "-webkit-box",
-        boxOrient: "vertical",
+        display: '-webkit-box',
+        boxOrient: 'vertical',
         lineClamp: 3,
-        wordBreak: "break-word",
-        overflow: "hidden",
+        wordBreak: 'break-word',
+        overflow: 'hidden',
         textOverflow:'ellipsis',
 
     },
@@ -57,11 +64,11 @@ export default makeStyles((theme) => ({
         fontSize: 14, 
         fontWeight: 400,
         color: '#000000',
-        display: "-webkit-box",
-        boxOrient: "vertical",
+        display: '-webkit-box',
+        boxOrient: 'vertical',
         lineClamp: 3,
-        wordBreak: "break-word",
-        overflow: "hidden",
+        wordBreak: 'break-word',
+        overflow: 'hidden',
         textOverflow:'ellipsis',
 
     },
@@ -147,26 +154,25 @@ export default makeStyles((theme) => ({
     divIcon:{
         width:36,
         height:36,
-        borderRadius:"50%",
-        background: "#F5F5F5",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: "50%",
+        background: '#F5F5F5',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: '50%',
         cursor:'pointer',
         marginRight: 10
     },
     dropList:{
-        zIndex: "100000",
+        zIndex: '100000',
         width: 300,
         padding: 12,
-        position:" absolute",
+        position:' absolute',
         right: 0,
-        background: "#fff",
-        border: "1px solid #E5E5E5",
+        background: '#fff',
+        border: '1px solid #E5E5E5',
         borderRadius: 8,
-        display: "flex",
-        flexDirection: "column",
+        display: 'flex',
+        flexDirection: 'column',
         gap: 16
     },
     item:{
@@ -174,10 +180,10 @@ export default makeStyles((theme) => ({
         alignItems:'center',
         gap:8,
         cursor:'pointer',
-        color: "#000000",
+        color: '#000000',
      padding: 4,
-        "&:hover":{
-            background: "#f5f5f5"
+        '&:hover':{
+            background: '#f5f5f5'
         }
     }
 }));

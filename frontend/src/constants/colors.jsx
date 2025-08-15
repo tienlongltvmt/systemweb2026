@@ -70,6 +70,11 @@ export const colors = {
     brandSecondC1000: '#005FAF',
     systemBlack: '#151515',
     brandMainC200: '#D3D7DB',
-    brandMainC1000_2: '#1C2D44'
+    brandMainC1000_2: '#1C2D44',
+    brandMainC300: '#BEC3CA',
+    brandThirdC100: '#F6F6F6',
+    textError: '#EA2727',
+    brandMainC400: '#1C274C',
+    brandC1: '#BDC4D4'
 };
 

@@ -69,7 +69,7 @@ export const ItemNormalNew = (props) => {
                                 className={clsx(classes.ButtonHeader, {
                                     [classes.activeText]: isActive,
                                 })}
-                                color={isActive ? colors.white : colors.white}
+                                color={isActive ? colors.white : colors.brandC1}
                             />
                         )}
                     </ListItem>
