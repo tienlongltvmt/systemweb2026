@@ -9,6 +9,7 @@ import { useForm } from 'react-hook-form';
 import useStyles from './styles';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import {getUserInfoAruze} from '@commons/storage';
+import Footer from '@components/Footer';
 
 function PageComponent(props) {
     const {
@@ -52,10 +53,12 @@ function PageComponent(props) {
                                 >
                                     <div className={classes.componentPage}>         
                                         { children }
+                                        <Footer />
                                     </div>
                                 </div>
                                 :  <div className={classes.containerPage}>
                                     { children }
+                                    <Footer />
                                 </div>  
                         )
                 }

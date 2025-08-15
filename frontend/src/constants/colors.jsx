@@ -63,5 +63,13 @@ export const colors = {
     // toolbar
     hoverColor:'#D8D8D8',
     checkedColor:'#007FFF',
+
+    // new version
+    brandMainC1000: '#25364D',
+    brandMainC800: '#515E71',
+    brandSecondC1000: '#005FAF',
+    systemBlack: '#151515',
+    brandMainC200: '#D3D7DB',
+    brandMainC1000_2: '#1C2D44'
 };
 
