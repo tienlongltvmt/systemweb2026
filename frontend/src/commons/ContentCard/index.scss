@@ -1,0 +1,85 @@
+.content-card-horizontal {
+    display: flex;
+    gap: 16px;
+
+    &__body {
+        padding: 8px;
+    }
+}
+
+.content-card-image {
+    display: block;
+    border-radius: 8px;
+    object-fit: cover;
+    cursor: pointer;
+}
+
+.content-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+
+    &__avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    &__author-name {
+        font-weight: 500;
+        font-size: 14px;
+        max-width: 120px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        display: inline-block;
+    }
+}
+
+.content-card-text {
+    &__title,
+    &__summary {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+    }
+
+    &__title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    &__summary {
+        font-size: 14px;
+        font-weight: 400;
+        margin: 0;
+    }
+}
+
+.content-card-vertical {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    &__icon {
+        width: 16px;
+        height: 16px;
+        margin-bottom: 3px;
+    }
+
+    &__value {
+        font-size: 12px;
+        line-height: 1;
+        color: #333;
+    }
+}

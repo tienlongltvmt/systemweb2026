@@ -1,4 +1,3 @@
-// created by vandao 18/05/2022
 import CardImageComponent from '@components/News/CardImageComponent';
 import { Typography } from '@material-ui/core';
 import React from 'react';
