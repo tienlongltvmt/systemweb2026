@@ -3,11 +3,12 @@ import viewIcon from '@assets/icon/iconView.svg';
 import heartIcon from '@assets/icon/iconHeart.svg';
 import commentIcon from '@assets/icon/iconComment.svg';
 import './index.scss';
+import { STAT_TYPE } from './constant';
 
 const iconMap = {
-    view: viewIcon,
-    like: heartIcon,
-    comment: commentIcon,
+    [STAT_TYPE.VIEW]: viewIcon,
+    [STAT_TYPE.LIKE]: heartIcon,
+    [STAT_TYPE.COMMENT]: commentIcon,
 };
 
 function Stat({ iconType, value, altText }) {
