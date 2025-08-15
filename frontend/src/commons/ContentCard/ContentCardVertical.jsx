@@ -1,31 +1,35 @@
-import { Box } from '@mui/material';
+import React from 'react';
 import ContentCardImage from './ContentCardImage';
 import ContentCardText from './ContentCardText';
 import ContentCardMeta from './ContentCardMeta';
 import { variantConfig } from './config';
+import './index.scss';
 
-export default function ContentCardVertical({ data }) {
-    const cfg = variantConfig.vertical;
+export default function ContentCardVertical({ data, size = 'small' }) {
+    const { avatar, name, summary, author, count_view, likes, comments } = data;
+    const cfg = variantConfig.vertical[size];
+
     return (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <div className='content-card-vertical'>
             <ContentCardImage
-                src={data.image}
-                alt={data.title}
+                src={avatar}
+                alt={avatar}
                 width={cfg.image.width}
                 height={cfg.image.height}
             />
             <ContentCardText
-                title={data.title}
-                summary={data.summary}
+                title={name}
+                summary={summary}
                 titleConfig={{ width: cfg.image.width, height: 40 }}
                 summaryConfig={{ width: cfg.image.width, height: 30 }}
             />
             <ContentCardMeta
-                author={data.author}
-                views={data.views}
-                likes={data.likes}
-                comments={data.comments}
+                authorIcon={author.avatar}
+                authorName={author.name || 'author'}
+                views={count_view}
+                likes={likes || 234}
+                comments={comments || 456}
             />
-        </Box>
+        </div>
     );
 }

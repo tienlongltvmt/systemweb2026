@@ -1,36 +1,30 @@
-import { Typography, Box } from '@mui/material';
+import React from 'react';
+import './index.scss';
 
 export default function ContentCardText({ title, summary, titleConfig, summaryConfig }) {
     return (
-        <Box>
-            <Typography
-                variant='h6'
-                sx={{
+        <div className='content-card-text'>
+            <h6
+                className='content-card-text__title'
+                style={{
                     width: titleConfig.width,
                     height: titleConfig.height,
-                    overflow: 'hidden',
-                    display: '-webkit-box',
-                    WebkitBoxOrient: 'vertical',
-                    WebkitLineClamp: 2,
                 }}
             >
                 {title}
-            </Typography>
+            </h6>
+
             {summary && (
-                <Typography
-                    variant='body2'
-                    sx={{
+                <p
+                    className='content-card-text__summary'
+                    style={{
                         width: summaryConfig.width,
                         height: summaryConfig.height,
-                        overflow: 'hidden',
-                        display: '-webkit-box',
-                        WebkitBoxOrient: 'vertical',
-                        WebkitLineClamp: 2,
                     }}
                 >
                     {summary}
-                </Typography>
+                </p>
             )}
-        </Box>
+        </div>
     );
 }

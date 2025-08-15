@@ -1,33 +1,37 @@
-import { Box } from '@mui/material';
+import React from 'react';
 import ContentCardImage from './ContentCardImage';
 import ContentCardText from './ContentCardText';
 import ContentCardMeta from './ContentCardMeta';
 import { variantConfig } from './config';
+import './index.scss';
 
-export default function ContentCardHorizontal({ data }) {
-    const cfg = variantConfig.horizontal;
+export default function ContentCardHorizontal({ data, size }) {
+    const { avatar, name, summary, author, count_view, likes, comments } = data;
+    const cfg = variantConfig.horizontal[size];
+
     return (
-        <Box sx={{ display: 'flex', gap: 2 }}>
+        <div className='content-card-horizontal'>
             <ContentCardImage
-                src={data.image}
-                alt={data.title}
+                src={avatar}
+                alt={avatar}
                 width={cfg.image.width}
                 height={cfg.image.height}
             />
-            <Box>
+            <div className='content-card-horizontal__body'>
                 <ContentCardText
-                    title={data.title}
-                    summary={data.summary}
+                    title={name}
+                    summary={summary}
                     titleConfig={cfg.title}
                     summaryConfig={cfg.summary}
                 />
                 <ContentCardMeta
-                    author={data.author}
-                    views={data.views}
-                    likes={data.likes}
-                    comments={data.comments}
+                    authorIcon={author.avatar}
+                    authorName={author.name || 'author'}
+                    views={count_view}
+                    likes={likes || 234}
+                    comments={comments || 456}
                 />
-            </Box>
-        </Box>
+            </div>
+        </div>
     );
 }
