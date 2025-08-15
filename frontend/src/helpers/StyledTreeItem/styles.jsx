@@ -2,20 +2,6 @@ import { colors } from '@constants/colors';
 import  { makeStyles } from '@material-ui/core/styles';
 export default makeStyles((theme)=>({
     root: {
-        // color: '#007FFF',
-        // '&:hover > $content': {
-        //     backgroundColor: '#007FFF',
-        // },
-        // '&:focus > $content, &$selected > $content': {
-        //     backgroundColor: '#007FFF',
-        //     color: '#007FFF',
-        // },
-        // '&:focus > $content $label, &:hover > $content $label, &$selected > $content $label': {
-        //     backgroundColor: '#007FFF',
-        // },
-        '&: focus > &content &label':{
-            backgroundColor: '#007FFF',
-        },
     },
     content: {
         '& .MuiTypography-root MuiTreeItem-label MuiTypography-body1':{
@@ -36,25 +22,6 @@ export default makeStyles((theme)=>({
         fontWeight: 'inherit',
         // color: 'inherit',
     },
-    baseLine:{
-        left: 0,
-        width: 1,
-        backgroundColor: 'rgba(255,255, 255, 0.4)'
-    },
-    baseLinePer2 :{
-        left: 0,
-        width: 1,
-        height: 'auto',
-        backgroundColor: 'rgba(255,255, 255, 0.4)',
-        '&:after' : {
-            content: '\'\'',
-            position: 'absolute',
-            width: '1px',
-            height: '50%',
-            backgroundColor: '#545355',
-            bottom: 0
-        }
-    },
     labelRoot: {
         display: 'flex',
         // alignItems: 'center',
@@ -69,21 +36,21 @@ export default makeStyles((theme)=>({
         flexGrow: 1,
     },
     treeStyle:{
-        paddingLeft: 14,
         // backgroundColor:'black',
         '& .MuiTreeItem-content':{
             display:'inline !important'
         }
     },
     linkButton:{
-        color: '#262626',
+        color: `${colors.white} !important`,
         textDecoration: 'none',
         width: '100%',
+        height: 44,
         '& :hover': {
-            color: '#007FFF' 
+            color: `${colors.white} !important`
         },
-        "& .MuiTypography-root":{
-            fontSize: "14px !important",
+        '& .MuiTypography-root':{
+            fontSize: '14px !important',
         }
     },
     labelInfoStyles:{
@@ -102,7 +69,7 @@ export default makeStyles((theme)=>({
         color:'white'
     },
     listItemChild:{
-        color: 'rgba(255, 255, 255, 0.5);',
+        color: colors.brandC1,
         textDecoration: 'none',
         display:'flex',
         justifyContent: 'center',
@@ -110,9 +77,12 @@ export default makeStyles((theme)=>({
         // marginLeft: '10px',
         paddingTop: 6,
         paddingBottom: 6,
+        fontWeight: 500,
+        height: 44,
     },
     listItemChild2:{
-        color: 'rgba(255, 255, 255, 0.5);',
+        height: 44,
+        color: colors.brandC1,
         textDecoration: 'none',
         display:'flex',
         justifyContent: 'center',
@@ -120,24 +90,12 @@ export default makeStyles((theme)=>({
         // marginLeft: '10px',
         paddingTop: 6,
         paddingBottom: 6,
-        paddingLeft:0
+        paddingLeft:0,
+        fontWeight: 500,
     },
     horizontalBorder: {
-        width: '6%',
         position: 'absolute',
-        borderTop: '1px solid rgba(255,255, 255, 0.4)',
         left: '0',
-        '&::after': {
-            content: '\'\'',
-            position: 'absolute',
-            width: '5px',
-            height: '5px',
-            background: 'rgba(255,255, 255, 0.4)',
-            border: '1px solid rgba(255,255, 255, 0.4)',
-            transform: 'rotate(45deg)',
-            right: '-6px',
-            top: '-3px'
-        }
     },
     itemChildText:{
         marginLeft: 25,
@@ -191,25 +149,12 @@ export default makeStyles((theme)=>({
     horizontalBorderActive: {
         width: '0',
         position: 'absolute',
-        borderTop: '1px solid rgba(255,255, 255, 0.4)',
         left: '0',
-        '&::after': {
-            content: '\'\'',
-            position: 'absolute',
-            width: '5px',
-            height: '5px',
-            background: '#FFB300',
-            border: '1px solid rgba(255,255, 255, 0.4)',
-            // transform: 'rotate(45deg)',
-            borderRadius:'50%',
-            right: '-2px',
-            top: '-3px'
-        }
     },
     activeText:{
-        "& .MuiTypography-root":{
-            color:colors.checkedColor,
-            fontSize: "14px !important",
+        '& .MuiTypography-root':{
+            color:colors.white,
+            fontSize: '14px !important',
         }
     }
 }));

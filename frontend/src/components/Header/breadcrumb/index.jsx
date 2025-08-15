@@ -3,8 +3,9 @@ import { Typography, Box } from '@material-ui/core';
 import { useHistory, useLocation } from 'react-router-dom';
 import { colors } from '@constants/colors';
 import useStyles from './styles';
+import icons from '@assets/icon';
 
-const Breadcrumb = ({ items = [], separator = '>', onItemClick }) => {
+const Breadcrumb = ({ items = [], onItemClick }) => {
   const classes = useStyles();
   const history = useHistory();
   const location = useLocation();
@@ -21,7 +22,7 @@ const Breadcrumb = ({ items = [], separator = '>', onItemClick }) => {
     if (item.path) {
       return location.pathname === item.path;
     }
-    // Nếu không có path, item cuối cùng sẽ là active
+    // if no path, the last item will be active
     return index === items.length - 1;
   };
 
@@ -39,9 +40,7 @@ const Breadcrumb = ({ items = [], separator = '>', onItemClick }) => {
             {item.label}
           </Typography>
           {index < items.length - 1 && (
-            <Typography className={classes.separator}>
-              {separator}
-            </Typography>
+            <img width={24} height={24} src={icons.altArrowRight} alt="arrow right" />
           )}
         </React.Fragment>
       ))}

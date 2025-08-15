@@ -24,24 +24,32 @@ export default makeStyles((theme) => ({
     toolbarContainer: {
         display: 'flex',
         justifyContent: 'space-between',
-        boxShadow: '0 2px 2px -2px grey',
         background: colors.white,
-        borderTopLeftRadius: 24
+        borderTopLeftRadius: 24,
+        height: 100,
+        padding: '0 60px',
     },
     boxProfile: {
         display: 'flex',
         alignItems: 'center',
+        gap: 12,
     },
     iconHeader: {
         display: 'flex',
         justifyContent: 'flex-end',
-        gap: 20,
+        gap: 30,
+    },
+    boxProfileHeader: {
+      display: 'flex',
+      gap: 20,
+      alignItems: 'start',
     },
     textAccountIcon: {
-        color: '#26200C',
-        fontSize: '12px',
-        fontWeight: '400',
-        textAlign: 'right',
+        color: colors.brandMainC400,
+        fontSize: 14,
+        fontWeight: 400,
+        lineHeight: '120%',
+        opacity: 0.4,
     },
     accountContainer: {
         width: 240,
@@ -84,6 +92,7 @@ export default makeStyles((theme) => ({
         width: `calc(100% - ${drawerWidth}px)`,
         background: colors.brandMainC1000,
         boxShadow: 'none',
+        height: 100,
     },
     closeAppbar: {
         width: 'calc(100% - 94px)',
@@ -115,7 +124,10 @@ export default makeStyles((theme) => ({
         height: 40,
     },
     textAccountName: {
-        fontWeight: 400,
+        fontWeight: 500,
+        fontSize: 16,
+        lineHeight: '150%',
+        color: colors.systemBlack,
     },
     iconNotificationStyles: {
         border: '1px solid #D8D8D8',
@@ -195,6 +207,7 @@ export default makeStyles((theme) => ({
     },
     ButtonHeader: {
         marginLeft: 16,
+        color: colors.brandC1,
         '& :hover': {
             color: colors.white,
         },
@@ -378,24 +391,21 @@ export default makeStyles((theme) => ({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 10,
-
-        width: '100%',
-        maxWidth: 445,
+        marginRight: '-10px !important',
+        width: 288.4,
+        maxWidth: 288.4,
         height: 44,
-        fontFamily: 'Noto Sans,sans-serif;',
         '& .MuiOutlinedInput-root': {
-            background: '#FFFFFF',
-            border: '1px solid #F4F4F4',
-            borderRadius: '50px',
+            background: colors.white,
+            border: `1px solid ${colors.brandMainC200}`,
+            borderRadius: '9999px',
             padding: '10px 11px 10px 16px',
-
             display: 'flex',
             justifyContent: 'center',
             height: 44,
-            width: '100%',
-            maxWidth: 445,
+            width: 288.4,
+            maxWidth: 288.4,
             gap: 10,
-            fontFamily: 'Noto Sans,sans-serif;',
             fontWeight: 400,
             fontSize: 14,
             lineHeight: '16px',
@@ -403,6 +413,28 @@ export default makeStyles((theme) => ({
                 backgroundColor: 'none !important',
             },
         },
+        '& fieldset': {
+          border: 'none !important',
+          boxShadow: 'none !important',
+        },
+        '& .Mui-focused fieldset': {
+          borderColor: `${colors.brandMainC200} !important`,
+        },
+        '& input': {
+          fontSize: 14,
+          lineHeight: '150%',
+          fontWeight: 400,
+          color: colors.brandMainC300,
+        },
+        '& input::placeholder': {
+          fontStyle: 'normal',
+          color: colors.brandMainC300,
+        },
+    },
+    boxHeader: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 48,
     },
     headingSearch: {
         display: 'flex',
@@ -543,7 +575,15 @@ export default makeStyles((theme) => ({
         '.MuiPaper-root': {
           justifyContent: 'space-between',
         },
-    },
+      },
+      '& .MuiDrawer-paper': {
+        overflowY: 'auto',
+        scrollbarWidth: 'none',
+        msOverflowStyle: 'none',
+        '&::-webkit-scrollbar': {
+          width: 0,
+        },
+      }
     },
     downloadAppButton: {
         padding: '28px',

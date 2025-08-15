@@ -142,7 +142,7 @@ function AddWorkPopover(props) {
             if (value?.action_type === 'change_sla') {
                 return changePage.push({
                     pathname: `${PATH_ROUTE.detailRequestNew}/${value.res_id}`,
-                    search: `?redirectSummary=true`,
+                    search: '?redirectSummary=true',
                 });
             }
             changePage.push(`${PATH_ROUTE.detailRequestNew}/${value.res_id}`);
@@ -241,12 +241,10 @@ function AddWorkPopover(props) {
                     onClick={handleClick}
                 >
                     <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
-                        {/* <NotificationsIcon style={{
-                            color:'#007FFF'
-                        }}/> */}
-                        {/* <div style={{backgroundColor:'#007FFF',opacity:'0.1'}}> */}
-                        <img src={iconMenu.ICON_BELL} width={20} height={20} />
-                        {/* </div> */}
+                          {/* <NotificationsIcon style={{
+                              color:'#007FFF'
+                          }}/> */}
+                        <img src={iconMenu.ICON_BELL} width={30} height={30} />
                     </Badge>
                 </IconButton>
             </Tooltip>
