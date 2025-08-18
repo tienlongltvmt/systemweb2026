@@ -57,6 +57,7 @@ module.exports = {
                 ['@components', './src/components'],
                 ['@i18n', './src/i18n'],
                 ['@locales', './src/locales'],
+                ['@newCommon', './src/newCommon'],
                 ['@apis', './src/services/apis'],
                 ['@assets', './src/assets'],
                 ['@commons', './src/commons'],

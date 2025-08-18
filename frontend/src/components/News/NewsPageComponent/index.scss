@@ -42,54 +42,59 @@
     }
 }
 
+////////////////////////////
+.scroll-safe-wrapper {
+    position: relative;
+    z-index: 9999;
+    overflow: auto !important;
+    height: auto !important;
+    min-height: 100vh;
+}
+
 /* ==== Layout tổng thể: 2 cột (main + sidebar) ==== */
 .page-layout {
-    display: grid;
-    grid-template-columns: 3fr 1fr; /* MainContent 75%, Sidebar 25% */
-    gap: 24px;
-    padding: 24px 32px;
-    box-sizing: border-box;
-    align-items: start;
+    display: flex;
+    width: 100%;
+    min-height: 100%;
+    padding: 24px 32px 64px 60px;
+    background: #f2f3f4;
+    margin-top: 85px;
+    gap: 32px;
+    overflow: auto;
+    // Desktop
+    flex-direction: row;
+    align-items: flex-start;
+
+    @media (max-width: 1024px) {
+        // Tablet and down
+        flex-direction: column;
+        padding: 16px;
+        gap: 24px;
+    }
+
+    &__footer {
+        width: 100%;
+    }
 }
 
 /* ==== Main content chứa banner, bài viết, video, tab... ==== */
 .main-content {
     display: flex;
     flex-direction: column;
-    gap: 32px; /* Khoảng cách giữa các block bên trong main */
-}
+    flex: 1; // tự co giãn
+    min-width: 0;
+    gap: 32px;
+    max-width: 840px;
+    min-height: calc(100vh - 100px);
 
-@media (max-width: 1024px) {
-    .page-layout {
-        grid-template-columns: 1fr; /* Chuyển sang layout 1 cột */
-        padding: 16px;
-    }
-
-    .main-content {
+    @media (max-width: 1024px) {
         gap: 24px;
+        max-width: 100%;
     }
 }
 
-.sidebar {
-    position: sticky;
-    top: 100px; /* Tuỳ chiều cao header hoặc navbar */
-    align-self: start; /* Giữ theo chiều cao nội dung thay vì kéo dài toàn cột */
-    max-height: calc(100vh - 120px); /* Đảm bảo không tràn chiều cao màn hình */
-    overflow-y: auto;
-    padding-right: 8px; /* Chừa chỗ cho scroll bar nếu có */
+.article-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
 }
-@media (max-width: 1024px) {
-    .sidebar {
-        position: static; /* Không sticky nữa */
-        max-height: none;
-        margin-top: 32px; /* Cách phần main content */
-        padding-right: 0;
-    }
-}
-// .sidebar::-webkit-scrollbar {
-//   width: 6px;
-// }
-// .sidebar::-webkit-scrollbar-thumb {
-//   background-color: rgba(0, 0, 0, 0.2);
-//   border-radius: 3px;
-// }
