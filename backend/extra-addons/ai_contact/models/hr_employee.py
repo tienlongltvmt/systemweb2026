@@ -370,6 +370,9 @@ class HrEmployee(models.Model):
         department_id = filter_conditions.get('department_id', False)
         job_id = filter_conditions.get('job_id', False)
         keyword = filter_conditions.get('keyword', False)
+        phone = filter_conditions.get('phone', False)
+        email = filter_conditions.get('email', False)
+        birthday = filter_conditions.get('birthday', False)
 
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
@@ -377,6 +380,12 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
         if job_id:
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
+        if birthday:
+            domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
+        if phone:
+            domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
+        if email:
+            domain.extend(['|', ('work_email', 'ilike', email.strip()), ('private_email', 'ilike', email.strip())])
         query = self.env['hr.employee']._where_calc(domain)
         tables, where_clause, where_params = query.get_sql()
         return where_clause, where_params
