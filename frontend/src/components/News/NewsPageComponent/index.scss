@@ -13,7 +13,7 @@
     justify-content: flex-start;
     flex-direction: column;
     padding-right: 8px;
-    background: #F2F3F4;
+    background: #f2f3f4;
     gap: 36px;
     &__footer {
         width: 100%;
@@ -41,3 +41,55 @@
         }
     }
 }
+
+/* ==== Layout tổng thể: 2 cột (main + sidebar) ==== */
+.page-layout {
+    display: grid;
+    grid-template-columns: 3fr 1fr; /* MainContent 75%, Sidebar 25% */
+    gap: 24px;
+    padding: 24px 32px;
+    box-sizing: border-box;
+    align-items: start;
+}
+
+/* ==== Main content chứa banner, bài viết, video, tab... ==== */
+.main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 32px; /* Khoảng cách giữa các block bên trong main */
+}
+
+@media (max-width: 1024px) {
+    .page-layout {
+        grid-template-columns: 1fr; /* Chuyển sang layout 1 cột */
+        padding: 16px;
+    }
+
+    .main-content {
+        gap: 24px;
+    }
+}
+
+.sidebar {
+    position: sticky;
+    top: 100px; /* Tuỳ chiều cao header hoặc navbar */
+    align-self: start; /* Giữ theo chiều cao nội dung thay vì kéo dài toàn cột */
+    max-height: calc(100vh - 120px); /* Đảm bảo không tràn chiều cao màn hình */
+    overflow-y: auto;
+    padding-right: 8px; /* Chừa chỗ cho scroll bar nếu có */
+}
+@media (max-width: 1024px) {
+    .sidebar {
+        position: static; /* Không sticky nữa */
+        max-height: none;
+        margin-top: 32px; /* Cách phần main content */
+        padding-right: 0;
+    }
+}
+// .sidebar::-webkit-scrollbar {
+//   width: 6px;
+// }
+// .sidebar::-webkit-scrollbar-thumb {
+//   background-color: rgba(0, 0, 0, 0.2);
+//   border-radius: 3px;
+// }

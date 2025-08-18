@@ -1,13 +1,10 @@
 // created by vandao 18/05/2022
-import PageComponent from '@helpers/PageComponent';
 import React, { useRef, useState } from 'react';
 import './index.scss';
-import SliderNewsComponent from '@components/News/SliderNewsComponent';
 import { getUserInfoAruze } from '@commons/storage';
 import getDataNews from '@commons/getDataNews';
 import ViewNews from './ViewNews';
 import FooterNewsComponent from '../FooterNewsComponent';
-import { useSelector } from 'react-redux';
 
 const NewsPageComponent = () => {
     const userInfo = getUserInfoAruze();
@@ -21,8 +18,8 @@ const NewsPageComponent = () => {
         key: 'insider.news',
         method: 'get_insider_news_dashboard',
     };
-    const { data = {}, loading = false, errors = {} } = getDataNews(payload);
-    const { hot_news = [], summary_insider_news_dashboard = [] } = data;
+    const { data = {}, loading = false } = getDataNews(payload);
+    const { summary_insider_news_dashboard = [] } = data;
     const ref = useRef();
     const handleScroll = (event) => {
         const scrollHeight = parseInt(event.target.scrollHeight);
@@ -51,32 +48,37 @@ const NewsPageComponent = () => {
         ref.current.scrollTo(0, 0);
     };
     return (
-        <div className='news' onScroll={handleScroll} ref={ref}>
-            <div className='container-news'>
-                <div className='slider'>
-                    <div className='slider__right'>
-                        <SliderNewsComponent data={hot_news} loading={loading} />
-                        {summary_insider_news_dashboard.map((item, index) => {
-                            return (
-                                <ViewNews
-                                    data={item}
-                                    loading={loading}
-                                    name={item?.kind_of_news?.name}
-                                    revertViewNews={index % 2 == 0 ? true : false}
-                                />
-                            );
-                        })}
-                        <div className='news-footer'>
-                            <FooterNewsComponent
-                                page={pageTimeLine}
-                                setIsLastPage={setIsLastPage}
-                                handleScrollToTop={handleScrollToTop}
-                                setIsLoadingMore={setIsLoadingMore}
-                                setPage={setPageTimeLine}
+        <div className='page-layout' onScroll={handleScroll} ref={ref}>
+            {/* <div className='slider__right'>
+                    {summary_insider_news_dashboard.map((item, index) => {
+                        return (
+                            <ViewNews
+                                data={item}
+                                loading={loading}
+                                name={item?.kind_of_news?.name}
+                                revertViewNews={index % 2 == 0 ? true : false}
                             />
-                        </div>
+                        );
+                    })}
+                    <div className='news-footer'>
+                        <FooterNewsComponent
+                            page={pageTimeLine}
+                            setIsLastPage={setIsLastPage}
+                            handleScrollToTop={handleScrollToTop}
+                            setIsLoadingMore={setIsLoadingMore}
+                            setPage={setPageTimeLine}
+                        />
                     </div>
-                </div>
+                </div> */}
+            <div className='main-content'>
+                <HeroBanner />
+                <ArticleGrid />
+                <VideoCarousel />
+                <TabSection />
+            </div>
+
+            <div className='sidebar'>
+                <SidebarFeatured />
             </div>
         </div>
     );
