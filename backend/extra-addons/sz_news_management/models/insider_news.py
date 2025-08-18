@@ -2041,8 +2041,12 @@ class InsiderNews(models.Model):
         insider_news_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
         data = []
+        count_liked_data = self._get_count_liked_data([0])
         for rec in insider_news_list:
-            count_liked = rec.env['insider.news.liked'].search_count([('news_id', '=', rec.id)])
+            count_liked = 0
+            for count in count_liked_data:
+                if count.get('news_id', 0) == rec.id:
+                    count_liked = count.get('total_likes', 0)
             count_comment = rec.get_count_comment()
             data.append({
                 'id': rec.id,
@@ -2064,3 +2068,20 @@ class InsiderNews(models.Model):
             'records': data,
             'total_record': total_record,
         }
+
+    def _get_count_liked_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(*) AS total_likes
+            FROM insider_news_liked
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_liked_data = self._cr.dictfetchall()
+        return count_liked_data
