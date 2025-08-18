@@ -136,7 +136,7 @@ export default makeStyles((theme)=>({
         transparent 8px,
         transparent 16px
       ) 1`,
-       paddingRight: 0
+       paddingRight: 0,
     },
     '&:focus': {
         listItemStyles:{
@@ -147,14 +147,15 @@ export default makeStyles((theme)=>({
         },
     },
     listItemClose:{
-        width: 54,
+        width: 40,
         height: 54,
         position:'relative',
         zIndex:1,
         ...flexCenter,
+       paddingLeft: 0,
     },
     listItemCloseActive:{
-        width: 54,
+        width: 40,
         height: 54,
         position:'relative',
     },
