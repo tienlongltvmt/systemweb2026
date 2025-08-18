@@ -367,28 +367,16 @@ class HrEmployee(models.Model):
         domain = [('employee_status', '=', 3)]
 
         # Only show active employee in the list
-
-        rank_group_id = filter_conditions.get('rank_group_id', False)
         department_id = filter_conditions.get('department_id', False)
-        name = filter_conditions.get('name', False)
-        phone = filter_conditions.get('phone', False)
-        email = filter_conditions.get('email', False)
-        birthday = filter_conditions.get('birthday', False)
+        job_id = filter_conditions.get('job_id', False)
+        keyword = filter_conditions.get('keyword', False)
 
-        if rank_group_id:
-            domain.extend([('rank_group_id', '=', rank_group_id)])
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
         if department_id:
-            domain.extend([('department_id', 'child_of', department_id)])
-        if name:
-            domain.extend([('name', 'ilike', name.strip())])
-
-        if birthday:
-            domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
-
-        if phone:
-            domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
-        if email:
-            domain.extend(['|', ('work_email', 'ilike', email.strip()), ('private_email', 'ilike', email.strip())])
+            domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
+        if job_id:
+            domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
         query = self.env['hr.employee']._where_calc(domain)
         tables, where_clause, where_params = query.get_sql()
         return where_clause, where_params
