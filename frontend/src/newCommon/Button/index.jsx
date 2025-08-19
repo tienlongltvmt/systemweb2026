@@ -5,7 +5,7 @@ import './index.scss';
 // ví dụ sdung
 /* <Button
   textColor="blue"
-  appendStyle={{ backgroundColor: 'yellow', borderRadius: '10px' }}
+  appendStyle='classProp'
 >
   Click me
 </Button> */
@@ -16,7 +16,7 @@ const Button = ({
     disabled = false,
     icon,
     iconPosition = 'left',
-    textColor,
+    style,
     onClick,
     children,
     appendStyle,
@@ -32,7 +32,7 @@ const Button = ({
                 { 'btn--icon-only': isIconOnly },
                 appendStyle
             )}
-            style={{ color: textColor }}
+            style={style}
             disabled={disabled}
             onClick={onClick}
         >

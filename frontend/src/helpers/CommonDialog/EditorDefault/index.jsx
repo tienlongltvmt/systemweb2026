@@ -55,18 +55,18 @@ const EditorCustom = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex">
+                    <Box display='flex'>
                         <Typography className={classes.titleVertical}>{title}</Typography>
                         <Typography className={classes.required}> &nbsp; *</Typography>
                     </Box>
                 ) : (
-                    <Box display="flex">
+                    <Box display='flex'>
                         <Typography className={classes.titleVertical}>{title}</Typography>
                     </Box>
                 )
             ) : null}
             <Editor
-                apiKey='jo70d47buyisn94nm80cmpf6p7rfxf2bjg02bviti2sogtev'
+                apiKey={process.env.TINY_MCE_KEY}
                 inputRef={ref}
                 id={id}
                 type={type}

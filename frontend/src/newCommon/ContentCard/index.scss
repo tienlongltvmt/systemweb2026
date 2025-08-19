@@ -50,6 +50,10 @@
     }
 }
 
+.content-card-image {
+    cursor: pointer;
+}
+
 .content-card-meta {
     display: flex;
     align-items: center;
@@ -74,6 +78,7 @@
 }
 
 .content-card-text {
+    cursor: pointer;
     &__title {
         font-size: 18px;
         font-weight: 600;

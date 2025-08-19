@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Tabs, Tab, Box, useMediaQuery, useTheme, Button } from '@mui/material';
+import { Tabs, Tab, Box, useMediaQuery, useTheme } from '@mui/material';
 
 import ContentCard from '../../../../newCommon/ContentCard';
 import { VARIANT_TYPE, SIZE } from '../../../../newCommon/ContentCard/constant';
+import Button from '../../../../newCommon/Button';
 
 const tabs = [
     { id: 'thong-bao', label: 'Thông báo' },
@@ -117,24 +118,22 @@ export default function TabSection() {
 
     const handleTabClick = (tabId) => {
         setActiveTabId(tabId);
-        setVisibleCount(3); // Reset khi đổi tab
+        setVisibleCount(3);
     };
 
     const currentArticles = newsData[activeTabId] || [];
     const visibleArticles = currentArticles.slice(0, visibleCount);
-    const hasMore = visibleCount < currentArticles.length;
 
     return (
         <Box
             sx={{
                 width: '100%',
                 maxWidth: 840,
-                mx: 'auto', // margin left & right auto căn giữa
-                px: 2, // padding ngang 16px (2 * 8px)
+                mx: 'auto',
+                px: 2,
                 pb: 4,
             }}
         >
-            {/* Tabs */}
             <Tabs
                 value={activeTabId}
                 onChange={(e, newValue) => handleTabClick(newValue)}
@@ -150,7 +149,6 @@ export default function TabSection() {
                 ))}
             </Tabs>
 
-            {/* Danh sách bài viết */}
             <Box>
                 {visibleArticles.map((item, index) => (
                     <Box key={index} mt={2} sx={{ overflow: 'hidden' }}>
@@ -163,9 +161,11 @@ export default function TabSection() {
                     </Box>
                 ))}
 
-                {/* Load more */}
                 <Box textAlign='center' mt={3}>
-                    <Button variant='outlined' onClick={() => setVisibleCount((prev) => prev + 3)}>
+                    <Button
+                        style={{ backgroundColor: '#005FAF', borderRadius: 50 }}
+                        onClick={() => setVisibleCount((prev) => prev + 3)}
+                    >
                         Xem thêm
                     </Button>
                 </Box>

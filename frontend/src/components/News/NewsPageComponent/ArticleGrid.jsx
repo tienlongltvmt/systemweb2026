@@ -6,9 +6,15 @@ import './index.scss';
 const ArticleGrid = ({ data }) => {
     return (
         <div className='article-grid'>
-            <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data} size={SIZE.MEDIUM} />
-            <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data} size={SIZE.MEDIUM} />
-            <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data} size={SIZE.MEDIUM} />
+            {data[1]?.id && (
+                <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data[1]} size={SIZE.MEDIUM} />
+            )}
+            {data[2]?.id && (
+                <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data[2]} size={SIZE.MEDIUM} />
+            )}
+            {data[3]?.id && (
+                <ContentCard variant={VARIANT_TYPE.VERTICAL} data={data[3]} size={SIZE.MEDIUM} />
+            )}
         </div>
     );
 };

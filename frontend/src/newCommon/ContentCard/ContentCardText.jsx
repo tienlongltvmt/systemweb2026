@@ -1,13 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import './index.scss';
 
-export default function ContentCardText({
-    title,
-    summary,
-    titleConfig,
-    summaryConfig,
-    isDisplaySummary,
-}) {
+export default function ContentCardText({ title, summary, isDisplaySummary, onClick }) {
     const titleRef = useRef(null);
 
     useEffect(() => {
@@ -24,7 +18,7 @@ export default function ContentCardText({
     }, [title]);
 
     return (
-        <div className='content-card-text'>
+        <div className='content-card-text' onClick={onClick}>
             <h6 className='content-card-text__title line-clamp-2'>{title}</h6>
 
             {summary && isDisplaySummary && (

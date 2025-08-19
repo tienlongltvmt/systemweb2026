@@ -6,7 +6,7 @@ import { variantConfig } from './config';
 import './index.scss';
 import { useMediaQuery, useTheme } from '@material-ui/core';
 
-export default function ContentCardHorizontal({ data, size = 'small', isDisplaySummary }) {
+export default function ContentCardHorizontal({ data, size = 'small', isDisplaySummary, onClick }) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
@@ -18,16 +18,15 @@ export default function ContentCardHorizontal({ data, size = 'small', isDisplayS
             <ContentCardImage
                 src={avatar}
                 alt={avatar}
-                // width={isMobile ? '100%' : cfg.image.width}
+                width={isMobile ? '100%' : cfg.image.width}
                 height={isMobile ? 'auto' : cfg.image.height}
             />
             <div className='content-card-horizontal__body'>
                 <ContentCardText
                     title={name}
                     summary={summary}
-                    titleConfig={cfg.title}
-                    summaryConfig={cfg.summary}
                     isDisplaySummary={isDisplaySummary}
+                    onClick={onClick}
                 />
                 <ContentCardMeta
                     authorIcon={author.avatar}

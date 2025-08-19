@@ -32,6 +32,8 @@
                             <field name="department_id"/>
                             <field name="job_id"/>
                             <field name="manager_id"/>
+                            <field name="manager_job_id"/>
+                            <field name="manager_department_id"/>
                             <field name="manage_code"/>
                             <field name="employee_status"/>
                             <field name="image_1920"/>
