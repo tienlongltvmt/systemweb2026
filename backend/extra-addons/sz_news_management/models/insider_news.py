@@ -2042,12 +2042,18 @@ class InsiderNews(models.Model):
         total_record = self.search_count(domain)
         data = []
         count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
         for rec in insider_news_list:
             count_liked = 0
+            count_comment = 0
             for count in count_liked_data:
                 if count.get('news_id', 0) == rec.id:
                     count_liked = count.get('total_likes', 0)
-            count_comment = rec.get_count_comment()
+                    break
+            for count in count_comment_data:
+                if count.get('news_id', 0) == rec.id:
+                    count_comment = count.get('total_comments', 0)
+                    break
             data.append({
                 'id': rec.id,
                 'name': rec.name or '',
@@ -2077,7 +2083,7 @@ class InsiderNews(models.Model):
             else:
                 where_condition = f' AND news_id in {tuple(news_ids)}'
         query = f"""
-            SELECT news_id, COUNT(*) AS total_likes
+            SELECT news_id, COUNT(id) AS total_likes
             FROM insider_news_liked
             WHERE 1 = 1 {where_condition}
             GROUP BY news_id;
@@ -2085,3 +2091,20 @@ class InsiderNews(models.Model):
         self._cr.execute(query)
         count_liked_data = self._cr.dictfetchall()
         return count_liked_data
+
+    def _get_count_comment_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(id) AS total_comments
+            FROM insider_news_comment
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_comment_data = self._cr.dictfetchall()
+        return count_comment_data
