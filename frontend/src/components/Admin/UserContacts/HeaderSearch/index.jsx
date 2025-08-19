@@ -1,5 +1,5 @@
 // created by vandao on 20/04/20022
-import React, { useState, useEffect } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import useStyles from './styles';
 import { Typography, Grid, Box } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/';
@@ -11,7 +11,9 @@ import * as commonActions from '@actions/common';
 import { getUserInfoAruze } from '@commons/storage';
 import { convertDataList, convertDataListDescriptionContact } from '@constants/shared';
 import GroupButton from '@helpers/GroupButton';
-import UserRank from './UserRank';
+import ButtonIcon from '@commons/Button/ButtonIcon';
+import UserDepartment from './UserDepartment';
+import icons from '@assets/icon';
 
 const HeaderSearch = (props) => {
     // const not change
@@ -19,6 +21,7 @@ const HeaderSearch = (props) => {
         control,
         errors,
         watch,
+        reset,
         dataFilter,
         setDataFilter,
         handlerApiCommon,
@@ -48,11 +51,14 @@ const HeaderSearch = (props) => {
             : convertCommonData;
     //
     const login = getUserInfoAruze()?.login;
+    const userInfo = getUserInfoAruze();
+    const [departmentId, setDepartmentId] = useState(userInfo?.department_id || '');
+    const fieldsList = useMemo(() => listFiled(departmentId), [departmentId]);
     //
     const checkMethod = (key) => {
         switch (key) {
-            case 'hr.employee.rank.group':
-                return 'list_rank_group';
+            case 'hr.job':
+                return 'get_contact_job_list';
             case 'hr.department':
                 return 'get_contact_department_list';
             default:
@@ -87,6 +93,18 @@ const HeaderSearch = (props) => {
                     filter_conditions: { keyword: '' },
                     page: 1,
                     limit: 20,
+                },
+            };
+        }
+        if (key === 'hr.job') {
+            payload = {
+                login,
+                params: {
+                    page: 1,
+                    limit: 20,
+                    count: true,
+                    department_id:userInfo?.department_id,
+                    keyword: '',
                 },
             };
         }
@@ -154,7 +172,18 @@ const HeaderSearch = (props) => {
                 }
                 if (paramsSearch.key === 'hr.department') {
                     payloadSearch.params = {
-                        filter_conditions: { keyword: paramsSearch?.key_word },
+                        filter_conditions: {
+                            keyword: paramsSearch?.key_word,
+                            department_id: userInfo?.department_id,
+                        },
+                        page: 1,
+                        limit: 20,
+                    };
+                }
+                if (paramsSearch.key === 'hr.job') {
+                    payloadSearch.params = {
+                        keyword: paramsSearch?.key_word,
+                        department_id: userInfo?.department_id,
                         page: 1,
                         limit: 20,
                     };
@@ -178,14 +207,70 @@ const HeaderSearch = (props) => {
         }
     }, [statusCommon]);
 
+    const [showFilter, setShowFilter] = useState(false);
+    const toggleFilter = () => setShowFilter((p) => !p);
+
+    const handleReset = () => {
+        reset({
+            name_email_code: '',
+            department_id: departmentId,
+            job_title: '',
+        });
+    };
+
+
     return (
-        <Box mb={2}>
-            <Grid container className={classes.container} style={{ marginBottom: 16 }}>
-                {!_.isEmpty(listFiled) &&
-                    listFiled.map((item, index) => {
-                        return (
-                            <Box width={210} key={index}>
-                                <>
+        <Box position="relative" mb={2}>
+            <Box
+                display="flex"
+                justifyContent="space-between"
+                alignItems="center"
+                pb={1}
+            >
+                <UserDepartment
+                    control={control}
+                    dataFilter={dataFilter}
+                    setDataFilter={setDataFilter}
+                    handlerApiCommon={handlerApiCommon}
+                    setValue={setValue}
+                    onChangeDepartment={(val) => setDepartmentId(val)}
+                />
+
+                <Box display="flex">
+                    <ButtonIcon
+                        buttonStyles={{ marginRight: 8 }}
+                        iconSvg={showFilter ? icons.closeIcon3 : icons.iconFilter}
+                        titleTooltip={showFilter ? 'Đóng bộ lọc' : 'Bộ lọc'}
+                        onClick={toggleFilter}
+                    />
+                </Box>
+            </Box>
+
+            {showFilter && (
+                <Box style={styleCustom.overlayWrap}>
+                    <Grid container spacing={2} className={classes.container} style={styleCustom.searchBox} display="flex" alignItems="center" gap={2}>
+                        {!_.isEmpty(fieldsList) &&
+                            fieldsList
+                                .filter((item) => (item.visible ? item.visible() : true))
+                                .map((item, index) => (
+                                <Box flex={1} key={index}>
+                                    {(item.type === 'text' || item?.type === 'number') && (
+                                        <TextFieldDefault
+                                            control={control}
+                                            placeholder={item.placeholder}
+                                            require={item.required}
+                                            title={item.label}
+                                            id={item.label}
+                                            type={item?.type}
+                                            error={_.get(errors, item.name, '')}
+                                            name={item.name}
+                                            disabled={false}
+                                            maxLength={item?.maxLength || false}
+                                            isCountLength={item?.isCountLength || false}
+                                            isTel={item?.isTel}
+                                        />
+                                    )}
+
                                     {item.type === 'selection' && (
                                         <SelectFieldDefault
                                             control={control}
@@ -203,60 +288,82 @@ const HeaderSearch = (props) => {
                                             isDisable={false}
                                         />
                                     )}
-                                    {item.type === 'text' || item?.type === 'number' ? (
-                                        <TextFieldDefault
-                                            control={control}
-                                            placeholder={item.placeholder}
-                                            require={item.required}
-                                            title={item.label}
-                                            id={item.label}
-                                            type={item?.type}
-                                            error={_.get(errors, item.name, '')}
-                                            name={item.name}
-                                            disabled={false}
-                                            maxLength={item?.maxLength || false}
-                                            isCountLength={item?.isCountLength || false}
-                                            isTel={item?.isTel}
-                                        />
-                                    ) : null}
-                                </>
-                            </Box>
-                        );
-                    })}
-                <Box style={{ paddingTop: 20 }}>
-                    <ButtonAccept
-                        title='Tìm kiếm'
-                        styleCustom={styleCustom}
-                        type='submit'
-                        control={control}
-                    />
+                                </Box>
+                            ))}
+
+                        <Grid item xs="auto" style={{ paddingTop: 20, display: 'flex', gap: 8 }}>
+                            <ButtonAccept
+                                title="Làm mới"
+                                styleCustom={styleCustom.buttonSecondary}
+                                type="button"
+                                control={control}
+                                onClick={handleReset}
+                            />
+                            <ButtonAccept
+                                title="Tìm kiếm"
+                                styleCustom={styleCustom.buttonPrimary}
+                                type="submit"
+                                control={control}
+                            />
+                        </Grid>
+                    </Grid>
                 </Box>
-            </Grid>
-            <UserRank
-                control={control}
-                dataFilter={dataFilter}
-                setDataFilter={setDataFilter}
-                handlerApiCommon={handlerApiCommon}
-                setValue={setValue}
-                typeView={typeView}
-                setTypeView={setTypeView}
-            />
+            )}
         </Box>
     );
 };
 
 export default HeaderSearch;
 
+// === Styles ===
 const styleCustom = {
-    button: {
-        background: '#007FFF',
-        width: 85,
-        height: 36,
-        borderRadius: 10,
+    overlayWrap: {
+        position: 'absolute',
+        top: 48,
+        left: 0,
+        right: 0,
+        zIndex: 5,
+        pointerEvents: 'auto',
+        width: '100%',
     },
-    title: {
-        color: '#343434',
-        fontSize: 14,
-        fontWeight: 500,
+    searchBox: {
+        position: 'relative',
+        background: '#FFFFFF',
+        borderRadius: 12,
+        boxShadow: '0 12px 24px rgba(0,0,0,0.12)',
+        padding: '16px 24px',
+        marginBottom: 16,
+        alignItems: 'center',
+        width: '100%',
+    },
+    buttonPrimary: {
+        button: {
+            background: '#005FAF',
+            width: 144,
+            height: 44,
+            borderRadius: 50,
+            border: 'none',
+            cursor: 'pointer',
+        },
+        title: {
+            color: '#FFFFFF',
+            fontSize: 16,
+            fontWeight: 500,
+        },
+    },
+    buttonSecondary: {
+        button: {
+            background: '#FFFFFF',
+            width: 144,
+            height: 44,
+            borderRadius: 50,
+            border: '1px solid #005FAF',
+            cursor: 'pointer',
+        },
+        title: {
+            color: '#005FAF',
+            fontSize: 16,
+            fontWeight: 500,
+        },
     },
 };

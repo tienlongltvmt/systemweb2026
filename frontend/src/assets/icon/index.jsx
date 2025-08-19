@@ -275,6 +275,9 @@ import iconYoutubeOutlineGray from '@assets/icon/iconYoutubeOutlineGray.svg';
 import iconTiktokOutlineGray from '@assets/icon/iconTiktokOutlineGray.svg';
 
 import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
+import iconFilter from '@assets/icon/iconFilter.svg';
+import closeIcon3 from '@assets/icon/closeIcon3.svg';
+import mail2 from '@assets/icon/mail2.svg';
 
 const icons = {
     isp,
@@ -360,6 +363,7 @@ const icons = {
     closeIcon,
     inputSearch,
     closeIcon2,
+    closeIcon3,
     iconExcelActive,
     iconWordActive,
     iconZipActive,
@@ -549,6 +553,8 @@ const icons = {
     iconFacebookOutlineBlue,
     iconYoutubeOutlineGray,
     iconTiktokOutlineGray,
+    iconFilter,
+    mail2,
 };
 
 export default icons;

@@ -22,7 +22,7 @@ const UserContacts = () => {
     const [data, setData] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [page, setPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage] = useState(9);
+    const [rowsPerPage, setRowsPerPage] = useState(12);
     const [total, setTotal] = useState();
     const [typeView, setTypeView] = useState('grid'); //grid or list
     // constant
@@ -39,7 +39,6 @@ const UserContacts = () => {
                 limit: rowsPerPage,
                 filter_conditions: {
                     department_id: userInfo?.department_id,
-                    rank_group_id: '',
                 },
             },
         },
@@ -77,12 +76,18 @@ const UserContacts = () => {
         getValues,
         formState: { errors },
         setError,
+        reset,
         setValue,
-    } = useForm({});
+    } = useForm({
+        defaultValues: {
+            name_email_code: '',
+            department_id: '',
+            job_title: '',
+        },
+    });
 
     const onClickSearch = (values) => {
         let data;
-
         data = {
             ...values,
             department_id: values?.department_id ? values?.department_id?.id : '',
@@ -194,12 +199,14 @@ const UserContacts = () => {
         <PageComponent showAll onClickSave={onClickSearch} handleSubmit={handleSubmit}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             <div className={classes.main}>
+                <h2 className={classes.contactTitle}>Danh bạ của bạn</h2>
                 <HeaderSearch
                     control={control}
                     errors={errors}
                     dataFilter={dataFilter}
                     setDataFilter={setDataFilter}
                     handlerApiCommon={handlerApiCommon}
+                    reset={reset}
                     setValue={setValue}
                     typeView={typeView}
                     setTypeView={setTypeView}
