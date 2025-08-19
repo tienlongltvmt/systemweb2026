@@ -2121,7 +2121,7 @@ class InsiderNews(models.Model):
     # 5 tin nổi bật công khai gần nhất
     # 5 tin video công khai gần nhất
     def get_news_homepage_data(self):
-        hot_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('hot_news', '=', True)]
+        hot_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('hot_news', '=', True), ('video_news', '=', False)]
         video_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', True)]
         normal_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', False), ('hot_news', '=', False)]
         hot_news = self.search(hot_news_domain, limit=5, order='date_submit DESC')
