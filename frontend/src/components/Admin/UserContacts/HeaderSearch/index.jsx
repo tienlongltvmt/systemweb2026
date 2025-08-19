@@ -52,8 +52,10 @@ const HeaderSearch = (props) => {
     //
     const login = getUserInfoAruze()?.login;
     const userInfo = getUserInfoAruze();
-    const [departmentId, setDepartmentId] = useState(userInfo?.department_id || '');
-    const fieldsList = useMemo(() => listFiled(departmentId), [departmentId]);
+    const [department, setDepartment] = useState(userInfo || null);
+    const fieldsList = useMemo(() => listFiled(department), [department]);
+
+    console.log('department', department);
     //
     const checkMethod = (key) => {
         switch (key) {
@@ -213,11 +215,10 @@ const HeaderSearch = (props) => {
     const handleReset = () => {
         reset({
             name_email_code: '',
-            department_id: departmentId,
+            department_id: '',
             job_title: '',
         });
     };
-
 
     return (
         <Box position="relative" mb={2}>
@@ -233,7 +234,8 @@ const HeaderSearch = (props) => {
                     setDataFilter={setDataFilter}
                     handlerApiCommon={handlerApiCommon}
                     setValue={setValue}
-                    onChangeDepartment={(val) => setDepartmentId(val)}
+                    onChangeDepartment={(val) => setDepartment(val)}
+                    reset={reset}
                 />
 
                 <Box display="flex">

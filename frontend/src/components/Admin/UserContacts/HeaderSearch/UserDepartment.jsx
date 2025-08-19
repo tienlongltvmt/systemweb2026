@@ -3,7 +3,7 @@ import { Box } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 
 function UserDepartment(props) {
-    const { dataFilter, setDataFilter, handlerApiCommon, setValue, onChangeDepartment } = props;
+    const { dataFilter, setDataFilter, handlerApiCommon, setValue, onChangeDepartment, reset } = props;
     const userInfo = getUserInfoAruze();
     const [departmentId, setDepartmentId] = useState(null);
     useEffect(() => {
@@ -47,6 +47,16 @@ function UserDepartment(props) {
         if (onChangeDepartment) {
             onChangeDepartment(newDepartment);
         }
+
+        handleReset();
+    };
+
+    const handleReset = () => {
+        reset({
+            name_email_code: '',
+            department_id: '',
+            job_title: '',
+        });
     };
 
     const tabs = [

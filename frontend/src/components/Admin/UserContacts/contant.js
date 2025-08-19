@@ -1,6 +1,6 @@
 // created by vandao 20/04/2022
 
-export const listFiled = (departmentId) => [
+export const listFiled = (department) => [
     {
         name: "name_email_code",
         label: "Tên hoặc mã nhân viên",
@@ -15,7 +15,7 @@ export const listFiled = (departmentId) => [
         required: false,
         placeholder: "Chọn đơn vị",
         type: "selection",
-        visible: () => departmentId === '',
+        visible: () => !department,
     },
     {
         name: "job_title",
