@@ -269,6 +269,7 @@ class InsiderNews(models.Model):
             'get_selection_field_info',
             'get_kind_of_news',
             'get_news_list_data',
+            'get_news_homepage_data',
             'get_insider_news_detail',
             'get_insider_news_list',
             'get_insider_news_dashboard',
@@ -310,6 +311,7 @@ class InsiderNews(models.Model):
                                         'sz_user_roles.res_permissions_general_general'],
             'get_insider_news_list': ['sz_news_management.res_permissions_news_user'],
             'get_news_list_data': ['sz_news_management.res_permissions_news_user'],
+            'get_news_homepage_data': ['sz_news_management.res_permissions_news_user'],
             'get_insider_news_dashboard': ['sz_news_management.res_permissions_news_user',
                                            'sz_user_roles.res_permissions_general_general'],
             'sidebar_competition_dashboard': ['sz_news_management.res_permissions_news_user',
@@ -2044,32 +2046,7 @@ class InsiderNews(models.Model):
         count_liked_data = self._get_count_liked_data(insider_news_list.ids)
         count_comment_data = self._get_count_comment_data(insider_news_list.ids)
         for rec in insider_news_list:
-            count_liked = 0
-            count_comment = 0
-            for count in count_liked_data:
-                if count.get('news_id', 0) == rec.id:
-                    count_liked = count.get('total_likes', 0)
-                    break
-            for count in count_comment_data:
-                if count.get('news_id', 0) == rec.id:
-                    count_comment = count.get('total_comments', 0)
-                    break
-            data.append({
-                'id': rec.id,
-                'name': rec.name or '',
-                'summary': rec.summary or '',
-                'video_link': rec.video_link or '',
-                'avatar': rec.avatar_url or '',
-                'author': {
-                    'id': rec.create_uid.id,
-                    'name': rec.create_uid.name or '',
-                    'email': rec.create_uid.login or '',
-                    'avatar': rec.create_uid.get_avatar_url() or '',
-                },
-                'count_view': rec.get_count_view(increase=False),
-                'count_liked': count_liked,
-                'count_comment': count_comment,
-            })
+            data.append(self._prepare_news_data(rec, count_liked_data, count_comment_data))
         return {
             'records': data,
             'total_record': total_record,
@@ -2108,3 +2085,61 @@ class InsiderNews(models.Model):
         self._cr.execute(query)
         count_comment_data = self._cr.dictfetchall()
         return count_comment_data
+
+    def _prepare_news_data(self, rec, count_liked_data, count_comment_data):
+        count_liked = 0
+        count_comment = 0
+        for count in count_liked_data:
+            if count.get('news_id', 0) == rec.id:
+                count_liked = count.get('total_likes', 0)
+                break
+        for count in count_comment_data:
+            if count.get('news_id', 0) == rec.id:
+                count_comment = count.get('total_comments', 0)
+                break
+        return {
+            'id': rec.id,
+            'name': rec.name or '',
+            'hot_news': rec.hot_news,
+            'video_news': rec.video_news,
+            'summary': rec.summary or '',
+            'video_link': rec.video_link or '',
+            'avatar': rec.avatar_url or '',
+            'author': {
+                'id': rec.create_uid.id,
+                'name': rec.create_uid.name or '',
+                'email': rec.create_uid.login or '',
+                'avatar': rec.create_uid.get_avatar_url() or '',
+            },
+            'count_view': rec.get_count_view(increase=False),
+            'count_liked': count_liked,
+            'count_comment': count_comment,
+        }
+
+    # API trả về dữ liệu trang chủ bản tin bao gồm:
+    # 4 bài viết (không phải tin nổi bật) công khai gần nhất
+    # 5 tin nổi bật công khai gần nhất
+    # 5 tin video công khai gần nhất
+    def get_news_homepage_data(self):
+        hot_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('hot_news', '=', True)]
+        video_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', True)]
+        normal_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', False), ('hot_news', '=', False)]
+        hot_news = self.search(hot_news_domain, limit=5, order='date_submit DESC')
+        video_news = self.search(video_news_domain, limit=5, order='date_submit DESC')
+        normal_news = self.search(normal_news_domain, limit=4, order='date_submit DESC')
+        count_liked_data = self._get_count_liked_data(hot_news.ids + video_news.ids + normal_news.ids)
+        count_comment_data = self._get_count_comment_data(hot_news.ids + video_news.ids + normal_news.ids)
+        hot_news_data = []
+        video_news_data = []
+        normal_news_data = []
+        for news in hot_news:
+            hot_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        for news in video_news:
+            video_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        for news in normal_news:
+            normal_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        return {
+            'hot_news': hot_news_data,
+            'video_news': video_news_data,
+            'normal_news': normal_news_data,
+        }
