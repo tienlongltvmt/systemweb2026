@@ -2041,7 +2041,7 @@ class InsiderNews(models.Model):
         insider_news_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
         data = []
-        count_liked_data = self._get_count_liked_data([0])
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
         for rec in insider_news_list:
             count_liked = 0
             for count in count_liked_data:
