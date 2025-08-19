@@ -52,7 +52,19 @@ const HeaderSearch = (props) => {
     //
     const login = getUserInfoAruze()?.login;
     const userInfo = getUserInfoAruze();
-    const [department, setDepartment] = useState(userInfo || null);
+    const [department, setDepartment] = useState(null);
+    useEffect(() => {
+        if(userInfo){
+            const defaultDepartment = {
+                id: userInfo.department_id,
+                label: userInfo.department_code && userInfo.department_name
+                    ? `[${userInfo.department_code}]-${userInfo.department_name}`
+                    : userInfo.department_name,
+                value: userInfo.department_id,
+            };
+            setDepartment(defaultDepartment);
+        }
+    }, []);
     const fieldsList = useMemo(() => listFiled(department), [department]);
 
     console.log('department', department);
@@ -212,12 +224,20 @@ const HeaderSearch = (props) => {
     const [showFilter, setShowFilter] = useState(false);
     const toggleFilter = () => setShowFilter((p) => !p);
 
-    const handleReset = () => {
-        reset({
-            name_email_code: '',
-            department_id: '',
-            job_title: '',
-        });
+    const handleReset = (department) => {
+        if (department) {
+            reset({
+                keyword: '',
+                department_id: department,
+                job_id: '',
+            });
+        } else {
+            reset({
+                keyword: '',
+                department_id: '',
+                job_id: '',
+            });
+        }
     };
 
     return (
@@ -234,7 +254,7 @@ const HeaderSearch = (props) => {
                     setDataFilter={setDataFilter}
                     handlerApiCommon={handlerApiCommon}
                     setValue={setValue}
-                    onChangeDepartment={(val) => setDepartment(val)}
+                    setChangeDepartment={(val) => setDepartment(val)}
                     reset={reset}
                 />
 
@@ -255,7 +275,7 @@ const HeaderSearch = (props) => {
                             fieldsList
                                 .filter((item) => (item.visible ? item.visible() : true))
                                 .map((item, index) => (
-                                <Box flex={1} key={index}>
+                                <Box flex={1} key={item.name}>
                                     {(item.type === 'text' || item?.type === 'number') && (
                                         <TextFieldDefault
                                             control={control}
@@ -299,7 +319,7 @@ const HeaderSearch = (props) => {
                                 styleCustom={styleCustom.buttonSecondary}
                                 type="button"
                                 control={control}
-                                onClick={handleReset}
+                                onClick={() => handleReset(department)}
                             />
                             <ButtonAccept
                                 title="Tìm kiếm"

@@ -3,9 +3,9 @@ import { Box } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 
 function UserDepartment(props) {
-    const { dataFilter, setDataFilter, handlerApiCommon, setValue, onChangeDepartment, reset } = props;
+    const { dataFilter, setDataFilter, handlerApiCommon, setValue, setChangeDepartment, reset } = props;
     const userInfo = getUserInfoAruze();
-    const [departmentId, setDepartmentId] = useState(null);
+    const [objDepartment, setObjDepartment] = useState(null);
     useEffect(() => {
         if(userInfo){
             const defaultDepartment = {
@@ -15,12 +15,14 @@ function UserDepartment(props) {
                     : userInfo.department_name,
                 value: userInfo.department_id,
             };
-            setDepartmentId(defaultDepartment);
+            setObjDepartment(defaultDepartment);
             setValue('department_id', defaultDepartment);
         }
     }, []);
 
     const handleClick = (department) => {
+        handleReset(department);
+
         const newDepartment = department && department.id ? department : null;
 
         const payload = {
@@ -30,10 +32,11 @@ function UserDepartment(props) {
                 params: {
                     ...dataFilter.data.params,
                     filter_conditions: {
-                        ...dataFilter.data.params.filter_conditions,
                         department_id: newDepartment ? newDepartment.id : '',
+                        job_id: '',
                     },
                     page: 1,
+                    limit: 12
                 },
             },
         };
@@ -42,21 +45,24 @@ function UserDepartment(props) {
         handlerApiCommon(payload);
 
         setValue('department_id', newDepartment);
-        setDepartmentId(newDepartment);
-
-        if (onChangeDepartment) {
-            onChangeDepartment(newDepartment);
-        }
-
-        handleReset();
+        setObjDepartment(newDepartment);
+        setChangeDepartment(newDepartment);
     };
 
-    const handleReset = () => {
-        reset({
-            name_email_code: '',
-            department_id: '',
-            job_title: '',
-        });
+    const handleReset = (department) => {
+        if (department) {
+            reset({
+                keyword: '',
+                department_id: department,
+                job_id: '',
+            });
+        } else {
+            reset({
+                keyword: '',
+                department_id: '',
+                job_id: '',
+            });
+        }
     };
 
     const tabs = [
@@ -80,8 +86,8 @@ function UserDepartment(props) {
         <Box display="flex" flexWrap="wrap">
             {tabs.map((tab) => {
                 const isActive =
-                    (departmentId && tab.value && departmentId.id === tab.value.id) ||
-                    (!departmentId && tab.value === null);
+                    (objDepartment && tab.value && objDepartment.id === tab.value.id) ||
+                    (!objDepartment && tab.value === null);
 
                 return (
                     <Box

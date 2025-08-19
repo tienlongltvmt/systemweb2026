@@ -80,25 +80,27 @@ const UserContacts = () => {
         setValue,
     } = useForm({
         defaultValues: {
-            name_email_code: '',
+            keyword: '',
             department_id: '',
-            job_title: '',
+            job_id: '',
         },
     });
-
     const onClickSearch = (values) => {
         let data;
         data = {
             ...values,
             department_id: values?.department_id ? values?.department_id?.id : '',
+            job_id: values?.job_id ? values?.job_id?.id : '',
         };
         let payload = { ...dataFilter };
 
         payload.value = handleRemoveEmptyValue(values);
         payload.data.params.filter_conditions = handleRemoveEmptyValue(data);
         payload.data.params.page = 1;
+        payload.data.params.limit = rowsPerPage;
         setDataFilter(payload);
         handlerApiCommon(payload);
+        setPage(1);
     };
 
     const handlerApiCommon = async (payload) => {
@@ -128,13 +130,9 @@ const UserContacts = () => {
         let payload;
         payload = { ...dataFilter };
         // payload.data.params.filter_conditions = values;
-        payload.data.params.page = value;
+        payload.data.params.page = 1;
+        payload.data.params.limit = value * rowsPerPage;
         handlerApiCommon(payload);
-    };
-
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value), 9);
-        setPage(1);
     };
     const handleRemoveEmptyValue = (value) => {
         return _.pickBy(value, function (value, key) {
@@ -215,10 +213,8 @@ const UserContacts = () => {
                     dataShow={data}
                     rowsPerPage={rowsPerPage}
                     page={page}
-                    handleChangeRowsPerPage={handleChangeRowsPerPage}
                     handleChangePage={handleChangePage}
                     totalRecord={total}
-                    handleClickSearch={handleClickSearchWithKey}
                     dataFilter={dataFilter}
                     typeView={typeView}
                 />

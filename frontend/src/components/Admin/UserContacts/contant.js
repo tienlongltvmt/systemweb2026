@@ -2,7 +2,7 @@
 
 export const listFiled = (department) => [
     {
-        name: "name_email_code",
+        name: "keyword",
         label: "Tên hoặc mã nhân viên",
         required: false,
         placeholder: "Nhập tên, email hoặc mã....",
@@ -18,7 +18,7 @@ export const listFiled = (department) => [
         visible: () => !department,
     },
     {
-        name: "job_title",
+        name: "job_id",
         label: "Chức danh",
         required: false,
         placeholder: "Tất cả",
@@ -32,7 +32,7 @@ export const listFiled = (department) => [
       case 'department_id':
         return 'hr.department';
       // chức danh
-      case 'job_title':
+      case 'job_id':
         return 'hr.job';
       default:
         return;

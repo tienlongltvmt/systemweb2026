@@ -19,6 +19,7 @@ export default makeStyles((theme) => ({
         alignItems: 'flex-start',
         borderRadius: 12,
         minHeight: 200,
+        maxWidth: 330,
         backgroundColor: '#F6F6F6',
         padding: '14px 16px',
         cursor: 'pointer',
@@ -50,6 +51,7 @@ export default makeStyles((theme) => ({
     },
     info: {
         flex: 1,
+        width: '100%',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'flex-start',
@@ -59,11 +61,13 @@ export default makeStyles((theme) => ({
         fontSize: 15,
         fontWeight: 600,
         marginBottom: 4,
+        maxWidth: '100%',
     },
     jobLine: {
         fontSize: 14,
         color: '#555',
         marginBottom: 6,
+        wordWrap: 'break-word',
     },
     emailRow: {
         display: 'flex',
@@ -85,39 +89,4 @@ export default makeStyles((theme) => ({
         overflow: 'hidden',
         textOverflow: 'ellipsis',
     },
-    paginate:{
-        '& .MuiPaginationItem-previousNext':{
-            border: 'none !important',
-            outline:'none !important',
-          },
-          '& .MuiButtonBase-root':{
-            background: '#FFFFFF',
-            border: '1px solid #DBE0E3',
-            borderRadius: 10,
-            fontWeight: 600,
-            fontSize: 14,
-            lineHeight: '20px',
-            color: '#7E7E7E',
-          },
-          '& .Mui-selected': {
-            color: '#FFFFFF',
-            backgroundColor: ' #7E7E7E   !important',
-            border: 'none !important',
-            outline:'none !important',
-            borderRadius: '10px',
-          },
-          '& .MuiSvgIcon-root':{
-            fontSize:'1.5rem'
-          }
-    },
-    item:{
-        display:'flex',
-        alignItems:'center',
-        gap:4,
-        wordBreak:'break-word',
-        paddingTop: 5
-    },
-    superiorLast:{
-        fontWeight:'bold',
-    }
 }));
