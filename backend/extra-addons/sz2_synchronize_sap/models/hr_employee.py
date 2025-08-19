@@ -26,6 +26,8 @@ class HrEmployeePosition(models.Model):
     rank_id = fields.Many2one('hr.employee.rank')
     rank_group_id = fields.Many2one('hr.employee.rank.group')
     manager_id = fields.Many2one('hr.employee', string='Manager')
+    manager_job_id = fields.Many2one('hr.job', 'Manager Job')
+    manager_department_id = fields.Many2one('hr.department', 'Manager Department')
     manage_code = fields.Char(string='Manage code')
 
     # thêm mới 3 trường phục vụ PP
