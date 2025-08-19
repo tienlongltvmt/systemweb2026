@@ -268,6 +268,7 @@ class InsiderNews(models.Model):
         published_model_action.extend([
             'get_selection_field_info',
             'get_kind_of_news',
+            'get_news_list_data',
             'get_insider_news_detail',
             'get_insider_news_list',
             'get_insider_news_dashboard',
@@ -308,6 +309,7 @@ class InsiderNews(models.Model):
             'get_insider_news_detail': ['sz_news_management.res_permissions_news_user',
                                         'sz_user_roles.res_permissions_general_general'],
             'get_insider_news_list': ['sz_news_management.res_permissions_news_user'],
+            'get_news_list_data': ['sz_news_management.res_permissions_news_user'],
             'get_insider_news_dashboard': ['sz_news_management.res_permissions_news_user',
                                            'sz_user_roles.res_permissions_general_general'],
             'sidebar_competition_dashboard': ['sz_news_management.res_permissions_news_user',
@@ -1002,6 +1004,7 @@ class InsiderNews(models.Model):
         create_date = filter_conditions.get('create_date', False)
         author_id = filter_conditions.get('author_id', False)
         hot_news = filter_conditions.get('hot_news', None)
+        video_news = filter_conditions.get('video_news', None)
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
         diff_tz = timedelta(hours=tz)
 
@@ -1036,6 +1039,8 @@ class InsiderNews(models.Model):
                 domain.extend([('date_submit', '>=', date_submit_from_date), ('date_submit', '<', date_submit_to_date)])
         if hot_news is not None:
             domain.extend([('hot_news', '=', hot_news)])
+        if video_news is not None:
+            domain.extend([('video_news', '=', video_news)])
 
         return domain
 
@@ -2027,3 +2032,79 @@ class InsiderNews(models.Model):
 
     def delete_comment_new(self, id):
         return self.env['insider.news.comment.v2'].delete_comment_new(id)
+
+    # API lấy lấy danh sách (giao diện hiển thị cho người dùng)
+    def get_news_list_data(self, filter_conditions, limit=20, page=1, sort='create_date DESC'):
+        domain = self.get_domain(filter_conditions)
+        domain.extend([('state', '=', 'approved'), ('status', '=', 'public')])
+        offset = limit * (page - 1)
+        insider_news_list = self.search(domain, offset=offset, limit=limit, order=sort)
+        total_record = self.search_count(domain)
+        data = []
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
+        for rec in insider_news_list:
+            count_liked = 0
+            count_comment = 0
+            for count in count_liked_data:
+                if count.get('news_id', 0) == rec.id:
+                    count_liked = count.get('total_likes', 0)
+                    break
+            for count in count_comment_data:
+                if count.get('news_id', 0) == rec.id:
+                    count_comment = count.get('total_comments', 0)
+                    break
+            data.append({
+                'id': rec.id,
+                'name': rec.name or '',
+                'summary': rec.summary or '',
+                'video_link': rec.video_link or '',
+                'avatar': rec.avatar_url or '',
+                'author': {
+                    'id': rec.create_uid.id,
+                    'name': rec.create_uid.name or '',
+                    'email': rec.create_uid.login or '',
+                    'avatar': rec.create_uid.get_avatar_url() or '',
+                },
+                'count_view': rec.get_count_view(increase=False),
+                'count_liked': count_liked,
+                'count_comment': count_comment,
+            })
+        return {
+            'records': data,
+            'total_record': total_record,
+        }
+
+    def _get_count_liked_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(id) AS total_likes
+            FROM insider_news_liked
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_liked_data = self._cr.dictfetchall()
+        return count_liked_data
+
+    def _get_count_comment_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(id) AS total_comments
+            FROM insider_news_comment
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_comment_data = self._cr.dictfetchall()
+        return count_comment_data

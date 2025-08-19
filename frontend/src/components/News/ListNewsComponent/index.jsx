@@ -18,6 +18,8 @@ import { commonApi } from '@services/apis/common';
 import { convertDateToSubmit } from '@constants/shared';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import _ from 'lodash';
 
 const ListNewsComponent = (props) => {
     const [listSelect, setListSelect] = useState([]);
@@ -41,6 +43,16 @@ const ListNewsComponent = (props) => {
 
     useEffect(() => {
         setListSelect(columsProject);
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/' },
+            { label: 'Danh sách bản tin', path: PATH_ROUTE.newsPost }
+        ]));
+        // Set show icon back for news list page
+        dispatch(settingCommonAction.setShowIconBack(false));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
     }, []);
 
     const [filterWork, setFilterWork] = useState(

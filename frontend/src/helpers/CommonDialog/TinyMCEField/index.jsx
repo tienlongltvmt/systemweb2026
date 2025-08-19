@@ -33,7 +33,7 @@ const TinyMCEFieldCustom = (props) => {
         onFocus,
         initMCE = {},
         titleNode,
-        subRequire='',
+        subRequire = '',
         typeShow = 'default',
     } = props;
 
@@ -42,7 +42,7 @@ const TinyMCEFieldCustom = (props) => {
     const {
         field: { ref, ...inputProps },
         fieldState,
-        formState
+        formState,
     } = useController({
         name,
         control,
@@ -117,7 +117,7 @@ const TinyMCEFieldCustom = (props) => {
                 )
             ) : null}
             <Editor
-                apiKey='jo70d47buyisn94nm80cmpf6p7rfxf2bjg02bviti2sogtev'
+                apiKey={process.env.TINY_MCE_KEY}
                 value={value}
                 inputRef={ref}
                 initialValue={defaultValue || ''}
@@ -133,7 +133,6 @@ const TinyMCEFieldCustom = (props) => {
                 placeholder={placeholder}
                 control={control}
                 style={{ resize: 'both' }}
-                
                 init={{
                     ...(typeShow !== 'dialog' && {
                         height: '90vh',

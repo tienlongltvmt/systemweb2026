@@ -46,6 +46,7 @@ import Document from './Document.svg';
 import Work from './work.svg';
 import threeDot from '@assets/icon/threeDot.svg';
 import arrowRight from '@assets/icon/iconArrowRight.svg';
+import altArrowRight from '@assets/icon/altArrowRight.svg';
 import arrowRightInactive from '@assets/icon/arrowRightInactive.svg';
 import arrowRightActive from '@assets/icon/arrowRightActive.svg';
 import threeDotCol from '@assets/icon/threeDotCol.svg';
@@ -275,6 +276,8 @@ import iconYoutubeOutlineGray from '@assets/icon/iconYoutubeOutlineGray.svg';
 import iconTiktokOutlineGray from '@assets/icon/iconTiktokOutlineGray.svg';
 
 import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
+import closeSideBar from '@assets/icon/closeSideBar.svg';
+import openSideBar from '@assets/icon/openSideBar.svg';
 import iconFilter from '@assets/icon/iconFilter.svg';
 import closeIcon3 from '@assets/icon/closeIcon3.svg';
 import mail2 from '@assets/icon/mail2.svg';
@@ -341,6 +344,7 @@ const icons = {
     iconTikV,
     threeDot,
     arrowRight,
+    altArrowRight,
     arrowRightInactive,
     arrowRightActive,
     threeDotCol,
@@ -553,6 +557,8 @@ const icons = {
     iconFacebookOutlineBlue,
     iconYoutubeOutlineGray,
     iconTiktokOutlineGray,
+    closeSideBar,
+    openSideBar,
     iconFilter,
     mail2,
 };

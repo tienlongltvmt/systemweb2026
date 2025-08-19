@@ -27,14 +27,15 @@ import notiDBReducer from './notification';
 import reportReducer from './report';
 import socketReducer from './socket';
 import unitCodeReducer from './unitCode';
-import workFlowReducer from "./workflow";
-import ConfigTopicReducer from "./configurationTopic";
-import MappingReducer from "./mapping";
-import assignCodeReducer from "./assignCode";
-import scheduleRequestReducer from "./scheduleRequest";
-import commonReducer from "./common";
+import workFlowReducer from './workflow';
+import ConfigTopicReducer from './configurationTopic';
+import MappingReducer from './mapping';
+import assignCodeReducer from './assignCode';
+import scheduleRequestReducer from './scheduleRequest';
+import commonReducer from './common';
 import projectDashboardReducer from './projectDashboard';
 import historyReducer from './history';
+import settingCommonReducer from './settingCommon';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -70,6 +71,7 @@ const reducer = combineReducers({
     common:commonReducer,
     projectDashboard: projectDashboardReducer,
     history:historyReducer,
+    settingCommon: settingCommonReducer,
 });
 
 const rootReducer = (state, action) => {

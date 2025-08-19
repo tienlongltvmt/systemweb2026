@@ -56,6 +56,9 @@ import DropdownSearchMobile from './DropdownSearchMobile';
 import DropListMultipleLanguage from './DropListMultipleLanguage';
 import CallIcon from '@material-ui/icons/Call';
 import { listConfiguration, listCreateKey, listJobs, listProject, listProjectKey } from '@constants/listMenuNew';
+import Breadcrumb from './breadcrumb';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { actionExpandCollapse } from '@services/actions/common';
 export const getDefaultList = (type) => {
     switch (type) {
         case 'create':
@@ -82,6 +85,8 @@ function Header(props) {
     const newMessages = useSelector((state) => state?.socket?.dataListSocket.list);
     const statusUser = useSelector((state) => state.user.status);
     const listApplicationUser = useSelector((state) => state.user.dataListApplication);
+    const breadcrumbItems = useSelector((state) => state.settingCommon.breadcrumb.items);
+    const isShowIconBack = useSelector((state) => state.settingCommon.isShowIconBack);
     let location = useLocation();
     console.log('location', location);
     let history = useHistory();
@@ -149,7 +154,9 @@ function Header(props) {
                 messaging.onMessage((payload) => {
                     payload && setPayloadMessage(payload);
                 });
-            } catch (error) {}
+            } catch (error) {
+                console.log('error', error);
+            }
         }
     }, []);
     const channel = new BroadcastChannel('notifications');
@@ -218,6 +225,10 @@ function Header(props) {
         }
         dispatch(actionBackHistory());
     };
+
+    const onToggleMenu = () => {
+      dispatch(actionExpandCollapse({ status: !open }));
+  };
 
     const handleChangePageHeader = (event) => {
         if (event === 'information') {
@@ -374,34 +385,27 @@ function Header(props) {
                                         />
                                     )}
                                     {!isTablet && (
-                                        <IconButton
-                                            color='inherit'
-                                            aria-label='open drawer'
-                                            edge='start'
-                                            onClick={handleChangeArrowBack}
-                                            className={classes.arrowBack}
-                                        >
-                                            <img src={arrowBack} />
-                                        </IconButton>
-                                    )}
-                                    {isRouteNews && !isTablet && (
-                                        <TextField
-                                            placeholder='Tìm kiếm'
-                                            InputProps={{
-                                                startAdornment: (
-                                                    <img
-                                                        position='start'
-                                                        src={icons.search}
-                                                        alt=''
-                                                        onClick={handleClickSearch}
-                                                    />
-                                                ),
-                                            }}
-                                            className={classes.searchBtn}
-                                            onChange={handleChangeSearch}
-                                            onKeyPress={handlePressKey}
-                                            value={word}
-                                        />
+                                        <div className={classes.boxHeader}>
+                                          {isShowIconBack ? (
+                                            <IconButton
+                                                color='inherit'
+                                                aria-label='open drawer'
+                                                edge='start'
+                                                onClick={handleChangeArrowBack}
+                                                className={classes.arrowBack}
+                                            >
+                                                <img src={arrowBack} />
+                                            </IconButton>
+                                          ) :
+                                          <img 
+                                            width={40} 
+                                            height={40}
+                                            src={open ? icons.closeSideBar : icons.openSideBar}
+                                            onClick={onToggleMenu}
+                                          />
+                                          }
+                                          <Breadcrumb items={breadcrumbItems}/>
+                                        </div>
                                     )}
                                 </div>
                                 {isTablet && (
@@ -537,6 +541,25 @@ function Header(props) {
                                         {!isTablet && (
                                             <>
                                                 {' '}
+                                                {isRouteNews && !isTablet && (
+                                                  <TextField
+                                                    placeholder='Tìm kiếm'
+                                                    InputProps={{
+                                                      endAdornment: (
+                                                        <img
+                                                          position='start'
+                                                          src={icons.search}
+                                                          alt=''
+                                                          onClick={handleClickSearch}
+                                                        />
+                                                      ),
+                                                    }}
+                                                    className={classes.searchBtn}
+                                                    onChange={handleChangeSearch}
+                                                    onKeyPress={handlePressKey}
+                                                    value={word}
+                                                  />
+                                                )}
                                                 <ListMenuIconHeader
                                                     payloadMessage={payloadMessage}
                                                     setMenuActive={setMenuActive}
@@ -545,7 +568,18 @@ function Header(props) {
                                                     isListNotificaltion={isListNotificaltion}
                                                 />
                                                 <div className={classes.boxProfile}>
-                                                    <div style={{ marginRight: 10 }}>
+                                                    <img
+                                                        src={
+                                                            dataUserInfo?.avatar_url
+                                                                ? `${dataUserInfo?.avatar_url}`
+                                                              : images?.avatarDefault
+                                                        }
+                                                        width={44}
+                                                        height={44}
+                                                        style={{ borderRadius: '50%' }}
+                                                    />
+                                                    <div className={classes.boxProfileHeader}>
+                                                      <div>
                                                         <Typography
                                                             className={classes.textAccountName}
                                                         >
@@ -556,23 +590,14 @@ function Header(props) {
                                                         >
                                                             {userInfoAzure?.department_name || ''}
                                                         </Typography>
+                                                      </div>
+                                                      <AddWorkPopover
+                                                          dataOptions={dataProFife}
+                                                          showButtonDown
+                                                          handleChangePage={handleChangePageHeader}
+                                                          // number={number}
+                                                      />
                                                     </div>
-                                                    <img
-                                                        src={
-                                                            dataUserInfo?.avatar_url
-                                                                ? `${dataUserInfo?.avatar_url}`
-                                                                : images?.avatarDefault
-                                                        }
-                                                        width={40}
-                                                        height={40}
-                                                        style={{ borderRadius: '50%' }}
-                                                    />
-                                                    <AddWorkPopover
-                                                        dataOptions={dataProFife}
-                                                        showButtonDown
-                                                        handleChangePage={handleChangePageHeader}
-                                                        // number={number}
-                                                    />
                                                 </div>
                                             </>
                                         )}
@@ -615,6 +640,7 @@ const mapDispatchToProps = (dispatch) => ({
     getProjectCreators: bindActionCreators(ProjectAction, dispatch),
     getSocketCreators: bindActionCreators(socketAction, dispatch),
     chatActionCreators: bindActionCreators(chatActions, dispatch),
+    settingCommonActionCreators: bindActionCreators(settingCommonAction, dispatch),
 });
 
 const withConnect = connect(mapStateToProps, mapDispatchToProps);
