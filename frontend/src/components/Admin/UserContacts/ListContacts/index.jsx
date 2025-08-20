@@ -6,35 +6,21 @@ import images from '@assets/images';
 import { getAvatarUrl } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { LinkOutlook } from '@components/Admin/DetailUserContact';
-import Button from '../../../../newCommon/Button';
+import Button from '@newCommon/Button';
 
 const ListContacts = (props) => {
-    const classes = useStyles();
-    const { dataShow = [], page = 1, rowsPerPage ,handleChangePage ,totalRecord, dataFilter, typeView} = props;
-    const handleTotalPage = (totalRecord,rowsPerPage) => {
-
-        let newTotalPage = Math.floor(totalRecord / rowsPerPage);
-        if (Math.floor(totalRecord % rowsPerPage) > 0) {
-            newTotalPage += 1;
-        }
-        return newTotalPage !== 0 ? newTotalPage : 1
-    }
-
-    const onViewDetail = (id) => {
-        const url = `${PATH_ROUTE.userContacts}/${id}`;
-        window.open(url, '_blank');
-    };
+    const { dataShow = [], page = 1, handleChangePage, totalRecord, dataFilter, typeView} = props;
 
     return (
         <Box>
             {typeView === 'grid' && 
             <>
                 { dataShow && dataShow?.length > 0 &&
-                <Grid container spacing={2} style={{marginBottom: 8, height: 'calc(100vh - 250px)', overflow: 'auto'}}>
-                    {dataShow.map((item, index) => {
+                <Grid container spacing={2} style={{marginBottom: 8, minHeight: 'calc(100vh - 250px)', overflow: 'auto'}}>
+                    {dataShow.map((item) => {
                         return (
-                            <Grid lg={3} md={4} sm={6} xs={12} item>
-                                <CardItemView data={item} key={index} dataFilter={dataFilter}/>
+                            <Grid key={item.id} lg={3} md={4} sm={6} xs={12} item>
+                                <CardItemView data={item} dataFilter={dataFilter}/>
                             </Grid>
                         );
                     })}
@@ -64,7 +50,7 @@ export default ListContacts;
 
 const CardItemView = (props) => {
     const classes = useStyles();
-    const { data, key ,handleClickSearch} = props;
+    const { data, key} = props;
     const {
         id,
         name = '',
