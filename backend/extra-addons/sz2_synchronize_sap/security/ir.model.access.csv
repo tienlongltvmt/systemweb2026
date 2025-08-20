@@ -10,3 +10,5 @@ access_hr_employee_position_base_user,hr_employee_position base_user,model_hr_em
 access_hr_employee_position_group_system,hr_employee_position group_system,model_hr_employee_position,base.group_system,1,1,1,0
 access_sap_error_data_log_user,sap_error_data_log group_user,model_sap_error_data_log,base.group_user,1,0,0,0
 access_sap_error_data_log_system,sap_error_data_log group_system,model_sap_error_data_log,base.group_system,1,1,1,1
+access_master_data_kpi_user,access_master_data_kpi_user,model_master_data_kpi,base.group_user,1,0,0,0
+access_master_data_kpi_system,access_master_data_kpi_system,model_master_data_kpi,base.group_system,1,1,1,1
