@@ -267,8 +267,8 @@ function MenuLeft(props) {
                 >
                     <img
                         src={open ? icons.newLogo : icons.LogoSZGroup}
-                        height={open ? 70 : 30}
-                        width={open ? 184.23 : 25}
+                        height={open ? 70 : 70}
+                        width={open ? 184.23 : 47}
                     />
                 </IconButton>
                 {open && !isHelpOnline ? (
@@ -326,7 +326,7 @@ function MenuLeft(props) {
                     )}
                 </List>
             </TreeView>
-            {open && <p className={classes.titleListMenuApp}>EWH App</p>}
+            {open ? <p className={classes.titleListMenuApp}>EWH App</p> : <hr  style={{width: 34}}/>}
             <div className={classes.menuLeftMain}>
               {applicationMemo}
             </div>
@@ -335,7 +335,7 @@ function MenuLeft(props) {
             {/* Button Download EWH App */}
             <div className={classes.downloadAppButton}>
                 <button 
-                    className={classes.downloadButton}
+                    className={open ? classes.downloadButton : classes.downloadButtonClose}
                     onClick={() => {
                         // handle download app logic here
                         console.log('Download EWH App');
