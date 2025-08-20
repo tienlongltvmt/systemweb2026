@@ -67,7 +67,6 @@ const HeaderSearch = (props) => {
     }, []);
     const fieldsList = useMemo(() => listFiled(department), [department]);
 
-    console.log('department', department);
     //
     const checkMethod = (key) => {
         switch (key) {
@@ -269,13 +268,13 @@ const HeaderSearch = (props) => {
             </Box>
 
             {showFilter && (
-                <Box style={styleCustom.overlayWrap}>
-                    <Grid container spacing={2} className={classes.container} style={styleCustom.searchBox} display="flex" alignItems="center" gap={2}>
+                <Box className={classes.overlayWrap}>
+                    <Grid container spacing={2} className={classes.searchBox}>
                         {!_.isEmpty(fieldsList) &&
                             fieldsList
                                 .filter((item) => (item.visible ? item.visible() : true))
                                 .map((item, index) => (
-                                <Box flex={1} key={item.name}>
+                                <Grid item xs={12} lg={3} key={item.name}>
                                     {(item.type === 'text' || item?.type === 'number') && (
                                         <TextFieldDefault
                                             control={control}
@@ -310,10 +309,10 @@ const HeaderSearch = (props) => {
                                             isDisable={false}
                                         />
                                     )}
-                                </Box>
+                                </Grid>
                             ))}
 
-                        <Grid item xs="auto" style={{ paddingTop: 20, display: 'flex', gap: 8 }}>
+                        <Grid item xs={12} lg={3} className={classes.buttonGroup}>
                             <ButtonAccept
                                 title="Làm mới"
                                 styleCustom={styleCustom.buttonSecondary}
@@ -326,6 +325,9 @@ const HeaderSearch = (props) => {
                                 styleCustom={styleCustom.buttonPrimary}
                                 type="submit"
                                 control={control}
+                                onClick={() => {
+                                    setTimeout(() => toggleFilter(), 0);
+                                }}
                             />
                         </Grid>
                     </Grid>
@@ -339,25 +341,6 @@ export default HeaderSearch;
 
 // === Styles ===
 const styleCustom = {
-    overlayWrap: {
-        position: 'absolute',
-        top: 48,
-        left: 0,
-        right: 0,
-        zIndex: 5,
-        pointerEvents: 'auto',
-        width: '100%',
-    },
-    searchBox: {
-        position: 'relative',
-        background: '#FFFFFF',
-        borderRadius: 12,
-        boxShadow: '0 12px 24px rgba(0,0,0,0.12)',
-        padding: '16px 24px',
-        marginBottom: 16,
-        alignItems: 'center',
-        width: '100%',
-    },
     buttonPrimary: {
         button: {
             background: '#005FAF',

@@ -35,8 +35,7 @@ function UserDepartment(props) {
                         department_id: newDepartment ? newDepartment.id : '',
                         job_id: '',
                     },
-                    page: 1,
-                    limit: 12
+                    page: 1
                 },
             },
         };
