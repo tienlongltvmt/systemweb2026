@@ -1,64 +1,8 @@
-.full_screen {
-    width: 100%;
-    height: 100%;
-    max-width: 100%;
-    max-height: 100%;
-}
-.news {
-    width: 100%;
-    height: 100%;
-    padding: 4px;
-    display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
-    flex-direction: column;
-    padding-right: 8px;
-    background: #f2f3f4;
-    gap: 36px;
-    &__footer {
-        width: 100%;
-    }
-    padding: 24px;
-    margin-top: 65px;
-    overflow: auto;
-    .container-news {
-        @extend .full_screen;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-        .slider {
-            @extend .full_screen;
-            display: flex;
-            gap: 16px;
-            &__right {
-                width: 100%;
-                height: 400px;
-            }
-            .news-footer {
-                width: 100%;
-                padding-top: 20px;
-            }
-        }
-    }
-}
-
-////////////////////////////
-.scroll-safe-wrapper {
-    position: relative;
-    z-index: 9999;
-    overflow: auto !important;
-    height: auto !important;
-    min-height: 100vh;
-}
-
 /* ==== Layout tổng thể: 2 cột (main + sidebar) ==== */
 .page-layout {
     display: flex;
     width: 100%;
     min-height: 100%;
-    padding: 24px 32px 64px 60px;
-    background: #f2f3f4;
-    margin-top: 85px;
     gap: 32px;
     overflow: auto;
     // Desktop
@@ -70,6 +14,14 @@
         flex-direction: column;
         padding: 16px;
         gap: 24px;
+
+        .main-content {
+            order: 1;
+        }
+
+        .sidebar {
+            order: 2; // Đẩy xuống cuối
+        }
     }
 
     &__footer {
@@ -93,8 +45,56 @@
     }
 }
 
+// .article-grid {
+//     display: grid;
+//     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+//     gap: 16px;
+
+//     @media (max-width: 1024px) {
+//         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+//         gap: 12px;
+//     }
+
+//     @media (max-width: 768px) {
+//         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+//         gap: 10px;
+//     }
+
+//     @media (max-width: 480px) {
+//         grid-template-columns: 1fr;
+//         gap: 8px;
+//     }
+// }
+
 .article-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
     gap: 16px;
+
+    @media (min-width: 1024px) {
+        grid-template-columns: repeat(3, 1fr); // ok trên desktop
+    }
+
+    @media (max-width: 1023px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 767px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.article-item {
+    width: 100%;
+
+    // @media (min-width: 1024px) and (max-width: 1199px) {
+    //     max-width: 50%; // 3 items / row
+    // }
+
+    // @media (min-width: 768px) and (max-width: 1023px) {
+    //     max-width: 50%; // 2 items / row
+    // }
+
+    // @media (max-width: 767px) {
+    //     max-width: 100%; // 1 item / row
+    // }
 }

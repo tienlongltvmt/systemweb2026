@@ -1,7 +1,7 @@
 import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import SwiperCore, { Pagination } from 'swiper';
-import ContentCardMeta from '../../../../newCommon/ContentCard/ContentCardMeta';
+import ContentCardMeta from '@newCommon/ContentCard/ContentCardMeta';
 
 import 'swiper/swiper-bundle.css';
 import './index.scss';

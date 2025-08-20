@@ -5,13 +5,21 @@ import ContentCardMeta from './ContentCardMeta';
 import { variantConfig } from './config';
 import './index.scss';
 import { useMediaQuery, useTheme } from '@material-ui/core';
+import { useHistory } from 'react-router';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
-export default function ContentCardHorizontal({ data, size = 'small', isDisplaySummary, onClick }) {
+export default function ContentCardHorizontal({ data, size = 'small', isDisplaySummary }) {
     const theme = useTheme();
     const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
-    const { avatar, name, summary, author, views, likes, comments } = data;
+    const { avatar, name, summary, author, views, likes, comments, id } = data;
     const cfg = variantConfig.horizontal[size];
+
+    const history = useHistory();
+
+    const handleClickNews = () => {
+        history.push(`${PATH_ROUTE.newsDetail}/${id}`);
+    };
 
     return (
         <div className='content-card-horizontal'>
@@ -20,13 +28,14 @@ export default function ContentCardHorizontal({ data, size = 'small', isDisplayS
                 alt={avatar}
                 width={isMobile ? '100%' : cfg.image.width}
                 height={isMobile ? 'auto' : cfg.image.height}
+                onClick={handleClickNews}
             />
             <div className='content-card-horizontal__body'>
                 <ContentCardText
                     title={name}
                     summary={summary}
                     isDisplaySummary={isDisplaySummary}
-                    onClick={onClick}
+                    onClick={handleClickNews}
                 />
                 <ContentCardMeta
                     authorIcon={author.avatar}

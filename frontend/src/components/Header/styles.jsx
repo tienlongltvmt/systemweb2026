@@ -95,8 +95,8 @@ export default makeStyles((theme) => ({
         height: 100,
     },
     closeAppbar: {
-        width: 'calc(100% - 94px)',
-        background: 'white',
+        width: 'calc(100% - 103px)',
+        background: colors.brandMainC1000,
         boxShadow: 'none',
     },
     linkButton: {
@@ -160,6 +160,9 @@ export default makeStyles((theme) => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.enteringScreen,
         }),
+        '& .MuiPaper-root': {
+          borderRight: 'none',
+        }
     },
     drawerClose: {
         backgroundColor: colors.brandMainC1000,
@@ -167,11 +170,10 @@ export default makeStyles((theme) => ({
             easing: theme.transitions.easing.sharp,
             duration: theme.transitions.duration.leavingScreen,
         }),
-        overflowX: 'hidden',
-        width: theme.spacing(7) + 1,
-        [theme.breakpoints.up('sm')]: {
-            width: theme.spacing(9) + 1,
-        },
+        width: 103,
+        '& .MuiPaper-root': {
+          borderRight: 'none',
+        }
     },
     toolbar: {
         display: 'flex',
@@ -343,22 +345,23 @@ export default makeStyles((theme) => ({
         },
     },
     closeToolbar: {
-        ...flexCenter,
+        
     },
     closeImage: {
         marginLeft: 0,
         ...flexCenter,
+        padding: 0,
     },
     listItemClose: {
-        width: 54,
-        height: 54,
+        width: 34,
+        height: 56,
         position: 'relative',
         zIndex: 1,
         ...flexCenter,
     },
     listItemCloseActive: {
-        width: 54,
-        height: 54,
+        width: 34,
+        height: 56,
         position: 'relative',
         '&::before': {
             height: 44,
@@ -371,7 +374,6 @@ export default makeStyles((theme) => ({
             width: '80%',
             borderRadius: 10,
             zIndex: 2,
-            background: '#646466',
         },
     },
     logoItem: {
@@ -467,6 +469,7 @@ export default makeStyles((theme) => ({
         top: '50%',
         left: '50%',
         transform: ' translate(-50%, -50%)',
+        paddingLeft: 0
     },
     divArrowCollapse: {
         display: 'flex',
@@ -602,6 +605,18 @@ export default makeStyles((theme) => ({
         justifyContent: 'center',
         gap: 8,
     },
+    downloadButtonClose: {
+      background: colors.brandSecondC1000,
+      border: 'none',
+      height: 44,
+      borderRadius: 9999,
+      cursor: 'pointer',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 8,
+      width: 44
+    },
     buttonContent: {
         display: 'flex',
         alignItems: 'center',
@@ -617,4 +632,27 @@ export default makeStyles((theme) => ({
         whiteSpace: 'nowrap',
         lineHeight: '150%',
     },
+    '@media (max-width: 1400px)': {
+      toolbarContainer: {
+        paddingLeft: '0',
+        paddingRight: '12px',
+      },
+      boxHeader: {
+        gap: 8
+      },
+      searchBtn: {
+        width: 160,
+        maxWidth: 160,
+        '& .MuiOutlinedInput-root': {
+          width: 160,
+          maxWidth: 160,
+        }
+      },
+      boxProfileHeader: {
+        gap: 0,
+      },
+    },
+    '@media (max-width: 1024px)': {
+
+    }
 }));

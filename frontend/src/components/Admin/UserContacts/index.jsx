@@ -22,7 +22,7 @@ const UserContacts = () => {
     const [data, setData] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [page, setPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage] = useState(9);
+    const [rowsPerPage, setRowsPerPage] = useState(12);
     const [total, setTotal] = useState();
     const [typeView, setTypeView] = useState('grid'); //grid or list
     // constant
@@ -39,7 +39,6 @@ const UserContacts = () => {
                 limit: rowsPerPage,
                 filter_conditions: {
                     department_id: userInfo?.department_id,
-                    rank_group_id: '',
                 },
             },
         },
@@ -77,23 +76,31 @@ const UserContacts = () => {
         getValues,
         formState: { errors },
         setError,
+        reset,
         setValue,
-    } = useForm({});
-
+    } = useForm({
+        defaultValues: {
+            keyword: '',
+            department_id: '',
+            job_id: '',
+        },
+    });
     const onClickSearch = (values) => {
         let data;
-
         data = {
             ...values,
             department_id: values?.department_id ? values?.department_id?.id : '',
+            job_id: values?.job_id ? values?.job_id?.id : '',
         };
         let payload = { ...dataFilter };
 
         payload.value = handleRemoveEmptyValue(values);
         payload.data.params.filter_conditions = handleRemoveEmptyValue(data);
         payload.data.params.page = 1;
+        payload.data.params.limit = rowsPerPage;
         setDataFilter(payload);
         handlerApiCommon(payload);
+        setPage(1);
     };
 
     const handlerApiCommon = async (payload) => {
@@ -123,13 +130,9 @@ const UserContacts = () => {
         let payload;
         payload = { ...dataFilter };
         // payload.data.params.filter_conditions = values;
-        payload.data.params.page = value;
+        payload.data.params.page = 1;
+        payload.data.params.limit = value * rowsPerPage;
         handlerApiCommon(payload);
-    };
-
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value), 9);
-        setPage(1);
     };
     const handleRemoveEmptyValue = (value) => {
         return _.pickBy(value, function (value, key) {
@@ -194,12 +197,14 @@ const UserContacts = () => {
         <PageComponent showAll onClickSave={onClickSearch} handleSubmit={handleSubmit}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             <div className={classes.main}>
+                <h2 className={classes.contactTitle}>Danh bạ của bạn</h2>
                 <HeaderSearch
                     control={control}
                     errors={errors}
                     dataFilter={dataFilter}
                     setDataFilter={setDataFilter}
                     handlerApiCommon={handlerApiCommon}
+                    reset={reset}
                     setValue={setValue}
                     typeView={typeView}
                     setTypeView={setTypeView}
@@ -208,10 +213,8 @@ const UserContacts = () => {
                     dataShow={data}
                     rowsPerPage={rowsPerPage}
                     page={page}
-                    handleChangeRowsPerPage={handleChangeRowsPerPage}
                     handleChangePage={handleChangePage}
                     totalRecord={total}
-                    handleClickSearch={handleClickSearchWithKey}
                     dataFilter={dataFilter}
                     typeView={typeView}
                 />

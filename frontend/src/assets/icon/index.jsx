@@ -278,6 +278,10 @@ import iconTiktokOutlineGray from '@assets/icon/iconTiktokOutlineGray.svg';
 import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
 import closeSideBar from '@assets/icon/closeSideBar.svg';
 import openSideBar from '@assets/icon/openSideBar.svg';
+import iconFilter from '@assets/icon/iconFilter.svg';
+import closeIcon3 from '@assets/icon/closeIcon3.svg';
+import mail2 from '@assets/icon/mail2.svg';
+import emptyData from '@assets/icon/emptyData.svg';
 
 const icons = {
     isp,
@@ -364,6 +368,7 @@ const icons = {
     closeIcon,
     inputSearch,
     closeIcon2,
+    closeIcon3,
     iconExcelActive,
     iconWordActive,
     iconZipActive,
@@ -555,6 +560,9 @@ const icons = {
     iconTiktokOutlineGray,
     closeSideBar,
     openSideBar,
+    iconFilter,
+    mail2,
+    emptyData,
 };
 
 export default icons;

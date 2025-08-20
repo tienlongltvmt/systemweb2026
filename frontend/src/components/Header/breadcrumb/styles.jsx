@@ -24,6 +24,11 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: 400,
     margin: '0 4px',
   },
+  '@media (max-width: 1024px)': {
+    breadcrumbContainer: {
+      display: 'none',
+    },
+  }
 }));
 
 export default useStyles;
