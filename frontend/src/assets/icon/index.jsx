@@ -282,6 +282,8 @@ import iconFilter from '@assets/icon/iconFilter.svg';
 import closeIcon3 from '@assets/icon/closeIcon3.svg';
 import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
+import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
+import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
 
 const icons = {
     isp,
@@ -563,6 +565,8 @@ const icons = {
     iconFilter,
     mail2,
     emptyData,
+    altArrowUp,
+    altArrowDown,
 };
 
 export default icons;

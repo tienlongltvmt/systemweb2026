@@ -10,7 +10,7 @@ export default makeStyles((theme) => ({
         flexDirection:'column',
         width: '100%',
         borderWidth:0,
-        paddingTop:21
+        paddingTop:40
     },
     headerFilter: {
         width: '3%',
@@ -35,12 +35,21 @@ export default makeStyles((theme) => ({
         width: '100%',flexWrap: 'wrap',
         display: 'flex', flexDirection: 'row',
         alignItems:'center',
+        gap: 16
     },
     headerSearchTitle: {
-        fontSize: 24, fontWeight: '400',
-        color: colors?.black,
-        marginBottom: 25,
-        marginTop:-10
+        fontSize: 20,
+        fontWeight: '600',
+        color: colors?.systemBlack,
+        lineHeight: '140%',
+        marginBottom: 12
+    },
+    headerLabel: {
+        fontSize: 14,
+        fontWeight: '500',
+        color: colors?.systemBlack,
+        lineHeight: '150%',
+        marginBottom: 12
     },
     staffInfo: {
         display: 'flex',alignItems:'center',justifyContent:'space-between',
@@ -84,7 +93,10 @@ export default makeStyles((theme) => ({
         },
       },
     boxSearchButton:{
-        "& .MuiButtonBase-root":{
+      marginTop: 4,
+      display: 'flex',
+      gap: 16,
+        '& .MuiButtonBase-root':{
           height:'32px !important',
           marginBottom:10,
         }
@@ -163,6 +175,17 @@ export default makeStyles((theme) => ({
         cursor: 'pointer',
     },
     stylePlaceHoler: {
-        color: "#C0C0C0 !important", fontStyle: 'italic'
+        color: '#C0C0C0 !important', fontStyle: 'italic'
+    },
+    boxFilter: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 8
+    },
+    textFilter: {
+      fontSize: 14,
+      fontWeight: 500,
+      color: colors.brandSecondC1000,
+      lineHeight: '150%',
     }
 }));

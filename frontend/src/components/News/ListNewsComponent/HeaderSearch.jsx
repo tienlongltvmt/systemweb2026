@@ -1,26 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { Grid, Box, Typography } from '@material-ui/core';
-import {
-    SelectOptionsFilter,
-    SelectFieldNoSearch,
-    SelectField,
-    RangeDateSelect,
-} from '@helpers/index';
-import useStyles from './styles';
-import { colors } from '@constants/colors';
-import { useSelector } from 'react-redux';
 import { renderModelByKey } from '@commons/utils';
-import { InputSearchComponent } from '@helpers';
 import SearchButton from '@helpers/GroupButton/SearchButton';
-import GroupButton from './GroupButton';
-import { LoadingHelper } from '@helpers/index';
-import Button from '@material-ui/core/Button';
-import { useForm } from 'react-hook-form';
-import { getUserInfoAruze } from '@commons/storage';
-import { useHistory } from 'react-router';
-import { PATH_ROUTE } from '@constants/pathRoute';
+import {
+  RangeDateSelect,
+  SelectOptionsFilter
+} from '@helpers/index';
+import { Box, Grid, Typography } from '@material-ui/core';
+import Select from '@newCommon/Select';
+import TextField from '@newCommon/TextField';
 import * as _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import GroupButton from './GroupButton';
+import useStyles from './styles';
+import {icons} from '@assets/index';
+import Button from '@newCommon/Button';
+import { colors } from '@constants/colors';
 
 const HeaderSearchComponent = (props) => {
     const {
@@ -36,6 +33,7 @@ const HeaderSearchComponent = (props) => {
         dataKindNews,
         dataNewUser,
         setCheckSaveFilter,
+        resetFilterWork,
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -91,19 +89,10 @@ const HeaderSearchComponent = (props) => {
             widthElement: 200,
         },
         {
-            id: 5,
-            data: 'listUserNews',
-            label: t('nguoi_tao'),
-            placeholder: t('chon_nguoi_tao'),
-            key: 'filter_user_created',
-            isSearch: true,
-            widthElement: 200,
-        },
-        {
             id: 6,
             data: [],
             label: t('ngay_tao'),
-            placeholder: t('chon_ngay_tao'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
             isSearch: false,
             key: 'date_created',
         },
@@ -111,7 +100,7 @@ const HeaderSearchComponent = (props) => {
             id: 7,
             data: [],
             label: t('ngay_dang'),
-            placeholder: t('chon_ngay_dang'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
             isSearch: false,
             key: 'date_submit',
         },
@@ -133,6 +122,7 @@ const HeaderSearchComponent = (props) => {
     const [listNewsStatusNoSearch, setListNewsStatusNoSearch] = useState([]);
     const [listKindNewsNoSearch, setListKindNewsNoSearch] = useState([]);
     const [listUserNewsNoSearch, setListUserNewsNoSearch] = useState([]);
+    const [isShowAdvancedSearch, setIsShowAdvancedSearch] = useState(false);
     //selector
     const listNewsState = dataNewsState;
     const listNewsStatus = dataNewsStatus;
@@ -200,7 +190,7 @@ const HeaderSearchComponent = (props) => {
     }, [dataSearch]);
 
     const handleDefaultOption = () => {
-        const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 5);
+        const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 8);
         const optionLeftTmp = optionsSelectFieldListNews.filter((item) => item?.id > 4);
         setCheckSaveFilter(optionTmp);
         setListSelect(optionTmp);
@@ -294,6 +284,7 @@ const HeaderSearchComponent = (props) => {
     };
 
     const handleChooseVisible = (value) => () => {
+        console.log('value', value);
         const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
         let newChecked = [...listSelect];
         if (currentIndex === -1) {
@@ -309,59 +300,102 @@ const HeaderSearchComponent = (props) => {
     };
 
     const renderDefaultValue = (key, value) => {
-        switch (key) {
-            default:
-                return value;
+        // Chỉ áp dụng cho các Select component, không phải TextField hoặc RangeDateSelect
+        if (key === 'key_word' || key === 'date_submit' || key === 'date_created') {
+            return value || '';
         }
+        
+        // Nếu value là null/undefined hoặc rỗng, trả về option "Tất cả"
+        if (!value || value === '') {
+            return { label: t('tat_ca'), value: '' };
+        }
+        // Nếu value đã là object có format {label, value} thì trả về nguyên
+        if (typeof value === 'object' && value.label && value.value) {
+            return value;
+        }
+        // Nếu value là string/number, tìm trong options để trả về object đúng format
+        const fieldConfig = optionsSelectFieldListNews.find(item => item.key === key);
+        if (fieldConfig) {
+            let options = [];
+            // Xử lý trường hợp data là array trực tiếp (như filter_hot_news)
+            if (Array.isArray(fieldConfig.data)) {
+                options = [{ label: t('tat_ca'), value: '' }, ...fieldConfig.data];
+            } else {
+                options = handleThreadData(fieldConfig.data, key);
+            }
+            if (Array.isArray(options)) {
+                const foundOption = options.find(opt => opt.value === value);
+                if (foundOption) {
+                    return foundOption;
+                }
+            }
+        }
+        return { label: t('tat_ca'), value: '' };
     };
 
     //choose
-    const handleChooseOptions = (key, value) => {
-        if (value?.value) {
+    const handleChooseOptions = (key, selectedOption) => {
+        // selectedOption có thể là null khi clear selection hoặc là option "Tất cả"
+        if (selectedOption?.value && selectedOption?.value !== '') {
             if (key == 'filter_state') {
                 const checkUnique = listNewsStateNoSearch.findIndex(
-                    (item) => item?.value == value?.value
+                    (item) => item?.value == selectedOption?.value
                 );
                 if (checkUnique == -1) {
-                    const dataTmp = listNewsStateNoSearch;
-                    dataTmp.push(value);
+                    const dataTmp = [...listNewsStateNoSearch];
+                    dataTmp.push(selectedOption);
                     setListNewsStateNoSearch(dataTmp);
                 }
             }
             if (key == 'filter_user_created') {
                 const checkUnique = listUserNewsNoSearch.findIndex(
-                    (item) => item?.value == value?.value
+                    (item) => item?.value == selectedOption?.value
                 );
                 if (checkUnique == -1) {
-                    const dataTmp = listUserNewsNoSearch;
-                    dataTmp.push(value);
+                    const dataTmp = [...listUserNewsNoSearch];
+                    dataTmp.push(selectedOption);
                     setListUserNewsNoSearch(dataTmp);
                 }
             }
         }
-        return handleChangeFilterWork(key, value);
+        // Truyền selectedOption object đầy đủ cho handleChangeFilterWork
+        // Nếu selectedOption là null (clear selection) hoặc option "Tất cả", truyền nguyên
+        return handleChangeFilterWork(key, selectedOption);
     };
 
     const handleThreadData = (key, keyField) => {
+        let options = [];
+        
         if (dataSearch?.key == 'filter_kind_of_news' && dataSearch?.key_word) {
-            return dataKindOfNews;
+            options = dataKindOfNews;
+        } else if (dataSearch?.key == 'filter_user_created' && dataSearch?.key_word) {
+            options = dataUser;
+        } else {
+            switch (key) {
+                case 'listStateNews':
+                    options = listNewsStateNoSearch;
+                    break;
+                case 'listStatusNews':
+                    options = listNewsStatusNoSearch;
+                    break;
+                case 'listkindNews':
+                    options = listKindNewsNoSearch;
+                    break;
+                case 'listUserNews':
+                    options = listUserNewsNoSearch;
+                    break;
+                default:
+                    options = [];
+            }
         }
-        if (dataSearch?.key == 'filter_user_created' && dataSearch?.key_word) {
-            return dataUser;
-        }
-        switch (key) {
-            case 'listStateNews':
-                return listNewsStateNoSearch;
-            case 'listStatusNews':
-                return listNewsStatusNoSearch;
-            case 'listkindNews':
-                return listKindNewsNoSearch;
-            case 'listUserNews':
-                return listUserNewsNoSearch;
-
-            default:
-                return key;
-        }
+        
+        // Thêm option "Tất cả" ở đầu tiên
+        const allOption = {
+            label: t('tat_ca'),
+            value: ''
+        };
+        
+        return [allOption, ...options];
     };
 
     useEffect(() => {
@@ -370,93 +404,128 @@ const HeaderSearchComponent = (props) => {
             setCheckSaveFilter(initFilter?.checkSaveView);
         }
     }, [initFilter]);
+
+    const onClickReset = () => {
+        // Reset các state local
+        setDataSearch({
+            key: '',
+            model: '',
+            key_word: '',
+        });
+
+        // Reset về trạng thái ban đầu của listSelect
+        const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 8);
+        setCheckSaveFilter(optionTmp);
+        setListSelect(optionTmp);
+
+        // Ẩn advanced search
+        setIsShowAdvancedSearch(false);
+
+        // Gọi hàm reset từ component cha để reset filterWork và gọi API
+        if (resetFilterWork) {
+            resetFilterWork();
+        }
+    }
+
     return (
         <div className={classes.headerContainer}>
-            <Typography className={classes.headerSearchTitle}>{t('danh_sach_bai_dang')}</Typography>
+            <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>
             <Grid container className={classes.headerSelect}>
-                <Box style={{ paddingBottom: 15 }}>
-                    <SelectOptionsFilter
-                        handleChooseOptions={handleChooseVisible}
-                        dataOptions={dataOptions}
-                        checkListItem={listSelect}
-                        isShowIconFilter
-                    />
+              <div>
+                <Box className={classes.BoxSearchInput}>
+                  <TextField
+                    label={'tên bài viết'}
+                    isShowIconSearch={false}
+                    placeholder={t('nhap_noi_dung_tim_kiem')}
+                    onChange={(event) => handleChangeFilterWork('key_word', event)}
+                    value={filterWork['key_word'] || ''}
+                  />
                 </Box>
-                <Box style={{ height: 35, display: 'flex', alignItems: 'centers' }}>
-                    <Typography style={{ fontSize: 16, fontWeight: '500', color: colors?.black }}>
-                        {t('bo_loc')}:&emsp;
-                    </Typography>
-                </Box>
+              </div>
                 {listSelect &&
                     Array.isArray(listSelect) &&
                     listSelect.map((item, index) =>
-                        item?.key === 'date_submit' || item?.key === 'date_created' ? (
-                            <div style={{ paddingBottom: 27, marginRight: 12 }}>
-                                <Typography style={{ paddingBottom: 7, paddingTop: 3 }}>
-                                    {item?.label}
-                                </Typography>
-                                <RangeDateSelect
-                                    sx={{ paddingTop: '5px' }}
-                                    keyField={item?.key}
-                                    getValueRangeDate={handleChangeFilterWork}
-                                    txtPlaceHolder={item?.placeholder}
-                                    valueDate={renderDefaultValue(item?.key, filterWork[item?.key])}
-                                />
+                        (item?.key === 'date_submit' || item?.key === 'date_created') ? (
+                            <div>
+                              {
+                                isShowAdvancedSearch ?
+                                  <>
+                                    <Typography className={classes.headerLabel}>
+                                      {item?.label}
+                                    </Typography>
+                                    <RangeDateSelect
+                                      sx={{ paddingTop: '5px' }}
+                                      keyField={item?.key}
+                                      getValueRangeDate={handleChangeFilterWork}
+                                      txtPlaceHolder={item?.placeholder}
+                                      valueDate={filterWork[item?.key] || null}
+                                    />
+                                  </>
+                                : <></>
+                              }
+
                             </div>
                         ) : item?.isSearch ? (
-                            <div style={{ marginRight: 12, paddingBottom: 10 }}>
-                                <Typography>{item?.label}</Typography>
-                                <SelectField
+                            <div className={classes.BoxSelectInput}>
+                                <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                                <Select
                                     name={item?.key}
-                                    length={isCheckScreen}
-                                    widthElement={item?.widthElement}
-                                    propStyles={{ marginRight: 12, paddingBottom: 10 }}
                                     placeholder={item?.placeholder}
-                                    data={handleThreadData(item?.data, item?.key)}
-                                    handleOnChange={handleChooseOptions}
-                                    defaultValue={renderDefaultValue(
+                                    options={handleThreadData(item?.data, item?.key)}
+                                    onChange={(selected) => handleChooseOptions(item?.key, selected)}
+                                    value={renderDefaultValue(
                                         item?.key,
                                         filterWork[item?.key]
                                     )}
-                                    handleInputChange={handleSearch}
-                                    isSearching={isLoadingSearch}
-                                    stylePlaceHoler={classes.stylePlaceHoler}
+                                    onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
+                                    isLoading={isLoadingSearch}
+                                    isSearchable={true}
                                 />
                             </div>
                         ) : (
-                            <div style={{ marginRight: 12, paddingBottom: 10 }}>
-                                <Typography>{item?.label}</Typography>
-                                <SelectFieldNoSearch
+                            <div className={classes.BoxSelectInput}>
+                                <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                                <Select
+                                    key={`${item?.key}-${JSON.stringify(item?.data)}`}
                                     name={item?.key}
-                                    length={isCheckScreen}
-                                    widthElement={item?.widthElement}
-                                    propStyles={{ marginRight: 12, paddingBottom: 10 }}
                                     placeholder={item?.placeholder}
-                                    data={item?.data}
-                                    handleOnChange={handleChangeFilterWork}
-                                    defaultValue={renderDefaultValue(
+                                    options={Array.isArray(item?.data) ? [
+                                        { label: t('tat_ca'), value: '' },
+                                        ...item?.data
+                                    ] : [{ label: t('tat_ca'), value: '' }]}
+                                    onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
+                                    value={renderDefaultValue(
                                         item?.key,
                                         filterWork[item?.key]
                                     )}
-                                    stylePlaceHoler={classes.stylePlaceHoler}
+                                    isSearchable={false}
                                 />
                             </div>
                         )
                     )}
-                <div style={{ width: 220, marginRight: 12, paddingBottom: 10 }}>
-                    <Box className={classes.BoxSearchInput} style={{ paddingTop: 14 }}>
-                        <InputSearchComponent
-                            isShowIconSearch={false}
-                            placeholder={t('nhap_noi_dung_tim_kiem')}
-                            onChangeSearch={(event) => handleChangeFilterWork('key_word', event)}
-                            value={renderDefaultValue('key_word', filterWork['key_word'])}
-                        />
-                    </Box>
-                </div>
-                <div style={{ paddingTop: 14 }} className={classes.boxSearchButton}>
-                    <SearchButton onClick={onClickSearch} style={{ padding: '0px !important' }} />
-                </div>
             </Grid>
+                  <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    paddingBottom: 32,
+                    borderBottom: `1px solid ${colors?.otherBorderC1}`,
+                    marginTop: isShowAdvancedSearch ? 20 : 0
+                  }}>
+                  <div className={classes.boxFilter} onClick={() => setIsShowAdvancedSearch(!isShowAdvancedSearch)}>
+                      <p className={classes.textFilter}>{isShowAdvancedSearch ? 'Thu gọn' : 'Tìm kiếm nâng cao'}</p>
+                      <img
+                        src={isShowAdvancedSearch ? icons?.altArrowUp : icons?.altArrowDown} width={20} height={20} />
+                  </div>
+                  <div className={classes.boxSearchButton}>
+                      <Button onClick={onClickReset} size='small' variant='outline' width={105}>
+                          <p className={classes.textSearchButton}>Làm mới</p>
+                      </Button>
+                      <Button onClick={onClickSearch} size='small' width={109}>
+                          <p className={classes.textSearchButton}>Tìm kiếm</p>
+                      </Button>
+                  </div>
+                </Box>
             <Box
                 style={{
                     display: 'flex',

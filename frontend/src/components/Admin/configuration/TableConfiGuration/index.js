@@ -14,6 +14,7 @@ import PaginationCustom from '../PaginationCustom/PaginationCustom';
 import { CollapseComponent, ListWork, TableComponent } from '@helpers/index';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { colors } from '@constants/colors';
 
 const TableConfiguration = (props) => {
     const {
@@ -114,15 +115,40 @@ const TableConfiguration = (props) => {
                                     'aria-label': 'select all desserts',
                                 }}
                                 sx={{
-                                    '& .MuiSvgIcon-root': { fontSize: 24 },
-                                    color: '#B3B3B3',
+                                    '& .MuiSvgIcon-root': { 
+                                        fontSize: 20,
+                                        borderRadius: '6px',
+                                        border: '2px solid',
+                                        borderColor: (rowCount > 0 && numSelected === rowCount) || (numSelected > 0 && numSelected < rowCount) ? '#1976d2' : '#B3B3B3',
+                                        backgroundColor: '#ffffff',
+                                        width: '20px',
+                                        height: '20px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    },
+                                    color: 'transparent',
                                     '&.Mui-checked': {
-                                        color: '#4F4F4F',
+                                        color: '#1976d2',
+                                        '& .MuiSvgIcon-root': {
+                                            borderColor: '#1976d2',
+                                            backgroundColor: '#ffffff',
+                                        },
                                     },
                                     '& .MuiCheckbox-indeterminate': {
-                                        color: '#4F4F4F !important',
-                                        background: '#4F4F4F !important',
+                                        color: '#1976d2',
+                                        '& .MuiSvgIcon-root': {
+                                            borderColor: '#1976d2',
+                                            backgroundColor: '#ffffff',
+                                        },
                                     },
+                                    '&:hover': {
+                                        backgroundColor: 'transparent',
+                                        '& .MuiSvgIcon-root': {
+                                            borderColor: (rowCount > 0 && numSelected === rowCount) || (numSelected > 0 && numSelected < rowCount) ? '#1976d2' : '#666666',
+                                        },
+                                    },
+                                    padding: '4px',
                                 }}
                             />
                         </TableCell>

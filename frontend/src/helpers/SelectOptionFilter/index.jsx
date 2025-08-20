@@ -16,6 +16,8 @@ function SelectOptionFilter(props) {
     const [anchorEl, setAnchorEl] = useState(null);
 
     const handleClick = (event) => {
+      handleChooseOptions(dataOptions[dataOptions.length - 1]);
+      handleChooseOptions(dataOptions[dataOptions.length - 2]);
         setAnchorEl(event.currentTarget);
     };
     const handleClose = () => {
@@ -42,11 +44,10 @@ function SelectOptionFilter(props) {
             }
             {
                 isShowIconFilter &&
-                <Button
-                    aria-describedby={id} variant='outlined' 
-                    className={classes.buttonFilter} onClick={handleClick}>
-                    <img className={classes.iconFilter} src={ icons.settingIcon}/>
-                </Button>
+                <div className={classes.boxFilter} onClick={handleClick}>
+                    <p className={classes.textFilter}>Tìm kiếm nâng cao</p>
+                    <img src={icons?.altArrowDown} width={20} height={20} />
+                </div>
             }
             
             {

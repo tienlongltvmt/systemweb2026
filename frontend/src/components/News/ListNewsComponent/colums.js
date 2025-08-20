@@ -108,28 +108,6 @@ export const columsProject = [
     },
     {
         id: 6,
-        key: nameColumns.userApproved,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 250,
-        label: 'nguoi_phe_duyet',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell>
-                    <TableCellIcon
-                        isAvatarCell={Boolean(item?.author_approve?.avatar)}
-                        contentCell={item?.author_approve?.email}
-                        iconCell={
-                            item?.author_approve?.avatar ? getAvatarUrl(item?.author_approve) : null
-                        }
-                    />
-                </TableCell>
-            );
-        },
-    },
-    {
-        id: 7,
         key: nameColumns.dateSubmit,
         numeric: true,
         disablePadding: false,
@@ -147,7 +125,7 @@ export const columsProject = [
         },
     },
     {
-        id: 8,
+        id: 7,
         key: nameColumns.statusNews,
         numeric: true,
         disablePadding: false,
@@ -167,7 +145,7 @@ export const columsProject = [
         },
     },
     {
-        id: 9,
+        id: 8,
         key: nameColumns.stateNews,
         numeric: true,
         disablePadding: false,
@@ -182,6 +160,28 @@ export const columsProject = [
                     >
                         {item?.status}
                     </Typography>
+                </TableCell>
+            );
+        },
+    },
+    {
+        id: 9,
+        key: nameColumns.userApproved,
+        numeric: true,
+        disablePadding: false,
+        minWidth: 250,
+        label: 'nguoi_phe_duyet',
+        render: (data) => {
+            const { item } = data;
+            return (
+                <TableCell>
+                    <TableCellIcon
+                        isAvatarCell={Boolean(item?.author_approve?.avatar)}
+                        contentCell={item?.author_approve?.email}
+                        iconCell={
+                            item?.author_approve?.avatar ? getAvatarUrl(item?.author_approve) : null
+                        }
+                    />
                 </TableCell>
             );
         },
