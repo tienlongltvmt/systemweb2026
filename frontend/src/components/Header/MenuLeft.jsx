@@ -271,18 +271,6 @@ function MenuLeft(props) {
                         width={open ? 184.23 : 47}
                     />
                 </IconButton>
-                {open && !isHelpOnline ? (
-                    <div>
-                        {isTablet && (
-                            <CloseIcon
-                                height={24}
-                                width={24}
-                                style={{ color: 'white' }}
-                                onClick={() => setIsVisibleDrawer(false)}
-                            />
-                        )}
-                    </div>
-                ) : null}
             </div>
             {open && <p className={classes.titleListMenu}>Danh mục</p>}
             <TreeView
