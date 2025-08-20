@@ -1,10 +1,9 @@
-/* ==== Layout tổng thể: 2 cột (main + sidebar) ==== */
 .page-layout {
     display: flex;
     width: 100%;
     min-height: 100%;
     gap: 32px;
-    overflow: auto;
+    overflow: visible;
     // Desktop
     flex-direction: row;
     align-items: flex-start;
@@ -29,7 +28,6 @@
     }
 }
 
-/* ==== Main content chứa banner, bài viết, video, tab... ==== */
 .main-content {
     display: flex;
     flex-direction: column;
@@ -45,56 +43,33 @@
     }
 }
 
-// .article-grid {
-//     display: grid;
-//     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-//     gap: 16px;
-
-//     @media (max-width: 1024px) {
-//         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-//         gap: 12px;
-//     }
-
-//     @media (max-width: 768px) {
-//         grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-//         gap: 10px;
-//     }
-
-//     @media (max-width: 480px) {
-//         grid-template-columns: 1fr;
-//         gap: 8px;
-//     }
-// }
-
 .article-grid {
     display: grid;
+    grid-template-columns: repeat(3, 1fr); // 3 cột đều nhau
     gap: 16px;
+    box-sizing: border-box;
 
-    @media (min-width: 1024px) {
-        grid-template-columns: repeat(3, 1fr); // ok trên desktop
+    @media (max-width: 1440px) {
+        grid-template-columns: repeat(3, 1fr);
     }
 
     @media (max-width: 1023px) {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(3 1fr);
+        overflow-x: scroll;
     }
 
     @media (max-width: 767px) {
         grid-template-columns: 1fr;
+        overflow-x: scroll;
     }
 }
 
 .article-item {
     width: 100%;
-
-    // @media (min-width: 1024px) and (max-width: 1199px) {
-    //     max-width: 50%; // 3 items / row
-    // }
-
-    // @media (min-width: 768px) and (max-width: 1023px) {
-    //     max-width: 50%; // 2 items / row
-    // }
-
-    // @media (max-width: 767px) {
-    //     max-width: 100%; // 1 item / row
-    // }
+    min-width: 0;
+}
+.article-item > * {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }

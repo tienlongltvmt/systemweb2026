@@ -477,8 +477,9 @@ export default makeStyles((theme) => ({
         alignItems: 'center',
     },
     '@media (max-width:900px)': {
-        appBarShift: {
-            width: '100%',
+        toolbarContainer: {
+          paddingLeft: '24px !important',
+          paddingRight: '24px !important',
         },
         drawerOpen: {
             display: 'none',

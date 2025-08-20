@@ -5,13 +5,13 @@ import './index.scss';
 
 const ArticleGrid = ({ data = [] }) => {
     return (
-        <>
+        <div className='article-grid'>
             {data.map((item) => (
                 <div key={item.id} className='article-item'>
                     <ContentCard variant={VARIANT_TYPE.VERTICAL} data={item} size={SIZE.MEDIUM} />
                 </div>
             ))}
-        </>
+        </div>
     );
 };
 

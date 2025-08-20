@@ -1,7 +1,7 @@
 import React from 'react';
 import './index.scss';
-import ContentCard from '../../../../newCommon/ContentCard';
-import { VARIANT_TYPE, SIZE } from '../../../../newCommon/ContentCard/constant';
+import ContentCard from '@newCommon/ContentCard';
+import { VARIANT_TYPE, SIZE } from '@newCommon/ContentCard/constant';
 
 const Sidebar = ({ data = [] }) => {
     return (

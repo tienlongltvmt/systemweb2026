@@ -16,10 +16,11 @@ const Button = ({
     disabled = false,
     icon,
     iconPosition = 'left',
-    style,
+    textColor,
     onClick,
     children,
     appendStyle,
+    width,
     type = 'button',
 }) => {
     const isIconOnly = !!icon && !children;
@@ -34,9 +35,9 @@ const Button = ({
                 { 'btn--icon-only': isIconOnly },
                 appendStyle
             )}
-            style={style}
+            style={{ color: textColor, width: width }}
             disabled={disabled}
-            onClick={onClick}
+            onClick={onClick || (() => {})}
         >
             {icon && iconPosition === 'left' && <span className='btn__icon'>{icon}</span>}
             {children && <span className='btn__text'>{children}</span>}

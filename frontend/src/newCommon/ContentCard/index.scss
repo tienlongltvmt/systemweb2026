@@ -19,7 +19,7 @@
         height: auto;
     }
 
-    // Laptop 15" trở xuống (~1440px)
+    // Laptop 15" trở xuống
     @media (max-width: 1440px) {
         gap: 14px;
 
@@ -29,7 +29,7 @@
         }
     }
 
-    // Laptop 13" (~1280px)
+    // Laptop 13"
     @media (max-width: 1280px) {
         gap: 12px;
 
@@ -38,13 +38,18 @@
         }
     }
 
+    // Tablet trở xuống ex mini 7
+    @media (max-width: 1024px) {
+        .content-card-image {
+            height: auto !important;
+            margin-bottom: 12px;
+        }
+    }
+
     // Tablet trở xuống
     @media (max-width: 768px) {
-        flex-direction: column;
-
         .content-card-image {
-            width: 100%;
-            height: auto;
+            height: auto !important;
             margin-bottom: 12px;
         }
     }
@@ -95,7 +100,6 @@
         width: 100%;
     }
 
-    // Common class có thể dùng lại ở ngoài
     .line-clamp-2 {
         display: -webkit-box;
         -webkit-line-clamp: 2;
@@ -143,6 +147,7 @@
     height: 100%;
     flex-direction: column;
     gap: 8px;
+    max-width: 100%;
 }
 
 .stat {

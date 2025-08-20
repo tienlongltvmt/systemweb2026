@@ -1,6 +1,6 @@
 .sidebar {
     position: sticky;
-    top: 0;
+    top: 20px;
     align-self: start;
     max-height: calc(100vh - 120px);
     overflow-y: auto;
@@ -8,7 +8,22 @@
     width: 416px;
     flex-shrink: 0;
 
+    @media (max-width: 1440px) {
+        width: 30%;
+        max-height: none;
+        margin-top: 24px;
+        padding-right: 0;
+    }
+
     @media (max-width: 1024px) {
+        position: static;
+        width: 100%;
+        max-height: none;
+        margin-top: 24px;
+        padding-right: 0;
+    }
+
+    @media (max-width: 900px) {
         position: static;
         width: 100%;
         max-height: none;

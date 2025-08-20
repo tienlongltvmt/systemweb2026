@@ -9,11 +9,8 @@ import ListContacts from './ListContacts';
 import { useForm } from 'react-hook-form';
 import { LoadingHelper } from '@helpers/';
 import { getUserInfoAruze } from '@commons/storage';
-import { commonApi } from '@services/apis/common';
-import { toastFail } from '@commons/utils';
 import * as _ from 'lodash';
 import { convertObjectValue } from '@constants/shared';
-import { Paper } from '@material-ui/core';
 import { handleCommon } from './actions';
 
 const UserContacts = () => {
@@ -47,17 +44,6 @@ const UserContacts = () => {
         method: 'get_contact_list',
     };
     const [dataFilter, setDataFilter] = useState(defaultFilter);
-    //
-    // useEffect(() => {
-    //     if(userInfo){
-    //         setValue('department_id',{
-    //             id:userInfo?.department_id,
-    //             label:userInfo?.department_code && userInfo?.department_name ? `[${userInfo?.department_code}]-${userInfo?.department_name}` : userInfo?.department_name,
-    //             value:userInfo?.department_id,
-    //         })
-    //         // setValue('department_id',userInfo?.department_id)
-    //     }
-    // },[])
     // prev save state field
     useEffect(() => {
         if (!_.isEmpty(state)) {
@@ -97,7 +83,6 @@ const UserContacts = () => {
         payload.value = handleRemoveEmptyValue(values);
         payload.data.params.filter_conditions = handleRemoveEmptyValue(data);
         payload.data.params.page = 1;
-        payload.data.params.limit = rowsPerPage;
         setDataFilter(payload);
         handlerApiCommon(payload);
         setPage(1);
@@ -126,13 +111,15 @@ const UserContacts = () => {
 
     const handleChangePage = async (e, value) => {
         setPage(value);
-        // const values = await handleRemoveEmptyValue(getValues());
         let payload;
         payload = { ...dataFilter };
-        // payload.data.params.filter_conditions = values;
-        payload.data.params.page = 1;
-        payload.data.params.limit = value * rowsPerPage;
-        handlerApiCommon(payload);
+        payload.data.params.page = value;
+
+        const response = await handleCommon(payload);
+        if (response && response.records) {
+            setData(prev => [...prev, ...response.records]);
+            setTotal(response.total_record);
+        }
     };
     const handleRemoveEmptyValue = (value) => {
         return _.pickBy(value, function (value, key) {
@@ -211,7 +198,6 @@ const UserContacts = () => {
                 />
                 <ListContacts
                     dataShow={data}
-                    rowsPerPage={rowsPerPage}
                     page={page}
                     handleChangePage={handleChangePage}
                     totalRecord={total}

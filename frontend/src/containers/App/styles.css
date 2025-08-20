@@ -1,46 +1,48 @@
+
 .Toastify__toast-container {
-    width: 320px;
+  width: 320px;
 }
 .Toastify__toast--default {
-    background: #fff;
-    color: #aaa;
+  background: #fff;
+  color: #aaa;
 }
 .Toastify__toast--info {
-    background: purple;
+  background: purple;
 }
 .Toastify__toast--success {
-    background: #e8f9f1;
+  background: #e8f9f1;
 }
 .Toastify__toast--warning {
-    background: #fdf1cc;
+  background: #fdf1cc;
 }
 .Toastify__toast--error {
-    background: #ffe0e0;
+  background: #ffe0e0;
 }
 
 @media screen and (min-width: 992px) {
-    .MuiPopover-paper {
-        max-height: 276px !important;
-    }
+  .MuiPopover-paper {
+    max-height: 276px !important;
+  }
 }
 :root {
-    --toastify-color-info: #fdf1cc;
+  --toastify-color-info: #fdf1cc;
 }
 .Toastify__toast--info {
-    background: #fdf1cc !important;
+  background: #fdf1cc !important;
 }
 .Toastify__toast-container--top-right {
-    top: 5em !important;
+  top: 5em !important;
 }
 .MuiPopover-paper {
-    max-width: 360px !important;
+  max-width: 360px !important;
 }
 
 body {
-    font-family: 'Roboto';
+  font-family: 'Roboto',
+            
 }
 
 p {
-    padding: 0;
-    margin: 0;
+  padding: 0;
+  margin: 0;
 }

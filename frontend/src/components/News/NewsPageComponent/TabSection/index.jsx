@@ -72,7 +72,6 @@ export default function TabSection({ tabInfo = [] }) {
                 width: '100%',
                 maxWidth: 840,
                 mx: 'auto',
-                px: 2,
                 pb: 4,
             }}
         >
@@ -92,7 +91,7 @@ export default function TabSection({ tabInfo = [] }) {
                         label={tab.name}
                         value={tab.id}
                         sx={{
-                            flex: tabInfo.length > 3 ? '0 0 auto' : '1 1 auto', // ép scroll nếu > 3
+                            flex: tabInfo.length > 3 ? '0 0 auto' : '1 1 auto',
                         }}
                     />
                 ))}

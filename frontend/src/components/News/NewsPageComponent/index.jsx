@@ -48,15 +48,13 @@ const NewsPageComponent = () => {
                             size={SIZE.LARGE}
                         />
                     )}
-                    <div className='article-grid'>
-                        <ArticleGrid data={normal_news.slice(1, 4)} />
-                    </div>
+                    <ArticleGrid data={normal_news.slice(1, 4)} />
                     <Divider />
                     <VideoCarousel data={video_news} />
                     <Divider />
                     <TabSection tabInfo={dataTabSection.DATA} />
                 </div>
-                <Sidebar data={hot_news} />
+                <Sidebar data={normal_news} />
             </div>
         </PageComponent>
     );

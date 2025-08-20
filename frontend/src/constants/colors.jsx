@@ -75,6 +75,8 @@ export const colors = {
     brandThirdC100: '#F6F6F6',
     textError: '#EA2727',
     brandMainC400: '#1C274C',
-    brandC1: '#BDC4D4'
+    brandC1: '#BDC4D4',
+    otherBorderC1: '#E3E3E3',
+    otherBorderC2: '#B3CFE7',
+    brandMainC600: '#7C8694'
 };
-
