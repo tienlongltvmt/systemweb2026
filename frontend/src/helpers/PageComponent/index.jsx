@@ -10,8 +10,12 @@ import useStyles from './styles';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import {getUserInfoAruze} from '@commons/storage';
 import Footer from '@components/Footer';
+import { useSelector } from 'react-redux';
 
 function PageComponent(props) {
+  const isMaxPc = window.innerWidth > 1920;
+  const isTablet = window.innerWidth < 1024;
+  const open = useSelector((state) => state.common.statusMenu);
     const {
         children,isDisablePadding, isDisableOverFlow, data, title, 
         status,showAll,onClickSave,handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX
@@ -52,7 +56,10 @@ function PageComponent(props) {
                                     }}
                                 >
                                     <div className={classes.componentPage}
-                                    style={{padding: paddingX ? paddingX : '0 60px'}}>         
+                                    style={{
+                                      padding: isMaxPc ? '0 calc(50vw - 950px)': paddingX ? paddingX : '0 60px',
+                                      width: open && isTablet ? '100vw' : 'unset'
+                                    }}>         
                                         <div>
                                           { children }
                                         </div>

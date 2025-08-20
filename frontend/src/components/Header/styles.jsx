@@ -1,6 +1,7 @@
 import { fade, makeStyles, Theme } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
 const drawerWidth = 312;
+const drawerWidthMobile = 250;
 
 const flexCenter = {
     display: 'flex',
@@ -95,7 +96,7 @@ export default makeStyles((theme) => ({
         height: 100,
     },
     closeAppbar: {
-        width: 'calc(100% - 103px)',
+        width: 'calc(100% - 103px) !important',
         background: colors.brandMainC1000,
         boxShadow: 'none',
     },
@@ -654,6 +655,28 @@ export default makeStyles((theme) => ({
       },
     },
     '@media (max-width: 1024px)': {
-
+      drawerOpen: {
+        width: drawerWidthMobile,
+      },
+      drawer: {
+        width: drawerWidthMobile,
+      },
+      appBarShift: {
+        width: `calc(100% - ${drawerWidthMobile}px)`,
+      },
+    },
+    '@media (max-width: 768px)': {
+      drawerOpen: {
+        width: '80.46%',
+      },
+      drawer: {
+        width: '80.46%',
+      },
+      appBarShift: {
+        width: 'calc(100% - 80.46%)',
+      },
+      openAppbar: {
+        width: '100vw'
+      }
     }
 }));

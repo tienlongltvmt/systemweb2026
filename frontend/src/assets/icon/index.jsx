@@ -284,6 +284,15 @@ import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
 import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
 import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
+import checkedApproveBtn from '@assets/icon/checkedApproveBtn.svg';
+import unCheckedApproveBtn from '@assets/icon/unCheckedApproveBtn.svg';
+import editBtn from '@assets/icon/editBtn.svg';
+import disableEditBtn from '@assets/icon/disableEditBtn.svg';
+import deleteBtn from '@assets/icon/deleteBtn.svg';
+import disableDeleteBtn from '@assets/icon/disableDeleteBtn.svg';
+import hiddenBtn from '@assets/icon/hiddenBtn.svg';
+import showBtn from '@assets/icon/showBtn.svg';
+
 
 const icons = {
     isp,
@@ -567,6 +576,14 @@ const icons = {
     emptyData,
     altArrowUp,
     altArrowDown,
+    checkedApproveBtn,
+    unCheckedApproveBtn,
+    editBtn,
+    disableEditBtn,
+    deleteBtn,
+    disableDeleteBtn,
+    hiddenBtn,
+    showBtn,
 };
 
 export default icons;

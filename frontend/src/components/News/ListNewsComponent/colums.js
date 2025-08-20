@@ -3,6 +3,8 @@ import { TableCell, Typography } from '@material-ui/core';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import { TableCellIconNew } from '@helpers';
 import TableCellIcon from '@helpers/TableCellIcon';
+import icons from '@assets/icon';
+import { colors } from '@constants/colors';
 
 export const nameColumns = {
     checkbox: 'checkbox',
@@ -18,24 +20,51 @@ export const nameColumns = {
     countView: 'count_view',
     countLike: 'count_like',
     countComment: 'count_comment',
+    action: 'action',
 };
 export const columsProject = [
+    {
+        id: 99,
+        key: nameColumns.action,
+        numeric: false,
+        disablePadding: false,
+        minWidth: 181,
+        label: '',
+        minHeight: 68,
+        render: (data, handleChangePage) => {
+            const { item } = data;
+            return (
+                <TableCell
+                    style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    align='left'
+                    onClick={() => handleChangePage(item.id)}
+                >
+                    <div style={{ display: 'flex', gap: 7 }}>
+                      <img src={icons.checkedApproveBtn} width={32} height={32} />
+                      <img src={icons.editBtn} width={32} height={32} />
+                      <img src={icons.deleteBtn} width={32} height={32} />
+                      <img src={icons.showBtn} width={32} height={32} />
+                    </div>
+                </TableCell>
+            );
+        },
+    },
     {
         id: 1,
         key: nameColumns.codeNews,
         numeric: false,
         disablePadding: false,
-        minWidth: 120,
+        minWidth: 175,
         label: 'ma',
         render: (data, handleChangePage) => {
             const { item } = data;
             return (
                 <TableCell
-                    style={{ cursor: 'pointer' }}
+                    style={{ cursor: 'pointer', color: colors.brandSecondC1000 }}
                     align='left'
                     onClick={() => handleChangePage(item.id)}
                 >
-                    {item.code}
+                  {item.code}
                 </TableCell>
             );
         },
