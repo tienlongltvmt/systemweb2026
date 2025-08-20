@@ -433,9 +433,12 @@ class InsiderNews(models.Model):
         _logger.info('Compress existing CDN image is done.')
 
     # API lấy loại tin tức
-    def get_kind_of_news(self):
+    def get_kind_of_news(self, front_page=False):
         data = []
-        kind_of_news = self.env['kind.of.news'].search([], order='sequence')
+        if front_page:
+            kind_of_news = self.env['kind.of.news'].search([('show_on_front_page', '=', True)], order='sequence')
+        else:
+            kind_of_news = self.env['kind.of.news'].search([], order='sequence')
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         for k in kind_of_news:
@@ -447,8 +450,8 @@ class InsiderNews(models.Model):
                 'is_competition': k.is_competition or False,
                 'links_name': k.links_name or '',
                 'links_url': k.links_url or '',
-                'banner': self.kind_of_news_id.banner_url,
-                # 'banner': k.banner or ''
+                'banner': k.banner_url or '',
+                'show_on_front_page': k.show_on_front_page
             })
 
         return {
