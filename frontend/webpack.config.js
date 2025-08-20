@@ -226,6 +226,7 @@ module.exports = {
             '@types': path.resolve(__dirname, './src/services/types'),
             '@i18n': path.resolve(__dirname, './src/i18n'),
             '@locales': path.resolve(__dirname, './src/locales'),
+            '@newCommon': path.resolve(__dirname, './src/newCommon'),
         },
     },
 };
