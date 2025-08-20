@@ -43,6 +43,7 @@ class ResUsers(models.Model):
             'statistical_all_request': ['sz_user_roles.res_permissions_general_general'],  # TODO: Deprecated - Need to remove
             'get_common_info': ['sz_user_roles.res_permissions_general_general'],
             'change_user_language': ['sz_user_roles.res_permissions_general_general'],
+            'update_user_avatar': ['sz_user_roles.res_permissions_general_general'],
         })
         return published_action_permissions
 

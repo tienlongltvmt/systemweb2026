@@ -72,3 +72,50 @@ class GetUserProfile(http.Controller):
                 'STATUS_CODE': '05'
             }
 
+    # Cập nhật avatar người dùng
+    @http.route(['/api/v1/update_user_avatar'], auth='public', type='json', save_session=False, methods=['POST'])
+    def update_user_avatar(self, data):
+        header_token = request.httprequest.headers.get('authorization')
+        try:
+            token = header_token.replace('Bearer ', '')
+            user = request.env['bas.token'].check_token(token)
+
+            request.env.user = user
+            request.env.uid = user.id
+        except Exception as e:
+            return {
+                'RESULT': 'ERROR',
+                'MESSAGE': e.args,
+                'STATUS_CODE': '01'
+            }
+        try:
+            # check quyền update avatar của user
+            if not request.env['res.users']._check_action_permission('update_user_avatar'):
+                return {
+                    'RESULT': 'ERROR',
+                    'MESSAGE': 'Permission Deny! Bạn không có quyền thực hiện hành động này!\n'
+                               'Cần có quyền `GENERAL_GENERAL`',
+                    'STATUS_CODE': '04'
+                }
+            if not data or not data.get('avatar'):
+                return {
+                    'RESULT': 'ERROR',
+                    'MESSAGE': 'Invalid data!',
+                    'STATUS_CODE': '05'
+                }
+            else:
+                user.write({'image_128': data.get('avatar')})
+            return {
+                'RESULT': _('SUCCESS'),
+                'MESSAGE': _('Cập nhật ảnh đại diện thành công!'),
+                'id': user.id,
+                'avatar_url': user.get_avatar_url(),
+                'STATUS_CODE': '00'
+            }
+        except Exception as e:
+            return {
+                'RESULT': 'ERROR',
+                'MESSAGE': e.args,
+                'STATUS_CODE': '05'
+            }
+
