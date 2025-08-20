@@ -59,7 +59,6 @@ const TinyMCEFieldCustom = (props) => {
         if (handleOnChange) handleOnChange(editor.targetElm.name, content, contentLengt, editor);
         return content;
     };
-    console.log('process.env.TINY_MCE_KEY', process.env.TINY_MCE_KEY);
     return (
         <Box
             className={clsx(
