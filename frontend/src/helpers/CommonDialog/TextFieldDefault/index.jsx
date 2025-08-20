@@ -58,6 +58,9 @@ const TextFieldCustom = (props) => {
     useEffect(() => {
         setText(textDefault);
     }, [textDefault]);
+    useEffect(() => {
+        setText(inputProps.value || '');
+    }, [inputProps.value]);
     const handleChange = (event) => {
         setText(event.target.value);
         handleOnChange(name, event.target.value);

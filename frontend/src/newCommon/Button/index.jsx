@@ -20,11 +20,13 @@ const Button = ({
     onClick,
     children,
     appendStyle,
+    type = 'button',
 }) => {
     const isIconOnly = !!icon && !children;
 
     return (
         <button
+            type={type}
             className={clsx(
                 'btn',
                 `btn--${variant}`,
