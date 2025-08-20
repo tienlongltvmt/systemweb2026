@@ -33,21 +33,14 @@ class GetUserProfile(http.Controller):
                                'Cần có quyền `REQUEST_GENERAL`',
                     'STATUS_CODE': '04'
                 }
-            gender = ''
-            if user.employee_id.gender == 'male':
-                gender = 'Nam'
-            elif user.employee_id.gender == 'female':
-                gender = 'Nữ'
-            else:
-                gender = ''
             profile = {
                 'uid': user.id,
                 'user_name': user.name or '',
                 'position': user.employee_id.job_id.name or '',
                 'mobile_phone': user.employee_id.mobile_phone or '',
                 'private_email': user.employee_id.private_email or '',
-                'gender': gender,
-                'birthday': user.employee_id.birthday.strftime('%d/%m/%Y') if user.employee_id and user.employee_id.birthday else '',
+                'gender': user.employee_id.gender,
+                'birthday': user.employee_id.birthday or '',
                 'personal_address': user.employee_id.personal_address or '',
                 'work_email': user.employee_id.work_email,
                 'user_code': user.employee_id.barcode or '',
