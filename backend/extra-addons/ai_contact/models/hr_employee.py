@@ -97,6 +97,7 @@ class HrEmployee(models.Model):
     rank_group_id = fields.Many2one('hr.employee.rank.group', string="Cấp nhân sự")
     department_code = fields.Char(compute='_compute_department_code', store=True)
     date_birthday = fields.Char(compute='_compute_birthday', store=True)
+    month_birthday = fields.Integer(compute='_compute_birthday', store=True)
 
     def _get_published_model_action(self):
         published_model_action = super(HrEmployee, self)._get_published_model_action()
@@ -138,8 +139,10 @@ class HrEmployee(models.Model):
         for rec in self:
             if not rec.birthday:
                 rec.date_birthday = ''
+                rec.month_birthday = False
                 continue
             rec.date_birthday = datetime.strftime(rec.birthday, '%m-%d')
+            rec.month_birthday = rec.birthday.month
 
     @api.onchange('rank_group_id')
     def _onchange_rank_group_id(self):
@@ -365,6 +368,7 @@ class HrEmployee(models.Model):
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
         birthday = filter_conditions.get('birthday', False)
+        month_birthday = filter_conditions.get('month_birthday', False)
 
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
@@ -374,6 +378,8 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
+        if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
+            domain.extend([('month_birthday', '=', month_birthday)])
         if phone:
             domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
         if email:
