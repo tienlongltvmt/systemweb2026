@@ -129,7 +129,6 @@ function Header(props) {
   const userInfoAzure = getUserInfoAruze();
   const dataUserInfo = getUserProfileLogin();
   const open = useSelector((state) => state.common.statusMenu);
-
   function handleDeleteToken(accessToken) {
     const { deleteTokenAzure } = getUserActionCreators;
     deleteTokenAzure({ access_token: accessToken });
@@ -336,7 +335,6 @@ function Header(props) {
   const isRouteNews =
     (location.pathname !== PATH_ROUTE.searchNews &&
       location.pathname?.split('/')[1] === 'news') ||
-      location.pathname?.split('/')[1] === 'news-post' ||
       location.pathname?.split('/')[1] === 'album-15years'
       ? true
       : false;
@@ -365,7 +363,7 @@ function Header(props) {
           position='fixed'
           className={clsx(classes.appBarShift, { [classes.closeAppbar]: !open })}
         >
-          <Toolbar className={classes.toolbarContainer}>
+          <Toolbar className={clsx(classes.toolbarContainer, { [classes.openAppbar]: open })}>
             {isHelpOnline && (
               <h2>
                 {' '}
