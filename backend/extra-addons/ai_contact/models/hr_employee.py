@@ -249,14 +249,6 @@ class HrEmployee(models.Model):
                 'is_main': is_main,
             })
 
-        gender = ''
-        if record.gender == 'male':
-            gender = 'Nam'
-        elif record.gender == 'female':
-            gender = 'Nữ'
-        else:
-            gender = ''
-
         data = {
             "job": job,
             "department": department,
@@ -264,7 +256,7 @@ class HrEmployee(models.Model):
             'code': record.barcode or '',
             'birthday': record.birthday or '',
             'date_join_company': record.date_join_company or '',
-            'gender': gender,
+            'gender': record.gender,
             'work_email': record.work_email or '',
             'private_email': record.private_email or '',
             'mobile_phone': record.mobile_phone or '',
@@ -450,7 +442,9 @@ class HrEmployee(models.Model):
         if position_id is not None:
             position = self.env['hr.employee.position'].search([('id', '=', position_id)])
             if not position:
-                return {'self': {}, 'manager': {}, 'children': []}
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
             employee = position.employee_id
             job = position.job_id
             department_id = position.department_id.id
@@ -460,7 +454,9 @@ class HrEmployee(models.Model):
         else:
             employee = self.env['hr.employee.public'].search([('id', '=', employee_id)])
             if not employee:
-                return {'self': {}, 'manager': {}, 'children': []}
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
             job = employee.job_id
             department_id = employee.department_id.id
             manager = employee.parent_id
@@ -473,7 +469,9 @@ class HrEmployee(models.Model):
             "manager" : self._prepare_employee_data_v2(manager, manager_job, mng_child_count),
             "children": children_data,
         }
-        return data
+        return {
+            'data': data
+        }
 
     def _prepare_employee_data_v2(self, employee, job=None, sub_count=0):
         if job is not None:

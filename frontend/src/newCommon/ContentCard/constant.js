@@ -8,3 +8,11 @@ export const STAT_TYPE = {
     LIKE: 'like',
     COMMENT: 'comment',
 };
+
+export const SIZE = {
+    SMALL: 'small',
+    MEDIUM: 'medium',
+    SECTION: 'section',
+    EXTRA: 'extra',
+    LARGE: 'large',
+};

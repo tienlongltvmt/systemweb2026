@@ -18,7 +18,7 @@ function PageComponent(props) {
   const open = useSelector((state) => state.common.statusMenu);
     const {
         children,isDisablePadding, isDisableOverFlow, data, title, 
-        status,showAll,onClickSave,handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX
+        status,showAll,onClickSave,handleSubmit, isHiddenFlowX, paddingX, isHiddenFlowY
     } = props;
     const classes = useStyles();
     const {loading} = icons;
