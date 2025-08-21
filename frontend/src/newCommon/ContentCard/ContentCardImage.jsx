@@ -1,13 +1,15 @@
 import React from 'react';
 import './index.scss';
 
-export default function ContentCardImage({ src, alt, width, height }) {
+export default function ContentCardImage({ src, alt, width, height, onClick }) {
     const style = {
-        width,
-        height,
+        maxWidth: width,
+        maxHeight: height,
         objectFit: 'cover',
         borderRadius: '8px',
     };
 
-    return <img className='content-card-image' src={src} alt={alt} style={style} />;
+    return (
+        <img className='content-card-image' src={src} alt={alt} style={style} onClick={onClick} />
+    );
 }

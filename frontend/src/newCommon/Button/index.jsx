@@ -5,7 +5,7 @@ import './index.scss';
 // ví dụ sdung
 /* <Button
   textColor="blue"
-  appendStyle={{ backgroundColor: 'yellow', borderRadius: '10px' }}
+  appendStyle='classProp'
 >
   Click me
 </Button> */

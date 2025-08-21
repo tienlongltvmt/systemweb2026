@@ -14,7 +14,7 @@ import Footer from '@components/Footer';
 function PageComponent(props) {
     const {
         children,isDisablePadding, isDisableOverFlow, data, title, 
-        status,showAll,onClickSave,handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX
+        status,showAll,onClickSave,handleSubmit, isHiddenFlowX, isHiddenFlowY
     } = props;
     const classes = useStyles();
     const {loading} = icons;
@@ -51,11 +51,8 @@ function PageComponent(props) {
                                         overflowY: 'auto',
                                     }}
                                 >
-                                    <div className={classes.componentPage}
-                                    style={{padding: paddingX ? paddingX : '0 60px'}}>         
-                                        <div>
-                                          { children }
-                                        </div>
+                                    <div className={classes.componentPage}>         
+                                        { children }
                                         <Footer />
                                     </div>
                                 </div>

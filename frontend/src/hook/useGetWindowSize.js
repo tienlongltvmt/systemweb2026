@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
 export const useGetWindowSize = () => {
-
     const [windowSize, setWindowSize] = useState([window.innerWidth, window.innerHeight]);
 
     useEffect(() => {
@@ -16,7 +15,7 @@ export const useGetWindowSize = () => {
         };
     });
 
-    const isTablet =  windowSize[0] < 900 ? true : false;
+    const isTablet = windowSize[0] < 1025 ? true : false;
 
-    return { windowSize , isTablet };
+    return { windowSize, isTablet };
 };
