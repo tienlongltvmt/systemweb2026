@@ -249,14 +249,6 @@ class HrEmployee(models.Model):
                 'is_main': is_main,
             })
 
-        gender = ''
-        if record.gender == 'male':
-            gender = 'Nam'
-        elif record.gender == 'female':
-            gender = 'Nữ'
-        else:
-            gender = ''
-
         data = {
             "job": job,
             "department": department,
@@ -264,7 +256,7 @@ class HrEmployee(models.Model):
             'code': record.barcode or '',
             'birthday': record.birthday or '',
             'date_join_company': record.date_join_company or '',
-            'gender': gender,
+            'gender': record.gender,
             'work_email': record.work_email or '',
             'private_email': record.private_email or '',
             'mobile_phone': record.mobile_phone or '',
