@@ -908,8 +908,10 @@ class InsiderNews(models.Model):
         total_record = self.search(domain, count=True)
 
         data = []
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
         for rec in insider_news_list:
-            result = rec._get_data_admin_list_insider_news()
+            result = rec._get_data_admin_list_insider_news(count_liked_data, count_comment_data)
             data.append(result)
 
         last_page = total_record <= offset + limit
@@ -950,10 +952,20 @@ class InsiderNews(models.Model):
         }
 
     # interface data admin page list
-    def _get_data_admin_list_insider_news(self):
+    def _get_data_admin_list_insider_news(self, count_liked_data, count_comment_data):
         lang = get_lang(self.env)
         liked = self.env['insider.news.liked'].search(
             [('news_id', '=', self.id), ('user_id', '=', self.env.user.id)])
+        count_liked = 0
+        count_comment = 0
+        for count in count_liked_data:
+            if count.get('news_id', 0) == self.id:
+                count_liked = count.get('total_likes', 0)
+                break
+        for count in count_comment_data:
+            if count.get('news_id', 0) == self.id:
+                count_comment = count.get('total_comments', 0)
+                break
         # count_liked = self.env['insider.news.liked'].search_count([('news_id', '=', self.id)])
         # count_comment = self.get_count_comment()
         # count_comment_parent = self.__get_count_comment_parent()
@@ -978,8 +990,8 @@ class InsiderNews(models.Model):
             'avatar': self.avatar_url,
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
-            # 'count_liked': count_liked,
-            # 'count_comment': count_comment,
+            'count_liked': count_liked,
+            'count_comment': count_comment,
             # 'count_comment_parent': count_comment_parent,
             'create_date': lang.get_format_datetime_for_api(self.create_date, type='datetime_format'),
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
