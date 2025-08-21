@@ -1225,13 +1225,15 @@ class InsiderNews(models.Model):
 
     # API các bài viết liên quan (lấy 5 bài)
     def get_new_insider_depend(self, id, kind_of_news_id):
-        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 5
+        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 3
         data = []
         depend_news = self.env['insider.news'].search(
             [('id', '!=', id), ('kind_of_news_id', '=', kind_of_news_id), ('state', '=', 'approved'),
              ('status', '=', 'public')], order='date_submit DESC', limit=count_news_depend)
+        count_liked_data = self._get_count_liked_data(depend_news.ids)
+        count_comment_data = self._get_count_comment_data(depend_news.ids)
         for i in depend_news:
-            data.append(i._get_data_sidebar_insider_news())
+            data.append(self._prepare_news_data(i, count_liked_data, count_comment_data))
         return {'records': data}
 
     # interface data sidebar
