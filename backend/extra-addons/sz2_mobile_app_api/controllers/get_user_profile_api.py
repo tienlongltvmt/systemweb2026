@@ -41,6 +41,7 @@ class GetUserProfile(http.Controller):
                 'private_email': user.employee_id.private_email or '',
                 'gender': user.employee_id.gender,
                 'birthday': user.employee_id.birthday or '',
+                'date_join_company': user.employee_id.date_join_company or '',
                 'personal_address': user.employee_id.personal_address or '',
                 'work_email': user.employee_id.work_email,
                 'user_code': user.employee_id.barcode or '',
