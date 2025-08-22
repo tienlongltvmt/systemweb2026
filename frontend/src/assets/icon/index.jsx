@@ -293,6 +293,8 @@ import disableDeleteBtn from '@assets/icon/disableDeleteBtn.svg';
 import hiddenBtn from '@assets/icon/hiddenBtn.svg';
 import showBtn from '@assets/icon/showBtn.svg';
 import verified from '@assets/icon/verified.svg';
+import userGroupRounded from '@assets/icon/userGroupRounded.svg';
+import emailButton from '@assets/icon/emailButton.svg';
 
 
 const icons = {
@@ -586,6 +588,8 @@ const icons = {
     hiddenBtn,
     showBtn,
     verified,
+    userGroupRounded,
+    emailButton,
 };
 
 export default icons;

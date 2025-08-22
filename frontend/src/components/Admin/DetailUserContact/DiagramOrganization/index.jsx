@@ -1,192 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { Avatar, Grid, Popover, Button, Box, Tooltip, CircularProgress } from '@material-ui/core';
-import './styles.scss';
-import { getDataDiagram } from './actions';
 import images from '@assets/images';
 import { getAvatarUrl } from '@constants/shared';
 import { useHistory } from 'react-router';
 import { getUserInfoAruze } from '@commons/storage';
 import { useParams, useLocation } from 'react-router';
 import useStyles from './styles';
+import { icons } from '@assets/index';
 
-const PopoverComponent = (props) => {
-    const { anchorEl, setAnchorEl, data } = props;
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
-    const open = Boolean(anchorEl);
-    const id = open ? 'simple-popover' : undefined;
-    return (
-        <div>
-            <Popover
-                id={id}
-                open={open}
-                anchorEl={anchorEl}
-                onClose={handleClose}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'right',
-                }}
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                }}
-            >
-                <div className='popover-container'>
-                    <Grid container style={{ marginBottom: 16 }}>
-                        <Grid item md={2}>
-                            <Avatar
-                                alt=''
-                                src={data ? getAvatarUrl(data) : images?.avatarDefault}
-                                className='avatar-popover'
-                            />
-                        </Grid>
-                        <Grid item md={10}>
-                            <span
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 16,
-                                    color: '#000000',
-                                    fontWeight: 600,
-                                    lineHeight: '19px',
-                                }}
-                            >
-                                {data?.name}
-                            </span>
-                            <br />
-                            <span
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 12,
-                                    color: '#7E7E7E',
-                                    fontWeight: 400,
-                                    lineHeight: '14px',
-                                }}
-                            >
-                                {data?.job?.name}
-                            </span>
-                        </Grid>
-                    </Grid>
-                    <Grid container style={{ marginBottom: 16 }}>
-                        <Grid item md={10}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                Cấp dưới trực tiếp
-                            </div>
-                        </Grid>
-                        <Grid item md={2}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                {data?.sub_count}
-                            </div>
-                        </Grid>
-                    </Grid>
-                    <Grid
-                        container
-                        style={{
-                            marginBottom: 16,
-                            paddingBottom: 16,
-                            borderBottom: '1px solid #D8D8D8',
-                        }}
-                    >
-                        <Grid item md={10}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                Cấp dưới gián tiếp
-                            </div>
-                        </Grid>
-                        <Grid item md={2}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                {data?.sub_count}
-                            </div>
-                        </Grid>
-                    </Grid>
-                    <Grid container style={{ marginBottom: 16 }}>
-                        <Grid item md={10}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                Tổng
-                            </div>
-                        </Grid>
-                        <Grid item md={2}>
-                            <div
-                                style={{
-                                    fontFamily: 'Roboto',
-                                    fontSize: 14,
-                                    color: '#000000',
-                                    fontWeight: 400,
-                                    lineHeight: '16px',
-                                }}
-                            >
-                                {data?.sub_count}
-                            </div>
-                        </Grid>
-                    </Grid>
-                </div>
-            </Popover>
-        </div>
-    );
-};
-
-function DiagramOrganization() {
+function DiagramOrganization({ dataDiagram, loading }) {
+    const DEFAULT_VIEW_CHILDREN_SIZE = 6;
     const history = useHistory();
-    const [dataDiagram, setDataDiagram] = useState();
-    const [loading, setLoading] = useState(false);
-    const login = getUserInfoAruze()?.login;
-    const { id } = useParams();
-    const location = useLocation();
-    const { state } = location;
+    const [visibleCount, setVisibleCount] = useState(DEFAULT_VIEW_CHILDREN_SIZE);
+    const { state } = useLocation;
     const classes = useStyles();
+
     const self = dataDiagram?.self;
     const manager = dataDiagram?.manager || {};
     const children = dataDiagram?.children || [];
 
-    const [dataPopover, setDataPopover] = useState();
-
-    const [anchorEl, setAnchorEl] = useState(null);
-
-    const payload = {
-        login: login,
-        params: {
-            employee_id: +id,
-        },
-    };
+    // Reset khi dữ liệu thay đổi
+    useEffect(() => {
+        setVisibleCount(DEFAULT_VIEW_CHILDREN_SIZE);
+    }, [dataDiagram]);
 
     const onViewDetail = (id) => {
         history.push({
@@ -198,20 +34,15 @@ function DiagramOrganization() {
         });
     };
 
-    const handleDataDiagram = async () => {
-        setLoading(true);
-        const data = await getDataDiagram(payload);
-        setDataDiagram(data);
-        setLoading(false);
+    const handleViewMore = () => {
+        setVisibleCount((prev) => prev + DEFAULT_VIEW_CHILDREN_SIZE);
     };
 
-    useEffect(() => {
-        handleDataDiagram();
-    }, [id]);
+    const visibleChildren = children.slice(0, visibleCount);
 
     return (
         <Grid item>
-            <Box className={classes.wrapper} pr={2} py={2}>
+            <Box className={classes.wrapper}>
                 <div className={classes.body}>
                     <div className={classes.header}>
                         <span>Sơ đồ tổ chức</span>
@@ -223,8 +54,9 @@ function DiagramOrganization() {
                     ) : (
                         <>
                             {manager?.id ? (
-                                <div className={classes.listWithLine}>
-                                    <div className={`${classes.level} ${classes.managerNode}`}>
+                                <div className={classes.wrapperNode}>
+                                    <div className={`${classes.level} ${classes.noLineNode}`}
+                                         onClick={() => onViewDetail(manager?.id)}>
                                         <Avatar
                                             alt=''
                                             src={
@@ -235,92 +67,84 @@ function DiagramOrganization() {
                                             className={classes.avatar}
                                         />
                                         <div className={classes.content}>
-                                            <div
-                                                onClick={() => onViewDetail(manager?.id)}
-                                                className={classes.title}
-                                            >
+                                            <div className={classes.title}>
                                                 {manager?.name}
                                             </div>
                                             <div className={classes.subTitle}>
                                                 {manager?.job?.name}
                                             </div>
                                         </div>
-                                        <div>
+                                        <div className={classes.userGroupRounded}>
+                                            <img src={icons?.userGroupRounded} width={18} height={18} />
                                             {manager?.sub_count}
                                         </div>
                                     </div>
-                                    <div className={classes.listWithLine}>
-                                        <div>
-                                            <div className={`${classes.level} ${classes.selfNode}`} >
-                                                <Avatar
-                                                    alt=''
-                                                    src={
-                                                        self?.avatar
-                                                            ? getAvatarUrl(self)
-                                                            : images?.avatarDefault
-                                                    }
-                                                    className={classes.avatar}
-                                                />
-                                                <div className={classes.content}>
-                                                    <div
-                                                        onClick={() =>
-                                                            onViewDetail(self?.id)
-                                                        }
-                                                        className={classes.title}
-                                                    >
-                                                        {self?.name}
-                                                    </div>
-                                                    <div className={classes.subTitle}>
-                                                        {self?.job?.name}
-                                                    </div>
+                                    <div className={classes.wrapperNodeLevel}>
+                                        <div className={`${classes.level} ${classes.selfNode}`}
+                                             onClick={() => onViewDetail(self?.id)}>
+                                            <Avatar
+                                                alt=''
+                                                src={
+                                                    self?.avatar
+                                                        ? getAvatarUrl(self)
+                                                        : images?.avatarDefault
+                                                }
+                                                className={classes.avatar}
+                                            />
+                                            <div className={classes.content}>
+                                                <div className={classes.title}>
+                                                    {self?.name}
                                                 </div>
-                                                {self?.sub_count !== 0 ? (
-                                                    <div>
-                                                        {self?.sub_count}
-                                                    </div>
-                                                ) : null}
+                                                <div className={classes.subTitle}>
+                                                    {self?.job?.name}
+                                                </div>
                                             </div>
-                                            <div className={classes.listWithLine}>
-                                                {children &&
-                                                Array.isArray(children) &&
-                                                children.length > 0
-                                                    ? children.map((item) => (
-                                                          <div className={classes.level} key={item?.id}>
-                                                              <Avatar
-                                                                  alt=''
-                                                                  src={
-                                                                      item ? getAvatarUrl(item) : images?.avatarDefault
-                                                                  }
-                                                                  className={classes.avatar}
-                                                              />
-                                                              <div className={classes.content}>
-                                                                  <div
-                                                                      onClick={() =>
-                                                                          onViewDetail(item?.id)
-                                                                      }
-                                                                      className={classes.title}
-                                                                  >
-                                                                      {item?.name}
-                                                                  </div>
-                                                                  <div className={classes.subTitle}>
-                                                                      {item?.job?.name}
-                                                                  </div>
+                                            {self?.sub_count !== 0 ? (
+                                                <div className={classes.userGroupRounded}>
+                                                    <img src={icons?.userGroupRounded} width={18} height={18} />
+                                                    {self?.sub_count}
+                                                </div>
+                                            ) : null}
+                                        </div>
+                                        <div className={`${classes.wrapperNodeLevel} ${classes.verticalLine}`}>
+                                            {visibleChildren &&
+                                            Array.isArray(visibleChildren) &&
+                                            visibleChildren.length > 0
+                                                ? visibleChildren.map((item) => (
+                                                      <div className={`${classes.level} ${classes.childrenNode}`}
+                                                           key={item?.id}
+                                                           onClick={() => onViewDetail(item?.id)}>
+                                                          <Avatar
+                                                              alt=''
+                                                              src={
+                                                                  item ? getAvatarUrl(item) : images?.avatarDefault
+                                                              }
+                                                              className={classes.avatar}
+                                                          />
+                                                          <div className={classes.content}>
+                                                              <div className={classes.title}>
+                                                                  {item?.name}
                                                               </div>
-                                                              {item?.sub_count !== 0 ? (
-                                                                  <div>
-                                                                      {item?.sub_count}
-                                                                  </div>
-                                                              ) : null}
+                                                              <div className={classes.subTitle}>
+                                                                  {item?.job?.name}
+                                                              </div>
                                                           </div>
-                                                      ))
-                                                    : null}
-                                            </div>
+                                                          {item?.sub_count !== 0 ? (
+                                                              <div className={classes.userGroupRounded}>
+                                                                  <img src={icons?.userGroupRounded} width={18} height={18} />
+                                                                  {item?.sub_count}
+                                                              </div>
+                                                          ) : null}
+                                                      </div>
+                                                  ))
+                                                : null}
                                         </div>
                                     </div>
                                 </div>
                             ) : (
-                                <div className={classes.listWithLine}>
-                                    <div className={`${classes.level} ${classes.selfNode}`}>
+                                <div className={classes.wrapperNode}>
+                                    <div className={`${classes.level} ${classes.selfNode} ${classes.noLineNode}`}
+                                         onClick={() => onViewDetail(self?.id)}>
                                         <Avatar
                                             alt=''
                                             src={
@@ -331,10 +155,7 @@ function DiagramOrganization() {
                                             className={classes.avatar}
                                         />
                                         <div className={classes.content}>
-                                            <div
-                                                onClick={() => onViewDetail(self?.id)}
-                                                className={classes.title}
-                                            >
+                                            <div className={classes.title}>
                                                 {self?.name}
                                             </div>
                                             <div className={classes.subTitle}>
@@ -342,17 +163,19 @@ function DiagramOrganization() {
                                             </div>
                                         </div>
                                         {self?.sub_count !== 0 ? (
-                                            <div>
+                                            <div className={classes.userGroupRounded}>
+                                                <img src={icons.userGroupRounded} width={18} height={18} />
                                                 {self?.sub_count}
                                             </div>
                                         ) : null}
                                     </div>
-                                    <div className={classes.listWithLine}>
-                                        {children &&
-                                        Array.isArray(children) &&
-                                        children.length > 0
-                                            ? children.map((item) => (
-                                                  <div className={classes.level} key={item?.id}>
+                                    <div className={classes.wrapperNodeLevel}>
+                                        {visibleChildren &&
+                                        Array.isArray(visibleChildren) &&
+                                        visibleChildren.length > 0
+                                            ? visibleChildren.map((item) => (
+                                                  <div className={classes.level} key={item?.id}
+                                                       onClick={() => onViewDetail(item?.id)}>
                                                       <Avatar
                                                           alt=''
                                                           src={
@@ -363,12 +186,7 @@ function DiagramOrganization() {
                                                           className={classes.avatar}
                                                       />
                                                       <div className={classes.content}>
-                                                          <div
-                                                              onClick={() =>
-                                                                  onViewDetail(item?.id)
-                                                              }
-                                                              className={classes.title}
-                                                          >
+                                                          <div className={classes.title}>
                                                               {item?.name}
                                                           </div>
                                                           <div className={classes.subTitle}>
@@ -376,7 +194,8 @@ function DiagramOrganization() {
                                                           </div>
                                                       </div>
                                                       {item?.sub_count !== 0 ? (
-                                                          <div>
+                                                          <div className={classes.userGroupRounded}>
+                                                              <img src={icons?.userGroupRounded} width={18} height={18} />
                                                               {item?.sub_count}
                                                           </div>
                                                       ) : null}
@@ -386,14 +205,14 @@ function DiagramOrganization() {
                                     </div>
                                 </div>
                             )}
+                            {children.length > visibleCount && (
+                                <div className={classes.viewMore} onClick={handleViewMore}>
+                                    <p>Xem thêm</p>
+                                    <img src={icons?.altArrowDown} width={20} height={20} />
+                                </div>
+                            )}
                         </>
                     )}
-
-                    <PopoverComponent
-                        anchorEl={anchorEl}
-                        setAnchorEl={setAnchorEl}
-                        data={dataPopover}
-                    />
                 </div>
             </Box>
         </Grid>

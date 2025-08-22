@@ -18,12 +18,18 @@ import * as settingCommonAction from '@actions/settingCommon';
 import icons from '@assets/icon';
 import { GENDER_LABELS } from '@constants/gender';
 import { MARITAL_STATUS_LABELS } from '@constants/maritalStatus';
+import { Select, MenuItem } from '@mui/material';
+import clsx from 'clsx';
+import { getDataDiagram } from './DiagramOrganization/actions';
 
 const DetailUserContact = () => {
     const classes = useStyles();
     const { id } = useParams();
     const [dataDetail, setDataDetail] = useState();
     const [isLoading, setIsLoading] = useState(false);
+    const [dataDiagram, setDataDiagram] = useState(null);
+    const [selectedPosition, setSelectedPosition] = useState('');
+    const [open, setOpen] = useState(false);
     const login = getUserInfoAruze()?.login;
     const dispatch = useDispatch();
     useEffect(() => {
@@ -36,6 +42,15 @@ const DetailUserContact = () => {
             handlerApiCommon(payload);
         }
     }, [id]);
+
+    useEffect(() => {
+        if (dataDetail?.positions?.length) {
+            if (!selectedPosition) {
+                const mainPos = dataDetail.positions.find(p => p.is_main) || dataDetail.positions[0];
+                setSelectedPosition(mainPos.id);
+            }
+        }
+    }, [dataDetail]);
 
     useEffect(() => {
         if(dataDetail) {
@@ -51,32 +66,64 @@ const DetailUserContact = () => {
         }
     }, [dataDetail, dispatch, id]);
 
-    const handlerApiCommon = (payload) => {
+    const handlerApiCommon = async (payload) => {
         setIsLoading(true);
-        commonApi(payload)
-            .then((res) => {
-                const { data = {} } = res;
-                if (data?.result?.RESULT === 'SUCCESS') {
-                    setDataDetail(data?.result?.DATA?.DATA);
-                } else {
-                    toastFail(
-                        data?.result?.MESSAGE
-                            ? data?.result?.MESSAGE
-                            : 'Lấy chi tiết nhân viên thất bại'
-                    );
-                }
-            })
-            .catch((err) => {
-                const { data = {} } = err;
-                const { error = {} } = data;
+        try {
+            const res = await commonApi(payload);
+            const { data = {} } = res;
 
-                toastFail(
-                    error?.result.MESSAGE
-                        ? error?.result.MESSAGE
-                        : 'Đã có lỗi xảy ra khi lấy chi tiết nhân viên'
-                );
-            })
-            .finally(() => setIsLoading(false));
+            if (data?.result?.RESULT === 'SUCCESS') {
+                const detail = data?.result?.DATA?.DATA || {};
+                setDataDetail(detail);
+
+                if (detail?.positions?.length) {
+                    const mainPos = detail.positions.find(p => p.is_main) || detail.positions[0];
+                    const payloadDiagram = {
+                        login: login,
+                        params: {
+                            employee_id: +id,
+                            position_id: mainPos?.id,
+                        },
+                    };
+
+                    const diagramData = await getDataDiagram(payloadDiagram);
+                    setDataDiagram(diagramData || {});
+                }
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Lấy chi tiết nhân viên thất bại');
+            }
+        } catch (err) {
+            const { data = {} } = err;
+            const { error = {} } = data;
+            toastFail(error?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy chi tiết nhân viên');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const CustomArrowIcon = (props) => {
+        return <img src={icons.arrowDown} alt="arrowDown"
+                    className={clsx(classes.arrowDown, open && classes.iconOpen)} />;
+    };
+
+    const handleChangePosition = async (event) => {
+        const positionId = event.target.value;
+        setSelectedPosition(positionId);
+
+        const payloadDiagram = {
+            login: login,
+            params: {
+                employee_id: +id,
+                position_id: positionId,
+            },
+        };
+
+        try {
+            const diagramData = await getDataDiagram(payloadDiagram);
+            setDataDiagram(diagramData || {});
+        } catch (error) {
+            toastFail('Lỗi khi lấy sơ đồ với position mới');
+        }
     };
 
     return (
@@ -96,10 +143,24 @@ const DetailUserContact = () => {
                         <img src={icons.verified} alt="verified" className={classes.verifiedIcon} />
                     </Box>
                     <Box className={classes.positionRow}>
-                        <Typography className={classes.position}>
-                            {dataDetail?.job?.name} - {dataDetail?.department_id?.name}
-                        </Typography>
-                        <button className={classes.btnEmail}>Gửi email</button>
+                        {dataDetail?.positions?.length > 0 && (
+                            <Select
+                                value={selectedPosition}
+                                onChange={handleChangePosition}
+                                className={classes.customSelectPosition}
+                                open={open}
+                                onOpen={() => setOpen(true)}
+                                onClose={() => setOpen(false)}
+                                IconComponent={CustomArrowIcon}
+                            >
+                                {dataDetail.positions.map((pos) => (
+                                    <MenuItem key={pos.id} value={pos.id}>
+                                        {`${pos.job_name} - ${pos.department_name}`}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        )}
+                        <LinkOutlook email={dataDetail?.work_email} customClass={classes.emailButton}/>
                     </Box>
                 </Box>
 
@@ -122,7 +183,7 @@ const DetailUserContact = () => {
                         <Box className={classes.infoCard}>
                             <Typography className={classes.sectionTitle}>Thông tin công việc</Typography>
                             <ItemView title="Loại hợp đồng" text={dataDetail?.contract_type} />
-                            <ItemView title="Chức danh" text={dataDetail?.job?.name} />
+                            <ItemView title="Chức danh" text={dataDiagram?.self?.job?.name} />
                             <ItemView title="Ngày vào công ty" text={convertDateToShow(dataDetail?.date_join_company)} />
                             <ItemView title="Địa chỉ làm việc" text={dataDetail?.address_office} />
                         </Box>
@@ -130,7 +191,7 @@ const DetailUserContact = () => {
 
                     {/* Right: Diagram */}
                     <Grid item className={classes.rightCol}>
-                        <DiagramOrganization />
+                        <DiagramOrganization dataDiagram={dataDiagram} loading={isLoading} />
                     </Grid>
                 </Grid>
             </Box>
@@ -169,8 +230,15 @@ export const ItemLinkOutlook = ({ title = '', email = '' }) => {
     );
 };
 
-export const LinkOutlook = ({ email }) => {
+export const LinkOutlook = ({ email, customClass = '' }) => {
     const mailtoHref = `mailto:${email}?subject=SendMail&body=Description`;
 
-    return <a href={mailtoHref} style={{overflowWrap: 'break-word'}}>{email}</a>;
+    if(customClass){
+        return <a href={mailtoHref} className={customClass}>
+                    <img src={icons.emailButton} alt="email-icon" />
+                    <p>Gửi email</p>
+               </a>;
+    } else {
+        return <a href={mailtoHref} style={{overflowWrap: 'break-word'}}>{email}</a>;
+    }
 };

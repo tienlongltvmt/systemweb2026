@@ -4,75 +4,80 @@ export default makeStyles((theme) => ({
     wrapper: {
         width: '100%',
         height: '100%',
-        position: 'relative'
+        position: 'relative',
+        paddingTop: 8,
     },
     body: {
         background: '#fff',
         borderRadius: '12px',
         overflowY: 'auto',
         maxHeight: 'calc(100vh - 200px)',
-        padding: '12px'
     },
     header: {
+        fontSize: 18,
         fontWeight: 600,
-        fontSize: '16px',
-        marginBottom: '10px'
+        color: '#151515',
+        paddingBottom: 8,
     },
-    listWithLine: {
+    wrapperNode: {
+        margin:0,
+    },
+    wrapperNodeLevel: {
         position: 'relative',
-        margin: 0,
-        '& > div': {
-            position: 'relative',
-            paddingLeft: '30px',
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                left: '20px',
-                width: '1px',
-                height: '100%',
-                borderLeft: '1px solid #ccc'
-            },
-            '&:first-child::before': {
-                height: '50%'
-            },
-            '&:last-child::before': {
-                height: '50%'
-            }
-        }
+        paddingLeft: 40,
     },
     level: {
+        position: 'relative',
         display: 'flex',
         alignItems: 'center',
+        minHeight: 50,
+        marginBottom: 8,
         background: '#F6F6F6',
-        borderRadius: '10px',
-        padding: '8px 12px',
-        marginBottom: '8px',
+        borderRadius: 10,
+        padding: '7px 12px',
         cursor: 'pointer',
         transition: '0.2s',
-        position: 'relative',
-        '&:hover': {
-            background: '#F9F1DA'
-        },
+        '&:hover': { background: '#F9F1DA' },
         '&::before': {
+            content: '""',
             position: 'absolute',
-            top: '50%',
-            content:'""',
-            left: '-10px',
-            width: '10px',
-            height: '1px',
-            borderTop: '1px solid #ccc'
+            top: '-15%',
+            left: -16,
+            width: 15,
+            height: 35,
+            borderBottom: '1px solid #E3E3E3',
+            borderLeft: '1px solid #E3E3E3',
+            borderBottomLeftRadius: 28,
+            pointerEvents: 'none',
         }
     },
-    managerNode:{
-        composes: '$level',
+    verticalLine:{
         '&::before': {
-            content: 'none',
+            content: '""',
+            position: 'absolute',
+            left: 20,
+            top: -8,
+            height: '90%',
+            borderLeft: '1px solid #E3E3E3',
+            pointerEvents: 'none',
         }
+    },
+    noLineNode: {
+        composes: '$level',
+        '&::before': { display: 'none' }
     },
     selfNode: {
         background: '#E6F1FE',
         border: '1px solid #cdd9ff',
+    },
+    childrenNode: {
+        composes: '$level',
+        '&::before': {
+            height: 30,
+            top: 0,
+            left: -20,
+            width: 20,
+        }
     },
     avatar: {
         width: '36px',
@@ -105,13 +110,24 @@ export default makeStyles((theme) => ({
         color: '#fff'
     },
     viewMore: {
-        textAlign: 'center',
-        marginTop: '10px'
+        marginTop: '10px',
+        display: 'flex',
+        justifyContent: 'center',
+        gap: 5,
+        cursor: 'pointer',
+        color: '#005FAF',
     },
     loadingBox: {
         display: 'flex',
         justifyContent: 'center',
         alignItems: 'center',
         height: '200px'
+    },
+    userGroupRounded:{
+        display:'flex',
+        gap: 2,
+        color: '#97A3B2',
+        fontSize: 14,
+        fontWeight: 400,
     }
 }));

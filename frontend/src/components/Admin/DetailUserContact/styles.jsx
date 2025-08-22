@@ -51,21 +51,65 @@ export default makeStyles((theme) => ({
         alignItems: 'center',
         gap: 16,
         marginTop: 4,
+        '& .MuiInputBase-root': {
+            borderRadius: '28px',
+        },
     },
-    position: {
-        fontSize: 14,
-        color: '#666',
+    customSelectPosition: {
+        '& .MuiSelect-select': {
+            fontSize: '14px',
+            backgroundColor: '#fff',
+            color: '#151515',
+            padding: '8px 12px',
+            borderRadius: '28px',
+        },
+        '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#ccc',
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#1976d2',
+        },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#1976d2',
+        },
     },
-    btnEmail: {
+    arrowDown: {
+        width: '9px',
+        height: '5px',
+        pointerEvents: 'none',
+        position: 'absolute',
+        right: '12px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+    },
+    iconOpen: {
+        transform: 'rotate(180deg)',
+        transition: '0.3s',
+        top: '40%',
+    },
+    emailButton: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
         backgroundColor: '#005FAF',
         color: '#fff',
-        border: 'none',
-        borderRadius: 8,
-        padding: '8px 16px',
-        cursor: 'pointer',
+        borderRadius: '28px',
+        padding: '10px 20px',
+        textTransform: 'none',
+        fontSize: '14px',
         fontWeight: 500,
-        maxWidth: 144,
-        maxHeight: 44
+        textDecoration: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        '&:hover': {
+            backgroundColor: '#005bb5',
+            textDecoration: 'none',
+            color: '#fff',
+        },
+        '& img': {
+            width: '20px',
+            height: '20px',
+        },
     },
     body: {
         display: 'grid',
