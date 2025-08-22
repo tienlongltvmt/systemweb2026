@@ -293,7 +293,7 @@ export const API_REQUEST_REQUEST_NEW = `${API_END_POINT}/v2/common/request.reque
 export const API_REQUEST_REQUEST_DETAIL_NEW = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api`;
 export const API_REQUEST_REQUEST_DETAIL_INSPECTING = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api_inspecting`;
 // danh ba
-export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart`;
+export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart_v2`;
 export const API_GET_DATA_TABLE = `${API_END_POINT}/v2/common/bas.project.management/get_statistical_table`;
 // new api call detail request rating
 export const API_DEATAIL_REQUEST_RATING = `${API_END_POINT}/v2/common/request.request/get_data_for_waiting_rate_detail_api`;

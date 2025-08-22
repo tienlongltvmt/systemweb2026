@@ -12,6 +12,9 @@ import { getUserInfoAruze } from '@commons/storage';
 import * as _ from 'lodash';
 import { convertObjectValue } from '@constants/shared';
 import { handleCommon } from './actions';
+import * as settingCommonAction from '@actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useDispatch } from 'react-redux';
 
 const UserContacts = () => {
     const classes = useStyles();
@@ -22,6 +25,7 @@ const UserContacts = () => {
     const [rowsPerPage, setRowsPerPage] = useState(12);
     const [total, setTotal] = useState();
     const [typeView, setTypeView] = useState('grid'); //grid or list
+    const dispatch = useDispatch();
     // constant
     const login = getUserInfoAruze()?.login;
     const userInfo = getUserInfoAruze();
@@ -44,6 +48,18 @@ const UserContacts = () => {
         method: 'get_contact_list',
     };
     const [dataFilter, setDataFilter] = useState(defaultFilter);
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/' },
+            { label: 'Danh bạ', path: PATH_ROUTE.userContacts }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
     // prev save state field
     useEffect(() => {
         if (!_.isEmpty(state)) {
