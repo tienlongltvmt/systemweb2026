@@ -22,6 +22,7 @@ import { convertDataList } from '@constants/shared';
 import moment from 'moment';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 const FORMAT_DATE_SUBMIT = 'YYYY-MM-DD';
 const SearchNewsComponent = () => {
     // const
@@ -45,6 +46,9 @@ const SearchNewsComponent = () => {
     let params = queryString.parse(location.search);
     const userInfo = getUserInfoAruze();
     const { t } = useTranslation();
+    const { isTablet } = useGetWindowSize();
+
+    console.log('SearchNewsComponent');
     //
     const [paramSearch, setParamSearch] = useState({
         loading: false,
@@ -67,99 +71,16 @@ const SearchNewsComponent = () => {
         },
     });
 
-    const [isSearching, setIsSearching] = useState(false);
-
     const [listKindNews, setListKindNews] = useState([]);
-
-    const [dataSearchKindNews, setDataSearchKindNews] = useState([]);
 
     const [dataView, setDataView] = useState({
         records: [],
         total: 0,
     });
 
-    // list selection kind news
-    const convertListKindNews = listKindNews?.length > 0 ? convertDataList(listKindNews, true) : [];
-
-    const dataOptionKindNews =
-        dataSearchKindNews?.length > 0
-            ? convertDataList(dataSearchKindNews, true)
-            : convertListKindNews;
-
-    //click search input
-    const handleClickSearch = () => {
-        fetchData(paramSearch);
-    };
-    // change input search
-    const handleChangeSearch = (e) => {
-        const data = paramSearch;
-
-        data.params.filter_conditions.keyword = e.target.value;
-
-        setParamSearch(data);
-    };
-
-    const onChangeSearch = () => {};
-
-    const onChangeKindNews = (e) => {
-        const data = paramSearch;
-
-        data.params.filter_conditions.kind_of_news_id = e && e?.id ? +e?.id : false;
-
-        data.value['kind_of_news_id_label'] = e?.label ? e?.label : '';
-
-        setParamSearch(data);
-    };
-
-    const getRangerDate = (e, value) => {
-        const data = paramSearch;
-
-        data.params.filter_conditions.date_submit =
-            value?.length > 0
-                ? [value?.[0].format(FORMAT_DATE_SUBMIT), value?.[1].format(FORMAT_DATE_SUBMIT)]
-                : [];
-        data.value['data_submit'] = value;
-
-        setParamSearch(data);
-    };
-
-    const handleChangePage = (_, e) => {
-        const data = paramSearch;
-        data.params.page = e;
-        setParamSearch((old) => {
-            return {
-                ...old,
-                params: {
-                    ...old.params,
-                    page: e,
-                },
-            };
-        });
-        fetchData(data);
-    };
-
-    const handleChangeRowsPerPage = (e) => {
-        const data = paramSearch;
-
-        data.params.limit = e.target.value;
-        data.params.page = 1;
-
-        setParamSearch(data);
-
-        fetchData(data);
-    };
-
-    const handleTotalPage = (totalRecord, rowsPerPage) => {
-        let newTotalPage = Math.floor(totalRecord / rowsPerPage);
-        if (Math.floor(totalRecord % rowsPerPage) > 0) {
-            newTotalPage += 1;
-        }
-        return newTotalPage !== 0 ? newTotalPage : 1;
-    };
-
     useEffect(() => {
-        fetchDataSelection();
-        reset();
+        // fetchDataSelection();
+        // reset();
     }, []);
 
     useEffect(() => {
@@ -168,7 +89,7 @@ const SearchNewsComponent = () => {
             console.log(data, 'data');
             setParamSearch(data);
 
-            fetchData(data);
+            // fetchData(data);
         }
     }, [location]);
 
@@ -261,24 +182,7 @@ const SearchNewsComponent = () => {
                 });
             });
     };
-    const clickSearch = () => {
-        const searchParams = serialize(paramSearch.params);
 
-        const searchFilter = serialize(paramSearch.params.filter_conditions);
-
-        const { kind_of_news_id_label } = paramSearch?.value;
-
-        history.push({
-            pathname: PATH_ROUTE.searchNews,
-            search:
-                searchParams +
-                '&' +
-                searchFilter +
-                '&' +
-                'kind_of_news_id_label=' +
-                kind_of_news_id_label,
-        });
-    };
     const fetchDataSelection = (data) => {
         const payload = {
             data: {
@@ -295,7 +199,7 @@ const SearchNewsComponent = () => {
                 const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
                 if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
                     const { DATA: list = [] } = DATA;
-                    setDataSearchKindNews(list);
+                    // setDataSearchKindNews(list);
                     if (Array.isArray(listKindNews) && listKindNews?.length <= 0) {
                         setListKindNews(list);
                     }
@@ -312,14 +216,14 @@ const SearchNewsComponent = () => {
                 console.log(error, '<<<------error');
             })
             .finally(() => {
-                setIsSearching(false);
+                // setIsSearching(false);
             });
     };
 
     useEffect(() => {
         const listener = (event) => {
             if (event.code === 'Enter' || event.code === 'NumpadEnter') {
-                fetchData(paramSearch);
+                // fetchData(paramSearch);
                 event.preventDefault();
             }
         };
@@ -329,59 +233,15 @@ const SearchNewsComponent = () => {
         };
     }, []);
 
-    const serialize = (obj) => {
-        return Object.keys(obj)
-            .map((key) => `${key}=${encodeURIComponent(obj[key])}`)
-            .join('&');
-    };
-
-    const checkShowKeyWord = useMemo(() => {
-        return params.keyword;
-    }, [paramSearch, params]);
+    const totalSearchResult = 120;
+    const searchText = 'xxx';
     return (
-        <PageComponent>
-            <div className='root-search'>
-                <div className='search'>
-                    <Typography className='search-heading'>{t('tim_kiem')}</Typography>
-                    <TextField
-                        name='keyword'
-                        placeholder={t('tim_kiem')}
-                        InputProps={{
-                            startAdornment: (
-                                <img
-                                    position='start'
-                                    src={icons.search}
-                                    alt=''
-                                    onClick={handleClickSearch}
-                                />
-                            ),
-                        }}
-                        control={control}
-                        className='search-btn'
-                        onChange={_.debounce(handleChangeSearch, 300)}
-                        defaultValue={checkShowKeyWord}
-                    />
-                    <div className='search-group'>
-                        <RangeDateSelect
-                            sx={{ paddingTop: '5px' }}
-                            keyField={'date'}
-                            getValueRangeDate={getRangerDate}
-                            value={paramSearch.value.date_submit}
-                        />
-                        <SelectFieldDefault
-                            isNoLabel={false}
-                            placeholder='Nhóm tin'
-                            handleChange={onChangeKindNews}
-                            isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 100)}
-                            control={control}
-                            dataOption={isSearching ? [] : dataOptionKindNews}
-                            name='kind_of_news_id'
-                        />
-                        <Button className='search-group__btn' onClick={clickSearch}>
-                            {t('tim_kiem')}
-                        </Button>
-                    </div>
+        <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
+            <div className='root-search' style={{ marginTop: '30px' }}>
+                <div className='title-page'>Kết quả tìm kiếm</div>
+                <div className='result-search'>
+                    {totalSearchResult} kết quả tìm kiếm theo "
+                    <span className='searchText'>{searchText}"</span>
                 </div>
                 <div className='view-list'>
                     {paramSearch.loading && (
@@ -405,16 +265,6 @@ const SearchNewsComponent = () => {
                                 />
                             );
                         })}
-                </div>
-                <div className='search navigate'>
-                    <PaginationCustom
-                        handleChangePage={handleChangePage}
-                        totalRecord={dataView.total}
-                        handleChangeRowsPerPage={handleChangeRowsPerPage}
-                        page={paramSearch.params.page}
-                        rowsPerPage={paramSearch.params.limit}
-                        count={handleTotalPage(dataView.total, paramSearch.params.limit)}
-                    />
                 </div>
             </div>
         </PageComponent>
