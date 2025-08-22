@@ -8,18 +8,16 @@ const Sidebar = ({ data = [] }) => {
         <div className='sidebar'>
             <h3 className='sidebar-title'>Bài viết nổi bật</h3>
             <ul className='sidebar-post-list'>
-                {data?.length &&
+                {data?.length > 0 &&
                     data.map((item, index) => {
                         const variant =
                             index === 0 ? VARIANT_TYPE.VERTICAL : VARIANT_TYPE.HORIZONTAL;
                         const size = index === 0 ? SIZE.EXTRA : SIZE.SMALL;
                         return (
-                            <ContentCard
-                                key={item.id || index}
-                                variant={variant}
-                                data={item}
-                                size={size}
-                            />
+                            <li key={item.id || index} className='sidebar-post-item'>
+                                <ContentCard variant={variant} data={item} size={size} />
+                                <div className='divider' />
+                            </li>
                         );
                     })}
             </ul>

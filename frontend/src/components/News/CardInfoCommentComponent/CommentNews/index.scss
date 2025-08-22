@@ -1,5 +1,5 @@
-html{
-font-family: 'Roboto';
+html {
+    font-family: 'Roboto';
 }
 .news-comment {
     display: flex;
@@ -10,11 +10,11 @@ font-family: 'Roboto';
         z-index: 10000;
     }
     .more-comments {
-        font-family: "Roboto";
+        font-family: 'Roboto';
         font-style: normal;
         color: #ffb300;
         cursor: pointer;
-        background: #DCDCDC;
+        background: #dcdcdc;
         border-radius: 10px;
         padding: 0 20px;
         margin: 0 20px;
@@ -54,7 +54,7 @@ font-family: 'Roboto';
                     border-left: 1px solid #a2a5b5;
                     border-bottom: 1px solid #a2a5b5;
                     width: 29px;
-                    border-radius: 0 0 0 8px;                ;
+                    border-radius: 0 0 0 8px;
                     height: 100%;
                     min-height: 130px;
                 }
@@ -88,11 +88,11 @@ font-family: 'Roboto';
                     display: flex;
                 }
 
-                & > .treeview__info{
+                & > .treeview__info {
                     ul {
                         padding-left: 34px;
                     }
-                } 
+                }
             }
         }
         // Treeview Components
@@ -111,14 +111,15 @@ font-family: 'Roboto';
                 display: inline-block;
                 position: relative;
             }
-            img{
+            img {
                 width: 36px;
                 height: 36px;
                 border-radius: 50%;
             }
-            .treeview__info{
+            .treeview__info {
+                // background-color: red;
                 width: 100%;
-                .info-head{
+                .info-head {
                     display: flex;
                     gap: 4px;
                 }
@@ -126,8 +127,8 @@ font-family: 'Roboto';
             .title {
                 font-family: 'Roboto';
                 font-style: normal;
-                font-weight: 500;
-                font-size: 14px;
+                font-weight: 600;
+                font-size: 16px;
                 line-height: 19px;
                 color: #000000;
 
@@ -135,10 +136,12 @@ font-family: 'Roboto';
                     text-decoration: underline;
                 }
             }
-            .paper-info{
+            .paper-info {
+                background: #f6f6f6;
                 margin-right: 12px;
                 padding: 8px 16px;
-                box-shadow: 0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32);
+                box-shadow: 0px -0.7px 0.45px rgba(17, 41, 63, 0.14),
+                    0px 0.8px 2.5px rgba(17, 41, 63, 0.32);
                 border-radius: 10px;
                 display: flex;
                 flex-direction: column;
@@ -178,16 +181,15 @@ font-family: 'Roboto';
                 // text-overflow: ellipsis;
                 // word-break: break-word;
                 display: flex;
-                gap:12px;
+                gap: 12px;
                 margin-top: 2px;
-                .reply{
+                .reply {
                     font-family: 'Roboto';
-                    font-style: normal;
-                    font-weight: 600;
-                    font-size: 12px;
+                    font-weight: 400;
+                    font-size: 16px;
                     line-height: 20px;
-                    color: #505050;
                     cursor: pointer;
+                    color: var(--Brand-Second-C1000, #005faf);
                 }
                 .time-line {
                     font-family: 'Roboto';
@@ -195,9 +197,8 @@ font-family: 'Roboto';
                     font-weight: 400;
                     font-size: 12px;
                     line-height: 20px;
-                    color: #7E7E7E;
+                    color: #7e7e7e;
                 }
-                
             }
             .info-reply {
                 display: flex;
@@ -211,7 +212,7 @@ font-family: 'Roboto';
                 gap: 11px;
                 padding-top: 12px;
                 cursor: pointer;
-                img{
+                img {
                     width: 16px;
                     height: 16px;
                 }
@@ -221,25 +222,25 @@ font-family: 'Roboto';
     .add-comment {
         display: flex;
         gap: 13px;
-        padding: 8px 24px;
+        padding: 40px 24px 40px 24px;
         align-items: center;
-        img{
+        img {
             width: 36px;
             height: 36px;
             border-radius: 50%;
         }
-        .MuiBox-root{
+        .MuiBox-root {
             width: 100%;
             height: 36px;
         }
-        .MuiOutlinedInput-root{
+        .MuiOutlinedInput-root {
             height: 36px;
         }
-        .MuiInputBase-root{
+        .MuiInputBase-root {
             height: 36px;
-            input{
+            input {
                 padding: 14px 20px;
-                &::placeholder{
+                &::placeholder {
                     font-weight: 400;
                     font-size: 14px;
                     line-height: 19px;
@@ -251,13 +252,28 @@ font-family: 'Roboto';
         }
         .MuiFormControl-root {
             width: 100%;
-            background: #FFFFFF;
-            border: 1px solid #C3C3C3;
+            background: #ffffff;
+            border: 1px solid #c3c3c3;
             border-radius: 12px;
         }
         // .MuiOutlinedInput-notchedOutline {
-            // border: none;
-            // outline: none;
+        // border: none;
+        // outline: none;
         // }
     }
+}
+
+.titleComment {
+    color: #000000;
+    font-family: 'Inter';
+    font-size: 16px !important;
+    font-weight: 600 !important;
+    line-height: 150%; /* 24px */
+}
+
+.titleTimeLine {
+    color: #7c8694;
+    font-family: 'Inter';
+    font-size: 14px;
+    font-weight: 400;
 }
