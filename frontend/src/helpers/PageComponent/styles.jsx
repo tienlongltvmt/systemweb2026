@@ -20,14 +20,14 @@ export default makeStyles((theme) => ({
         fontSize: 16,
     },
     containerPage :{
-        marginTop:  100,
-        height:  window.innerHeight - 100,
+        marginTop:  65,
+        height:  window.innerHeight - 65,
         backgroundColor: colors.brandMainC1000,
         overflow:'auto',
     },
     containerPageAll: {
-        marginTop:  100,
-        height:  window.innerHeight - 100,
+        marginTop:  65,
+        height:  window.innerHeight - 65,
         backgroundColor: colors.brandMainC1000,
         overflow:'auto',     
         display:'relative',
@@ -35,11 +35,8 @@ export default makeStyles((theme) => ({
     },
     componentPage:{
         backgroundColor:  colors.white,
+        padding: 16,
         borderBottomLeftRadius: 24,
-        minHeight: 'calc(100vh - 100px)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
     },
     '@media (max-width: 1115px)': {
         componentPage: {

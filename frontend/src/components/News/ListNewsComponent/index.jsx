@@ -20,6 +20,7 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import _ from 'lodash';
+import { colors } from '@constants/colors';
 
 const ListNewsComponent = (props) => {
     const [listSelect, setListSelect] = useState([]);
@@ -493,22 +494,50 @@ const ListNewsComponent = (props) => {
                 <TableCell padding='checkbox' classes={classes.TableCell}>
                     <div style={{ display: 'flex' }}>
                         <Checkbox
-                            color='primary'
                             checked={isItemSelected}
                             inputProps={{
                                 'aria-label': 'select all desserts',
                             }}
+                            labelStyle={{color: 'white'}}
+                            iconStyle={{fill: 'red'}}
                             sx={{
-                                '& .MuiSvgIcon-root': { fontSize: 24 },
-                                color: '#B3B3B3',
-                                '&.Mui-checked': {
-                                    color: '#4F4F4F',
-                                },
-                                '& .MuiCheckbox-indeterminate': {
-                                    color: '#4F4F4F !important',
-                                    background: '#4F4F4F !important',
-                                },
-                            }}
+                              height: 24,
+                              width: 24,
+                              '& .MuiSvgIcon-root': { 
+                                  fontSize: 20,
+                                  borderRadius: '6px',
+                                  border: '2px solid',
+                                  borderColor: '#1976d2',
+                                  backgroundColor: '#ffffff',
+                                  width: '20px',
+                                  height: '20px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                              },
+                              color: 'transparent',
+                              '&.Mui-checked': {
+                                  color: '#1976d2',
+                                  '& .MuiSvgIcon-root': {
+                                      borderColor: '#1976d2',
+                                      backgroundColor: '#ffffff',
+                                  },
+                              },
+                              '& .MuiCheckbox-indeterminate': {
+                                  color: '#1976d2',
+                                  '& .MuiSvgIcon-root': {
+                                      borderColor: '#1976d2',
+                                      backgroundColor: '#ffffff',
+                                  },
+                              },
+                              '&:hover': {
+                                  backgroundColor: 'transparent',
+                                  '& .MuiSvgIcon-root': {
+                                      borderColor: '#1976d2',
+                                  },
+                              },
+                              padding: '4px',
+                          }}
                         />
                     </div>
                 </TableCell>
@@ -651,6 +680,20 @@ const ListNewsComponent = (props) => {
         setLoading(false);
     };
 
+    const resetFilterWork = () => {
+        const initialFilterWork = {
+            login: userInfoAruze.login,
+            params: {
+                limit: 20,
+                page: 1,
+                filter_conditions: {},
+            },
+        };
+        setFilterWork(initialFilterWork);
+    };
+
+    console.log('dataNews', dataNews)
+
     return (
         <PageComponent showAll onClickSave={onClickSave}>
             <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
@@ -667,6 +710,7 @@ const ListNewsComponent = (props) => {
                 dataNewUser={dataNewUser}
                 setCheckSaveFilter={setCheckSaveFilter}
                 initFilter={location?.state}
+                resetFilterWork={resetFilterWork}
             />
             <TableConfiguration
                 hasCheckBox={true}

@@ -433,9 +433,12 @@ class InsiderNews(models.Model):
         _logger.info('Compress existing CDN image is done.')
 
     # API lấy loại tin tức
-    def get_kind_of_news(self):
+    def get_kind_of_news(self, front_page=False):
         data = []
-        kind_of_news = self.env['kind.of.news'].search([], order='sequence')
+        if front_page:
+            kind_of_news = self.env['kind.of.news'].search([('show_on_front_page', '=', True)], order='sequence')
+        else:
+            kind_of_news = self.env['kind.of.news'].search([], order='sequence')
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         for k in kind_of_news:
@@ -447,8 +450,8 @@ class InsiderNews(models.Model):
                 'is_competition': k.is_competition or False,
                 'links_name': k.links_name or '',
                 'links_url': k.links_url or '',
-                'banner': self.kind_of_news_id.banner_url,
-                # 'banner': k.banner or ''
+                'banner': k.banner_url or '',
+                'show_on_front_page': k.show_on_front_page
             })
 
         return {
@@ -905,8 +908,10 @@ class InsiderNews(models.Model):
         total_record = self.search(domain, count=True)
 
         data = []
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
         for rec in insider_news_list:
-            result = rec._get_data_admin_list_insider_news()
+            result = rec._get_data_admin_list_insider_news(count_liked_data, count_comment_data)
             data.append(result)
 
         last_page = total_record <= offset + limit
@@ -947,10 +952,20 @@ class InsiderNews(models.Model):
         }
 
     # interface data admin page list
-    def _get_data_admin_list_insider_news(self):
+    def _get_data_admin_list_insider_news(self, count_liked_data, count_comment_data):
         lang = get_lang(self.env)
         liked = self.env['insider.news.liked'].search(
             [('news_id', '=', self.id), ('user_id', '=', self.env.user.id)])
+        count_liked = 0
+        count_comment = 0
+        for count in count_liked_data:
+            if count.get('news_id', 0) == self.id:
+                count_liked = count.get('total_likes', 0)
+                break
+        for count in count_comment_data:
+            if count.get('news_id', 0) == self.id:
+                count_comment = count.get('total_comments', 0)
+                break
         # count_liked = self.env['insider.news.liked'].search_count([('news_id', '=', self.id)])
         # count_comment = self.get_count_comment()
         # count_comment_parent = self.__get_count_comment_parent()
@@ -975,8 +990,8 @@ class InsiderNews(models.Model):
             'avatar': self.avatar_url,
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
-            # 'count_liked': count_liked,
-            # 'count_comment': count_comment,
+            'count_liked': count_liked,
+            'count_comment': count_comment,
             # 'count_comment_parent': count_comment_parent,
             'create_date': lang.get_format_datetime_for_api(self.create_date, type='datetime_format'),
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
@@ -1210,13 +1225,15 @@ class InsiderNews(models.Model):
 
     # API các bài viết liên quan (lấy 5 bài)
     def get_new_insider_depend(self, id, kind_of_news_id):
-        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 5
+        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 3
         data = []
         depend_news = self.env['insider.news'].search(
             [('id', '!=', id), ('kind_of_news_id', '=', kind_of_news_id), ('state', '=', 'approved'),
              ('status', '=', 'public')], order='date_submit DESC', limit=count_news_depend)
+        count_liked_data = self._get_count_liked_data(depend_news.ids)
+        count_comment_data = self._get_count_comment_data(depend_news.ids)
         for i in depend_news:
-            data.append(i._get_data_sidebar_insider_news())
+            data.append(self._prepare_news_data(i, count_liked_data, count_comment_data))
         return {'records': data}
 
     # interface data sidebar

@@ -54,18 +54,14 @@ export default RangeDateSelect;
 const DatePickerCustom =(props)=>{
     const {openCalendar, value,placeholder}= props;
     const classes = useStyles();
-    let from = value[0] && !(value[0] === 'undefined') ? `${value[0]}` : '';
-    let to = value[1] && !(value[1] === 'undefined') ? `${value[1]}` : '';
-
-    const valueSelect = from && to ? from + ' ~ ' + to : from;
 
     return(
         <Input className={classes?.containerSelect}
             disableUnderline={true}
             placeholder={placeholder}
-            value={valueSelect}
+            value={value}
             onFocus={openCalendar}
-            endAdornment={
+            startAdornment={
                 <img className={classes?.iconCalender} 
                     src={icons?.dateIcon}/>
             }

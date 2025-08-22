@@ -11,23 +11,39 @@ const Select = ({
     placeholder = '',
     disabled = false,
     appendStyle,
+    onInputChange,
+    isLoading = false,
+    isSearchable = true,
+    isClearable = false,
     ...rest
 }) => {
-    const selectedOption = options.find((opt) => opt.value === value) || null;
+    const selectedOption = value && typeof value === 'object' && value.label && (value.value !== undefined) ? value : (value ? options.find((opt) => opt.value === value) || null : null);
 
     const handleChange = (selected) => {
-        onChange && onChange(selected ? selected.value : null);
+        // selected có thể là null khi user clear selection
+        onChange && onChange(selected);
+    };
+
+    const handleInputChange = (inputValue, { action }) => {
+        if (action === 'input-change' && onInputChange) {
+            onInputChange(inputValue);
+        }
     };
 
     return (
         <div className={clsx('custom-select-container', appendStyle)}>
             <ReactSelect
-                options={options}
+                options={options || []}
                 value={selectedOption}
                 onChange={handleChange}
+                onInputChange={handleInputChange}
                 placeholder={placeholder}
                 isDisabled={disabled}
+                isLoading={isLoading}
+                isSearchable={isSearchable}
+                isClearable={isClearable}
                 classNamePrefix='custom-select'
+                noOptionsMessage={() => isLoading ? 'Đang tìm kiếm...' : 'Không tìm thấy kết quả'}
                 {...rest}
             />
         </div>

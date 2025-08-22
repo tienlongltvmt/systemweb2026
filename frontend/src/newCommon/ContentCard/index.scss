@@ -1,16 +1,61 @@
 .content-card-horizontal {
     display: flex;
     gap: 16px;
+    max-width: 100%;
 
     &__body {
         padding: 8px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .content-card-image {
+        flex-shrink: 0;
+        border-radius: 8px;
+        object-fit: cover;
+        cursor: pointer;
+        width: 200px;
+        height: auto;
+    }
+
+    // Laptop 15" trở xuống
+    @media (max-width: 1440px) {
+        gap: 14px;
+
+        .content-card-image {
+            width: 180px;
+            height: 120px;
+        }
+    }
+
+    // Laptop 13"
+    @media (max-width: 1280px) {
+        gap: 12px;
+
+        .content-card-image {
+            width: 160px;
+        }
+    }
+
+    // Tablet trở xuống ex mini 7
+    @media (max-width: 1024px) {
+        .content-card-image {
+            height: auto !important;
+            margin-bottom: 12px;
+        }
+    }
+
+    // Tablet trở xuống
+    @media (max-width: 768px) {
+        .content-card-image {
+            height: auto !important;
+            margin-bottom: 12px;
+        }
     }
 }
 
 .content-card-image {
-    display: block;
-    border-radius: 8px;
-    object-fit: cover;
     cursor: pointer;
 }
 
@@ -18,7 +63,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-top: 8px;
 
     &__avatar {
         width: 24px;
@@ -30,7 +74,7 @@
     &__author-name {
         font-weight: 500;
         font-size: 14px;
-        max-width: 120px;
+        max-width: 80px;
         overflow: hidden;
         white-space: nowrap;
         text-overflow: ellipsis;
@@ -39,23 +83,62 @@
 }
 
 .content-card-text {
-    &__title,
-    &__summary {
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-    }
-
+    cursor: pointer;
     &__title {
         font-size: 18px;
         font-weight: 600;
         margin: 0;
+        line-height: 1.4;
+        width: 100%;
     }
 
     &__summary {
         font-size: 14px;
         font-weight: 400;
         margin: 0;
+        line-height: 1.5;
+        width: 100%;
+    }
+
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    // Responsive: laptop nhỏ hơn 1280px
+    @media (max-width: 1440px) {
+        &__title {
+            font-size: 16px;
+        }
+
+        &__summary {
+            font-size: 13px;
+        }
+    }
+
+    // Responsive: tablet
+    @media (max-width: 768px) {
+        &__title {
+            font-size: 15px;
+        }
+
+        &__summary {
+            font-size: 12.5px;
+        }
+    }
+
+    // Responsive: mobile
+    @media (max-width: 480px) {
+        &__title {
+            font-size: 14px;
+        }
+
+        &__summary {
+            font-size: 12px;
+        }
     }
 }
 
@@ -64,6 +147,7 @@
     height: 100%;
     flex-direction: column;
     gap: 8px;
+    max-width: 100%;
 }
 
 .stat {

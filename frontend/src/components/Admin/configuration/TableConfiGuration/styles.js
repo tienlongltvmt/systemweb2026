@@ -169,14 +169,15 @@ export default makeStyles((theme) => ({
         },
     },
     TableHead: {
+        height: 68,
         '& .MuiTableCell-root': {
-            borderBottom: '1px dashed #E6E8EC !important',
+            borderBottom: `1px solid ${colors.otherBorderC1} !important`,
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
-            fontWeight: 'normal',
-            fontSize: '14px',
-            // lineHeight: '20px',
-            color: '#6F7092',
+            fontWeight: '600',
+            fontSize: '16px',
+            lineHeight: '150%',
+            color: colors.systemBlack,
             padding: 0
         },
         '& .MuiCheckbox-indeterminate': {
@@ -185,7 +186,7 @@ export default makeStyles((theme) => ({
     },
     TableBody: {
         '& .MuiTableCell-root': {
-            borderBottom: '1px dashed #E6E8EC !important',
+            borderBottom: `1px solid ${colors.otherBorderC1} !important`,
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
             fontWeight: 'normal',
