@@ -12,6 +12,7 @@ import IconEmoji from '@assets/iconEmoji';
 import PopoverIcon from './PopoverIcon';
 import { IconEmojiLink } from './data';
 import { useTranslation } from 'react-i18next';
+import Button from '@newCommon/Button';
 
 const FormCommentComponent = (props) => {
     const {
@@ -212,12 +213,13 @@ const FormCommentComponent = (props) => {
                     onInput={handleChangeInput}
                     onKeyPress={handleKeyPress}
                 ></div>
-                <PopoverIcon
+                {/* <PopoverIcon
                     handleSelected={handleSelectedIcon}
                     id_f={`timeline-${idFocus}`}
                     listIconUsed={listIconUsed}
                     setListIconUsed={setListIconUsed}
-                />
+                /> */}
+                <Button onClick={handleSubmit(onSubmit)}>Bình luận</Button>
             </div>
         </form>
     );

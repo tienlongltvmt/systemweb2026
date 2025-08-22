@@ -151,38 +151,6 @@ const CardInfoCommentComponent = (props) => {
     return (
         <div className='card-comment' id={`div-timeline-${id}`}>
             <div className='card-comment__top'>
-                <div className='top-info'>
-                    <div className='timeline'>
-                        {preview ? (
-                            <>
-                                <img src={icons.flag} alt='' />
-                                <Typography className='text-preview'>
-                                    {t('ban_xem_truoc')}
-                                </Typography>
-                            </>
-                        ) : (
-                            <>
-                                {date_submit && (
-                                    <Typography className='timeline__date'>
-                                        {checkTimeNews(date_submit)}
-                                    </Typography>
-                                )}
-                                {date_submit ? (
-                                    <Typography className='timeline__date'>-</Typography>
-                                ) : null}
-                                <Typography className='timeline__view'>
-                                    {count_view && t('property_luot_xem', { property: count_view })}
-                                </Typography>
-                            </>
-                        )}
-                    </div>
-                    <div className='title-news' onClick={handleChangeGroupNews}>
-                        <Typography>{kind_of_news?.name || ''}</Typography>
-                    </div>
-                </div>
-                <div className='top-sub_title' onClick={() => handleChangePageDetail()}>
-                    <Typography>{name}</Typography>
-                </div>
                 {!isDetail && (
                     <div className='top-image' onClick={() => handleChangePageDetail()}>
                         <img src={avatar} alt='' />
@@ -211,17 +179,18 @@ const CardInfoCommentComponent = (props) => {
                 <>
                     <div className='card-comment__main'>
                         <div className='favorite' onClick={() => handleFavoriteTimeline()}>
-                            <img src={isLike ? icons.favorite : icons.notFavorite} alt='' />
+                            <img src={isLike ? icons.notFavorite : icons.newIconHeart} alt='' />
                             {data?.DATA?.count_liked ? data?.DATA?.count_liked : count_liked}{' '}
                             {t('yeu_thich')}
                         </div>
                         <div className='comment' onClick={() => handleFocusComment()}>
-                            <img src={icons.messageNews} alt='' />
+                            <img src={icons.newIconCmtNewsDetail} alt='' />
                             {data?.DATA?.count_comment
                                 ? data?.DATA?.count_comment
                                 : count_comment}{' '}
                             {t('binh_luan')}
                         </div>
+                        <div />
                     </div>
                     <div className='card-comment__footer'>
                         <CommentNews

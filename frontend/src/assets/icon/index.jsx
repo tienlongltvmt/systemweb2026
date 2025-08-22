@@ -284,8 +284,12 @@ import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
 import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
 import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
+import newIconHeart from '@assets/icon/newIconHeart.svg';
+import newIconCmtNewsDetail from '@assets/icon/newIconCmtNewsDetail.svg';
 
 const icons = {
+    newIconHeart,
+    newIconCmtNewsDetail,
     isp,
     employeeInfo,
     timemanagement,

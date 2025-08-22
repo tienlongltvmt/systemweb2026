@@ -5,7 +5,9 @@ export default function ContentCardImage({ src, alt, width, height, onClick }) {
     const style = {
         maxWidth: width,
         maxHeight: height,
-        objectFit: 'cover',
+        width: '100%',
+        height: 'auto',
+        // objectFit: 'cover',
         borderRadius: '8px',
     };
 
