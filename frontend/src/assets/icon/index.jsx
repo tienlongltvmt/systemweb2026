@@ -286,6 +286,14 @@ import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
 import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
 import newIconHeart from '@assets/icon/newIconHeart.svg';
 import newIconCmtNewsDetail from '@assets/icon/newIconCmtNewsDetail.svg';
+import checkedApproveBtn from '@assets/icon/checkedApproveBtn.svg';
+import unCheckedApproveBtn from '@assets/icon/unCheckedApproveBtn.svg';
+import editBtn from '@assets/icon/editBtn.svg';
+import disableEditBtn from '@assets/icon/disableEditBtn.svg';
+import deleteBtn from '@assets/icon/deleteBtn.svg';
+import disableDeleteBtn from '@assets/icon/disableDeleteBtn.svg';
+import hiddenBtn from '@assets/icon/hiddenBtn.svg';
+import showBtn from '@assets/icon/showBtn.svg';
 
 const icons = {
     newIconHeart,
@@ -571,6 +579,14 @@ const icons = {
     emptyData,
     altArrowUp,
     altArrowDown,
+    checkedApproveBtn,
+    unCheckedApproveBtn,
+    editBtn,
+    disableEditBtn,
+    deleteBtn,
+    disableDeleteBtn,
+    hiddenBtn,
+    showBtn,
 };
 
 export default icons;

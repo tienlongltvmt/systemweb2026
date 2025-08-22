@@ -65,7 +65,7 @@ const PageComponent = React.forwardRef((props, ref) => {
                         </div>
                     </div>
                 ) : (
-                    <div className={classes.containerPage} ref={ref}>
+                    <div className={classes.containerPage}>
                         {children}
                         <Footer />
                     </div>

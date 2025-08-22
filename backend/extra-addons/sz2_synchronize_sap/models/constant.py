@@ -19,3 +19,4 @@ class Constant:
     PROXY_PASS = ""
     SAP_HCM_HTTP_PROXY = "http://0.0.0.0:50100"
     SAP_HCM_HTTPS_PROXY = "https://0.0.0.0:50100"
+    KPI_SAP_URL = "http://d-poapp.SystemZ.com.vn:50100/RESTAdapter/SystemZKPI"

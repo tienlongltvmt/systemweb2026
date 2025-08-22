@@ -9,7 +9,7 @@ const Breadcrumb = ({ items = [], onItemClick }) => {
   const classes = useStyles();
   const history = useHistory();
   const location = useLocation();
-
+  const isMobile = window.innerWidth < 1024;
   const handleItemClick = (item, index) => {
     if (onItemClick) {
       onItemClick(item, index);
@@ -28,22 +28,35 @@ const Breadcrumb = ({ items = [], onItemClick }) => {
 
   return (
     <Box className={classes.breadcrumbContainer}>
-      {items.map((item, index) => (
-        <React.Fragment key={index}>
-          <Typography
-            className={`${classes.breadcrumbItem} ${
-              isActiveItem(item, index) ? classes.activeItem : classes.inactiveItem
-            }`}
-            onClick={() => handleItemClick(item, index)}
-            style={{ cursor: item.path || onItemClick ? 'pointer' : 'default' }}
-          >
-            {item.label}
+      {
+        isMobile && items.length > 0 ?
+        <div>
+            <Typography
+              className={`${classes.breadcrumbItem} ${classes.activeItem}`}
+              onClick={() => handleItemClick(items[items.length - 1], items.length - 1)}
+              style={{ cursor: 'pointer' }}
+            >
+            {items[items.length - 1]?.label}
           </Typography>
-          {index < items.length - 1 && (
-            <img width={24} height={24} src={icons.altArrowRight} alt="arrow right" />
-          )}
-        </React.Fragment>
-      ))}
+        </div>
+        :
+        items?.map((item, index) => (
+          <React.Fragment key={index}>
+            <Typography
+              className={`${classes.breadcrumbItem} ${
+                isActiveItem(item, index) ? classes.activeItem : classes.inactiveItem
+              }`}
+              onClick={() => handleItemClick(item, index)}
+              style={{ cursor: item.path || onItemClick ? 'pointer' : 'default' }}
+            >
+              {item.label}
+            </Typography>
+            {index < items.length - 1 && (
+              <img width={24} height={24} src={icons.altArrowRight} alt="arrow right" />
+            )}
+          </React.Fragment>
+        ))
+      }
     </Box>
   );
 };

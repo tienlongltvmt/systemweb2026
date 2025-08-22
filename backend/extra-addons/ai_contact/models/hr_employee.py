@@ -97,6 +97,7 @@ class HrEmployee(models.Model):
     rank_group_id = fields.Many2one('hr.employee.rank.group', string="Cấp nhân sự")
     department_code = fields.Char(compute='_compute_department_code', store=True)
     date_birthday = fields.Char(compute='_compute_birthday', store=True)
+    month_birthday = fields.Integer(compute='_compute_birthday', store=True)
 
     def _get_published_model_action(self):
         published_model_action = super(HrEmployee, self)._get_published_model_action()
@@ -138,8 +139,10 @@ class HrEmployee(models.Model):
         for rec in self:
             if not rec.birthday:
                 rec.date_birthday = ''
+                rec.month_birthday = False
                 continue
             rec.date_birthday = datetime.strftime(rec.birthday, '%m-%d')
+            rec.month_birthday = rec.birthday.month
 
     @api.onchange('rank_group_id')
     def _onchange_rank_group_id(self):
@@ -249,14 +252,6 @@ class HrEmployee(models.Model):
                 'is_main': is_main,
             })
 
-        gender = ''
-        if record.gender == 'male':
-            gender = 'Nam'
-        elif record.gender == 'female':
-            gender = 'Nữ'
-        else:
-            gender = ''
-
         data = {
             "job": job,
             "department": department,
@@ -264,7 +259,7 @@ class HrEmployee(models.Model):
             'code': record.barcode or '',
             'birthday': record.birthday or '',
             'date_join_company': record.date_join_company or '',
-            'gender': gender,
+            'gender': record.gender,
             'work_email': record.work_email or '',
             'private_email': record.private_email or '',
             'mobile_phone': record.mobile_phone or '',
@@ -373,6 +368,7 @@ class HrEmployee(models.Model):
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
         birthday = filter_conditions.get('birthday', False)
+        month_birthday = filter_conditions.get('month_birthday', False)
 
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
@@ -382,6 +378,8 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
+        if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
+            domain.extend([('month_birthday', '=', month_birthday)])
         if phone:
             domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
         if email:
@@ -450,7 +448,9 @@ class HrEmployee(models.Model):
         if position_id is not None:
             position = self.env['hr.employee.position'].search([('id', '=', position_id)])
             if not position:
-                return {'self': {}, 'manager': {}, 'children': []}
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
             employee = position.employee_id
             job = position.job_id
             department_id = position.department_id.id
@@ -460,7 +460,9 @@ class HrEmployee(models.Model):
         else:
             employee = self.env['hr.employee.public'].search([('id', '=', employee_id)])
             if not employee:
-                return {'self': {}, 'manager': {}, 'children': []}
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
             job = employee.job_id
             department_id = employee.department_id.id
             manager = employee.parent_id
@@ -473,7 +475,9 @@ class HrEmployee(models.Model):
             "manager" : self._prepare_employee_data_v2(manager, manager_job, mng_child_count),
             "children": children_data,
         }
-        return data
+        return {
+            'data': data
+        }
 
     def _prepare_employee_data_v2(self, employee, job=None, sub_count=0):
         if job is not None:
