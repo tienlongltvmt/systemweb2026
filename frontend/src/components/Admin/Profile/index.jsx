@@ -3,7 +3,7 @@ import useStyles from './styles';
 import { Box, useMediaQuery } from '@material-ui/core';
 import PageComponent from '@helpers/PageComponent';
 import { getUserInfoApi, uploadAvatarApi } from '@services/apis/user';
-import { getUserInfoAruze, setUserProfileLogin } from '@commons/storage';
+import { getUserInfoAruze, setUserProfileLogin, updateUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/';
 import { toastFail, toastSuccess } from '@commons/utils';
 import moment from "moment";
@@ -13,6 +13,8 @@ const ProfileComponent = (props) => {
     const classes = useStyles();
     const [isLoading, setIsLoading] = useState(false);
     const [dataUserProfile, setDataUserProfile] = useState(null);
+    const [previewAvatar, setPreviewAvatar] = useState(null);
+    const [rawBase64, setRawBase64] = useState(null);
     const login = getUserInfoAruze()?.login;
     const fileInputRef = useRef(null);
     const isMobile = useMediaQuery('(max-width:768px)');
@@ -68,40 +70,59 @@ const ProfileComponent = (props) => {
         }
 
         const reader = new FileReader();
-        reader.onloadend = async () => {
+        reader.onloadend = () => {
             const base64String = reader.result;
-            const rawBase64 = base64String.split(',')[1];
-            
-            setIsLoading(true);
-            try {
-                const res = await uploadAvatarApi({ params: {data: { avatar: rawBase64 }}});
-
-                if (res.data.result.RESULT === 'SUCCESS') {
-                    toastSuccess('Cập nhật avatar thành công');
-                    setDataUserProfile((prev) => ({
-                        ...prev,
-                        avatar_url: res.data.result.avatar_url,
-                    }));
-                    setUserProfileLogin((prev) => ({
-                        ...prev,
-                        avatar_url: res.data.result.avatar_url,
-                    }));
-                } else {
-                    toastFail(res.data.result.MESSAGE ?? 'Upload thất bại');
-                }
-            } catch (err) {
-                console.error(err);
-                toastFail('Có lỗi khi upload avatar');
-            } finally {
-                setIsLoading(false);
-            }
+            const raw = base64String.split(',')[1];
+            setPreviewAvatar(base64String);
+            setRawBase64(raw);
         };
-
         reader.readAsDataURL(file);
     };
 
+    const handleSaveAvatar = async () => {
+        if (!rawBase64) return;
+
+        setIsLoading(true);
+        try {
+            const res = await uploadAvatarApi({ params: { data: { avatar: rawBase64 } } });
+
+            if (res.data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật avatar thành công');
+                const newAvatar = `${res.data.result.avatar_url}?t=${Date.now()}`;
+
+                setDataUserProfile((prev) => ({
+                    ...prev,
+                    avatar_url: newAvatar,
+                }));
+
+                updateUserProfileLogin({
+                    avatar_url: newAvatar,
+                });
+
+                setPreviewAvatar(null);
+                setRawBase64(null);
+            } else {
+                toastFail(res.data.result.MESSAGE ?? 'Upload thất bại');
+            }
+        } catch (err) {
+            console.error(err);
+            toastFail('Có lỗi khi upload avatar');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleCancelPreview = () => {
+        setPreviewAvatar(null);
+        setRawBase64(null);
+    };
+
     return (
-        <PageComponent showAll onClickSave={onClickSave} {...(!isMobile ? { paddingX: "0 155px" } : { paddingX: "0 24px" })}>
+        <PageComponent
+            showAll
+            onClickSave={onClickSave}
+            {...(!isMobile ? { paddingX: "0 155px" } : { paddingX: "0 24px" })}
+        >
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             <Box className={classes.titlePage}>Hồ sơ cá nhân</Box>
             <div className={classes.content}>
@@ -140,7 +161,11 @@ const ProfileComponent = (props) => {
                                 <div className={classes.infoGroup}>
                                     <div className={classes.infoCard}>
                                         <div className={classes.P14}>Ngày sinh</div>
-                                        <div className={classes.P16}>{moment(dataUserProfile?.birthday).format('DD/MM/YYYY')}</div>
+                                        <div className={classes.P16}>
+                                            {dataUserProfile?.birthday
+                                                ? moment(dataUserProfile?.birthday).format('DD/MM/YYYY')
+                                                : ''}
+                                        </div>
                                     </div>
                                     <div className={classes.infoCard}>
                                         <div className={classes.P14}>SĐT cá nhân</div>
@@ -184,7 +209,11 @@ const ProfileComponent = (props) => {
                                 <div className={classes.infoGroup}>
                                     <div className={classes.infoCard}>
                                         <div className={classes.P14}>Ngày sinh</div>
-                                        <div className={classes.P16}>{moment(dataUserProfile?.birthday).format('DD/MM/YYYY')}</div>
+                                        <div className={classes.P16}>
+                                            {dataUserProfile?.birthday
+                                                ? moment(dataUserProfile?.birthday).format('DD/MM/YYYY')
+                                                : ''}
+                                        </div>
                                     </div>
                                     <div className={classes.infoCard}>
                                         <div className={classes.P14}>SĐT cá nhân</div>
@@ -210,16 +239,31 @@ const ProfileComponent = (props) => {
                                 alignItems: "center",
                             }}
                         >
-                            <img className={classes.img} src={dataUserProfile?.avatar_url} alt="avatar" />
+                            <img className={classes.img} src={previewAvatar || dataUserProfile?.avatar_url} alt="avatar" />
 
-                            <div className={classes.button} onClick={handleClickUpload}>
-                                <div style={{ display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
-                                        <path d="..." fill="white"/>
-                                    </svg>
-                                    <div className={classes.P14Medium}>Đổi Avatar</div>
+                            {previewAvatar ? (
+                                <div style={{ display: "flex", gap: "8px" }}>
+                                    <div className={classes.button} onClick={handleSaveAvatar}>
+                                        <div style={{ display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}>
+                                            <div className={classes.P14Medium}>Lưu Ảnh</div>
+                                        </div>
+                                    </div>
+                                    <div className={classes.button} onClick={handleCancelPreview} style={{ background: "#ccc" }}>
+                                        <div style={{ display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}>
+                                            <div className={classes.P14Medium}>Huỷ</div>
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
+                            ) : (
+                                <div className={classes.button} onClick={handleClickUpload}>
+                                    <div style={{ display: "flex", gap: "8px", alignItems: "center", cursor: "pointer" }}>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                            <path d="..." fill="white"/>
+                                        </svg>
+                                        <div className={classes.P14Medium}>Đổi Avatar</div>
+                                    </div>
+                                </div>
+                            )}
 
                             <input
                                 type="file"
