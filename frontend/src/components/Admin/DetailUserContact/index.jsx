@@ -45,10 +45,8 @@ const DetailUserContact = () => {
 
     useEffect(() => {
         if (dataDetail?.positions?.length) {
-            if (!selectedPosition) {
-                const mainPos = dataDetail.positions.find(p => p.is_main) || dataDetail.positions[0];
-                setSelectedPosition(mainPos.id);
-            }
+            const mainPos = dataDetail.positions.find(p => p.is_main) || dataDetail.positions[0];
+            setSelectedPosition(mainPos.id);
         }
     }, [dataDetail]);
 
@@ -182,7 +180,7 @@ const DetailUserContact = () => {
 
                         <Box className={classes.infoCard}>
                             <Typography className={classes.sectionTitle}>Thông tin công việc</Typography>
-                            <ItemView title="Loại hợp đồng" text={dataDetail?.contract_type} />
+                            <ItemView title="Loại hợp đồng" text={dataDetail?.contract_type} customClass={classes.contractTypeCustom} />
                             <ItemView title="Chức danh" text={dataDiagram?.self?.job?.name} />
                             <ItemView title="Ngày vào công ty" text={convertDateToShow(dataDetail?.date_join_company)} />
                             <ItemView title="Địa chỉ làm việc" text={dataDetail?.address_office} />
@@ -201,7 +199,7 @@ const DetailUserContact = () => {
 
 export default compose(withRouter)(DetailUserContact);
 
-const ItemView = ({ title, text }) => {
+const ItemView = ({ title, text, customClass = '' }) => {
     const classes = useStyles();
     return (
         <Grid container item className={classes.wrapInfo}>
@@ -209,7 +207,7 @@ const ItemView = ({ title, text }) => {
                 {title}
             </Grid>
             <Grid xs={8} className={classes.textInfo}>
-                {text}
+                {text && <div className={customClass}>{text}</div>}
             </Grid>
         </Grid>
     );

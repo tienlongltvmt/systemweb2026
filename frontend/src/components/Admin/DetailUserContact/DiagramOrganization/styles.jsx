@@ -10,7 +10,6 @@ export default makeStyles((theme) => ({
     body: {
         background: '#fff',
         borderRadius: '12px',
-        overflowY: 'auto',
         maxHeight: 'calc(100vh - 200px)',
     },
     header: {

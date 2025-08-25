@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Avatar, Grid, Popover, Button, Box, Tooltip, CircularProgress } from '@material-ui/core';
+import { Avatar, Grid, Box, CircularProgress } from '@material-ui/core';
 import images from '@assets/images';
 import { getAvatarUrl } from '@constants/shared';
-import { useHistory } from 'react-router';
-import { getUserInfoAruze } from '@commons/storage';
-import { useParams, useLocation } from 'react-router';
+import { useHistory, useLocation } from 'react-router';
 import useStyles from './styles';
 import { icons } from '@assets/index';
 
