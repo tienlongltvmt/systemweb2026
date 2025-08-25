@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Tabs, Tab, Box, useMediaQuery, useTheme } from '@mui/material';
 import { getUserInfoAruze } from '@commons/storage';
-import ContentCard from '@newCommon/ContentCard';
-import { VARIANT_TYPE, SIZE } from '@newCommon/ContentCard/constant';
 import Button from '@newCommon/Button';
 import { commonApi } from '@services/apis/common';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
+import ContentCardHorizontal from '@newCommon/CardContentHorizontal';
 
 export default function TabSection({ tabInfo = [] }) {
     const userInfo = getUserInfoAruze();
+    const { isTablet } = useGetWindowSize();
+
     const [activeTabId, setActiveTabId] = useState(tabInfo[0]?.id || 1);
 
     const [listDataSection, setListDataSection] = useState([]);
@@ -16,6 +18,34 @@ export default function TabSection({ tabInfo = [] }) {
 
     const theme = useTheme();
     const isTabletOrMobile = useMediaQuery(theme.breakpoints.down('md'));
+
+    const configNormalSz = {
+        componentSz: {
+            width: '840px',
+            height: '160px',
+        },
+        imageSz: {
+            width: '240px',
+            height: '160px',
+        },
+        titleSz: '18px',
+        summarySz: '14px',
+        gap: '24px',
+    };
+
+    const configNormalTablet = {
+        componentSz: {
+            width: '648px',
+            height: '145px',
+        },
+        imageSz: {
+            width: '200px',
+            height: '145px',
+        },
+        titleSz: '18px',
+        summarySz: '14px',
+        gap: '20px',
+    };
 
     useEffect(() => {
         if (tabInfo?.length > 0) fetSectionList(page, false);
@@ -99,12 +129,11 @@ export default function TabSection({ tabInfo = [] }) {
 
             <Box>
                 {listDataSection.map((item, index) => (
-                    <Box key={index} mt={2} sx={{ overflow: 'hidden' }}>
-                        <ContentCard
-                            variant={VARIANT_TYPE.HORIZONTAL}
+                    <Box key={index} sx={{ overflow: 'hidden', marginTop: '20px' }}>
+                        <ContentCardHorizontal
                             data={item}
-                            size={SIZE.SECTION}
                             isDisplaySummary={true}
+                            componentConfig={isTablet ? configNormalTablet : configNormalSz}
                         />
                     </Box>
                 ))}

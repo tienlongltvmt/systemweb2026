@@ -2,7 +2,7 @@
     display: flex;
     justify-content: center;
     flex-direction: column;
-    width: 100%;
+    max-width: 840px;
     &:-internal-autofill-selected {
         background-color: none !important;
     }
@@ -11,9 +11,14 @@
         display: flex;
         align-items: center;
         width: 100%;
-        max-width: 730px;
+        max-width: 840px;
         flex-direction: column;
-        gap: 32px;
+        gap: 28px;
+        margin-top: 40px;
+        margin-bottom: 28px;
+    }
+    @media (max-width: 1023px) {
+        max-width: 646px;
     }
 }
 .title-page {
@@ -29,4 +34,12 @@
 }
 .searchText {
     font-weight: bold;
+}
+
+.btn-container {
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
