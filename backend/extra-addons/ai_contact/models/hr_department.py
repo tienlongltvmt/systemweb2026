@@ -38,11 +38,10 @@ class HrDepartment(models.Model):
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
         offset = limit * (page - 1)
 
-        departments = self.search(domain, offset=offset, limit=limit, order=sort)
-        total_record = self.search(domain, count=True)
-
         data = []
         if not hierarchy:
+            departments = self.search(domain, offset=offset, limit=limit, order=sort)
+            total_record = self.search(domain, count=True)
             for department in departments:
                 result = {}
                 if department.parent_id:
@@ -80,9 +79,13 @@ class HrDepartment(models.Model):
                         "code": department.code or ''
                     }
                 data.append(result)
+            last_page = total_record <= offset + limit
         else:
+            # trường hợp hiển thị phòng ban dạng cây thì bỏ limit/phân trang data
+            departments = self.search(domain, order=sort)
+            total_record = len(departments)
             data = self._build_department_hierarchy(departments)
-        last_page = total_record <= offset + limit
+            last_page = True
 
         return {
             'records': data,
