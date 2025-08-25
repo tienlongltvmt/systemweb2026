@@ -284,6 +284,7 @@ class InsiderNews(models.Model):
             'update_insider_news',
             'delete_insider_news',
             'approved_insider_news',
+            'action_approve_news_list',
             'send_insider_news',
             'refuse_insider_news',
             'set_draft_insider_news',
@@ -330,6 +331,7 @@ class InsiderNews(models.Model):
             'update_insider_news': ['sz_news_management.res_permissions_news_user'],
             'delete_insider_news': ['sz_news_management.res_permissions_news_user'],
             'approved_insider_news': ['sz_news_management.res_permissions_news_approval'],
+            'action_approve_news_list': ['sz_news_management.res_permissions_news_approval'],
             'send_insider_news': ['sz_news_management.res_permissions_news_user'],
             'refuse_insider_news': ['sz_news_management.res_permissions_news_approval'],
             'set_draft_insider_news': ['sz_news_management.res_permissions_news_user'],
@@ -1635,6 +1637,21 @@ class InsiderNews(models.Model):
             'date_submit': datetime.now()})
         # record.notify_for_user(type='approved_post')
         return id
+
+    def action_approve_news_list(self, ids):
+        records = self.env['insider.news'].search([('id', 'in', ids)])
+
+        not_wait_approve_records = [record for record in records if record.state != 'wait_approve']
+        if len(not_wait_approve_records) > 0 and len(records) > 0:
+            raise ValidationError(_("Bài đăng %s không thuộc trạng thái được phê duyệt!" % str([record.code for record in not_wait_approve_records])))
+
+        for r in records:
+            r.write({
+            'state': 'approved',
+            'author_approve_id': self.env.user.id,
+            'status': 'public',
+            'date_submit': datetime.now()})
+        return ids
 
     def refuse_insider_news(self, id, reason_refuse):
 
