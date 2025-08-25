@@ -110,6 +110,17 @@ const CommentNews = (props) => {
                     )}
                 </>
             )}
+
+            <FormCommentComponent
+                id={id}
+                avatar={avatarUser}
+                handleReload={() => handleLoadComment(limit + 1)}
+                handleReloadTimeline={handleReloadTimeline}
+                idFocus={id}
+                listIconUsed={listIconUsed}
+                setListIconUsed={setListIconUsed}
+            />
+
             {listComment && listComment?.length > 0 && (
                 <div className='tree-comment'>
                     <TreeCommentComponent
@@ -122,15 +133,6 @@ const CommentNews = (props) => {
                     />
                 </div>
             )}
-            <FormCommentComponent
-                id={id}
-                avatar={avatarUser}
-                handleReload={() => handleLoadComment(limit + 1)}
-                handleReloadTimeline={handleReloadTimeline}
-                idFocus={id}
-                listIconUsed={listIconUsed}
-                setListIconUsed={setListIconUsed}
-            />
         </div>
     );
 };

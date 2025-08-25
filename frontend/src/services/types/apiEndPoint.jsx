@@ -312,3 +312,7 @@ export const API_GET_REQUEST_SUBTASK = `${API_END_POINT}/v2/common/request.reque
 export const API_GET_REQUEST_ADDITIONAL_REQUESTS = `${API_END_POINT}/v2/common/request.request/get_request_additional_requests`;
 export const API_GET_REQUEST_SUBTASK_DETAIL = `${API_END_POINT}/v2/common/request.request/get_request_subtask_detail`;
 export const API_GET_REQUEST_OFFER_CHANGES = `${API_END_POINT}/v2/common/request.request/get_request_offer_changes`;
+
+export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_homepage_data`;
+export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
+export const API_GET_NEWS_RELATE_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_new_insider_depend`;

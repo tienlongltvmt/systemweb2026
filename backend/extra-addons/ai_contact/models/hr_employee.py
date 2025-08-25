@@ -480,7 +480,7 @@ class HrEmployee(models.Model):
         }
 
     def _prepare_employee_data_v2(self, employee, job=None, sub_count=0):
-        if job is not None:
+        if job is None or not job:
             job = employee.sudo().job_id
         return {
             'id': employee.id or 0,
@@ -502,7 +502,7 @@ class HrEmployee(models.Model):
         children = []
         for ec in employees_child:
             ec_sub_count = self._get_direct_employee_child_count(ec, ec.department_id.id)
-            children.append(self._prepare_employee_data_v2(ec, ec_sub_count))
+            children.append(self._prepare_employee_data_v2(ec, ec.job_id, ec_sub_count))
         for epc in employees_position_child:
             epc_sub_count = self._get_direct_employee_child_count(epc, epc.department_id.id)
             children.append(self._prepare_employee_data_v2(epc.employee_id, epc.job_id, epc_sub_count))

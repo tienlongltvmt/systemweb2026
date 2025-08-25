@@ -4,7 +4,6 @@ import './index.scss';
 import { getUserInfoAruze } from '@commons/storage';
 import ArticleGrid from './ArticleGrid';
 import VideoCarousel from './VideoCarousel';
-import Sidebar from './SideBar';
 import TabSection from './TabSection';
 import { VARIANT_TYPE, SIZE } from '@newCommon/ContentCard/constant';
 import ContentCard from '@newCommon/ContentCard';
@@ -12,21 +11,20 @@ import Divider from '@newCommon/Divider';
 import PageComponent from '@helpers/PageComponent';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
 import useGetNewsPage from './useGetNewsPage';
+import Sidebar from '@newCommon/SideBar';
+import { useDispatch, useSelector } from 'react-redux';
+import { actionNewsHomePageData } from '@services/actions/news';
+import { LoadingHelper } from '@helpers/index';
 
 const NewsPageComponent = () => {
     const userInfo = getUserInfoAruze();
     const { isTablet } = useGetWindowSize();
     const ref = useRef();
-
-    const payload = {
-        data: {
-            login: userInfo.login,
-        },
-        key: 'insider.news',
-        method: 'get_news_homepage_data',
-    };
-    const { data = {}, loading = false } = useGetNewsPage(payload);
-    const { hot_news = [], normal_news = [], video_news = [] } = data;
+    const dispatch = useDispatch();
+    const hotNews = useSelector((store) => store.news.hotNews);
+    const normalNews = useSelector((store) => store.news.normalNews);
+    const videoNews = useSelector((store) => store.news.videoNews);
+    const loading = useSelector((store) => store.news.status.isLoading);
 
     const payload_kind_of_news = {
         data: {
@@ -37,24 +35,34 @@ const NewsPageComponent = () => {
     };
     const { data: dataTabSection = {} } = useGetNewsPage(payload_kind_of_news);
 
+    useEffect(() => {
+        const payload = {
+            data: {
+                login: userInfo.login,
+            },
+        };
+        dispatch(actionNewsHomePageData(payload));
+    }, []);
+
     return (
         <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
+            <LoadingHelper openDialog={loading} />
             <div className='page-layout' ref={ref}>
                 <div className='main-content'>
-                    {normal_news[0]?.id && (
+                    {normalNews[0]?.id && (
                         <ContentCard
                             variant={VARIANT_TYPE.VERTICAL}
-                            data={normal_news[0]}
+                            data={normalNews[0]}
                             size={SIZE.LARGE}
                         />
                     )}
-                    <ArticleGrid data={normal_news.slice(1, 4)} />
+                    <ArticleGrid data={normalNews.slice(1, 4)} />
                     <Divider />
-                    <VideoCarousel data={video_news} />
+                    <VideoCarousel data={videoNews} />
                     <Divider />
                     <TabSection tabInfo={dataTabSection.DATA} />
                 </div>
-                <Sidebar data={normal_news} />
+                <Sidebar data={hotNews} />
             </div>
         </PageComponent>
     );
