@@ -1,128 +1,179 @@
-// created by vandao on 20/04/2022;
 import { makeStyles } from '@material-ui/styles';
-import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
-    detailContact:{
-        width: "100%",
-        height: "100%",
-        backgroundColor: '#E5E5E5',
-        paddingTop:65,
-        overflow: "hidden",
-        "& .MuiGrid-root":{
-            height:"100%",
-        }
-    },
-    main:{
-        display:'flex',
-        flexDirection:'column',
-        gap:24,
-        padding: "24px 26px",
-        overflow:'auto',
-        overflowX:'hidden',
-        maxHeight:'100%',
-    },
-    heading:{
-        fontFamily:'Noto Sans,sans-serif ',
-        fontWeight: 'bold',
-        color: "#414042",
-        fontSize:24,
-        lineHeight:'30px',
-        padding:'0 16px',
-    },
-    detail: {
-        '& ::-webkit-scrollbar': {
-            width: 6,
-            height: 6,
-        },
-        '& ::-webkit-scrollbar-track': {
-            '-webkit-box-shadow': `inset 0 0 6px #E0E0E0`,
-            borderRadius: 6,
-        },
-        '& ::-webkit-scrollbar-thumb': {
-            backgroundColor: '#E0E0E0',
-            borderRadius: 6,
-        },
-    },
-    container:{
-        height: '40%',
-        display:'flex',
-        flexDirection:'column',
-        alignItems:'center',
-        justifyContent:'center',
-        alignSelf: "center"
-    },
-    wrapAvatar:{
-        display:'flex',
-        marginBottom:5,
-        alignItems:'center',
-        justifyContent:'center',
-        "& .MuiAvatar-root":{
-            width:132,
-            height:132,
-            borderRadius: '20px !important'
-        }
-    },
-    profileImage:{
-        "& .MuiAvatar-img": {
-            objectFit: 'fill !important'
-        }
-    },
-    wrapperText:{
-        display:'flex',
-        flexDirection:'column',
-        alignItems:'center',
-        justifyContent:'center',
-    },
-    subTitle:{
-        fontWeight: 700,
-        color: "#000000",
-        fontSize: 24,
-        padding:'5px 0',
-    },
-    subText:{
-        fontWeight: 500,
-        color: "#343434",
-        fontSize: 14,
-        textAlign:'center',
-
-    },
-    description:{
-        fontWeight: '600',
-        color: "#555555",
-        fontSize:14,
-        lineHeight:'28px',
-        padding:'24px',
-        wordBreak: "break-word",
-        textAlign: "center"
-    },
-    info:{
-        display:'flex',
-        justifyContent: 'space-between',
-        flexDirection:'column',
-        alignSelf: "center",
-        width:'70%',
+    detailContact: {
+        position: 'relative',
+        backgroundColor: '#F6F6F6',
+        borderRadius: 28,
+        padding: '40px 48px 24px 48px',
+        margin: '150px 50px 0px 50px',
+        minHeight: 'calc(100vh - 160px)',
+        display: 'flex',
+        flexDirection: 'column',
         gap: 16,
     },
-    titleInfo:{
-        fontWeight: 400,
-        color: "#343434",
-        fontSize: 16
+    header: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        marginBottom: 24,
     },
-    textInfo:{
-        fontWeight: 500,
-        color: "#343434",
-        fontSize: 16
+    avatarMain: {
+        width: 100,
+        height: 100,
+        borderRadius: '50%',
+        border: '3px solid #fff',
+        objectFit: 'cover',
+        backgroundColor: '#f0f0f0',
+        position: 'absolute',
+        top: -50,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 2,
     },
-    superiorText:{
+    name: {
+        color: '#111',
+        fontSize: 18,
+        fontWeight: 600,
+    },
+    nameRow: {
+        marginTop: 20,
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+    },
+    verifiedIcon: {
+        width: 20,
+        height: 20,
+    },
+    positionRow: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        marginTop: 4,
+        '& .MuiInputBase-root': {
+            borderRadius: '28px',
+        },
+    },
+    customSelectPosition: {
+        '& .MuiSelect-select': {
+            fontSize: '14px',
+            backgroundColor: '#fff',
+            color: '#151515',
+            padding: '8px 12px',
+            borderRadius: '28px',
+        },
+        '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#ccc',
+        },
+        '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#1976d2',
+        },
+        '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#1976d2',
+        },
+    },
+    arrowDown: {
+        width: '9px',
+        height: '5px',
+        pointerEvents: 'none',
+        position: 'absolute',
+        right: '12px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+    },
+    iconOpen: {
+        transform: 'rotate(180deg)',
+        transition: '0.3s',
+        top: '40%',
+    },
+    emailButton: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: '8px',
+        backgroundColor: '#005FAF',
+        color: '#fff',
+        borderRadius: '28px',
+        padding: '10px 20px',
+        textTransform: 'none',
+        fontSize: '14px',
         fontWeight: 500,
+        textDecoration: 'none',
+        border: 'none',
+        cursor: 'pointer',
+        '&:hover': {
+            backgroundColor: '#005bb5',
+            textDecoration: 'none',
+            color: '#fff',
+        },
+        '& img': {
+            width: '20px',
+            height: '20px',
+        },
+    },
+    body: {
+        display: 'grid',
+        gridTemplateColumns: '2fr 1fr',
+        backgroundColor: '#FFFFFF',
+        borderRadius: 28,
+        minHeight: 'calc(100vh - 340px)',
+        [theme.breakpoints.down('1280')]: {
+            gridTemplateColumns: '1fr',
+        },
+    },
+    leftCol: {
+        display: 'flex',
+        flexDirection: 'column',
+        minHeight: 0,
+    },
+    rightCol: {
+        display: 'flex',
+        flexDirection: 'column',
+        maxHeight: '62vh',
+        overflowY: 'auto',
+        [theme.breakpoints.down('1280')]: {
+            overflowY: 'hidden',
+        },
+        minWidth: '50vh',
+    },
+    infoCard: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 16,
+        padding: '8px 14px',
+        wordBreak: 'break-word',
+    },
+    sectionTitle: {
+        fontSize: 18,
+        fontWeight: 600,
+        color: '#151515',
+        paddingBottom: 8,
+    },
+    titleInfo: {
+        flex: 1,
         fontSize: 16,
-        color: "#343434",
+        fontWeight: 400,
+        color: '#64768B',
     },
-    superiorLast:{
+    wrapInfo:{
+      paddingTop: 15,
+    },
+    textInfo: {
+        flex: 2,
+        fontSize: 16,
+        color: '#151515',
         fontWeight: 500,
-        wordBreak: "break-word",
-        color: "#794F20",
-        fontSize: 16
+    },
+    scrollBox: {
+        overflowY: 'auto',
+    },
+    contractTypeCustom: {
+        backgroundColor: '#E6F1FE',
+        color: '#006FEE',
+        borderRadius: 20,
+        padding: '6px 14px',
+        fontSize: 14,
+        fontWeight: 400,
+        whiteSpace: 'nowrap',
+        width: 'fit-content',
     }
 }));

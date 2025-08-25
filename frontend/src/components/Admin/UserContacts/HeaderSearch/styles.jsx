@@ -35,7 +35,7 @@ export default makeStyles((theme) => ({
     },
     overlayWrap: {
         position: 'absolute',
-        top: 48,
+        top: '100%',
         left: 0,
         right: 0,
         zIndex: 5,
