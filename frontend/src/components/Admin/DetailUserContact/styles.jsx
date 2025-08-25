@@ -131,12 +131,15 @@ export default makeStyles((theme) => ({
         flexDirection: 'column',
         maxHeight: '62vh',
         overflowY: 'auto',
+        [theme.breakpoints.down('1280')]: {
+            overflowY: 'hidden',
+        },
         minWidth: '50vh',
     },
     infoCard: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
-        padding: '10px 14px',
+        padding: '8px 14px',
         wordBreak: 'break-word',
     },
     sectionTitle: {
@@ -163,4 +166,14 @@ export default makeStyles((theme) => ({
     scrollBox: {
         overflowY: 'auto',
     },
+    contractTypeCustom: {
+        backgroundColor: '#E6F1FE',
+        color: '#006FEE',
+        borderRadius: 20,
+        padding: '6px 14px',
+        fontSize: 14,
+        fontWeight: 400,
+        whiteSpace: 'nowrap',
+        width: 'fit-content',
+    }
 }));
