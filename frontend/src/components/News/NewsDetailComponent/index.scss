@@ -1,59 +1,19 @@
-// .flex-column-sider {
-//     display: flex;
-//     flex-direction: column;
-//     gap:20px;
-// }
-
-// .detail-news{
-//     width: 100%;
-//     height: 100%;
-//     display: flex;
-//     gap: 20px;
-//     background: #F2F3F4;
-//     &__right{
-//         width:65%;
-//        @extend .flex-column-sider;
-//     }
-//     &__left{
-//         flex: 1;
-//         @extend .flex-column-sider;
-//     }
-//     padding: 24px;
-//     margin-top: 65px;
-//     overflow: hidden;
-//     overflow-y: scroll;
-//     .fr-fic{
-//         max-width: 100%;
-//         object-fit: cover;
-//     }
-// }
-
-// @media screen and (max-width: 900px) {
-//     .detail-news {
-//         width: 100%;
-//         display: flex;
-//         gap: 20px;
-//         &__left {
-//             display: none;
-//         }
-//         &__right {
-//             width: 100%;
-//         }
-//     }
-// }
 .post-layout {
     width: 100%;
+    max-width: 1300px;
+    margin-bottom: 80px;
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1023px) {
         padding: 16px;
+        max-width: 648px;
     }
 }
 
 .post-content-layout {
     display: flex;
-    gap: 32px;
+    gap: 40px;
     align-items: flex-start;
-    margin-top: 32px;
+    margin-top: 60px;
 
     @media (max-width: 1024px) {
         flex-direction: column;
@@ -63,22 +23,12 @@
 
 .post-main {
     flex: 1;
-    min-width: 0;
+    max-width: 839px;
     display: flex;
     flex-direction: column;
-    gap: 24px;
-}
-
-.post-sidebar {
-    width: 300px;
-    flex-shrink: 0;
-    position: sticky;
-    top: 50px;
-    align-self: flex-start;
-
-    @media (max-width: 1024px) {
-        position: static;
-        width: 100%;
+    gap: 40px;
+    @media (max-width: 1440px) {
+        max-width: 639px;
     }
 }
 
@@ -99,35 +49,31 @@
     }
 }
 
-.title-related {
-    color: var(--System-Black, #151515);
-    font-family: Inter;
-    font-size: 20px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 140%; /* 28px */
-}
-
-.related-post-container {
+.related-container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
-    padding: 16px 0;
+    gap: 28px;
 }
 
-/* Một item trong danh sách */
-.related-post-item {
-    padding-bottom: 16px;
-}
+.content-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 
-/* Responsive (tuỳ biến nếu bạn muốn item chuyển layout khác) */
-@media (max-width: 768px) {
-    .related-post-container {
-        padding: 12px 0;
-        gap: 12px;
+    &__avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        object-fit: cover;
     }
 
-    .title-related {
-        font-size: 16px;
+    &__author-name {
+        font-weight: 500;
+        font-size: 14px;
+        max-width: 80px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        display: inline-block;
     }
 }

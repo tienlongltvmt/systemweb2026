@@ -104,6 +104,7 @@ import PermissionLogin from '@commons/share/PermissionLogin';
 import ReportInternal from '@components/VOC/ReportInternal/ReportInternal';
 import ListBo from '@components/Jobs/BusinessOwner';
 import ModifyBusinessOwner from '@components/Jobs/BusinessOwner/ModifyBusinessOwner';
+import VideosList from '@components/News/Videos/VideosList';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 
 export const ADMIN_ROUTES = [
@@ -885,6 +886,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         component: ModifyBusinessOwner,
         module: 'admin',
+    },
+    {
+        id: 801,
+        pathRoute: PATH_ROUTE.videos,
+        name: '',
+        exact: true,
+        module: 'admin',
+        component: VideosList,
     },
 ];
 

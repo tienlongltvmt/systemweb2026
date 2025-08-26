@@ -4,13 +4,17 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
+        isLoadingSearch: false,
     },
     hotNews: [],
     normalNews: [],
     videoNews: [],
+    searchNewsData: [],
+    totalSearchNews: 0,
 };
 const statusDefault = {
     isLoading: false,
+    isLoadingSearch: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -34,7 +38,6 @@ const reducer = (state = initialState, action) => {
         }
         case newsTypes.NEWS_HOMEPAGE_DATA_FAILED: {
             const { error } = action.payload;
-            // toastFail(error.MESSAGE);
             return {
                 ...state,
                 errors: error,
@@ -42,6 +45,33 @@ const reducer = (state = initialState, action) => {
                 hotNews: [],
                 normalNews: [],
                 videoNews: [],
+            };
+        }
+
+        //search news
+        case newsTypes.NEWS_SEARCH: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingSearch: true,
+                },
+            };
+        }
+        case newsTypes.NEWS_SEARCH_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                searchNewsData: [...state.searchNewsData, ...action.payload.data.DATA.records],
+                totalSearchNews: action.payload.data.DATA.total_record,
+            };
+        }
+        case newsTypes.NEWS_SEARCH_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
 

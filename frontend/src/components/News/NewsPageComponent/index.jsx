@@ -5,8 +5,6 @@ import { getUserInfoAruze } from '@commons/storage';
 import ArticleGrid from './ArticleGrid';
 import VideoCarousel from './VideoCarousel';
 import TabSection from './TabSection';
-import { VARIANT_TYPE, SIZE } from '@newCommon/ContentCard/constant';
-import ContentCard from '@newCommon/ContentCard';
 import Divider from '@newCommon/Divider';
 import PageComponent from '@helpers/PageComponent';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
@@ -15,6 +13,15 @@ import Sidebar from '@newCommon/SideBar';
 import { useDispatch, useSelector } from 'react-redux';
 import { actionNewsHomePageData } from '@services/actions/news';
 import { LoadingHelper } from '@helpers/index';
+import CardContentVertical from '@newCommon/CardContentVertical';
+import {
+    configNormalSz,
+    configNormalTablet,
+    configTopSide,
+    configTopSideBar,
+    configTopSideBarTablet,
+    configTopSideTablet,
+} from './config';
 
 const NewsPageComponent = () => {
     const userInfo = getUserInfoAruze();
@@ -50,10 +57,10 @@ const NewsPageComponent = () => {
             <div className='page-layout' ref={ref}>
                 <div className='main-content'>
                     {normalNews[0]?.id && (
-                        <ContentCard
-                            variant={VARIANT_TYPE.VERTICAL}
+                        <CardContentVertical
                             data={normalNews[0]}
-                            size={SIZE.LARGE}
+                            componentConfig={isTablet ? configTopSideTablet : configTopSide}
+                            isPosterNews='isPosterNews'
                         />
                     )}
                     <ArticleGrid data={normalNews.slice(1, 4)} />
@@ -62,7 +69,11 @@ const NewsPageComponent = () => {
                     <Divider />
                     <TabSection tabInfo={dataTabSection.DATA} />
                 </div>
-                <Sidebar data={hotNews} />
+                <Sidebar
+                    data={hotNews}
+                    configTopSide={isTablet ? configTopSideBarTablet : configTopSideBar}
+                    configNormalSz={isTablet ? configNormalTablet : configNormalSz}
+                />
             </div>
         </PageComponent>
     );

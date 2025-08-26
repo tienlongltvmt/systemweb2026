@@ -1,4 +1,4 @@
-import ContentCardMeta from '@newCommon/ContentCard/ContentCardMeta';
+import ContentCardMeta from '@newCommon/ContentCardMeta';
 import React from 'react';
 
 const PostHeader = ({ data }) => {
