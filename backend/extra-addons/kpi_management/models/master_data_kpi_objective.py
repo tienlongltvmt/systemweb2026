@@ -110,11 +110,13 @@ class MasterDataKpiObjective(models.Model):
             raise ValidationError('Không tồn tại mục tiêu KPI có id ' + str(id) + '!')
         kpi_objective_code = data.get('kpi_objective_code', record.kpi_objective_code)
         kpi_objective_name = data.get('kpi_objective_name', record.kpi_objective_name)
+        active = data.get('active', record.active)
         kpi_id = data.get('kpi_id', record.kpi_id.id)
         vals = {
             'kpi_id': kpi_id,
             'kpi_objective_code': kpi_objective_code,
             'kpi_objective_name': kpi_objective_name,
+            'active': active,
         }
         self._validate_kpi_record(vals)
         record.write(vals)

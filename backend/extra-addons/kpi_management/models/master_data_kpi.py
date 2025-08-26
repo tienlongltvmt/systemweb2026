@@ -120,7 +120,7 @@ class MasterDataKpi(models.Model):
         kpi_unit_id = data.get('kpi_unit_id', record.kpi_unit_id.id)
         kpi_valid_from = data.get('kpi_valid_from', record.kpi_valid_from)
         kpi_valid_to = data.get('kpi_valid_to', record.kpi_valid_to)
-        active = data.get('kpi_valid_to', record.active)
+        active = data.get('active', record.active)
         vals = {
             'kpi_name': kpi_name,
             'kpi_code': kpi_code,
@@ -128,6 +128,7 @@ class MasterDataKpi(models.Model):
             'kpi_unit_id': kpi_unit_id,
             'kpi_valid_from': kpi_valid_from,
             'kpi_valid_to': kpi_valid_to,
+            'active': active,
         }
         self._validate_kpi_record(vals)
         if record.active and not active and len(record.kpi_objective_ids) > 0:
