@@ -68,7 +68,7 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
     // Chọn node
     const handleSelectNode = (node) => {
         setSelectedLabel(node?.name || ALL_NODE.name);
-        onChange(node?.id || '');
+        onChange(node?.id ? node : null);
         setOpen(false);
         onSelect?.(node?.id ? node : null);
     };
