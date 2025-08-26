@@ -12,4 +12,3 @@ from . import hr_job
 from . import import_users
 from . import bas_group_department_pp
 from . import res_user_department_roles
-from . import master_data_kpi

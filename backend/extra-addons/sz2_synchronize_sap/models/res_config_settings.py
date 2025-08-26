@@ -17,7 +17,6 @@ class ResConfigSettings(models.TransientModel):
     funded_program_sap_url = fields.Char(string='Funded Program SAP URL', config_parameter='sz2_synchronize_sap.funded_program_sap_url', default=Constant.FUNDED_PROGRAM_SAP_URL)
     commitment_sap_url = fields.Char(string='Commitment SAP URL', config_parameter='sz2_synchronize_sap.commitment_sap_url', default=Constant.COMMITMENT_SAP_URL)
     fundcenter_sap_url = fields.Char(string='Fundcenter SAP URL', config_parameter='sz2_synchronize_sap.fundcenter_sap_url', default=Constant.FUNDCENTER_SAP_URL)
-    kpi_sap_url = fields.Char(string='KPI SAP URL', config_parameter='sz2_synchronize_sap.kpi_sap_url', default=Constant.KPI_SAP_URL)
     create_funded_sap_url = fields.Char(string='Create Funded Program SAP URL', config_parameter='sz2_synchronize_sap.create_funded_sap_url', default=Constant.CREATE_FUNDED_SAP_URL)
     http_proxy = fields.Char(string='HTTP PROXY', config_parameter='sz2_synchronize_sap.http_proxy', default=Constant.HTTP_PROXY)
     https_proxy = fields.Char(string='HTTPS PROXY', config_parameter='sz2_synchronize_sap.https_proxy', default=Constant.HTTPS_PROXY)
@@ -42,7 +41,6 @@ class ResConfigSettings(models.TransientModel):
             funded_program_sap_url=ICPSudo.get_param('sz2_synchronize_sap.funded_program_sap_url', default=Constant.FUNDED_PROGRAM_SAP_URL),
             commitment_sap_url=ICPSudo.get_param('sz2_synchronize_sap.commitment_sap_url', default=Constant.COMMITMENT_SAP_URL),
             fundcenter_sap_url=ICPSudo.get_param('sz2_synchronize_sap.fundcenter_sap_url', default=Constant.FUNDCENTER_SAP_URL),
-            kpi_sap_url=ICPSudo.get_param('sz2_synchronize_sap.kpi_sap_url', default=Constant.KPI_SAP_URL),
             create_funded_sap_url=ICPSudo.get_param('sz2_synchronize_sap.create_funded_sap_url', default=Constant.CREATE_FUNDED_SAP_URL),
             http_proxy=ICPSudo.get_param('sz2_synchronize_sap.http_proxy', default=Constant.HTTP_PROXY),
             https_proxy=ICPSudo.get_param('sz2_synchronize_sap.https_proxy', default=Constant.HTTPS_PROXY),
@@ -62,7 +60,6 @@ class ResConfigSettings(models.TransientModel):
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.funded_program_sap_url', self.funded_program_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.commitment_sap_url', self.commitment_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.fundcenter_sap_url', self.fundcenter_sap_url)
-        self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.kpi_sap_url', self.kpi_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.create_funded_sap_url', self.create_funded_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.http_proxy', self.http_proxy)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.https_proxy', self.https_proxy)
