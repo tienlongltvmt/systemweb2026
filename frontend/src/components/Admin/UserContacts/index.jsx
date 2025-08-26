@@ -91,7 +91,7 @@ const UserContacts = () => {
         let data;
         data = {
             ...values,
-            department_id: values?.department_id ? values?.department_id : '',
+            department_id: values?.department_id ? values?.department_id?.id : '',
             job_id: values?.job_id ? values?.job_id?.id : '',
         };
         let payload = { ...dataFilter };

@@ -21,6 +21,7 @@ import { MARITAL_STATUS_LABELS } from '@constants/maritalStatus';
 import { Select, MenuItem } from '@mui/material';
 import clsx from 'clsx';
 import { getDataDiagram } from './DiagramOrganization/actions';
+import PageComponent from '@helpers/PageComponent';
 
 const DetailUserContact = () => {
     const classes = useStyles();
@@ -125,75 +126,77 @@ const DetailUserContact = () => {
     };
 
     return (
-        <Box className={classes.scrollBox}>
-            <Box className={classes.detailContact}>
-                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+        <PageComponent showAll>
+            <Box className={classes.scrollBox}>
+                <Box className={classes.detailContact}>
+                    <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
 
-                {/* Header */}
-                <Box className={classes.header}>
-                    <Avatar
-                        alt=""
-                        src={dataDetail ? getAvatarUrl(dataDetail) : images?.avatarDefault}
-                        className={classes.avatarMain}
-                    />
-                    <Box className={classes.nameRow}>
-                        <Typography className={classes.name}>{dataDetail?.name}</Typography>
-                        <img src={icons.verified} alt="verified" className={classes.verifiedIcon} />
+                    {/* Header */}
+                    <Box className={classes.header}>
+                        <Avatar
+                            alt=""
+                            src={dataDetail ? getAvatarUrl(dataDetail) : images?.avatarDefault}
+                            className={classes.avatarMain}
+                        />
+                        <Box className={classes.nameRow}>
+                            <Typography className={classes.name}>{dataDetail?.name}</Typography>
+                            <img src={icons.verified} alt="verified" className={classes.verifiedIcon} />
+                        </Box>
+                        <Box className={classes.positionRow}>
+                            {dataDetail?.positions?.length > 0 && (
+                                <Select
+                                    value={selectedPosition}
+                                    onChange={handleChangePosition}
+                                    className={classes.customSelectPosition}
+                                    open={open}
+                                    onOpen={() => setOpen(true)}
+                                    onClose={() => setOpen(false)}
+                                    IconComponent={CustomArrowIcon}
+                                >
+                                    {dataDetail.positions.map((pos) => (
+                                        <MenuItem key={pos.id} value={pos.id}>
+                                            {`${pos.job_name} - ${pos.department_name}`}
+                                        </MenuItem>
+                                    ))}
+                                </Select>
+                            )}
+                            <LinkOutlook email={dataDetail?.work_email} customClass={classes.emailButton}/>
+                        </Box>
                     </Box>
-                    <Box className={classes.positionRow}>
-                        {dataDetail?.positions?.length > 0 && (
-                            <Select
-                                value={selectedPosition}
-                                onChange={handleChangePosition}
-                                className={classes.customSelectPosition}
-                                open={open}
-                                onOpen={() => setOpen(true)}
-                                onClose={() => setOpen(false)}
-                                IconComponent={CustomArrowIcon}
-                            >
-                                {dataDetail.positions.map((pos) => (
-                                    <MenuItem key={pos.id} value={pos.id}>
-                                        {`${pos.job_name} - ${pos.department_name}`}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        )}
-                        <LinkOutlook email={dataDetail?.work_email} customClass={classes.emailButton}/>
-                    </Box>
+
+                    {/* Body */}
+                    <Grid container spacing={2} className={classes.body}>
+                        {/* Left: Info */}
+                        <Grid item className={classes.leftCol}>
+                            <Box className={classes.infoCard}>
+                                <Typography className={classes.sectionTitle}>Thông tin cá nhân</Typography>
+                                <ItemView title="Ngày sinh" text={convertDateToShow(dataDetail?.birthday)} />
+                                <ItemView title="Giới tính" text={GENDER_LABELS[dataDetail?.gender] || ''} />
+                                <ItemLinkOutlook title="Email công việc" email={dataDetail?.work_email} />
+                                <ItemLinkOutlook title="Email cá nhân" email={dataDetail?.private_email} />
+                                <ItemView title="SĐT công việc" text={dataDetail?.work_phone} />
+                                <ItemView title="SĐT cá nhân" text={dataDetail?.mobile_phone} />
+                                <ItemView title="Tình trạng hôn nhân" text={MARITAL_STATUS_LABELS[dataDetail?.marital_status] || ''} />
+                                <ItemView title="Địa chỉ" text={dataDetail?.personal_address} />
+                            </Box>
+
+                            <Box className={classes.infoCard}>
+                                <Typography className={classes.sectionTitle}>Thông tin công việc</Typography>
+                                <ItemView title="Loại hợp đồng" text={dataDetail?.contract_type} customClass={classes.contractTypeCustom} />
+                                <ItemView title="Chức danh" text={dataDiagram?.self?.job?.name} />
+                                <ItemView title="Ngày vào công ty" text={convertDateToShow(dataDetail?.date_join_company)} />
+                                <ItemView title="Địa chỉ làm việc" text={dataDetail?.address_office} />
+                            </Box>
+                        </Grid>
+
+                        {/* Right: Diagram */}
+                        <Grid item className={classes.rightCol}>
+                            <DiagramOrganization dataDiagram={dataDiagram} loading={isLoading} />
+                        </Grid>
+                    </Grid>
                 </Box>
-
-                {/* Body */}
-                <Grid container spacing={2} className={classes.body}>
-                    {/* Left: Info */}
-                    <Grid item className={classes.leftCol}>
-                        <Box className={classes.infoCard}>
-                            <Typography className={classes.sectionTitle}>Thông tin cá nhân</Typography>
-                            <ItemView title="Ngày sinh" text={convertDateToShow(dataDetail?.birthday)} />
-                            <ItemView title="Giới tính" text={GENDER_LABELS[dataDetail?.gender] || ''} />
-                            <ItemLinkOutlook title="Email công việc" email={dataDetail?.work_email} />
-                            <ItemLinkOutlook title="Email cá nhân" email={dataDetail?.private_email} />
-                            <ItemView title="SĐT công việc" text={dataDetail?.work_phone} />
-                            <ItemView title="SĐT cá nhân" text={dataDetail?.mobile_phone} />
-                            <ItemView title="Tình trạng hôn nhân" text={MARITAL_STATUS_LABELS[dataDetail?.marital_status] || ''} />
-                            <ItemView title="Địa chỉ" text={dataDetail?.personal_address} />
-                        </Box>
-
-                        <Box className={classes.infoCard}>
-                            <Typography className={classes.sectionTitle}>Thông tin công việc</Typography>
-                            <ItemView title="Loại hợp đồng" text={dataDetail?.contract_type} customClass={classes.contractTypeCustom} />
-                            <ItemView title="Chức danh" text={dataDiagram?.self?.job?.name} />
-                            <ItemView title="Ngày vào công ty" text={convertDateToShow(dataDetail?.date_join_company)} />
-                            <ItemView title="Địa chỉ làm việc" text={dataDetail?.address_office} />
-                        </Box>
-                    </Grid>
-
-                    {/* Right: Diagram */}
-                    <Grid item className={classes.rightCol}>
-                        <DiagramOrganization dataDiagram={dataDiagram} loading={isLoading} />
-                    </Grid>
-                </Grid>
             </Box>
-        </Box>
+        </PageComponent>
     );
 };
 
