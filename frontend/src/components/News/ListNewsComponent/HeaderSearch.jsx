@@ -41,7 +41,7 @@ const HeaderSearchComponent = (props) => {
   const { t } = useTranslation();
   // eslint-disable-next-line no-undef
   const { innerWidth, innerHeight } = window;
-
+  const responseSelectMax1800 = window.innerWidth < 1800;
   // State cho popup filter
   const [anchorEl, setAnchorEl] = useState(null);
   const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
@@ -153,6 +153,29 @@ const HeaderSearchComponent = (props) => {
   const [listKindNewsNoSearch, setListKindNewsNoSearch] = useState([]);
   const [listUserNewsNoSearch, setListUserNewsNoSearch] = useState([]);
   const [isShowAdvancedSearch, setIsShowAdvancedSearch] = useState(false);
+  
+  // Hàm tính toán số lượng filter đã được áp dụng
+  const getActiveFilterCount = () => {
+    let count = 0;
+    
+    // Kiểm tra filter_hot_news
+    if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '') {
+      count++;
+    }
+    
+    // Kiểm tra date_created
+    if (filterWork?.date_created && filterWork.date_created !== '' && filterWork.date_created !== null) {
+      count++;
+    }
+    
+    // Kiểm tra date_submit
+    if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+      count++;
+    }
+    
+    return count;
+  };
+  
   //selector
   const listNewsState = dataNewsState;
   const listNewsStatus = dataNewsStatus;
@@ -520,8 +543,8 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>
       <Grid container className={classes.headerSelect}>
-        <div style={{ display: 'flex', gap: 16 }}>
-          <div>
+        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+          <div style={{ width: responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
                 label={'tên bài viết'}
@@ -529,6 +552,7 @@ const HeaderSearchComponent = (props) => {
                 placeholder={t('nhap_noi_dung_tim_kiem')}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
                 value={filterWork['key_word'] || ''}
+                width={responseSelectMax1800 ? 'unset' : 311.75}
               />
             </Box>
           </div>
@@ -556,7 +580,7 @@ const HeaderSearchComponent = (props) => {
 
                 </div>
               ) : item?.isSearch ? (
-                <div className={classes.BoxSelectInput}>
+                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     name={item?.key}
@@ -570,12 +594,12 @@ const HeaderSearchComponent = (props) => {
                     onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
                     isLoading={isLoadingSearch}
                     isSearchable={true}
-                    width={311.75}
+                    width={responseSelectMax1800 ? 'unset' : 311.75}
                     height={40}
                   />
                 </div>
               ) : (
-                <div className={classes.BoxSelectInput}>
+                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     key={`${item?.key}-${JSON.stringify(item?.data)}`}
@@ -591,7 +615,7 @@ const HeaderSearchComponent = (props) => {
                       filterWork[item?.key]
                     )}
                     isSearchable={false}
-                    width={311.75}
+                    width={responseSelectMax1800 ? 'unset' : 311.75}
                     height={40}
                   />
                 </div>
@@ -600,6 +624,7 @@ const HeaderSearchComponent = (props) => {
         </div>
 
         <div className={classes.boxFilterSearch}>
+          <div className={classes.boxFilterSearchNumber}>{getActiveFilterCount()}</div>
           <img
             height={40}
             width={40}
@@ -749,7 +774,9 @@ const HeaderSearchComponent = (props) => {
                 </Button>
               )}
 
-              <Button size={'xlarge'} textColor={colors.white} backgroundColor={colors.brandSecondC800} width={210}>
+              <Button
+                onClick={() => handleAction(dataButtons.find(item => item.code === 'approve'))}
+              size={'xlarge'} textColor={colors.white} backgroundColor={colors.brandSecondC800} width={210}>
                 <div className={classes.containerButton}>
                   <img width={24} height={24} src={icons.checkRead} alt='checkRead' />
                   <p className={classes.textButton}>Phê duyệt tất cả</p>

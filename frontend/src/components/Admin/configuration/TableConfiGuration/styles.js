@@ -172,6 +172,7 @@ export default makeStyles((theme) => ({
     TableHead: {
         height: 68,
         '& .MuiTableCell-root': {
+            backgroundColor: '#F2F6FA',
             borderBottom: 'none',
             backgroundImage: `linear-gradient(to right, ${colors.otherBorderC1} 0%, ${colors.otherBorderC1} 30%, transparent 30%, transparent 100%)`,
             backgroundSize: '12px 1px',

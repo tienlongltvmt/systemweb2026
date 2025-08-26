@@ -80,5 +80,6 @@ export const colors = {
     otherBorderC2: '#B3CFE7',
     brandMainC600: '#7C8694',
     brandSecondC800: '#337FBF',
-    brandTooltip: '#005FAF66'
+    brandTooltip: '#005FAF66',
+    redC1: '#EE0000'
 };

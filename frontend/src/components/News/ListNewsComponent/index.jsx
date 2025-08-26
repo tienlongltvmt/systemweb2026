@@ -108,7 +108,11 @@ const ListNewsComponent = (props) => {
   };
   const { records = [], total_record = '', buttons = [] } = data;
   const dataNews = records;
-  const dataButtons = buttons;
+  const dataButtons = [...buttons, {
+    code: 'approve',
+    name: "Phê duyệt tất cả",
+    sequence: 5
+  }];
 
   useEffect(() => {
     // handleGetList(payload)
@@ -648,7 +652,8 @@ const ListNewsComponent = (props) => {
     action && handleGetList(payload);
   };
   const handleActionsWork = (key) => {
-    const ListPopup = ['delete_news', 'public_news', 'undisclosed_news'];
+    console.log(key)
+    const ListPopup = ['delete_news', 'public_news', 'undisclosed_news', 'approve_news'];
     if (_.includes(ListPopup, key)) {
       return openDialog(key);
     }
@@ -708,6 +713,8 @@ const ListNewsComponent = (props) => {
         return 'delete_news';
       case 'undisclosed':
         return 'undisclosed_news';
+      case 'approve':
+        return 'approve_news';
       default:
         return '';
     }

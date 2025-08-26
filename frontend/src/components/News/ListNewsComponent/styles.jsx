@@ -186,7 +186,19 @@ export default makeStyles((theme) => ({
     boxFilterSearch: {
       display: 'flex',
       alignItems: 'flex-end',
-      gap: 8
+      gap: 16,
+      position: 'relative'
+    },
+    boxFilterSearchNumber: {
+      position: 'absolute',
+      top: 0,
+      left: 28,
+      backgroundColor: colors.redC1,
+      color: colors.white,
+      width: 20,
+      height: 20,
+      borderRadius: '50%',
+      textAlign: 'center',
     },
     textFilter: {
       fontSize: 14,

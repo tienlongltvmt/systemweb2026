@@ -33,8 +33,8 @@ const Select = ({
     };
 
     const containerStyle = {
-        width: `${width}px` || '284px',
-        height: `${height}px` || 'auto',
+        width: typeof width === 'string' ? width : `${width}px`,
+        height: typeof height === 'string' ? height : `${height}px`,
     };
 
     // Create a style object for the ReactSelect component
