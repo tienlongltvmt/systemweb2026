@@ -11,12 +11,9 @@ import {
 import { TreeItem, TreeView } from '@material-ui/lab';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
-import ArrowDropDownIcon from '@material-ui/icons/ArrowDropDown';
 import useStyles from '@helpers/TreeViewFieldCustom/styles';
 import { useController } from 'react-hook-form';
 import icons from '@assets/icon';
-import clsx from 'clsx';
-import search from '@assets/icon/search.svg';
 
 const ALL_NODE = { id: null, name: 'Tất cả' };
 
@@ -37,28 +34,18 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
     const [expanded, setExpanded] = useState([]);
     const [searchText, setSearchText] = useState('');
     const [open, setOpen] = useState(false);
-    const [selectedLabel, setSelectedLabel] = useState('Tất cả');
+    const [selectedLabel, setSelectedLabel] = useState(ALL_NODE.name);
     const classes = useStyles();
 
     // Cập nhật label khi value thay đổi (vd: reset)
     useEffect(() => {
         if (!value) {
-            setSelectedLabel('Tất cả');
+            setSelectedLabel(ALL_NODE.name);
             return;
         }
-        const findNode = (nodes, id) => {
-            for (let node of nodes) {
-                if (node.id === id) return node;
-                if (node.children) {
-                    const found = findNode(node.children, id);
-                    if (found) return found;
-                }
-            }
-            return null;
-        };
-        const node = findNode(data, value);
-        setSelectedLabel(node ? node.name : 'Tất cả');
-    }, [value, data]);
+
+        setSelectedLabel(value?.name || ALL_NODE.name);
+    }, [value]);
 
     // Toggle expand
     const handleToggle = (event, nodeIds) => {
@@ -67,10 +54,11 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
 
     // Chọn node
     const handleSelectNode = (node) => {
-        setSelectedLabel(node?.name || ALL_NODE.name);
-        onChange(node?.id ? node : null);
+        const selectedNode = node?.id ? node : null;
+        setSelectedLabel(selectedNode?.name || ALL_NODE.name);
+        onChange(selectedNode);
         setOpen(false);
-        onSelect?.(node?.id ? node : null);
+        onSelect?.(selectedNode);
     };
 
     const handleSelectAll = () => handleSelectNode(null);
