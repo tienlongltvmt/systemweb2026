@@ -72,7 +72,7 @@ const NewsDetailComponent = () => {
                     <LoadingHelper openDialog={loading} />
                     <div className='post-layout'>
                         <PostHeader data={detailData} />
-                        <PostImage data={detailData?.slideshow || [{ avata: 'khanh', id: 1 }]} />
+                        <PostImage data={detailData?.slideshow} />
                         <div className='post-content-layout'>
                             <main className='post-main'>
                                 <CardInfoCommentComponent

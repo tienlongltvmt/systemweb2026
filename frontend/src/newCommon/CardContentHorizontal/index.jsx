@@ -1,38 +1,17 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import './index.scss';
 import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
 
-export default function ContentCardHorizontal({
-    data,
-    componentConfig,
-    postTime,
-    isDisplaySummary,
-}) {
+export default function ContentCardHorizontal({ data, componentConfig, isDisplaySummary }) {
     const { avatar, name, author, count_view, count_liked, count_comment, id, summary } = data;
-    const titleRef = useRef(null);
 
     const history = useHistory();
 
     const handleClickNews = () => {
         history.push(`${PATH_ROUTE.newsDetail}/${id}`);
     };
-
-    useEffect(() => {
-        const el = titleRef.current;
-        if (!el) return;
-
-        const isOverflowing = el.scrollHeight > el.clientHeight;
-
-        if (isOverflowing) {
-            el.classList.add('line-clamp-2');
-            el.classList.add('line-clamp-3');
-        } else {
-            el.classList.remove('line-clamp-2');
-            el.classList.remove('line-clamp-3');
-        }
-    }, [name, summary]);
 
     return (
         <div
@@ -55,7 +34,7 @@ export default function ContentCardHorizontal({
                 <img
                     className='content-card-image'
                     src={avatar}
-                    alt={avatar}
+                    alt={`${avatar} card-image`}
                     style={{ maxHeight: componentConfig.imageSz.height }}
                     onClick={handleClickNews}
                 />
