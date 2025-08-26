@@ -15,7 +15,7 @@ export const checkShowContentPopup = (type) => {
         case 'public_news':
             return 'Bạn đang thực hiện công khai bài đăng. Vui lòng xác nhận thao tác';
         case 'delete_news':
-            return 'Bạn đang thực hiện xóa bài đăng. Thận trong!';
+            return 'Bạn muốn xoá những bài viết này?';
         case 'undisclosed_news':
             return 'Bạn đang thực hiện bỏ công khai bài đăng. Vui lòng xác nhận thao tác';
         default:

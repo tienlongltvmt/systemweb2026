@@ -1,0 +1,180 @@
+import React from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  IconButton,
+  Typography,
+  Box
+} from '@mui/material';
+import { Close as CloseIcon } from '@mui/icons-material';
+import Button from '../Button';
+import useStyles from './styles';
+
+
+
+/**
+ * CommonDialog Component
+ * 
+ * @param {Object} props
+ * @param {boolean} props.open - Trạng thái mở/đóng dialog
+ * @param {Function} props.onClose - Callback khi đóng dialog
+ * @param {string} props.title - Tiêu đề dialog
+ * @param {string} props.message - Nội dung chính của dialog
+ * @param {React.ReactNode} props.icon - Icon hiển thị (có thể là MUI Icon hoặc custom icon)
+ * @param {string} props.iconColor - Màu của icon
+ * @param {string} props.maxWidth - Kích thước tối đa của dialog (xs, sm, md, lg, xl)
+ * @param {string} props.contentPadding - Padding của content
+ * @param {string} props.actionsPadding - Padding của actions
+ * @param {Object} props.primaryButton - Cấu hình nút chính
+ * @param {Object} props.secondaryButton - Cấu hình nút phụ
+ * @param {boolean} props.showCloseButton - Hiển thị nút đóng
+ * @param {boolean} props.disableBackdropClick - Vô hiệu hóa click backdrop để đóng
+ * @param {boolean} props.disableEscapeKeyDown - Vô hiệu hóa phím ESC để đóng
+ * @param {React.ReactNode} props.children - Nội dung tùy chỉnh thay thế message
+ * @param {string} props.appendStyle - CSS class bổ sung
+ */
+const CommonDialog = ({
+  open = false,
+  onClose,
+  title = 'Thông báo',
+  message,
+  icon,
+  iconColor = '#ffa726',
+  maxWidth = 'sm',
+  contentPadding = '0',
+  actionsPadding = '0',
+  primaryButton = {
+    text: 'Đồng ý',
+    variant: 'fill',
+    onClick: () => { },
+    disabled: false
+  },
+  secondaryButton = {
+    text: 'Huỷ',
+    variant: 'outline',
+    onClick: () => { },
+    disabled: false
+  },
+  showCloseButton = true,
+  disableBackdropClick = false,
+  disableEscapeKeyDown = false,
+  children,
+  appendStyle
+}) => {
+  const classes = useStyles();
+
+  const handleClose = (event, reason) => {
+    if (reason === 'backdropClick' && disableBackdropClick) {
+      return;
+    }
+    if (reason === 'escapeKeyDown' && disableEscapeKeyDown) {
+      return;
+    }
+    onClose?.(event, reason);
+  };
+
+  const handlePrimaryClick = () => {
+    primaryButton.onClick?.();
+    onClose?.();
+  };
+
+  const handleSecondaryClick = () => {
+    secondaryButton.onClick?.();
+    onClose?.();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={handleClose}
+      maxWidth={maxWidth}
+      disableBackdropClick={disableBackdropClick}
+      disableEscapeKeyDown={disableEscapeKeyDown}
+      className={`${classes.dialogRoot} ${appendStyle || ''}`}
+      classes={{
+        paper: `${classes.dialogPaper} ${maxWidth === 'xs' ? classes.dialogPaperXs :
+            maxWidth === 'sm' ? classes.dialogPaperSm :
+              maxWidth === 'md' ? classes.dialogPaperMd :
+                maxWidth === 'lg' ? classes.dialogPaperLg :
+                  maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperSm
+          }`
+      }}
+    >
+      <DialogTitle className={classes.dialogTitle}>
+        <div></div>
+        {showCloseButton && (
+          <IconButton
+            aria-label="close"
+            onClick={handleClose}
+            className={classes.closeButton}
+          >
+            <CloseIcon style={{ color: '#929BA6' }} />
+          </IconButton>
+        )}
+      </DialogTitle>
+
+      <DialogContent
+        className={classes.dialogContent}
+        style={{ padding: contentPadding }}
+      >
+        <Box
+          className={classes.iconContainer}
+        >
+          {icon && (
+            <img src={icon} alt='' />
+          )}
+          {
+            title && (
+              <Typography className="dialog-title">{title}</Typography>
+            )
+          }
+        </Box>
+
+        {children ? (
+          children
+        ) : (
+          <Box className={classes.messageContainer}>
+            <Typography className="dialog-title">{title}</Typography>
+            {message && (
+              <Typography className="dialog-message">{message}</Typography>
+            )}
+          </Box>
+        )}
+      </DialogContent>
+
+      {(primaryButton || secondaryButton) && (
+        <DialogActions
+          className={classes.dialogActions}
+          style={{ padding: actionsPadding }}
+        >
+          {secondaryButton && (
+            <Button
+              width='120px'
+              size='xlarge'
+              variant={secondaryButton.variant}
+              onClick={handleSecondaryClick}
+              disabled={secondaryButton.disabled}
+            >
+              {secondaryButton.text}
+            </Button>
+          )}
+          {primaryButton && (
+            <Button
+              width='120px'
+              size='xlarge'
+              variant={primaryButton.variant}
+              onClick={handlePrimaryClick}
+              disabled={primaryButton.disabled}
+            >
+              {primaryButton.text}
+            </Button>
+          )}
+        </DialogActions>
+      )}
+    </Dialog>
+  );
+};
+
+export default CommonDialog;

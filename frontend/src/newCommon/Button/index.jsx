@@ -22,6 +22,8 @@ const Button = ({
     appendStyle,
     width,
     type = 'button',
+    backgroundColor,
+    height,
 }) => {
     const isIconOnly = !!icon && !children;
 
@@ -35,7 +37,7 @@ const Button = ({
                 { 'btn--icon-only': isIconOnly },
                 appendStyle
             )}
-            style={{ color: textColor, width: width }}
+            style={{ color: textColor, width: width, backgroundColor: backgroundColor, height: height }}
             disabled={disabled}
             onClick={onClick || (() => {})}
         >
