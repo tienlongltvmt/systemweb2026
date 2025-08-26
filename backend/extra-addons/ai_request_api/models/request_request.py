@@ -1677,6 +1677,11 @@ class RequestRequest(models.Model):
                 "code": rec.author_department_id.code or '',
             }
 
+        current_task_type = ''
+        if self.env.user == rec.create_uid or self.env.user == rec.s_user_id:
+            current_task_type = 'created'
+        if self.env.user == rec.user_id:
+            current_task_type = 'received'
         res = {
             'attributes': attributes,
             'date_modified': rec._get_date_modified(),
@@ -1684,6 +1689,8 @@ class RequestRequest(models.Model):
             'state': rec.get_style_by_status(),
             "name": rec.name,
             "name_request": rec.name_request or '',
+            'bas_limit_time': rec.get_bas_limit_time_format(),
+            'current_task_type': current_task_type,
             'category_id': {
                 'id': rec.category_id.id or 0,
                 'name': rec.category_id.name or '',
