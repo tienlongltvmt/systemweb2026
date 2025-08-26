@@ -18,8 +18,8 @@
     }
     .MuiFormControl-root {
         width: 100%;
-        background: #FFFFFF;
-        border: 1px solid #C3C3C3;
+        background: #ffffff;
+        border: 1px solid #c3c3c3;
         border-radius: 12px;
         // border: none;
         // outline: none;
@@ -30,23 +30,24 @@
     }
 }
 
-input{
+input {
     cursor: pointer;
 }
 
-.div-chat{
+.div-chat {
     width: 100%;
     display: flex;
     align-items: center;
     overflow: auto;
     overflow-x: hidden;
-    padding: 8px 16px;
-    box-shadow: 0px -0.7px 0.45px rgb(17 41 63 / 14%), 0px 0.8px 2.5px rgb(17 41 63 / 32%);
-    border-radius: 10px;
+    padding: 16px 20px 16px 20px;
+    // box-shadow: 0px -0.7px 0.45px rgb(17 41 63 / 14%), 0px 0.8px 2.5px rgb(17 41 63 / 32%);
+    border-radius: 16px;
+    border: 1px solid #b3cfe7;
     cursor: pointer;
 }
 
-.root-chat{
+.root-chat {
     user-select: text;
     box-sizing: border-box;
     min-height: 32px;

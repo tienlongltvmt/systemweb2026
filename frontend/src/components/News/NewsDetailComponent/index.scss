@@ -1,44 +1,133 @@
-.flex-column-sider {
+// .flex-column-sider {
+//     display: flex;
+//     flex-direction: column;
+//     gap:20px;
+// }
+
+// .detail-news{
+//     width: 100%;
+//     height: 100%;
+//     display: flex;
+//     gap: 20px;
+//     background: #F2F3F4;
+//     &__right{
+//         width:65%;
+//        @extend .flex-column-sider;
+//     }
+//     &__left{
+//         flex: 1;
+//         @extend .flex-column-sider;
+//     }
+//     padding: 24px;
+//     margin-top: 65px;
+//     overflow: hidden;
+//     overflow-y: scroll;
+//     .fr-fic{
+//         max-width: 100%;
+//         object-fit: cover;
+//     }
+// }
+
+// @media screen and (max-width: 900px) {
+//     .detail-news {
+//         width: 100%;
+//         display: flex;
+//         gap: 20px;
+//         &__left {
+//             display: none;
+//         }
+//         &__right {
+//             width: 100%;
+//         }
+//     }
+// }
+.post-layout {
+    width: 100%;
+
+    @media (max-width: 1024px) {
+        padding: 16px;
+    }
+}
+
+.post-content-layout {
+    display: flex;
+    gap: 32px;
+    align-items: flex-start;
+    margin-top: 32px;
+
+    @media (max-width: 1024px) {
+        flex-direction: column;
+        gap: 24px;
+    }
+}
+
+.post-main {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    gap:20px;
+    gap: 24px;
 }
 
-.detail-news{
-    width: 100%;
-    height: 100%;
-    display: flex;
-    gap: 20px;
-    background: #F2F3F4;
-    &__right{
-        width:65%;
-       @extend .flex-column-sider;
-    }
-    &__left{
-        flex: 1;
-        @extend .flex-column-sider;
-    }
-    padding: 24px;
-    margin-top: 65px;
-    overflow: hidden;
-    overflow-y: scroll;
-    .fr-fic{
-        max-width: 100%;
-        object-fit: cover;
-    }
-}
+.post-sidebar {
+    width: 300px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 50px;
+    align-self: flex-start;
 
-
-@media screen and (max-width: 900px) {
-    .detail-news {
+    @media (max-width: 1024px) {
+        position: static;
         width: 100%;
-        display: flex;
-        gap: 20px;
-        &__left {
-            display: none;
-        }
-        &__right {
-            width: 100%;
-        }
+    }
+}
+
+.rich-text {
+    p,
+    em,
+    strong,
+    li,
+    ul,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    strong,
+    i {
+        word-break: break-word;
+    }
+}
+
+.title-related {
+    color: var(--System-Black, #151515);
+    font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 140%; /* 28px */
+}
+
+.related-post-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px 0;
+}
+
+/* Một item trong danh sách */
+.related-post-item {
+    padding-bottom: 16px;
+}
+
+/* Responsive (tuỳ biến nếu bạn muốn item chuyển layout khác) */
+@media (max-width: 768px) {
+    .related-post-container {
+        padding: 12px 0;
+        gap: 12px;
+    }
+
+    .title-related {
+        font-size: 16px;
     }
 }

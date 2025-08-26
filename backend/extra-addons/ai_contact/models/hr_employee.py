@@ -97,6 +97,7 @@ class HrEmployee(models.Model):
     rank_group_id = fields.Many2one('hr.employee.rank.group', string="Cấp nhân sự")
     department_code = fields.Char(compute='_compute_department_code', store=True)
     date_birthday = fields.Char(compute='_compute_birthday', store=True)
+    month_birthday = fields.Integer(compute='_compute_birthday', store=True)
 
     def _get_published_model_action(self):
         published_model_action = super(HrEmployee, self)._get_published_model_action()
@@ -138,8 +139,10 @@ class HrEmployee(models.Model):
         for rec in self:
             if not rec.birthday:
                 rec.date_birthday = ''
+                rec.month_birthday = False
                 continue
             rec.date_birthday = datetime.strftime(rec.birthday, '%m-%d')
+            rec.month_birthday = rec.birthday.month
 
     @api.onchange('rank_group_id')
     def _onchange_rank_group_id(self):
@@ -365,6 +368,7 @@ class HrEmployee(models.Model):
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
         birthday = filter_conditions.get('birthday', False)
+        month_birthday = filter_conditions.get('month_birthday', False)
 
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
@@ -374,6 +378,8 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
+        if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
+            domain.extend([('month_birthday', '=', month_birthday)])
         if phone:
             domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
         if email:
@@ -474,7 +480,7 @@ class HrEmployee(models.Model):
         }
 
     def _prepare_employee_data_v2(self, employee, job=None, sub_count=0):
-        if job is not None:
+        if job is None or not job:
             job = employee.sudo().job_id
         return {
             'id': employee.id or 0,
@@ -496,7 +502,7 @@ class HrEmployee(models.Model):
         children = []
         for ec in employees_child:
             ec_sub_count = self._get_direct_employee_child_count(ec, ec.department_id.id)
-            children.append(self._prepare_employee_data_v2(ec, ec_sub_count))
+            children.append(self._prepare_employee_data_v2(ec, ec.job_id, ec_sub_count))
         for epc in employees_position_child:
             epc_sub_count = self._get_direct_employee_child_count(epc, epc.department_id.id)
             children.append(self._prepare_employee_data_v2(epc.employee_id, epc.job_id, epc_sub_count))

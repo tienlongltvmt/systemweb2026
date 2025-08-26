@@ -94,7 +94,10 @@ class AccessMenu(models.Model):
     def _compute_full_path(self):
         for r in self:
             if r.path:
-                r.full_path = f'/{r.application_id.path}/{r.path}'.replace('//', '/')
+                if r.application_id:
+                    r.full_path = f'/{r.application_id.path}/{r.path}'.replace('//', '/')
+                else:
+                    r.full_path = f'/{r.path}'.replace('//', '/')
             else:
                 r.full_path = f'/{r.application_id.path}'.replace('//', '/')
 

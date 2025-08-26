@@ -113,6 +113,7 @@ export const API_GET_PROCESS_INFO = `${API_END_POINT}/v1/get_progress_rate_info`
 export const API_CHANGE_PASSWORD = `${API_END_POINT}/v1/user/change_password`;
 export const API_GET_ASSIGN_USER = `${API_END_POINT}/v1/get_assign_user_info`;
 export const API_GET_USER_INFO = `${API_END_POINT}/v1/get_user_profile`;
+export const API_UPDATE_USER_AVATAR = `${API_END_POINT}/v1/update_user_avatar`;
 export const API_LOGIN = `${API_END_POINT}/v1/res_users/get_token`;
 export const API_FORGOT_PASSWORD = `${API_END_POINT}/v1/user/reset_password`;
 export const API_GET_USER_INFO_AZURE = `${API_END_POINT}/v1/res_users/get_token_from_azure`;
@@ -292,7 +293,7 @@ export const API_REQUEST_REQUEST_NEW = `${API_END_POINT}/v2/common/request.reque
 export const API_REQUEST_REQUEST_DETAIL_NEW = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api`;
 export const API_REQUEST_REQUEST_DETAIL_INSPECTING = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api_inspecting`;
 // danh ba
-export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart`;
+export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart_v2`;
 export const API_GET_DATA_TABLE = `${API_END_POINT}/v2/common/bas.project.management/get_statistical_table`;
 // new api call detail request rating
 export const API_DEATAIL_REQUEST_RATING = `${API_END_POINT}/v2/common/request.request/get_data_for_waiting_rate_detail_api`;
@@ -311,3 +312,7 @@ export const API_GET_REQUEST_SUBTASK = `${API_END_POINT}/v2/common/request.reque
 export const API_GET_REQUEST_ADDITIONAL_REQUESTS = `${API_END_POINT}/v2/common/request.request/get_request_additional_requests`;
 export const API_GET_REQUEST_SUBTASK_DETAIL = `${API_END_POINT}/v2/common/request.request/get_request_subtask_detail`;
 export const API_GET_REQUEST_OFFER_CHANGES = `${API_END_POINT}/v2/common/request.request/get_request_offer_changes`;
+
+export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_homepage_data`;
+export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
+export const API_GET_NEWS_RELATE_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_new_insider_depend`;

@@ -590,6 +590,18 @@ export const setUserProfileLogin = (value) => {
     }
 };
 
+export const updateUserProfileLogin = (updates) => {
+    try {
+        const oldData = JSON.parse(localStorage.getItem('USER_PROFILE_LOGIN')) || {};
+        const newData = { ...oldData, ...updates };
+        localStorage.setItem('USER_PROFILE_LOGIN', JSON.stringify(newData));
+        return newData;
+    } catch (error) {
+        console.error("Error updating user profile:", error);
+        return false;
+    }
+};
+
 export const setListIconUsedStorage = (value) => {
     try {
         return localStorage.setItem('LIST_ICON_USED', JSON.stringify(value));
