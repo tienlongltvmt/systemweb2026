@@ -317,3 +317,4 @@ export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.ne
 export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
 export const API_GET_NEWS_RELATE_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_new_insider_depend`;
 export const API_GET_SEARCH_NEWS = `${API_END_POINT}/v2/common/insider.news/search_insider_news`;
+export const API_GET_NEWS_LIST_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;

@@ -28,15 +28,15 @@ const ContentCardMeta = ({
             />
             <span
                 className='content-card-meta__author-name'
-                style={{ maxWidth: appendStyle ? '80px' : '150px' }}
+                style={{ maxWidth: appendStyle ? '100px' : '150px' }}
                 title={authorName}
             >
                 {authorName}
             </span>
             {postTime && <span>{checkTimeNews(postTime)}</span>}
-            <Stat iconType={STAT_TYPE.VIEW} value={views} />
-            <Stat iconType={STAT_TYPE.LIKE} value={likes} />
-            <Stat iconType={STAT_TYPE.COMMENT} value={comments} />
+            <Stat iconType={STAT_TYPE.VIEW} value={views} appendStyle={appendStyle} />
+            <Stat iconType={STAT_TYPE.LIKE} value={likes} appendStyle={appendStyle} />
+            <Stat iconType={STAT_TYPE.COMMENT} value={comments} appendStyle={appendStyle} />
         </div>
     );
 };
