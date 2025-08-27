@@ -332,6 +332,9 @@ class RequestRequest(models.Model):
         if 'request_ids' in filter_conditions.keys():
             request_ids = filter_conditions.get('request_ids', [])
             domain = expression.AND([domain, [('id', 'in', request_ids)]])
+        if 'service_ids' in filter_conditions.keys():
+            service_ids = filter_conditions.get('service_ids', [])
+            domain = expression.AND([domain, [('service_id', 'in', service_ids)]])
 
         r_type = filter_conditions.get('type', False)
         if r_type:

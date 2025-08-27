@@ -620,6 +620,32 @@ class RequestDashboard(models.AbstractModel):
         total_rating_attitude_score = 0.0
         total_rating_quality_score = 0.0
         total_turns_num = 0
+        all_rating_progress_config = self.env['request.rating.progress.config'].search([], order='scores desc')
+        all_rating_attitude_config = self.env['request.rating.attitude.option'].search([], order='scores desc')
+        all_rating_quality_config = self.env['request.rating.quality.option'].search([], order='scores desc')
+        rating_detail = {'progress': [], 'attitude': [], 'quality': []}
+        for rating in all_rating_progress_config:
+            rating_detail['progress'].append({
+                'name': rating.name,
+                'code': rating.code,
+                'scores': rating.scores,
+                'count': len(requests.done_rating_ids.filtered(lambda r: r.rating_progress_id == rating)),
+            })
+        for rating in all_rating_attitude_config:
+            rating_detail['attitude'].append({
+                'name': rating.name,
+                'code': rating.code,
+                'scores': rating.scores,
+                'icon': rating._get_icon_url(),
+                'count': len(requests.done_rating_ids.filtered(lambda r: r.rating_attitude_id == rating)),
+            })
+        for rating in all_rating_quality_config:
+            rating_detail['quality'].append({
+                'name': rating.name,
+                'code': rating.code,
+                'scores': rating.scores,
+                'count': len(requests.done_rating_ids.filtered(lambda r: r.rating_quality_id == rating)),
+            })
 
         for request in requests:
             #   Tam thoi comment de danh gia xem xet lai yeu cau
@@ -651,6 +677,7 @@ class RequestDashboard(models.AbstractModel):
         }
         res = {
             'rating': rating_point_dict,
+            'rating_detail': rating_detail,
             'total_records': {
                 'total_records': total_request,
                 'ids': requests.ids
