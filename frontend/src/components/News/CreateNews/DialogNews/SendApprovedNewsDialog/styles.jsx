@@ -10,9 +10,11 @@ export default makeStyles((theme) => ({
         gap:50,
     },
     warningText:{
-        fontSize:20,
-        lineHeight:"30px",
-        fontWeight:500,
-        color:'#292D32',
+        fontWeight: 400,
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        textAlign: 'center',
+        color: '#151515'
     }
 }));

@@ -1,3 +1,4 @@
+import { colors } from '@constants/colors';
 import { makeStyles } from '@material-ui/core/styles';
 const styleBoxStatus = {
     borderRadius: '20px',
@@ -21,7 +22,7 @@ export default makeStyles((theme) => ({
         left: 0,
         padding: '18px 16px',
         paddingLeft: 288,
-        height: 60,
+        height: 100,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -63,4 +64,54 @@ export default makeStyles((theme) => ({
         width: '100%',
         justifyContent: 'flex-end',
     },
+    titleInfo: {
+        fontWeight: 600,
+        fontSize: 20,
+        lineHeight: '140%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 24,
+        marginTop: 41
+    },
+    divInfo: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
+        padding: 16,
+        borderRadius: 16,
+        border: `1px solid ${colors.otherBorderC1}`,
+    },
+    titleAddNews: {
+        fontWeight: 600,
+        fontSize: 24,
+        lineHeight: '120%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 39
+    },
+    titleInfoNews: {
+        fontWeight: 600,
+        fontSize: 20,
+        lineHeight: '140%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+    },
+    titleImg: {
+        fontWeight: 600,
+        fontSize: 20,
+        lineHeight: '140%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 20
+    },
+    buttonPreview: {
+        fontWeight: 600,
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        textAlign: 'right',
+        width: 81,
+        height: 24,
+        color: '#005FAF'
+    }
 }));

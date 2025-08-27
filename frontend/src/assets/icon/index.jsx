@@ -312,6 +312,7 @@ import alertDialog from '@assets/icon/alertDialog.svg';
 import verified from '@assets/icon/verified.svg';
 import userGroupRounded from '@assets/icon/userGroupRounded.svg';
 import emailButton from '@assets/icon/emailButton.svg';
+import uploadImg from '@assets/icon/uploadImg.svg';
 
 const icons = {
     newIconHeart,
@@ -621,6 +622,7 @@ const icons = {
     verified,
     userGroupRounded,
     emailButton,
+    uploadImg,
 };
 
 export default icons;
