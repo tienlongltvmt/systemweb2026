@@ -77,7 +77,7 @@ const SelectionProjectFilter = (props) => {
             <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>Dự án</Typography>
             <AutoSelect
                 dataOption={ dataOptionProject }
-                placeholder='Chọn dự án'
+                placeholder='Nhập để chọn dự án'
                 handleChangeSearch={_.debounce(onChangeSearch, 500)} 
                 {...props}
                 />

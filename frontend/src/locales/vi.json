@@ -698,5 +698,16 @@
     "dang_tai_du_lieu": "Đang tải dữ liệu",
     "duyet": "Duyệt",
     "luu_tru_ho_so": "Lưu trữ hồ sơ",
-    "tai_app_ewh": "Tải app EWH"
+    "tai_app_ewh": "Tải app EWH",
+    "tu_khoa_tim_kiem": "Từ khóa tìm kiếm",
+    "don_vi_yeu_cau": "Đơn vị yêu cầu",
+    "chon_don_vi_yeu_cau": "Chọn đơn vị yêu cầu",
+    "don_vi_thuc_hien": "Đơn vị thực hiện",
+    "chon_don_vi_thuc_hien": "Chọn đơn vị thực hiện",
+    "ngay_xu_ly": "Ngày xử lý",
+    "chon_ngay_xu_ly": "Chọn ngày xử lý",
+    "chuc_nang_nhiem_vu": "Chức năng - Nhiệm vụ",
+    "chon_chuc_nang_nhiem_vu": "Nhập để chọn chủ đề",
+    "phan_loai_thong_tin": "Phân loại thông tin",
+    "chon_phan_loai_thong_tin": "Chọn phân loại thông tin"
 }
