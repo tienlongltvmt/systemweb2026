@@ -286,6 +286,7 @@ import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
 import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
 import newIconHeart from '@assets/icon/newIconHeart.svg';
 import newIconCmtNewsDetail from '@assets/icon/newIconCmtNewsDetail.svg';
+import newBtnPlayVideo from '@assets/icon/newBtnPlayVideo.svg';
 import checkedApproveBtn from '@assets/icon/checkedApproveBtn.svg';
 import unCheckedApproveBtn from '@assets/icon/unCheckedApproveBtn.svg';
 import editBtn from '@assets/icon/editBtn.svg';
@@ -316,6 +317,7 @@ import emailButton from '@assets/icon/emailButton.svg';
 const icons = {
     newIconHeart,
     newIconCmtNewsDetail,
+    newBtnPlayVideo,
     isp,
     employeeInfo,
     timemanagement,
