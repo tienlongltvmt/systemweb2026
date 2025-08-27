@@ -83,6 +83,7 @@ const Sidebar = ({ data = [], configTopSide, configNormalSz }) => {
                                         isDisplaySummary={false}
                                         componentConfig={configNormalSz}
                                         key={item.id}
+                                        appendStyle='appendStyle'
                                     />
                                 )}
                                 <div className='divider' />

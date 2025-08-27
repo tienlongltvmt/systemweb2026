@@ -24,22 +24,22 @@ export default function CardContentVertical({
         <div
             className='content-card-container-vertical'
             style={{
-                width: componentConfig.componentSz.width,
-                height: componentConfig.componentSz.height,
+                maxWidth: componentConfig.componentSz.width,
+                maxHeight: componentConfig.componentSz.height,
             }}
         >
             <div
                 className={clsx('image-container-vertical', isPosterNews)}
                 style={{
-                    width: componentConfig.imageSz.width,
-                    height: componentConfig.imageSz.height,
+                    maxWidth: componentConfig.imageSz.width,
+                    maxHeight: componentConfig.imageSz.height,
                 }}
             >
                 <img
                     className='content-card-image-vertical'
                     src={avatar}
                     alt={`${avatar} card-image-vertical`}
-                    style={{ maxHeight: componentConfig.imageSz.height }}
+                    style={{ height: componentConfig.imageSz.height }}
                     onClick={handleClickNews}
                 />
             </div>
@@ -51,16 +51,13 @@ export default function CardContentVertical({
                     className={clsx('line-clamp-2', appendStyle)}
                     style={{ fontSize: componentConfig.titleSz, fontWeight: 'bold' }}
                     title={name}
+                    onClick={handleClickNews}
                 >
                     {name}
                 </span>
 
                 {summary && isDisplaySummary && (
-                    <span
-                        className='line-clamp-3'
-                        style={{ fontSize: componentConfig.summarySz }}
-                        title={summary}
-                    >
+                    <span className='line-clamp-3' style={{ fontSize: componentConfig.summarySz }}>
                         {summary}
                     </span>
                 )}
