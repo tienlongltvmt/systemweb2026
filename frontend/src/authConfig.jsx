@@ -35,7 +35,8 @@ export const msalConfig = {
 };
 
 export const loginRequest = {
-    scopes: ['email','https://analysis.windows.net/powerbi/api/Report.Read.All']
+    scopes: ['email','https://analysis.windows.net/powerbi/api/Report.Read.All'],
+    prompt: 'select_account'
 };
 
 export const graphConfig = {
