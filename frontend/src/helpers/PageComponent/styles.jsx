@@ -37,6 +37,10 @@ export default makeStyles((theme) => ({
         backgroundColor:  colors.white,
         padding: 16,
         borderBottomLeftRadius: 24,
+        minHeight: 'calc(100vh - 65px)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
     },
     '@media (max-width: 1115px)': {
         componentPage: {

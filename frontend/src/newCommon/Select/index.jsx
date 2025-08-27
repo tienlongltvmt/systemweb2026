@@ -15,6 +15,8 @@ const Select = ({
     isLoading = false,
     isSearchable = true,
     isClearable = false,
+    width,
+    height,
     ...rest
 }) => {
     const selectedOption = value && typeof value === 'object' && value.label && (value.value !== undefined) ? value : (value ? options.find((opt) => opt.value === value) || null : null);
@@ -30,8 +32,22 @@ const Select = ({
         }
     };
 
+    const containerStyle = {
+        width: typeof width === 'string' ? width : `${width}px`,
+        height: typeof height === 'string' ? height : `${height}px`,
+    };
+
+    // Create a style object for the ReactSelect component
+    const selectStyle = {
+        control: (provided, state) => ({
+            ...provided,
+            height: height ? `${height}px` : 'auto',
+            minHeight: height ? `${height}px` : '36px',
+        }),
+    };
+
     return (
-        <div className={clsx('custom-select-container', appendStyle)}>
+        <div className={clsx('custom-select-container', appendStyle)} style={containerStyle}>
             <ReactSelect
                 options={options || []}
                 value={selectedOption}
@@ -44,6 +60,7 @@ const Select = ({
                 isClearable={isClearable}
                 classNamePrefix='custom-select'
                 noOptionsMessage={() => isLoading ? 'Đang tìm kiếm...' : 'Không tìm thấy kết quả'}
+                styles={selectStyle}
                 {...rest}
             />
         </div>
