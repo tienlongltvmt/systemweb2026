@@ -1,257 +1,473 @@
 import React from 'react';
 import { TableCell, Typography } from '@material-ui/core';
+import { Tooltip } from '@mui/material';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import { TableCellIconNew } from '@helpers';
 import TableCellIcon from '@helpers/TableCellIcon';
 import icons from '@assets/icon';
 import { colors } from '@constants/colors';
+import { ACTION_TABLE_NEWS, listStatusNews } from '@constants/listMenuNew';
+
+const normalText = {
+  color: colors.systemBlack,
+  fontSize: 14,
+  lineHeight: '150%',
+  fontWeight: 400,
+};
 
 export const nameColumns = {
-    checkbox: 'checkbox',
-    codeNews: 'code_news',
-    nameNews: 'name_news',
-    groupNews: 'group_news',
-    dateCreated: 'date_created',
-    userCreated: 'user_created',
-    userApproved: 'user_approved',
-    dateSubmit: 'date_submit',
-    statusNews: 'status_news',
-    stateNews: 'state_news',
-    countView: 'count_view',
-    countLike: 'count_like',
-    countComment: 'count_comment',
-    action: 'action',
+  checkbox: 'checkbox',
+  codeNews: 'code_news',
+  nameNews: 'name_news',
+  groupNews: 'group_news',
+  dateCreated: 'date_created',
+  userCreated: 'user_created',
+  userApproved: 'user_approved',
+  dateSubmit: 'date_submit',
+  statusNews: 'status_news',
+  stateNews: 'state_news',
+  countView: 'count_view',
+  countLike: 'count_like',
+  countComment: 'count_comment',
+  action: 'action',
 };
 export const columsProject = [
-    {
-        id: 99,
-        key: nameColumns.action,
-        numeric: false,
-        disablePadding: false,
-        minWidth: 181,
-        label: '',
-        minHeight: 68,
-        render: (data, handleChangePage) => {
-            const { item } = data;
-            return (
-                <TableCell
-                    style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
-                    align='left'
-                    onClick={() => handleChangePage(item.id)}
-                >
-                    <div style={{ display: 'flex', gap: 7 }}>
-                      <img src={icons.checkedApproveBtn} width={32} height={32} />
-                      <img src={icons.editBtn} width={32} height={32} />
-                      <img src={icons.deleteBtn} width={32} height={32} />
-                      <img src={icons.showBtn} width={32} height={32} />
-                    </div>
-                </TableCell>
-            );
-        },
+  {
+    id: 99,
+    key: nameColumns.action,
+    numeric: false,
+    disablePadding: false,
+    minWidth: 181,
+    label: '',
+    render: (data, handleChangePage) => {
+      const { item } = data;
+      return (
+        <TableCell
+          style={{
+            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 74
+          }}
+          align='left'
+        >
+          <div style={{ display: 'flex', gap: 7 }}>
+            <Tooltip
+              title={item?.state?.code == 'approved' ? 'Đã duyệt' : 'Phê duyệt'}
+              placement="top"
+              arrow
+              slotProps={{
+                tooltip: {
+                  sx: {
+                    backgroundColor: colors.brandTooltip,
+                    color: colors.white,
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    borderRadius: '8px',
+                    maxWidth: '91px',
+                    maxHeight: '29px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  },
+                },
+                arrow: {
+                  sx: {
+                    color: colors.brandTooltip,
+                    '&::before': {
+                      boxShadow: 'none',
+                      border: 'none',
+                    },
+                  },
+                }
+              }}
+            >
+              <img
+                src={item?.state?.code == 'approved' ? icons.unCheckedApproveBtn : icons.checkedApproveBtn}
+                width={32}
+                height={32}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (item?.state?.code != 'approved') {
+                    handleChangePage(item.id, ACTION_TABLE_NEWS.APPROVED);
+                  }
+                }}
+              />
+            </Tooltip>
+            <Tooltip
+              title="Chỉnh sửa"
+              arrow
+              placement="top"
+              slotProps={{
+                tooltip: {
+                  sx: {
+                    backgroundColor: colors.brandTooltip,
+                    color: colors.white,
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    borderRadius: '8px',
+                    maxWidth: '91px',
+                    maxHeight: '29px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  },
+                },
+                arrow: {
+                  sx: {
+                    color: colors.brandTooltip,
+                    '&::before': {
+                      boxShadow: 'none',
+                      border: 'none',
+                    },
+                  },
+                }
+              }}
+            >
+              <img
+                src={item?.state?.code == 'approved' ? icons.disableEditBtn : icons.editBtn}
+                width={32}
+                height={32}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (item?.state?.code != 'approved') {
+                    handleChangePage(item.id, ACTION_TABLE_NEWS.EDIT);
+                  }
+                }}
+              />
+            </Tooltip>
+            <Tooltip
+              title="Xóa"
+              arrow
+              placement="top"
+              slotProps={{
+                tooltip: {
+                  sx: {
+                    backgroundColor: colors.brandTooltip,
+                    color: colors.white,
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    borderRadius: '8px',
+                    maxWidth: '91px',
+                    maxHeight: '29px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  },
+                },
+                arrow: {
+                  sx: {
+                    color: colors.brandTooltip,
+                    '&::before': {
+                      boxShadow: 'none',
+                      border: 'none',
+                    },
+                  },
+                }
+              }}
+            >
+              <img
+                src={item?.state?.code == 'approved' ? icons.disableDeleteBtn : icons.deleteBtn}
+                width={32}
+                height={32}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (item?.state?.code != 'approved') {
+                    handleChangePage(item.id, ACTION_TABLE_NEWS.DELETE);
+                  }
+                }}
+              />
+            </Tooltip>
+            <Tooltip
+              title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
+              arrow
+              placement="top"
+              slotProps={{
+                tooltip: {
+                  sx: {
+                    backgroundColor: colors.brandTooltip,
+                    color: colors.white,
+                    fontSize: '12px',
+                    fontWeight: 500,
+                    borderRadius: '8px',
+                    maxWidth: '91px',
+                    maxHeight: '29px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    textAlign: 'center',
+                  },
+                },
+                arrow: {
+                  sx: {
+                    color: colors.brandTooltip,
+                    '&::before': {
+                      boxShadow: 'none',
+                      border: 'none',
+                    },
+                  },
+                }
+              }}
+            >
+              <img
+                src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
+                width={32}
+                height={32}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleChangePage(item.id, item.status == listStatusNews.REMOVE_PUBLIC
+                    ? ACTION_TABLE_NEWS.PUBLIC
+                    : ACTION_TABLE_NEWS.UN_PUBLIC
+                  )
+                }}
+              />
+            </Tooltip>
+          </div>
+        </TableCell>
+      );
     },
-    {
-        id: 1,
-        key: nameColumns.codeNews,
-        numeric: false,
-        disablePadding: false,
-        minWidth: 175,
-        label: 'ma',
-        render: (data, handleChangePage) => {
-            const { item } = data;
-            return (
-                <TableCell
-                    style={{ cursor: 'pointer', color: colors.brandSecondC1000 }}
-                    align='left'
-                    onClick={() => handleChangePage(item.id)}
-                >
-                  {item.code}
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 1,
+    key: nameColumns.codeNews,
+    numeric: false,
+    disablePadding: false,
+    minWidth: 175,
+    label: 'ma',
+    render: (data, handleChangePage) => {
+      const { item } = data;
+      return (
+        <TableCell
+          style={{ cursor: 'pointer', color: colors.brandSecondC1000 }}
+          align='left'
+          onClick={() => handleChangePage(item.id)}
+        >
+          {item.code}
+        </TableCell>
+      );
     },
-    {
-        id: 2,
-        key: nameColumns.nameNews,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 250,
-        label: 'tieu_de',
-        render: (data, handleChangePage) => {
-            const { item } = data;
-            return (
-                <TableCell style={{ wordBreak: 'break-word' }} align='left'>
-                    {item?.name}
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 2,
+    key: nameColumns.nameNews,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 359,
+    label: 'tieu_de',
+    render: (data, handleChangePage) => {
+      const { item } = data;
+      return (
+        <TableCell style={{ wordBreak: 'break-word' }} align='left'>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <img src={item.avatar} width={54} height={42} style={{ borderRadius: 4 }} />
+            <p className='text-truncate-2-lines' style={{
+              ...normalText,
+            }}>{item?.name}</p>
+          </div>
+        </TableCell>
+      );
     },
-    {
-        id: 3,
-        key: nameColumns.groupNews,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 200,
-        label: 'nhom_tin',
-        render: (data) => {
-            const { item } = data;
-            return <TableCell>{item?.kind_of_news?.name || false}</TableCell>;
-        },
+  },
+  {
+    id: 3,
+    key: nameColumns.groupNews,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 170,
+    label: 'nhom_tin',
+    render: (data) => {
+      const { item } = data;
+      return <TableCell>
+        <span className='text-truncate-2-lines' style={{
+          ...normalText,
+        }}>
+          {item?.kind_of_news?.name || false}
+        </span>
+      </TableCell>;
     },
-    {
-        id: 4,
-        key: nameColumns.dateCreated,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 200,
-        label: 'ngay_tao',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell align='left'>
-                    <span>
-                        {item?.create_date ? convertDateStringToLocal(item?.create_date) : ''}
-                    </span>
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 4,
+    key: nameColumns.dateCreated,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 170,
+    label: 'ngay_tao',
+    render: (data) => {
+      const { item } = data;
+      return (
+        <TableCell align='left'>
+          <span className='text-truncate-2-lines' style={{
+            ...normalText,
+          }}>
+            {item?.create_date ? convertDateStringToLocal(item?.create_date) : ''}
+          </span>
+        </TableCell>
+      );
     },
-    {
-        id: 5,
-        key: nameColumns.userCreated,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 250,
-        label: 'nguoi_tao',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell>
-                    <TableCellIcon
-                        isAvatarCell={Boolean(item?.author.avatar)}
-                        contentCell={item?.author?.email}
-                        iconCell={item?.author?.avatar ? getAvatarUrl(item?.author) : null}
-                    />
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 5,
+    key: nameColumns.userCreated,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 170,
+    label: 'nguoi_tao',
+    render: (data) => {
+      const { item } = data;
+      return (
+        <TableCell>
+          <TableCellIcon
+            isAvatarCell={Boolean(item?.author.avatar)}
+            contentCell={item?.author?.email}
+            iconCell={item?.author?.avatar ? getAvatarUrl(item?.author) : null}
+          />
+        </TableCell>
+      );
     },
-    {
-        id: 6,
-        key: nameColumns.dateSubmit,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 200,
-        label: 'ngay_dang',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell align='left'>
-                    <span>
-                        {item?.date_submit ? convertDateStringToLocal(item?.date_submit) : ''}
-                    </span>
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 6,
+    key: nameColumns.dateSubmit,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 170,
+    label: 'ngay_dang',
+    render: (data) => {
+      const { item } = data;
+      return (
+        <TableCell align='left'>
+          <span className='text-truncate-2-lines' style={{
+            ...normalText,
+          }}>
+            {item?.date_submit ? convertDateStringToLocal(item?.date_submit) : ''}
+          </span>
+        </TableCell>
+      );
     },
-    {
-        id: 7,
-        key: nameColumns.statusNews,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 170,
-        label: 'trang_thai',
-        render: (data) => {
-            const { item, userInfoAruze } = data;
-            return (
-                <TableCell align='left'>
-                    <TableCellIconNew
-                        isStatusCell
-                        contentCell={'trang_thai'}
-                        propsStatus={{ ...item, userLogged: userInfoAruze?.uid }}
-                    />
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 7,
+    key: nameColumns.statusNews,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 134,
+    label: 'trang_thai',
+    render: (data) => {
+      const { item, userInfoAruze } = data;
+      return (
+        <TableCell align='left'>
+          <TableCellIconNew
+            isStatusCell
+            contentCell={'trang_thai'}
+            propsStatus={{ ...item, userLogged: userInfoAruze?.uid }}
+          />
+        </TableCell>
+      );
     },
-    {
-        id: 8,
-        key: nameColumns.stateNews,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 100,
-        label: 'tinh_trang',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell>
-                    <Typography
-                        style={{ color: item?.status === 'Bỏ công khai' ? '#FD4848' : '#27AE60' }}
-                    >
-                        {item?.status}
-                    </Typography>
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 8,
+    key: nameColumns.stateNews,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 188,
+    label: 'tinh_trang',
+    render: (data) => {
+      const { item } = data;
+      return (
+        <TableCell>
+          <Typography
+            style={{
+              color: item?.status === listStatusNews.REMOVE_PUBLIC
+                ? colors.brandMainC600
+                : colors.brandMainC1000
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img
+                src={item?.status === listStatusNews.REMOVE_PUBLIC ? icons.iconUnPublic : icons.iconPublic}
+                width={24} height={24} />
+              <p>
+                {item?.status}
+              </p>
+            </div>
+          </Typography>
+        </TableCell>
+      );
     },
-    {
-        id: 9,
-        key: nameColumns.userApproved,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 250,
-        label: 'nguoi_phe_duyet',
-        render: (data) => {
-            const { item } = data;
-            return (
-                <TableCell>
-                    <TableCellIcon
-                        isAvatarCell={Boolean(item?.author_approve?.avatar)}
-                        contentCell={item?.author_approve?.email}
-                        iconCell={
-                            item?.author_approve?.avatar ? getAvatarUrl(item?.author_approve) : null
-                        }
-                    />
-                </TableCell>
-            );
-        },
+  },
+  {
+    id: 9,
+    key: nameColumns.userApproved,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 170,
+    label: 'nguoi_phe_duyet',
+    render: (data) => {
+      const { item } = data;
+      return (
+        <TableCell>
+          <TableCellIcon
+            isAvatarCell={Boolean(item?.author_approve?.avatar)}
+            contentCell={item?.author_approve?.email}
+            iconCell={
+              item?.author_approve?.avatar ? getAvatarUrl(item?.author_approve) : null
+            }
+          />
+        </TableCell>
+      );
     },
-    {
-        id: 10,
-        key: nameColumns.countView,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 120,
-        label: 'luot_xem',
-        textRight: true,
-        render: (data) => {
-            const { item } = data;
-            return <TableCell align='right'>{item?.count_view}</TableCell>;
-        },
+  },
+  {
+    id: 10,
+    key: nameColumns.countView,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 140,
+    label: 'luot_xem',
+    render: (data) => {
+      const { item } = data;
+      return <TableCell align='left'>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={icons.viewNews} width={24} height={24} />
+          <p>{item?.count_view || 0}</p>
+        </div>
+      </TableCell>;
     },
-    {
-        id: 11,
-        key: nameColumns.countLike,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 120,
-        label: 'luot_yeu_thich',
-        textRight: true,
-        render: (data) => {
-            const { item } = data;
-            return <TableCell align='right'>{item?.count_liked}</TableCell>;
-        },
+  },
+  {
+    id: 11,
+    key: nameColumns.countLike,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 140,
+    label: 'luot_yeu_thich',
+    render: (data) => {
+      const { item } = data;
+      return <TableCell align='left'>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={icons.heartNews} width={24} height={24} />
+          <p>{item?.count_liked || 0}</p>
+        </div>
+      </TableCell>;
     },
-    {
-        id: 12,
-        key: nameColumns.countComment,
-        numeric: true,
-        disablePadding: false,
-        minWidth: 120,
-        label: 'luot_binh_luan',
-        textRight: true,
-        render: (data) => {
-            const { item } = data;
-            return <TableCell align='right'>{item?.count_comment}</TableCell>;
-        },
+  },
+  {
+    id: 12,
+    key: nameColumns.countComment,
+    numeric: true,
+    disablePadding: false,
+    minWidth: 140,
+    label: 'luot_binh_luan',
+    render: (data) => {
+      const { item } = data;
+      return <TableCell align='left'>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <img src={icons.commentNews} width={24} height={24} />
+          <p>{item?.count_comment || 0}</p>
+        </div>
+      </TableCell>;
     },
+  },
 ];

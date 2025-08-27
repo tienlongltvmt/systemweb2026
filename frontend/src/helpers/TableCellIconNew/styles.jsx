@@ -55,17 +55,17 @@ export default makeStyles((theme)=>({
         },
     },
     boxStatusWork:{
-        minWidth: 90,
-        height:20,
-        paddingLeft:7,paddingRight:7,
+        height:33,
         backgroundColor:colors?.lightGreen,
-        borderRadius:5,
+        borderRadius:8,
+        padding: '6px 12px',
         justifyContent: 'center',
         display:'flex',alignItems: 'center',
     },
     titleStatus:{
-        fontSize:10,color:colors?.white,
+        color: 'inherit',
         fontWeight:'400',
+        lineHeight: '150%',
     },
     iconCell:{
         width:25,height:25,borderRadius:'50%'

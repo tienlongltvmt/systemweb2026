@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_roles_kpi_user" model="res.roles">
+            <field name="name">KPI: User</field>
+            <field name="code">KPI_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_user'))]"/>
+        </record>
+        <record id="res_roles_kpi_manager" model="res.roles">
+            <field name="name">KPI: Manager</field>
+            <field name="code">KPI_MANAGER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_setting')),
+                   (4, ref('kpi_management.res_permissions_kpi_user'))]"/>
+        </record>
+    </data>
+</odoo>

@@ -4,11 +4,8 @@
     gap: 12px;
     position: relative;
 
-    // Default style
-    width: 284px;
-
     &.default {
-        width: 284px;
+        width: auto;
     }
 
     &.large {

@@ -295,6 +295,21 @@ import deleteBtn from '@assets/icon/deleteBtn.svg';
 import disableDeleteBtn from '@assets/icon/disableDeleteBtn.svg';
 import hiddenBtn from '@assets/icon/hiddenBtn.svg';
 import showBtn from '@assets/icon/showBtn.svg';
+
+import iconPublic from '@assets/icon/publicNews.svg';
+import iconUnPublic from '@assets/icon/removePublic.svg';
+import viewNews from '@assets/icon/viewNews.svg';
+import heartNews from '@assets/icon/heartNews.svg';
+import commentNews from '@assets/icon/commentNews.svg';
+import arrowLeft from '@assets/icon/arrowLeft.svg';
+import arrowRightPagin from '@assets/icon/arrowRightPagin.svg';
+import filterList from '@assets/icon/filterList.svg';
+import plus from '@assets/icon/plus.svg';
+import fileXcel from '@assets/icon/fileXcel.svg';
+import checkRead from '@assets/icon/checkRead.svg';
+import trashBinTrash from '@assets/icon/trashBinTrash.svg';
+import alertDialog from '@assets/icon/alertDialog.svg';
+
 import verified from '@assets/icon/verified.svg';
 import userGroupRounded from '@assets/icon/userGroupRounded.svg';
 import emailButton from '@assets/icon/emailButton.svg';
@@ -596,6 +611,19 @@ const icons = {
     disableDeleteBtn,
     hiddenBtn,
     showBtn,
+    iconPublic,
+    iconUnPublic,
+    viewNews,
+    heartNews,
+    commentNews,
+    arrowLeft,
+    arrowRightPagin,
+    filterList,
+    plus,
+    fileXcel,
+    checkRead,
+    trashBinTrash,
+    alertDialog,
     verified,
     userGroupRounded,
     emailButton,

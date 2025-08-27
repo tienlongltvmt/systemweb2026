@@ -6,8 +6,12 @@ import { MsalProvider } from '@azure/msal-react';
 import { msalConfig } from './authConfig';
 const ROOT = document.getElementById('root');
 export const msalInstance = new PublicClientApplication(msalConfig);
-ReactDOM.render(
-    <MsalProvider instance={msalInstance}>
-        <App />
-    </MsalProvider>
-    , ROOT);
+
+// Đảm bảo initialize chạy xong trước khi render
+msalInstance.initialize().then(() => {
+    ReactDOM.render(
+        <MsalProvider instance={msalInstance}>
+            <App />
+        </MsalProvider>
+        , ROOT);
+});

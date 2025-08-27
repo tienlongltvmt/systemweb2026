@@ -1,0 +1,64 @@
+// Common popover styles
+.common-popover {
+    // Basic z-index for popover layering
+    z-index: 1300;
+    
+    // Smooth animation for popover appearance
+    .MuiPopover-paper {
+        transition: all 0.2s ease-in-out;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+    }
+    
+    // Style for content inside the popover
+    .MuiPaper-root {
+        background-color: #ffffff;
+        color: rgba(0, 0, 0, 0.87);
+    }
+    
+    // Responsive design for mobile devices
+    @media (max-width: 768px) {
+        .MuiPopover-paper {
+            max-width: calc(100vw - 32px);
+            margin: 16px;
+        }
+    }
+}
+
+// Utility classes for content alignment
+.popover-content {
+    &--centered {
+        text-align: center;
+    }
+    
+    &--left-aligned {
+        text-align: left;
+    }
+    
+    &--right-aligned {
+        text-align: right;
+    }
+}
+
+// Animation classes for enter/exit transitions
+.popover-enter {
+    opacity: 0;
+    transform: scale(0.95);
+}
+
+.popover-enter-active {
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 200ms, transform 200ms;
+}
+
+.popover-exit {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.popover-exit-active {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 200ms, transform 200ms;
+}

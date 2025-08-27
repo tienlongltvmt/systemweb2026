@@ -120,7 +120,8 @@ export default makeStyles((theme) => ({
     Table: {
         '& .MuiTableCell-root': {
             textAlgin: 'left',
-            paddingRight: 4
+            paddingRight: 8,
+            paddingLeft: 8,
         },
         '& .MuiPaginationItem-root': {
             background: '#007FFF !important',
@@ -171,11 +172,17 @@ export default makeStyles((theme) => ({
     TableHead: {
         height: 68,
         '& .MuiTableCell-root': {
-            borderBottom: `1px solid ${colors.otherBorderC1} !important`,
+            backgroundColor: '#F2F6FA',
+            borderBottom: 'none',
+            backgroundImage: `linear-gradient(to right, ${colors.otherBorderC1} 0%, ${colors.otherBorderC1} 30%, transparent 30%, transparent 100%)`,
+            backgroundSize: '12px 1px',
+            backgroundRepeat: 'repeat-x',
+            backgroundPosition: '0 100%',
+            paddingBottom: '1px',
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
             fontWeight: '600',
-            fontSize: '16px',
+            fontSize: '14px',
             lineHeight: '150%',
             color: colors.systemBlack,
             padding: 0
@@ -186,7 +193,12 @@ export default makeStyles((theme) => ({
     },
     TableBody: {
         '& .MuiTableCell-root': {
-            borderBottom: `1px solid ${colors.otherBorderC1} !important`,
+            borderBottom: 'none',
+            backgroundImage: `linear-gradient(to right, ${colors.otherBorderC1} 0%, ${colors.otherBorderC1} 30%, transparent 30%, transparent 100%)`,
+            backgroundSize: '12px 1px',
+            backgroundRepeat: 'repeat-x',
+            backgroundPosition: '0 100%',
+            paddingBottom: '1px',
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
             fontWeight: 'normal',
