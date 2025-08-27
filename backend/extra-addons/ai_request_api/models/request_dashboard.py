@@ -746,12 +746,13 @@ class RequestDashboard(models.AbstractModel):
                 "time_range": str, thời gian muốn lọc công việc theo deadline_date,
                 "project_id": int #Dự án,
                 "period": str,
+                "default_impact": string #Mức độ quan trọng/ Phân loại thông tin,
             }
 
         """
         # Check type params
         int_params = ['user_id', 'project_id']
-        str_params = ['time_range', 'type', 'task_type']
+        str_params = ['time_range', 'type', 'task_type', 'default_impact']
         array_params = ['deadline_date']
         for a in int_params:
             if a in filter_conditions:
@@ -791,6 +792,10 @@ class RequestDashboard(models.AbstractModel):
         r_type = filter_conditions.get('type', False)
         if r_type:
             domain = expression.AND([domain, [('type', '=', r_type)]])
+
+        default_impact = filter_conditions.get('default_impact', False)
+        if default_impact and default_impact.strip() != '':
+            domain = expression.AND([domain, [('default_impact', '=', default_impact.strip())]])
 
         task_type = filter_conditions.get('task_type', False)
         if task_type:
@@ -932,6 +937,10 @@ class RequestDashboard(models.AbstractModel):
         r_type = filter_conditions.get('type', False)
         if r_type:
             domain = expression.AND([domain, [('type', '=', r_type)]])
+
+        default_impact = filter_conditions.get('default_impact', False)
+        if default_impact and default_impact.strip() != '':
+            domain = expression.AND([domain, [('default_impact', '=', default_impact.strip())]])
 
         task_type = filter_conditions.get('task_type', False)
         if task_type:

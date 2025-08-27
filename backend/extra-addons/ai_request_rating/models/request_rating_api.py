@@ -310,8 +310,8 @@ class RequestRequest(models.Model):
                 'name': user.name,
                 'email': user.email,
                 'user_department': {
-                    'id': user.current_department_id.id,
-                    'name': user.current_department_id.name
+                    'id': user.current_department_id.id or 0,
+                    'name': user.current_department_id.name or ''
                 },
                 'avatar': user.get_avatar_url(),
                 'active': user not in de_active_users,
