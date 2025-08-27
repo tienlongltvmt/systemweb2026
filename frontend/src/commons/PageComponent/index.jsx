@@ -1,15 +1,8 @@
-/* eslint-disable react/prop-types */
 import React, { useRef } from 'react';
-import { Box, Paper } from '@material-ui/core';
-import { compose } from 'redux';
-import { memo } from 'react';
-import { withStyles } from '@material-ui/core/styles';
-import { icons } from '@assets/index';
-import { useForm } from 'react-hook-form';
+import { Box, Paper, CircularProgress } from '@material-ui/core';
 import useStyles from './styles';
-import CircularProgress from '@material-ui/core/CircularProgress';
-import { getUserInfoAruze } from '@commons/storage';
 import clsx from 'clsx';
+import Footer from '@components/Footer';
 
 export const PageContentContext = React.createContext(null);
 function PageComponent(props) {
@@ -38,9 +31,8 @@ function PageComponent(props) {
         noScroll,
         classContent
     } = props;
-    const mobile = window.innerWidth < 500;
-    const heightPageDefault = mobile ? 'calc(100vh - 56px)' : 'calc(100vh - 65px)';
-    const mt = defaultMarginTop ? '65px' : '0px';
+    const heightPageDefault = 'calc(100vh - 100px)';
+    const mt = defaultMarginTop ? '100px' : '0px';
     const classes = useStyles();
     const headerRef = useRef(null);
     const filterRef = useRef(null);
@@ -58,18 +50,16 @@ function PageComponent(props) {
         window.innerWidth < 900
             ? '100%'
             : showFooter === true
-            ? 'calc(100vh - 130px ' +
+            ? 'calc(100vh - 300px ' +
               `- ${headerHeight}px ` +
               `- ${filterHeight}px ` +
               `- ${searchHeight}px ` +
               `- ${actionHeight}px)`
-            : 'calc(100vh - 65px ' +
+            : 'calc(100vh - 165px ' +
               `- ${headerHeight}px ` +
               `- ${filterHeight}px ` +
               `- ${searchHeight}px ` +
               `- ${actionHeight}px)`;
-
-    console.log(mobile, 'mobile');
 
     console.log(heightPageContentCal, 'heightPageContentCal');
     return (
@@ -85,7 +75,7 @@ function PageComponent(props) {
                 {isLoading ? (
                     <div
                         sx={{
-                            height: { xs: 'calc(100vh - 56px)', md: 'calc(100vh - 65px)' },
+                            height: 'calc(100vh - 100px)',
                             width: '100%',
                             display: 'flex',
                             justifyContent: 'center',
@@ -101,10 +91,7 @@ function PageComponent(props) {
                             className={classes.containerPage}
                             mt={mt}
                             sx={{
-                                marginTop: {
-                                    xs: defaultMarginTop ? '56px' : '0px',
-                                    md: defaultMarginTop ? '65px' : 0,
-                                },
+                                marginTop: defaultMarginTop ? '100px' : 0,
                                 paddingBottom: { xs: 10, md: 3 },
                                 overflow: noScroll ? 'hidden' : 'auto',
                             }}
@@ -116,7 +103,6 @@ function PageComponent(props) {
                                     pt={2}
                                     display="flex"
                                     justifyContent="space-between"
-                                    bgcolor="#E5E5E5"
                                 >
                                     <Box className={classes.headerTitle}>{headerTitle}</Box>
                                     <Box className={classes.headerRight}>{headerRight}</Box>
@@ -124,7 +110,6 @@ function PageComponent(props) {
                             )}
                             {showFilter && (
                                 <Box
-                                    bgcolor="#E5E5E5"
                                     ref={filterRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
@@ -134,7 +119,6 @@ function PageComponent(props) {
                             )}
                             {showSearchCondition && (
                                 <Box
-                                    bgcolor="#E5E5E5"
                                     ref={searchRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
@@ -144,7 +128,6 @@ function PageComponent(props) {
                             )}
                             {showGroupButtonAction && (
                                 <Box
-                                    bgcolor="#E5E5E5"
                                     ref={actionRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
@@ -167,7 +150,6 @@ function PageComponent(props) {
                             </Box>
                             {showFooter && (
                                 <Box
-                                    bgcolor="#E5E5E5"
                                     className={classes.paging}
                                     px={paddingLeftRight ? 0 : 3}
                                     style={{ marginBottom: !defaultMarginTop ? '47px' : '' }}
@@ -175,6 +157,9 @@ function PageComponent(props) {
                                     {footer}
                                 </Box>
                             )}
+                            <div className={classes.footerComponentPage}>
+                                <Footer />
+                            </div>
                         </Box>
                     </Box>
                 )}

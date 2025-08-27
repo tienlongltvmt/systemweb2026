@@ -1,28 +1,30 @@
-import PageComponent from "@commons/PageComponent";
+import PageComponent from '@commons/PageComponent';
 import React, { useState, useEffect } from 'react';
-import ActionJobLookup from "./ActionJobLookup";
-import FilterJobLookup from "./FilterJobLookup";
+import ActionJobLookup from './ActionJobLookup';
+import FilterJobLookup from './FilterJobLookup';
 import CustomizePagination from '@commons/CustomizePagination';
-import CustomizedTable from "@commons/CustomizedTable";
+import CustomizedTable from '@commons/CustomizedTable';
 import { getIdTasksSummary, getListColumnSelectedDefault, getTokenAzure, getUserInfoAruze, setListColumnSelectedDefault } from '@commons/storage';
-import { getListSubTaskNewV2 } from "@services/apis/work";
-import { TypeTable, columns } from './colums'
+import { getListSubTaskNewV2 } from '@services/apis/work';
+import { TypeTable, columns } from './colums';
 import { toastFail } from '@commons/utils';
 import axios from 'axios';
 import { API_END_POINT, API_REQUEST_REQUEST_FILE } from '@services/types/apiEndPoint';
-import ReassignDialogComponent from "./ReassignDialogComponent";
-import { useSelector } from 'react-redux';
-import { useHistory, useLocation } from "react-router";
-import { PATH_ROUTE } from "@constants/pathRoute";
-import queryString from "query-string";
-import { commonApi } from "@services/apis/common";
-import { changeDocumentTitle, getPropertyByPath, handleSetListColumnChecked } from "@constants/shared";
-import { useTranslation } from "react-i18next";
+import ReassignDialogComponent from './ReassignDialogComponent';
+import { useDispatch, useSelector } from 'react-redux';
+import { useHistory, useLocation } from 'react-router';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import queryString from 'query-string';
+import { commonApi } from '@services/apis/common';
+import { changeDocumentTitle, getPropertyByPath, handleSetListColumnChecked } from '@constants/shared';
+import { useTranslation } from 'react-i18next';
+import * as settingCommonAction from '@actions/settingCommon';
 
 
 const JobLookup = props => {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
+    const dispatch = useDispatch();
     //translation
 
     const { t } = useTranslation();
@@ -38,9 +40,9 @@ const JobLookup = props => {
     const [checkedOptionFilter, setCheckedOptionFilter] = React.useState([]);
     const [filterCondition, setFilterCondition] = useState({});
     //Action
-    const [typeTable, setTypeTable] = useState(TypeTable.tree) // tree or flat
+    const [typeTable, setTypeTable] = useState(TypeTable.tree); // tree or flat
     // default checked colums
-    const property = getPropertyByPath()
+    const property = getPropertyByPath();
     const defaultColumnChecked = getListColumnSelectedDefault();
     const colIds = columns.map(val => val.id);
     const [checkedColumns, setCheckedColumns] = React.useState( defaultColumnChecked[property] ? defaultColumnChecked[property] : colIds);
@@ -49,7 +51,7 @@ const JobLookup = props => {
     const [selected, setSelected] = useState([]);
     const [order, setOrder] = useState();
     const [orderBy, setOrderBy] = useState();
-    const cols = columns.filter(col => checkedColumns.includes(col.id))
+    const cols = columns.filter(col => checkedColumns.includes(col.id));
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -58,8 +60,8 @@ const JobLookup = props => {
     const [openReassign, setOpenReassign] = React.useState(false);
 
     // Saga
-    const statusWork = useSelector(state => state.work.status)
-    const errors = useSelector(state => state.work.errors)
+    const statusWork = useSelector(state => state.work.status);
+    const errors = useSelector(state => state.work.errors);
 
     //data
     const [dataFilterLike, setDataFilterLike] = useState('');
@@ -73,23 +75,23 @@ const JobLookup = props => {
     } : {
         active_to_noti: schedule_id ? 'all' : true,
         group_parent: typeTable == TypeTable.tree ? true : false,
-    }
+    };
     const ids = getIdTasksSummary();
     const filter_conditions =  {
         ...filters,
         status: !params?.redirectSummary ? [
-            "started",
-            "need_receive",
-            "waiting_done",
-            "doing",
-            "refuse_done",
-            "draft",
-            "save_request_request"
+            'started',
+            'need_receive',
+            'waiting_done',
+            'doing',
+            'refuse_done',
+            'draft',
+            'save_request_request'
         ] : undefined,
         ...filterCondition,
         request_ids: params && params?.redirectSummary ? ids || [] : undefined,
         redirectSummary: params?.redirectSummary ? true : undefined
-    }
+    };
     
     const fetData = () => {
         setLoading(true);
@@ -99,17 +101,17 @@ const JobLookup = props => {
             params: {
                 limit: limit,
                 page: page,
-                sort: order ? `${orderBy} ${order}` : "create_date desc",
+                sort: order ? `${orderBy} ${order}` : 'create_date desc',
                 sort_by: orderBy ? orderBy : undefined,
                 filter_conditions
             }
-        }
+        };
         getListSubTaskNewV2(param).then(response => {
             const { status, data } = response;
             const lst = data?.result;
             if (lst?.RESULT === 'SUCCESS') {
                 const total = lst?.DATA?.total_record;
-                setTotal(total)
+                setTotal(total);
                 if (Array.isArray(lst?.DATA?.data)) setDataSource(lst?.DATA?.data);
             }else{
                 setDataSource([]);
@@ -117,26 +119,39 @@ const JobLookup = props => {
             setSelected([]);
             setLoading(false);
         }).catch(err => setLoading(false));
-    }
+    };
     const handSearch = () => {
       if(page === 1) {
         fetData();
       }
       setPage(1);
-    }
+    };
 
     useEffect(() => {
         if (statusWork.isWorkReassign) {
             handSearch();
         }
         setLoading(false);
-    }, [statusWork])
+    }, [statusWork]);
 
     useEffect(() => {
         if(isGetDefaultFilterLike){
             fetData();
         }
-    }, [limit, page, typeTable, orderBy, order, isGetDefaultFilterLike])
+    }, [limit, page, typeTable, orderBy, order, isGetDefaultFilterLike]);
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Tra cứu công việc', path: PATH_ROUTE.businessCompleted }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     // Chỉ sort mode flat
     // useEffect(() => {
@@ -148,7 +163,7 @@ const JobLookup = props => {
     async function handExportExcell({attributes}) {
         setLoadingExportExcell(true);
         const formData = new FormData();
-        formData.append('login', getUserInfoAruze()?.login)
+        formData.append('login', getUserInfoAruze()?.login);
         const ids = getIdTasksSummary();
         const hidden_columns = columns.filter(col => !checkedColumns.includes(col.id)).map(val => val.key);
         if(hidden_columns.find(val => val === 'level')) {
@@ -158,15 +173,15 @@ const JobLookup = props => {
         const params = {
             limit: limit,
             page: 1,
-            sort: order ? `${orderBy} ${order}` : "create_date desc",
+            sort: order ? `${orderBy} ${order}` : 'create_date desc',
             sort_by: orderBy ? orderBy : undefined,
             filter_conditions:{
                 ...filter_conditions,
                 hidden_columns
             },
             attribute_ids:attributes?.length > 0 ? attributes : []
-        }
-        formData.append('params', JSON.stringify(params))
+        };
+        formData.append('params', JSON.stringify(params));
         const xAccessToken = getTokenAzure();
         const headers = {
             Authorization: `Bearer ${xAccessToken}`,
@@ -182,7 +197,7 @@ const JobLookup = props => {
             const url = window.URL.createObjectURL(new Blob([r.data]));
             const link = document.createElement('a');
             link.href = url;
-            link.target = "_blank";
+            link.target = '_blank';
             link.setAttribute('download', `${t('tra_cuu_cong_viec')}.xlsx`); //or any other extension
             document.body.appendChild(link);
             link.click();
@@ -190,29 +205,29 @@ const JobLookup = props => {
         })
             .catch(err => {
                 setLoadingExportExcell(false);
-                toastFail(t('da_co_loi_xay_ra_khi_tai_file_xuong'))
-            })
+                toastFail(t('da_co_loi_xay_ra_khi_tai_file_xuong'));
+            });
     }
     const handReassign = () => {
         setTypeTable(TypeTable.flat);
         if (typeTable === TypeTable.flat) {
-            if (selected.length === 0) toastFail('Vui lòng chọn ít nhất một công việc để phân công lại!')
+            if (selected.length === 0) toastFail('Vui lòng chọn ít nhất một công việc để phân công lại!');
             else {
                 setOpenReassign(true);
             }
         }
-    }
+    };
 
     const handShowTree = () => {
-        setTypeTable(TypeTable.tree)
-    }
+        setTypeTable(TypeTable.tree);
+    };
     const handShowFlat = () => {
-        setTypeTable(TypeTable.flat)
-    }
+        setTypeTable(TypeTable.flat);
+    };
 
     const handleClickRow = id => {
-        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank')
-    }
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
+    };
     
     const handleCloseReAssignButton = () => {
         setOpenReassign(false);
@@ -264,12 +279,12 @@ const JobLookup = props => {
                             project_id: defaultFilterData?.project_id ? defaultFilterData?.project_id.id : undefined,
                             request_type_id: defaultFilterData?.request_type_id ? defaultFilterData?.request_type_id.id : undefined,
                             attribute_value_ids: defaultFilterData?.valueAttr && defaultFilterData?.attributeData.length > 0 ? defaultFilterData?.attributeData.map((item,index) => {
-                                return defaultFilterData?.valueAttr?.value[`attributes.${index}.attribute_value_id`]?.attribute_value_id?.id
+                                return defaultFilterData?.valueAttr?.value[`attributes.${index}.attribute_value_id`]?.attribute_value_id?.id;
                             }).filter(item => item) : undefined,
                             attribute_ids: defaultFilterData?.valueAttr && defaultFilterData?.attributeData.length > 0 ? defaultFilterData?.attributeData.map((item,index) => {
-                                return defaultFilterData?.valueAttr?.value[`attributes.${index}.attribute_value_id`]?.attribute_id
+                                return defaultFilterData?.valueAttr?.value[`attributes.${index}.attribute_value_id`]?.attribute_id;
                             }).filter(item => item) : undefined,
-                        }
+                        };
                         setFilterCondition(condition);
                         params === 'defaultFilter' && setDataFilterLike(defaultFilterData);
                     }else {
@@ -288,23 +303,21 @@ const JobLookup = props => {
                 //todo
                 // setIsLoading(false);
             });
-    }
+    };
     useEffect(() => {
         getListFilter('defaultFilter');
-    }, [])
+    }, []);
 
     // columns default selected 
 
     useEffect(() => {
         if(!defaultColumnChecked[property]){
-            handleSetListColumnChecked(colIds)
+            handleSetListColumnChecked(colIds);
         }
-    },[])
+    },[]);
     return (
         <>
             <PageComponent
-                showHeader
-                headerTitle={t('tra_cuu_cong_viec')}
                 showFilter
                 filter={<FilterJobLookup
                     checkedOptionFilter={checkedOptionFilter}
@@ -363,7 +376,7 @@ const JobLookup = props => {
                 setLoading={setLoading}
             />
         </>
-    )
-}
+    );
+};
 
 export default JobLookup;
