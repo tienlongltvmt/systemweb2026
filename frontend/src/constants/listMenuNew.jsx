@@ -239,4 +239,18 @@ const listProjectKey = ['report-profile', 'report-business', 'report-service'];
 const listConfiguration = ['configuration-topic', 'mapping', 'work-flow-declaration', 'list-work-assign'];
 const listJobs = ['list-business-department', 'list-common-job'];
 const listProject = ['list-project','project-dashboard']
-export {listCreateKey, listProjectKey, listConfiguration, listJobs ,listProject};
+
+const listStatusNews = {
+  PUBLIC: 'Công khai',
+  REMOVE_PUBLIC: 'Bỏ công khai',
+};
+
+const ACTION_TABLE_NEWS = {
+  APPROVED: 'approved',
+  EDIT: 'edit',
+  DELETE: 'delete',
+  PUBLIC: 'public',
+  UN_PUBLIC: 'un_public',
+}
+
+export {listCreateKey, listProjectKey, listConfiguration, listJobs ,listProject, listStatusNews, ACTION_TABLE_NEWS};

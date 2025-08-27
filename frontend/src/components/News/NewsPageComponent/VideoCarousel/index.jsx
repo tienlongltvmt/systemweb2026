@@ -1,10 +1,10 @@
 import React from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import SwiperCore, { Pagination } from 'swiper';
-import ContentCardMeta from '@newCommon/ContentCard/ContentCardMeta';
-
 import 'swiper/swiper-bundle.css';
 import './index.scss';
+import ContentCardMeta from '@newCommon/ContentCardMeta';
+import icons from '@assets/icon';
 
 SwiperCore.use([Pagination]);
 
@@ -80,7 +80,7 @@ const VideoCarousel = ({ data }) => {
         <div className='video-carousel-wrapper'>
             <div className='video-carousel-header'>
                 <h2>Video EWH</h2>
-                <a href='/videos' className='view-all'>
+                <a href='/news/videos' className='view-all'>
                     Xem tất cả &rarr;
                 </a>
             </div>
@@ -103,7 +103,7 @@ const VideoCarousel = ({ data }) => {
                             <div className='video-card'>
                                 <div className='video-thumbnail'>
                                     <img src={video.thumbnailUrl} alt={video.title} />
-                                    <button className='play-button'>▶</button>
+                                    <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
                                 <h3 className='video-title' title={video.title}>
                                     {video.title}

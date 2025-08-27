@@ -34,7 +34,8 @@ export default makeStyles((theme) => ({
     headerSelect: {
         width: '100%',flexWrap: 'wrap',
         display: 'flex', flexDirection: 'row',
-        alignItems:'center',
+        alignItems:'flex-end',
+        justifyContent: 'space-between',
         gap: 16
     },
     headerSearchTitle: {
@@ -182,10 +183,44 @@ export default makeStyles((theme) => ({
       alignItems: 'center',
       gap: 8
     },
+    boxFilterSearch: {
+      display: 'flex',
+      alignItems: 'flex-end',
+      gap: 16,
+      position: 'relative'
+    },
+    boxFilterSearchNumber: {
+      position: 'absolute',
+      top: 0,
+      left: 28,
+      backgroundColor: colors.redC1,
+      color: colors.white,
+      width: 20,
+      height: 20,
+      borderRadius: '50%',
+      textAlign: 'center',
+    },
     textFilter: {
       fontSize: 14,
       fontWeight: 500,
       color: colors.brandSecondC1000,
       lineHeight: '150%',
+    },
+    containerButton: {
+      display: 'flex',
+      gap: 8,
+      alignItems: 'center'
+    },
+    textButton: {
+      fontWeight: 600
+    },
+    textTitle: {
+      marginRight: '24px', fontSize: 20, fontWeight: 600, color: colors.systemBlack, lineHeight: '140%'
+    },
+    boxButtonFilter: {
+      display: 'flex',
+      justifyContent: 'center',
+      gap: 16,
+      marginTop: 12
     }
 }));
