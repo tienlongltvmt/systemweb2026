@@ -1,18 +1,24 @@
 import React from 'react';
-import Stat from './Stat';
 import IconUser from '@assets/icon/iconUser.svg';
-import './index.scss';
-import { STAT_TYPE } from './constant';
 import checkTimeNews from '@components/News/Common/checkTimeNews';
+import './index.scss';
+import Stat from '@newCommon/Stat';
 
-export default function ContentCardMeta({
+const ContentCardMeta = ({
     authorIcon,
     authorName,
     views,
     likes,
     comments,
     postTime,
-}) {
+    appendStyle,
+}) => {
+    const STAT_TYPE = {
+        VIEW: 'view',
+        LIKE: 'like',
+        COMMENT: 'comment',
+    };
+
     return (
         <div className='content-card-meta'>
             <img
@@ -22,7 +28,7 @@ export default function ContentCardMeta({
             />
             <span
                 className='content-card-meta__author-name'
-                style={{ maxWidth: postTime ? '100%' : '80px' }}
+                style={{ maxWidth: appendStyle ? '80px' : '150px' }}
                 title={authorName}
             >
                 {authorName}
@@ -33,4 +39,6 @@ export default function ContentCardMeta({
             <Stat iconType={STAT_TYPE.COMMENT} value={comments} />
         </div>
     );
-}
+};
+
+export default ContentCardMeta;
