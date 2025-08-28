@@ -281,7 +281,7 @@ const ProfileComponent = (props) => {
                   >
                     {/* Overlay */}
                     <div className={classes.overlay}>
-                      <div className={classes.dashboardCardAdvertiseContainer}>
+                      <div className={classes.overlayContent}>
                         <div className={classes.advertiseHeader}>
                           <div
                             className={classes.advertiseHeaderAdvertiseTitle}

@@ -28,7 +28,7 @@ export default makeStyles((theme) => ({
     },
     "& .slick-dots": {
       bottom: "16px",
-      right: "24px",
+      right: "40px",
       textAlign: "right",
     },
     "& .slick-dots li": {
@@ -85,12 +85,21 @@ export default makeStyles((theme) => ({
     position: "absolute",
     bottom: 0,
     left: 0,
-    width: "100%",
-    padding: "24px",
-    color: "#fff",
-    zIndex: 2,
+    right: 0,
+    height: "40%",
+    background: "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0))",
     borderRadius: "0 0 16px 16px",
-    background: "linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0))",
+  },
+  overlayContent: {
+    position: "absolute",
+    bottom: "24px",
+    left: "40px",
+    right: "40px",
+    color: "#fff",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    zIndex: 2,
   },
   container: {
     width: "1296px",
@@ -345,7 +354,7 @@ birthdayItem: {
     bottom: 0,
     left: "50%",                 // bắt đầu từ giữa
     transform: "translateX(-50%)", // căn giữa hoàn hảo
-    width: "90%",                // chiều dài border (tùy chỉnh)
+    width: "92%",                // chiều dài border (tùy chỉnh)
     borderBottom: "1px dashed #E3E3E3",
   },
   // Xóa border item cuối
