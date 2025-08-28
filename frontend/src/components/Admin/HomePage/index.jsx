@@ -12,8 +12,6 @@ import {
 import { getUserInfoAruze } from "@commons/storage";
 import { LoadingHelper } from "@helpers/";
 import { toastFail } from "@commons/utils";
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import moment from "moment";
 import SvgIcon from "./SvgIcon";
 import images from "@assets/images";

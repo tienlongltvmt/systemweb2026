@@ -5,6 +5,8 @@ import { PublicClientApplication } from '@azure/msal-browser';
 import { MsalProvider } from '@azure/msal-react';
 import { msalConfig } from './authConfig';
 const ROOT = document.getElementById('root');
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 export const msalInstance = new PublicClientApplication(msalConfig);
 
 // Đảm bảo initialize chạy xong trước khi render
