@@ -331,16 +331,30 @@ birthdaySpecial: {
 },
 
 birthdayItem: {
+  position: "relative",
   display: "flex",
   justifyContent: "space-between",
   alignItems: "center",
   padding: "12px 16px",
-  borderBottom: "1px dashed #E3E3E3",
   borderRadius: "16px",
   background: "#fff",
-  "&:last-child": {
-    borderBottom: "none",   // bỏ border item cuối
-  }
+
+  "&::after": {
+    content: '""',
+    position: "absolute",
+    bottom: 0,
+    left: "50%",                 // bắt đầu từ giữa
+    transform: "translateX(-50%)", // căn giữa hoàn hảo
+    width: "90%",                // chiều dài border (tùy chỉnh)
+    borderBottom: "1px dashed #E3E3E3",
+  },
+  // Xóa border item cuối
+  "&:not(:last-of-type)::after": {
+    borderBottom: "1px dashed #E3E3E3",
+  },
+  "&:last-of-type::after": {
+    borderBottom: "none",
+  },
 },
 
 birthdayUser: {
