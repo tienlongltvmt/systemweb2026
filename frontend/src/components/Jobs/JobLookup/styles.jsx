@@ -3,18 +3,7 @@ import { colors } from '@constants/colors';
 
 export default makeStyles(theme => ({
     container: {
-        display: 'grid',
-        gridTemplateColumns:'repeat(5, 1fr)',
-        [theme.breakpoints.down('1300')]: {
-            gridTemplateColumns: 'repeat(3, 1fr)',
-        },
-        [theme.breakpoints.down('1024')]: {
-            gridTemplateColumns: 'repeat(2, 1fr)',
-        },
-        [theme.breakpoints.down('768')]: {
-            gridTemplateColumns: '1fr',
-        },
-        gap: 12,
+
     },
     listItem: {
         padding: '16px 12px !important',
@@ -29,6 +18,14 @@ export default makeStyles(theme => ({
     },
     selectedRow: {
         background: '#F8EDE3 !important'
+    },
+    buttonContainer: {
+        display:'flex',
+        alignItems: 'end',
+        justifyContent: 'left',
+        [theme.breakpoints.down('md')]: {
+            justifyContent: 'right',
+        },
     },
     buttonGroup: {
         display: 'flex',
@@ -51,7 +48,7 @@ export default makeStyles(theme => ({
     },
     boxButtonFilter: {
         display: 'flex',
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
         gap: 12,
         marginTop: 8,
     },
