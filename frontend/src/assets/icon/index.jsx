@@ -279,7 +279,6 @@ import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
 import closeSideBar from '@assets/icon/closeSideBar.svg';
 import openSideBar from '@assets/icon/openSideBar.svg';
 import iconFilter from '@assets/icon/iconFilter.svg';
-import iconFilter2 from '@assets/icon/iconFilter2.svg';
 import closeIcon3 from '@assets/icon/closeIcon3.svg';
 import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
@@ -596,7 +595,6 @@ const icons = {
     closeSideBar,
     openSideBar,
     iconFilter,
-    iconFilter2,
     mail2,
     emptyData,
     altArrowUp,

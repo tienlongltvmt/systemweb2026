@@ -1,4 +1,5 @@
 import { makeStyles } from '@material-ui/styles';
+import { colors } from '@constants/colors';
 
 export default makeStyles(theme => ({
     container: {
@@ -34,21 +35,29 @@ export default makeStyles(theme => ({
         gap: 12,
         alignItems: 'end',
         justifyContent: 'flex-start',
+        position: 'relative',
     },
-    overlayWrap: {
+    boxFilterSearchNumber: {
         position: 'absolute',
-        top: '100%',
-        left: 0,
-        right: 0,
+        top: 0,
+        left: 28,
+        backgroundColor: colors.redC1,
+        color: colors.white,
+        width: 20,
+        height: 20,
+        borderRadius: '50%',
+        textAlign: 'center',
         zIndex: 5,
-        width: '100%',
     },
-    searchBox: {
-        background: '#FFFFFF',
-        borderRadius: 16,
-        boxShadow: '0 12px 24px rgba(0,0,0,0.08)',
-        padding: '24px 28px',
-        marginBottom: 16,
-        width: '100%',
+    boxButtonFilter: {
+        display: 'flex',
+        justifyContent: 'flex-end',
+        gap: 12,
+        marginTop: 8,
+    },
+    textSearchButton: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: 500,
     },
 }));

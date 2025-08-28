@@ -2,7 +2,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
-import Popover from '@mui/material/Popover';
+import Popover from '@newCommon/Popover';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import useStyles from './styles';
@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import icons from '@assets/icon';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import ButtonAccept from '@helpers/GroupButton/ButtonAccept';
+import Button from '@newCommon/Button';
 
 const filterValue = {
     assign: 1,
@@ -426,7 +427,7 @@ const FilterJobLookup = props => {
     const [isSearchSuccess, setIsSearchSuccess] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
     const [openSaveFilter,setOpenSaveFilter] = useState(false);
-    const [openAdvancedFilter, setOpenAdvancedFilter] = useState(false);
+    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
     useEffect(() => {
         const condition = {
             type: workType ? workType.key : undefined,
@@ -926,7 +927,44 @@ const FilterJobLookup = props => {
         setState([]);
     };
 
-    const toggleAdvancedFilter = () => setOpenAdvancedFilter((p) => !p);
+    /**
+     * Handles opening the filter popup
+     * @param {React.MouseEvent} event - The click event that triggered the popup
+     */
+    const handleFilterClick = (event) => {
+        setAnchorEl(event.currentTarget);
+        setIsFilterPopupOpen(true);
+    };
+
+    /**
+     * Handles closing the filter popup
+     */
+    const handleFilterClose = () => {
+        setAnchorEl(null);
+        setIsFilterPopupOpen(false);
+    };
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+
+        // // Kiểm tra filter_hot_news
+        // if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '') {
+        //     count++;
+        // }
+        //
+        // // Kiểm tra date_created
+        // if (filterWork?.date_created && filterWork.date_created !== '' && filterWork.date_created !== null) {
+        //     count++;
+        // }
+        //
+        // // Kiểm tra date_submit
+        // if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+        //     count++;
+        // }
+
+        return count;
+    };
+
     return (
         <Box>
             <Box className={classes.container}>
@@ -977,45 +1015,221 @@ const FilterJobLookup = props => {
                     />
                 </Box>
 
-                <Box className={classes.buttonGroup}>
-                    <ButtonIcon
-                        iconSvg={icons.iconFilter2}
-                        titleTooltip={'Bộ lọc nâng cao'}
-                        onClick={toggleAdvancedFilter}
-                    />
-                    <ButtonAccept
-                        title={t('tim_kiem')}
-                        styleCustom={styleCustom.buttonPrimary}
-                        onClick={handSearch}
-                    />
+                <Box style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                    <Typography>&nbsp;</Typography>
+                    <Box className={classes.buttonGroup}>
+                        <div className={classes.boxFilterSearchNumber}>{getActiveFilterCount()}</div>
+                        <ButtonIcon
+                            iconSvg={icons.filterList}
+                            titleTooltip={'Bộ lọc nâng cao'}
+                            onClick={handleFilterClick}
+                        />
+                        <ButtonAccept
+                            title={t('tim_kiem')}
+                            styleCustom={styleCustom.buttonPrimary}
+                            onClick={handSearch}
+                        />
+                    </Box>
                 </Box>
             </Box>
-            {openAdvancedFilter && (
-                <Box className={classes.overlayWrap}>
-                    <Grid container spacing={2} className={classes.searchBox}>
 
-
-                        <Grid item xs={12} lg={3} className={classes.buttonGroup}>
-                            <ButtonAccept
-                                title="Làm mới"
-                                styleCustom={styleCustom.buttonSecondary}
-                                type="button"
+            {/* Popup Filter */}
+            <Popover
+                open={isFilterPopupOpen}
+                anchorEl={anchorEl}
+                onClose={handleFilterClose}
+                anchorOrigin={{
+                    vertical: 'bottom',
+                    horizontal: 'right',
+                }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                }}
+                marginTop={8}
+                paperPadding="24px"
+            >
+                <div>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='primity'
+                                error=''
                                 control={control}
+                                label={t('muc_do_uu_tien')}
+                                placeholder={t('chon_muc_do_uu_tien')}
+                                value={primity}
+                                setValue={setPrimity}
+                                dataOption={primitiOptions}
                             />
-                            <ButtonAccept
-                                title="Tìm kiếm"
-                                styleCustom={styleCustom.buttonPrimary}
-                                type="submit"
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('ngay_tao')}</Typography>
+                                <RangeDateCustomize
+                                    value={createDate}
+                                    onChange={setCreateDate}
+                                    placeHolder={t('chon_ngay_tao')}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('ngay_xu_ly')}</Typography>
+                                <RangeDateCustomize
+                                    value={processDate}
+                                    onChange={setProcessDate}
+                                    placeHolder={t('chon_ngay_xu_ly')}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('deadline')}</Typography>
+                                <RangeDateCustomize
+                                    value={deadline}
+                                    onChange={setDeadline}
+                                    placeHolder={t('chon_deadline')}
+                                />
+                            </Box>
+                        </Grid>
+                    </Grid>
+
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentApprove'
+                                error=''
                                 control={control}
-                                onClick={() => {
-                                    setTimeout(() => toggleAdvancedFilter(), 0);
-                                }}
+                                label={t('don_vi_yeu_cau')}
+                                placeholder={t('chon_don_vi_yeu_cau')}
+                                value={departmentApprove}
+                                setValue={setDepartmentApprove}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentImplement'
+                                error=''
+                                control={control}
+                                label={t('don_vi_thuc_hien')}
+                                placeholder={t('chon_don_vi_thuc_hien')}
+                                value={departmentImplement}
+                                setValue={setDepartmentImplement}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='assign'
+                                error=''
+                                control={control}
+                                label={t('nguoi_yeu_cau')}
+                                placeholder={t('chon_nguoi_yeu_cau')}
+                                value={assign}
+                                setValue={setAssign}
+                                dataOption={usersDataAssgin}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='implement'
+                                error=''
+                                control={control}
+                                label={t('nguoi_thuc_hien')}
+                                placeholder={t('chon_nguoi_thuc_hien')}
+                                value={implement}
+                                setValue={setimplement}
+                                dataOption={usersDataImplement}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
                             />
                         </Grid>
                     </Grid>
-                </Box>
-            )}
 
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='request_type_id'
+                                error=''
+                                control={control}
+                                label={t('chuc_nang_nhiem_vu')}
+                                placeholder={t('chon_chuc_nang_nhiem_vu')}
+                                value={typeId}
+                                setValue={setTypeId}
+                                dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                handleChange={(event) => handleChooseOptions('request_type_id', event)}
+                                isSearching={isSearching}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectionProjectFilter
+                                control={control}
+                                listSelected={project}
+                                setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='nature'
+                                error=''
+                                control={control}
+                                label={t('tinh_chat')}
+                                placeholder={t('chon_tinh_chat')}
+                                value={nature}
+                                setValue={setNature}
+                                dataOption={natureOptions}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={3}>
+                            <SelectFieldSearch
+                                name='status'
+                                error=''
+                                control={control}
+                                label={t('tinh_trang')}
+                                placeholder={t('chon_tinh_trang')}
+                                value={status}
+                                setValue={setStatus}
+                                dataOption={statusOptions}
+                            />
+                        </Grid>
+                    </Grid>
+
+                    <div className={classes.boxButtonFilter}>
+                        <Button size='small' variant='outline' width={105}>
+                            <p className={classes.textSearchButton}>Làm mới</p>
+                        </Button>
+                        <Button
+                            size='small'
+                            width={105}
+                            textColor={'#669FCF'}
+                            onClick={() => {
+                            handleFilterClose();
+                        }}>
+                            <p className={classes.textSearchButton}>Áp dụng</p>
+                        </Button>
+                    </div>
+                </div>
+            </Popover>
         </Box>
     );
 };
