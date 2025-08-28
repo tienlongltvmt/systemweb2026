@@ -547,11 +547,11 @@ const HeaderSearchComponent = (props) => {
             <Box className={classes.BoxSearchInput}>
               <TextField
                 label={'tên bài viết'}
-                isShowIconSearch={false}
-                placeholder={t('nhap_noi_dung_tim_kiem')}
+                showSearchIcon={true}
+                placeholder={'Tên bài viết/ Tác giả '}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
                 value={filterWork['key_word'] || ''}
-                width={responseSelectMax1800 ? 'auto' : 311.75}
+                customWidth={responseSelectMax1800 ? 'auto' : 311.75}
                 height={40}
               />
             </Box>

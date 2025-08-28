@@ -3,10 +3,9 @@ import React from 'react';
 import { useParams } from 'react-router';
 import ApprovedNewsDialog from './ApprovedNewsDialog';
 import SendApprovedNewsDialog from './SendApprovedNewsDialog';
-import RefuseNewsDialog from './RefuseNewsDialog';
 
 const DialogNews = (props) => {
-    const { type, open, onClose ,dataForm ,handleSendApprove ,setIsLoading} = props;
+    const { type, open, onClose ,dataForm ,handleSendApprove ,setIsLoading,textfieldReason} = props;
 
     const { id } = useParams();
 
@@ -19,6 +18,7 @@ const DialogNews = (props) => {
                     typeDialog={type}
                     id={+id}
                     dataForm={dataForm}
+                    textfieldReason={textfieldReason}
                 />
             )}
             {type === 'action_send' && (
@@ -30,14 +30,6 @@ const DialogNews = (props) => {
                     dataForm={dataForm}
                     handleSendApprove={handleSendApprove}
                     setIsLoading={setIsLoading}
-                />
-            )}
-            {type === 'action_refuse' && (
-                <RefuseNewsDialog
-                    openDialog={open}
-                    closeDialog={onClose}
-                    typeDialog={type}
-                    id={+id}
                 />
             )}
         </>

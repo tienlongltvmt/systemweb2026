@@ -151,7 +151,7 @@ const CommonDialog = ({
         >
           {secondaryButton && (
             <Button
-              width='120px'
+              width={secondaryButton.width || '120px'}
               size='xlarge'
               variant={secondaryButton.variant}
               onClick={handleSecondaryClick}
@@ -162,7 +162,7 @@ const CommonDialog = ({
           )}
           {primaryButton && (
             <Button
-              width='120px'
+              width={primaryButton.width || '120px'}
               size='xlarge'
               variant={primaryButton.variant}
               onClick={handlePrimaryClick}
