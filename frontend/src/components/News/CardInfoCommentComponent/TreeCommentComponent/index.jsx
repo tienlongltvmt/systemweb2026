@@ -162,12 +162,18 @@ const TreeCommentComponent = (props) => {
                                                     handleChangeRouterUser(author?.employee_id[0])
                                                 }
                                             >
-                                                <Typography className='title'>{name}</Typography>
-                                                {email && (
+                                                <Typography className='titleComment'>
+                                                    {name}
+                                                </Typography>
+                                                {/* {email && (
                                                     <Typography className='position'>
                                                         {email || ''}
                                                     </Typography>
-                                                )}
+                                                )} */}
+                                                &nbsp;
+                                                <Typography className='titleTimeLine'>
+                                                    {checkTimeNews(create_date)}
+                                                </Typography>
                                             </div>
                                             <div className='info-main'>
                                                 <div
@@ -180,18 +186,23 @@ const TreeCommentComponent = (props) => {
                                                     }}
                                                 />
                                             </div>
+                                            <div className='info-footer'>
+                                                <Typography
+                                                    className='reply'
+                                                    onClick={() => handleFocusComment()}
+                                                >
+                                                    {t('phan_hoi')}
+                                                </Typography>
+                                            </div>
                                         </div>
-                                        <div className='info-footer'>
+                                        {/* <div className='info-footer'>
                                             <Typography
                                                 className='reply'
                                                 onClick={() => handleFocusComment()}
                                             >
                                                 {t('phan_hoi')}
                                             </Typography>
-                                            <Typography className='time-line'>
-                                                {checkTimeNews(create_date)}
-                                            </Typography>
-                                        </div>
+                                        </div> */}
                                         {(count_childs > 0 && !isShowReply) ||
                                         (isShowReply && !isShowMoreComment) ? (
                                             <ReplyComponent

@@ -293,7 +293,7 @@ export const API_REQUEST_REQUEST_NEW = `${API_END_POINT}/v2/common/request.reque
 export const API_REQUEST_REQUEST_DETAIL_NEW = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api`;
 export const API_REQUEST_REQUEST_DETAIL_INSPECTING = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api_inspecting`;
 // danh ba
-export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart`;
+export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart_v2`;
 export const API_GET_DATA_TABLE = `${API_END_POINT}/v2/common/bas.project.management/get_statistical_table`;
 // new api call detail request rating
 export const API_DEATAIL_REQUEST_RATING = `${API_END_POINT}/v2/common/request.request/get_data_for_waiting_rate_detail_api`;
@@ -318,3 +318,8 @@ export const API_GET_REQUEST_HOT_NEWS = `${API_END_POINT}/v2/common/insider.news
 export const API_GET_REQUEST_CATEGORIES = `${API_END_POINT}/v2/common/insider.news/get_kind_of_news`;
 export const API_GET_REQUEST_BIRTHDAY = `${API_END_POINT}/v2/common/hr.employee/get_contact_list`;
 
+export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_homepage_data`;
+export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
+export const API_GET_NEWS_RELATE_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_new_insider_depend`;
+export const API_GET_SEARCH_NEWS = `${API_END_POINT}/v2/common/insider.news/search_insider_news`;
+export const API_GET_NEWS_LIST_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;

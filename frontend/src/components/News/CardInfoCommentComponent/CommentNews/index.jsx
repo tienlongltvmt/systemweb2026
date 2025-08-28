@@ -1,4 +1,4 @@
-import React, { useState, memo, useEffect } from 'react';
+import React, { useState, memo, useEffect, forwardRef } from 'react';
 import './index.scss';
 import { Typography } from '@material-ui/core';
 import * as _ from 'lodash';
@@ -10,7 +10,7 @@ import LoadingPageComponent from '@helpers/LoadingPageComponent';
 import TreeCommentComponent from '../TreeCommentComponent';
 import { useTranslation } from 'react-i18next';
 
-const CommentNews = (props) => {
+const CommentNews = forwardRef((props, ref) => {
     const {
         data = [],
         id,
@@ -78,7 +78,6 @@ const CommentNews = (props) => {
                         ? err?.result?.MESSAGE
                         : t('loi_xay_ra_khi_lay_danh_sach_binh_luan')
                 );
-                console.error('error--->', err);
             })
             .finally(() => {
                 setIsLoadingPage(false);
@@ -110,6 +109,18 @@ const CommentNews = (props) => {
                     )}
                 </>
             )}
+
+            <FormCommentComponent
+                id={id}
+                ref={ref}
+                avatar={avatarUser}
+                handleReload={() => handleLoadComment(limit + 1)}
+                handleReloadTimeline={handleReloadTimeline}
+                idFocus={id}
+                listIconUsed={listIconUsed}
+                setListIconUsed={setListIconUsed}
+            />
+
             {listComment && listComment?.length > 0 && (
                 <div className='tree-comment'>
                     <TreeCommentComponent
@@ -122,16 +133,7 @@ const CommentNews = (props) => {
                     />
                 </div>
             )}
-            <FormCommentComponent
-                id={id}
-                avatar={avatarUser}
-                handleReload={() => handleLoadComment(limit + 1)}
-                handleReloadTimeline={handleReloadTimeline}
-                idFocus={id}
-                listIconUsed={listIconUsed}
-                setListIconUsed={setListIconUsed}
-            />
         </div>
     );
-};
+});
 export default memo(CommentNews);

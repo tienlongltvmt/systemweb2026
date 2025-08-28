@@ -115,40 +115,15 @@ const TableConfiguration = (props) => {
                                     'aria-label': 'select all desserts',
                                 }}
                                 sx={{
-                                    '& .MuiSvgIcon-root': { 
-                                        fontSize: 20,
-                                        borderRadius: '6px',
-                                        border: '2px solid',
-                                        borderColor: (rowCount > 0 && numSelected === rowCount) || (numSelected > 0 && numSelected < rowCount) ? '#1976d2' : '#B3B3B3',
-                                        backgroundColor: '#ffffff',
-                                        width: '20px',
-                                        height: '20px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                    },
-                                    color: 'transparent',
+                                    '& .MuiSvgIcon-root': { fontSize: 24 },
+                                    color: '#B3B3B3',
                                     '&.Mui-checked': {
-                                        color: '#1976d2',
-                                        '& .MuiSvgIcon-root': {
-                                            borderColor: '#1976d2',
-                                            backgroundColor: '#ffffff',
-                                        },
+                                        color: '#4F4F4F',
                                     },
                                     '& .MuiCheckbox-indeterminate': {
-                                        color: '#1976d2',
-                                        '& .MuiSvgIcon-root': {
-                                            borderColor: '#1976d2',
-                                            backgroundColor: '#ffffff',
-                                        },
+                                        color: '#4F4F4F !important',
+                                        background: '#4F4F4F !important',
                                     },
-                                    '&:hover': {
-                                        backgroundColor: 'transparent',
-                                        '& .MuiSvgIcon-root': {
-                                            borderColor: (rowCount > 0 && numSelected === rowCount) || (numSelected > 0 && numSelected < rowCount) ? '#1976d2' : '#666666',
-                                        },
-                                    },
-                                    padding: '4px',
                                 }}
                             />
                         </TableCell>
@@ -292,14 +267,14 @@ const TableConfiguration = (props) => {
         setSelected(newSelected);
     };
 
-    const handleChangePage = (event, newPage) => {
+    const handleChangePage = (newPage) => {
         setPage(newPage);
         handleChangePageList('page', newPage);
     };
 
     const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value), 20);
-        handleChangePageList('perPage', event.target.value);
+        setRowsPerPage(parseInt(event.value), 20);
+        handleChangePageList('perPage', event.value);
         setPage(1);
     };
 

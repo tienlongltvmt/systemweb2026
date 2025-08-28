@@ -1,4 +1,3 @@
-
 import { combineReducers } from 'redux';
 import * as resetInitialTypes from '@constants/resetInitial';
 // import uiReducer from './ui';
@@ -36,6 +35,9 @@ import commonReducer from './common';
 import projectDashboardReducer from './projectDashboard';
 import historyReducer from './history';
 import settingCommonReducer from './settingCommon';
+import newsReducer from './news';
+import newsDetailReducer from './newsDetail';
+import videosReducer from './videos';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -45,11 +47,11 @@ const reducer = combineReducers({
     work: workReducer,
     config: configReducer,
     category: categoryReducer,
-    theme : themeReducer,
+    theme: themeReducer,
     file: fileReducer,
     SLA: SLAReducer,
     task: taskReducer,
-    department:departmentReducer,
+    department: departmentReducer,
     project: projectReducer,
     reason: reasonReducer,
     commitment: commitmentReducer,
@@ -58,20 +60,23 @@ const reducer = combineReducers({
     chat: chatReducer,
     notiFireBase: notiFireBaseReducer,
     uploadFile: uploadFileReducer,
-    search:searchReducer,
-    notification:notiDBReducer,
-    report:reportReducer,
+    search: searchReducer,
+    notification: notiDBReducer,
+    report: reportReducer,
     socket: socketReducer,
     unitCode: unitCodeReducer,
     workFlow: workFlowReducer,
     configTopic: ConfigTopicReducer,
     mapping: MappingReducer,
-    assignCode:assignCodeReducer,
-    scheduleRequest:scheduleRequestReducer,
-    common:commonReducer,
+    assignCode: assignCodeReducer,
+    scheduleRequest: scheduleRequestReducer,
+    common: commonReducer,
     projectDashboard: projectDashboardReducer,
-    history:historyReducer,
+    history: historyReducer,
     settingCommon: settingCommonReducer,
+    news: newsReducer,
+    newsDetail: newsDetailReducer,
+    videos: videosReducer,
 });
 
 const rootReducer = (state, action) => {

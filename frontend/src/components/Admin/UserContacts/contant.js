@@ -2,27 +2,27 @@
 
 export const listFiled = (department) => [
     {
-        name: "keyword",
-        label: "Tên hoặc mã nhân viên",
+        name: 'keyword',
+        label: 'Tên hoặc mã nhân viên',
         required: false,
-        placeholder: "Nhập tên, email hoặc mã....",
+        placeholder: 'Nhập tên, email hoặc mã....',
         type:'text',
         maxLength:256,
     },
     {
-        name: "department_id",
-        label: "Đơn vị",
+        name: 'department_id',
+        label: 'Đơn vị',
         required: false,
-        placeholder: "Chọn đơn vị",
-        type: "selection",
+        placeholder: 'Chọn đơn vị',
+        type: 'treeview',
         visible: () => !department,
     },
     {
-        name: "job_id",
-        label: "Chức danh",
+        name: 'job_id',
+        label: 'Chức danh',
         required: false,
-        placeholder: "Tất cả",
-        type: "selection",
+        placeholder: 'Tất cả',
+        type: 'selection',
     },
   ];
 

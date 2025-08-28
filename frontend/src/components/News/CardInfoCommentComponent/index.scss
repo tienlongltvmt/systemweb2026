@@ -1,16 +1,16 @@
 .card-comment {
     width: 100%;
-    background: #FFFFFF;
-    box-shadow: 0px -0.7px 0.45px rgb(17 41 63 / 14%), 0px 0.8px 2.5px rgb(17 41 63 / 32%);
+    background: #ffffff;
+    // box-shadow: 0px -0.7px 0.45px rgb(17 41 63 / 14%), 0px 0.8px 2.5px rgb(17 41 63 / 32%);
     border-radius: 10px;
     width: 100%;
     &__top {
         display: flex;
         flex-direction: column;
         gap: 20px;
-        padding: 24px 16px;
+        // padding: 24px 16px;
         .top-info {
-            padding:0 8px;
+            padding: 0 8px;
             display: flex;
             align-items: center;
             gap: 27px;
@@ -46,7 +46,7 @@
                     height: 6px;
                     width: 6px;
                     border-radius: 50%;
-                    background-color: #007FFF;
+                    background-color: #007fff;
                     top: 50%;
                     left: -14px;
 
@@ -55,7 +55,7 @@
             }
         }
         .top-sub_title {
-        padding:0 8px;
+            padding: 0 8px;
             .MuiTypography-root {
                 font-family: 'Roboto';
                 font-style: normal;
@@ -69,7 +69,7 @@
         .top-image {
             width: 100%;
             height: 100%;
-            padding:0 8px;
+            padding: 0 8px;
             img {
                 width: 100%;
                 height: 100%;
@@ -83,9 +83,20 @@
         .top-content {
             overflow: hidden;
             word-break: break-word;
-            padding:0 8px;
-            .rich-text{
-                p,em,strong,li,ul,h1,h2,h3,h4,h5,strong,i{
+            padding: 0 8px;
+            .rich-text {
+                p,
+                em,
+                strong,
+                li,
+                ul,
+                h1,
+                h2,
+                h3,
+                h4,
+                h5,
+                strong,
+                i {
                     word-break: break-word;
                 }
             }
@@ -109,20 +120,21 @@
         min-height: 48px;
         display: flex;
         align-items: center;
-        // justify-content: center;
+        justify-content: space-around;
         gap: 35px;
         padding: 12px 0;
-        border-top: 1px solid #C3C3C3;
-        margin: 0 20px;
+        margin: 40px 20px;
         padding-right: 20px;
-    
+        border-top: 1px solid var(--Other-Border-C1, #e3e3e3);
+        border-bottom: 1px solid var(--Other-Border-C1, #e3e3e3);
+
         .favorite {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: 'Roboto';
-            font-style: normal;
-            font-weight: 500;
+            // font-family: 'Roboto';
+            font-style: 'Regular';
+            font-weight: 400;
             font-size: 16px;
             line-height: 32px;
             color: #000000;
@@ -132,9 +144,9 @@
             display: flex;
             align-items: center;
             gap: 10px;
-            font-family: 'Roboto';
-            font-style: normal;
-            font-weight: 500;
+            // font-family: 'Roboto';
+            font-style: 'Regular';
+            font-weight: 400;
             font-size: 16px;
             line-height: 32px;
             color: #000000;
@@ -152,4 +164,3 @@
     //     }
     // }
 }
-

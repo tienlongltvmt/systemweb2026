@@ -172,11 +172,12 @@ function LoginContainer(props) {
         callApiListMenu()
     }
 
-    function RequestProfileData() {
+    async function RequestProfileData()  {
         setIsLoadingPage(true)
+        const account = await instance.getActiveAccount();
         const request = {
             ...loginRequest,
-            account: accounts[0]
+            account: account
         };
         const { getUserInfoAruze } = userActionCreators; // api 
 

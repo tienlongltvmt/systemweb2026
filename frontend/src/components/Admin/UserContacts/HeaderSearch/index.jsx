@@ -14,6 +14,9 @@ import GroupButton from '@helpers/GroupButton';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import UserDepartment from './UserDepartment';
 import icons from '@assets/icon';
+import TreeViewFieldCustom from '@helpers/TreeViewFieldCustom';
+import { commonApi } from '@apis/common';
+import { toastFail } from '@commons/utils';
 
 const HeaderSearch = (props) => {
     // const not change
@@ -67,6 +70,49 @@ const HeaderSearch = (props) => {
     }, []);
     const fieldsList = useMemo(() => listFiled(department), [department]);
 
+    const [treeDepartmentData, setTreeDepartmentData] = useState([]);
+    const fetchTreeDepartments = async () => {
+        let payload = {
+            data: {
+                login,
+                params: {
+                    filter_conditions: { keyword: '' },
+                    hierarchy: true,
+                }
+            },
+            key: 'hr.department',
+            method: 'get_contact_department_list',
+        };
+
+        setIsLoading(true);
+        try {
+            const res = await commonApi(payload);
+            const { data = {} } = res;
+
+            if (data?.result?.RESULT === 'SUCCESS') {
+                const dataDepartment = data?.result?.DATA?.records || [];
+                console.log('dataDepartment', dataDepartment);
+                setTreeDepartmentData(dataDepartment);
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Lấy thông tin phòng ban thất bại');
+            }
+        } catch (err) {
+            const { data = {} } = err;
+            const { error = {} } = data;
+            toastFail(error?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin phòng ban');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTreeDepartments();
+    }, [department]);
+
+    const handleSelectNode = (node) => {
+        console.log('Node chọn:', node);
+    };
+
     //
     const checkMethod = (key) => {
         switch (key) {
@@ -95,16 +141,6 @@ const HeaderSearch = (props) => {
                 login,
                 params: {
                     args: [['is_company', '=', true]],
-                    limit: 20,
-                },
-            };
-        }
-        if (key === 'hr.department') {
-            payload = {
-                login,
-                params: {
-                    filter_conditions: { keyword: '' },
-                    page: 1,
                     limit: 20,
                 },
             };
@@ -187,10 +223,8 @@ const HeaderSearch = (props) => {
                     payloadSearch.params = {
                         filter_conditions: {
                             keyword: paramsSearch?.key_word,
-                            department_id: userInfo?.department_id,
                         },
-                        page: 1,
-                        limit: 20,
+                        hierarchy: true,
                     };
                 }
                 if (paramsSearch.key === 'hr.job') {
@@ -289,6 +323,18 @@ const HeaderSearch = (props) => {
                                             maxLength={item?.maxLength || false}
                                             isCountLength={item?.isCountLength || false}
                                             isTel={item?.isTel}
+                                        />
+                                    )}
+
+                                    {item.type === 'treeview' && (
+                                        <TreeViewFieldCustom
+                                            name={item.name}
+                                            label={item.label}
+                                            require={item.required}
+                                            data={treeDepartmentData}
+                                            onSelect={handleSelectNode}
+                                            isLoading={isLoading}
+                                            control={control}
                                         />
                                     )}
 

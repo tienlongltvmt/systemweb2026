@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useRef, useState } from 'react';
 import './index.scss';
 import { Avatar } from '@material-ui/core';
 import images from '@assets/images';
@@ -12,8 +12,9 @@ import IconEmoji from '@assets/iconEmoji';
 import PopoverIcon from './PopoverIcon';
 import { IconEmojiLink } from './data';
 import { useTranslation } from 'react-i18next';
+import Button from '@newCommon/Button';
 
-const FormCommentComponent = (props) => {
+const FormCommentComponent = forwardRef((props, ref) => {
     const {
         avatar,
         id,
@@ -29,10 +30,9 @@ const FormCommentComponent = (props) => {
     const { t } = useTranslation();
     const userInfo = getUserInfoAruze();
     const dataUserInfo = getUserProfileLogin();
-    const refInput = useRef();
-    const [loading, setLoading] = useState(false);
-    const [position, setPosition] = useState(0);
+    const [isInputCmt, setInputCmt] = useState(false);
     const domComment = document.getElementById(`timeline-${idFocus}`);
+    const inputRef = useRef();
     const onSubmit = (values) => {
         const param = {
             data: {
@@ -51,7 +51,6 @@ const FormCommentComponent = (props) => {
         handleCreateComment(param);
     };
     const handleCreateComment = (data) => {
-        setLoading(true);
         commonApi(data)
             .then((response) => {
                 const { data = {} } = response;
@@ -60,7 +59,7 @@ const FormCommentComponent = (props) => {
                 if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
                     handleReload();
                     handleReloadTimeline();
-                    document.getElementById(`timeline-${idFocus}`).textContent = '';
+                    inputRef.current.value = '';
                 } else {
                     toastFail(MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_binh_luan_bai_dang'));
                 }
@@ -71,10 +70,6 @@ const FormCommentComponent = (props) => {
                         ? err?.result?.MESSAGE
                         : t('da_co_loi_xay_ra_khi_binh_luan_bai_dang')
                 );
-                console.error(err, ' --->err');
-            })
-            .finally(() => {
-                setLoading(false);
             });
     };
 
@@ -157,27 +152,44 @@ const FormCommentComponent = (props) => {
     };
 
     const handleChangeInput = (e) => {
-        setValue('name', e.currentTarget.textContent);
+        setValue('name', e.target.value);
+        setInputCmt(true);
     };
     const handleKeyPress = (e) => {
         const dom = document.getElementById(`timeline-${idFocus}`);
         if (e.charCode == 13 && !e.shiftKey) {
             const name = getValues('name');
-            if (name?.trim() === '' || dom.childNodes.length === 0) {
+            if (name?.trim() === '' || dom?.childNodes.length === 0 || !ref) {
                 toastFail(t('khong_duoc_de_trong_noi_dung_binh_luan'));
                 return;
             }
 
-            const clone = dom.cloneNode(true);
-            clone.contentEditable = 'false';
-            clone.id = '';
-            onSubmit({ name: `${clone.outerHTML}` });
+            if (dom) {
+                const clone = dom.cloneNode(true);
+                clone.contentEditable = 'false';
+                clone.id = '';
+                onSubmit({ name: `${clone.outerHTML}` });
+            } else {
+                onSubmit({ name: e.target.value });
+            }
         }
     };
     const handleClickDiv = () => {
-        domComment.focus();
+        if (domComment) {
+            domComment.focus();
+        } else {
+            inputRef.current?.focus();
+        }
+
         // setPosition(getCaretCharOffset(domComment));
     };
+
+    useImperativeHandle(ref, () => ({
+        focusInput: () => {
+            inputRef.current?.focus();
+        },
+    }));
+
     return (
         <form
             onSubmit={handleSubmit && handleSubmit(onSubmit)}
@@ -205,22 +217,32 @@ const FormCommentComponent = (props) => {
                 }}
             /> */}
             <div className='div-chat' onClick={handleClickDiv}>
-                <div
+                <input
                     className='root-chat'
                     id={`timeline-${idFocus}`}
+                    ref={inputRef}
                     contentEditable={true}
-                    onInput={handleChangeInput}
+                    onChange={handleChangeInput}
                     onKeyPress={handleKeyPress}
-                ></div>
-                <PopoverIcon
+                    placeholder='Bạn nghĩ gì về bài viết này'
+                />
+                {/* <PopoverIcon
                     handleSelected={handleSelectedIcon}
                     id_f={`timeline-${idFocus}`}
                     listIconUsed={listIconUsed}
                     setListIconUsed={setListIconUsed}
-                />
+                /> */}
+                <Button
+                    width='96px'
+                    disabled={!isInputCmt}
+                    height='36px'
+                    onClick={handleSubmit(onSubmit)}
+                >
+                    Bình luận
+                </Button>
             </div>
         </form>
     );
-};
+});
 
 export default FormCommentComponent;

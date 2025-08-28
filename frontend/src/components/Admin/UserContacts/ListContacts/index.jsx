@@ -12,11 +12,11 @@ const ListContacts = (props) => {
     const { dataShow = [], page = 1, handleChangePage, totalRecord, dataFilter, typeView} = props;
 
     return (
-        <Box>
+        <Box style={{minHeight: 'calc(100vh - 305px)'}}>
             {typeView === 'grid' && 
             <>
                 { dataShow && dataShow?.length > 0 &&
-                <Grid container spacing={2} style={{marginBottom: 8, minHeight: 'calc(100vh - 250px)', overflow: 'auto'}}>
+                <Grid container spacing={2} style={{marginBottom: 8, overflow: 'auto'}}>
                     {dataShow.map((item) => {
                         return (
                             <Grid key={item.id} lg={3} md={4} sm={6} xs={12} item>

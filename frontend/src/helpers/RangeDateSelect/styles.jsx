@@ -4,7 +4,7 @@ import { colors } from '@constants/colors';
 export default makeStyles((theme)=>({
     containerSelect:{
         height: 40,
-        width: 284.8,
+        width: 311.75,
         border:`1px solid ${colors?.otherBorderC2}`,
         borderRadius:8,
         fontSize:14,
@@ -27,5 +27,5 @@ export default makeStyles((theme)=>({
     iconCalender:{
         width:15,
         height:15
-    }
+    },
 }));

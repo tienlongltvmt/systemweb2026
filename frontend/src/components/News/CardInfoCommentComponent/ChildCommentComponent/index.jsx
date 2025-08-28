@@ -67,11 +67,15 @@ const ChildCommentComponent = (props) => {
                                             }
                                         >
                                             <Typography className='title'>{name}</Typography>
-                                            {email && (
+                                            {/* {email && (
                                                 <Typography className='position'>
                                                     {email || ''}
                                                 </Typography>
-                                            )}
+                                            )} */}
+                                            &nbsp;
+                                            <Typography className='time-line'>
+                                                {checkTimeNews(create_date)}
+                                            </Typography>
                                         </div>
                                         <div className='info-main'>
                                             <div
@@ -84,17 +88,17 @@ const ChildCommentComponent = (props) => {
                                                 }}
                                             />
                                         </div>
-                                    </div>
-                                    <div className='info-footer'>
-                                        <Typography
-                                            className='reply'
-                                            onClick={() => handleFocusComment()}
-                                        >
-                                            {t('phan_hoi')}
-                                        </Typography>
-                                        <Typography className='time-line'>
+                                        <div className='info-footer'>
+                                            <Typography
+                                                className='reply'
+                                                onClick={() => handleFocusComment()}
+                                            >
+                                                {t('phan_hoi')}
+                                            </Typography>
+                                            {/* <Typography className='time-line'>
                                             {checkTimeNews(create_date)}
-                                        </Typography>
+                                        </Typography> */}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
