@@ -20,6 +20,7 @@ import ICON_RANKING_VOC from './ICON_RANKING_VOC.svg'
 import ICON_VOTER_VOC from './ICON_VOTER_VOC.svg'
 import ICON_GROUP_PERIOD_VOC from './ICON_GROUP_PERIOD_VOC.svg'
 import ICON_CATEGORY_ASSESSMENT from './ICON_CATEGORY_ASSESSMENT.svg'
+import ICON_HOME_PAGE from './ICON_HOME_PAGE.svg'
 
 const iconMenuChecked = {
     ICON_CHAT,
@@ -43,7 +44,8 @@ const iconMenuChecked = {
     ICON_VOTER_VOC,
     ICON_VOC_RATING,
     ICON_GROUP_PERIOD_VOC,
-    ICON_CATEGORY_ASSESSMENT
+    ICON_CATEGORY_ASSESSMENT,
+    ICON_HOME_PAGE
 }
 
 export default iconMenuChecked

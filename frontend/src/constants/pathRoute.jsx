@@ -103,5 +103,6 @@ export const PATH_ROUTE = {
     workflowChart: '/configmasterdata/workflow-chart',
     orgChart: '/org-chart',
     wfCondition: '/configmasterdata/workflow-condition',
+    homePage: '/home-page',
     /*Product detail page */
 };
