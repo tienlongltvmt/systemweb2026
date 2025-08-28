@@ -49,11 +49,14 @@ const CreateNewsComponent = (props) => {
         resolver: yupResolver(validate),
     });
 
+    const location = useLocation();
+    const urlParams = new URLSearchParams(location.search);
+    const actionType = urlParams.get('actionType');
+
     //
     const { id } = useParams();
     const userInfo = getUserInfoAruze();
     const history = useHistory();
-    const location = useLocation();
     const { t } = useTranslation();
     //
     const [isLoading, setIsLoading] = useState(false);
@@ -110,14 +113,13 @@ const CreateNewsComponent = (props) => {
     };
 
     useEffect(() => {
-        // Lấy actionType từ URL query parameters
-        const urlParams = new URLSearchParams(location.search);
-        const actionType = urlParams.get('actionType');
-
         if (actionType === 'approved') {
             setIsPreview(true);
         }
-    }, [location.search]);
+        if (actionType === 'edit') {
+            setIsView(true);
+        }
+    }, [actionType]);
 
     useEffect(() => {
         // Set breadcrumb for news list page
@@ -360,13 +362,6 @@ const CreateNewsComponent = (props) => {
     const onPreview = () => {
         setIsPreview(true);
         setIsView(true);
-        // Xóa tất cả actionType cũ khỏi URL
-        const currentUrl = window.location.href;
-        const urlWithoutActionType = currentUrl.replace(/[?&]actionType=[^&]*/g, '');
-        // Thêm actionType=approved vào URL
-        const separator = urlWithoutActionType.includes('?') ? '&' : '?';
-        const newUrl = `${urlWithoutActionType}${separator}actionType=approved`;
-        window.history.pushState({}, '', newUrl);
     };
     const handleHighlight = (e) => {
         if (isView) return;
@@ -521,13 +516,23 @@ const CreateNewsComponent = (props) => {
 
     const handleActionNews = (dataSubmit) => {
         setIsLoading(true);
+        const tempDataSubmit = {...dataSubmit};
+        if(id) {
+            const isNewImg = !tempDataSubmit.slideshow[0].startsWith('http');
+            if(isNewImg) {
+                tempDataSubmit.slideshow = {
+                    uploaded: [],
+                    new: tempDataSubmit.slideshow
+                }
+            }
+        }
         let data = {
             login: userInfo.login,
             params: {
                 data: {
-                    ...dataSubmit,
-                    kind_of_news_id: dataSubmit?.kind_of_news
-                        ? +dataSubmit?.kind_of_news?.id
+                    ...tempDataSubmit,
+                    kind_of_news_id: tempDataSubmit?.kind_of_news
+                        ? +tempDataSubmit?.kind_of_news?.id
                         : null,
                 },
             },
@@ -587,6 +592,9 @@ const CreateNewsComponent = (props) => {
         setIsView(true);
         setValue('isNotRequireAvatar', true);
         setIsHighlight(data?.hot_news);
+        setIsVideo(data?.video_news);
+        setValue('avatar', data?.avatar);
+        setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
         let res;
@@ -640,20 +648,8 @@ const CreateNewsComponent = (props) => {
     };
 
     const handleActionNewButton = (key) => {
-        const urlParams = new URLSearchParams(location.search);
-        const actionType = urlParams.get('actionType');
-
         if (key === 'edit') {
-            if (actionType === 'approved') {
-                // Xóa actionType=approved khỏi URL
-                const currentUrl = window.location.href;
-                const urlWithoutApproved = currentUrl.replace(/[?&]actionType=approved/g, '');
-                // Thêm actionType=edit vào URL
-                const separator = urlWithoutApproved.includes('?') ? '&' : '?';
-                const newUrl = `${urlWithoutApproved}${separator}actionType=edit`;
-                window.history.pushState({}, '', newUrl);
-                setIsPreview(false);
-            }
+            setIsPreview(false);
             return setIsView(false);
         }
         if (key === 'action_set_draft') {
@@ -1045,13 +1041,20 @@ const CreateNewsComponent = (props) => {
                 }
                 <div className={classes.footer}>
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
+                        {
+                            id && 
                         <p className={classes.buttonPreview}
                             onClick={onPreview}
                         >{t('xem_truoc')}</p>
+                        }
                         <Button
                             variant='outline'
                             type='submit'
-                            onClick={() => setValue('type', '')}
+                            onClick={() => {
+                                setValue('type', '');
+                                console.log(getValues('avatar'), 'avatar');
+                                console.log(getValues('slideshow'), 'slideshow');
+                            }}
                         >
                             {id && !isView ? t('luu') : t('luu_ban_nhap')}
                         </Button>

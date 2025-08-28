@@ -227,7 +227,7 @@ export const ImageUpload = (props) => {
         if (currentAvatar && currentAvatar !== '') {
             images.push({
                 type: 'avatar',
-                src: `data:image/jpeg;base64,${currentAvatar}`,
+                src: typeof currentAvatar === 'string' && currentAvatar.startsWith('http') ? currentAvatar : `data:image/jpeg;base64,${currentAvatar}`,
                 name: 'Ảnh thumbnail'
             });
         }
@@ -237,7 +237,7 @@ export const ImageUpload = (props) => {
             currentSlideshow.forEach((base64Data, index) => {
                 images.push({
                     type: 'slideshow',
-                    src: `data:image/jpeg;base64,${base64Data}`,
+                    src: typeof base64Data === 'string' ? `data:image/jpeg;base64,${base64Data}` : base64Data?.url,
                     name: `Ảnh slideshow ${index + 1}`,
                     index: index
                 });
@@ -247,37 +247,11 @@ export const ImageUpload = (props) => {
         return images;
     };
 
-    useEffect(() => {
-        if (!disabled) {
-            const currentAvatar = avatar;
-            const currentSlideshow = slideshow || [];
-            const images = [];
-            if (currentAvatar && currentAvatar !== '') {
-            images.push({
-                type: 'avatar',
-                    src: currentAvatar,
-                    name: 'Ảnh thumbnail'
-                });
-            }
-            if (currentSlideshow.length > 0) {
-                currentSlideshow.forEach((base64Data, index) => {
-                    images.push({
-                        type: 'slideshow',
-                        src: base64Data?.url,
-                        name: `Ảnh slideshow ${index + 1}`,
-                        index: index
-                    });
-                });
-            }
-            setAllImages(images);
-        }
-    }, [disabled, avatar, slideshow]);
-
     // Cập nhật danh sách ảnh khi có thay đổi
     useEffect(() => {
         const images = getAllImages();
         setAllImages(images);
-    }, [getValues('avatar'), getValues('slideshow')]);
+    }, [disabled, getValues('avatar'), getValues('slideshow')]);
 
     useEffect(() => {
         if (avatar) {
