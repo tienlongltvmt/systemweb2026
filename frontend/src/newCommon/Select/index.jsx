@@ -3,6 +3,7 @@ import ReactSelect from 'react-select';
 import clsx from 'clsx';
 import { useController } from 'react-hook-form';
 import './index.scss';
+import { colors } from '@constants/colors';
 
 const Select = ({
     options,
@@ -65,19 +66,18 @@ const Select = ({
     };
 
     const containerStyle = {
-        width: typeof width === 'string' ? width : `${width}px`,
-        height: typeof height === 'string' ? height : `${height}px`,
+      width: typeof width === 'string' ? width : `${width}px`,
     };
 
     // Create a style object for the ReactSelect component
     const selectStyle = {
         control: (provided, state) => ({
             ...provided,
-            height: height ? `${height}px` : 'auto',
             minHeight: height ? `${height}px` : '36px',
-            borderColor: isError ? '#d32f2f' : '#D8D8D8',
+            height: typeof height === 'string' ? height : `${height}px`,
+            borderColor: isError ? colors.redC1 : '#D8D8D8',
             '&:hover': {
-                borderColor: isError ? '#d32f2f' : '#D8D8D8',
+                borderColor: isError ? colors.redC1 : '#D8D8D8',
             },
         }),
         menu: (provided, state) => ({
@@ -101,7 +101,7 @@ const Select = ({
         <div className={clsx('custom-select-container', appendStyle)} style={containerStyle}>
             {/* Hiển thị label nếu có */}
             {label && (
-                <div style={{ marginBottom: '8px' }}>
+                <div style={{ marginBottom: '12px' }}>
                     <span style={{ 
                         fontSize: '14px', 
                         fontWeight: '500', 
@@ -137,10 +137,11 @@ const Select = ({
             {/* Hiển thị lỗi nếu có */}
             {isError && (
                 <div style={{ 
-                    color: '#d32f2f', 
+                    color: colors.redC1, 
                     fontSize: '12px', 
-                    marginTop: '4px',
-                    marginLeft: '12px'
+                    marginTop: '8px',
+                    lineHeight: '150%',
+                    fontWeight: 500,
                 }}>
                     {finalError.message || 'Trường này là bắt buộc'}
                 </div>

@@ -3,6 +3,7 @@ import './index.scss';
 import clsx from 'clsx';
 import { INPUT_SIZE, INPUT_TYPE } from './constants';
 import { useController } from 'react-hook-form';
+import { colors } from '@constants/colors';
 
 export default function TextField({
     label,
@@ -24,6 +25,7 @@ export default function TextField({
     require = false,
     handleOnChange,
     textDefault,
+    height,
     ...rest
 }) {
     const [touched, setTouched] = useState(false);
@@ -87,7 +89,6 @@ export default function TextField({
 
     // Show error when: touched OR when there's an error (for immediate validation on submit)
     const shouldShowError = (touched || fieldError || error) && (fieldError || error) && !fieldValue;
-
     return (
         <div
             className={clsx('custom-textfield', size, appendStyle)}
@@ -99,7 +100,6 @@ export default function TextField({
                     {(requiredLabel || require) && <span className='required-star'>*</span>}
                 </label>
             )}
-
             <div className='input-wrapper'>
                 <input
                     id={name}
@@ -112,6 +112,7 @@ export default function TextField({
                     disabled={disabled}
                     maxLength={maxLength}
                     className={clsx({ 'input-error': shouldShowError })}
+                    style={{ height: height ? `${height}px` : 'auto' }}
                     {...rest}
                 />
 
@@ -123,7 +124,13 @@ export default function TextField({
             </div>
 
             {shouldShowError && (
-                <div className='error-text'>
+                <div style={{ 
+                    color: colors.redC1, 
+                    fontSize: '12px', 
+                    marginTop: '-4px',
+                    lineHeight: '150%',
+                    fontWeight: 500,
+                }}>
                     {fieldError?.message || error}
                 </div>
             )}

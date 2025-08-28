@@ -113,5 +113,5 @@ export default makeStyles((theme) => ({
         width: 81,
         height: 24,
         color: '#005FAF'
-    }
+    },
 }));

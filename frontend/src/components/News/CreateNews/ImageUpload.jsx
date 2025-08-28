@@ -37,10 +37,11 @@ const style = makeStyles((theme) => ({
         color: colors.pink,
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
-        fontSize: 14,
+        color: colors.redC1,
+        fontSize: 12,
         marginTop: 0,
+        lineHeight: '150%',
+        fontWeight: 500,
     },
     imageContainer: {
         display: 'flex',
@@ -148,6 +149,21 @@ const style = makeStyles((theme) => ({
         lineHeight: '150%',
         letterSpacing: 0,
         color: colors.brandMainC600,
+    },
+    imageContainerIsView: {
+      display: 'flex',
+      gap: 20,
+      flexWrap: 'wrap',
+      width: '100%',
+    },
+    imageItemIsView: {
+      width: 'calc(50% - 10px)',
+      height: 'auto'
+    },
+    thumbnailIsView: {
+      width: '100%',
+      height: 'auto',
+      objectFit: 'cover',
     }
 }));
 
@@ -176,7 +192,6 @@ export const ImageUpload = (props) => {
         if (!e.target.files || e.target.files.length === 0) {
             return;
         }
-        console.log(e.target.files, '<<<------e.target.files');
 
         // Lấy file đầu tiên cho avatar
         const firstFile = e.target.files[0];
@@ -301,7 +316,20 @@ export const ImageUpload = (props) => {
                 )}
 
                 {/* Hiển thị tất cả ảnh theo thứ tự avatar trước, slideshow sau */}
-                {allImages.length > 0 && (
+                {allImages.length > 0 ? 
+                    disabled ?
+                    <div className={classes.imageContainerIsView}>
+                      {allImages?.map((image, index) => (
+                        <div key={index} className={classes.imageItemIsView}>
+                            <img
+                                src={image.src}
+                                alt={image.name}
+                                className={classes.thumbnailIsView}
+                            />
+                        </div>
+                      ))}
+                    </div>
+                    :
                     <div className={classes.imageContainer}>
                         {allImages?.map((image, index) => (
                             <div key={index} className={classes.imageItem}>
@@ -344,8 +372,8 @@ export const ImageUpload = (props) => {
                                 </IconButton>
                             </div>
                         ))}
-                    </div>
-                )}
+                    </div> : <></>
+                }
             </div>
             <FormHelperText className={classes.textErrorForm}>
                 {_.get(errors, 'avatar', false) && _.get(errors, 'avatar', false).message}

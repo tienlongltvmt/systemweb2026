@@ -4,7 +4,7 @@ import { colors } from '@constants/colors';
 export default makeStyles((theme) => ({
     formContainer: {
         "& .tox-tinymce": {
-            height: '400px !important',
+            height: '309px !important',
             borderRadius: 16
         },
         "& .tox-statusbar": {

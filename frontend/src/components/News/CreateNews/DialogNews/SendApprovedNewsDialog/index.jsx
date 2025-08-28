@@ -55,7 +55,6 @@ const SendApprovedNewsDialog = (props) => {
                         ? error.result.MESSAGE
                         : t('loi_xay_ra_khi_tao_moi_bai_dang')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {});
     };
@@ -116,7 +115,7 @@ const SendApprovedNewsDialog = (props) => {
             disabled: false
         }}
     >
-        <div className='warning'>
+        <div className={classes.warning}>
             <Typography className={classes.warningText}>Bạn có chắc chắn muốn gửi duyệt
             bài đăng không?</Typography>
         </div>

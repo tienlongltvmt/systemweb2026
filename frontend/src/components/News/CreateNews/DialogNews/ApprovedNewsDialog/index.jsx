@@ -73,8 +73,8 @@ const ApprovedNewsDialog = (props) => {
             disabled: false
         }}
     >
-        <div className='warning'>
-            <Typography className='warningText'>{t('vui_long_xac_nhan_phe_duyet')}</Typography>
+        <div className={classes.warning}>
+            <Typography className={classes.warningText}>{t('vui_long_xac_nhan_phe_duyet')}</Typography>
         </div>
     </CommonDialog>
         // <DialogActionComponent

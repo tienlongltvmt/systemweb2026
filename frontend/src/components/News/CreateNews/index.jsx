@@ -112,14 +112,14 @@ const CreateNewsComponent = (props) => {
         dispatch(settingCommonAction.setBreadcrumb([
             { label: 'EWH', path: '/' },
             { label: 'Bản tin', path: PATH_ROUTE.newsPost },
-            { label: 'Thêm bài viết', path: PATH_ROUTE.createNews }
+            { label: isView ? 'Xem bài viết' : 'Thêm bài viết', path: PATH_ROUTE.createNews }
         ]));
         // Set show icon back for news list page
         dispatch(settingCommonAction.setShowIconBack(false));
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, []);
+    }, [isView]);
 
     useEffect(() => {
         reset(dataDefault);
@@ -163,7 +163,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('da_co_loi_xay_ra_khi_lay_chi_tiet_bai_dang')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -780,26 +779,38 @@ const CreateNewsComponent = (props) => {
                         </div>
                     }
                 ></BoxHeader> */}
-                <p className={classes.titleAddNews}>Thêm bài viết</p>
+                <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : 'Thêm bài viết'}</p>
                 <Grid container spacing={3}>
                     <Grid item xs={12} md={8} spacing={6}
                         style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                         <p className={classes.titleInfoNews}>Thông tin bài viêt</p>
-                        <Select
-                            require
-                            control={control}
-                            name={'kind_of_news'}
-                            label={t('nhom_tin')}
-                            placeholder={t('chon_nhom_tin')}
-                            options={searching ? [] : dataOptionKindNews}
-                            onChange={(selected) => handleChooseOptions('kind_of_news', selected)}
-                            onInputChange={_.debounce(onChangeSearch, 100)}
-                            isLoading={searching}
-                            isSearchable={true}
-                            width={311.75}
-                            isDisable={isView}
-                            error={_.get(errors, 'kind_of_news', '')}
-                        />
+                        <div style={{display: 'flex', gap: '24px'}}>
+                          {
+                            isView && 
+                          <TextField
+                              label={'Mã tin'}
+                              disabled={isView}
+                              textDefault={dataDetail?.DATA?.code}
+                              height={48}
+                              customWidth={413}
+                          />
+                          }
+                          <Select
+                              require
+                              control={control}
+                              name={'kind_of_news'}
+                              label={t('nhom_tin')}
+                              placeholder={t('chon_nhom_tin')}
+                              options={searching ? [] : dataOptionKindNews}
+                              onInputChange={_.debounce(onChangeSearch, 100)}
+                              isLoading={searching}
+                              isSearchable={true}
+                              width={413}
+                              height={48}
+                              disabled={isView}
+                              error={_.get(errors, 'kind_of_news', '')}
+                          />
+                        </div>
                         {/* <Box style={{ paddingTop: '12px' }}>
                         </Box> */}
                         <TextField
@@ -809,19 +820,18 @@ const CreateNewsComponent = (props) => {
                             name='name'
                             error={_.get(errors, 'name', '')}
                             require
-                            maxLength={100}
                             handleOnChange={handleOnChangeTitle}
                             disabled={isView}
                             textDefault={dataDetail?.DATA?.name}
+                            height={48}
                         />
 
                         <TextareaAutosizeCustom
                             title={t('tom_tat')}
-                            placeholder={t('nhap_noi_dung')}
+                            placeholder={'Nội dung'}
                             control={control}
                             name='summary'
                             error={_.get(errors, 'summary', '')}
-                            maxLength={2000}
                             handleOnChange={handleOnChangeContentBrief}
                             rows={4}
                             disabled={isView}
@@ -952,6 +962,7 @@ const CreateNewsComponent = (props) => {
                                 maxLength={100}
                                 handleOnChange={handleOnChangeVideoLink}
                                 textDefault={dataDetail?.DATA?.video_link}
+                                height={41}
                             />
                         </div>
                     </Grid>
@@ -1002,31 +1013,36 @@ const CreateNewsComponent = (props) => {
                         <Box
                             className={classes.divBtn}
                             style={{
-                                display: dataDetail?.VIEW?.buttons?.length > 0 ? '' : 'none',
+                                display: dataDetail?.VIEW?.buttons?.length > 0 ? 'flex' : 'none',
+                                alignItems: 'center',
+                                gap: '18px',
                             }}
                         >
+                            <p className={classes.buttonPreview}
+                              onClick={onPreview}
+                            >{t('xem_truoc')}</p>
                             {Array.isArray(dataDetail?.VIEW?.buttons) &&
                                 dataDetail?.VIEW?.buttons.map((item, index) => {
-                                    const styleButtonApi = {
-                                        color: item?.light_mode?.label_color,
-                                        backgroundColor: item?.light_mode?.bg_color,
-                                        border:
-                                            item?.light_mode?.border_color &&
-                                                item?.light_mode?.border_color !== ''
-                                                ? `1px solid ${item?.light_mode?.border_color}`
-                                                : '',
-                                        width: item.key === 'checkRenderStyle' ? 170 : '',
-                                    };
+                                    let styleButtonApi;
+                                    switch (item.key) {
+                                        case 'edit':
+                                            styleButtonApi = {
+                                              variant: 'outline',
+                                            };
+                                            break;
+                                        case 'action_refuse':
+                                            styleButtonApi = {
+                                              variant: 'fill',
+                                            };
+                                            break;
+                                    }
                                     return (
-                                        <ButtonCustom
-                                            titleButton={item?.name}
-                                            isDisable={false}
-                                            style={{
-                                                ...checkRenderStyle(item.key),
-                                                ...styleButtonApi,
-                                            }}
+                                        <Button
+                                            variant={styleButtonApi?.variant}
                                             onClick={() => handleActionNewButton(item.key)}
-                                        />
+                                        >
+                                            {item?.name}
+                                        </Button>
                                     );
                                 })}
                         </Box>
