@@ -4,7 +4,7 @@ export default makeStyles(() => ({
   popupContainer: {
     fontFamily: "Inter, sans-serif",
     display: "flex",
-    maxWidth: "850px",
+    maxWidth: "665px",
     flexDirection: "column",
     alignItems: "flex-start",
     borderRadius: "20px",

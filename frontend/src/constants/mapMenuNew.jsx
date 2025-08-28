@@ -84,6 +84,7 @@ export const MAP_MENU_KEY = {
     VOC_SUMARY_REPORT_VOC: 'VOC_SUMARY_REPORT_VOC',
     REQUEST_BUSINESS_OWNER: 'REQUEST_BUSINESS_OWNER',
     MAGAZINE_HUB: 'MAGAZINE_HUB',
+    HOMEPAGE: 'HOME',
 };
 
 export const MAP_MENU_OBJECT = {
@@ -312,6 +313,13 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_NEWS,
         iconDark: iconMenu.ICON_NEWS,
         key: MAP_MENU_KEY.NEWS,
+    },
+    [MAP_MENU_KEY.HOMEPAGE]: {
+        pathRoute: PATH_ROUTE.homePage,
+        label: 'Trang chủ',
+        iconLight: iconMenuChecked.ICON_HOME_PAGE,
+        iconDark: iconMenu.ICON_HOME_PAGE,
+        key: MAP_MENU_KEY.HOMEPAGE,
     },
     [MAP_MENU_KEY.NEWS_POST]: {
         pathRoute: PATH_ROUTE.newsPost,
