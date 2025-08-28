@@ -8,6 +8,7 @@ import { Typography } from '@material-ui/core';
 import { commonApi } from '@services/apis/common';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
 
 const ApprovedNewsDialog = (props) => {
     const classes = useStyles();
@@ -52,26 +53,50 @@ const ApprovedNewsDialog = (props) => {
             });
     };
     return (
-        <DialogActionComponent
-            typeDialog={typeDialog}
-            openDialog={openDialog}
-            closeDialog={closeDialog}
-            showUpload={false}
-            handleAction={handleApprove}
-            isNotSubmit={true}
-            titleButtonLeft={t('huy')}
-            titleButtonRight={t('dong_y')}
-            title={t('phe_duyet')}
-            ref={ref}
-            defaultWidthHeight={{ width: 589 }}
-        >
-            <div className={classes.warning}>
-                <img src={icons.warningCancel} alt='' />
-                <Typography className={classes.warningText}>
-                    {t('vui_long_xac_nhan_phe_duyet')}
-                </Typography>
-            </div>
-        </DialogActionComponent>
+        <CommonDialog
+        open={openDialog}
+        onClose={closeDialog}
+        title={'Thông báo'}
+        message={t('vui_long_xac_nhan_phe_duyet')}
+        icon={icons.alertDialog}
+        maxWidth="xs"
+        primaryButton={{
+            text: t('dong_y'),
+            variant: 'fill',
+            onClick: handleApprove,
+            disabled: false
+        }}
+        secondaryButton={{
+            text: t('huy'),
+            variant: 'outline',
+            onClick: closeDialog,
+            disabled: false
+        }}
+    >
+        <div className={classes.warning}>
+            <Typography className={classes.warningText}>{t('vui_long_xac_nhan_phe_duyet')}</Typography>
+        </div>
+    </CommonDialog>
+        // <DialogActionComponent
+        //     typeDialog={typeDialog}
+        //     openDialog={openDialog}
+        //     closeDialog={closeDialog}
+        //     showUpload={false}
+        //     handleAction={handleApprove}
+        //     isNotSubmit={true}
+        //     titleButtonLeft={t('huy')}
+        //     titleButtonRight={t('dong_y')}
+        //     title={t('phe_duyet')}
+        //     ref={ref}
+        //     defaultWidthHeight={{ width: 589 }}
+        // >
+        //     <div className={classes.warning}>
+        //         <img src={icons.warningCancel} alt='' />
+        //         <Typography className={classes.warningText}>
+        //             {t('vui_long_xac_nhan_phe_duyet')}
+        //         </Typography>
+        //     </div>
+        // </DialogActionComponent>
     );
 };
 
