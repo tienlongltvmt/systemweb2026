@@ -1,0 +1,21 @@
+# -*- coding: utf-8 -*-
+{
+    'name': 'Quản lý KPI',
+    'version': '1.0',
+    'summary': 'Quản lý KPI',
+    'description': """
+        Quản lý KPI""",
+    'depends': [
+        'base', 'mail', 'sz_user_roles'
+    ],
+    'data': [
+        'security/groups.xml',
+        'security/ir.model.access.csv',
+        'data/res_permissions.xml',
+        'data/res_roles.xml',
+        'views/master_data_kpi.xml',
+    ],
+    'installable': True,
+    'auto_install': False,
+    'license': 'LGPL-3'
+}

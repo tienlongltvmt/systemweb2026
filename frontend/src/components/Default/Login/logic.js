@@ -60,9 +60,10 @@ export const logicLogin = () => {
     }, [statusUserAzure]);
 
     const checkProfileData = async () => {
+        const account = await instance.getActiveAccount();
         const request = {
             ...loginRequest,
-            account: accounts[0],
+            account: account,
         };
         //  await call instance get token azure
         const resInstance = await instance.acquireTokenSilent(request);

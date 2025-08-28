@@ -2,6 +2,9 @@ import {
     NEWS_HOMEPAGE_DATA,
     NEWS_HOMEPAGE_DATA_FAILED,
     NEWS_HOMEPAGE_DATA_SUCCESS,
+    NEWS_SEARCH,
+    NEWS_SEARCH_SUCCESS,
+    NEWS_SEARCH_FAILED,
 } from '@services/types/news';
 
 export const actionNewsHomePageData = (params) => ({
@@ -18,6 +21,26 @@ export const actionNewsHomePageDataSuccess = (params) => ({
 });
 export const actionNewsHomePageDataFailed = (error) => ({
     type: NEWS_HOMEPAGE_DATA_FAILED,
+    payload: {
+        error,
+    },
+});
+
+// SEARCH NEWS
+export const actionNewsSearch = (params) => ({
+    type: NEWS_SEARCH,
+    payload: {
+        params,
+    },
+});
+export const actionNewsSearchSuccess = (params) => ({
+    type: NEWS_SEARCH_SUCCESS,
+    payload: {
+        data: params,
+    },
+});
+export const actionNewsSearchFailed = (error) => ({
+    type: NEWS_SEARCH_FAILED,
     payload: {
         error,
     },

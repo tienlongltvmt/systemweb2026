@@ -1,0 +1,14 @@
+.common-popup {
+    background-color: #111;
+    color: white;
+    padding: 20px;
+    font-family: sans-serif;
+    height: 100vh;
+    box-sizing: border-box;
+    position: relative;
+
+    .content {
+        margin-top: 40px;
+        text-align: center;
+    }
+}

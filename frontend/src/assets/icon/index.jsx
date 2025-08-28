@@ -286,6 +286,7 @@ import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
 import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
 import newIconHeart from '@assets/icon/newIconHeart.svg';
 import newIconCmtNewsDetail from '@assets/icon/newIconCmtNewsDetail.svg';
+import newBtnPlayVideo from '@assets/icon/newBtnPlayVideo.svg';
 import checkedApproveBtn from '@assets/icon/checkedApproveBtn.svg';
 import unCheckedApproveBtn from '@assets/icon/unCheckedApproveBtn.svg';
 import editBtn from '@assets/icon/editBtn.svg';
@@ -313,10 +314,15 @@ import verified from '@assets/icon/verified.svg';
 import userGroupRounded from '@assets/icon/userGroupRounded.svg';
 import emailButton from '@assets/icon/emailButton.svg';
 import uploadImg from '@assets/icon/uploadImg.svg';
+import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
+import newCloseBtn from '@assets/icon/newCloseBtn.svg';
 
 const icons = {
+    bgDetailVideo,
+    newCloseBtn,
     newIconHeart,
     newIconCmtNewsDetail,
+    newBtnPlayVideo,
     isp,
     employeeInfo,
     timemanagement,

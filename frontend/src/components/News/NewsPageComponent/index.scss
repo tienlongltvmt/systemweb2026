@@ -8,6 +8,12 @@
     flex-direction: row;
     align-items: flex-start;
 
+    @media (max-width: 1440px) {
+        // laptop
+        padding: 16px;
+        gap: 24px;
+    }
+
     @media (max-width: 1024px) {
         // Tablet and down
         flex-direction: column;
@@ -53,7 +59,7 @@
         grid-template-columns: repeat(3, 1fr);
     }
 
-    @media (max-width: 1023px) {
+    @media (max-width: 1024px) {
         grid-template-columns: repeat(3 1fr);
         overflow-x: scroll;
     }
@@ -72,4 +78,8 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
+}
+
+.appendStyle {
+    height: 50px;
 }

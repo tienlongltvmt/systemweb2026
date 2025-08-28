@@ -24,10 +24,12 @@ import './styles.css';
 import ChatBox from '@components/Header/ChatBoxComponent';
 import { PATH_ROUTE } from '../../constants/pathRoute';
 import { handleTransLang, isIOS } from '@constants/shared';
+import { useMsal } from '@azure/msal-react';
 
 
 const store = configureStore();
 function App() {
+    const { instance } = useMsal();
     const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
     const getToken = async () => {
         if(!isIOS){
@@ -43,6 +45,21 @@ function App() {
     React.useEffect(()=>{
         getToken();
     },[]);
+
+    useEffect(() => {
+        instance.handleRedirectPromise().then((response) => {
+            if (response && response.account) {
+                // Lưu account mới login
+                instance.setActiveAccount(response.account);
+            } else {
+                // Nếu không có response -> lấy account cũ (nếu có)
+                const currentAccounts = instance.getAllAccounts();
+                if (currentAccounts.length > 0) {
+                    instance.setActiveAccount(currentAccounts[0]);
+                }
+            }
+        });
+    }, []);
   
     const renderAdminRoutes = () => {
         const xhtml = ADMIN_ROUTES_TEMP.map((route) => (

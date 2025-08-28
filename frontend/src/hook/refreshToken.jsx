@@ -22,11 +22,11 @@ import {
 } from '@services/apis/chat';
 
 async function refreshToken() {
-    const accounts = await msalInstance.getAllAccounts();
+    const account = await msalInstance.getActiveAccount();
     const request = {
         ...loginRequest,
         forceRefresh: true,
-        account: accounts[0]
+        account: account
     };
     const userInfoAruze = getUserInfoAruze();
 
