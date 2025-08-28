@@ -336,7 +336,7 @@ birthdayItem: {
   alignItems: "center",
   padding: "12px 16px",
   borderBottom: "1px dashed #E3E3E3",
-  borderRadius: "8px",
+  borderRadius: "16px",
   background: "#fff",
 },
 
