@@ -313,6 +313,7 @@ import alertDialog from '@assets/icon/alertDialog.svg';
 import verified from '@assets/icon/verified.svg';
 import userGroupRounded from '@assets/icon/userGroupRounded.svg';
 import emailButton from '@assets/icon/emailButton.svg';
+import uploadImg from '@assets/icon/uploadImg.svg';
 import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
 import newCloseBtn from '@assets/icon/newCloseBtn.svg';
 
@@ -627,6 +628,7 @@ const icons = {
     verified,
     userGroupRounded,
     emailButton,
+    uploadImg,
 };
 
 export default icons;

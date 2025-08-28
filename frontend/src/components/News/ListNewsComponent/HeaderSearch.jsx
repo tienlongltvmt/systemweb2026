@@ -348,7 +348,6 @@ const HeaderSearchComponent = (props) => {
   };
 
   const handleChooseVisible = (value) => () => {
-    console.log('value', value);
     const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
     let newChecked = [...listSelect];
     if (currentIndex === -1) {
@@ -552,7 +551,8 @@ const HeaderSearchComponent = (props) => {
                 placeholder={t('nhap_noi_dung_tim_kiem')}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
                 value={filterWork['key_word'] || ''}
-                width={responseSelectMax1800 ? 'unset' : 311.75}
+                width={responseSelectMax1800 ? 'auto' : 311.75}
+                height={40}
               />
             </Box>
           </div>

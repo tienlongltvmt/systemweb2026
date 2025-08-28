@@ -10,69 +10,73 @@ import useStyles from './styles';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { getUserInfoAruze } from '@commons/storage';
 import Footer from '@components/Footer';
+import { useSelector } from 'react-redux';
 
-const PageComponent = React.forwardRef((props, ref) => {
+function PageComponent(props) {
+    const isMaxPc = window.innerWidth > 1920;
+    const isTablet = window.innerWidth < 1024;
+    const open = useSelector((state) => state.common.statusMenu);
     const {
-        children,
-        isDisablePadding,
-        isDisableOverFlow,
-        data,
-        title,
-        status,
-        showAll,
-        onClickSave,
-        handleSubmit,
-        isHiddenFlowX,
-        isHiddenFlowY,
+        children, isDisablePadding, isDisableOverFlow, data, title,
+        status, showAll, onClickSave, handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX
     } = props;
     const classes = useStyles();
     const { loading } = icons;
     return (
-        <Paper elevation={0} className={classes.root}>
+        <Paper
+            elevation={0}
+            className={classes.root}
+        >
             <form
-                autoComplete='off'
-                role='presentation'
+                autoComplete="off"
+                role="presentation"
                 onSubmit={handleSubmit && handleSubmit(onClickSave)}
                 onKeyPress={(e) => {
                     if (e.key === 'Enter') e.preventDefault();
                 }}
             >
-                {data === {} ? (
-                    <div
-                        style={{
+                {
+                    data === {} ?
+                        <div style={{
                             height: '100%',
                             width: '100%',
                             display: 'flex',
                             justifyContent: 'center',
                             alignItems: 'center',
-                        }}
-                    >
-                        <CircularProgress />
-                    </div>
-                ) : showAll && showAll ? (
-                    <div
-                        className={classes.containerPageAll}
-                        style={{
-                            overflowX: isHiddenFlowX ? 'hidden' : 'auto',
-                            // overflowY: isHiddenFlowY ? 'hidden' : 'auto',
-                            overflowY: 'auto',
-                        }}
-                        ref={ref}
-                    >
-                        <div className={classes.componentPage}>
-                            {children}
-                            <Footer />
+                        }}>
+                            <CircularProgress />
                         </div>
-                    </div>
-                ) : (
-                    <div className={classes.containerPage}>
-                        {children}
-                        <Footer />
-                    </div>
-                )}
+                        : (
+                            showAll && showAll ?
+                                <div className={classes.containerPageAll}
+                                    style={{
+                                        overflowX: isHiddenFlowX ? 'hidden' : 'auto',
+                                        // overflowY: isHiddenFlowY ? 'hidden' : 'auto',
+                                        overflowY: 'auto',
+                                    }}
+                                >
+                                    <div className={classes.componentPage}
+                                        style={{
+                                            padding: isMaxPc ? '0 calc(50vw - 1000px)' : paddingX ? paddingX : '0 60px',
+                                            width: open && isTablet ? '100vw' : 'unset'
+                                        }}>
+                                        <div>
+                                            {children}
+                                        </div>
+                                        <Footer />
+                                    </div>
+                                </div>
+                                : <div className={classes.containerPage}>
+                                    {children}
+                                    <Footer />
+                                </div>
+                        )
+                }
             </form>
         </Paper>
     );
-});
+}
 
-export default compose(memo)(PageComponent);
+export default compose(
+    memo,
+)(PageComponent);

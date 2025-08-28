@@ -66,9 +66,12 @@ export default makeStyles((theme) => ({
         color: colors?.mediumGray, fontStyle: 'italic'
     },
     titleVertical: {
-        marginBottom: 6,
         fontWeight: 500,
-        color: '#000000'
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 12,
     },
     textErrorForm: {
         fontStyle: 'italic',

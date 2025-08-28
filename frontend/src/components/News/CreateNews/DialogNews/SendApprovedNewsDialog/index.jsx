@@ -10,6 +10,7 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
 
 const SendApprovedNewsDialog = (props) => {
     const classes = useStyles();
@@ -54,7 +55,6 @@ const SendApprovedNewsDialog = (props) => {
                         ? error.result.MESSAGE
                         : t('loi_xay_ra_khi_tao_moi_bai_dang')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {});
     };
@@ -92,30 +92,54 @@ const SendApprovedNewsDialog = (props) => {
             .finally(() => {
                 closeDialog(true);
                 history.push(`${PATH_ROUTE.viewNews}/${+id}`);
-                setIsLoading(false);
             });
     };
     return (
-        <DialogActionComponent
-            typeDialog={typeDialog}
-            openDialog={openDialog}
-            closeDialog={closeDialog}
-            showUpload={false}
-            handleAction={handleCreateNews}
-            isNotSubmit={true}
-            titleButtonLeft={t('huy')}
-            titleButtonRight={t('dong_y')}
-            title={t('gui_duyet_bai_dang')}
-            ref={ref}
-            defaultWidthHeight={{ width: 589 }}
-        >
-            <div className={classes.warning}>
-                <img src={icons.warningCancel} alt='' />
-                <Typography className={classes.warningText}>
-                    {t('ban_co_chac_chan_gui_duyet_bai_dang')}
-                </Typography>
-            </div>
-        </DialogActionComponent>
+        <CommonDialog
+        open={openDialog}
+        onClose={closeDialog}
+        title={'Thông báo'}
+        message={t('gui_duyet_bai_dang')}
+        icon={icons.alertDialog}
+        maxWidth="xs"
+        primaryButton={{
+            text: t('dong_y'),
+            variant: 'fill',
+            onClick: handleCreateNews,
+            disabled: false
+        }}
+        secondaryButton={{
+            text: t('huy'),
+            variant: 'outline',
+            onClick: closeDialog,
+            disabled: false
+        }}
+    >
+        <div className={classes.warning}>
+            <Typography className={classes.warningText}>Bạn có chắc chắn muốn gửi duyệt
+            bài đăng không?</Typography>
+        </div>
+    </CommonDialog>
+        // <DialogActionComponent
+        //     typeDialog={typeDialog}
+        //     openDialog={openDialog}
+        //     closeDialog={closeDialog}
+        //     showUpload={false}
+        //     handleAction={handleCreateNews}
+        //     isNotSubmit={true}
+        //     titleButtonLeft={t('huy')}
+        //     titleButtonRight={t('dong_y')}
+        //     title={t('gui_duyet_bai_dang')}
+        //     ref={ref}
+        //     defaultWidthHeight={{ width: 589 }}
+        // >
+        //     <div className={classes.warning}>
+        //         <img src={icons.warningCancel} alt='' />
+        //         <Typography className={classes.warningText}>
+        //             {t('ban_co_chac_chan_gui_duyet_bai_dang')}
+        //         </Typography>
+        //     </div>
+        // </DialogActionComponent>
     );
 };
 
