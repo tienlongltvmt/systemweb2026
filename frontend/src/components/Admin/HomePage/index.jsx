@@ -24,20 +24,22 @@ const ProfileComponent = (props) => {
   const { onClickSave } = props;
   const classes = useStyles();
   const [isLoading, setIsLoading] = useState(false);
+
   const [imagesHotNews, setImagesHotNews] = useState([]);
   const [birthDay, setBirthDay] = useState([]);
   const [listCategories, setListCategories] = useState([]);
   const [activeIndex, setActiveIndex] = useState(0);
   const [tabData, setTabData] = useState([]);
   const [dataUserProfile, setDataUserProfile] = useState(null);
+
   const [showBirthdayPopup, setShowBirthdayPopup] = useState(false);
+  const [showQr, setShowQr] = useState(true);
 
   const login = getUserInfoAruze()?.login;
   const isMobile = useMediaQuery("(max-width:768px)");
-  const [showQr, setShowQr] = useState(true);
   const today = moment().format("MM-DD");
 
-  // Slider settings
+  // ================== SLIDER CONFIG ==================
   const settings = {
     dots: true,
     infinite: true,
@@ -48,194 +50,119 @@ const ProfileComponent = (props) => {
     autoplaySpeed: 3000,
     arrows: false,
     responsive: [
-      {
-        breakpoint: 1024,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          infinite: true,
-          dots: true
-        }
-      },
-      {
-        breakpoint: 600,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1,
-          initialSlide: 2
-        }
-      },
-      {
-        breakpoint: 480,
-        settings: {
-          slidesToShow: 1,
-          slidesToScroll: 1
-        }
+      { breakpoint: 1024, settings: { slidesToShow: 1, slidesToScroll: 1 } },
+      { breakpoint: 600, settings: { slidesToShow: 1, slidesToScroll: 1, initialSlide: 2 } },
+      { breakpoint: 480, settings: { slidesToShow: 1, slidesToScroll: 1 } },
+    ],
+  };
+
+  // ================== API CALLS ==================
+  const fetchUserInfo = async () => {
+    try {
+      const res = await getUserInfoApi({ login });
+      if (res.data.result.RESULT === "SUCCESS") {
+        setDataUserProfile(res?.data?.result?.profile ?? {});
+      } else {
+        console.log(res?.data?.result?.MESSAGE ?? "Lấy thông tin nhân viên không thành công");
       }
-    ]
-  };
-  const fetchData = () => {
-    setIsLoading(true);
-    getUserInfoApi({ login })
-      .then((res) => {
-        if (res.data.result.RESULT === "SUCCESS") {
-          setDataUserProfile(res?.data?.result?.profile ?? {});
-        } else {
-          console.log(
-            res?.data?.result?.MESSAGE ??
-              "Lấy thông tin nhân viên không thành công"
-          );
-        }
-      })
-      .catch((error) => {
-        console.error(error, "<<<<<---error");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
+    } catch (err) {
+      console.error("fetchUserInfo error:", err);
+    }
   };
 
-  // --- birth day ---
-  const fetchDataBirthDay = () => {
-    setIsLoading(true);
-    const currentMonth = new Date().getMonth() + 1;
-
-    const data = {
-      params: {
-        page: 1,
-        limit: 10,
-        filter_conditions: { month_birthday: currentMonth },
-      },
-    };
-
-    getDataBirthday(data)
-      .then((res) => {
-        if (res?.data?.result?.RESULT === "SUCCESS") {
-          let records = res?.data?.result?.DATA?.records || [];
-
-          // sort: hôm nay -> lớn hơn hôm nay -> nhỏ hơn hôm nay
-          records = records.sort((a, b) => {
-            const aDate = moment(a.birthday, "YYYY-MM-DD").format("MM-DD");
-            const bDate = moment(b.birthday, "YYYY-MM-DD").format("MM-DD");
-
-            if (aDate === today && bDate !== today) return -1;
-            if (bDate === today && aDate !== today) return 1;
-
-            if (aDate >= today && bDate < today) return -1;
-            if (bDate >= today && aDate < today) return 1;
-
-            return aDate.localeCompare(bDate);
-          });
-
-          setBirthDay(records);
-        } else {
-          toastFail(res?.data?.result?.MESSAGE ?? "Lấy sinh nhật thất bại");
-        }
-      })
-      .catch(() => toastFail("Đã có lỗi khi lấy sinh nhật"))
-      .finally(() => setIsLoading(false));
+  const fetchHotNews = async () => {
+    try {
+      const data = { params: { limit: 5, page: 1, sort: "date_submit DESC", filter_conditions: { hot_news: true } } };
+      const res = await getHotNews(data);
+      if (res.data.result.RESULT === "SUCCESS") {
+        setImagesHotNews(res.data.result.DATA.records || []);
+      } else {
+        toastFail(res?.data?.result?.MESSAGE ?? "Lấy hot news thất bại");
+      }
+    } catch (err) {
+      toastFail("Đã có lỗi khi lấy hot news");
+      console.error(err);
+    }
   };
 
-  // --- Slider hot news ---
-  const fetchDataHotNew = () => {
-    setIsLoading(true);
-    const data = {
-      params: {
-        limit: 5,
-        page: 1,
-        sort: "date_submit DESC",
-        filter_conditions: { hot_news: true },
-      },
-    };
-
-    getHotNews(data)
-      .then((res) => {
-        if (res.data.result.RESULT === "SUCCESS") {
-          const newImages = res.data.result.DATA.records;
-          setImagesHotNews(newImages);
-        } else {
-          toastFail(res?.data?.result?.MESSAGE ?? "Lấy hot news thất bại");
-        }
-      })
-      .catch((error) => {
-        toastFail(error?.data?.MESSAGE ?? "Đã có lỗi xảy ra");
-        console.error(error);
-      })
-      .finally(() => setIsLoading(false));
+  const fetchBirthDay = async () => {
+    try {
+      const currentMonth = new Date().getMonth() + 1;
+      const data = { params: { page: 1, limit: 10, filter_conditions: { month_birthday: currentMonth } } };
+      const res = await getDataBirthday(data);
+      if (res?.data?.result?.RESULT === "SUCCESS") {
+        let records = res?.data?.result?.DATA?.records || [];
+        // sort: hôm nay -> lớn hơn hôm nay -> nhỏ hơn hôm nay
+        records = records.sort((a, b) => {
+          const aDate = moment(a.birthday, "YYYY-MM-DD").format("MM-DD");
+          const bDate = moment(b.birthday, "YYYY-MM-DD").format("MM-DD");
+          if (aDate === today && bDate !== today) return -1;
+          if (bDate === today && aDate !== today) return 1;
+          if (aDate >= today && bDate < today) return -1;
+          if (bDate >= today && aDate < today) return 1;
+          return aDate.localeCompare(bDate);
+        });
+        setBirthDay(records);
+      } else {
+        toastFail(res?.data?.result?.MESSAGE ?? "Lấy sinh nhật thất bại");
+      }
+    } catch {
+      toastFail("Đã có lỗi khi lấy sinh nhật");
+    }
   };
 
-  // --- Lấy danh mục ---
-  const fetchDataCategories = () => {
+  const fetchCategories = async () => {
+    try {
+      const params = { params: { front_page: true } };
+      const res = await getDataCatogories(params);
+      if (res.data.result.RESULT === "SUCCESS") {
+        const categories = res.data.result.DATA.DATA || [];
+        setListCategories(categories);
+        if (categories.length > 0) fetchTabData(categories[0].id);
+      } else {
+        toastFail(res?.data?.result?.MESSAGE ?? "Lấy categories thất bại");
+      }
+    } catch (err) {
+      toastFail("Đã có lỗi khi lấy categories");
+      console.error(err);
+    }
+  };
+
+  const fetchTabData = async (categoryId) => {
+    try {
+      const params = { params: { page: 1, limit: 5, sort: "date_submit DESC", filter_conditions: { kind_of_news_id: categoryId } } };
+      const res = await getHotNews(params);
+      if (res.data.result.RESULT === "SUCCESS") {
+        setTabData(res.data.result.DATA.records || []);
+      }
+    } catch (err) {
+      console.log("fetchTabData error:", err);
+    }
+  };
+
+  // ================== INIT LOAD ==================
+  useEffect(() => {
     setIsLoading(true);
-    const params = {
-      params: {
-        front_page: true,
-      },
-    };
 
-    getDataCatogories(params)
-      .then((res) => {
-        if (res.data.result.RESULT === "SUCCESS") {
-          const categories = res.data.result.DATA.DATA || [];
-          setListCategories(categories);
-
-          // load tab đầu tiên
-          if (categories.length > 0) {
-            fetchTabData(categories[0].id);
-          }
-        } else {
-          toastFail(res?.data?.result?.MESSAGE ?? "Lấy categories thất bại");
-        }
-      })
-      .catch((error) => {
-        toastFail(error?.data?.MESSAGE ?? "Đã có lỗi xảy ra");
-        console.error(error);
+    // Ưu tiên 3 API chính trước
+    Promise.allSettled([
+      fetchUserInfo(),
+      fetchHotNews(),
+      fetchBirthDay()
+    ])
+      .then(() => {
+        // Sau khi 3 API xong mới gọi categories
+        fetchCategories();
       })
       .finally(() => setIsLoading(false));
-  };
+  }, []);
 
-  // --- Data theo từng tab ---
-  const fetchTabData = (categoryId) => {
-    setIsLoading(true);
-    const params = {
-      params: {
-        page: 1,
-        limit: 5,
-        sort: "date_submit DESC",
-        filter_conditions: { kind_of_news_id: categoryId },
-      },
-    };
-
-    getHotNews(params)
-      .then((res) => {
-        if (res.data.result.RESULT === "SUCCESS") {
-          setTabData(res.data.result.DATA.records || []);
-          console.log(res.data.result.DATA.records);
-        } else {
-          console.log(res?.data?.result?.MESSAGE ?? "Lấy data thất bại");
-        }
-      })
-      .catch((error) => {
-        console.log(error?.data?.MESSAGE ?? "Đã có lỗi xảy ra");
-      })
-      .finally(() => setIsLoading(false));
-  };
-
-  // --- Khi click tab ---
   const handleTabClick = (index, categoryId) => {
     setActiveIndex(index);
     fetchTabData(categoryId);
   };
 
-  // --- Init ---
-  useEffect(() => {
-    fetchData();
-    fetchDataHotNew(); // slider
-    fetchDataCategories(); // tabs
-    fetchDataBirthDay(); // sinh nhật
-  }, []);
-
-  // Tính số năm, tháng, ngày từ ngày vào công ty đến hiện tại
+  // ================== YEARS/MONTHS/DAYS ==================
   const joinDate = getUserInfoAruze().date_join_company;
   let year = 0, month = 0, day = 0;
   if (joinDate) {
@@ -247,6 +174,8 @@ const ProfileComponent = (props) => {
     const afterMonth = afterYear.add(month, "months");
     day = now.diff(afterMonth, "days");
   }
+
+  // ================== RENDER ==================
 
   return (
     <PageComponent
