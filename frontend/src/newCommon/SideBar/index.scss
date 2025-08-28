@@ -1,7 +1,10 @@
 .sidebar {
     position: sticky;
     top: 30px;
-
+    width: 30%;
+    @media (max-width: 1024px) {
+        width: 100%;
+    }
     // &-post-list {
     //     list-style: none;
     //     padding: 0;
@@ -19,8 +22,10 @@
     list-style: none;
     margin: 0;
     padding: 0;
+    width: 100%;
 
     .sidebar-post-item {
+        width: 100%;
         .divider {
             margin-top: 20px;
             margin-bottom: 20px;

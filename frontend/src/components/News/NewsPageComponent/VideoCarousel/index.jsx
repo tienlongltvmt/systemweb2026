@@ -1,92 +1,36 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import SwiperCore, { Pagination } from 'swiper';
 import 'swiper/swiper-bundle.css';
 import './index.scss';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
 import icons from '@assets/icon';
+import VideoDetail from '@components/News/Videos/VideosDetail';
 
 SwiperCore.use([Pagination]);
 
 const VideoCarousel = ({ data }) => {
-    const dummyVideos = [
-        {
-            id: 1,
-            title: 'Eurowindow Acoustic Night - Kết nối cảm xúc Eurowindow Acoustic Night - Kết nối cảm xúc',
-            thumbnailUrl: 'https://picsum.photos/seed/vid1/600/340',
-            author: 'ThuLT',
-            views: 123,
-            likes: 126,
-        },
-        {
-            id: 2,
-            title: 'Bản tin nội bộ số 10 | Trạng thái Bình thường mới',
-            thumbnailUrl: 'https://picsum.photos/seed/vid2/600/340',
-            author: 'ThuLT',
-            views: 154,
-            likes: 140,
-        },
-        {
-            id: 3,
-            title: 'Bản tin nội bộ số 12 | Nội bộ nhà máy Eurowindow',
-            thumbnailUrl: 'https://picsum.photos/seed/vid3/600/340',
-            author: 'ThuLT',
-            views: 201,
-            likes: 178,
-        },
-        {
-            id: 4,
-            title: 'Talkshow Eurowindow 2025 | Chiến lược phát triển bền vững',
-            thumbnailUrl: 'https://picsum.photos/seed/vid4/600/340',
-            author: 'ThuLT',
-            views: 102,
-            likes: 98,
-        },
-        {
-            id: 5,
-            title: 'Eurowindow Acoustic Night - Kết nối cảm xúc',
-            thumbnailUrl: 'https://picsum.photos/seed/vid1/600/340',
-            author: 'ThuLT',
-            views: 123,
-            likes: 126,
-        },
-        {
-            id: 6,
-            title: 'Bản tin nội bộ số 10 | Trạng thái Bình thường mới',
-            thumbnailUrl: 'https://picsum.photos/seed/vid2/600/340',
-            author: 'ThuLT',
-            views: 154,
-            likes: 140,
-        },
-        {
-            id: 7,
-            title: 'Bản tin nội bộ số 12 | Nội bộ nhà máy Eurowindow',
-            thumbnailUrl: 'https://picsum.photos/seed/vid3/600/340',
-            author: 'ThuLT',
-            views: 201,
-            likes: 178,
-        },
-        {
-            id: 8,
-            title: 'Talkshow Eurowindow 2025 | Chiến lược phát triển bền vững',
-            thumbnailUrl: 'https://picsum.photos/seed/vid4/600/340',
-            author: 'ThuLT',
-            views: 102,
-            likes: 98,
-        },
-    ];
+    const [isOpenDetailVideo, setOpenDetaiVideo] = useState(false);
+    const [videoInfo, setVideoInfo] = useState('');
+
+    const onClickDetailVideo = (video) => {
+        setOpenDetaiVideo(true);
+        setVideoInfo(video);
+    };
 
     return (
         <div className='video-carousel-wrapper'>
             <div className='video-carousel-header'>
                 <h2>Video EWH</h2>
-                <a href='/news/videos' className='view-all'>
-                    Xem tất cả &rarr;
-                </a>
+                {data?.length > 2 && (
+                    <a href='/news/videos' className='view-all'>
+                        Xem tất cả
+                    </a>
+                )}
             </div>
 
             <Swiper
-                spaceBetween={16}
+                spaceBetween={1}
                 slidesPerView={2.5}
                 pagination={{ clickable: true }}
                 breakpoints={{
@@ -97,28 +41,37 @@ const VideoCarousel = ({ data }) => {
                 }}
                 className='video-swiper'
             >
-                {dummyVideos?.length > 0 &&
-                    dummyVideos.map((video) => (
+                {data?.length > 0 &&
+                    data.map((video) => (
                         <SwiperSlide key={video.id}>
                             <div className='video-card'>
-                                <div className='video-thumbnail'>
-                                    <img src={video.thumbnailUrl} alt={video.title} />
+                                <div
+                                    className='video-thumbnail'
+                                    onClick={() => {
+                                        onClickDetailVideo(video);
+                                    }}
+                                >
+                                    <img src={video.avatar} alt={video.id} />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
-                                <h3 className='video-title' title={video.title}>
-                                    {video.title}
+                                <h3 className='video-title' title={video.name}>
+                                    {video.name}
                                 </h3>
 
                                 <ContentCardMeta
-                                    authorName={video.author}
-                                    views={video.views}
-                                    likes={video.likes}
-                                    comments={12}
+                                    authorName={video.author.name}
+                                    views={video.count_view}
+                                    likes={video.count_liked}
+                                    comments={video.count_comment}
                                 />
                             </div>
                         </SwiperSlide>
                     ))}
             </Swiper>
+
+            {isOpenDetailVideo && (
+                <VideoDetail videoInfo={videoInfo} onClose={() => setOpenDetaiVideo(false)} />
+            )}
         </div>
     );
 };

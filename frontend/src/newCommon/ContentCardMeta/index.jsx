@@ -25,10 +25,11 @@ const ContentCardMeta = ({
                 src={authorIcon || IconUser}
                 alt={authorIcon ? 'author icon' : 'default user icon'}
                 className='content-card-meta__avatar'
+                style={{ width: '24px', height: '24px' }}
             />
             <span
                 className='content-card-meta__author-name'
-                style={{ maxWidth: appendStyle ? '100px' : '150px' }}
+                style={{ maxWidth: appendStyle ? '80px' : '150px' }}
                 title={authorName}
             >
                 {authorName}

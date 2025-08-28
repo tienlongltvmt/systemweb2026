@@ -65,7 +65,7 @@ const NewsPageComponent = () => {
                     )}
                     <ArticleGrid data={normalNews.slice(1, 4)} />
                     <Divider />
-                    <VideoCarousel data={videoNews} />
+                    {videoNews?.length > 0 && <VideoCarousel data={videoNews} />}
                     <Divider />
                     <TabSection tabInfo={dataTabSection.DATA} />
                 </div>

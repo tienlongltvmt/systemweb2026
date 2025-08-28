@@ -1,0 +1,118 @@
+.video-detail-container {
+    display: flex;
+    flex-direction: row; // 2 cột ngang
+    width: 100%;
+    height: 100%;
+
+    @media (max-width: 1023px) {
+        flex-direction: column; // chuyển sang dọc khi màn hình nhỏ
+    }
+}
+
+.video-popup-wrapper {
+    width: 57%;
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+
+    @media (max-width: 1023px) {
+        width: 100%;
+        order: 1; // đảm bảo nằm TRÊN
+        height: fit-content;
+    }
+}
+
+.bg-video-detail {
+    position: absolute;
+    aspect-ratio: 16 / 9;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 70%;
+    min-height: 60%;
+    object-fit: cover;
+    z-index: 0;
+
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+
+    @media (max-width: 1023px) {
+        // height: 30%;
+        // min-height: 20%;
+        height: auto;
+        border-top-right-radius: 0px;
+        border-bottom-right-radius: 0px;
+    }
+}
+
+.close-video-detail {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.you-video-detail {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    height: auto;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.video-content-container {
+    width: 43%;
+    padding: 40px;
+    box-sizing: border-box;
+
+    @media (max-width: 1023px) {
+        width: 100%;
+        order: 2; // nằm dưới
+        margin-top: 70px;
+        padding: 24px;
+    }
+}
+
+.card-comment-main {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 35px;
+    border-top: 1px solid var(--Other-Border-C1, #e3e3e3);
+    border-bottom: 1px solid var(--Other-Border-C1, #e3e3e3);
+}
+.favorite-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 32px;
+    color: rgb(0, 0, 0);
+    cursor: pointer;
+}
+.comment-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 32px;
+    color: rgb(0, 0, 0);
+    cursor: pointer;
+}
+
+.video-detail-comment {
+    margin-top: 40px;
+    @media (max-width: 1023px) {
+        margin-top: 24px;
+    }
+}

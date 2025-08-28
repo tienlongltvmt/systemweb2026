@@ -186,7 +186,7 @@ html {
                 .reply {
                     font-family: 'Roboto';
                     font-weight: 400;
-                    font-size: 16px;
+                    font-size: 14px;
                     line-height: 20px;
                     cursor: pointer;
                     color: var(--Brand-Second-C1000, #005faf);
@@ -222,8 +222,8 @@ html {
     .add-comment {
         display: flex;
         gap: 13px;
-        padding: 40px 24px 40px 24px;
-        align-items: center;
+        // padding: 40px 24px 40px 24px;
+        // align-items: center;
         img {
             width: 36px;
             height: 36px;
