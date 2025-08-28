@@ -252,7 +252,7 @@ const ProfileComponent = (props) => {
     <PageComponent
       showAll
       onClickSave={onClickSave}
-      {...(!isMobile ? { paddingX: "35px 159px" } : { paddingX: "40px 24px" })}
+      {...(!isMobile ? { paddingX: "0px 159px" } : { paddingX: "0px 24px" })}
     >
       <LoadingHelper
         openDialog={isLoading}
