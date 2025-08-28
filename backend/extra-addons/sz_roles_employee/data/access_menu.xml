@@ -5,7 +5,7 @@
         <field name="url">HOME</field>
         <field name="sequence" eval="1"/>
         <field name="is_active" eval="True"/>
-        <field name="path">/</field>
+        <field name="path">/home-page</field>
         <field name="permission_ids"
                eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
     </record>
