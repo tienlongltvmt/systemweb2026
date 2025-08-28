@@ -104,6 +104,7 @@ import PermissionLogin from '@commons/share/PermissionLogin';
 import ReportInternal from '@components/VOC/ReportInternal/ReportInternal';
 import ListBo from '@components/Jobs/BusinessOwner';
 import ModifyBusinessOwner from '@components/Jobs/BusinessOwner/ModifyBusinessOwner';
+import HomePage from '@components/Admin/HomePage';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 
 export const ADMIN_ROUTES = [
@@ -535,6 +536,13 @@ export const ADMIN_ROUTES = [
         exact: true,
         component: Detail,
         module: 'admin',
+    },
+    {
+        id: 44,
+        pathRoute: `${PATH_ROUTE.homePage}`,
+        name: 'Trang chủ',
+        exact: true,
+        component: HomePage,
     },
     {
         id: 42,
