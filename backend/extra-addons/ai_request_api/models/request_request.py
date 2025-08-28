@@ -49,6 +49,7 @@ class RequestRequest(models.Model):
         published_model_action = super(RequestRequest, self)._get_published_model_action()
         published_model_action.extend([
             'get_data_for_list_api',
+            'get_data_for_homepage',
             'get_data_for_parent_request',
             'get_data_for_detail_api',
             'has_workflow',
@@ -69,6 +70,7 @@ class RequestRequest(models.Model):
         published_action_permissions = super(RequestRequest, self)._get_model_action_permissions()
         published_action_permissions.update({
             'get_data_for_list_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'get_data_for_homepage': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_parent_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'update_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_detail_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -84,6 +86,33 @@ class RequestRequest(models.Model):
             'action_change_status_request_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
         })
         return published_action_permissions
+
+    def get_data_for_homepage(self):
+        # tổng SL công việc
+        all_request_domain = [('user_id', '=', self.env.user.id)]
+        all_request = self.env['request.request'].search_count(all_request_domain)
+
+        # tổng SL công việc quá hạn => chưa đóng, ko phải hủy và deadline < hiện tại
+        now = fields.datetime.now()
+        overdue_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False),
+                               ('flag_cancel', '=', False), ('deadline_date', '<', datetime.utcnow())]
+        overdue_task_count = self.env['request.request'].search_count(overdue_task_domain)
+
+        # tổng SL công việc đến hạn: chưa đóng, ko phải hủy và deadline trong ngày hôm nay và deadline > hiện tại
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        to_date = now.replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=1) - diff_tz
+        due_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False), ('flag_cancel', '=', False),
+                           ('deadline_date', '<', to_date), ('deadline_date', '>', datetime.utcnow())]
+        due_task_count = self.env['request.request'].search_count(due_task_domain)
+
+        return {
+            'data': {
+                'all_request': all_request,
+                'due_task_count': due_task_count,
+                'overdue_task_count': overdue_task_count,
+            }
+        }
 
     def action_make_private(self):
         self.ensure_one()
@@ -332,6 +361,9 @@ class RequestRequest(models.Model):
         if 'request_ids' in filter_conditions.keys():
             request_ids = filter_conditions.get('request_ids', [])
             domain = expression.AND([domain, [('id', 'in', request_ids)]])
+        if 'service_ids' in filter_conditions.keys():
+            service_ids = filter_conditions.get('service_ids', [])
+            domain = expression.AND([domain, [('service_id', 'in', service_ids)]])
 
         r_type = filter_conditions.get('type', False)
         if r_type:
@@ -1677,6 +1709,11 @@ class RequestRequest(models.Model):
                 "code": rec.author_department_id.code or '',
             }
 
+        current_task_type = ''
+        if self.env.user == rec.create_uid or self.env.user == rec.s_user_id:
+            current_task_type = 'created'
+        if self.env.user == rec.user_id:
+            current_task_type = 'received'
         res = {
             'attributes': attributes,
             'date_modified': rec._get_date_modified(),
@@ -1684,6 +1721,8 @@ class RequestRequest(models.Model):
             'state': rec.get_style_by_status(),
             "name": rec.name,
             "name_request": rec.name_request or '',
+            'bas_limit_time': rec.get_bas_limit_time_format(),
+            'current_task_type': current_task_type,
             'category_id': {
                 'id': rec.category_id.id or 0,
                 'name': rec.category_id.name or '',
