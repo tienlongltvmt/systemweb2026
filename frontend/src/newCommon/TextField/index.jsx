@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { INPUT_SIZE, INPUT_TYPE } from './constants';
 import { useController } from 'react-hook-form';
 import { colors } from '@constants/colors';
+import icons from '@assets/icon';
 
 export default function TextField({
     label,
@@ -18,6 +19,7 @@ export default function TextField({
     maxLength,
     requiredLabel,
     showClear = true,
+    showSearchIcon = false,
     size = INPUT_SIZE.DEFAULT,
     customWidth,
     // New props for form integration (optional)
@@ -101,6 +103,11 @@ export default function TextField({
                 </label>
             )}
             <div className='input-wrapper'>
+                {showSearchIcon && (
+                    <span className='search-icon'>
+                        <img src={icons.magnifer} alt='search' />
+                    </span>
+                )}
                 <input
                     id={name}
                     name={name}
@@ -111,8 +118,11 @@ export default function TextField({
                     type={type}
                     disabled={disabled}
                     maxLength={maxLength}
-                    className={clsx({ 'input-error': shouldShowError })}
-                    style={{ height: height ? `${height}px` : 'auto' }}
+                    className={clsx({ 'input-error': shouldShowError, 'has-search-icon': showSearchIcon })}
+                    style={{ 
+                      height: height ? `${height}px` : 'auto',
+                      width: customWidth ? `${customWidth}px` : 'auto'
+                    }}
                     {...rest}
                 />
 
