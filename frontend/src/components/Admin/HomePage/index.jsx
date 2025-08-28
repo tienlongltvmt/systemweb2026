@@ -384,7 +384,7 @@ const ProfileComponent = (props) => {
                 style={{
                   display: "flex",
                   flexDirection: "column",
-                  gap: "16px",
+                  gap: "24px",
                 }}
               >
                 <div className={classes.heading4}>Công việc</div>
