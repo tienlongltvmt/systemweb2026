@@ -101,7 +101,7 @@ const TextareaAutosizeCustom = (props) => {
                         }}
                     >
                         <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            {title && <Typography className={classes.titleVertical}>{title}</Typography>}
                             &nbsp;
                             {isSuggest && (
                                 <Tooltip title={titleSuggest} arrow placement="top">

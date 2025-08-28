@@ -114,4 +114,32 @@ export default makeStyles((theme) => ({
         height: 24,
         color: '#005FAF'
     },
+    previewNews: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 16,
+        margin: '0 10%'
+    },
+    titlePreview: {
+      fontWeight: 400,
+      fontSize: 16,
+      lineHeight: '150%',
+      letterSpacing: 0,
+      color: colors.systemBlack,
+    },
+    titleNamePreview: {
+      fontWeight: 600,
+      fontSize: 32,
+      lineHeight: '140%',
+      letterSpacing: 0,
+      color: colors.systemBlack,
+    },
+    imgPreview: {
+        width: '100%',
+        height: 'auto',
+        objectFit: 'cover',
+    },
+    contentPreview: {
+        fontSize: 16,
+    },
 }));

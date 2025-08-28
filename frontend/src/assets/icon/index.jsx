@@ -316,6 +316,7 @@ import emailButton from '@assets/icon/emailButton.svg';
 import uploadImg from '@assets/icon/uploadImg.svg';
 import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
 import newCloseBtn from '@assets/icon/newCloseBtn.svg';
+import magnifer from '@assets/icon/Magnifer.svg';
 
 const icons = {
     bgDetailVideo,
@@ -629,6 +630,7 @@ const icons = {
     userGroupRounded,
     emailButton,
     uploadImg,
+    magnifer,
 };
 
 export default icons;

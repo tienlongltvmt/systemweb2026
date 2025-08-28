@@ -12,7 +12,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import Footer from '@components/Footer';
 import { useSelector } from 'react-redux';
 
-function PageComponent(props) {
+const PageComponent = React.forwardRef((props, ref) => {
     const isMaxPc = window.innerWidth > 1920;
     const isTablet = window.innerWidth < 1024;
     const open = useSelector((state) => state.common.statusMenu);
@@ -54,6 +54,7 @@ function PageComponent(props) {
                                         // overflowY: isHiddenFlowY ? 'hidden' : 'auto',
                                         overflowY: 'auto',
                                     }}
+                                    ref={ref}
                                 >
                                     <div className={classes.componentPage}
                                         style={{
@@ -66,7 +67,7 @@ function PageComponent(props) {
                                         <Footer />
                                     </div>
                                 </div>
-                                : <div className={classes.containerPage}>
+                                : <div className={classes.containerPage} ref={ref}>
                                     {children}
                                     <Footer />
                                 </div>
@@ -75,8 +76,6 @@ function PageComponent(props) {
             </form>
         </Paper>
     );
-}
+  });
 
-export default compose(
-    memo,
-)(PageComponent);
+  export default compose(memo)(PageComponent);

@@ -74,10 +74,12 @@ export default makeStyles((theme) => ({
         marginBottom: 12,
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     required: {
         color: colors.pink,

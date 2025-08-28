@@ -366,6 +366,24 @@ export const ImageUpload = (props) => {
                                             setValue('slideshow', newSlideshow);
                                             clearErrors && clearErrors('slideshow');
                                         }
+                                        
+                                        // Sau khi xóa, tự động sắp xếp lại: ảnh đầu tiên làm avatar, còn lại làm slideshow
+                                        setTimeout(() => {
+                                            const allImages = getAllImages();
+                                            if (allImages.length > 0) {
+                                                // Ảnh đầu tiên trở thành avatar
+                                                const firstImage = allImages[0];
+                                                if (firstImage.type === 'slideshow') {
+                                                    // Nếu ảnh đầu tiên là slideshow, chuyển thành avatar
+                                                    const currentSlideshow = getValues('slideshow') || [];
+                                                    const newSlideshow = currentSlideshow.filter((_, i) => i !== firstImage.index);
+                                                    setValue('slideshow', newSlideshow);
+                                                    setValue('avatar', firstImage.src.split(',')[1]); // Lấy base64 data
+                                                    clearErrors && clearErrors('slideshow');
+                                                    clearErrors && clearErrors('avatar');
+                                                }
+                                            }
+                                        }, 100);
                                     }}
                                 >
                                     <CloseIcon />

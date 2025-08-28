@@ -444,17 +444,18 @@ class InsiderNews(models.Model):
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         for k in kind_of_news:
-            data.append({
-                'id': k.id,
-                'name': k.name or '',
-                'sequence': k.sequence or 0,
-                'active': k.active or False,
-                'is_competition': k.is_competition or False,
-                'links_name': k.links_name or '',
-                'links_url': k.links_url or '',
-                'banner': k.banner_url or '',
-                'show_on_front_page': k.show_on_front_page
-            })
+            if len(k.news_ids.filtered(lambda n: n.state == 'approved' and n.status == 'public')) > 0:
+                data.append({
+                    'id': k.id,
+                    'name': k.name or '',
+                    'sequence': k.sequence or 0,
+                    'active': k.active or False,
+                    'is_competition': k.is_competition or False,
+                    'links_name': k.links_name or '',
+                    'links_url': k.links_url or '',
+                    'banner': k.banner_url or '',
+                    'show_on_front_page': k.show_on_front_page
+                })
 
         return {
             'DATA': data
