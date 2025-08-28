@@ -3,6 +3,7 @@ import IconUser from '@assets/icon/iconUser.svg';
 import checkTimeNews from '@components/News/Common/checkTimeNews';
 import './index.scss';
 import Stat from '@newCommon/Stat';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const ContentCardMeta = ({
     authorIcon,
@@ -18,6 +19,7 @@ const ContentCardMeta = ({
         LIKE: 'like',
         COMMENT: 'comment',
     };
+    const { isTablet } = useGetWindowSize();
 
     return (
         <div className='content-card-meta'>
@@ -29,7 +31,7 @@ const ContentCardMeta = ({
             />
             <span
                 className='content-card-meta__author-name'
-                style={{ maxWidth: appendStyle ? '80px' : '150px' }}
+                style={{ maxWidth: appendStyle ? (isTablet ? '80px' : '100px') : '150px' }}
                 title={authorName}
             >
                 {authorName}
