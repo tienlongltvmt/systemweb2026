@@ -49,6 +49,7 @@ class RequestRequest(models.Model):
         published_model_action = super(RequestRequest, self)._get_published_model_action()
         published_model_action.extend([
             'get_data_for_list_api',
+            'get_data_for_homepage',
             'get_data_for_parent_request',
             'get_data_for_detail_api',
             'has_workflow',
@@ -69,6 +70,7 @@ class RequestRequest(models.Model):
         published_action_permissions = super(RequestRequest, self)._get_model_action_permissions()
         published_action_permissions.update({
             'get_data_for_list_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'get_data_for_homepage': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_parent_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'update_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_detail_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -84,6 +86,33 @@ class RequestRequest(models.Model):
             'action_change_status_request_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
         })
         return published_action_permissions
+
+    def get_data_for_homepage(self):
+        # tổng SL công việc
+        all_request_domain = [('user_id', '=', self.env.user.id)]
+        all_request = self.env['request.request'].search_count(all_request_domain)
+
+        # tổng SL công việc quá hạn => chưa đóng, ko phải hủy và deadline < hiện tại
+        now = fields.datetime.now()
+        overdue_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False),
+                               ('flag_cancel', '=', False), ('deadline_date', '<', datetime.utcnow())]
+        overdue_task_count = self.env['request.request'].search_count(overdue_task_domain)
+
+        # tổng SL công việc đến hạn: chưa đóng, ko phải hủy và deadline trong ngày hôm nay và deadline > hiện tại
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        to_date = now.replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=1) - diff_tz
+        due_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False), ('flag_cancel', '=', False),
+                           ('deadline_date', '<', to_date), ('deadline_date', '>', datetime.utcnow())]
+        due_task_count = self.env['request.request'].search_count(due_task_domain)
+
+        return {
+            'data': {
+                'all_request': all_request,
+                'due_task_count': due_task_count,
+                'overdue_task_count': overdue_task_count,
+            }
+        }
 
     def action_make_private(self):
         self.ensure_one()
