@@ -338,6 +338,9 @@ birthdayItem: {
   borderBottom: "1px dashed #E3E3E3",
   borderRadius: "16px",
   background: "#fff",
+  "&:last-child": {
+    borderBottom: "none",   // bỏ border item cuối
+  }
 },
 
 birthdayUser: {
@@ -490,6 +493,9 @@ birthdayBtn: {
     gap: "16px",
     borderBottom: "1px dashed #E3E3E3",
     paddingBottom: "24px",
+    "&:last-child": {
+      borderBottom: "none",
+    }
   },
   p16Medium: {
     overflow: "hidden",
