@@ -17,6 +17,7 @@ class KindOfNews(models.Model):
     banner = fields.Image(string='Banner')
     banner_url = fields.Char(string='Banner URL')
     show_on_front_page = fields.Boolean(string='Show on front page', default=False)
+    news_ids = fields.One2many('insider.news', 'kind_of_news_id', string='News')
 
     @api.constrains('sequence')
     def check_duplicate_code(self):
