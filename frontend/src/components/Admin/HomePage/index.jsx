@@ -166,40 +166,33 @@ const ProfileComponent = (props) => {
 
   // --- Lấy danh mục ---
   const fetchDataCategories = () => {
-  setIsLoading(true);
-  const params = { params: { front_page: true } };
+    setIsLoading(true);
+    const params = {
+      params: {
+        front_page: true,
+      },
+    };
 
-  getDataCatogories(params)
-    .then(async (res) => {
-      if (res.data.result.RESULT === "SUCCESS") {
-        const categories = res.data.result.DATA.DATA || [];
+    getDataCatogories(params)
+      .then((res) => {
+        if (res.data.result.RESULT === "SUCCESS") {
+          const categories = res.data.result.DATA.DATA || [];
+          setListCategories(categories);
 
-        // Kiểm tra từng category có data hay không
-        const validCategories = [];
-        for (const cat of categories) {
-          const tabRes = await getHotNews({
-            params: {
-              page: 1,
-              limit: 1, // chỉ cần check có hay không
-              filter_conditions: { kind_of_news_id: cat.id },
-            },
-          });
-          if (tabRes.data.result.RESULT === "SUCCESS" &&
-              tabRes.data.result.DATA.records.length > 0) {
-            validCategories.push(cat);
+          // load tab đầu tiên
+          if (categories.length > 0) {
+            fetchTabData(categories[0].id);
           }
+        } else {
+          toastFail(res?.data?.result?.MESSAGE ?? "Lấy categories thất bại");
         }
-
-        setListCategories(validCategories);
-
-        // load tab đầu tiên nếu có
-        if (validCategories.length > 0) {
-          fetchTabData(validCategories[0].id);
-        }
-      }
-    })
-    .finally(() => setIsLoading(false));
-};
+      })
+      .catch((error) => {
+        toastFail(error?.data?.MESSAGE ?? "Đã có lỗi xảy ra");
+        console.error(error);
+      })
+      .finally(() => setIsLoading(false));
+  };
 
   // --- Data theo từng tab ---
   const fetchTabData = (categoryId) => {
