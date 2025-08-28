@@ -4,6 +4,8 @@ import useStyles from "./styles";
 import { useMediaQuery } from "@material-ui/core";
 import PageComponent from "@helpers/PageComponent";
 import { getUserInfoApi } from "@services/apis/user";
+import './slick.css';
+import './slick-theme.css';
 import {
   getHotNews,
   getDataCatogories,
