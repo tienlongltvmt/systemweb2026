@@ -19,7 +19,7 @@ function Stat({ iconType, value, altText, appendStyle = '' }) {
     const iconSrc = iconMap[iconType] || iconType;
 
     return (
-        <div className='stat' style={{ marginLeft: appendStyle ? '0px' : '20px' }}>
+        <div className='stat' style={{ marginLeft: appendStyle ? '0px' : '15px' }}>
             <img className='stat__icon' src={iconSrc} alt={altText || `${iconType} icon`} />
             <span className='stat__value'>{value}</span>
         </div>

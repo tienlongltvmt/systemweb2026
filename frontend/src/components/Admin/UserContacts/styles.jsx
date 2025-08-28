@@ -10,5 +10,6 @@ export default makeStyles((theme) => ({
         fontWeight: 600,
         marginBottom: '12px',
         color: '#1a1a1a',
+        marginTop: 0
     },
 }));

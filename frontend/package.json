@@ -101,6 +101,7 @@
     "react-intersection-observer": "^9.10.2",
     "react-moment": "^1.1.1",
     "react-multi-date-picker": "^4.5.2",
+    "react-new-window": "^1.0.1",
     "react-numeric": "^1.0.0",
     "react-pdf": "^5.7.2",
     "react-redux": "^7.2.4",

@@ -1,0 +1,168 @@
+import React, { useEffect, useRef, useState } from 'react';
+import './index.scss';
+import NewWindow from 'react-new-window';
+import icons from '@assets/icon';
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+import { actionNewsDetailData } from '@services/actions/newsDetail';
+import { LoadingHelper } from '@helpers/index';
+import PostInfo from './PostInfo';
+import CommentNews from '@components/News/CardInfoCommentComponent/CommentNews';
+import { t } from 'i18next';
+import { commonApi } from '@services/apis/common';
+import { toastFail } from '@commons/utils';
+
+const VideoDetail = ({ videoInfo, onClose }) => {
+    const { video_link, id } = videoInfo;
+    const userInfo = getUserInfoAruze();
+    const commentRef = useRef();
+    const detailData = useSelector((store) => store.newsDetail.detailData);
+    const loading = useSelector((store) => store.newsDetail.status.isLoading);
+
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+
+    const fetchData = () => {
+        const payload = {
+            data: {
+                login: userInfo.login,
+                params: {
+                    id: +id,
+                },
+            },
+        };
+        dispatch(actionNewsDetailData(payload));
+    };
+
+    const getYoutubeEmbedUrl = (url) => {
+        const videoId = url.split('v=')[1]?.split('&')[0];
+        return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+    };
+
+    const handleFavoriteTimeline = async () => {
+        try {
+            const payload = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        id: +id,
+                    },
+                },
+                key: 'insider.news',
+                method: detailData?.liked ? 'unlike_insider_news' : 'like_insider_news',
+            };
+
+            const res = await commonApi(payload);
+
+            const { data = {} } = res;
+            const { result = {} } = data;
+            const { RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+            if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                fetchData(id);
+            } else {
+                toastFail(MESSAGE ? MESSAGE : t('loi_khi_tha_tim'));
+            }
+        } catch (error) {
+            toastFail(error?.result?.MESSAGE ? error.result.MESSAGE : t('loi_khi_tha_tim'));
+        }
+    };
+
+    const handleFocusComment = () => {
+        commentRef.current?.focusInput();
+    };
+
+    const getPopupFeatures = () => {
+        const width = window.innerWidth;
+
+        if (width <= 1024) {
+            return `width=${screen.width},height=${screen.height},left=0,top=0`;
+        }
+
+        const popupWidth = width * 0.8;
+        const popupHeight = 720;
+        const left = (screen.width - popupWidth) / 2;
+        const top = (screen.height - popupHeight) / 2;
+
+        return `width=${popupWidth}, max-width: 1550px; ,height=${popupHeight},left=${left},top=${top},resizable=yes`;
+    };
+
+    return (
+        <NewWindow title='Video Detail' features={getPopupFeatures()} onUnload={onClose}>
+            <LoadingHelper openDialog={loading} />
+            {detailData?.id && (
+                <div className='video-detail-container'>
+                    <div className='video-popup-wrapper'>
+                        {/* Ảnh nền */}
+                        <img
+                            className='bg-video-detail'
+                            src={icons.bgDetailVideo}
+                            alt='background'
+                        />
+
+                        {/* Nút đóng */}
+                        <img
+                            className='close-video-detail'
+                            src={icons.newCloseBtn}
+                            alt='close'
+                            onClick={onClose}
+                        />
+
+                        {/* Video iframe */}
+                        <iframe
+                            src={getYoutubeEmbedUrl(video_link)}
+                            width='100%'
+                            height='400'
+                            frameBorder='0'
+                            allow='autoplay; encrypted-media'
+                            allowFullScreen
+                            className='you-video-detail'
+                            title='YouTube Video'
+                        ></iframe>
+                    </div>
+
+                    <div className='video-content-container'>
+                        <PostInfo
+                            authorIcon={detailData.author.avatar}
+                            authorName={detailData.author.name}
+                            postTime={detailData.create_date}
+                            views={detailData.count_view}
+                            likes={detailData.count_liked}
+                            comments={detailData.count_comment}
+                            postTitle={detailData.name}
+                            postContent={detailData.content}
+                        />
+                        <div className='card-comment-main'>
+                            <div className='favorite-info' onClick={handleFavoriteTimeline}>
+                                <img
+                                    src={detailData?.liked ? icons.notFavorite : icons.newIconHeart}
+                                    alt=''
+                                />
+                                {detailData?.count_liked} {t('yeu_thich')}
+                            </div>
+                            <div className='comment-info' onClick={handleFocusComment}>
+                                <img src={icons.newIconCmtNewsDetail} alt='' />
+                                {detailData?.count_comment} {t('binh_luan')}
+                            </div>
+                            <div />
+                        </div>
+                        <div className='video-detail-comment'>
+                            <CommentNews
+                                id={id}
+                                ref={commentRef}
+                                data={detailData.comments}
+                                count_comment={detailData.count_comment}
+                                handleReloadTimeline={fetchData}
+                                avatarUser={detailData.author.avatar}
+                            />
+                        </div>
+                    </div>
+                </div>
+            )}
+        </NewWindow>
+    );
+};
+
+export default VideoDetail;

@@ -9,107 +9,18 @@ import { LoadingHelper } from '@helpers/index';
 import icons from '@assets/icon';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
 import Button from '@newCommon/Button';
+import VideoDetail from '../VideosDetail';
 
 const VideosList = () => {
     const { isTablet } = useGetWindowSize();
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
     const [page, setPage] = useState(1);
+    const [isOpenDetailVideo, setOpenDetaiVideo] = useState(false);
+    const [videoInfo, setVideoInfo] = useState('');
     const listVideos = useSelector((store) => store.videos.listVideos);
     const totalVideos = useSelector((store) => store.videos.totalVideos);
     const loading = useSelector((store) => store.videos.status.isLoading);
-
-    const dummyVideos = [
-        {
-            id: 1,
-            summary: 'Eurowindow Acoustic Night',
-            avatar: 'https://picsum.photos/seed/vid1/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 123,
-            count_liked: 126,
-            count_comment: 1,
-        },
-        {
-            id: 2,
-            summary: 'Bản tin nội bộ số 10 ',
-            avatar: 'https://picsum.photos/seed/vid2/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 154,
-            count_liked: 140,
-            count_comment: 1,
-        },
-        {
-            id: 3,
-            summary: 'Bản tin nội bộ số 12 | Nội bộ nhà máy Eurowindow',
-            avatar: 'https://picsum.photos/seed/vid3/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 201,
-            count_liked: 178,
-            count_comment: 1,
-        },
-        {
-            id: 4,
-            summary:
-                'Talkshow Eurowindow 2025 | Chiến lược phát triển bền vững | Chiến lược phát triển bền vững',
-            avatar: 'https://picsum.photos/seed/vid4/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 102,
-            count_liked: 98,
-            count_comment: 1,
-        },
-        {
-            id: 5,
-            summary: 'Eurowindow Acoustic Night - Kết nối cảm xúc',
-            avatar: 'https://picsum.photos/seed/vid1/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 123,
-            count_liked: 126,
-            count_comment: 1,
-        },
-        {
-            id: 6,
-            summary: 'Bản tin nội bộ số 10 | Trạng thái Bình thường mới',
-            avatar: 'https://picsum.photos/seed/vid2/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 154,
-            count_liked: 140,
-            count_comment: 1,
-        },
-        {
-            id: 7,
-            summary: 'Bản tin nội bộ số 12 | Nội bộ nhà máy Eurowindow',
-            avatar: 'https://picsum.photos/seed/vid3/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 201,
-            count_liked: 178,
-            count_comment: 1,
-        },
-        {
-            id: 8,
-            summary: 'Talkshow Eurowindow 2025 | Chiến lược phát triển bền vững',
-            avatar: 'https://picsum.photos/seed/vid4/600/340',
-            author: {
-                name: 'ThuLT',
-            },
-            count_view: 102,
-            count_liked: 98,
-            count_comment: 1,
-        },
-    ];
 
     useEffect(() => {
         fetchData();
@@ -157,11 +68,14 @@ const VideosList = () => {
         summarySz: '14px',
     };
 
-    console.log('listVideos, ', listVideos);
-
     const handleClickLoadMore = () => {
         setPage((page) => page + 1);
         fetchData(true);
+    };
+
+    const onClickDetailVideo = (video) => {
+        setOpenDetaiVideo(true);
+        setVideoInfo(video);
     };
 
     const configSize = isTablet ? tabletConfig : componentConfig;
@@ -173,7 +87,7 @@ const VideosList = () => {
                 <span className='title-page'>Video EWH</span>
                 <div className='video-grid'>
                     {listVideos?.length > 0 &&
-                        dummyVideos.map((item) => (
+                        listVideos.map((item) => (
                             <div
                                 key={item.id}
                                 className='video-item'
@@ -182,7 +96,12 @@ const VideosList = () => {
                                     height: configSize.componentSz.height,
                                 }}
                             >
-                                <div className='video-avata'>
+                                <div
+                                    className='video-avata'
+                                    onClick={() => {
+                                        onClickDetailVideo(item);
+                                    }}
+                                >
                                     <img src={item.avatar} alt='video.image' />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
@@ -212,6 +131,9 @@ const VideosList = () => {
                             Xem tiếp
                         </Button>
                     </div>
+                )}
+                {isOpenDetailVideo && (
+                    <VideoDetail videoInfo={videoInfo} onClose={() => setOpenDetaiVideo(false)} />
                 )}
             </div>
         </PageComponent>

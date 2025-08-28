@@ -2,13 +2,22 @@ import { makeStyles } from '@material-ui/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
-    formContainerShowBorderErrorSubmit:{
-        "& .tox-tinymce":{
+    formContainer: {
+        "& .tox-tinymce": {
+            height: '309px !important',
+            borderRadius: 16
+        },
+        "& .tox-statusbar": {
+            height: '40px !important',
+        }
+    },
+    formContainerShowBorderErrorSubmit: {
+        "& .tox-tinymce": {
             border: "1px solid red !important",
         }
     },
-    formContainerShowBorderHightlight:{
-        "& .tox-tinymce":{
+    formContainerShowBorderHightlight: {
+        "& .tox-tinymce": {
             border: "1px solid #007aff !important",
         }
     },
@@ -63,10 +72,12 @@ export default makeStyles((theme) => ({
         color: colors?.mediumGray, fontStyle: 'italic'
     },
     titleVertical: {
-        fontSize: 14,
-        marginBottom: 6,
-        fontWeight: 400,
-        color: '#343434'
+        fontWeight: 500,
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 12,
     },
     textErrorForm: {
         fontStyle: 'italic',
@@ -98,7 +109,7 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
         color: '#000000'
     },
-    title:{
-        fontSize:14,fontWeight:'400'
+    title: {
+        fontSize: 14, fontWeight: '400'
     }
 }));

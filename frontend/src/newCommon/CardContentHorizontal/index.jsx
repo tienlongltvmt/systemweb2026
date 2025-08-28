@@ -4,7 +4,12 @@ import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
 
-export default function ContentCardHorizontal({ data, componentConfig, isDisplaySummary }) {
+export default function ContentCardHorizontal({
+    data,
+    componentConfig,
+    isDisplaySummary,
+    appendStyle = '',
+}) {
     const { avatar, name, author, count_view, count_liked, count_comment, id, summary } = data;
 
     const history = useHistory();
@@ -47,16 +52,13 @@ export default function ContentCardHorizontal({ data, componentConfig, isDisplay
                     className='line-clamp-2'
                     style={{ fontSize: componentConfig.titleSz, fontWeight: 'bold' }}
                     title={name}
+                    onClick={handleClickNews}
                 >
                     {name}
                 </span>
 
                 {summary && isDisplaySummary && (
-                    <span
-                        className='line-clamp-3'
-                        style={{ fontSize: componentConfig.summarySz }}
-                        title={summary}
-                    >
+                    <span className='line-clamp-3' style={{ fontSize: componentConfig.summarySz }}>
                         {summary}
                     </span>
                 )}
@@ -67,6 +69,7 @@ export default function ContentCardHorizontal({ data, componentConfig, isDisplay
                     views={count_view}
                     likes={count_liked}
                     comments={count_comment}
+                    appendStyle={appendStyle}
                 />
             </div>
         </div>

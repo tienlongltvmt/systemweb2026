@@ -290,16 +290,7 @@ const CommentAndAttachComponent = (props) => {
                 }
             </Box>
             <Box className={classes?.boxComment}>
-                <Box className={classes.tabStyles}>
-                    <Tabs
-                        value={valueTab}
-                        onChange={handleChangeTab}
-                        className={classes.TabsStyles}
-                    >
-                        <Tab label="nội dung trao đổi" className={classes.buttonTabStyles}/>
-                        {/* <Tab label="tệp đính kèm" className={classes.buttonTabStyles}/> */}
-                    </Tabs>
-                </Box>
+                <p className={classes.titleComment}>Lịch sử cập nhật</p>
                 {
                     // valueTab === 1 ?
                     //     <React.Fragment>
