@@ -54,7 +54,7 @@ const NewTopicTreeSelect = (props) => {
         setLoadMore(false);
     };
     useEffect(() => {
-        if (serviceId) {
+        if (serviceId?.id) {
             const p = { ...pagination, page: 1 };
             setPagination(p);
             setData([]);
@@ -62,7 +62,7 @@ const NewTopicTreeSelect = (props) => {
         } else {
             setData([]);
         }
-    }, [serviceId]);
+    }, [serviceId?.id]);
 
     const onScroll = useCallback(
         (event) => {
