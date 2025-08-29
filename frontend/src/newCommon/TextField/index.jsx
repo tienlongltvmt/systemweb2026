@@ -65,6 +65,7 @@ export default function TextField({
     };
 
     const handleBlur = () => {
+        setLocalValue(localValue.trim());
         setTouched(true);
         if (control && controller) {
             controller.field.onBlur();
