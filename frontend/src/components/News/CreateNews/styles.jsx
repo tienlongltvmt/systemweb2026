@@ -93,7 +93,6 @@ export default makeStyles((theme) => ({
         lineHeight: '120%',
         letterSpacing: 0,
         color: colors.systemBlack,
-        marginBottom: 39
     },
     titleInfoNews: {
         fontWeight: 600,
@@ -158,5 +157,35 @@ export default makeStyles((theme) => ({
           maxWidth: '100% !important',
         }
       },
+    },
+    labelStatusDraft: {
+      fontWeight: 400,
+      fontSize: 14,
+      lineHeight: '150%',
+      letterSpacing: 0,
+      color: colors.brandMainC600,
+      backgroundColor: colors.brandMainC100,
+      borderRadius: 8,
+      width: 87,
+      height: 33,
+      textAlign: 'center',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center'
+    },
+    labelStatusWaitApprove: {
+      fontWeight: 400,
+      fontSize: 14,
+      lineHeight: '150%',
+      letterSpacing: 0,
+      color: colors.systemOrange,
+      backgroundColor: colors.systemLightOrange,
+      borderRadius: 8,
+      width: 93,
+      height: 33,
+      textAlign: 'center',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center'
     }
 }));

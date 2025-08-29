@@ -295,6 +295,10 @@ const ListNewsComponent = (props) => {
       });
   };
 
+  const handleClickRow = (id) => {
+    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}`, '_blank');
+  }
+
   const handleChangePage = (id, type) => {
     switch (type) {
       case ACTION_TABLE_NEWS.APPROVED:
@@ -555,7 +559,7 @@ const ListNewsComponent = (props) => {
       <TableRow
         className={classes.TableRowData}
         hover
-        onClick={(event) => handleClick(event, item?.id)}
+        onClick={() => handleClickRow(item?.id)}
         role='checkbox'
         aria-checked={isItemSelected}
         tabIndex={-1}
@@ -568,6 +572,7 @@ const ListNewsComponent = (props) => {
               inputProps={{
                 'aria-label': 'select all desserts',
               }}
+              onClick={(event) => handleClick(event, item?.id)}
               labelStyle={{ color: 'white' }}
               iconStyle={{ fill: 'red' }}
               sx={{
@@ -784,6 +789,7 @@ const ListNewsComponent = (props) => {
       />
       <div style={{ paddingBottom: '33px' }}>
         <TableConfiguration
+          handleClickRow={handleClickRow}
           hasCheckBox={true}
           dataTable={dataNews}
           columns={listSelect}

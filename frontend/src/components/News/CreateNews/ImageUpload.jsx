@@ -164,6 +164,7 @@ const style = makeStyles((theme) => ({
       width: '100%',
       height: 'auto',
       objectFit: 'cover',
+      borderRadius: 12
     }
 }));
 
