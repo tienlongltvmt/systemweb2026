@@ -26,8 +26,10 @@ import {
   checkShowMethod,
   handleMessage,
 } from '@components/News/ListNewsComponent/contants';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const ListNewsComponent = (props) => {
+  const { isTablet } = useGetWindowSize();
   const [listSelect, setListSelect] = useState([]);
   const dispatch = useDispatch();
   const history = useHistory();
@@ -652,7 +654,6 @@ const ListNewsComponent = (props) => {
     action && handleGetList(payload);
   };
   const handleActionsWork = (key) => {
-    console.log(key)
     const ListPopup = ['delete_news', 'public_news', 'undisclosed_news', 'approve_news'];
     if (_.includes(ListPopup, key)) {
       return openDialog(key);
@@ -763,7 +764,7 @@ const ListNewsComponent = (props) => {
 
 
   return (
-    <PageComponent showAll onClickSave={onClickSave}>
+    <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
       <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
       <HeaderSearchComponent
         filterWork={filterWork}

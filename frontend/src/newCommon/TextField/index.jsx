@@ -121,7 +121,7 @@ export default function TextField({
                     className={clsx({ 'input-error': shouldShowError, 'has-search-icon': showSearchIcon })}
                     style={{ 
                       height: height ? `${height}px` : 'auto',
-                      width: customWidth ? `${customWidth}px` : 'auto'
+                      width: customWidth ? `${customWidth}px` : '100%'
                     }}
                     {...rest}
                 />
