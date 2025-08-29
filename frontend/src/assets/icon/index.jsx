@@ -164,7 +164,7 @@ import plusSquare from '@assets/icon/plusSquare.svg';
 import groupBox from '@assets/icon/groupBox.svg';
 import iconFileModal from '@assets/icon/iconFileModal.svg';
 import iconCarbonDelete from '@assets/icon/iconCarbonDelete.svg';
-import iconAccept from '@assets/icon/iconAccept.svg';
+import iconAccept from '@assets/icon/newIconAccept.svg';
 import iconSuggest from '@assets/icon/iconSuggest.svg';
 import iconCloseDialog from '@assets/icon/iconCloseDialog.svg';
 import iconEditApprove from '@assets/icon/iconEditApprove.svg';

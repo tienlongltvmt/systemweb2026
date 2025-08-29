@@ -1,17 +1,16 @@
-import {makeStyles} from '@material-ui/styles';
+import { makeStyles } from '@material-ui/styles';
 
-export default makeStyles((theme)=>({
+export default makeStyles((theme) => ({
     groupButtonTitleRight: {
         padding: '8px 0px',
         textAlign: 'center',
         color: '#333333',
         fontWeight: 400,
         fontSize: 12,
-        cursor:'pointer'
+        cursor: 'pointer',
     },
-    arrowIcon:{
-        
-        animationName:'collapse',
+    arrowIcon: {
+        animationName: 'collapse',
         animationIterationCount: 'infinite',
         animationTimingFunction: 'linear',
     },
@@ -23,18 +22,18 @@ export default makeStyles((theme)=>({
     },
     '@keyframes collapseShow': {
         '0%': {
-            transform:'rotate(0deg)'
+            transform: 'rotate(0deg)',
         },
         '100%': {
-            transform:'rotate(180deg)'
-        }
+            transform: 'rotate(180deg)',
+        },
     },
     '@keyframes collapseHidden': {
         '0%': {
-            transform:'rotate(0deg)'
+            transform: 'rotate(0deg)',
         },
         '100%': {
-            transform:'rotate(180deg)'
-        }
+            transform: 'rotate(180deg)',
+        },
     },
 }));

@@ -7,11 +7,11 @@ export default makeStyles((theme) => ({
             marginTop: 0,
             marginBottom: 0,
             borderRadius: 20,
-            height:40,
-            backgroundColor:'#FFFFFF'
+            height: 40,
+            backgroundColor: '#FFFFFF',
         },
-        '& .select__single-value--is-disabled':{
-            color: "#000",
+        '& .select__single-value--is-disabled': {
+            color: '#000',
         },
         width: '100%',
     },
@@ -26,24 +26,26 @@ export default makeStyles((theme) => ({
         overflowX: 'hidden',
         overflowY: 'auto',
     },
-    title:{
-        fontSize: 14,
+    title: {
+        fontSize: 16,
         color: '#000000',
-        fontWeight: 400
+        fontWeight: 400,
     },
     titleVertical: {
-        color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+        color: '#646464',
+        fontStyle: 'normal',
+        fontFamily: 'Roboto',
     },
     required: {
-        color: colors.pink
+        color: colors.pink,
     },
     formControlDisable: {
-        "& .select__indicator":{
-            display:'none'
-        }
+        '& .select__indicator': {
+            display: 'none',
+        },
     },
-    BoxCheckboxDepartment:{
-        display:'flex',
-        alignItems:'center',
+    BoxCheckboxDepartment: {
+        display: 'flex',
+        alignItems: 'center',
     },
 }));

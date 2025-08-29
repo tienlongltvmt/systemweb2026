@@ -110,15 +110,18 @@ function SelectFieldSearch(props) {
     };
 
     const customStyles = {
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
         control: (provided, state) => ({
             ...provided,
-            minHeight: 36,
-            borderRadius: 10,
-            borderColor: isError ? colors.pink : '#D8D8D8 !important',
-            boxShadow: 'none !important',
             cursor: 'pointer',
+            minHeight: 36,
+            borderRadius: 8,
+            borderColor: isError ? colors.pink : '#E3E3E3 !important',
+            boxShadow: 'none !important',
             '&:hover': {
-                border: '1px solid #D8D8D8',
+                border: '1px solid #B3CFE7',
             },
         }),
         valueContainer: (provided) => ({
@@ -162,7 +165,7 @@ function SelectFieldSearch(props) {
                 {!isNoLabel ? (
                     require ? (
                         <Box
-                            display="flex"
+                            display='flex'
                             className={clsx({
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
@@ -207,7 +210,7 @@ function SelectFieldSearch(props) {
                     placeholder={
                         <>
                             {require && isNoLabel ? (
-                                <Box display="flex">
+                                <Box display='flex'>
                                     <Typography className={classes.titleVertical}>
                                         {placeholder}
                                     </Typography>

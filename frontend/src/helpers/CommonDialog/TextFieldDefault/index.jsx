@@ -39,6 +39,7 @@ const TextFieldCustom = (props) => {
         readOnly,
         isTel,
         InputProps,
+        appendStyle,
     } = props;
     const classes = useStyles();
     const {
@@ -77,16 +78,17 @@ const TextFieldCustom = (props) => {
             className={clsx(classes.formContainer, {
                 [classes.formContainerShowBorderErrorSubmit]: isError,
             })}
+            style={appendStyle}
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex" style={{ justifyContent: 'space-between' }}>
+                    <Box display='flex' style={{ justifyContent: 'space-between' }}>
                         <div style={styleDivTitle}>
                             <Typography className={classes.titleVertical}>{title}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             &nbsp;
                             {isSuggest && (
-                                <Tooltip title={titleSuggest} arrow placement="top">
+                                <Tooltip title={titleSuggest} arrow placement='top'>
                                     <img src={icons.iconSuggest} style={styleImg} />
                                 </Tooltip>
                             )}
@@ -116,7 +118,7 @@ const TextFieldCustom = (props) => {
                             <Typography className={classes.titleVertical}>{title}</Typography>
                             &nbsp;
                             {isSuggest && (
-                                <Tooltip title={titleSuggest} arrow placement="top">
+                                <Tooltip title={titleSuggest} arrow placement='top'>
                                     <img src={icons.iconSuggest} style={styleImg} />
                                 </Tooltip>
                             )}
