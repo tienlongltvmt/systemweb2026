@@ -249,6 +249,7 @@ const TableConfiguration = (props) => {
     };
 
     const handleClick = (event, name) => {
+        event.stopPropagation();
         const selectedIndex = selected?.indexOf(name);
         let newSelected = [];
 

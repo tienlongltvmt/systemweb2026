@@ -175,6 +175,10 @@ function Header(props) {
     }, []);
 
     useEffect(() => {
+      dispatch(actionExpandCollapse({ status: !isTablet }))
+    }, [isTablet]);
+
+    useEffect(() => {
         const listPage = ['detail', 'news-detail'];
         const spitPathRoute = location.pathname?.split('/');
         if (!listPage.includes(spitPathRoute[2])) {

@@ -128,7 +128,7 @@ const CreateNewsComponent = (props) => {
         dispatch(settingCommonAction.setBreadcrumb([
             { label: 'EWH', path: '/' },
             { label: 'Bản tin', path: PATH_ROUTE.newsPost },
-            { label: isView ? 'Xem bài viết' : 'Thêm bài viết', path: PATH_ROUTE.createNews }
+            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết', path: PATH_ROUTE.createNews }
         ]));
         // Set show icon back for news list page
         dispatch(settingCommonAction.setShowIconBack(false));
@@ -808,6 +808,16 @@ const CreateNewsComponent = (props) => {
                 );
             });
     };
+
+    const renderLabelStatus = () => {
+      switch(dataDetail?.DATA?.state?.code) {
+        case 'draft':
+          return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
+        case 'wait_approve':
+          return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
+      }
+    }
+
     return (
         <>
             <PageComponent
@@ -833,7 +843,10 @@ const CreateNewsComponent = (props) => {
                         </div>
                     ) :
                         <>
-                            <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : 'Thêm bài viết'}</p>
+                            <div style={{display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39}}>
+                              <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
+                              <p>{renderLabelStatus()}</p>
+                            </div>
                             <Grid container spacing={3} className={classes.contentContainer}>
                                 <Grid item xs={12} md={8} spacing={6}
                                     style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
