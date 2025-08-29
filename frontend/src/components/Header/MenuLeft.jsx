@@ -267,8 +267,8 @@ function MenuLeft(props) {
                 >
                     <img
                         src={open ? icons.newLogo : icons.LogoSZGroup}
-                        height={open ? 70 : 70}
-                        width={open ? 184.23 : 47}
+                        height={open ? 70 : isTablet ? 49 : 70}
+                        width={open ? 184.23 : isTablet ? 33 : 47}
                     />
                 </IconButton>
             </div>

@@ -10,7 +10,10 @@ export default makeStyles((theme) => ({
         flexDirection:'column',
         width: '100%',
         borderWidth:0,
-        paddingTop:40
+        paddingTop:40,
+        '@media (max-width: 1025px)': {
+            paddingTop: 0
+        }
     },
     headerFilter: {
         width: '3%',
@@ -36,7 +39,7 @@ export default makeStyles((theme) => ({
         display: 'flex', flexDirection: 'row',
         alignItems:'flex-end',
         justifyContent: 'space-between',
-        gap: 16
+        gap: 16,
     },
     headerSearchTitle: {
         fontSize: 20,
@@ -222,5 +225,12 @@ export default makeStyles((theme) => ({
       justifyContent: 'center',
       gap: 16,
       marginTop: 12
+    },
+    popoverContainer : {
+      '@media (max-width: 1025px)': {
+        display: 'grid !important',
+        gridTemplateColumns: 'repeat(2, 1fr) !important',
+        gap: '10px',
+      }
     }
 }));

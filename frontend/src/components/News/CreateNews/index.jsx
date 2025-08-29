@@ -28,6 +28,7 @@ import Button from '@newCommon/Button';
 import TextField from '@newCommon/TextField';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const CreateNewsComponent = (props) => {
     const classes = useStyles();
@@ -58,7 +59,8 @@ const CreateNewsComponent = (props) => {
     const userInfo = getUserInfoAruze();
     const history = useHistory();
     const { t } = useTranslation();
-    //
+    const { isTablet } = useGetWindowSize();
+
     const [isLoading, setIsLoading] = useState(false);
     const [searching, setSearching] = useState(false);
     const [isHighlight, setIsHighlight] = useState(false);
@@ -808,7 +810,10 @@ const CreateNewsComponent = (props) => {
     };
     return (
         <>
-            <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
+            <PageComponent
+              showAll onClickSave={onClickSave}
+              handleSubmit={handleSubmit}
+              paddingX={isTablet && '0 24px'}>
                 <DialogNews
                     open={openDialog}
                     type={typeDialog}
@@ -829,7 +834,7 @@ const CreateNewsComponent = (props) => {
                     ) :
                         <>
                             <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : 'Thêm bài viết'}</p>
-                            <Grid container spacing={3}>
+                            <Grid container spacing={3} className={classes.contentContainer}>
                                 <Grid item xs={12} md={8} spacing={6}
                                     style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                                     <p className={classes.titleInfoNews}>Thông tin bài viêt</p>
@@ -854,7 +859,7 @@ const CreateNewsComponent = (props) => {
                                             onInputChange={_.debounce(onChangeSearch, 100)}
                                             isLoading={searching}
                                             isSearchable={true}
-                                            width={413}
+                                            width={isTablet ? '100%' : 413}
                                             height={48}
                                             disabled={isView}
                                             error={_.get(errors, 'kind_of_news', '')}
@@ -1052,11 +1057,9 @@ const CreateNewsComponent = (props) => {
                             type='submit'
                             onClick={() => {
                                 setValue('type', '');
-                                console.log(getValues('avatar'), 'avatar');
-                                console.log(getValues('slideshow'), 'slideshow');
                             }}
                         >
-                            {id && !isView ? t('luu') : t('luu_ban_nhap')}
+                            {id && !isView ? 'Cập nhật' : t('luu_ban_nhap')}
                         </Button>
                         {!id && (
                             <Button
