@@ -435,7 +435,7 @@ class InsiderNews(models.Model):
         _logger.info('Compress existing CDN image is done.')
 
     # API lấy loại tin tức
-    def get_kind_of_news(self, front_page=False):
+    def get_kind_of_news(self, front_page=False, setting=False):
         data = []
         if front_page:
             kind_of_news = self.env['kind.of.news'].search([('show_on_front_page', '=', True)], order='sequence')
@@ -444,7 +444,9 @@ class InsiderNews(models.Model):
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         for k in kind_of_news:
-            if len(k.news_ids.filtered(lambda n: n.state == 'approved' and n.status == 'public')) > 0:
+            if not setting and len(k.news_ids.filtered(lambda n: n.state == 'approved' and n.status == 'public')) == 0:
+                continue
+            else:
                 data.append({
                     'id': k.id,
                     'name': k.name or '',
