@@ -520,7 +520,8 @@ const CreateNewsComponent = (props) => {
         setIsLoading(true);
         const tempDataSubmit = {...dataSubmit};
         if(id) {
-            const isNewImg = !tempDataSubmit.slideshow[0].startsWith('http');
+            const firstSlide = tempDataSubmit?.slideshow?.[0];
+            const isNewImg = firstSlide && typeof firstSlide === 'string' && !firstSlide.startsWith('http');
             if(isNewImg) {
                 tempDataSubmit.slideshow = {
                     uploaded: [],
