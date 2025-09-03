@@ -1213,15 +1213,17 @@ function NewCreateProFile(props) {
                                         setValue={setValue}
                                         state={state}
                                     /> */}
+                                    {/* max */}
+                                    {console.log('getValues().isShowReasonUrgency, ', getValues())}
 
-                                    {getValues().isShowReasonUrgency && (
+                                    {/* {getValues().isShowReasonUrgency && (
                                         <TextFieldUrgencyReason
                                             control={control}
                                             handleOnChange={() => {}}
                                             textDefault={getValues().urgency_reason}
                                             error={errors}
                                         />
-                                    )}
+                                    )} */}
                                     {typePage === 'schedule' && (
                                         <WorkRepeat
                                             isCreateFrequence={true}

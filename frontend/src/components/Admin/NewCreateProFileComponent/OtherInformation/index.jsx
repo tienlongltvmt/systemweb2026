@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
     Box,
     Checkbox,
@@ -18,6 +18,8 @@ import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import { TextFieldDefault } from '@helpers/index';
 import BudgetDetail from './BudgetDetail';
+import iconPlus from '@assets/icon/newIconPlus.svg';
+import './index.scss';
 
 const OtherInformation = ({ control }) => {
     const { t } = useTranslation();
@@ -103,6 +105,98 @@ const OtherInformation = ({ control }) => {
         },
     ];
 
+    const createBudgetChild = {
+        childSelect: [
+            {
+                id: 0,
+                title: 'Đơn vị nhận ngân sách',
+                placeHolder: 'Chọn đơn vị nhận ngân sách',
+                data: [],
+                require: true,
+                childName: '',
+            },
+            {
+                id: 1,
+                title: 'Nhóm phí',
+                placeHolder: 'Chọn nhóm phí',
+                data: [],
+                require: true,
+                childName: '',
+            },
+            {
+                id: 2,
+                title: 'Nguồn',
+                placeHolder: 'Chọn nguồn',
+                data: [],
+                require: false,
+                childName: '',
+            },
+        ],
+        childInput: [
+            {
+                id: 3,
+                title: 'Giá trị ngân sách',
+                placeHolder: 'Nhập giá trị ngân sách đề xuất',
+                data: '',
+                require: true,
+                childName: '',
+            },
+            {
+                id: 4,
+                title: 'Tạm ứng',
+                placeHolder: '0',
+                data: 0,
+                require: false,
+                isShowCheckbox: true,
+                onChangeCashAdvance: () => {},
+                childName: '',
+            },
+        ],
+        childNum: [
+            {
+                id: 5,
+                title: 'Giá trị ngân sách đã duyệt',
+                placeHolder: '0',
+                data: 0,
+                require: false,
+                childName: '',
+            },
+            {
+                id: 6,
+                title: 'Giá trị tạm ứng đã duyệt',
+                placeHolder: '0',
+                data: 0,
+                require: true,
+                childName: '',
+            },
+        ],
+    };
+
+    const budgetDataDummy = [
+        {
+            id: 0,
+            title: 'Chi tiết ngân sách',
+            child: createBudgetChild,
+        },
+    ];
+
+    const [budgetData, setBudgetData] = useState(budgetDataDummy);
+
+    const handleAddBudget = () => {
+        const maxId = Math.max(...budgetData.map((item) => item.id), 0);
+        const newBudget = {
+            id: maxId + 1,
+            title: 'Chi tiết ngân sách',
+            child: createBudgetChild,
+        };
+
+        setBudgetData((prev) => [...prev, newBudget]);
+    };
+
+    const onDeleteBudget = (idToDelete) => {
+        setBudgetData((prev) => prev.filter((item) => item.id !== idToDelete));
+    };
+
     return (
         <Box>
             <Typography
@@ -136,21 +230,22 @@ const OtherInformation = ({ control }) => {
                         <CollapseTaskComponent
                             key={id}
                             title={item.type}
-                            defaultShow={true}
+                            defaultShow={false}
                             newCmsFunc={true}
                             isShowCheckbox={true}
+                            isShowDetail={false}
                         >
-                            <Box
-                                display='flex'
-                                alignItems='center'
+                            <Grid
+                                container
+                                wrap='wrap'
+                                spacing={2}
                                 style={{
-                                    padding: '16px',
-                                    gap: '16px',
+                                    // padding: '16px',
+                                    // gap: '16px',
                                     alignSelf: 'stretch',
                                     borderRadius: '16px',
                                     background: '#FFF',
                                 }}
-                                className='child-container'
                             >
                                 {child?.length > 0 &&
                                     child.map((children) => {
@@ -158,7 +253,14 @@ const OtherInformation = ({ control }) => {
                                             children;
 
                                         return (
-                                            <>
+                                            <Grid
+                                                item
+                                                xs={12}
+                                                md={child?.length > 1 ? 6 : 12}
+                                                display='flex'
+                                                alignItems='center'
+                                                className='child-container'
+                                            >
                                                 {type === 'select' && (
                                                     <SelectFieldDefault
                                                         require
@@ -200,12 +302,35 @@ const OtherInformation = ({ control }) => {
                                                         appendStyle={{ width: '100%' }}
                                                     />
                                                 )}
-                                            </>
+                                            </Grid>
                                         );
                                     })}
-                            </Box>
+                            </Grid>
 
-                            {id === 3 && <BudgetDetail control={control} />}
+                            {id === 3 && (
+                                <>
+                                    <BudgetDetail
+                                        budgetData={budgetData}
+                                        control={control}
+                                        onDeleteBudget={onDeleteBudget}
+                                    />
+                                    <Box
+                                        display='flex'
+                                        alignItems='center'
+                                        style={{
+                                            marginTop: '16px',
+                                            marginBottom: '16px',
+                                            cursor: 'pointer',
+                                        }}
+                                        onClick={handleAddBudget}
+                                    >
+                                        <img src={iconPlus} />
+                                        <span className='textPlus'>
+                                            {t('them_don_vi_nhan_ngan_sach')}
+                                        </span>
+                                    </Box>
+                                </>
+                            )}
                         </CollapseTaskComponent>
                     </Box>
                 );

@@ -10,6 +10,7 @@ import icons from '@assets/icon';
 import { useLocation } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
+import TextFieldUrgencyReason from '../TextFieldUrgencyReason';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -71,12 +72,13 @@ const Submit = (props) => {
     // const listImpactCovert = convertProperty(listImpactConfig, 'impact');
 
     const handleUrgency = (index, item) => {
+        console.log('item, ', item);
         if (isNotReadyEdit) return;
         setActiveUrgency(item?.value);
         handleChangeFilterProfile('default_urgency', item);
         setValue('isShowReasonUrgency', false);
         setValue('urgency_reason', '');
-        if (item?.id === 2) {
+        if (item?.id === 4) {
             setValue('isShowReasonUrgency', true);
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
@@ -87,9 +89,17 @@ const Submit = (props) => {
     };
 
     const handleImpact = (index, item) => {
+        console.log('item, ', item);
+
         if (isNotReadyEdit) return;
         setActiveImpact(item?.value);
         handleChangeFilterProfile('default_impact', item);
+
+        setValue('isShowPasswordDocument', false);
+        setValue('password_document', '');
+        if (item?.id === 3) {
+            setValue('isShowPasswordDocument', true);
+        }
     };
 
     useEffect(() => {
@@ -106,9 +116,6 @@ const Submit = (props) => {
             setValue('urgency_reason', dataSource?.urgency_reason);
         }
     };
-
-    // console.log('getValues', getValues('service_id'));
-    // console.log('type_id', getValues('type_id'));
 
     const listDefaultUrgency = [
         {
@@ -200,6 +207,17 @@ const Submit = (props) => {
                                 );
                             })}
                     </Box>
+                    {getValues().isShowReasonUrgency && (
+                        <TextFieldUrgencyReason
+                            style={{ marginTop: '12px' }}
+                            control={control}
+                            handleOnChange={() => {}}
+                            textDefault={getValues().urgency_reason}
+                            error={errors}
+                            title={t('ly_do_uu_tien_rat_cao')}
+                            placeholder={t('nhap_ly_do_uu_tien_rat_cao')}
+                        />
+                    )}
                 </Grid>
                 <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
                     <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
@@ -237,6 +255,21 @@ const Submit = (props) => {
                                 );
                             })}
                     </Box>
+
+                    {getValues().isShowPasswordDocument && (
+                        <TextFieldUrgencyReason
+                            style={{ marginTop: '12px' }}
+                            control={control}
+                            handleOnChange={() => {}}
+                            textDefault={getValues().password_document}
+                            error={errors}
+                            title={t('mat_khau_mo_tai_lieu')}
+                            isRequire={false}
+                            isShowMaxLength={false}
+                            name='password_document'
+                            placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                        />
+                    )}
                 </Grid>
             </Grid>
         </Box>
