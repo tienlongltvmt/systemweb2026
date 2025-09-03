@@ -490,8 +490,8 @@ class RequestSchedule(models.Model):
             }
 
             if get_avatar:
-                user['avatar'] = rec.create_uid.image_1920 or ''
-                create_user['avatar'] = rec.create_uid.image_1920 or ''
+                user['avatar'] = rec.user_id.get_avatar_url() or ''
+                create_user['avatar'] = rec.create_uid.get_avatar_url() or ''
 
             is_priority = False
             search_pin_request = self.env['information.pin.record'].search(
