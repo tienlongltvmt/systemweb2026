@@ -112,7 +112,7 @@ const ListNewsComponent = (props) => {
   const dataNews = records;
   const dataButtons = [...buttons, {
     code: 'approve',
-    name: "Phê duyệt tất cả",
+    name: 'Phê duyệt tất cả',
     sequence: 5
   }];
 
@@ -297,7 +297,7 @@ const ListNewsComponent = (props) => {
 
   const handleClickRow = (id) => {
     window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}`, '_blank');
-  }
+  };
 
   const handleChangePage = (id, type) => {
     switch (type) {

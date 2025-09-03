@@ -610,7 +610,7 @@ const HeaderSearchComponent = (props) => {
           <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
-                label={isTablet ? '' : 'tên bài viết'}
+                label={isTablet ? '' : 'Tên bài viết'}
                 showSearchIcon={true}
                 placeholder={'Tên bài viết/ Tác giả '}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
@@ -697,7 +697,9 @@ const HeaderSearchComponent = (props) => {
             onClick={handleFilterClick}
             style={{ cursor: 'pointer' }}
           />
-          <Button onClick={onClickSearch} size='small' width={109}>
+          <Button onClick={() => {
+            onClickSearch();
+          }} size='small' width={109}>
             <p className={classes.textSearchButton}>Tìm kiếm</p>
           </Button>
         </div>
