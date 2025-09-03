@@ -22,7 +22,7 @@ export default makeStyles((theme) => ({
         width: '100%',
         display: 'flex',
         paddingBottom: 8,
-        borderBottom: '1px solid #E6E8EC',
+        // borderBottom: '1px solid #E6E8EC',
         flexDirection: 'column',
         '& .MuiBox-root-198': {
             // width: '20%',
@@ -35,7 +35,7 @@ export default makeStyles((theme) => ({
     rootTitle: {
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        // justifyContent: 'space-between',
     },
     rootStatus: {
         display: 'flex',
@@ -55,7 +55,9 @@ export default makeStyles((theme) => ({
     heading: {
         fontWeight: 600,
         color: '#000000',
-        fontSize: 16,
+        fontSize: 24,
+        width: '100%',
+        maxWidth: '220px',
     },
     footer: {
         zIndex: 100,
@@ -138,9 +140,9 @@ export default makeStyles((theme) => ({
                 width: '100% !important',
                 justifyContent: 'unset',
             },
-            '& .MuiGrid-root':{
+            '& .MuiGrid-root': {
                 justifyContent: 'start !important',
-            }
+            },
         },
     },
 }));

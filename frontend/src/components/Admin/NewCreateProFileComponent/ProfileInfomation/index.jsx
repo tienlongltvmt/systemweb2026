@@ -188,27 +188,7 @@ const ProfileInfomation = (props) => {
     const listBudgetRecords = budgetRecods?.DATA;
     const listSearch = useSelector((s) => s.work.dataSearchFundCode);
     const dataSearchListFundCode = listSearch?.DATA;
-    // const listBudgetRecordsConvert =
-    //   Array.isArray(listBudgetRecords) && listBudgetRecords.length > 0
-    //     ? listBudgetRecords.map((item) => {
-    //         return {
-    //           id: item.id,
-    //           label: item.name,
-    //           value: item.id,
-    //         };
-    //       })
-    //     : [];
 
-    // const listBudgetRecordsSearch =
-    //   Array.isArray(dataSearchListFundCode) && dataSearchListFundCode.length > 0
-    //     ? dataSearchListFundCode.map((item) => {
-    //         return {
-    //           id: item.id,
-    //           label: item.name,
-    //           value: item.id,
-    //         };
-    //       })
-    //     : listBudgetRecordsConvert;
     // set value detail
     const processWorkResponse = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     const processWork = processWorkResponse?.DATA?.DATA;
@@ -397,17 +377,14 @@ const ProfileInfomation = (props) => {
     const fetchTopicsWithPOCode = async () => {
         setIsLoadingPOCode(true);
         try {
-            const payload ={
-                data: {
-
-                },
-            }
+            const payload = {
+                data: {},
+            };
             getRequestTypeCodeApi(payload).then((res) => {
                 const { data = {} } = res;
                 const { result = {} } = data;
                 setTopicsWithPOCode(result || []);
             });
-            
         } catch (error) {
             setTopicsWithPOCode([]);
         } finally {
@@ -428,7 +405,7 @@ const ProfileInfomation = (props) => {
     useEffect(() => {
         // Set the form field that controls validation
         setValue('isRequirePOCode', isRequirePOCode);
-        
+
         if (!isRequirePOCode) {
             clearErrors('po_code');
             // Reset po_code value when not required
@@ -459,32 +436,6 @@ const ProfileInfomation = (props) => {
                 console.error(err);
             });
     };
-    // const getDepartmentList = async (request_type_id) => {
-    //     try {
-    //         const payload = {
-    //             limit: 20,
-    //             login,
-    //             page: 1,
-    //             request_type_id:request_type_id?+request_type_id: false
-    //         };
-    //         const response = await getListDepartmentApi(payload);
-    //         const { data = {} } = response;
-    //         const { result = {} } = data;
-    //         const { RESULT = '', list_department = [] } = result;
-    //         if (RESULT === 'SUCCESS') {
-    //             const newData =
-    //                 list_department?.length > 0 ? convertDataListDescription(list_department) : [];
-    //             setListDepartment(newData);
-    //         }
-    //     } catch (error) {
-    //         toastFail(error?.data?.message ? error?.data?.message : 'Đã có lỗi xảy ra');
-    //         console.error(error);
-    //     }
-    // };
-
-    // useEffect(() => {
-    //     getDepartmentList();
-    // }, []);
     useEffect(() => {
         if (listUserAssign?.length > 0) {
             const adminUserInfo = listUserAssign.find((item) => item.is_admin);
@@ -514,7 +465,6 @@ const ProfileInfomation = (props) => {
             dispatch(userAction.resetAssignUser());
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
-        //getDeadLineRequest({department_id:event?.value,default_urgency:dataCreateProfile.default_urgency})
         setValue('deadline_date', '');
         setValue('user_id', null);
     };
@@ -731,7 +681,7 @@ const ProfileInfomation = (props) => {
     const handleChangeProject = (event) => {
         setValue('project_id', event);
     };
-    const [isChecked,setIsChecked] = useState(false);
+    const [isChecked, setIsChecked] = useState(false);
     const dataServiceId = watch('service_id');
 
     const isShowCheckBox = useMemo(() => {
@@ -768,11 +718,11 @@ const ProfileInfomation = (props) => {
         setValue('user_id', null);
         setValue('department_id', null);
         setValue('deadline_date', '');
-        
+
         // Clear and reset PO code when changing topic
         setValue('po_code', null);
         clearErrors('po_code');
-        
+
         // Reset isRequirePOCode until the check is performed
         setValue('isRequirePOCode', false);
 
@@ -800,10 +750,10 @@ const ProfileInfomation = (props) => {
                             isSearching={isSearching}
                             control={control}
                             dataOption={isSearching ? [] : listConvertDataSearchService}
-                            name="service_id"
+                            name='service_id'
                             error={_.get(errors, 'service_id', '')}
                             isDisable={isReadOnly}
-                            id="service_id"
+                            id='service_id'
                         />
                     </Box>
                 </Grid>
@@ -837,22 +787,66 @@ const ProfileInfomation = (props) => {
                             onChangeSearch={_.debounce(onChangeSearch, 200)}
                             isSearching={isSearching}
                             dataOption={isSearching ? [] : listConvertDataSearchCategory}
-                            name="category_id"
+                            name='category_id'
                             error={_.get(errors, 'category_id', '')}
                             isDisable={isReadOnly}
-                            id="category_id"
+                            id='category_id'
                         />
                     </Box>
                 </Grid>
             </Grid>
 
             {/* new field for cms has not workflow */}
-            <Grid className={classes.listInfomationAttributes}>
+            <Grid item container className={classes.listInfomationAttributes}>
+                <Grid md={4} xs={12}>
+                    <Box className={classes.boxSelect}>
+                        <SelectFieldDefault
+                            // require
+                            placeholder={t('loai_ho_so_place')}
+                            label={t('loai_ho_so')}
+                            control={control}
+                            readOnly={getValues('type_id')?.value ? false : true}
+                            handleChange={(event) =>
+                                handleChangeFilterProfile('category_id', event)
+                            }
+                            onChangeSearch={_.debounce(onChangeSearch, 200)}
+                            isSearching={isSearching}
+                            dataOption={isSearching ? [] : listConvertDataSearchCategory}
+                            name='category_id'
+                            error={_.get(errors, 'category_id', '')}
+                            isDisable={isReadOnly}
+                            id='category_id'
+                        />
+                    </Box>
+                </Grid>
+
+                <Grid md={4} xs={12}>
+                    <Box className={classes.boxSelect}>
+                        <SelectFieldDefault
+                            // require
+                            placeholder={t('bo_phan_van_hanh')}
+                            label={t('phong_ban_trinh')}
+                            control={control}
+                            readOnly={getValues('type_id')?.value ? false : true}
+                            handleChange={(event) =>
+                                handleChangeFilterProfile('category_id', event)
+                            }
+                            onChangeSearch={_.debounce(onChangeSearch, 200)}
+                            isSearching={isSearching}
+                            dataOption={isSearching ? [] : listConvertDataSearchCategory}
+                            name='category_id'
+                            error={_.get(errors, 'category_id', '')}
+                            isDisable={isReadOnly}
+                            id='category_id'
+                        />
+                    </Box>
+                </Grid>
+
                 <Grid
                     md={4}
                     xs={12}
-                    className={classes.gridSelectProject}
-                    style={{ minHeight: 57 }}
+                    // className={classes.gridSelectProject}
+                    // style={{ minHeight: 57 }}
                 >
                     <Box className={classes.boxSelect}>
                         <ProjectTreeSelect
@@ -864,8 +858,11 @@ const ProfileInfomation = (props) => {
                         />
                     </Box>
                 </Grid>
-                {(getValues()?.type_id || getValues()?.request_type?.id)&& categoryId &&
-                    Array.isArray(fields) &&
+
+                {console.log('fields, ', fields)}
+                {console.log('categoryId, ', categoryId)}
+                {(getValues()?.type_id || getValues()?.request_type?.id) &&
+                    categoryId &&
                     fields?.length > 0 &&
                     fields.map((item, index) => {
                         return (
@@ -889,6 +886,7 @@ const ProfileInfomation = (props) => {
                             </Grid>
                         );
                     })}
+
                 {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
                         <TextFieldDefault
@@ -896,27 +894,12 @@ const ProfileInfomation = (props) => {
                             title={t('ho_so_ngan_sach_lien_quan')}
                             placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
                             control={control}
-                            name="fund_info"
+                            name='fund_info'
                             disabled={isReadOnly}
                             handleOnBlur={handleOnBlur}
                             requireSignal
-                            // handleOnChange={(_,val)=>onChangeSearch({fieldName:"fund_info",inputValue:val})}
                             error={_.get(errors, 'fund_info', '')}
                         />
-                        {/* <SelectFieldDefault
-              isNoLabel={false}
-              label="Hồ sơ liên quan"
-              placeholder="Mã hồ sơ"
-              control={control}
-              name="fund_info"
-              onChangeSearch={_.debounce(onChangeSearch, 100)}
-              handleChange={(event) => {
-                handleChangeFilterProfile('fund_info', event);
-              }}
-              dataOption={listBudgetRecordsSearch}
-              isSearching={isSearching}
-              isDisable={isReadOnly}
-            /> */}
                     </Grid>
                 ) : !id && isFund ? (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
@@ -925,85 +908,62 @@ const ProfileInfomation = (props) => {
                             title={t('ho_so_ngan_sach_lien_quan')}
                             placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
                             control={control}
-                            name="fund_info"
+                            name='fund_info'
                             disabled={isReadOnly}
                             handleOnBlur={handleOnBlur}
                             requireSignal
                             error={_.get(errors, 'fund_info', '')}
-                            // handleOnChange={(_,val)=>onChangeSearch({fieldName:"fund_info",inputValue:val})}
                             isSuggest={true}
                             titleSuggest={t(
                                 'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
                             )}
                         />
-                        {/* <SelectFieldDefault
-              isNoLabel={false}
-              label="Hồ sơ liên quan (không bắt buộc)"
-              placeholder="Mã hồ sơ"
-              control={control}
-              name="fund_info"
-              onChangeSearch={_.debounce(onChangeSearch, 100)}
-              handleChange={(event) => {
-                handleChangeFilterProfile('fund_info', event);
-              }}
-              dataOption={listBudgetRecordsSearch}
-              isSearching={isSearching}
-              isDisable={isReadOnly}
-            /> */}
                     </Grid>
                 ) : null}
             </Grid>
-            {
-                isShowCheckBox && 
+
+            {isShowCheckBox && (
                 <FormControlLabel
                     className={classes.checkedCustom}
                     control={
-                            <Checkbox
-                            icon={<img src={borderCheckBox} alt="" />}
-                            checkedIcon={<img src={iconChecked} alt="" />}
+                        <Checkbox
+                            icon={<img src={borderCheckBox} alt='' />}
+                            checkedIcon={<img src={iconChecked} alt='' />}
                             checked={isChecked}
-                            />
+                        />
                     }
                     label={t('Giá trị trước/ sau thuế')}
                     onChange={() => setIsChecked(!isChecked)}
                 />
-            }
+            )}
             <Grid item container className={classes.listInfomation}>
                 {isChecked && (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
-                        {/* <TextFieldDefault
-                            isNoLabel={false}
+                        <NumericInputField
                             title='Giá trị trước thuế'
                             placeholder='Nhập giá trị sau thuế'
+                            requireSignal
                             control={control}
-                            name='pre_tax_value'
+                            type='number'
+                            name={'pre_tax_value'}
+                            isInteger
+                            decimalPlaces={0}
                             disabled={isReadOnly}
-                        /> */}
-                        <NumericInputField
-                          title='Giá trị trước thuế'
-                          placeholder='Nhập giá trị sau thuế'
-                          requireSignal
-                          control={control}
-                          type="number"
-                          name={'pre_tax_value'}
-                          isInteger
-                          decimalPlaces={0}
-                          disabled={isReadOnly}
                         />
                     </Grid>
                 )}
                 {isChecked && (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
                         <NumericInputField
-                          title='Giá trị sau thuế'
-                          placeholder='Nhập giá trị sau thuế'
-                          requireSignal
-                          control={control}
-                          type="number"
-                          name={'after_tax_value'}
-                          isInteger
-                          decimalPlaces={0}
-                          disabled={isReadOnly}
+                            title='Giá trị sau thuế'
+                            placeholder='Nhập giá trị sau thuế'
+                            requireSignal
+                            control={control}
+                            type='number'
+                            name={'after_tax_value'}
+                            isInteger
+                            decimalPlaces={0}
+                            disabled={isReadOnly}
                         />
                     </Grid>
                 )}
@@ -1012,31 +972,16 @@ const ProfileInfomation = (props) => {
                 <Grid item container className={classes.listInfomation}>
                     <Grid md={4} xs={12}>
                         <Box className={classes.boxSelect}>
-                            {/* <SelectFieldDefault
-                                require
-                                placeholder="Chọn đơn vị phê duyệt"
-                                label="Đơn vị phê duyệt"
-                                handleChange={handleChangeDepartment}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                isSearching={isSearching}
-                                control={control}
-                                dataOption={isSearching ? [] : listViewDepartments}
-                                name="department_id"
-                                error={_.get(errors, 'department_id', '')}
-                                isDisable={isReadOnly}
-                                id="department_id"
-                                readOnly={getValues('type_id')?.value && getValues('category_id')?.value ? false : true}
-                            /> */}
                             <DepartmentSelectComponent
                                 require
                                 placeholder={t('chon_don_vi_phe_duyet')}
                                 label={t('don_vi_phe_duyet')}
                                 handleChange={handleChangeDepartment}
                                 control={control}
-                                name="department_id"
+                                name='department_id'
                                 error={_.get(errors, 'department_id', '')}
                                 isDisable={isReadOnly}
-                                id="department_id"
+                                id='department_id'
                                 readOnly={
                                     getValues('type_id')?.value && getValues('category_id')?.value
                                         ? false
@@ -1061,17 +1006,17 @@ const ProfileInfomation = (props) => {
                                 dataOption={isSearchingUser ? [] : listOptionsUserAssign}
                                 onChangeSearch={_.debounce(onChangeSearchUser, 100)}
                                 isSearching={isSearchingUser}
-                                name="user_id"
+                                name='user_id'
                                 error={_.get(errors, 'user_id', '')}
                                 isDisable={true}
-                                id="user_id"
+                                id='user_id'
                             />
                         </Box>
                     </Grid>
                     <Grid md={4} xs={12}>
                         <Box className={classes.boxSelectDateLine}>
                             <DatePickerHelper
-                                id="deadline_date"
+                                id='deadline_date'
                                 require
                                 requireSignal
                                 isNoLabel={false}
@@ -1079,7 +1024,7 @@ const ProfileInfomation = (props) => {
                                 title={t('dead_line_yeu_cau')}
                                 control={control}
                                 // handleChangeDate={(e) =>handleChangeDeadline(e)}
-                                name="deadline_date"
+                                name='deadline_date'
                                 error={_.get(errors, 'deadline_date', '')}
                                 selectTimeStamp
                                 defaultValue={getValues().deadline_date}
@@ -1097,7 +1042,7 @@ const ProfileInfomation = (props) => {
                             title={t('PO Code')}
                             placeholder={t('Nhập mã PO')}
                             control={control}
-                            name="po_code"
+                            name='po_code'
                             require={isRequirePOCode}
                             error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
                             isDisable={isLoadingPOCode || isReadOnly}

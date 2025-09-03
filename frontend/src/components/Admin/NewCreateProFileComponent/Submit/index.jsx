@@ -42,33 +42,33 @@ const Submit = (props) => {
     const [activeImpact, setActiveImpact] = useState('1');
     const [activeUrgency, setActiveUrgency] = useState('1');
     const detailWork = useSelector((state) => state?.work?.dataWorkDetailNewV2);
-    const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
-    const dataSearch = useSelector((state) => state.search.dataSearch);
-    const statusSearch = useSelector((state) => state.search.status);
+    // const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
+    // const dataSearch = useSelector((state) => state.search.dataSearch);
+    // const statusSearch = useSelector((state) => state.search.status);
     // list phòng ban
     const listDepartment = useSelector((state) => state.department.dataListDepartment) || [];
-    const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
-    const listConvertDataSearchDepartment =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-            ? convertDataListDescription(dataSearch)
-            : listConvertDepartment;
+    // const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
+    // const listConvertDataSearchDepartment =
+    //     !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
+    //         ? convertDataListDescription(dataSearch)
+    //         : listConvertDepartment;
     // list chủ trì
     const listUserDepartment = useSelector((state) => state.department.dataListUser);
     const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
         ? convertDataListDetail(listUserDepartment, true)
         : [];
-    const listConvertDataSearchPersonnelSUser =
-        !_.isEmpty(dataSearch) && statusSearch.isSearchUser
-            ? convertDataListDetail(dataSearch, true)
-            : listConvertUserDepartment;
+    // const listConvertDataSearchPersonnelSUser =
+    //     !_.isEmpty(dataSearch) && statusSearch.isSearchUser
+    //         ? convertDataListDetail(dataSearch, true)
+    //         : listConvertUserDepartment;
 
     //list ưu tiên
-    const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
+    // const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
 
-    const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
+    // const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
     // list quan trọng
     const listImpactConfig = useSelector((state) => state.config.dataImpactConfig);
-    const listImpactCovert = convertProperty(listImpactConfig, 'impact');
+    // const listImpactCovert = convertProperty(listImpactConfig, 'impact');
 
     const handleUrgency = (index, item) => {
         if (isNotReadyEdit) return;
@@ -107,101 +107,139 @@ const Submit = (props) => {
         }
     };
 
+    // console.log('getValues', getValues('service_id'));
+    // console.log('type_id', getValues('type_id'));
+
+    const listDefaultUrgency = [
+        {
+            id: 1,
+            value: '1',
+            label: 'Mức độ ưu tiên - Thấp',
+        },
+        {
+            id: 2,
+            value: '2',
+            label: 'Mức độ ưu tiên - Thường',
+        },
+        {
+            id: 3,
+            value: '3',
+            label: 'Mức độ ưu tiên - Cao',
+        },
+        {
+            id: 4,
+            value: '4',
+            label: 'Mức độ ưu tiên - Rất cao',
+        },
+    ];
+    const listDefaultImpact = [
+        {
+            id: 1,
+            value: '1',
+            label: 'Mức độ quan trọng - Thông thường',
+        },
+        {
+            id: 2,
+            value: '2',
+            label: 'Mức độ quan trọng - Quan trọng',
+        },
+        {
+            id: 3,
+            value: '3',
+            label: 'Mức độ quan trọng - Rất quan trọng',
+        },
+    ];
+
     return (
-        <>
-            {getValues('service_id') && getValues('type_id') && (
-                <Box className={classes.root}>
-                    {/* <Typography className={classes.heading}>Trình Hộ</Typography> */}
-                    {/* <Grid item container className={classes.listInfomation}> */}
+        <Box className={classes.root}>
+            <Typography
+                style={{
+                    fontWeight: 600,
+                    fontSize: '20px',
+                    lineHeight: '140%',
+                    letterSpacing: '0px',
+                    color: '#151515',
+                }}
+            >
+                {t('thong_tin_bo_sung_cms')}
+            </Typography>
+            <Grid className={classes.listGroup}>
+                <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
+                <Grid xs={12} className={classes.gridGroup}>
+                    <Box className={classes.group}>
+                        {listDefaultUrgency?.length > 0 &&
+                            listDefaultUrgency.map((item, index) => {
+                                const active = item?.value === activeUrgency;
+                                const styleActive = {
+                                    background: '#ffffff',
+                                    color: '#005FAF',
+                                    border: '1px solid #005FAF',
+                                };
 
-                    {/* <Grid md={4} xs={12}>
-          <Box className={classes.boxSelect}>
-            <SelectFieldDefault
-              require
-              placeholder="Chọn người chủ trì"
-              handleChange={(event) =>
-                handleChangeFilterProfile('s_user_id', event)
-              }
-              control={control}
-              dataOption={
-                isSearching ? [] : listConvertDataSearchPersonnelSUser
-              }
-              onChangeSearch={_.debounce(onChangeSearch, 100)}
-              isSearching={isSearching}
-              label="Người chủ trì"
-              name="s_user_id"
-              error={_.get(errors, 's_user_id', '')}
-            />
-          </Box>
-        </Grid>
-        <Grid md={4} xs={12}></Grid>
-      </Grid> */}
-                    <Grid item container className={classes.listGroup}>
-                        <Grid md={4} xs={12} className={classes.gridGroup}>
-                            <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
-                            <Box className={classes.group}>
-                                {Array.isArray(listUrgencyConvert) &&
-                                    listUrgencyConvert.length > 0 &&
-                                    listUrgencyConvert.map((item, index) => {
-                                        const active = item?.value === activeUrgency;
-                                        const styleActive = {
-                                            background: 'rgba(109, 160, 255, 0.2)',
-                                            color: '#2068F6',
-                                        };
-                                        return (
-                                            <Button
-                                                disabled={isNotReadyEdit}
-                                                key={`urgency-${index}`}
-                                                variant="contained"
-                                                className={classes.Button}
-                                                style={active ? styleActive : {}}
-                                                onClick={() => handleUrgency(index, item)}
-                                            >
-                                                {active && <img src={icons.iconAccept} alt="" />}
-                                                {item?.label && item?.label.split('-')?.length > 1
-                                                    ? item.label.split('-')[1]
-                                                    : ''}
-                                            </Button>
-                                        );
-                                    })}
-                            </Box>
-                        </Grid>
-                        <Grid md={8} xs={12} className={classes.gridGroup}>
-                            <Typography className={classes.title}>
-                                {t('muc_do_quan_trong')}
-                            </Typography>
-                            <Box className={classes.group}>
-                                {Array.isArray(listImpactCovert) &&
-                                    listImpactCovert.length > 0 &&
-                                    listImpactCovert.map((item, index) => {
-                                        const active = item?.value === activeImpact;
-                                        const styleActive = {
-                                            background: 'rgba(109, 160, 255, 0.2)',
-                                            color: '#2068F6',
-                                        };
+                                return (
+                                    <Button
+                                        disabled={isNotReadyEdit}
+                                        key={`urgency-${index}`}
+                                        variant='contained'
+                                        className={classes.Button}
+                                        style={
+                                            active
+                                                ? styleActive
+                                                : {
+                                                      background: '#ffffff',
+                                                      border: '1px solid #E3E3E3',
+                                                  }
+                                        }
+                                        onClick={() => handleUrgency(index, item)}
+                                    >
+                                        {active && <img src={icons.iconAccept} alt='' />}
+                                        {item?.label && item?.label.split('-')?.length > 1
+                                            ? item.label.split('-')[1]
+                                            : ''}
+                                    </Button>
+                                );
+                            })}
+                    </Box>
+                </Grid>
+                <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
+                    <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
+                    <Box className={classes.group}>
+                        {listDefaultImpact?.length > 0 &&
+                            listDefaultImpact.map((item, index) => {
+                                const active = item?.value === activeImpact;
+                                const styleActive = {
+                                    background: '#ffffff',
+                                    color: '#005FAF',
+                                    border: '1px solid #005FAF',
+                                };
 
-                                        return (
-                                            <Button
-                                                disabled={isNotReadyEdit}
-                                                key={`impact-${index}`}
-                                                variant="contained"
-                                                className={classes.Button}
-                                                style={active ? styleActive : {}}
-                                                onClick={() => handleImpact(index, item)}
-                                            >
-                                                {active && <img src={icons.iconAccept} alt="" />}
-                                                {item?.label && item.label.split('-')?.length > 1
-                                                    ? item.label.split('-')[1]
-                                                    : ''}
-                                            </Button>
-                                        );
-                                    })}
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Box>
-            )}
-        </>
+                                return (
+                                    <Button
+                                        disabled={isNotReadyEdit}
+                                        key={`impact-${index}`}
+                                        variant='contained'
+                                        className={classes.Button}
+                                        style={
+                                            active
+                                                ? styleActive
+                                                : {
+                                                      background: '#ffffff',
+                                                      border: '1px solid #E3E3E3',
+                                                  }
+                                        }
+                                        onClick={() => handleImpact(index, item)}
+                                    >
+                                        {active && <img src={icons.iconAccept} alt='' />}
+                                        {item?.label && item.label.split('-')?.length > 1
+                                            ? item.label.split('-')[1]
+                                            : ''}
+                                    </Button>
+                                );
+                            })}
+                    </Box>
+                </Grid>
+            </Grid>
+        </Box>
     );
 };
 

@@ -72,7 +72,7 @@ function Additional(props) {
                             isSearching={isSearching}
                             control={control}
                             dataOption={isSearching ? [] : listConvertDataSearchDepartment}
-                            name="partner_department_id"
+                            name='partner_department_id'
                             disabled={true}
                             isDisable={true}
                         />
