@@ -520,7 +520,8 @@ const CreateNewsComponent = (props) => {
         setIsLoading(true);
         const tempDataSubmit = {...dataSubmit};
         if(id) {
-            const isNewImg = !tempDataSubmit.slideshow[0].startsWith('http');
+            const firstSlide = tempDataSubmit?.slideshow?.[0];
+            const isNewImg = firstSlide && typeof firstSlide === 'string' && !firstSlide.startsWith('http');
             if(isNewImg) {
                 tempDataSubmit.slideshow = {
                     uploaded: [],
@@ -528,6 +529,7 @@ const CreateNewsComponent = (props) => {
                 }
             }
         }
+        console.log('id', id)
         let data = {
             login: userInfo.login,
             params: {
@@ -539,6 +541,7 @@ const CreateNewsComponent = (props) => {
                 },
             },
         };
+        console.log('data', data)
         if (id) {
             data.params.id = +id;
         } else {
@@ -1070,6 +1073,8 @@ const CreateNewsComponent = (props) => {
                             type='submit'
                             onClick={() => {
                                 setValue('type', '');
+                                console.log(getValues())
+                                console.log(errors)
                             }}
                         >
                             {id && !isView ? 'Cập nhật' : t('luu_ban_nhap')}

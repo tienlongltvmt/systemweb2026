@@ -277,6 +277,7 @@ const ListNewsComponent = (props) => {
             MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('thanh_cong')
           );
           closeDialog(true);
+          setSelected([]);
         } else {
           toastFail(
             MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('khong_thanh_cong')
@@ -655,7 +656,6 @@ const ListNewsComponent = (props) => {
   const closeDialog = (action) => {
     setVisibleDialog(false);
     setTypeDialog('');
-    setSelected([]);
     action && handleGetList(payload);
   };
   const handleActionsWork = (key) => {

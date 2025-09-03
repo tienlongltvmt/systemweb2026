@@ -1,4 +1,3 @@
-import PageComponent from '@commons/PageComponent';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -44,6 +43,8 @@ import UrgencyImpact from './UrgencyImpact';
 import useStyles from './styles';
 import validate from './validate';
 import _ from 'lodash';
+import PageComponent from '@helpers/PageComponent';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 export const tabKeys = {
     cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
@@ -116,6 +117,12 @@ function Detail(props) {
     const { state } = location;
     // Param dùng trong redirect tư công việc chung
     const params = queryString.parse(location?.search);
+
+    dispatch(settingCommonAction.setBreadcrumb([
+      { label: 'EWH', path: '/' },
+      { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
+      { label: 'Tra cứu công việc', path: PATH_ROUTE.detailRequestNew }
+    ]));
 
     const isCheckProfilePage =
         location.pathname?.split('/')[2] === 'view-check-profile' ? true : false;
@@ -733,7 +740,7 @@ function Detail(props) {
 
 
     return (
-        <PageComponent onClickSave={onClickSave} handleSubmit={handleSubmit}>
+        <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
             <LoadingHelper
                 openDialog={isLoadingGetData || workStatus?.isLoading}
                 onCloseDialog={() => setIsLoadingGetData(false)}
