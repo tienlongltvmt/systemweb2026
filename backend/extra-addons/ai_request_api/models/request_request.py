@@ -1352,12 +1352,13 @@ class RequestRequest(models.Model):
         lang = get_lang(self.env)
         if (self.waiting_done or self.closed or self.refuse_done) and not self.wkf_request:
             date_modified = lang.get_format_datetime_for_api(
-                self.wait_done_datetime if self.wait_done_datetime else self.date_moved, type='datetime_format')
+                self.wait_done_datetime if self.wait_done_datetime else self.date_moved, type='datetime_format') or ''
+
         elif self.closed and self.wkf_request:
-            date_modified = lang.get_format_datetime_for_api(self.actual_completion_date, type='datetime_format')
+            date_modified = lang.get_format_datetime_for_api(self.actual_completion_date, type='datetime_format') or ''
         elif self.flag_reject:
             date_modified = lang.get_format_datetime_for_api(
-                self.datetime_reject if self.datetime_reject else self.date_moved, type='datetime_format')
+                self.datetime_reject if self.datetime_reject else self.date_moved, type='datetime_format') or ''
         else:
             date_modified = ''
         return date_modified

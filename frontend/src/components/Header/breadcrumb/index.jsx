@@ -18,14 +18,6 @@ const Breadcrumb = ({ items = [], onItemClick }) => {
     }
   };
 
-  const isActiveItem = (item, index) => {
-    if (item.path) {
-      return location.pathname === item.path;
-    }
-    // if no path, the last item will be active
-    return index === items.length - 1;
-  };
-
   return (
     <Box className={classes.breadcrumbContainer}>
       {
@@ -44,7 +36,7 @@ const Breadcrumb = ({ items = [], onItemClick }) => {
           <React.Fragment key={index}>
             <Typography
               className={`${classes.breadcrumbItem} ${
-                isActiveItem(item, index) ? classes.activeItem : classes.inactiveItem
+                items.length - 1 == index ? classes.activeItem : classes.inactiveItem
               }`}
               onClick={() => handleItemClick(item, index)}
               style={{ cursor: item.path || onItemClick ? 'pointer' : 'default' }}

@@ -34,12 +34,13 @@ export default makeStyles((theme) => ({
         flexDirection: 'rows',
         float: 'right',
         fontSize: 14,
-        fontWeight: 400,
+        fontWeight: 500,
         cursor: 'pointer',
-        color: '#000000',
-        '&:hover': {
-            color: '#4A90E2',
-        },
+        lineHeight: '150%',
+        color: '#006FEE',
+        // '&:hover': {
+        //     color: '#4A90E2',
+        // },
         justifyContent: 'flex-end',
     },
     workAmount: {
@@ -92,7 +93,7 @@ export default makeStyles((theme) => ({
     '@media(max-width:600px)': {
         boxLinkHelper: {
             justifyContent: 'start',
-            marginTop:8
+            marginTop: 8,
         },
         linkPopOver: {
             justifyContent: 'start',

@@ -19,6 +19,7 @@ import useStyles from './styles';
 import { icons } from '@assets/index';
 import Button from '@newCommon/Button';
 import { colors } from '@constants/colors';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const HeaderSearchComponent = (props) => {
   const {
@@ -44,12 +45,16 @@ const HeaderSearchComponent = (props) => {
   const responseSelectMax1800 = window.innerWidth < 1800;
   // State cho popup filter
   const [anchorEl, setAnchorEl] = useState(null);
+  const [optionsSelectFieldListNews, setOptionsSelectFieldListNews] = useState([]);
+  const [optionsSelectFieldListNewsAdvanced, setOptionsSelectFieldListNewsAdvanced] = useState([]);
   const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
   const [flags, setFlags] = useState({
     isExportExcel: false,
     isDelete: false,
     isCreate: false
   });
+  const { isTablet } = useGetWindowSize();
+  const isSmTablet = window.innerWidth < 900;
 
   function getFlags(data) {
     const codes = data.map(item => item.code);
@@ -77,64 +82,123 @@ const HeaderSearchComponent = (props) => {
       label: t('khong_noi_bat'),
     },
   ];
-  const optionsSelectFieldListNews = [
-    {
-      id: 1,
-      data: 'listkindNews',
-      label: t('nhom_tin'),
-      placeholder: t('chon_nhom_tin'),
-      key: 'filter_kind_of_news',
-      isSearch: true,
-      widthElement: 200,
-    },
-    {
-      id: 2,
-      data: 'listStateNews',
-      label: t('trang_thai'),
-      placeholder: t('chon_trang_thai'),
-      key: 'filter_state',
-      isSearch: true,
-      widthElement: 200,
-    },
-    {
-      id: 3,
-      data: 'listStatusNews',
-      label: t('tinh_trang'),
-      placeholder: t('chon_tinh_trang'),
-      key: 'filter_status',
-      isSearch: true,
-      widthElement: 200,
-    },
-  ];
 
-  const optionsSelectFieldListNewsAdvanced = [
-
-    {
-      id: 4,
-      data: listHotNews,
-      label: t('trang_thai_noi_bat'),
-      placeholder: t('chon_trang_thai_noi_bat'),
-      key: 'filter_hot_news',
-      isSearch: false,
-      widthElement: 200,
-    },
-    {
-      id: 6,
-      data: [],
-      label: t('ngay_tao'),
-      placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
-      isSearch: false,
-      key: 'date_created',
-    },
-    {
-      id: 7,
-      data: [],
-      label: t('ngay_dang'),
-      placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
-      isSearch: false,
-      key: 'date_submit',
-    },
-  ];
+  useEffect(() => {
+    setOptionsSelectFieldListNews(isTablet ? []
+      :
+      [
+        {
+          id: 1,
+          data: 'listkindNews',
+          label: t('nhom_tin'),
+          placeholder: t('chon_nhom_tin'),
+          key: 'filter_kind_of_news',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 2,
+          data: 'listStateNews',
+          label: t('trang_thai'),
+          placeholder: t('chon_trang_thai'),
+          key: 'filter_state',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 3,
+          data: 'listStatusNews',
+          label: t('tinh_trang'),
+          placeholder: t('chon_tinh_trang'),
+          key: 'filter_status',
+          isSearch: true,
+          widthElement: 200,
+        },
+      ]);
+    setOptionsSelectFieldListNewsAdvanced(
+      isTablet ? [
+        {
+          id: 1,
+          data: 'listkindNews',
+          label: t('nhom_tin'),
+          placeholder: t('chon_nhom_tin'),
+          key: 'filter_kind_of_news',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 2,
+          data: 'listStateNews',
+          label: t('trang_thai'),
+          placeholder: t('chon_trang_thai'),
+          key: 'filter_state',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 3,
+          data: 'listStatusNews',
+          label: t('tinh_trang'),
+          placeholder: t('chon_tinh_trang'),
+          key: 'filter_status',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 4,
+          data: listHotNews,
+          label: t('trang_thai_noi_bat'),
+          placeholder: t('chon_trang_thai_noi_bat'),
+          key: 'filter_hot_news',
+          isSearch: false,
+          widthElement: 200,
+        },
+        {
+          id: 6,
+          data: [],
+          label: t('ngay_tao'),
+          placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+          isSearch: false,
+          key: 'date_created',
+        },
+        {
+          id: 7,
+          data: [],
+          label: t('ngay_dang'),
+          placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+          isSearch: false,
+          key: 'date_submit',
+        },
+      ]
+        :
+        [
+          {
+            id: 4,
+            data: listHotNews,
+            label: t('trang_thai_noi_bat'),
+            placeholder: t('chon_trang_thai_noi_bat'),
+            key: 'filter_hot_news',
+            isSearch: false,
+            widthElement: 200,
+          },
+          {
+            id: 6,
+            data: [],
+            label: t('ngay_tao'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+            isSearch: false,
+            key: 'date_created',
+          },
+          {
+            id: 7,
+            data: [],
+            label: t('ngay_dang'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+            isSearch: false,
+            key: 'date_submit',
+          },
+        ]);
+  }, [isTablet]);
 
   //state
   const [listSelect, setListSelect] = useState([]);
@@ -153,29 +217,29 @@ const HeaderSearchComponent = (props) => {
   const [listKindNewsNoSearch, setListKindNewsNoSearch] = useState([]);
   const [listUserNewsNoSearch, setListUserNewsNoSearch] = useState([]);
   const [isShowAdvancedSearch, setIsShowAdvancedSearch] = useState(false);
-  
+
   // Hàm tính toán số lượng filter đã được áp dụng
   const getActiveFilterCount = () => {
     let count = 0;
-    
+
     // Kiểm tra filter_hot_news
     if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '') {
       count++;
     }
-    
+
     // Kiểm tra date_created
     if (filterWork?.date_created && filterWork.date_created !== '' && filterWork.date_created !== null) {
       count++;
     }
-    
+
     // Kiểm tra date_submit
     if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
       count++;
     }
-    
+
     return count;
   };
-  
+
   //selector
   const listNewsState = dataNewsState;
   const listNewsStatus = dataNewsStatus;
@@ -186,7 +250,7 @@ const HeaderSearchComponent = (props) => {
 
   useEffect(() => {
     handleDefaultOption();
-  }, []);
+  }, [optionsSelectFieldListNews]);
 
   // useEffect(()=>{
   //     handleDataSearchApi();
@@ -540,13 +604,13 @@ const HeaderSearchComponent = (props) => {
 
   return (
     <div className={classes.headerContainer}>
-      <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>
+      {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
         <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
-          <div style={{ width: responseSelectMax1800 ? '23%' : '' }}>
+          <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
-                label={'tên bài viết'}
+                label={isTablet ? '' : 'Tên bài viết'}
                 showSearchIcon={true}
                 placeholder={'Tên bài viết/ Tác giả '}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
@@ -633,29 +697,39 @@ const HeaderSearchComponent = (props) => {
             onClick={handleFilterClick}
             style={{ cursor: 'pointer' }}
           />
-          <Button onClick={onClickSearch} size='small' width={109}>
+          <Button onClick={() => {
+            onClickSearch();
+          }} size='small' width={109}>
             <p className={classes.textSearchButton}>Tìm kiếm</p>
           </Button>
         </div>
 
         {/* Popup Filter */}
         <Popover
+          anchorReference={isSmTablet ? 'anchorPosition' : undefined}
           open={isFilterPopupOpen}
           anchorEl={anchorEl}
           onClose={handleFilterClose}
-          anchorOrigin={{
+          anchorPosition={isSmTablet ? {
+            top: 137,
+            left: 80,
+          } : undefined}
+          anchorOrigin={isSmTablet ?
+            undefined
+            :
+            {
             vertical: 'bottom',
             horizontal: 'right',
           }}
           transformOrigin={{
             vertical: 'top',
-            horizontal: 'right',
+            horizontal: isSmTablet ? 'left' : 'right',
           }}
           minWidth={200}
           marginTop={8}
-          paperPadding="24px"
+          paperPadding={isTablet ? '16px' : '24px'}
         >
-          <div style={{
+          <div className={classes.popoverContainer} style={{
             display: 'flex',
             flexDirection: 'column',
             gap: 16,
@@ -672,6 +746,7 @@ const HeaderSearchComponent = (props) => {
                     getValueRangeDate={handleChangeFilterWork}
                     txtPlaceHolder={item?.placeholder}
                     valueDate={filterWork[item?.key] || null}
+                    width={isTablet ? 302 : 311.75}
                   />
                 </div>
               ) : item?.isSearch ? (
@@ -689,7 +764,7 @@ const HeaderSearchComponent = (props) => {
                     onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
                     isLoading={isLoadingSearch}
                     isSearchable={true}
-                    width={311.75}
+                    width={isTablet ? 302 : 311.75}
                     height={40}
                   />
                 </div>
@@ -710,13 +785,28 @@ const HeaderSearchComponent = (props) => {
                       filterWork[item?.key]
                     )}
                     isSearchable={false}
-                    width={311.75}
+                    width={isTablet ? 302 : 311.75}
                     height={40}
                   />
                 </div>
               )
             )}
-            <div className={classes.boxButtonFilter}>
+            {
+              !isTablet && <div className={classes.boxButtonFilter}>
+                <Button size='small' variant='outline' width={105} onClick={onClickReset}>
+                  <p className={classes.textSearchButton}>Làm mới</p>
+                </Button>
+                <Button size='small' width={105} onClick={() => {
+                  onClickSearch();
+                  handleFilterClose();
+                }}>
+                  <p className={classes.textSearchButton}>Áp dụng</p>
+                </Button>
+              </div>
+            }
+          </div>
+          {
+            isTablet && <div className={classes.boxButtonFilter}>
               <Button size='small' variant='outline' width={105} onClick={onClickReset}>
                 <p className={classes.textSearchButton}>Làm mới</p>
               </Button>
@@ -727,7 +817,7 @@ const HeaderSearchComponent = (props) => {
                 <p className={classes.textSearchButton}>Áp dụng</p>
               </Button>
             </div>
-          </div>
+          }
         </Popover>
 
       </Grid>
@@ -766,20 +856,23 @@ const HeaderSearchComponent = (props) => {
                   backgroundColor={colors.brandMainC800}
                   textColor={colors.white}
                   onClick={() => handleAction(dataButtons.find(item => item.code === 'delete'))}
-                  width={114}>
+                  width={isTablet ? 68 : 114}>
                   <div className={classes.containerButton}>
                     <img width={24} height={24} src={icons.trashBinTrash} alt='trashBinTrash' />
-                    <p className={classes.textButton}>Xóa</p>
+                    {!isTablet && <p className={classes.textButton}>Xóa</p>}
                   </div>
                 </Button>
               )}
 
               <Button
                 onClick={() => handleAction(dataButtons.find(item => item.code === 'approve'))}
-              size={'xlarge'} textColor={colors.white} backgroundColor={colors.brandSecondC800} width={210}>
+                size={'xlarge'}
+                textColor={colors.white}
+                backgroundColor={colors.brandSecondC800}
+                width={isTablet ? 68 : 210}>
                 <div className={classes.containerButton}>
                   <img width={24} height={24} src={icons.checkRead} alt='checkRead' />
-                  <p className={classes.textButton}>Phê duyệt tất cả</p>
+                  {!isTablet && <p className={classes.textButton}>Phê duyệt tất cả</p>}
                 </div>
               </Button>
             </>
@@ -787,18 +880,18 @@ const HeaderSearchComponent = (props) => {
 
         </div>
         <div style={{ display: 'flex', gap: 16 }}>
-          {flags.isExportExcel && <Button size={'xlarge'} variant='outline' width={148}
+          {flags.isExportExcel && <Button size={'xlarge'} variant='outline' width={isTablet ? 68 : 148}
             onClick={() => handleAction(dataButtons.find(item => item.code === 'export_excel'))}>
             <div className={classes.containerButton}>
               <img width={24} height={24} src={icons.fileXcel} alt='fileXcel' />
-              <p className={classes.textButton}>Tải excel</p>
+              {!isTablet && <p className={classes.textButton}>Xuất excel</p>}
             </div>
           </Button>}
-          {flags.isCreate && <Button size={'xlarge'} width={161}
+          {flags.isCreate && <Button size={'xlarge'} width={isTablet ? 68 : 161}
             onClick={() => handleAction(dataButtons.find(item => item.code === 'create'))}>
             <div className={classes.containerButton}>
               <img width={24} height={24} src={icons.plus} alt='plus' />
-              <p className={classes.textButton}>Thêm mới</p>
+              {!isTablet && <p className={classes.textButton}>Thêm mới</p>}
             </div>
           </Button>}
         </div>

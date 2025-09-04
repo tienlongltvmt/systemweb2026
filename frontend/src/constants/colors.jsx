@@ -81,5 +81,8 @@ export const colors = {
     brandMainC600: '#7C8694',
     brandSecondC800: '#337FBF',
     brandTooltip: '#005FAF66',
-    redC1: '#EE0000'
+    redC1: '#EE0000',
+    brandMainC100: '#EAEBEE',
+    systemOrange: '#EE6300',
+    systemLightOrange: '#FFF0E4'
 };

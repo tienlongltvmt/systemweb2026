@@ -14,7 +14,7 @@ const styleBoxStatus = {
 };
 export default makeStyles((theme) => ({
     root: {
-        marginBottom: 64,
+        backgroundColor: colors.white,
         // overflow: 'auto',
         // height: 'calc(100vh - 128px)',
         overflow: 'hidden',
@@ -77,9 +77,7 @@ export default makeStyles((theme) => ({
         left: 0,
         padding: '0 24px',
         paddingLeft: 288,
-        height: 60,
-        minHeight: 60,
-        maxHeight: 60,
+        height: 100,
         gap: 24,
         display: 'flex',
         justifyContent: 'space-between',

@@ -99,6 +99,9 @@ export default makeStyles((theme) => ({
         width: 'calc(100% - 103px) !important',
         background: colors.brandMainC1000,
         boxShadow: 'none',
+        '@media (max-width: 1025px)': {
+          width: 'calc(100% - 72px) !important',
+        }
     },
     linkButton: {
         textDecoration: 'none',
@@ -174,6 +177,9 @@ export default makeStyles((theme) => ({
         width: 103,
         '& .MuiPaper-root': {
           borderRight: 'none',
+        },
+        '@media (max-width: 1025px)': {
+          width: 72,
         }
     },
     toolbar: {
@@ -184,7 +190,12 @@ export default makeStyles((theme) => ({
         ...theme.mixins.toolbar,
         paddingTop: 28,
         paddingLeft: 28,
-        paddingBottom: 60
+        paddingBottom: 60,
+        '@media (max-width: 1025px)': {
+          paddingTop: 20,
+          paddingLeft: 20,
+          paddingBottom: 20,
+        }
     },
     titleListMenu: {
       color: colors.white,

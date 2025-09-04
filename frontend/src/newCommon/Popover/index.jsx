@@ -31,10 +31,7 @@ const Popover = ({
     /** The content to be displayed inside the popover */
     children,
     /** The anchor point for the popover */
-    anchorOrigin = {
-        vertical: 'bottom',
-        horizontal: 'left',
-    },
+    anchorOrigin = undefined,
     /** The transform origin for the popover */
     transformOrigin = {
         vertical: 'top',
@@ -52,6 +49,10 @@ const Popover = ({
     showPaper = true,
     /** Padding for the Paper component when showPaper is true */
     paperPadding = '28px 24px',
+    /** The anchor position for the popover */
+    anchorPosition = undefined,
+    /** The anchor reference for the popover */
+    anchorReference = undefined,
 }) => {
     /**
      * Paper props configuration for the popover
@@ -75,6 +76,8 @@ const Popover = ({
             transformOrigin={transformOrigin}
             PaperProps={paperProps}
             className={clsx('common-popover', className)}
+            anchorPosition={anchorPosition}
+            anchorReference={anchorReference}
         >
             {showPaper ? (
                 <Paper style={{ padding: paperPadding }}>

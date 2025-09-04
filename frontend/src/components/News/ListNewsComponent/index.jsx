@@ -26,8 +26,10 @@ import {
   checkShowMethod,
   handleMessage,
 } from '@components/News/ListNewsComponent/contants';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const ListNewsComponent = (props) => {
+  const { isTablet } = useGetWindowSize();
   const [listSelect, setListSelect] = useState([]);
   const dispatch = useDispatch();
   const history = useHistory();
@@ -110,7 +112,7 @@ const ListNewsComponent = (props) => {
   const dataNews = records;
   const dataButtons = [...buttons, {
     code: 'approve',
-    name: "Phê duyệt tất cả",
+    name: 'Phê duyệt tất cả',
     sequence: 5
   }];
 
@@ -275,6 +277,7 @@ const ListNewsComponent = (props) => {
             MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('thanh_cong')
           );
           closeDialog(true);
+          setSelected([]);
         } else {
           toastFail(
             MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('khong_thanh_cong')
@@ -291,6 +294,10 @@ const ListNewsComponent = (props) => {
       .finally(() => {
         ref.current.onVisible();
       });
+  };
+
+  const handleClickRow = (id) => {
+    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}`, '_blank');
   };
 
   const handleChangePage = (id, type) => {
@@ -553,7 +560,7 @@ const ListNewsComponent = (props) => {
       <TableRow
         className={classes.TableRowData}
         hover
-        onClick={(event) => handleClick(event, item?.id)}
+        onClick={() => handleClickRow(item?.id)}
         role='checkbox'
         aria-checked={isItemSelected}
         tabIndex={-1}
@@ -566,6 +573,7 @@ const ListNewsComponent = (props) => {
               inputProps={{
                 'aria-label': 'select all desserts',
               }}
+              onClick={(event) => handleClick(event, item?.id)}
               labelStyle={{ color: 'white' }}
               iconStyle={{ fill: 'red' }}
               sx={{
@@ -648,11 +656,9 @@ const ListNewsComponent = (props) => {
   const closeDialog = (action) => {
     setVisibleDialog(false);
     setTypeDialog('');
-    setSelected([]);
     action && handleGetList(payload);
   };
   const handleActionsWork = (key) => {
-    console.log(key)
     const ListPopup = ['delete_news', 'public_news', 'undisclosed_news', 'approve_news'];
     if (_.includes(ListPopup, key)) {
       return openDialog(key);
@@ -763,7 +769,7 @@ const ListNewsComponent = (props) => {
 
 
   return (
-    <PageComponent showAll onClickSave={onClickSave}>
+    <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
       <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
       <HeaderSearchComponent
         filterWork={filterWork}
@@ -783,6 +789,7 @@ const ListNewsComponent = (props) => {
       />
       <div style={{ paddingBottom: '33px' }}>
         <TableConfiguration
+          handleClickRow={handleClickRow}
           hasCheckBox={true}
           dataTable={dataNews}
           columns={listSelect}

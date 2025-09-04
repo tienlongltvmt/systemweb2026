@@ -10,7 +10,7 @@ import { icons } from '@assets/index';
 import { Input } from '@material-ui/core';
 
 function RangeDateSelect(props) {
-  const { getValueRangeDate, keyField = 'rangeDate', txtPlaceHolder = 'Thời gian', placeholder, value = ['', ''], valueDate } = props;
+  const { getValueRangeDate, keyField = 'rangeDate', txtPlaceHolder = 'Thời gian', placeholder, value = ['', ''], valueDate, width } = props;
   const classes = useStyles();
   const [values, setValues] = useState([
     '', ''
@@ -47,6 +47,7 @@ function RangeDateSelect(props) {
         render={<DatePickerCustom
           value={valueDate ? valueDate : values}
           placeholder={txtPlaceHolder}
+          width={width}
         />}
       />
     </div>
@@ -55,11 +56,14 @@ function RangeDateSelect(props) {
 export default RangeDateSelect;
 
 const DatePickerCustom = (props) => {
-  const { openCalendar, value, placeholder } = props;
+  const { openCalendar, value, placeholder, width } = props;
   const classes = useStyles();
 
   return (
     <Input className={classes?.containerSelect}
+    style={{
+      width: width ? width : '100%'
+    }}
       disableUnderline={true}
       placeholder={placeholder}
       value={value}

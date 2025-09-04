@@ -60,15 +60,18 @@ function SelectFieldDefault(props) {
     const { t } = useTranslation();
     const isError = Boolean(error);
     const customStyles = {
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
         control: (provided, state) => ({
             ...provided,
             // height: 36,
             minHeight: 36,
-            borderRadius: 10,
-            borderColor: '#D8D8D8 !important',
+            borderRadius: 8,
+            borderColor: '#E3E3E3 ',
             boxShadow: 'none !important',
             '&:hover': {
-                border: '1px solid #D8D8D8',
+                border: '1px solid #B3CFE7',
             },
         }),
         menu: (provided, state) => ({
@@ -184,7 +187,7 @@ function SelectFieldDefault(props) {
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
                         >
-                            <Box display="flex">
+                            <Box display='flex'>
                                 <Typography className={classes.title}>{label}</Typography>
                                 <Typography className={classes.required}> &nbsp;*</Typography>
                             </Box>
@@ -212,7 +215,7 @@ function SelectFieldDefault(props) {
                     // onClick={inputProps.onClick || null}
                     options={isSearching ? [] : dataOption}
                     onInputChange={handleInputChange}
-                    classNamePrefix="select"
+                    classNamePrefix='select'
                     styles={customStyles}
                     autosize
                     menuShouldBlockScroll
@@ -233,7 +236,7 @@ function SelectFieldDefault(props) {
                     placeholder={
                         <>
                             {require && isNoLabel ? (
-                                <Box display="flex">
+                                <Box display='flex'>
                                     <Typography className={classes.titleVertical}>
                                         {placeholder}
                                     </Typography>

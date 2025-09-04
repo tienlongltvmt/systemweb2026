@@ -255,13 +255,13 @@ const TopicTreeSelect = (props) => {
                 className={clsx(classes.contentInput, { [classes.contentInputError]: isError })}
                 placeholder={placeholder}
                 value={valueText}
-                InputProps={{
-                    disableUnderline: true,
-                }}
                 onFocus={handFocus}
                 onChange={handChange}
                 onBlur={handBlur}
                 ref={refText}
+                InputProps={{
+                    disableUnderline: true,
+                }}
             />
             {valueText && selected && (
                 <CloseIcon
