@@ -211,7 +211,7 @@ class InsiderNews(models.Model):
     text_content = fields.Text(compute='_compute_text_content', store=True)
     summary = fields.Text(string='Summary', tracking=True)
     hot_news = fields.Boolean(string='Hot News', default=False, tracking=True)
-    video_news = fields.Boolean(string='Video News', default=False, tracking=True)
+    video_news = fields.Boolean(string='Video News', default=False, tracking=False)
     video_link = fields.Char(string='Video Link', tracking=True)
     avatar = fields.Image(string='Avatar', tracking=True)
     avatar_url = fields.Char(string='Avatar URL')

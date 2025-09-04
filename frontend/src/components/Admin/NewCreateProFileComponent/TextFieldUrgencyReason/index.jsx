@@ -2,28 +2,41 @@ import { TextFieldDefault } from '@helpers/';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useStyles from './styles';
+import * as _ from 'lodash';
 
 const TextFieldUrgencyReason = (props) => {
     const classes = useStyles();
-    const { textDefault = '', handleOnChange, control, disabled, error } = props;
+    const {
+        textDefault = '',
+        handleOnChange,
+        control,
+        disabled,
+        error,
+        style,
+        title,
+        placeholder,
+        isRequire = true,
+        isShowMaxLength = true,
+        name,
+    } = props;
     const { t } = useTranslation();
     return (
-        <div className={classes.divUrgency}>
+        <div style={style} className={classes.divUrgency}>
             <TextFieldDefault
-                title={t('ly_do_khan_cap')}
+                title={title || t('ly_do_khan_cap')}
                 isNoLabel={false}
-                placeholder={t('nhap_ly_do_khan_cap')}
-                name="urgency_reason"
-                idError="urgency_reason"
+                placeholder={placeholder || t('nhap_ly_do_khan_cap')}
+                name={name || 'urgency_reason'}
+                idError={name || 'urgency_reason'}
                 control={control}
                 requireSignal
-                require
+                require={isRequire}
                 handleOnChange={handleOnChange}
-                maxLength={300}
+                maxLength={150}
                 textDefault={textDefault}
-                isCountLength
+                isCountLength={isShowMaxLength}
                 disabled={disabled}
-                error={_.get(error, 'urgency_reason', '')}
+                error={_.get(error, name || 'urgency_reason', '')}
             />
         </div>
     );

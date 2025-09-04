@@ -190,8 +190,6 @@ function NewCreateProFile(props) {
         type_menu: 'cms',
     };
 
-    console.log('typePage, ', typePage);
-
     const handleSearchListFundCode = (val) => {
         dispatch(
             workActions.actionSearchListFundCode({
@@ -1213,15 +1211,8 @@ function NewCreateProFile(props) {
                                         setValue={setValue}
                                         state={state}
                                     /> */}
+                                    {/* max */}
 
-                                    {getValues().isShowReasonUrgency && (
-                                        <TextFieldUrgencyReason
-                                            control={control}
-                                            handleOnChange={() => {}}
-                                            textDefault={getValues().urgency_reason}
-                                            error={errors}
-                                        />
-                                    )}
                                     {typePage === 'schedule' && (
                                         <WorkRepeat
                                             isCreateFrequence={true}
@@ -1305,6 +1296,7 @@ function NewCreateProFile(props) {
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
                             style={{ marginTop: '60px', marginLeft: '10px' }}
                         >
+                            {/* sidebar */}
                             <Submit
                                 control={control}
                                 errors={errors}
@@ -1312,6 +1304,9 @@ function NewCreateProFile(props) {
                                 onChangeSearch={onChangeSearch}
                                 getValues={getValues}
                                 setValue={setValue}
+                                watch={watch}
+                                clearErrors={clearErrors}
+                                handleSearchListFundCode={handleSearchListFundCode}
                                 state={state}
                                 isDisabled={isDisabled}
                                 id={id}

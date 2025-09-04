@@ -13,8 +13,7 @@ import { useTranslation } from 'react-i18next';
 function Additional(props) {
     const { t } = useTranslation();
     const classes = useStyles();
-    const { control, onChangeSearch, handleChangeFilterProfile, isSearching, errors, setValue } =
-        props;
+    const { control, handleChangeFilterProfile, isSearching, setValue, fullWidth = false } = props;
     const processWork = useSelector((state) => state?.work?.dataWorkDetail);
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
@@ -53,7 +52,22 @@ function Additional(props) {
     const handleSetValue = (data) => {
         setValue('partner_department_id', data);
     };
-    return (
+    return fullWidth ? (
+        <Box className={classes.boxSelect}>
+            <SelectFieldDefault
+                readOnly={true}
+                label={t('phong_ban_trinh')}
+                placeholder={t('chon_phong_ban_trinh')}
+                handleChange={(event) => handleChangeFilterProfile('partner_department_id', event)}
+                isSearching={isSearching}
+                control={control}
+                dataOption={isSearching ? [] : listConvertDataSearchDepartment}
+                name='partner_department_id'
+                disabled={true}
+                isDisable={true}
+            />
+        </Box>
+    ) : (
         <Box className={classes.root}>
             {/* <Typography className={classes.heading}>
         Thông tin hồ sơ bổ sung
