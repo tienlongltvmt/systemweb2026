@@ -57,7 +57,7 @@ const InfomationForView = (props) => {
                 <Grid item md={12} xs={12}>
                     <Box className={classes.boxContainerRow}>
                         <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>{t('nhom_chuc_nang')}:</Typography>
+                            <Typography className={classes.titleItem}>Nhóm chức năng:</Typography>
                             <Typography classNames={classes.valueItem}>
                                 {dataSource?.service_id?.name || false}
                             </Typography>

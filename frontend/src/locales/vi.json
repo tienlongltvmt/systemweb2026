@@ -162,7 +162,7 @@
     "danh_sach_template": "Danh sách template",
     "luong_xu_ly": "Luồng xử lý",
     "thong_tin_chung": "Thông tin chung ",
-    "nhom_chuc_nang": "Nhóm chức năng",
+    "nhom_chuc_nang": "Nhóm chức năng/nhiệm vụ",
     "chon_nhom_chuc_nang": "Ban Nhân Sự",
     "chon_chu_de": "Chọn chức năng nhiệm vụ",
     "ma_don_vi_co_so": "Mã đơn vị cơ sở",
@@ -703,10 +703,5 @@
     "loai_ho_so_place": "Chọn loại hồ sơ",
     "bo_phan_van_hanh": "Bộ phận vận hành",
     "thong_tin_bo_sung_cms": "Thông tin bổ sung",
-    "thong_tin_khac": "Thông tin khác",
-    "ly_do_uu_tien_rat_cao": "Lý do ưu tiên Rất cao",
-    "mat_khau_mo_tai_lieu": "Mật khẩu mở tài liệu",
-    "nhap_ly_do_uu_tien_rat_cao": "Nhập lý do ưu tiên Rất cao",
-    "nhap_mat_khau_mo_tai_lieu": "Nhập mật khẩu mở tài liệu",
-    "them_don_vi_nhan_ngan_sach": "Thêm đơn vị nhận ngân sách"
+    "thong_tin_khac": "Thông tin khác"
 }
