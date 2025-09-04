@@ -1,4 +1,3 @@
-import { colors } from '@constants/colors';
 import { makeStyles } from '@material-ui/core/styles';
 
 export default makeStyles((theme) => ({
@@ -12,23 +11,14 @@ export default makeStyles((theme) => ({
        textAlign: 'center',
        gap:4.5,
        cursor:'pointer',
-       marginLeft: 24,
-       marginTop: 0,
-       justifyContent: 'center'
     },
     TextDropList:{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-        gap: 6,
-        cursor: 'pointer',
-        '& p': {
-          fontWeight: 500,
-          fontSize: 14,
-          lineHeight: '150%',
-          letterSpacing: '0px',
-          color: colors.brandSecondC1000
-        }
+        fontFamily: 'Roboto',
+        fontStyle: "normal;",
+        fontWeight: "400",
+        fontSize: "12px;",
+        lineHeight: "14px;",
+        color: "#F29D41"
     },
     count:{
         fontFamily: 'Roboto',
@@ -47,7 +37,7 @@ export default makeStyles((theme) => ({
             fontWeight: "500;",
             fontSize: "14px;",
             lineHeight: "20px;",
-            color: "#222222"
+            color: "#222222;"
         }
     },
 }));
