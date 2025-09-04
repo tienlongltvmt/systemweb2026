@@ -718,5 +718,6 @@
     "rat_cao": "Very High",
     "cao": "High",
     "thuong": "Normal",
-    "thap": "Low"
+    "thap": "Low",
+    "theo_doi_cong_viec": "Follow task"
 }

@@ -31,7 +31,7 @@ function PageComponent(props) {
         noScroll,
         classContent
     } = props;
-    const heightPageDefault = 'calc(100vh - 100px)';
+    const heightPageDefault = window.innerHeight - 100;
     const mt = defaultMarginTop ? '100px' : '0px';
     const classes = useStyles();
     const headerRef = useRef(null);
@@ -46,22 +46,9 @@ function PageComponent(props) {
     if (showFilter) filterHeight = filterRef?.current?.offsetHeight || 0;
     if (showSearchCondition) searchHeight = searchRef?.current?.offsetHeight || 0;
     if (showGroupButtonAction) actionHeight = actionRef?.current?.offsetHeight || 0;
-    const heightPageContentCal =
-        window.innerWidth < 900
-            ? '100%'
-            : showFooter === true
-            ? 'calc(100vh - 300px ' +
-              `- ${headerHeight}px ` +
-              `- ${filterHeight}px ` +
-              `- ${searchHeight}px ` +
-              `- ${actionHeight}px)`
-            : 'calc(100vh - 165px ' +
-              `- ${headerHeight}px ` +
-              `- ${filterHeight}px ` +
-              `- ${searchHeight}px ` +
-              `- ${actionHeight}px)`;
+    const totalComponentHeight = headerHeight + filterHeight + searchHeight + actionHeight;
+    const heightPageContentCal = window.innerHeight - 175 - totalComponentHeight;
 
-    console.log(heightPageContentCal, 'heightPageContentCal');
     return (
         <Paper elevation={0} className={classes.root}>
             <form
@@ -75,7 +62,7 @@ function PageComponent(props) {
                 {isLoading ? (
                     <div
                         sx={{
-                            height: 'calc(100vh - 100px)',
+                            height: '100%',
                             width: '100%',
                             display: 'flex',
                             justifyContent: 'center',
@@ -85,7 +72,7 @@ function PageComponent(props) {
                         <CircularProgress />
                     </div>
                 ) : (
-                    <Box>
+                    <>
                         <Box
                             height={heightPage || heightPageDefault}
                             className={classes.containerPage}
@@ -157,11 +144,11 @@ function PageComponent(props) {
                                     {footer}
                                 </Box>
                             )}
-                            <div className={classes.footerComponentPage}>
-                                <Footer />
-                            </div>
                         </Box>
-                    </Box>
+                        <div className={classes.footerComponentPage}>
+                            <Footer />
+                        </div>
+                    </>
                 )}
             </form>
         </Paper>

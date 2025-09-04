@@ -52,10 +52,10 @@ export const stateWorkOptions = [
 
 // ====== Priority Options ======
 export const primitiOptions = [
-    { id: 1, value: 1, label: 'thap', key: '1' },
-    { id: 1, value: 1, label: 'thuong', key: '2' },
-    { id: 1, value: 1, label: 'cao', key: '3' },
-    { id: 2, value: 2, label: 'rat_cao', key: '4' },
+    { id: 3, value: 3, label: 'thap', key: '3' },
+    { id: 1, value: 1, label: 'thuong', key: '1' },
+    { id: 4, value: 4, label: 'cao', key: '4' },
+    { id: 2, value: 2, label: 'rat_cao', key: '2' },
 ];
 
 // ====== Important Options ======

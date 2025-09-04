@@ -701,26 +701,27 @@ export const showIconUrgency = (key) => {
     switch (key) {
         case '1':
             return {
-                label: 'Thấp',
-                icon: 'lowUrgency',
+                label: 'Thường',
+                icon: 'normalUrgency',
                 value: '1'
             };
         case '2':
             return {
-                label: 'Thường',
-                icon: 'normalUrgency',
+                label: 'Rất cao',
+                icon: 'veryHighUrgency',
                 value: '2'
             };
         case '3':
             return {
-                label: 'Cao',
-                icon: 'highUrgency',
+                label: 'Thấp',
+                icon: 'lowUrgency',
                 value: '3'
             };
+
         case '4':
             return {
-                label: 'Rất cao',
-                icon: 'veryHighUrgency',
+                label: 'Cao',
+                icon: 'highUrgency',
                 value: '4'
             };
         default:

@@ -181,6 +181,7 @@ export const getColumns = (t, natureOptions) =>
             title: 'deadline',
             key: 'deadline_date',
             minWidth: 150,
+            isSortable: true,
             render: (row) => {
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>
@@ -254,7 +255,6 @@ export const getColumns = (t, natureOptions) =>
             title: 'nguoi_tao',
             key: 'create_uid',
             minWidth: 220,
-            isSortable: true,
             render: (row) => {
                 return (
                     <>
@@ -301,7 +301,6 @@ export const getColumns = (t, natureOptions) =>
             title: 'nguoi_thuc_hien',
             key: 'user_id',
             minWidth: 220,
-            isSortable: true,
             render: (row) => {
                 return (
                     <>
