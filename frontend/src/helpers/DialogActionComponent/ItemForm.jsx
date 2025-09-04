@@ -6,6 +6,7 @@ import React, { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import useStyles from './styles';
+import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
 
 const ItemForm = (props) => {
     const {
@@ -23,7 +24,8 @@ const ItemForm = (props) => {
         requireSignal = true,
         checkBoxDepartment,
         getValues,
-        searchKey
+        searchKey,
+        isTextArea
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -83,9 +85,13 @@ const ItemForm = (props) => {
         ? listConvertDataSearch.filter((item) => item.isEmail)
         : listConvertDataSearch;
 
-    const handleOnChangeText = (fielName, content, contentLengt, editor) => {
+    const handleOnChangeTextTinyMCE = (fielName, content, contentLengt, editor) => {
         setValue('editor', editor.getContent());
         setValue('reason_validate', editor.getContent({ format: 'text' }));
+    };
+
+    const handleOnChangeTextArea = (e, val) => {
+        setValue('editor', val);
     };
 
     useEffect(() => {
@@ -138,7 +144,7 @@ const ItemForm = (props) => {
                                     ? listConvertDepartmentByServiceId
                                     : listDepartment
                                 }
-                                label={t('chon_phong_ban')}
+                                label={t('phong_ban')}
                                 placeholder={t('chon_phong_ban')}
                                 name='assign_department'
                                 error={_.get(errors, 'assign_department', '')}
@@ -157,7 +163,7 @@ const ItemForm = (props) => {
                                     : listUser
                                 }
                                 isSearching={isSearching}
-                                placeholder={t('nguoi_nhan_viec')}
+                                placeholder={t('chon_nguoi_nhan_viec')}
                                 label={t('nguoi_nhan_viec')}
                                 error={_.get(errors, 'user_id', '')}
                                 onChangeSearch={onChangeSearch}
@@ -167,23 +173,41 @@ const ItemForm = (props) => {
                     </Grid>
                 </Grid>
             )}
-            <TinyMCEFieldCustom
-                title={title ? title : t('y_kien')}
-                placeholder={title ? `${t('nhap_vao')} ${title}` : t('nhap_vao_y_kien')}
-                control={control}
-                handleOnChange={handleOnChangeText}
-                multiline
-                rows={3}
-                name='reason_validate'
-                error={_.get(errors, 'reason_validate', '')}
-                require={require}
-                requireSignal={requireSignal}
-                value={!openDialog ? '' : false}
-                maxLength={5000}
-                typeShow="dialog"
-                isCountLength={true}
-                minHeight={250}
-            />
+            {
+                isTextArea ? (
+                    <div className={classes.textAreaCustom}>
+                        <TextareaAutosizeCustom
+                            title='Nội dung'
+                            require={require}
+                            placeholder={'Nội dung'}
+                            control={control}
+                            name='reason_validate'
+                            error={_.get(errors, 'reason_validate', '')}
+                            handleOnChange={handleOnChangeTextArea}
+                            rows={4}
+                            multiline
+                        />
+                    </div>
+                ) : (
+                    <TinyMCEFieldCustom
+                        title={title ? title : t('y_kien')}
+                        placeholder={title ? `${t('nhap_vao')} ${title}` : t('nhap_vao_y_kien')}
+                        control={control}
+                        handleOnChange={handleOnChangeTextTinyMCE}
+                        multiline
+                        rows={3}
+                        name='reason_validate'
+                        error={_.get(errors, 'reason_validate', '')}
+                        require={require}
+                        requireSignal={requireSignal}
+                        value={!openDialog ? '' : false}
+                        maxLength={5000}
+                        typeShow="dialog"
+                        isCountLength={true}
+                        minHeight={250}
+                    />
+                )
+            }
         </>
     );
 };
