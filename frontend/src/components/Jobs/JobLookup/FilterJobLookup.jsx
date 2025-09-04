@@ -13,9 +13,7 @@ import * as _ from 'lodash';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { getListDepartmentApi } from '@services/apis/department';
 import { getListRequestTypesApi } from '@services/apis/configurationTopic';
-import { getListAttributeByType } from '@services/apis/workflow';
 import { convertDataList, convertDataListDescription, formatDataValueToId } from '@constants/shared';
-import { DateObject } from 'react-multi-date-picker';
 import AutoSelect from '@commons/AutoSelect';
 import SelectionProjectFilter from '@commons/share/SelectionProjectFilter';
 import { useTranslation } from 'react-i18next';
@@ -23,362 +21,18 @@ import icons from '@assets/icon';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import Button from '@newCommon/Button';
 import debounce from 'lodash/debounce';
-
-const filterValue = {
-    assign: 1,
-    implement: 2,
-    primity: 3,
-    criticalLevel: 4,
-    createDate: 5,
-    nature: 6,
-    status: 7,
-    deadline: 8,
-    departmentApprove: 9,
-    departmentImplement: 10,
-    project: 11,
-    typeId: 12,
-    processDate: 13,
-};
-
-const filterOptions = [
-    {
-        id: filterValue.assign,
-        label: 'nguoi_yeu_cau'
-    },
-    {
-        id: filterValue.implement,
-        label: 'nguoi_thuc_hien'
-    },
-    {
-        id: filterValue.primity,
-        label: 'muc_do_uu_tien'
-    },
-    {
-        id: filterValue.criticalLevel,
-        label: 'phan_loai_thong_tin'
-    },
-    {
-        id: filterValue.createDate,
-        label: 'ngay_tao'
-    },
-    {
-        id: filterValue.processDate,
-        label: 'ngay_xu_ly'
-    },
-    {
-        id: filterValue.nature,
-        label: 'tinh_chat'
-    },
-    // {
-    //     id: filterValue.status,
-    //     label: 'Tình trạng'
-    // },
-    {
-        id: filterValue.deadline,
-        label: 'deadline'
-    },
-    {
-        id: filterValue.departmentApprove,
-        label: 'don_vi_yeu_cau'
-    },
-    {
-        id: filterValue.departmentImplement,
-        label: 'don_vi_thuc_hien'
-    },
-    {
-        id: filterValue.project,
-        label: 'du_an'
-    },
-    {
-        id: filterValue.typeId,
-        label: 'chuc_nang_nhiem_vu'
-    }
-];
-
-const statusOptions =
-    [
-        {
-            id: 1,
-            value: 1,
-            label: 'tat_ca',
-            key: 'all'
-        },
-        {
-            id: 2,
-            value: 2,
-            label: 'qua_han',
-            key: '1'
-        },
-        {
-            id: 3,
-            value: 3,
-            label: 'chua_qua_han',
-            key: '0'
-        },
-
-    ];
-
-const natureOptions =
-    [
-        {
-            id: 1,
-            value: 1,
-            label: 'nhan_viec',
-            key: 'received'
-        },
-        {
-            id: 2,
-            value: 2,
-            label: 'giao_viec',
-            key: 'created'
-        }
-
-    ];
-
-const stateOptions =
-    [
-        {
-            id: 1,
-            value: 1,
-            label: 'cho_tiep_nhan',
-            key: 'started'
-        },
-        {
-            id: 2,
-            value: 2,
-            label: 'can_tiep_nhan',
-            key: 'need_receive'
-        },
-        {
-            id: 3,
-            value: 3,
-            label: 'cho_xac_nhan_hoan_thanh',
-            key: 'waiting_done'
-        },
-        {
-            id: 4,
-            value: 4,
-            label: 'dang_thuc_hien',
-            key: 'doing'
-        },
-        {
-            id: 5,
-            value: 5,
-            label: 'thuc_hien_lai',
-            key: 'refuse_done'
-        },
-        {
-            id: 6,
-            value: 6,
-            label: 'hoan_thanh',
-            key: 'closed'
-        },
-        {
-            id: 7,
-            value: 7,
-            label: 'luu_tru_ho_so',
-            key: 'save_request_request'
-        },
-        {
-            id: 8,
-            value: 8,
-            label: 'huy',
-            key: 'flag_cancel'
-        },
-        {
-            id: 9,
-            value: 9,
-            label: 'tu_choi',
-            key: 'flag_reject'
-        },
-        {
-            id: 10,
-            value: 10,
-            label: 'ban_nhap',
-            key: 'draft'
-        },
-        {
-            id: 12,
-            value: 12,
-            label: 'duyet',
-            key: 'approved_request_request'
-        },
-        {
-            id: 13,
-            value: 13,
-            label: 'khong_duyet',
-            key: 'refuse_request_request'
-        },
-        {
-            id:14,
-            value: 14,
-            label: 'huy_sau_duyet',
-            key: 'refuse_after_approved_request_request'
-        }
-    ];
-
-const stateProfileOptions = 
-[
-    {
-        id: 1,
-        value: 1,
-        label: 'da_luu_tru',
-        key: 'save_request_request'
-    },
-    {
-        id: 2,
-        value: 2,
-        label: 'duyet',
-        key: 'approved_request_request'
-    },
-    {
-        id: 3,
-        value: 3,
-        label: 'khong_duyet',
-        key: 'refuse_request_request'
-    },
-    {
-        id: 7,
-        value: 7,
-        label: 'huy_sau_duyet',
-        key: 'refuse_after_approved_request_request'
-    },
-    {
-        id: 4,
-        value: 4,
-        label: 'dang_thuc_hien',
-        key: 'doing'
-    },
-    {
-        id: 5,
-        value: 5,
-        label: 'da_huy',
-        key: 'flag_cancel'
-    },
-    {
-        id: 6,
-        value: 6,
-        label: 'ban_nhap',
-        key: 'draft'
-    },
-   
-    ];
-const stateWorkOptions = 
-[
-    {
-        id: 1,
-        value: 1,
-        label: 'cho_tiep_nhan',
-        key: 'started'
-    },
-    {
-        id: 2,
-        value: 2,
-        label: 'can_tiep_nhan',
-        key: 'need_receive'
-    },
-    {
-        id: 3,
-        value: 3,
-        label: 'cho_xac_nhan_hoan_thanh',
-        key: 'waiting_done'
-    },
-    {
-        id: 4,
-        value: 4,
-        label: 'dang_thuc_hien',
-        key: 'doing'
-    },
-    {
-        id: 5,
-        value: 5,
-        label: 'thuc_hien_lai',
-        key: 'refuse_done'
-    },
-    {
-        id: 6,
-        value: 6,
-        label: 'da_hoan_thanh',
-        key: 'closed'
-    },
-    {
-        id: 8,
-        value: 8,
-        label: 'da_huy',
-        key: 'flag_cancel'
-    },
-    {
-        id: 9,
-        value: 9,
-        label: 'da_tu_choi',
-        key: 'flag_reject'
-    },
-];
-export const primitiOptions =
-    [
-        {
-            id: 1,
-            value: 1,
-            label: 'binh_thuong',
-            key: '1'
-        },
-        {
-            id: 2,
-            value: 2,
-            label: 'khan_cap',
-            key: '2'
-        }
-
-    ];
-
-export const importantOptions =
-    [
-        {
-            id: 1,
-            value: 1,
-            label: 'thong_thuong',
-            key: '1'
-        },
-        {
-            id: 2,
-            value: 2,
-            label: 'quan_trong',
-            key: '2'
-        },
-        {
-            id: 3,
-            value: 3,
-            label: 'rat_quan_trong',
-            key: '3'
-        }
-
-    ];
-
-const jobOptions =
-[
-    {
-        id: 1,
-        value: 1,
-        label: 'giao_viec',
-        key: 'task'
-    },
-    {
-        id: 2,
-        value: 2,
-        label: 'dich_vu_ho_tro',
-        key: 'service_desk'
-    },
-    {
-        id: 3,
-        value: 3,
-        label: 'ho_so',
-        key: 'cms'
-    }
-
-];
+import { statusOptions,
+    stateOptions,
+    stateWorkOptions,
+    stateProfileOptions,
+    importantOptions,
+    jobOptions,
+    primitiOptions,
+    natureOptions
+} from '@constants/options';
 
 const FilterJobLookup = props => {
-    const { setCheckedOptionFilter, checkedOptionFilter, handSearch, setFilterCondition ,getListFilter , dataFilterLike, isRedirectSummary } = props;
+    const { handSearch, setFilterCondition, isRedirectSummary } = props;
     const classes = useStyles();
     const {t } = useTranslation();
     const userInfo = getUserInfoAruze();
@@ -392,54 +46,72 @@ const FilterJobLookup = props => {
     const containerRef = useRef(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
     const [popoverWidth, setPopoverWidth] = useState(null);
-    const [workType, setWorkType] = useState('');
-    const [criticalLevel, setCriticalLevel] = useState('');
-    const [contentSearch, setContentSearch] = useState('');
-    //fitler
-    const [assign, setAssign] = useState('');
-    const [implement, setimplement] = useState('');
-    const [primity, setPrimity] = useState('');
-    const [state, setState] = useState(!isRedirectSummary ? stateOptions?.filter(val => val.id !== 6 && val.id !== 8 && val.id !== 9 && val.id !== 13 && val.id !== 12 && val.id !== 14): []);
-    const [createDate, setCreateDate] = useState([]);
-    const [processDate, setProcessDate] = useState([]);
-    const [nature, setNature] = useState('');
-    const [status, setStatus] = useState('');
-    const [deadline, setDeadline] = useState([]);
-    const [project, setProject] = useState([]);
     const [projectData, setProjectData] = useState([]);
     const [usersDataAssgin, setUsersDataAssgin] = useState([]);
     const [usersDataImplement, setUsersDataImplement] = useState([]);
-    const [departmentApprove, setDepartmentApprove] = useState([]);
-    const [departmentImplement, setDepartmentImplement] = useState([]);
     const [departments, setDepartments] = useState([]);
-    const [typeId, setTypeId] = useState('');
     const [dataSearchListType, setDataSearchListType] = useState([]);
     const [dataListType, setDataListType] = useState([]);
     const [dataSearchType, setDataSearchType] = React.useState();
     const [isSearchSuccess, setIsSearchSuccess] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
+    const stateConfig = {
+        excludedIds: [6, 8, 9, 12, 13, 14]
+    };
+
+    const initialFilters = (isRedirectSummary, stateOptions) => ({
+        contentSearch: '',
+        criticalLevel: '',
+        workType: '',
+        primity: '',
+        createDate: [],
+        processDate: [],
+        deadline: [],
+        departmentApprove: [],
+        departmentImplement: [],
+        assign: '',
+        implement: '',
+        typeId: '',
+        project: [],
+        nature: '',
+        status: '',
+        state: !isRedirectSummary
+            ? stateOptions?.filter(val => !stateConfig.excludedIds.includes(val.id))
+            : []
+    });
+
+    const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions));
+
+    const updateFilter = (key, value) => {
+        setFilters(prev => ({ ...prev, [key]: value }));
+    };
+
+    const resetFilters = () => {
+        setFilters(initialFilters(isRedirectSummary, stateOptions));
+    };
+
     useEffect(() => {
         const condition = {
-            type: workType ? workType.key : undefined,
-            default_impact: criticalLevel ? criticalLevel.key : undefined,
-            keyword: contentSearch,
-            create_uid: assign ? assign.id : undefined,
-            user_id: implement ? implement.id : undefined,
-            default_urgency: primity ? primity.key : undefined,
-            status: state?.length > 0 ? state.map(val => val.key) : undefined,
-            create_date: createDate && createDate.length > 0 ? createDate.map(val => val.format('YYYY-MM-DD')) : undefined,
-            process_date: processDate && processDate.length > 0 ? processDate.map(val => val.format('YYYY-MM-DD')) : undefined,
-            task_type: nature ? nature.key : undefined,
-            over_deadline: status ? status.key : undefined,
-            deadline_date: deadline && deadline.length > 0 ? deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
-            author_department_ids: departmentApprove && departmentApprove?.length > 0 ? departmentApprove.map(val => val.id) : undefined,
-            assign_department_ids: departmentImplement && departmentImplement?.length > 0 ? departmentImplement.map(val => val.id) : undefined,
-            project_id: project?.length > 0 ? project.map(i => +i.id) : undefined,
-            request_type_id: typeId ? typeId.id : undefined,
+            type: filters.workType ? filters.workType.key : undefined,
+            default_impact: filters.criticalLevel ? filters.criticalLevel.key : undefined,
+            keyword: filters.contentSearch,
+            create_uid: filters.assign ? filters.assign.id : undefined,
+            user_id: filters.implement ? filters.implement.id : undefined,
+            default_urgency: filters.primity ? filters.primity.key : undefined,
+            status: filters.state?.length > 0 ? filters.state.map(val => val.key) : undefined,
+            create_date: filters.createDate && filters.createDate.length > 0 ? filters.createDate.map(val => val.format('YYYY-MM-DD')) : undefined,
+            process_date: filters.processDate && filters.processDate.length > 0 ? filters.processDate.map(val => val.format('YYYY-MM-DD')) : undefined,
+            task_type: filters.nature ? filters.nature.key : undefined,
+            over_deadline: filters.status ? filters.status.key : undefined,
+            deadline_date: filters.deadline && filters.deadline.length > 0 ? filters.deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
+            author_department_ids: filters.departmentApprove && filters.departmentApprove?.length > 0 ? filters.departmentApprove.map(val => val.id) : undefined,
+            assign_department_ids: filters.departmentImplement && filters.departmentImplement?.length > 0 ? filters.departmentImplement.map(val => val.id) : undefined,
+            project_id: filters.project?.length > 0 ? filters.project.map(i => +i.id) : undefined,
+            request_type_id: filters.typeId ? filters.typeId.id : undefined,
         };
         setFilterCondition(condition);
-    }, [workType, criticalLevel, contentSearch, assign, implement, primity, state, createDate, processDate, nature, status, deadline, departmentApprove, departmentImplement, project, typeId]);
+    }, [filters]);
 
     // Lấy thông tin dự án, user
     useEffect(() => {
@@ -618,14 +290,6 @@ const FilterJobLookup = props => {
             });
         }
     };
-
-    const handleDateObject = (data) => {
-        if(data && data?.length > 0) {
-            const newDate = data.map(item => new DateObject(new Date(item)));
-            return newDate;
-        } 
-        return '';
-    }; 
     
     // flexible attribute values
     const handleProjectManagement = (value, item, options) => {
@@ -634,13 +298,13 @@ const FilterJobLookup = props => {
         const isEqual = _.isEqual(valueIds,dataIds);
 
         if(item?.id === 0 && !isEqual){
-           return setProject(options);
+           return updateFilter('project', options);
         }
 
         if(item?.id === 0 && isEqual){
-            return setProject([]);
+            return updateFilter('project', []);
         }
-        setProject(value);
+        updateFilter('project', value);
     };
 
     // flexible attribute values
@@ -650,85 +314,18 @@ const FilterJobLookup = props => {
         const isEqual = _.isEqual(valueIds,dataIds);
 
         if(item?.id === 0 && !isEqual){
-           return setState(stateOptions);
+           return updateFilter('state', stateOptions);
         }
 
         if(item?.id === 0 && isEqual){
-            return setState([]);
+            return updateFilter('state', []);
         }
-        setState(value);
+        updateFilter('state', value);
     };
-
-    const handleFilterLike = (data) => {
-        setWorkType(data?.type ?? '');
-        setState(data?.status ?? '');
-        setAssign(data?.create_uid ?? '');
-        setimplement(data?.user_id ?? '');
-        setPrimity(data?.default_urgency ?? '');
-        setCriticalLevel(data?.default_impact ?? '');
-        setCreateDate(handleDateObject(data?.create_date) ?? '');
-        setProcessDate(handleDateObject(data?.process_date) ?? '');
-        setNature(data?.task_type ?? '');
-        setStatus(data?.over_deadline ?? '');
-        setDeadline(handleDateObject(data?.deadline_date) ?? '');
-        setDepartmentApprove(data?.author_department_ids ?? '');
-        setDepartmentImplement(data?.assign_department_ids ?? '');
-        setProject(data?.project_id ?? '');
-        setTypeId(data?.request_type_id ?? '');
-        setContentSearch(data?.keyword ?? '');
-    };
-
-    const handleCheckOptionFilter = (data) => {
-        const newArray = [];
-        if(data?.create_uid) {
-            newArray.push(1);
-        }
-        if(data?.user_id) {
-            newArray.push(2);
-        }
-        if(data?.default_urgency) {
-            newArray.push(3);
-        }
-        if(data?.default_impact) {
-            newArray.push(4);
-        }
-        if(data?.create_date?.length > 0) {
-            newArray.push(5);
-        }
-        if(data?.task_type) {
-            newArray.push(6);
-        }
-        if(data?.over_deadline) {
-            newArray.push(7);
-        }
-        if(data?.deadline_date?.length > 0) {
-            newArray.push(8);
-        }
-        if(data?.author_department_ids?.length > 0) {
-            newArray.push(9);
-        }
-        if(data?.assign_department_ids?.length > 0) {
-            newArray.push(10);
-        }
-        if(data?.project_id) {
-            newArray.push(11);
-        }
-        if(data?.request_type_id) {
-            newArray.push(12);
-        }
-        setCheckedOptionFilter(newArray);
-    };
-
-    useEffect(() => {
-        if(dataFilterLike){
-            handleFilterLike(dataFilterLike);
-            handleCheckOptionFilter(dataFilterLike);
-        }
-    }, [dataFilterLike]);
 
     const dataOptionsState = useMemo(() =>{
     
-        switch (workType?.key) {
+        switch (filters.workType?.key) {
             case 'task':
                 return stateWorkOptions;
             case 'service_desk':
@@ -738,11 +335,11 @@ const FilterJobLookup = props => {
             default:
                 return stateOptions;
         }
-    },[workType]);
+    },[filters.workType]);
 
     const handleChangeWorkType = (value) => {
-        setWorkType(value);
-        setState([]);
+        updateFilter('workType', value);
+        updateFilter('state', []);
     };
 
     const computePopoverWidth = useCallback(() => {
@@ -800,28 +397,49 @@ const FilterJobLookup = props => {
         setIsFilterPopupOpen(false);
     };
 
-    const getActiveFilterCount = () => {
-        const filtersAdvanced = [
-            primity,
-            createDate?.length > 0,
-            processDate?.length > 0,
-            deadline?.length > 0,
-            departmentApprove?.length > 0,
-            departmentImplement?.length > 0,
-            assign,
-            implement,
-            typeId,
-            project?.length > 0,
-            nature,
-            status,
-        ];
+    const activeFilterKeys = [
+        'primity',
+        'assign',
+        'implement',
+        'typeId',
+        'nature',
+        'status',
+    ];
 
-        return filtersAdvanced.filter(Boolean).length;
+    const arrayFilterKeys = [
+        'createDate',
+        'processDate',
+        'deadline',
+        'departmentApprove',
+        'departmentImplement',
+        'project',
+    ];
+
+    const getActiveFilterCount = () => {
+        let count = 0;
+
+        // check các field mảng
+        arrayFilterKeys.forEach(key => {
+            if (filters[key]?.length > 0) count++;
+        });
+
+        // check các field primitive
+        activeFilterKeys.forEach(key => {
+            if (filters[key]) count++;
+        });
+
+        return count;
     };
+
 
     return (
         <Box>
-            <Grid container className={classes.container} ref={containerRef} spacing={2}>
+            <Grid container ref={containerRef} spacing={2}
+                  style={{
+                      paddingBottom: 10,
+                      borderBottom:'1px solid #E3E3E3'
+                  }}
+            >
                 {/* Item Basic Filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2}>
@@ -832,8 +450,8 @@ const FilterJobLookup = props => {
                                 control={control}
                                 title={t('ten_cong_viec')}
                                 placeholder={t('tu_khoa_tim_kiem')}
-                                value={contentSearch}
-                                setValue={setContentSearch}
+                                value={filters.contentSearch}
+                                setValue={(val) => updateFilter('contentSearch', val)}
                                 dataOption={[]}
                                 handleSearch={handSearch}
                             />
@@ -845,9 +463,9 @@ const FilterJobLookup = props => {
                                 error=''
                                 control={control}
                                 label={t('phan_loai_thong_tin')}
-                                placeholder={t('chon_phan_loai_thong_tin')}
-                                value={criticalLevel}
-                                setValue={setCriticalLevel}
+                                placeholder={t('tat_ca')}
+                                value={filters.criticalLevel}
+                                setValue={(val) => updateFilter('criticalLevel', val)}
                                 dataOption={importantOptions}
                             />
                         </Grid>
@@ -858,20 +476,20 @@ const FilterJobLookup = props => {
                                 error=''
                                 control={control}
                                 label={t('loai_cong_viec')}
-                                placeholder={t('chon_loai_cong_viec')}
-                                value={workType}
+                                placeholder={t('tat_ca')}
+                                value={filters.workType}
                                 setValue={handleChangeWorkType}
                                 dataOption={jobOptions}
                             />
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>
                                 {t('trang_thai')}
                             </Typography>
                             <AutoSelect
                                 dataOption={dataOptionsState}
-                                listSelected={state}
+                                listSelected={filters.state}
                                 setListSelected={(value, item) => handleSetState(value, item)}
                                 placeholder={t('chon_trang_thai')}
                                 handleChangeSearch={() => {}}
@@ -928,19 +546,19 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('muc_do_uu_tien')}
-                            placeholder={t('chon_muc_do_uu_tien')}
-                            value={primity}
-                            setValue={setPrimity}
+                            placeholder={t('tat_ca')}
+                            value={filters.primity}
+                            setValue={(val) => updateFilter('primity', val)}
                             dataOption={primitiOptions}
                         />
                     </Grid>
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('ngay_tao')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('ngay_tao')}</Typography>
                             <RangeDateCustomize
-                                value={createDate}
-                                onChange={setCreateDate}
+                                value={filters.createDate}
+                                onChange={(val) => updateFilter('createDate', val)}
                                 placeHolder={t('chon_ngay_tao')}
                             />
                         </Box>
@@ -948,10 +566,10 @@ const FilterJobLookup = props => {
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('ngay_xu_ly')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('ngay_xu_ly')}</Typography>
                             <RangeDateCustomize
-                                value={processDate}
-                                onChange={setProcessDate}
+                                value={filters.processDate}
+                                onChange={(val) => updateFilter('processDate', val)}
                                 placeHolder={t('chon_ngay_xu_ly')}
                             />
                         </Box>
@@ -959,10 +577,10 @@ const FilterJobLookup = props => {
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('deadline')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('deadline')}</Typography>
                             <RangeDateCustomize
-                                value={deadline}
-                                onChange={setDeadline}
+                                value={filters.deadline}
+                                onChange={(val) => updateFilter('deadline', val)}
                                 placeHolder={t('chon_deadline')}
                             />
                         </Box>
@@ -977,9 +595,9 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('don_vi_yeu_cau')}
-                            placeholder={t('chon_don_vi_yeu_cau')}
-                            value={departmentApprove}
-                            setValue={setDepartmentApprove}
+                            placeholder={t('tat_ca')}
+                            value={filters.departmentApprove}
+                            setValue={(val) => updateFilter('departmentApprove', val)}
                             dataOption={departments}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
@@ -993,9 +611,9 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('don_vi_thuc_hien')}
-                            placeholder={t('chon_don_vi_thuc_hien')}
-                            value={departmentImplement}
-                            setValue={setDepartmentImplement}
+                            placeholder={t('tat_ca')}
+                            value={filters.departmentImplement}
+                            setValue={(val) => updateFilter('departmentImplement', val)}
                             dataOption={departments}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
@@ -1008,9 +626,9 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('nguoi_yeu_cau')}
-                            placeholder={t('chon_nguoi_yeu_cau')}
-                            value={assign}
-                            setValue={setAssign}
+                            placeholder={t('tat_ca')}
+                            value={filters.assign}
+                            setValue={(val) => updateFilter('assign', val)}
                             dataOption={usersDataAssgin}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
@@ -1023,9 +641,9 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('nguoi_thuc_hien')}
-                            placeholder={t('chon_nguoi_thuc_hien')}
-                            value={implement}
-                            setValue={setimplement}
+                            placeholder={t('tat_ca')}
+                            value={filters.implement}
+                            setValue={(val) => updateFilter('implement', val)}
                             dataOption={usersDataImplement}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
@@ -1041,8 +659,8 @@ const FilterJobLookup = props => {
                             control={control}
                             label={t('chuc_nang_nhiem_vu')}
                             placeholder={t('chon_chuc_nang_nhiem_vu')}
-                            value={typeId}
-                            setValue={setTypeId}
+                            value={filters.typeId}
+                            setValue={(val) => updateFilter('typeId', val)}
                             dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
@@ -1052,7 +670,7 @@ const FilterJobLookup = props => {
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectionProjectFilter
                             control={control}
-                            listSelected={project}
+                            listSelected={filters.project}
                             setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
                         />
                     </Grid>
@@ -1063,9 +681,9 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('tinh_chat')}
-                            placeholder={t('chon_tinh_chat')}
-                            value={nature}
-                            setValue={setNature}
+                            placeholder={t('tat_ca')}
+                            value={filters.nature}
+                            setValue={(val) => updateFilter('nature', val)}
                             dataOption={natureOptions}
                         />
                     </Grid>
@@ -1076,23 +694,28 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('tinh_trang')}
-                            placeholder={t('chon_tinh_trang')}
-                            value={status}
-                            setValue={setStatus}
+                            placeholder={t('tat_ca')}
+                            value={filters.status}
+                            setValue={(val) => updateFilter('status', val)}
                             dataOption={statusOptions}
                         />
                     </Grid>
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
-                    <Button size='small' variant='outline' width={105}>
+                    <Button size='small' variant='outline' width={105}
+                            onClick={resetFilters}
+                    >
                         <p className={classes.textSearchButton}>Làm mới</p>
                     </Button>
                     <Button
                         size='small'
                         width={105}
                         backgroundColor={'#669FCF'}
-                        onClick={() => {handleFilterClose();}}
+                        onClick={() => {
+                            handSearch();
+                            handleFilterClose();
+                        }}
                     >
                         <p className={classes.textSearchButton}>Áp dụng</p>
                     </Button>

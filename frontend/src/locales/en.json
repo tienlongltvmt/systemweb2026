@@ -703,5 +703,20 @@
     "dang_tai_du_lieu": "Loading data",
     "duyet": "Approved",
     "luu_tru_ho_so": "Record storage",
-    "tai_app_ewh": "Download EWH app"
+    "tai_app_ewh": "Download EWH app",
+    "tu_khoa_tim_kiem": "Search keyword",
+    "don_vi_yeu_cau": "Requesting unit",
+    "chon_don_vi_yeu_cau": "Select requesting unit",
+    "don_vi_thuc_hien": "Implementing unit",
+    "chon_don_vi_thuc_hien": "Select implementing unit",
+    "ngay_xu_ly": "Processing date",
+    "chon_ngay_xu_ly": "Select processing date",
+    "chuc_nang_nhiem_vu": "Function - Task",
+    "chon_chuc_nang_nhiem_vu": "Enter to select topic",
+    "phan_loai_thong_tin": "Information classification",
+    "chon_phan_loai_thong_tin": "Select information classification",
+    "rat_cao": "Very High",
+    "cao": "High",
+    "thuong": "Normal",
+    "thap": "Low"
 }

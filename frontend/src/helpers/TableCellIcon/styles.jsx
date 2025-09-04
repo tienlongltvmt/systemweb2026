@@ -1,5 +1,6 @@
 import { makeStyles } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
+import { tooltipClasses } from '@mui/material';
 
 export default makeStyles((theme)=>({
     titleDetail: {
@@ -72,6 +73,21 @@ export default makeStyles((theme)=>({
     },
     iconTypeCell:{
         width:25,height:25
+    },
+    customTooltip: {
+        [`& .${tooltipClasses.tooltip}`]: {
+            backgroundColor: '#005FAF66',
+            color: '#fff',
+            fontSize: '12px',
+            fontWeight: 400,
+            borderRadius: '8px',
+            top:10,
+        },
+        [`& .${tooltipClasses.arrow}`]: {
+            '&::before': {
+                backgroundColor: '#005FAF66',
+            },
+        },
     },
     subTitle:{
         fontWeight:'400',

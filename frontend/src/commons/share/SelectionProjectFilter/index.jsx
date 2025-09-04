@@ -74,7 +74,7 @@ const SelectionProjectFilter = (props) => {
     const dataOptionProject = dataSearch.data && dataSearch.isSuccess ? dataSearch.data : dataOption;
     return (
         <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>Dự án</Typography>
+            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>Dự án</Typography>
             <AutoSelect
                 dataOption={ dataOptionProject }
                 placeholder='Nhập để chọn dự án'

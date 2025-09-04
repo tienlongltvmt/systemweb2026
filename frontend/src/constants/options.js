@@ -1,0 +1,73 @@
+// ====== Status Options ======
+export const statusOptions = [
+    { id: 1, value: 1, label: 'qua_han', key: '1' },
+    { id: 2, value: 2, label: 'chua_qua_han', key: '0' },
+];
+
+// ====== Nature Options ======
+export const natureOptions = [
+    { id: 1, value: 1, label: 'nhan_viec', key: 'received' },
+    { id: 2, value: 2, label: 'giao_viec', key: 'created' },
+];
+
+// ====== State Options ======
+export const stateOptions = [
+    { id: 1, value: 1, label: 'cho_tiep_nhan', key: 'started' },
+    { id: 2, value: 2, label: 'can_tiep_nhan', key: 'need_receive' },
+    { id: 3, value: 3, label: 'cho_xac_nhan_hoan_thanh', key: 'waiting_done' },
+    { id: 4, value: 4, label: 'dang_thuc_hien', key: 'doing' },
+    { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
+    { id: 6, value: 6, label: 'hoan_thanh', key: 'closed' },
+    { id: 7, value: 7, label: 'luu_tru_ho_so', key: 'save_request_request' },
+    { id: 8, value: 8, label: 'huy', key: 'flag_cancel' },
+    { id: 9, value: 9, label: 'tu_choi', key: 'flag_reject' },
+    { id: 10, value: 10, label: 'ban_nhap', key: 'draft' },
+    { id: 12, value: 12, label: 'duyet', key: 'approved_request_request' },
+    { id: 13, value: 13, label: 'khong_duyet', key: 'refuse_request_request' },
+    { id: 14, value: 14, label: 'huy_sau_duyet', key: 'refuse_after_approved_request_request' },
+];
+
+// ====== State Profile Options ======
+export const stateProfileOptions = [
+    { id: 1, value: 1, label: 'da_luu_tru', key: 'save_request_request' },
+    { id: 2, value: 2, label: 'duyet', key: 'approved_request_request' },
+    { id: 3, value: 3, label: 'khong_duyet', key: 'refuse_request_request' },
+    { id: 7, value: 7, label: 'huy_sau_duyet', key: 'refuse_after_approved_request_request' },
+    { id: 4, value: 4, label: 'dang_thuc_hien', key: 'doing' },
+    { id: 5, value: 5, label: 'da_huy', key: 'flag_cancel' },
+    { id: 6, value: 6, label: 'ban_nhap', key: 'draft' },
+];
+
+// ====== State Work Options ======
+export const stateWorkOptions = [
+    { id: 1, value: 1, label: 'cho_tiep_nhan', key: 'started' },
+    { id: 2, value: 2, label: 'can_tiep_nhan', key: 'need_receive' },
+    { id: 3, value: 3, label: 'cho_xac_nhan_hoan_thanh', key: 'waiting_done' },
+    { id: 4, value: 4, label: 'dang_thuc_hien', key: 'doing' },
+    { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
+    { id: 6, value: 6, label: 'da_hoan_thanh', key: 'closed' },
+    { id: 8, value: 8, label: 'da_huy', key: 'flag_cancel' },
+    { id: 9, value: 9, label: 'da_tu_choi', key: 'flag_reject' },
+];
+
+// ====== Priority Options ======
+export const primitiOptions = [
+    { id: 1, value: 1, label: 'thap', key: '1' },
+    { id: 1, value: 1, label: 'thuong', key: '2' },
+    { id: 1, value: 1, label: 'cao', key: '3' },
+    { id: 2, value: 2, label: 'rat_cao', key: '4' },
+];
+
+// ====== Important Options ======
+export const importantOptions = [
+    { id: 1, value: 1, label: 'thong_thuong', key: '1' },
+    { id: 2, value: 2, label: 'quan_trong', key: '2' },
+    { id: 3, value: 3, label: 'rat_quan_trong', key: '3' },
+];
+
+// ====== Job Options ======
+export const jobOptions = [
+    { id: 1, value: 1, label: 'giao_viec', key: 'task' },
+    { id: 2, value: 2, label: 'dich_vu_ho_tro', key: 'service_desk' },
+    { id: 3, value: 3, label: 'ho_so', key: 'cms' },
+];

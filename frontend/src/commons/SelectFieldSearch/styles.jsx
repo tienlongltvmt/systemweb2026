@@ -15,8 +15,8 @@ export default makeStyles((theme) => ({
     },
     title:{
         fontSize: 14,
-        color: '#343434',
-        fontWeight: 400
+        color: '#151515',
+        fontWeight: 500
     },
     titleVertical: {
         fontSize: 14,

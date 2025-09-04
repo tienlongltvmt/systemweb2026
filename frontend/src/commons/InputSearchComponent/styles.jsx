@@ -63,8 +63,8 @@ export default makeStyles((theme) => ({
     },
     titleVertical: {
         fontSize: 14,
-        color: '#343434',
-        fontWeight: 400
+        color: '#151515',
+        fontWeight: 500
     },
     textErrorForm: {
         fontStyle: 'italic',

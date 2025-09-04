@@ -22,10 +22,7 @@ export default makeStyles(theme => ({
     buttonContainer: {
         display:'flex',
         alignItems: 'end',
-        justifyContent: 'left',
-        [theme.breakpoints.down('md')]: {
-            justifyContent: 'right',
-        },
+        justifyContent: 'right',
     },
     buttonGroup: {
         display: 'flex',
