@@ -84,5 +84,6 @@ export const colors = {
     redC1: '#EE0000',
     brandMainC100: '#EAEBEE',
     systemOrange: '#EE6300',
-    systemLightOrange: '#FFF0E4'
+    systemLightOrange: '#FFF0E4',
+    brandThirdC900: '#64768B'
 };
