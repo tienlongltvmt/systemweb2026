@@ -240,7 +240,7 @@
     <!--        <field name="is_active" eval="True"/>-->
     <!--    </record>-->
     <record id="systemz_menu_request_configuration_request_type" model="access.menu">
-        <field name="name">Chủ đề</field>
+        <field name="name">Chức năng nhiệm vụ</field>
         <field name="url">CONFIGURATION_REQUEST_TYPE</field>
         <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
         <field name="application_id" ref="systemz_application_masterdata"/>

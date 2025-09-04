@@ -13,14 +13,8 @@ import {
     convertDateStringToLocal,
     convertObjectValue,
 } from '@constants/shared';
-import DepartmentSelectComponent from '@commons/share/DepartmentSelectComponent';
-import { TextFieldDefault } from '@helpers/';
 import { useParams } from 'react-router';
-import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
 import { toastFail } from '@commons/utils';
-import TopicTreeSelect from '@commons/share/TopicTreeSelect';
-import { DatePickerHelper } from '@helpers/index';
-import { getListDepartmentApi } from '@services/apis/department';
 import { getUserInfoAruze } from '@commons/storage';
 import * as userAction from '@actions/user';
 import moment from 'moment';
@@ -31,14 +25,11 @@ import { actionResetDeadline, getDeadline } from '@services/actions/config';
 import { searchApi } from '@services/apis/search';
 import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
 import { resetWork } from '@services/actions/work';
-import AttributeValueSelect from '@commons/share/AttributeValueSelect';
-import SelectionProjectFilter from '@commons/share/SelectionProjectFilter';
 import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
-import borderCheckBox from '@assets/icon/borderCheckBox.svg';
-import iconChecked from '@assets/icon/iconChecked.svg';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import Additional from '../Additional';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -321,15 +312,15 @@ const ProfileInfomation = (props) => {
     }, [id, attributesList]);
     const isReadOnly = id ? true : false;
     const [valueSearch, setValueSearch] = React.useState('');
-    const handleOnBlur = (e, val) => {
-        if (val) {
-            setValueSearch(val);
-            handleSearchListFundCode(val);
-        } else {
-            handleChangeFilterProfile('fund_info', '');
-            clearErrors('fund_info');
-        }
-    };
+    // const handleOnBlur = (e, val) => {
+    //     if (val) {
+    //         setValueSearch(val);
+    //         handleSearchListFundCode(val);
+    //     } else {
+    //         handleChangeFilterProfile('fund_info', '');
+    //         clearErrors('fund_info');
+    //     }
+    // };
 
     React.useEffect(() => {
         const isSearchSuccess = workStatus?.isSearchFundCodeSuccess;
@@ -423,18 +414,14 @@ const ProfileInfomation = (props) => {
             request_type_id: id ? +id : false,
             type_menu: 'cms',
         };
-        searchApi(payload)
-            .then((response) => {
-                const { result = {} } = response?.data;
-                const { RESULT = '', list_result = [] } = result;
-                if (RESULT === 'SUCCESS') {
-                    const newArr = convertDataListDescription(list_result);
-                    setListDepartment(newArr);
-                }
-            })
-            .catch((err) => {
-                console.error(err);
-            });
+        searchApi(payload).then((response) => {
+            const { result = {} } = response?.data;
+            const { RESULT = '', list_result = [] } = result;
+            if (RESULT === 'SUCCESS') {
+                const newArr = convertDataListDescription(list_result);
+                setListDepartment(newArr);
+            }
+        });
     };
     useEffect(() => {
         if (listUserAssign?.length > 0) {
@@ -545,7 +532,6 @@ const ProfileInfomation = (props) => {
             })
             .catch((errors) => {
                 toastFail(t('da_co_loi_xay_ra_khi_lay_danh_sach_nhan_vien'));
-                console.error(errors);
             })
             .finally(() => {
                 setIsGetSearchUser(true);
@@ -821,25 +807,13 @@ const ProfileInfomation = (props) => {
                 </Grid>
 
                 <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <SelectFieldDefault
-                            // require
-                            placeholder={t('bo_phan_van_hanh')}
-                            label={t('phong_ban_trinh')}
-                            control={control}
-                            readOnly={getValues('type_id')?.value ? false : true}
-                            handleChange={(event) =>
-                                handleChangeFilterProfile('category_id', event)
-                            }
-                            onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            isSearching={isSearching}
-                            dataOption={isSearching ? [] : listConvertDataSearchCategory}
-                            name='category_id'
-                            error={_.get(errors, 'category_id', '')}
-                            isDisable={isReadOnly}
-                            id='category_id'
-                        />
-                    </Box>
+                    <Additional
+                        fullWidth={true}
+                        control={control}
+                        handleChangeFilterProfile={handleChangeFilterProfile}
+                        setValue={setValue}
+                        state={state}
+                    />
                 </Grid>
 
                 <Grid
@@ -859,9 +833,7 @@ const ProfileInfomation = (props) => {
                     </Box>
                 </Grid>
 
-                {console.log('fields, ', fields)}
-                {console.log('categoryId, ', categoryId)}
-                {(getValues()?.type_id || getValues()?.request_type?.id) &&
+                {/* {(getValues()?.type_id || getValues()?.request_type?.id) &&
                     categoryId &&
                     fields?.length > 0 &&
                     fields.map((item, index) => {
@@ -885,9 +857,9 @@ const ProfileInfomation = (props) => {
                                 </Box>
                             </Grid>
                         );
-                    })}
+                    })} */}
 
-                {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
+                {/* {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
                         <TextFieldDefault
                             isNoLabel={false}
@@ -919,10 +891,10 @@ const ProfileInfomation = (props) => {
                             )}
                         />
                     </Grid>
-                ) : null}
+                ) : null} */}
             </Grid>
 
-            {isShowCheckBox && (
+            {/* {isShowCheckBox && (
                 <FormControlLabel
                     className={classes.checkedCustom}
                     control={
@@ -1053,7 +1025,7 @@ const ProfileInfomation = (props) => {
                         />
                     </Box>
                 </Grid>
-            )}
+            )} */}
         </Box>
     );
 };
