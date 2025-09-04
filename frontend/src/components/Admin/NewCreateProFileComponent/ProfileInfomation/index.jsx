@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import Additional from '../Additional';
+import DepartmentSelectComponent from '@commons/share/DepartmentSelectComponent';
+import { DatePickerHelper } from '@helpers/index';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -42,10 +44,10 @@ const ProfileInfomation = (props) => {
     // danh sách người tiếp nhận
     const { t } = useTranslation();
     const [listDepartment, setListDepartment] = useState([]);
-    const listUserAssign = useSelector((state) => state.user.dataAssignUser);
-    const listConvertUserAssign = !_.isEmpty(listUserAssign)
-        ? convertDataListDetail(listUserAssign, true)
-        : [];
+    // const listUserAssign = useSelector((state) => state.user.dataAssignUser);
+    // const listConvertUserAssign = !_.isEmpty(listUserAssign);
+    //     ? convertDataListDetail(listUserAssign, true)
+    //     : [];
     const login = getUserInfoAruze()?.login;
     const dispatch = useDispatch();
     const classes = useStyles();
@@ -423,14 +425,14 @@ const ProfileInfomation = (props) => {
             }
         });
     };
-    useEffect(() => {
-        if (listUserAssign?.length > 0) {
-            const adminUserInfo = listUserAssign.find((item) => item.is_admin);
-            if (!_.isEmpty(adminUserInfo)) {
-                setValue('user_id', convertObjectValue(adminUserInfo, true));
-            }
-        }
-    }, [listUserAssign]);
+    // useEffect(() => {
+    //     if (listUserAssign?.length > 0) {
+    //         const adminUserInfo = listUserAssign.find((item) => item.is_admin);
+    //         if (!_.isEmpty(adminUserInfo)) {
+    //             setValue('user_id', convertObjectValue(adminUserInfo, true));
+    //         }
+    //     }
+    // }, [listUserAssign]);
 
     const handleChangeDepartment = (event) => {
         if (event?.value) {
@@ -447,7 +449,7 @@ const ProfileInfomation = (props) => {
                 ),
             };
             dispatch(userAction.getAssignUser(payload));
-            getAssignUserInfo(event?.value);
+            // getAssignUserInfo(event?.value);
         } else {
             dispatch(userAction.resetAssignUser());
         }
@@ -469,6 +471,7 @@ const ProfileInfomation = (props) => {
             })
         );
     };
+
     const listViewDepartments =
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
             ? convertDataListDescription(dataSearch)
@@ -574,10 +577,10 @@ const ProfileInfomation = (props) => {
         }
     }, [paramsSearchUser]);
 
-    const listOptionsUserAssign =
-        !_.isEmpty(dataListSearchUser) && isGetSearchUser
-            ? dataListSearchUser
-            : listConvertUserAssign;
+    // const listOptionsUserAssign =
+    //     !_.isEmpty(dataListSearchUser) && isGetSearchUser
+    //         ? dataListSearchUser
+    //         : listConvertUserAssign;
 
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
@@ -907,8 +910,8 @@ const ProfileInfomation = (props) => {
                     label={t('Giá trị trước/ sau thuế')}
                     onChange={() => setIsChecked(!isChecked)}
                 />
-            )}
-            <Grid item container className={classes.listInfomation}>
+            )} */}
+            {/* <Grid item container className={classes.listInfomation}>
                 {isChecked && (
                     <Grid md={4} xs={12} className={classes.GridFiled}>
                         <NumericInputField
@@ -939,8 +942,9 @@ const ProfileInfomation = (props) => {
                         />
                     </Grid>
                 )}
-            </Grid>
-            {(isShowFieldNotWorkflow || !isTrueWL) && (
+            </Grid> */}
+
+            {/* {(isShowFieldNotWorkflow || !isTrueWL) && (
                 <Grid item container className={classes.listInfomation}>
                     <Grid md={4} xs={12}>
                         <Box className={classes.boxSelect}>
@@ -966,47 +970,10 @@ const ProfileInfomation = (props) => {
                             />
                         </Box>
                     </Grid>
-                    <Grid md={4} xs={12}>
-                        <Box className={classes.boxSelect}>
-                            <SelectFieldDefault
-                                require
-                                // placeholder="Chọn người phê duyệt"
-                                label={t('nguoi_phe_duyet')}
-                                control={control}
-                                handleChange={handleChangeUser}
-                                readOnly={true}
-                                dataOption={isSearchingUser ? [] : listOptionsUserAssign}
-                                onChangeSearch={_.debounce(onChangeSearchUser, 100)}
-                                isSearching={isSearchingUser}
-                                name='user_id'
-                                error={_.get(errors, 'user_id', '')}
-                                isDisable={true}
-                                id='user_id'
-                            />
-                        </Box>
-                    </Grid>
-                    <Grid md={4} xs={12}>
-                        <Box className={classes.boxSelectDateLine}>
-                            <DatePickerHelper
-                                id='deadline_date'
-                                require
-                                requireSignal
-                                isNoLabel={false}
-                                placeholder={t('chon_dead_line_yeu_cau')}
-                                title={t('dead_line_yeu_cau')}
-                                control={control}
-                                // handleChangeDate={(e) =>handleChangeDeadline(e)}
-                                name='deadline_date'
-                                error={_.get(errors, 'deadline_date', '')}
-                                selectTimeStamp
-                                defaultValue={getValues().deadline_date}
-                                minDate={new Date()}
-                            />
-                        </Box>
-                    </Grid>
                 </Grid>
-            )}
-            {isRequirePOCode && (
+            )} */}
+
+            {/* {isRequirePOCode && (
                 <Grid md={4} xs={12}>
                     <Box className={classes.boxSelect}>
                         <TextFieldDefault
@@ -1025,7 +992,7 @@ const ProfileInfomation = (props) => {
                         />
                     </Box>
                 </Grid>
-            )} */}
+            )}  */}
         </Box>
     );
 };

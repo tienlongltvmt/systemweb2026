@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Box, Grid, Typography, Button } from '@material-ui/core';
+import { Box, Grid, Typography, Button, FormControlLabel } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import * as _ from 'lodash';
 import useStyles from './styles';
@@ -10,7 +10,7 @@ import { useLocation } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
 import TextFieldUrgencyReason from '../TextFieldUrgencyReason';
-import { commonApi } from '@services/apis/common';
+import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
 import { useFieldArray } from 'react-hook-form';
 import { getUserInfoAruze } from '@commons/storage';
 import AttributeValueSelect from '@commons/share/AttributeValueSelect';
@@ -27,8 +27,10 @@ import { DatePickerHelper } from '@helpers/index';
 import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
-import { getDefaultAssignUser } from '@services/actions/personnel';
+import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import { listDefaultImpact, listDefaultUrgency } from './constant';
+import Checkbox from '@newCommon/Checkbox';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -81,6 +83,8 @@ const Submit = (props) => {
     const [topicsWithPOCode, setTopicsWithPOCode] = useState([]);
     const [isLoadingPOCode, setIsLoadingPOCode] = useState(false);
     const selectedTopic = watch('type_id');
+    const statusPerson = useSelector((state) => state.personnel.status);
+    const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
 
     // const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
@@ -132,21 +136,15 @@ const Submit = (props) => {
     useEffect(() => {
         if (detailWork?.DATA?.DATA) return handleSetValueDetail(detailWork?.DATA?.DATA);
     }, [detailWork]);
-    const handleSetValueDetail = (dataSource) => {
-        const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
-        const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
 
-        setActiveImpact(impactId ? impactId : '1');
-        setActiveUrgency(urgencyId ? urgencyId : '1');
-        if (Number(urgencyId) === 2) {
-            setValue('isShowReasonUrgency', true);
-            setValue('urgency_reason', dataSource?.urgency_reason);
+    useEffect(() => {
+        if (listUserAssign?.length > 0) {
+            const adminUserInfo = listUserAssign.find((item) => item.is_admin);
+            if (!_.isEmpty(adminUserInfo)) {
+                setValue('user_id', convertObjectValue(adminUserInfo, true));
+            }
         }
-    };
-
-    const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
-    }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
+    }, [listUserAssign]);
 
     useEffect(() => {
         if (dataCreateProfile) {
@@ -159,6 +157,56 @@ const Submit = (props) => {
     useEffect(() => {
         checkHaveWL();
     }, [typeId, serviceId, categoryId, fields]);
+
+    useEffect(() => {
+        const { isGetDefaultAssign } = statusPerson;
+        if (isGetDefaultAssign && dataDefaultAssignUser) {
+            const { user_id = false } = dataDefaultAssignUser;
+            if (user_id) {
+                setValue('user_id', convertObjectValue(user_id, true));
+                dispatch(actionResetAssignUser());
+                clearErrors('user_id');
+            }
+        }
+    }, [statusPerson]);
+
+    const handleSetValueDetail = (dataSource) => {
+        const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
+        const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
+
+        setActiveImpact(impactId ? impactId : '1');
+        setActiveUrgency(urgencyId ? urgencyId : '1');
+        if (Number(urgencyId) === 2) {
+            setValue('isShowReasonUrgency', true);
+            setValue('urgency_reason', dataSource?.urgency_reason);
+        }
+    };
+
+    const fetchTopicsWithPOCode = async () => {
+        setIsLoadingPOCode(true);
+        try {
+            const payload = {
+                data: {},
+            };
+            getRequestTypeCodeApi(payload).then((res) => {
+                const { data = {} } = res;
+                const { result = {} } = data;
+                setTopicsWithPOCode(result || []);
+            });
+        } catch (error) {
+            setTopicsWithPOCode([]);
+        } finally {
+            setIsLoadingPOCode(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTopicsWithPOCode();
+    }, []);
+
+    const isRequirePOCode = useMemo(() => {
+        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
+    }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     const handleUrgency = (index, item) => {
         if (isNotReadyEdit) return;
@@ -187,46 +235,6 @@ const Submit = (props) => {
             setValue('isShowPasswordDocument', true);
         }
     };
-
-    const listDefaultUrgency = [
-        {
-            id: 3,
-            value: '3',
-            label: 'Mức độ ưu tiên - Thấp',
-        },
-        {
-            id: 1,
-            value: '1',
-            label: 'Mức độ ưu tiên - Thường',
-        },
-        {
-            id: 4,
-            value: '4',
-            label: 'Mức độ ưu tiên - Cao',
-        },
-        {
-            id: 2,
-            value: '2',
-            label: 'Mức độ ưu tiên - Rất cao',
-        },
-    ];
-    const listDefaultImpact = [
-        {
-            id: 1,
-            value: '1',
-            label: 'Mức độ quan trọng - Thông thường',
-        },
-        {
-            id: 2,
-            value: '2',
-            label: 'Mức độ quan trọng - Quan trọng',
-        },
-        {
-            id: 3,
-            value: '3',
-            label: 'Mức độ quan trọng - Rất quan trọng',
-        },
-    ];
 
     const checkHaveWL = () => {
         if (
@@ -331,15 +339,12 @@ const Submit = (props) => {
                     moment(Date().now).format('DD-MM-YYYY HH:mm:ss')
                 ),
             };
-
             dispatch(userAction.getAssignUser(payload));
             getAssignUserInfo(event?.value);
         } else {
             dispatch(userAction.resetAssignUser());
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
-
-        // setValue('department_id', event?.value);
         setValue('deadline_date', '');
         setValue('user_id', null);
     };
@@ -411,38 +416,37 @@ const Submit = (props) => {
                 <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
                 <Grid xs={12} className={classes.gridGroup}>
                     <Box className={classes.group}>
-                        {listDefaultUrgency?.length > 0 &&
-                            listDefaultUrgency.map((item, index) => {
-                                const active = item?.value === activeUrgency;
-                                const styleActive = {
-                                    background: '#ffffff',
-                                    color: '#005FAF',
-                                    border: '1px solid #005FAF',
-                                };
+                        {listDefaultUrgency.map((item, index) => {
+                            const active = item?.value === activeUrgency;
+                            const styleActive = {
+                                background: '#ffffff',
+                                color: '#005FAF',
+                                border: '1px solid #005FAF',
+                            };
 
-                                return (
-                                    <Button
-                                        disabled={isNotReadyEdit}
-                                        key={`urgency-${index}`}
-                                        variant='contained'
-                                        className={classes.Button}
-                                        style={
-                                            active
-                                                ? styleActive
-                                                : {
-                                                      background: '#ffffff',
-                                                      border: '1px solid #E3E3E3',
-                                                  }
-                                        }
-                                        onClick={() => handleUrgency(index, item)}
-                                    >
-                                        {active && <img src={icons.iconAccept} alt='' />}
-                                        {item?.label && item?.label.split('-')?.length > 1
-                                            ? item.label.split('-')[1]
-                                            : ''}
-                                    </Button>
-                                );
-                            })}
+                            return (
+                                <Button
+                                    disabled={isNotReadyEdit}
+                                    key={`urgency-${index}`}
+                                    variant='contained'
+                                    className={classes.Button}
+                                    style={
+                                        active
+                                            ? styleActive
+                                            : {
+                                                  background: '#ffffff',
+                                                  border: '1px solid #E3E3E3',
+                                              }
+                                    }
+                                    onClick={() => handleUrgency(index, item)}
+                                >
+                                    {active && <img src={icons.iconAccept} alt='' />}
+                                    {item?.label && item?.label.split('-')?.length > 1
+                                        ? item.label.split('-')[1]
+                                        : ''}
+                                </Button>
+                            );
+                        })}
                     </Box>
                     {getValues().isShowReasonUrgency && (
                         <TextFieldUrgencyReason
@@ -459,38 +463,37 @@ const Submit = (props) => {
                 <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
                     <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
                     <Box className={classes.group}>
-                        {listDefaultImpact?.length > 0 &&
-                            listDefaultImpact.map((item, index) => {
-                                const active = item?.value === activeImpact;
-                                const styleActive = {
-                                    background: '#ffffff',
-                                    color: '#005FAF',
-                                    border: '1px solid #005FAF',
-                                };
+                        {listDefaultImpact.map((item, index) => {
+                            const active = item?.value === activeImpact;
+                            const styleActive = {
+                                background: '#ffffff',
+                                color: '#005FAF',
+                                border: '1px solid #005FAF',
+                            };
 
-                                return (
-                                    <Button
-                                        disabled={isNotReadyEdit}
-                                        key={`impact-${index}`}
-                                        variant='contained'
-                                        className={classes.Button}
-                                        style={
-                                            active
-                                                ? styleActive
-                                                : {
-                                                      background: '#ffffff',
-                                                      border: '1px solid #E3E3E3',
-                                                  }
-                                        }
-                                        onClick={() => handleImpact(index, item)}
-                                    >
-                                        {active && <img src={icons.iconAccept} alt='' />}
-                                        {item?.label && item.label.split('-')?.length > 1
-                                            ? item.label.split('-')[1]
-                                            : ''}
-                                    </Button>
-                                );
-                            })}
+                            return (
+                                <Button
+                                    disabled={isNotReadyEdit}
+                                    key={`impact-${index}`}
+                                    variant='contained'
+                                    className={classes.Button}
+                                    style={
+                                        active
+                                            ? styleActive
+                                            : {
+                                                  background: '#ffffff',
+                                                  border: '1px solid #E3E3E3',
+                                              }
+                                    }
+                                    onClick={() => handleImpact(index, item)}
+                                >
+                                    {active && <img src={icons.iconAccept} alt='' />}
+                                    {item?.label && item.label.split('-')?.length > 1
+                                        ? item.label.split('-')[1]
+                                        : ''}
+                                </Button>
+                            );
+                        })}
                     </Box>
 
                     {getValues().isShowPasswordDocument && (
@@ -581,56 +584,54 @@ const Submit = (props) => {
                 ) : null}
 
                 {isShowCheckBox && (
-                    <FormControlLabel
-                        className={classes.checkedCustom}
-                        control={
-                            <Checkbox
-                                icon={<img src={borderCheckBox} alt='' />}
-                                checkedIcon={<img src={iconChecked} alt='' />}
-                                checked={isChecked}
-                            />
-                        }
-                        label={t('Giá trị trước/ sau thuế')}
-                        onChange={() => setIsChecked(!isChecked)}
-                    />
+                    <Box>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <FormControlLabel
+                            className={classes.checkedCustom}
+                            control={<Checkbox checked={isChecked} />}
+                            label={t('Giá trị trước/ sau thuế')}
+                            onChange={() => setIsChecked(!isChecked)}
+                        />
+
+                        {isChecked && (
+                            <>
+                                <Grid md={12} xs={12} style={{ marginTop: '12px' }}>
+                                    <NumericInputField
+                                        title='Giá trị trước thuế'
+                                        placeholder='Nhập giá trị sau thuế'
+                                        requireSignal
+                                        control={control}
+                                        type='number'
+                                        name={'pre_tax_value'}
+                                        isInteger
+                                        decimalPlaces={0}
+                                        disabled={isReadOnly}
+                                        styleTitle={{ marginBottom: '8px' }}
+                                    />
+                                </Grid>
+
+                                <Grid md={12} xs={12} style={{ marginTop: '12px' }}>
+                                    <NumericInputField
+                                        title='Giá trị sau thuế'
+                                        placeholder='Nhập giá trị sau thuế'
+                                        requireSignal
+                                        control={control}
+                                        type='number'
+                                        name={'after_tax_value'}
+                                        isInteger
+                                        decimalPlaces={0}
+                                        disabled={isReadOnly}
+                                        styleTitle={{ marginBottom: '8px' }}
+                                    />
+                                </Grid>
+                            </>
+                        )}
+                    </Box>
                 )}
-                <Grid item container className={classes.listInfomation}>
-                    {isChecked && (
-                        <Grid md={4} xs={12} className={classes.GridFiled}>
-                            <NumericInputField
-                                title='Giá trị trước thuế'
-                                placeholder='Nhập giá trị sau thuế'
-                                requireSignal
-                                control={control}
-                                type='number'
-                                name={'pre_tax_value'}
-                                isInteger
-                                decimalPlaces={0}
-                                disabled={isReadOnly}
-                            />
-                        </Grid>
-                    )}
-                    {isChecked && (
-                        <Grid md={4} xs={12} className={classes.GridFiled}>
-                            <NumericInputField
-                                title='Giá trị sau thuế'
-                                placeholder='Nhập giá trị sau thuế'
-                                requireSignal
-                                control={control}
-                                type='number'
-                                name={'after_tax_value'}
-                                isInteger
-                                decimalPlaces={0}
-                                disabled={isReadOnly}
-                            />
-                        </Grid>
-                    )}
-                </Grid>
+
                 {(isShowFieldNotWorkflow || !isTrueWL) && (
-                    // Grid item container className={classes.listInfomation}
                     <>
                         <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        {console.log('getValues()?.department_id, ', getValues()?.department_id)}
                         <Grid md={12} xs={12}>
                             <Box className={classes.boxSelect}>
                                 <DepartmentSelectComponent
@@ -698,24 +699,27 @@ const Submit = (props) => {
                     </>
                 )}
                 {isRequirePOCode && (
-                    <Grid md={4} xs={12}>
-                        <Box className={classes.boxSelect}>
-                            <TextFieldDefault
-                                isNoLabel={false}
-                                title={t('PO Code')}
-                                placeholder={t('Nhập mã PO')}
-                                control={control}
-                                name='po_code'
-                                require={isRequirePOCode}
-                                error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
-                                isDisable={isLoadingPOCode || isReadOnly}
-                                inputProps={{
-                                    pattern: '[a-zA-Z0-9]*',
-                                    maxLength: 150,
-                                }}
-                            />
-                        </Box>
-                    </Grid>
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <Grid md={12} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TextFieldDefault
+                                    isNoLabel={false}
+                                    title={t('PO Code')}
+                                    placeholder={t('Nhập mã PO')}
+                                    control={control}
+                                    name='po_code'
+                                    require={isRequirePOCode}
+                                    error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
+                                    isDisable={isLoadingPOCode || isReadOnly}
+                                    inputProps={{
+                                        pattern: '[a-zA-Z0-9]*',
+                                        maxLength: 150,
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
                 )}
             </Grid>
         </Box>

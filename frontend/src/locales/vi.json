@@ -708,5 +708,15 @@
     "mat_khau_mo_tai_lieu": "Mật khẩu mở tài liệu",
     "nhap_ly_do_uu_tien_rat_cao": "Nhập lý do ưu tiên Rất cao",
     "nhap_mat_khau_mo_tai_lieu": "Nhập mật khẩu mở tài liệu",
-    "them_don_vi_nhan_ngan_sach": "Thêm đơn vị nhận ngân sách"
+    "them_don_vi_nhan_ngan_sach": "Thêm đơn vị nhận ngân sách",
+    "trinh_ho": "Trình hộ",
+    "vuot_cap": "Vượt cấp",
+    "bo_sung_ngan_sach": "Bổ sung ngân sách",
+    "gia_tri_truoc_sau_thue": "Giá trị trước/sau thuế",
+    "ly_do_vuot_cap": "Lý do vượt cấp",
+    "ly_do_vuot_cap_place": "Nhập lý do vượt cấp",
+    "gia_tri_truoc_thue": "Giá trị trước thuế",
+    "gia_tri_truoc_thue_place": "Nhập giá trị trước thuế",
+    "gia_tri_sau_thue": "Giá trị sau thuế",
+    "gia_tri_sau_thue_place": "Nhập giá trị sau thuế"
 }
