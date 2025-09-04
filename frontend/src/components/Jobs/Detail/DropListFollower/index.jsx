@@ -45,7 +45,6 @@ const DropListFollower = (props, ref) => {
     // if (action && id) setReload(true);
   };
   const handleClickItem = (action) => {
-    console.log('action', action)
     if (action === 'action-unfollow') {
       return handleActionFollower();
     }
