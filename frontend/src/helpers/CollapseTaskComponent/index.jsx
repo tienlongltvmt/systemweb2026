@@ -12,6 +12,7 @@ const CollapseTaskComponent = (props) => {
         iconPlus,
         newCmsFunc = false,
         isShowCheckbox = false,
+        isShowDetail = true,
         children,
         title,
         titleActions,
@@ -59,6 +60,7 @@ const CollapseTaskComponent = (props) => {
                                 justifyContent: 'start',
                                 alignItems: 'center',
                             }}
+                            onClick={handleClickShow}
                         >
                             {isShowCheckbox && (
                                 <Checkbox checked={true} onChange={onChangeChecked} />
@@ -70,24 +72,27 @@ const CollapseTaskComponent = (props) => {
                                     color: '#151515',
                                     cursor: 'pointer',
                                 }}
-                                onClick={handleClickShow}
                             >
                                 {title}
                             </Typography>
                         </Box>
 
-                        <img
-                            style={{
-                                width: 10,
-                                height: 6,
-                                marginRight: 11,
-                                transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
-                                cursor: 'pointer',
-                            }}
-                            className={classes?.animatedItem}
-                            src={showDetail ? icons?.arrowDown : icons?.arrowDown}
-                            onClick={handleClickShow}
-                        />
+                        {isShowDetail ? (
+                            <img
+                                style={{
+                                    width: 10,
+                                    height: 6,
+                                    marginRight: 11,
+                                    transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
+                                    cursor: 'pointer',
+                                }}
+                                className={classes?.animatedItem}
+                                src={showDetail ? icons?.arrowDown : icons?.arrowDown}
+                                onClick={handleClickShow}
+                            />
+                        ) : (
+                            <Box />
+                        )}
                     </Box>
                 ) : (
                     <Box

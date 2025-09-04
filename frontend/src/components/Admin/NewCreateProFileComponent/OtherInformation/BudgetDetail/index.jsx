@@ -2,133 +2,48 @@ import React, { useState } from 'react';
 import { Box, MenuItem, Typography, Divider, Grid } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import './index.scss';
+import { TextFieldDefault } from '@helpers/index';
+import iconTrash from '@assets/icon/newIconTrash.svg';
 
-const BudgetDetail = ({ control }) => {
-    console.log('BudgetDetail ');
-
-    const createBudgetChild = {
-        childSelect: [
-            {
-                id: 0,
-                title: 'Đơn vị nhận ngân sách',
-                placeHolder: 'Chọn đơn vị nhận ngân sách',
-                data: [],
-                require: true,
-                childName: '',
-            },
-            {
-                id: 1,
-                title: 'Nhóm phí',
-                placeHolder: 'Chọn nhóm phí',
-                data: [],
-                require: true,
-                childName: '',
-            },
-            {
-                id: 2,
-                title: 'Nguồn',
-                placeHolder: 'Chọn nguồn',
-                data: [],
-                require: false,
-                childName: '',
-            },
-        ],
-        childInput: [
-            {
-                id: 3,
-                title: 'Giá trị ngân sách',
-                placeHolder: 'Nhập giá trị ngân sách đề xuất',
-                data: '',
-                require: true,
-                childName: '',
-            },
-            {
-                id: 4,
-                title: 'Tạm ứng',
-                placeHolder: '0',
-                data: 0,
-                require: false,
-                isShowCheckbox: true,
-                childName: '',
-            },
-        ],
-        childNum: [
-            {
-                id: 5,
-                title: 'Giá trị ngân sách đã duyệt',
-                placeHolder: '0',
-                data: 0,
-                require: false,
-                childName: '',
-            },
-            {
-                id: 6,
-                title: 'Giá trị tạm ứng đã duyệt',
-                placeHolder: '0',
-                data: 0,
-                require: true,
-                childName: '',
-            },
-        ],
-    };
-
-    const createBudgetChild2 = () => [];
-
-    const budgetDataDummy = [
-        {
-            id: 0,
-            title: 'Chi tiết ngân sách',
-            child: createBudgetChild,
-        },
-    ];
-
-    const [budgetData, setBudgetData] = useState(budgetDataDummy);
-
-    const handleAddBudget = () => {
-        const maxId = Math.max(...budgetData.map((item) => item.id), 0);
-        const newBudget = {
-            id: maxId + 1,
-            title: 'Chi tiết ngân sách',
-            child: createBudgetChild(),
-        };
-
-        setBudgetData((prev) => [...prev, newBudget]);
-    };
-
+const BudgetDetail = ({ control, budgetData, onDeleteBudget }) => {
     return (
-        <Box
-            display='flex'
-            flexDirection='column'
-            // alignItems='start'
-            style={{
-                padding: '16px',
-                gap: '16px',
-                alignSelf: 'stretch',
-                borderRadius: '16px',
-                background: '#FFF',
-                marginTop: '16px',
-            }}
-        >
+        <>
             {budgetData?.length > 0 &&
                 budgetData.map((item) => {
-                    const { title, child } = item;
+                    const { child, id } = item;
                     return (
-                        <>
+                        <Box
+                            key={id}
+                            display='flex'
+                            flexDirection='column'
+                            style={{
+                                gap: '16px',
+                                padding: '16px',
+                                alignSelf: 'stretch',
+                                borderRadius: '16px',
+                                backgroundColor: '#F8F8F8',
+                                marginTop: '16px',
+                            }}
+                            className='BudgetDetail'
+                        >
                             <Box display='flex' justifyContent='space-between' width='100%'>
-                                <span className='title-budget'>{title}</span>
-                                {budgetData?.length === 1 && <Typography>Delete</Typography>}
+                                <span className='title-budget'>{item.title}</span>
+                                {budgetData?.length > 1 && (
+                                    <img
+                                        src={iconTrash}
+                                        onClick={() => {
+                                            onDeleteBudget(id);
+                                        }}
+                                        style={{ cursor: 'pointer' }}
+                                    />
+                                )}
                             </Box>
 
-                            <Grid container wrap='wrap' sx={{ gap: 2 }}>
-                                {child.childSelect.map((children, index) => {
+                            <Grid container wrap='wrap' spacing={2}>
+                                {child.childSelect.map((children) => {
                                     const { placeHolder, data, childName } = children;
                                     return (
-                                        <Grid
-                                            md={4}
-                                            xs={12}
-                                            key={children.id}
-                                            sx={{ width: 'calc((100% - 32px)/3)' }}
-                                        >
+                                        <Grid item xs={12} md={4} key={children.id}>
                                             <SelectFieldDefault
                                                 require
                                                 placeholder={placeHolder}
@@ -151,10 +66,71 @@ const BudgetDetail = ({ control }) => {
                                     );
                                 })}
                             </Grid>
-                        </>
+
+                            <Grid container wrap='wrap' spacing={2}>
+                                {child.childInput.map((children, index) => {
+                                    const { placeHolder, title, childName, isShowCheckbox } =
+                                        children;
+                                    return (
+                                        <Grid item xs={12} md={6} key={children.id}>
+                                            <TextFieldDefault
+                                                require={index === 0}
+                                                isNoLabel={false}
+                                                title={title}
+                                                placeholder={placeHolder}
+                                                control={control}
+                                                name={childName}
+                                                isShowCheckbox={isShowCheckbox}
+                                                // require={isRequirePOCode}
+                                                // error={
+                                                //     isRequirePOCode
+                                                //         ? _.get(errors, 'po_code', '')
+                                                //         : ''
+                                                // }
+                                                // isDisable={isLoadingPOCode || isReadOnly}
+                                                inputProps={{
+                                                    pattern: '[a-zA-Z0-9]*',
+                                                    maxLength: 150,
+                                                }}
+                                                appendStyle={{ width: '100%' }}
+                                            />
+                                        </Grid>
+                                    );
+                                })}
+                            </Grid>
+
+                            <Grid container wrap='wrap' spacing={2}>
+                                {child.childNum.map((children, index) => {
+                                    const { placeHolder, title, childName } = children;
+                                    return (
+                                        <Grid item xs={12} md={6} key={children.id}>
+                                            <TextFieldDefault
+                                                isNoLabel={false}
+                                                title={title}
+                                                placeholder={placeHolder}
+                                                control={control}
+                                                name={childName}
+                                                // require={isRequirePOCode}
+                                                // error={
+                                                //     isRequirePOCode
+                                                //         ? _.get(errors, 'po_code', '')
+                                                //         : ''
+                                                // }
+                                                // isDisable={isLoadingPOCode || isReadOnly}
+                                                inputProps={{
+                                                    pattern: '[a-zA-Z0-9]*',
+                                                    maxLength: 150,
+                                                }}
+                                                appendStyle={{ width: '100%' }}
+                                            />
+                                        </Grid>
+                                    );
+                                })}
+                            </Grid>
+                        </Box>
                     );
                 })}
-        </Box>
+        </>
     );
 };
 

@@ -48,6 +48,18 @@ export default makeStyles((theme) => ({
             minHeight: 'unset',
         },
     },
+    columnItem: {
+        background: '#F8F8F8',
+        padding: '16px',
+        marginBottom: '12px',
+        borderRadius: '16px',
+    },
+    columnItemChild: {
+        background: '#FFFFFF',
+        padding: '12px',
+        borderRadius: '16px',
+    },
+
     required: {
         color: 'red',
     },
