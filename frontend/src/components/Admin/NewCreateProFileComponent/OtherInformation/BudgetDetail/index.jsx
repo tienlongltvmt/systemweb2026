@@ -6,8 +6,6 @@ import { TextFieldDefault } from '@helpers/index';
 import iconTrash from '@assets/icon/newIconTrash.svg';
 
 const BudgetDetail = ({ control, budgetData, onDeleteBudget }) => {
-    console.log('budgetData ', budgetData);
-
     return (
         <>
             {budgetData?.length > 0 &&
@@ -19,11 +17,11 @@ const BudgetDetail = ({ control, budgetData, onDeleteBudget }) => {
                             display='flex'
                             flexDirection='column'
                             style={{
-                                padding: '16px',
                                 gap: '16px',
+                                padding: '16px',
                                 alignSelf: 'stretch',
                                 borderRadius: '16px',
-                                background: '#FFF',
+                                backgroundColor: '#F8F8F8',
                                 marginTop: '16px',
                             }}
                             className='BudgetDetail'
