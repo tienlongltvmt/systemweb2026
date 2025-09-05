@@ -196,6 +196,10 @@ class RequestRequestV2(models.Model):
                 'id': rec.fund_reason_id.id,
                 'name': rec.fund_reason_id.name,
             },
+            'document_type_id': {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
+            },
             'has_fund_advance': rec.has_fund_advance,
             'sla_status': rec.get_sla_status(),
             'type_undefined': rec.type_undefined,
