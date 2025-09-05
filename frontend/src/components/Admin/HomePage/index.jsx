@@ -611,7 +611,14 @@ const ProfileComponent = (props) => {
                                         <div className={classes.p18Medium}>
                                             <Link
                                                 to={`/news/news-detail/${tabData[0]?.id}`}
-                                                style={{ color: "inherit", textDecoration: "none" }}
+                                                style={{
+                                                    color: "inherit",
+                                                    textDecoration: "none",
+                                                    wordWrap: "break-word" /* cho phép ngắt từ */,
+                                                    overflowWrap: "break-word" /* modern browsers */,
+                                                    wordBreak: "break-word" /* fallback */,
+                                                    whiteSpace: "pre-wrap" /* giữ xuống dòng và khoảng trắng */,
+                                                }}
                                             >
                                                 {tabData[0]?.name}
                                             </Link>
