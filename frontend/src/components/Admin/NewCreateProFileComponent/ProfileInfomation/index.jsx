@@ -197,7 +197,7 @@ const ProfileInfomation = (props) => {
                 setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type));
                 setValue('category_id', convertDataOptionTrueFormat(dataDetail.category));
                 setValue(
-                    'partner_department_id',
+                    'partner_department_id1',
                     convertDataOptionTrueFormat(dataDetail.department)
                 );
                 dataDetail.attributes.map((item, index) => {

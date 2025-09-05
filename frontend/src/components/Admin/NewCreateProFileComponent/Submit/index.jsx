@@ -98,7 +98,6 @@ const Submit = (props) => {
     );
 
     const isFund = getValues()?.is_fund ? true : false;
-    const dataServiceId = watch('service_id');
 
     //x
 
@@ -396,10 +395,6 @@ const Submit = (props) => {
             ? dataListSearchUser
             : listConvertUserAssign;
 
-    const isShowCheckBox = useMemo(() => {
-        return dataServiceId?.label?.includes('08');
-    }, [dataServiceId]);
-
     return (
         <Box className={classes.root}>
             <Typography
@@ -551,40 +546,46 @@ const Submit = (props) => {
                     )}
 
                 {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
-                    <Grid md={4} xs={12} className={classes.GridFiled}>
-                        <TextFieldDefault
-                            isNoLabel={false}
-                            title={t('ho_so_ngan_sach_lien_quan')}
-                            placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                            control={control}
-                            name='fund_info'
-                            disabled={isReadOnly}
-                            handleOnBlur={handleOnBlur}
-                            requireSignal
-                            error={_.get(errors, 'fund_info', '')}
-                        />
-                    </Grid>
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <Grid md={12} xs={12} className={classes.GridFiled}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title={t('ho_so_ngan_sach_lien_quan')}
+                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
+                                control={control}
+                                name='fund_info'
+                                disabled={isReadOnly}
+                                handleOnBlur={handleOnBlur}
+                                requireSignal
+                                error={_.get(errors, 'fund_info', '')}
+                            />
+                        </Grid>
+                    </>
                 ) : !id && isFund ? (
-                    <Grid md={4} xs={12} className={classes.GridFiled}>
-                        <TextFieldDefault
-                            isNoLabel={false}
-                            title={t('ho_so_ngan_sach_lien_quan')}
-                            placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                            control={control}
-                            name='fund_info'
-                            disabled={isReadOnly}
-                            handleOnBlur={handleOnBlur}
-                            requireSignal
-                            error={_.get(errors, 'fund_info', '')}
-                            isSuggest={true}
-                            titleSuggest={t(
-                                'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
-                            )}
-                        />
-                    </Grid>
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <Grid md={12} xs={12} className={classes.GridFiled}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title={t('ho_so_ngan_sach_lien_quan')}
+                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
+                                control={control}
+                                name='fund_info'
+                                disabled={isReadOnly}
+                                handleOnBlur={handleOnBlur}
+                                requireSignal
+                                error={_.get(errors, 'fund_info', '')}
+                                isSuggest={true}
+                                titleSuggest={t(
+                                    'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
+                                )}
+                            />
+                        </Grid>
+                    </>
                 ) : null}
 
-                {isShowCheckBox && (
+                {/* {isShowCheckBox && (
                     <Box>
                         <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
                         <FormControlLabel
@@ -628,7 +629,7 @@ const Submit = (props) => {
                             </>
                         )}
                     </Box>
-                )}
+                )} */}
 
                 {(isShowFieldNotWorkflow || !isTrueWL) && (
                     <>

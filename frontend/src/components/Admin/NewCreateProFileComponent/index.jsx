@@ -1231,11 +1231,15 @@ function NewCreateProFile(props) {
                                 {/* thông tin khác */}
 
                                 <OtherInformation
+                                    id={id}
+                                    isDisabled={isDisabled}
                                     control={control}
                                     errors={errors}
                                     setValue={setValue}
                                     getValues={getValues}
                                     watch={watch}
+                                    register={register}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
                                 />
 
                                 {id && processWork && processWork.last_approval_request && (

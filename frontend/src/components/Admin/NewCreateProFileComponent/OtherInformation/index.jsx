@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
     Box,
     FormControl,
@@ -27,20 +27,22 @@ import * as commonActions from '@actions/common';
 import * as themeActions from '@actions/theme';
 import { getListDepartment } from '@services/actions/department';
 import FieldArrays from '@components/Admin/CreateProfile/fieldArrays';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
-// listUserDepartment , handleChangeFilterProfile, props undefined
 const OtherInformation = ({
     control,
+    id,
+    isDisabled,
     errors,
     setValue,
     watch,
     register,
     getValues,
-    listUserDepartment,
     handleChangeFilterProfile,
 }) => {
     const { t } = useTranslation();
     const classes = useStyles();
+    const isReadOnly = id ? true : false;
 
     const [budgetData, setBudgetData] = useState(budgetDataDummy);
     const [searchKey, setSearchKey] = React.useState('');
@@ -65,6 +67,7 @@ const OtherInformation = ({
         type_menu: 'task',
     };
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
+    const dataServiceId = watch('service_id');
 
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
@@ -72,6 +75,7 @@ const OtherInformation = ({
     const listDepartment = useSelector((state) => state.department.dataListDepartment);
     const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
     const listCommitment = useSelector((state) => state.commitment.dataListCommitment) || [];
+    const listUserDepartment = useSelector((state) => state.department.dataListUser);
 
     const listConverDepartment = !_.isEmpty(listDepartment)
         ? listDepartment.map((item) => ({
@@ -167,6 +171,10 @@ const OtherInformation = ({
         };
         dispatch(getListDepartment(payload));
     }, []);
+
+    const isShowCheckBox = useMemo(() => {
+        return dataServiceId?.label?.includes('08');
+    }, [dataServiceId]);
 
     const handleAddBudget = () => {
         const maxId = Math.max(...budgetData.map((item) => item.id), 0);
@@ -294,6 +302,12 @@ const OtherInformation = ({
         setValue('s_user_id', null);
     };
 
+    const handleOnChange = (e, val) => {
+        console.log('val, ', val);
+        setValue('short_name', val);
+        // setChangeDataCustom('short_name', val);
+    };
+
     return (
         <Box mt={2}>
             <Typography
@@ -409,60 +423,58 @@ const OtherInformation = ({
             </Box>
 
             {/* gia_tri_truoc/sau_thue */}
-            <Box className={classes.columnItem}>
-                <FormControlLabel
-                    className={classes.checkedCustom}
-                    onClick={() => {
-                        setCollapseState((prevState) => ({
-                            ...prevState,
-                            gia_tri: !prevState.gia_tri,
-                        }));
-                    }}
-                    checked={collapseStates.gia_tri}
-                    control={<Checkbox checked={collapseStates.gia_tri} />}
-                    label={t('gia_tri_truoc_sau_thue')}
-                />
-                <Collapse
-                    in={collapseStates.gia_tri}
-                    timeout={800}
-                    className={collapseStates.gia_tri && classes.columnItemChild}
-                >
-                    <Grid container spacing={2}>
-                        <Grid md={6} item xs={12}>
-                            <SelectFieldDefault
-                                id='gia_tri_truoc_thue'
-                                require
-                                isNoLabel={false}
-                                // handleChange={handleClickPartnerDepartment}
-                                control={control}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                // dataOption={isSearching ? [] : listConvertDataSearchDepartment}
-                                label={t('gia_tri_truoc_thue')}
-                                placeholder={t('gia_tri_truoc_thue_place')}
-                                name='gia_tri_truoc_thue'
-                                error={_.get(errors, 'gia_tri_truoc_thue', '')}
-                            />
+            {isShowCheckBox && (
+                <Box className={classes.columnItem}>
+                    <FormControlLabel
+                        className={classes.checkedCustom}
+                        onClick={() => {
+                            setCollapseState((prevState) => ({
+                                ...prevState,
+                                gia_tri: !prevState.gia_tri,
+                            }));
+                        }}
+                        checked={collapseStates.gia_tri}
+                        control={<Checkbox checked={collapseStates.gia_tri} />}
+                        label={t('gia_tri_truoc_sau_thue')}
+                    />
+                    <Collapse
+                        in={collapseStates.gia_tri}
+                        timeout={800}
+                        className={collapseStates.gia_tri && classes.columnItemChild}
+                    >
+                        <Grid container spacing={2}>
+                            <Grid md={6} item xs={12}>
+                                <NumericInputField
+                                    title='Giá trị trước thuế'
+                                    placeholder='Nhập giá trị trước thuế'
+                                    requireSignal
+                                    control={control}
+                                    type='number'
+                                    name={'pre_tax_value'}
+                                    isInteger
+                                    decimalPlaces={0}
+                                    disabled={isReadOnly}
+                                    styleTitle={{ marginBottom: '8px' }}
+                                />
+                            </Grid>
+                            <Grid md={6} item xs={12}>
+                                <NumericInputField
+                                    title='Giá trị sau thuế'
+                                    placeholder='Nhập giá trị sau thuế'
+                                    requireSignal
+                                    control={control}
+                                    type='number'
+                                    name={'after_tax_value'}
+                                    isInteger
+                                    decimalPlaces={0}
+                                    disabled={isReadOnly}
+                                    styleTitle={{ marginBottom: '8px' }}
+                                />
+                            </Grid>
                         </Grid>
-                        <Grid md={6} item xs={12}>
-                            <SelectFieldDefault
-                                id='gia_tri_sau_thue'
-                                require
-                                isNoLabel={false}
-                                // handleChange={handleClickSUserId}
-                                control={control}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearchSUser, 400)}
-                                dataOption={isSearching ? [] : dataOptionUsers}
-                                label={t('gia_tri_sau_thue')}
-                                placeholder={t('gia_tri_sau_thue_place')}
-                                name='gia_tri_sau_thue'
-                                error={_.get(errors, 'gia_tri_sau_thue', '')}
-                            />
-                        </Grid>
-                    </Grid>
-                </Collapse>
-            </Box>
+                    </Collapse>
+                </Box>
+            )}
 
             {/* bo sung ngan sach */}
             <Box className={classes.columnItem}>
@@ -504,22 +516,21 @@ const OtherInformation = ({
                         </Grid>
                         <Grid md={6} item xs={12}>
                             <TextFieldDefault
+                                requireSignal
                                 isNoLabel={false}
                                 title={t('noi_dung')}
                                 placeholder={t('nhap_noi_dung')}
                                 control={control}
-                                name='noi_dung'
-                                // require={isRequirePOCode}
-                                // error={
-                                //     isRequirePOCode
-                                //         ? _.get(errors, 'po_code', '')
-                                //         : ''
-                                // }
-                                // isDisable={isLoadingPOCode || isReadOnly}
-                                inputProps={{
-                                    pattern: '[a-zA-Z0-9]*',
-                                    maxLength: 150,
-                                }}
+                                handleOnChange={handleOnChange}
+                                name='short_name'
+                                // name="name_request"
+                                error={_.get(errors, 'short_name', '')}
+                                // require
+                                disabled={isDisabled}
+                                isCountLength={true}
+                                maxLength={150}
+                                textDefault={getValues().short_name}
+                                idError='short_name'
                                 appendStyle={{ width: '100%' }}
                             />
                         </Grid>
