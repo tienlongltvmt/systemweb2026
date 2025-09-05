@@ -310,7 +310,7 @@ function WorkRepeat({
             <Collapse in={isOpenFrequense} timeout={800} >
                 <Box className={classes.boxFirst}>
                     <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
-                        <Grid md={4} xs={12}>
+                        <Grid md={12} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <SelectFieldDefault
                                     name={'frequency'}
@@ -329,7 +329,7 @@ function WorkRepeat({
                             </Box>
                         </Grid>
 
-                        <Grid md={4} xs={12}>
+                        <Grid md={6} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <DatePickerHelper
                                     require
@@ -353,7 +353,7 @@ function WorkRepeat({
                             </Box>
                         </Grid>
 
-                        <Grid md={4} xs={12}>
+                        <Grid md={6} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <DatePickerHelper
                                     id="end_date"
