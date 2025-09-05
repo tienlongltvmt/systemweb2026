@@ -1230,7 +1230,13 @@ function NewCreateProFile(props) {
 
                                 {/* thông tin khác */}
 
-                                <OtherInformation control={control} />
+                                <OtherInformation
+                                    control={control}
+                                    errors={errors}
+                                    setValue={setValue}
+                                    getValues={getValues}
+                                    watch={watch}
+                                />
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>

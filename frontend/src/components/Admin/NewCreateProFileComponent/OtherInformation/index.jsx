@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
     Box,
     FormControl,
@@ -25,14 +25,17 @@ import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
 import * as commonActions from '@actions/common';
 import * as themeActions from '@actions/theme';
+import { getListDepartment } from '@services/actions/department';
+import FieldArrays from '@components/Admin/CreateProfile/fieldArrays';
 
-//listDepartment , listUserDepartment , handleChangeFilterProfile, props undefined
+// listUserDepartment , handleChangeFilterProfile, props undefined
 const OtherInformation = ({
     control,
     errors,
     setValue,
+    watch,
+    register,
     getValues,
-    listDepartment,
     listUserDepartment,
     handleChangeFilterProfile,
 }) => {
@@ -41,6 +44,8 @@ const OtherInformation = ({
 
     const [budgetData, setBudgetData] = useState(budgetDataDummy);
     const [searchKey, setSearchKey] = React.useState('');
+
+    const watch_budget_lines = watch('budget_lines');
 
     const [collapseStates, setCollapseState] = useState({
         trinh_ho: false,
@@ -64,13 +69,49 @@ const OtherInformation = ({
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
     const listReason = useSelector((s) => s.work.fundReasons);
+    const listDepartment = useSelector((state) => state.department.dataListDepartment);
+    const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
+    const listCommitment = useSelector((state) => state.commitment.dataListCommitment) || [];
 
-    const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
+    const listConverDepartment = !_.isEmpty(listDepartment)
+        ? listDepartment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+              description: item?.name_grand_parent
+                  ? `${item?.name_parent} (${item?.name_grand_parent})`
+                  : `${item?.name_parent}`,
+          }))
+        : [];
 
     const listConvertDataSearchDepartment =
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-            ? convertDataListDescription(dataSearch)
-            : listConvertDepartment;
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+                  description: item?.name_grand_parent
+                      ? `${item?.name_parent} (${item?.name_grand_parent})`
+                      : `${item?.name_parent}`,
+              }))
+            : listConverDepartment;
+
+    const listConverCommitment = !_.isEmpty(listCommitment)
+        ? listCommitment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
+
+    const listConvertDataSearchCommitment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchCommitment
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConverCommitment;
 
     //nguoi chu tri
     const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
@@ -101,6 +142,32 @@ const OtherInformation = ({
               })
             : listReasonConvert;
 
+    const listConvertFundCenter = !_.isEmpty(listFundCenter)
+        ? listFundCenter.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
+
+    const listConvertDataSearchFund =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchFund
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConvertFundCenter;
+
+    useEffect(() => {
+        const payload = {
+            login: userInfoAruze.login,
+            limit: 100, // todo next page select
+            page: 1,
+        };
+        dispatch(getListDepartment(payload));
+    }, []);
+
     const handleAddBudget = () => {
         const maxId = Math.max(...budgetData.map((item) => item.id), 0);
         const newBudget = {
@@ -116,17 +183,7 @@ const OtherInformation = ({
         setBudgetData((prev) => prev.filter((item) => item.id !== idToDelete));
     };
 
-    const handleClickPartnerDepartment = (data) => {
-        // handleChangePartnerDepartment(data);
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                partner_department_id: data?.id,
-            },
-        });
-        setValue('s_user_id', null);
-    };
+    const dataItem = [];
 
     const onChangeSearch = (params) => {
         if (
@@ -159,7 +216,7 @@ const OtherInformation = ({
                 });
             }
             if (
-                !isProject &&
+                // !isProject &&
                 params.fieldName === 'user_id' &&
                 getValues('assign_department_id')?.value
             ) {
@@ -221,6 +278,22 @@ const OtherInformation = ({
         });
     };
 
+    // const handleClickPartnerDeparment = (data) => {
+    //     setValue('s_user_id', null);
+    //     handleClickPartnerDepartment(data);
+    // };
+
+    const handleClickPartnerDepartment = (data) => {
+        setParamsFilter({
+            ...paramsFilter,
+            params: {
+                ...paramsFilter.params,
+                partner_department_id: data?.id,
+            },
+        });
+        setValue('s_user_id', null);
+    };
+
     return (
         <Box mt={2}>
             <Typography
@@ -257,13 +330,12 @@ const OtherInformation = ({
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault
-                                id='partner_department_id'
                                 require
                                 isNoLabel={false}
                                 handleChange={handleClickPartnerDepartment}
                                 control={control}
-                                isSearching={isSearching}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                isSearching={isSearching}
                                 dataOption={isSearching ? [] : listConvertDataSearchDepartment}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
@@ -273,13 +345,12 @@ const OtherInformation = ({
                         </Grid>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault
-                                id='s_user_id'
                                 require
+                                control={control}
                                 isNoLabel={false}
                                 handleChange={handleClickSUserId}
-                                control={control}
+                                onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearchSUser, 400)}
                                 dataOption={isSearching ? [] : dataOptionUsers}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
@@ -362,11 +433,11 @@ const OtherInformation = ({
                                 id='gia_tri_truoc_thue'
                                 require
                                 isNoLabel={false}
-                                handleChange={handleClickPartnerDepartment}
+                                // handleChange={handleClickPartnerDepartment}
                                 control={control}
                                 isSearching={isSearching}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                dataOption={isSearching ? [] : listConvertDataSearchDepartment}
+                                // dataOption={isSearching ? [] : listConvertDataSearchDepartment}
                                 label={t('gia_tri_truoc_thue')}
                                 placeholder={t('gia_tri_truoc_thue_place')}
                                 name='gia_tri_truoc_thue'
@@ -378,7 +449,7 @@ const OtherInformation = ({
                                 id='gia_tri_sau_thue'
                                 require
                                 isNoLabel={false}
-                                handleChange={handleClickSUserId}
+                                // handleChange={handleClickSUserId}
                                 control={control}
                                 isSearching={isSearching}
                                 onChangeSearch={_.debounce(onChangeSearchSUser, 400)}
@@ -453,8 +524,18 @@ const OtherInformation = ({
                             />
                         </Grid>
                     </Grid>
+                    <FieldArrays
+                        listConvertDataSearchFund={listConvertDataSearchFund}
+                        listConvertDataSearchCommitment={listConvertDataSearchCommitment}
+                        fieldsName='budget_lines'
+                        watch_budget_lines={watch_budget_lines}
+                        isSearching={isSearching}
+                        listConvertDataSearchDepartment={listConvertDataSearchDepartment}
+                        onChangeSearch={onChangeSearch}
+                        {...{ control, register, dataItem, getValues, setValue, errors }}
+                    />
 
-                    <>
+                    {/* <>
                         <BudgetDetail
                             budgetData={budgetData}
                             control={control}
@@ -473,7 +554,7 @@ const OtherInformation = ({
                             <img src={iconPlus} />
                             <span className='textPlus'>{t('them_don_vi_nhan_ngan_sach')}</span>
                         </Box>
-                    </>
+                    </> */}
                 </Collapse>
             </Box>
 

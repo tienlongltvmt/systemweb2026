@@ -1,27 +1,45 @@
-import React, {useCallback, useEffect} from 'react';
+import React, { useCallback, useEffect } from 'react';
 import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import iconChecked from '@assets/icon/iconChecked.svg';
 import useStyles from './styles';
 import {
-    Box, Divider, Grid,Collapse,
-    LinearProgress, TextField, Checkbox, FormControlLabel,Input
+    Box,
+    Divider,
+    Grid,
+    Collapse,
+    LinearProgress,
+    TextField,
+    Checkbox,
+    FormControlLabel,
+    Input,
 } from '@material-ui/core';
 import {
-    BoxHeader, PageComponent, SelectFieldDefault
-    , ButtonActions, ButtonSubmit,LoadingHelper,
-    UploadFileHelper,ListTaskComponent,TextFieldDefault
+    BoxHeader,
+    PageComponent,
+    SelectFieldDefault,
+    ButtonActions,
+    ButtonSubmit,
+    LoadingHelper,
+    UploadFileHelper,
+    ListTaskComponent,
+    TextFieldDefault,
 } from '@helpers/index';
 import { useForm, useFieldArray } from 'react-hook-form';
 import Fields from './fieldArrays';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
-import {listDefaultImpact, listDefaultUrgency, listDefaultSecurity, modelSearch} from '@constants/defaultValue';
-import {getModelName} from '@constants/shared';
+import {
+    listDefaultImpact,
+    listDefaultUrgency,
+    listDefaultSecurity,
+    modelSearch,
+} from '@constants/defaultValue';
+import { getModelName } from '@constants/shared';
 import * as _ from 'lodash';
 import { yupResolver } from '@hookform/resolvers/yup';
 import validate from './validate';
 import { useHistory } from 'react-router';
-import {PATH_ROUTE} from '@constants/pathRoute';
-import { connect,useSelector, useDispatch } from 'react-redux';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { connect, useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
 import { getTemplate } from '@commons/storage';
@@ -31,14 +49,42 @@ import { convertProperty } from '@commons/utils';
 
 const ProfileFile = (props) => {
     const classes = useStyles();
-    const {onClickSave, listService, onChangeService, listTheme,dataItem,listReason,handleGetSubTask,
-        handleChangeFile,handleChangeUrgency,isUrgency,paramsForm, dataSubTask,dataClone,isLoading,
-        listCategory, onChangeTheme, listFundCenter,listDepartment, listAttribute,handleChangeBudgetLines,
-        listUserDepartment,handleChangePartnerDepartment,handleCloneWork,listUrgencyConfig, listImpactConfig,
-        listCommitment, dataDefault, onChangeCategory} = props;
-    const statusWork = useSelector(state => state.work.status);
-    const dataSearch = useSelector(state => state.search.dataSearch);
-    const statusSearch = useSelector(state => state.search.status);
+    const {
+        onClickSave,
+        listService,
+        onChangeService,
+        listTheme,
+        dataItem,
+        listReason,
+        handleGetSubTask,
+        handleChangeFile,
+        handleChangeUrgency,
+        isUrgency,
+        paramsForm,
+        dataSubTask,
+        dataClone,
+        isLoading,
+        listCategory,
+        onChangeTheme,
+        listFundCenter,
+        listDepartment,
+        listAttribute,
+        handleChangeBudgetLines,
+        listUserDepartment,
+        handleChangePartnerDepartment,
+        handleCloneWork,
+        listUrgencyConfig,
+        listImpactConfig,
+        listCommitment,
+        dataDefault,
+        onChangeCategory,
+    } = props;
+
+    // console.log('dataItem, ', dataItem);
+
+    const statusWork = useSelector((state) => state.work.status);
+    const dataSearch = useSelector((state) => state.search.dataSearch);
+    const statusSearch = useSelector((state) => state.search.status);
     const [isBudget, setIsBudget] = React.useState(false);
     const [isAssigned, setIsAssigned] = React.useState(false);
     const [isSearching, setIsSearching] = React.useState(false);
@@ -63,14 +109,14 @@ const ProfileFile = (props) => {
     };
 
     const handleClickPartnerDeparment = (data) => {
-        setValue('s_user_id', null)
-        handleChangePartnerDepartment(data)
-    }
+        setValue('s_user_id', null);
+        handleChangePartnerDepartment(data);
+    };
 
     const handleSaveTemplate = (e) => {
         setIsSaveTemplate(!isSaveTemplate);
-        setValue('isSaveTemplate',!isSaveTemplate);
-    }; 
+        setValue('isSaveTemplate', !isSaveTemplate);
+    };
     const [open, setOpen] = React.useState(false);
     const handleClickOpen = () => {
         handleGetSubTask(getValues());
@@ -85,119 +131,172 @@ const ProfileFile = (props) => {
         setValue('isAssigned', false);
         setValue('isSaveTemplate', false);
     }, []);
-    const listConvertConfig = !_.isEmpty(listService) ? ( listService.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `${item.name}`,
-    }))) : [];
-    const listConvertTheme = !_.isEmpty(listTheme) ? ( listTheme.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `${item.name}`,
-    }))) : [];
-    const listConvertCategory = !_.isEmpty(listCategory) ? ( listCategory.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `[${item.code}] - ${item.name}`,
-    }))) : [];
+    const listConvertConfig = !_.isEmpty(listService)
+        ? listService.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `${item.name}`,
+          }))
+        : [];
+    const listConvertTheme = !_.isEmpty(listTheme)
+        ? listTheme.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `${item.name}`,
+          }))
+        : [];
+    const listConvertCategory = !_.isEmpty(listCategory)
+        ? listCategory.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
 
-    const listConvertFundCenter = !_.isEmpty(listFundCenter) ? ( listFundCenter.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `[${item.code}] - ${item.name}`,
-    }))) : [];
+    const listConvertFundCenter = !_.isEmpty(listFundCenter)
+        ? listFundCenter.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
 
-    const listConvertDataSearchFund = (!_.isEmpty(dataSearch) && statusSearch.iSearchFund) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `[${item.code}] - ${item.name}`,
-    }))) : listConvertFundCenter;
+    const listConvertDataSearchFund =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchFund
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConvertFundCenter;
 
-    const listConverCommitment = !_.isEmpty(listCommitment) ? ( listCommitment.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `[${item.code}] - ${item.name}`,
-    }))) : [];
+    const listConverCommitment = !_.isEmpty(listCommitment)
+        ? listCommitment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
 
-    const listConvertDataSearchCommitment = (!_.isEmpty(dataSearch) && statusSearch.iSearchCommitment) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `[${item.code}] - ${item.name}`,
-    }))) : listConverCommitment;
+    const listConvertDataSearchCommitment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchCommitment
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConverCommitment;
 
-    const listConverDepartment = !_.isEmpty(listDepartment) ? ( listDepartment.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
-        description: item?.name_grand_parent ? `${item?.name_parent} (${item?.name_grand_parent})` : `${item?.name_parent}`,
-    }))) : [];
-    const listConvertDataSearchDepartment = (!_.isEmpty(dataSearch) && statusSearch.iSearchDepartment) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
-        description: item?.name_grand_parent ? `${item?.name_parent} (${item?.name_grand_parent})` : `${item?.name_parent}`,
-    }))) : listConverDepartment;
-    
-    const listConvertUserDepartment = !_.isEmpty(listUserDepartment) ? listUserDepartment.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `${item?.name}`,
-        detail: item,
-    })) : [];
+    const listConverDepartment = !_.isEmpty(listDepartment)
+        ? listDepartment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+              description: item?.name_grand_parent
+                  ? `${item?.name_parent} (${item?.name_grand_parent})`
+                  : `${item?.name_parent}`,
+          }))
+        : [];
+    const listConvertDataSearchDepartment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+                  description: item?.name_grand_parent
+                      ? `${item?.name_parent} (${item?.name_grand_parent})`
+                      : `${item?.name_parent}`,
+              }))
+            : listConverDepartment;
 
-    const listConvertDataSearchPersonnelSUser = (!_.isEmpty(dataSearch) && statusSearch.isSearchUser) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `${item.name}`,
-        detail: item,
-    }))) : listConvertUserDepartment;
-    const converListReason = !_.isEmpty(listReason) ? ( listReason.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label: `${item.name}`,
-    }))) : [];
+    const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
+        ? listUserDepartment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `${item?.name}`,
+              detail: item,
+          }))
+        : [];
 
-    const listConvertDataSearchService = (!_.isEmpty(dataSearch) && statusSearch.iSearchService) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label:  `${item.name}`,
-    }))) : listConvertConfig;
+    const listConvertDataSearchPersonnelSUser =
+        !_.isEmpty(dataSearch) && statusSearch.isSearchUser
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `${item.name}`,
+                  detail: item,
+              }))
+            : listConvertUserDepartment;
+    const converListReason = !_.isEmpty(listReason)
+        ? listReason.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `${item.name}`,
+          }))
+        : [];
 
-    const listConvertDataSearchTheme = (!_.isEmpty(dataSearch) && statusSearch.iSearchTheme) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label:  `${item.name}`,
-    }))) : listConvertTheme;
+    const listConvertDataSearchService =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchService
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `${item.name}`,
+              }))
+            : listConvertConfig;
 
-    const listConvertDataSearchCategory = (!_.isEmpty(dataSearch) && statusSearch.iSearchCategory) ? ( dataSearch.map((item) => ({
-        id: item.id,
-        value: item.id,
-        label:  `[${item.code}] - ${item.name}`,
-    }))) : listConvertCategory;
+    const listConvertDataSearchTheme =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchTheme
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `${item.name}`,
+              }))
+            : listConvertTheme;
+
+    const listConvertDataSearchCategory =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchCategory
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConvertCategory;
 
     const listTemplate = getTemplate('cms') || [];
-   
-    const dataOptions = _.isEmpty(listTemplate) ? [] : listTemplate.map((temp) => {
-        const newTemp = {
-            id: temp.value,
-            text: temp.label,
-            icon: folderBoldIcon
-        };
-        return newTemp;
-    });
-    
 
-    const {values, formState: { errors }, handleSubmit, control,watch,
-        register,reset, methods, getValues, setValue, clearErrors , setError
+    const dataOptions = _.isEmpty(listTemplate)
+        ? []
+        : listTemplate.map((temp) => {
+              const newTemp = {
+                  id: temp.value,
+                  text: temp.label,
+                  icon: folderBoldIcon,
+              };
+              return newTemp;
+          });
+
+    const {
+        values,
+        formState: { errors },
+        handleSubmit,
+        control,
+        watch,
+        register,
+        reset,
+        methods,
+        getValues,
+        setValue,
+        clearErrors,
+        setError,
     } = useForm({
-        resolver: yupResolver(validate)
+        resolver: yupResolver(validate),
     });
 
     useEffect(() => {
         reset(dataItem);
     }, []);
-    
-    const {isCreateWork} = statusWork;
+
+    const { isCreateWork } = statusWork;
     useEffect(() => {
         if (!isLoading && isCreateWork) {
             reset(dataDefault);
@@ -219,77 +318,88 @@ const ProfileFile = (props) => {
             setValue('isAssigned', !_.isEmpty(dataClone?.s_user_id?.label));
         }
     }, [dataClone]);
-    
+
     const watch_budget_lines = watch('budget_lines');
-    const handleChangeService =(data) => {
+    const handleChangeService = (data) => {
         setValue('type_id', '');
-        setValue('category_id', '');       
+        setValue('category_id', '');
         onChangeService(data);
     };
     const handleChangeTheme = (data) => {
-        setValue('category_id', '');       
+        setValue('category_id', '');
         onChangeTheme(data);
     };
 
     const handleClickSUserId = (data) => {
-        const findUser = listConvertDataSearchPersonnelSUser.find((u) => String(u?.id) === String(data.id))
-        if (findUser?.detail && String(findUser?.detail?.department_id) !== String(getValues('partner_department_id')?.id)) {
-            const departmentUser = findUser?.detail
-            setValue('partner_department_id', {id: departmentUser.department_id, 
-                value: departmentUser.department_id, 
-                label: <> 
-                    <div>{departmentUser.department_name}</div>
-                    {departmentUser.name_parent && (
-                    <div style={{ color: "#a29d9d" }}>
-                        {departmentUser.name_parent} 
-                    </div>)}
-                </>})
+        const findUser = listConvertDataSearchPersonnelSUser.find(
+            (u) => String(u?.id) === String(data.id)
+        );
+        if (
+            findUser?.detail &&
+            String(findUser?.detail?.department_id) !==
+                String(getValues('partner_department_id')?.id)
+        ) {
+            const departmentUser = findUser?.detail;
+            setValue('partner_department_id', {
+                id: departmentUser.department_id,
+                value: departmentUser.department_id,
+                label: (
+                    <>
+                        <div>{departmentUser.department_name}</div>
+                        {departmentUser.name_parent && (
+                            <div style={{ color: '#a29d9d' }}>{departmentUser.name_parent}</div>
+                        )}
+                    </>
+                ),
+            });
         }
-    }
+    };
 
-    const handleOnChangeText =(fielName, content, contentLengt) => {
-        setValue('request_text', content)
+    const handleOnChangeText = (fielName, content, contentLengt) => {
+        setValue('request_text', content);
         if (_.isEmpty(String(content)) || contentLengt > 8000) {
             setError('request_text', {
                 type: 'manual',
                 message: 'Hãy nhập mô tả công việc và không quá 8000 kí tự',
             });
         } else {
-            clearErrors('request_text')
+            clearErrors('request_text');
         }
-    }
+    };
 
     const userInfoAruze = getUserInfoAruze();
     const dispatch = useDispatch();
     let paramsSearchDefault = {
-        login: userInfoAruze?.login ,
+        login: userInfoAruze?.login,
         modelName: false,
         key_word: '',
         limit: 100,
-        type_menu: 'cms'
+        type_menu: 'cms',
     };
-    const [searchKey, setSearchKey] = React.useState('')
-    const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault)
+    const [searchKey, setSearchKey] = React.useState('');
+    const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
 
     React.useEffect(() => {
-        if (!_.isEmpty(searchKey) && paramsSearch.modelName ) {
+        if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
             const timeOutId = setTimeout(() => {
-                    dispatch(searchActions.search({...paramsSearch}))
-             }, 700);
+                dispatch(searchActions.search({ ...paramsSearch }));
+            }, 700);
             return () => clearTimeout(timeOutId);
         }
-        },[searchKey]
-    )
+    }, [searchKey]);
     const onChangeSearch = (params) => {
         const selected = getValues(params.fieldName);
-        if (!_.isEmpty(String(params.inputValue)) && !_.isEqual(_.trim(String(params.inputValue)), String(searchKey)) ) {
-            setIsSearching(true)
+        if (
+            !_.isEmpty(String(params.inputValue)) &&
+            !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
+        ) {
+            setIsSearching(true);
             let filterSearch = {
                 ...paramsSearch,
                 modelName: getModelName(params.fieldName),
                 key_word: _.trim(params?.inputValue),
-            }
-            setParamsSearch({...filterSearch});
+            };
+            setParamsSearch({ ...filterSearch });
             if (params.fieldName === 'type_id') {
                 setParamsSearch({
                     ...filterSearch,
@@ -299,10 +409,10 @@ const ProfileFile = (props) => {
             if (params.fieldName === 'category_id') {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_type: Number(getValues('type_id').value), 
+                    filter_domain_type: Number(getValues('type_id').value),
                 });
             }
-            setSearchKey(_.trim(String(params.inputValue)))
+            setSearchKey(_.trim(String(params.inputValue)));
         }
         if (_.isEmpty(String(params.inputValue))) {
             setIsSearching(false);
@@ -317,28 +427,27 @@ const ProfileFile = (props) => {
     }, [statusSearch]);
 
     useEffect(() => {
-        if (!_.isEmpty(listConvertDataSearchCategory) && listConvertDataSearchCategory.length === 1){
-            if (String(listConvertDataSearchCategory[0].value) !== String(getValues('category_id')?.value)) {
-                setValue('category_id',listConvertDataSearchCategory[0])
+        if (
+            !_.isEmpty(listConvertDataSearchCategory) &&
+            listConvertDataSearchCategory.length === 1
+        ) {
+            if (
+                String(listConvertDataSearchCategory[0].value) !==
+                String(getValues('category_id')?.value)
+            ) {
+                setValue('category_id', listConvertDataSearchCategory[0]);
             }
         }
-    }, [listConvertDataSearchCategory])
- 
+    }, [listConvertDataSearchCategory]);
+
     return (
-        <PageComponent showAll 
-            onClickSave={onClickSave}
-            handleSubmit={handleSubmit}
-        >
-            <LoadingHelper 
-                onCloseDialog={handleClose}
-                openDialog={loadingWork || isLoading}
-            />
+        <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
+            <LoadingHelper onCloseDialog={handleClose} openDialog={loadingWork || isLoading} />
             <Box className={classes.containerBox}>
                 <ListTaskComponent // danh sach tac vu
                     onCloseDialog={handleClose}
                     openDialog={open}
                     listTask={dataSubTask}
-
                 />
                 <Box>
                     <BoxHeader
@@ -362,7 +471,7 @@ const ProfileFile = (props) => {
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 isSearching={isSearching}
                                 control={control}
-                                dataOption={isSearching ? [] :listConvertDataSearchService}
+                                dataOption={isSearching ? [] : listConvertDataSearchService}
                                 label='Nhóm chức năng'
                                 name='service_id'
                                 error={_.get(errors, 'service_id', '')}
@@ -378,13 +487,12 @@ const ProfileFile = (props) => {
                                 handleChange={handleChangeTheme}
                                 control={control}
                                 readOnly={getValues('service_id')?.value ? false : true}
-                                dataOption={isSearching ? [] :listConvertDataSearchTheme}
+                                dataOption={isSearching ? [] : listConvertDataSearchTheme}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 isSearching={isSearching}
                                 label='Chủ đề'
                                 name='type_id'
                                 error={_.get(errors, 'type_id', '')}
-
                             />
                         </Box>
                     </Grid>
@@ -399,7 +507,7 @@ const ProfileFile = (props) => {
                                 handleChange={onChangeCategory}
                                 onChangeSearch={_.debounce(onChangeSearch, 200)}
                                 isSearching={isSearching}
-                                dataOption={isSearching ? [] :listConvertDataSearchCategory}
+                                dataOption={isSearching ? [] : listConvertDataSearchCategory}
                                 label='Loại công việc'
                                 name='category_id'
                                 error={_.get(errors, 'category_id', '')}
@@ -409,13 +517,21 @@ const ProfileFile = (props) => {
                     <Grid md={8} xs={12}>
                         {/* Field array thuoc tinh */}
                         <Box>
-                            <Collapse in={!_.isEmpty(getValues('attributes'))} timeout={800} >
+                            <Collapse in={!_.isEmpty(getValues('attributes'))} timeout={800}>
                                 <Fields
-                                    style={{marginTop: "0px !important"}}
+                                    style={{ marginTop: '0px !important' }}
                                     listConverCommitment={listConverCommitment}
                                     listConvertFundCenter={listConvertFundCenter}
                                     fieldsName='attributes'
-                                    {...{ control, register, dataItem, getValues, setValue, errors, reset }}
+                                    {...{
+                                        control,
+                                        register,
+                                        dataItem,
+                                        getValues,
+                                        setValue,
+                                        errors,
+                                        reset,
+                                    }}
                                 />
                             </Collapse>
                         </Box>
@@ -427,15 +543,18 @@ const ProfileFile = (props) => {
                                 onClick={(e) => handleAssign(e)}
                                 checked={isAssigned}
                                 name='isAssigned'
-                                control={<Checkbox  
-                                    icon={<img src={borderCheckBox} alt='' />} 
-                                    checkedIcon={<img src={iconChecked} alt='' />} />}
-                                label="Trình hộ"
+                                control={
+                                    <Checkbox
+                                        icon={<img src={borderCheckBox} alt='' />}
+                                        checkedIcon={<img src={iconChecked} alt='' />}
+                                    />
+                                }
+                                label='Trình hộ'
                             />
                         </Box>
 
                         {/* Field array bo sung ngan sach */}
-                        <Collapse in={isAssigned} timeout={800} >
+                        <Collapse in={isAssigned} timeout={800}>
                             <Box style={{ marginTop: 22 }}>
                                 <Grid item container>
                                     <Grid md={6} xs={12}>
@@ -447,7 +566,11 @@ const ProfileFile = (props) => {
                                                 control={control}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 isSearching={isSearching}
-                                                dataOption={isSearching ? [] : listConvertDataSearchDepartment}
+                                                dataOption={
+                                                    isSearching
+                                                        ? []
+                                                        : listConvertDataSearchDepartment
+                                                }
                                                 label='Phòng ban chủ trì'
                                                 placeholder='Phòng ban chủ trì'
                                                 name='partner_department_id'
@@ -464,7 +587,11 @@ const ProfileFile = (props) => {
                                                 handleChange={handleClickSUserId}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 isSearching={isSearching}
-                                                dataOption={isSearching ? [] : listConvertDataSearchPersonnelSUser}
+                                                dataOption={
+                                                    isSearching
+                                                        ? []
+                                                        : listConvertDataSearchPersonnelSUser
+                                                }
                                                 label='Người chủ trì'
                                                 placeholder='Người chủ trì'
                                                 name='s_user_id'
@@ -477,16 +604,16 @@ const ProfileFile = (props) => {
                         </Collapse>
                     </Grid>
                 </Grid>
-                
+
                 <Box className={classes.boxSecond}>
                     <Grid item container>
                         <Grid md={12} xs={12}>
                             <Box className={classes.boxMargin}>
-                                <TextFieldDefault 
+                                <TextFieldDefault
                                     require
                                     requireSignal
                                     isNoLabel
-                                    title ='Tiêu đề'
+                                    title='Tiêu đề'
                                     placeholder='Tiêu đề'
                                     control={control}
                                     name='name_request'
@@ -500,10 +627,10 @@ const ProfileFile = (props) => {
                                     require
                                     requireSignal
                                     handleOnChange={handleOnChangeText}
-                                    title ='Mô tả công việc'
+                                    title='Mô tả công việc'
                                     placeholder='Mô tả công việc'
                                     control={control}
-                                    defaultValue={_.get(dataClone,'request_text', '')} 
+                                    defaultValue={_.get(dataClone, 'request_text', '')}
                                     multiline
                                     rows={3}
                                     name='request_text'
@@ -534,7 +661,7 @@ const ProfileFile = (props) => {
                 </Box>
 
                 <Box style={{ marginTop: 20 }}>
-                    <Grid item container >
+                    <Grid item container>
                         <Grid md={6} xs={12}>
                             <Box className={classes.boxMargin}>
                                 <SelectFieldDefault
@@ -580,29 +707,30 @@ const ProfileFile = (props) => {
                                     label='Mức độ quan trọng'
                                     name='default_impact'
                                     error={_.get(errors, 'default_impact', '')}
-
                                 />
                             </Box>
                         </Grid>
                     </Grid>
                 </Box>
-                <Collapse in={isUrgency} timeout={800} >
+                <Collapse in={isUrgency} timeout={800}>
                     <Box style={{ marginTop: 22 }}>
                         <FormControlLabel
                             className={classes.checkedCustom}
                             onClick={(e) => handleIsLevelPass()}
                             checked={isLevelPass}
-                            control={<Checkbox  
-                                name='isLevelPass'
-                                icon={<img src={borderCheckBox} alt='' />} 
-                                checkedIcon={<img src={iconChecked} alt='' />} />}
-                            label="Vượt cấp"
+                            control={
+                                <Checkbox
+                                    name='isLevelPass'
+                                    icon={<img src={borderCheckBox} alt='' />}
+                                    checkedIcon={<img src={iconChecked} alt='' />}
+                                />
+                            }
+                            label='Vượt cấp'
                         />
                     </Box>
                     <Box style={{ marginTop: 30 }}>
                         <Grid item container>
                             <Grid md={6} xs={12}>
-                            
                                 <Box className={classes.boxMargin}>
                                     <SelectFieldDefault
                                         isNoLabel
@@ -613,12 +741,11 @@ const ProfileFile = (props) => {
                                         name='reason_id'
                                         error={_.get(errors, 'reason_id', '')}
                                     />
-                                    
                                 </Box>
                             </Grid>
                             <Grid md={6} xs={12}>
                                 <Box className={classes.boxMargin}>
-                                    <TextFieldDefault 
+                                    <TextFieldDefault
                                         isNoLabel
                                         title='Ghi chú'
                                         control={control}
@@ -638,22 +765,25 @@ const ProfileFile = (props) => {
                         onClick={(e) => handleBudget(e)}
                         checked={isBudget}
                         name='isBudget'
-                        control={<Checkbox  
-                            icon={<img src={borderCheckBox} alt='' />} 
-                            checkedIcon={<img src={iconChecked} alt='' />} />}
-                        label="Bổ sung ngân sách"
+                        control={
+                            <Checkbox
+                                icon={<img src={borderCheckBox} alt='' />}
+                                checkedIcon={<img src={iconChecked} alt='' />}
+                            />
+                        }
+                        label='Bổ sung ngân sách'
                     />
                 </Box>
 
                 {/* Field array bo sung ngan sach */}
-                <Collapse in={isBudget} timeout={800} >
+                <Collapse in={isBudget} timeout={800}>
                     <Box style={{ marginTop: 30 }}>
                         <Grid item container>
                             <Grid md={12} xs={12}>
                                 <Box className={classes.boxInput}>
-                                    <TextFieldDefault 
+                                    <TextFieldDefault
                                         isNoLabel
-                                        title = 'Nội dung trình ngân sách(50 ký tự, đồng bộ SAP)'
+                                        title='Nội dung trình ngân sách(50 ký tự, đồng bộ SAP)'
                                         placeholder='Nội dung trình ngân sách ( 50 ký tự, đồng bộ SAP)'
                                         control={control}
                                         name='short_name'
@@ -663,7 +793,7 @@ const ProfileFile = (props) => {
                             </Grid>
                         </Grid>
                     </Box>
-                    <Fields  
+                    <Fields
                         listConvertDataSearchFund={listConvertDataSearchFund}
                         listConvertDataSearchCommitment={listConvertDataSearchCommitment}
                         fieldsName='budget_lines'
@@ -671,7 +801,7 @@ const ProfileFile = (props) => {
                         isSearching={isSearching}
                         listConvertDataSearchDepartment={listConvertDataSearchDepartment}
                         onChangeSearch={onChangeSearch}
-                        { ...{ control, register,dataItem, getValues, setValue, errors }}
+                        {...{ control, register, dataItem, getValues, setValue, errors }}
                     />
                     <Box style={{ marginTop: 22 }}>
                         <Grid item container>
@@ -679,7 +809,7 @@ const ProfileFile = (props) => {
                                 <Box className={classes.boxMargin}>
                                     <NumericInputField
                                         isNoLabel
-                                        title = 'Tổng giá ngân sách'
+                                        title='Tổng giá ngân sách'
                                         control={control}
                                         type='number'
                                         placeholder='Tổng giá ngân sách'
@@ -688,34 +818,42 @@ const ProfileFile = (props) => {
                                         isInteger
                                         decimalPlaces={0}
                                     />
-                                    
                                 </Box>
                             </Grid>
                         </Grid>
                     </Box>
                 </Collapse>
-           
+
                 {/*  */}
-                
+
                 {/*  */}
                 <Box style={{ marginTop: '22px' }}>
                     <FormControlLabel
                         className={classes.checkedCustom}
-                        control={<Checkbox icon={<img src={borderCheckBox} alt='' />}
-                            onClick={(e) => handleSaveTemplate(e)}
-                            checked={isSaveTemplate}
-                            checkedIcon={<img src={iconChecked} alt='' />} />}
-                        label="Lưu lại làm biểu mẫu"
+                        control={
+                            <Checkbox
+                                icon={<img src={borderCheckBox} alt='' />}
+                                onClick={(e) => handleSaveTemplate(e)}
+                                checked={isSaveTemplate}
+                                checkedIcon={<img src={iconChecked} alt='' />}
+                            />
+                        }
+                        label='Lưu lại làm biểu mẫu'
                     />
                 </Box>
-                <Box style={{ marginTop: 32, textAlign: 'center' ,
-                    height: 40, display:'flex', justifyContent:'center'}}>
+                <Box
+                    style={{
+                        marginTop: 32,
+                        textAlign: 'center',
+                        height: 40,
+                        display: 'flex',
+                        justifyContent: 'center',
+                    }}
+                >
                     <Box className={classes.buttonLeft} onClick={handleClickOpen}>
-                        <Box className={classes.titleButton} >
-                        Luồng xử lý
-                        </Box>
+                        <Box className={classes.titleButton}>Luồng xử lý</Box>
                     </Box>
-                    <ButtonSubmit titleButton='Tạo mới'/>
+                    <ButtonSubmit titleButton='Tạo mới' />
                 </Box>
             </Box>
         </PageComponent>

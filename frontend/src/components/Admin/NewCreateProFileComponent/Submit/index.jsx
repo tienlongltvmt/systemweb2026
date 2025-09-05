@@ -18,6 +18,7 @@ import Divider from '@newCommon/Divider';
 import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import iconChecked from '@assets/icon/iconChecked.svg';
 import {
+    convertDataListDescription,
     convertDataListDetail,
     convertDateStringLocalToISOUTC,
     convertObjectValue,
@@ -105,15 +106,15 @@ const Submit = (props) => {
     const [activeUrgency, setActiveUrgency] = useState('1');
     const detailWork = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     // const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
-    // const dataSearch = useSelector((state) => state.search.dataSearch);
-    // const statusSearch = useSelector((state) => state.search.status);
+    const dataSearch = useSelector((state) => state.search.dataSearch);
+    const statusSearch = useSelector((state) => state.search.status);
     // list phòng ban
     const listDepartment = useSelector((state) => state.department.dataListDepartment) || [];
-    // const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
-    // const listConvertDataSearchDepartment =
-    //     !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-    //         ? convertDataListDescription(dataSearch)
-    //         : listConvertDepartment;
+    const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
+    const listConvertDataSearchDepartment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
+            ? convertDataListDescription(dataSearch)
+            : listConvertDepartment;
     // list chủ trì
     const listUserDepartment = useSelector((state) => state.department.dataListUser);
     const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
@@ -125,12 +126,12 @@ const Submit = (props) => {
     //         : listConvertUserDepartment;
 
     //list ưu tiên
-    // const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
+    const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
 
-    // const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
+    const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
     // list quan trọng
     const listImpactConfig = useSelector((state) => state.config.dataImpactConfig);
-    // const listImpactCovert = convertProperty(listImpactConfig, 'impact');
+    const listImpactCovert = convertProperty(listImpactConfig, 'impact');
     const isReadOnly = id ? true : false;
 
     useEffect(() => {
