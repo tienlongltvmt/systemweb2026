@@ -132,6 +132,7 @@ function CreateProfile(props) {
     const [fileUpload, setFileUpload] = React.useState([]);
     const [isUrgency, setIsUrgency] = React.useState(false);
     const [isLoading, setIsLoading] = React.useState(false);
+    console.log('dataDefault, ,  ', dataDefault);
 
     const userInfoAruze = getUserInfoAruze();
     const [dataSubTask, setDataSubTask] = React.useState([]);

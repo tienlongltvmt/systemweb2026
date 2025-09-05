@@ -379,24 +379,15 @@ export const listDefaultUrgency = [
     {
         id: 1,
         value: '1',
-        label: 'Mức độ ưu tiên - Thấp',
+        label: 'Mức độ ưu tiên - Bình thường',
     },
     {
         id: 2,
         value: '2',
-        label: 'Mức độ ưu tiên - Thường',
-    },
-    {
-        id: 3,
-        value: '3',
-        label: 'Mức độ ưu tiên - Cao',
-    },
-    {
-        id: 4,
-        value: '4',
-        label: 'Mức độ ưu tiên - Rất cao',
+        label: 'Mức độ ưu tiên - Khẩn cấp',
     },
 ];
+
 export const listDefaultSecurity = [
     {
         id: 1,

@@ -74,12 +74,12 @@ const ProfileInfomation = (props) => {
         getDeadLineRequest,
         listProfile,
         watch,
+        setIsTrueWL,
     } = props;
     const isFund = getValues()?.is_fund ? true : false;
     const [listAttribute, setListAttribute] = useState([]);
 
     //
-    const [isTrueWL, setIsTrueWL] = useState(true);
     const [serviceId, setServiceId] = useState(null);
     const [typeId, setTypeId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
@@ -476,7 +476,6 @@ const ProfileInfomation = (props) => {
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
             ? convertDataListDescription(dataSearch)
             : listDepartment;
-    const isShowFieldNotWorkflow = watch('isNotWorkflow');
 
     const handleChangeUser = (event) => {
         if (event?.detail) {
@@ -670,12 +669,6 @@ const ProfileInfomation = (props) => {
     const handleChangeProject = (event) => {
         setValue('project_id', event);
     };
-    const [isChecked, setIsChecked] = useState(false);
-    const dataServiceId = watch('service_id');
-
-    const isShowCheckBox = useMemo(() => {
-        return dataServiceId?.label?.includes('08');
-    }, [dataServiceId]);
 
     // Xử lý khi chọn chủ đề
     const handleChangeType = async (event) => {

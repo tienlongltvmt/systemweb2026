@@ -30,7 +30,6 @@ import moment from 'moment';
 import * as userAction from '@actions/user';
 import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import { listDefaultImpact, listDefaultUrgency } from './constant';
 import Checkbox from '@newCommon/Checkbox';
 
 const Submit = (props) => {
@@ -42,6 +41,7 @@ const Submit = (props) => {
         control,
         getValues,
         watch,
+        isTrueWL,
         onChangeSearch,
         handleSearchListFundCode,
         isSearching,
@@ -72,9 +72,7 @@ const Submit = (props) => {
     const [serviceId, setServiceId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [valueSearch, setValueSearch] = React.useState('');
-    const [isChecked, setIsChecked] = useState(false);
     const isShowFieldNotWorkflow = watch('isNotWorkflow');
-    const [isTrueWL, setIsTrueWL] = useState(true);
     const [isSearchingUser, setIsSearchingUser] = useState(false);
     const [dataListSearchUser, setDataListSearchUser] = useState();
     const [isGetSearchUser, setIsGetSearchUser] = useState(false);
@@ -99,6 +97,9 @@ const Submit = (props) => {
 
     const isFund = getValues()?.is_fund ? true : false;
 
+    const defaultUrgency = ['1', '2'];
+    const defaultImpact = ['1', '2', '3'];
+
     //x
 
     const [activeImpact, setActiveImpact] = useState('1');
@@ -115,10 +116,10 @@ const Submit = (props) => {
             ? convertDataListDescription(dataSearch)
             : listConvertDepartment;
     // list chủ trì
-    const listUserDepartment = useSelector((state) => state.department.dataListUser);
-    const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
-        ? convertDataListDetail(listUserDepartment, true)
-        : [];
+    // const listUserDepartment = useSelector((state) => state.department.dataListUser);
+    // const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
+    //     ? convertDataListDetail(listUserDepartment, true)
+    //     : [];
     // const listConvertDataSearchPersonnelSUser =
     //     !_.isEmpty(dataSearch) && statusSearch.isSearchUser
     //         ? convertDataListDetail(dataSearch, true)
@@ -126,11 +127,16 @@ const Submit = (props) => {
 
     //list ưu tiên
     const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
-
-    const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
+    const listUrgencyConvert = convertProperty(
+        listUrgencyConfig?.length > 0 ? listUrgencyConfig : defaultUrgency,
+        'urgency'
+    );
     // list quan trọng
     const listImpactConfig = useSelector((state) => state.config.dataImpactConfig);
-    const listImpactCovert = convertProperty(listImpactConfig, 'impact');
+    const listImpactCovert = convertProperty(
+        listImpactConfig?.length > 0 ? listImpactConfig : defaultImpact,
+        'impact'
+    );
     const isReadOnly = id ? true : false;
 
     useEffect(() => {
@@ -409,40 +415,41 @@ const Submit = (props) => {
                 {t('thong_tin_bo_sung_cms')}
             </Typography>
             <Grid className={classes.listGroup}>
-                <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
+                {/* <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
                 <Grid xs={12} className={classes.gridGroup}>
                     <Box className={classes.group}>
-                        {listDefaultUrgency.map((item, index) => {
-                            const active = item?.value === activeUrgency;
-                            const styleActive = {
-                                background: '#ffffff',
-                                color: '#005FAF',
-                                border: '1px solid #005FAF',
-                            };
+                        {listUrgencyConvert?.length > 0 &&
+                            listUrgencyConvert.map((item, index) => {
+                                const active = item?.value === activeUrgency;
+                                const styleActive = {
+                                    background: '#ffffff',
+                                    color: '#005FAF',
+                                    border: '1px solid #005FAF',
+                                };
 
-                            return (
-                                <Button
-                                    disabled={isNotReadyEdit}
-                                    key={`urgency-${index}`}
-                                    variant='contained'
-                                    className={classes.Button}
-                                    style={
-                                        active
-                                            ? styleActive
-                                            : {
-                                                  background: '#ffffff',
-                                                  border: '1px solid #E3E3E3',
-                                              }
-                                    }
-                                    onClick={() => handleUrgency(index, item)}
-                                >
-                                    {active && <img src={icons.iconAccept} alt='' />}
-                                    {item?.label && item?.label.split('-')?.length > 1
-                                        ? item.label.split('-')[1]
-                                        : ''}
-                                </Button>
-                            );
-                        })}
+                                return (
+                                    <Button
+                                        disabled={isNotReadyEdit}
+                                        key={`urgency-${index}`}
+                                        variant='contained'
+                                        className={classes.Button}
+                                        style={
+                                            active
+                                                ? styleActive
+                                                : {
+                                                      background: '#ffffff',
+                                                      border: '1px solid #E3E3E3',
+                                                  }
+                                        }
+                                        onClick={() => handleUrgency(index, item)}
+                                    >
+                                        {active && <img src={icons.iconAccept} alt='' />}
+                                        {item?.label && item?.label.split('-')?.length > 1
+                                            ? item.label.split('-')[1]
+                                            : ''}
+                                    </Button>
+                                );
+                            })}
                     </Box>
                     {getValues().isShowReasonUrgency && (
                         <TextFieldUrgencyReason
@@ -455,41 +462,42 @@ const Submit = (props) => {
                             placeholder={t('nhap_ly_do_uu_tien_rat_cao')}
                         />
                     )}
-                </Grid>
+                </Grid> */}
                 <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
                     <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
                     <Box className={classes.group}>
-                        {listDefaultImpact.map((item, index) => {
-                            const active = item?.value === activeImpact;
-                            const styleActive = {
-                                background: '#ffffff',
-                                color: '#005FAF',
-                                border: '1px solid #005FAF',
-                            };
+                        {listImpactCovert?.length > 0 &&
+                            listImpactCovert.map((item, index) => {
+                                const active = item?.value === activeImpact;
+                                const styleActive = {
+                                    background: '#ffffff',
+                                    color: '#005FAF',
+                                    border: '1px solid #005FAF',
+                                };
 
-                            return (
-                                <Button
-                                    disabled={isNotReadyEdit}
-                                    key={`impact-${index}`}
-                                    variant='contained'
-                                    className={classes.Button}
-                                    style={
-                                        active
-                                            ? styleActive
-                                            : {
-                                                  background: '#ffffff',
-                                                  border: '1px solid #E3E3E3',
-                                              }
-                                    }
-                                    onClick={() => handleImpact(index, item)}
-                                >
-                                    {active && <img src={icons.iconAccept} alt='' />}
-                                    {item?.label && item.label.split('-')?.length > 1
-                                        ? item.label.split('-')[1]
-                                        : ''}
-                                </Button>
-                            );
-                        })}
+                                return (
+                                    <Button
+                                        disabled={isNotReadyEdit}
+                                        key={`impact-${index}`}
+                                        variant='contained'
+                                        className={classes.Button}
+                                        style={
+                                            active
+                                                ? styleActive
+                                                : {
+                                                      background: '#ffffff',
+                                                      border: '1px solid #E3E3E3',
+                                                  }
+                                        }
+                                        onClick={() => handleImpact(index, item)}
+                                    >
+                                        {active && <img src={icons.iconAccept} alt='' />}
+                                        {item?.label && item.label.split('-')?.length > 1
+                                            ? item.label.split('-')[1]
+                                            : ''}
+                                    </Button>
+                                );
+                            })}
                     </Box>
 
                     {getValues().isShowPasswordDocument && (
@@ -504,6 +512,7 @@ const Submit = (props) => {
                             isShowMaxLength={false}
                             name='password_document'
                             placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                            type='password'
                         />
                     )}
                 </Grid>

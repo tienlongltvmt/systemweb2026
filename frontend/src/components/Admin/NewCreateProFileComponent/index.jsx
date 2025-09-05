@@ -141,6 +141,8 @@ function NewCreateProFile(props) {
     const { id } = useParams();
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
+    const [isTrueWL, setIsTrueWL] = useState(true);
+
     const statusCommon = useSelector((state) => state.common.status);
     const statusTheme = useSelector((state) => state.theme.status);
     const statusCategory = useSelector((state) => state.category.status);
@@ -859,7 +861,6 @@ function NewCreateProFile(props) {
             })
             .catch((error) => {
                 toastFail(error?.data?.MESSAGE ?? t('tai_tep_dinh_kem_that_bai'));
-                console.error(error, 'error');
             });
     };
     const handleChangeRouter = (request_id) => {
@@ -973,6 +974,8 @@ function NewCreateProFile(props) {
     };
 
     const onSubmit = (values) => {
+        console.log('values, ', values);
+
         if (values?.po_code) {
             values.po_code = values?.po_code;
         }
@@ -1028,7 +1031,7 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
-        onClickSave(values);
+        // onClickSave(values);
     };
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
     const listNewAttribute =
@@ -1204,6 +1207,7 @@ function NewCreateProFile(props) {
                                         getDeadLineRequest={getDeadLineRequest}
                                         listProfile={listProfile}
                                         watch={watch}
+                                        setIsTrueWL={setIsTrueWL}
                                     />
                                     {/* <Additional
                                         control={control}
@@ -1309,6 +1313,7 @@ function NewCreateProFile(props) {
                             {/* sidebar */}
                             <Submit
                                 control={control}
+                                isTrueWL={isTrueWL}
                                 errors={errors}
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 onChangeSearch={onChangeSearch}

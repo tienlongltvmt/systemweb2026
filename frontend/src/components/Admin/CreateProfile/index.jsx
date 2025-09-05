@@ -80,8 +80,6 @@ const ProfileFile = (props) => {
         onChangeCategory,
     } = props;
 
-    // console.log('dataItem, ', dataItem);
-
     const statusWork = useSelector((state) => state.work.status);
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
