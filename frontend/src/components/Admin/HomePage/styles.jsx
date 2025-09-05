@@ -109,6 +109,7 @@ export default makeStyles((theme) => ({
     gap: "60px",
     alignSelf: "stretch",
     fontFamily: "Inter, sans-serif",
+    marginBottom: "74px",
   },
   dashboardContainer: {
     width: "1296px",
@@ -518,7 +519,6 @@ birthdayBtn: {
     paddingBottom: "24px",
     "&:last-child": {
       borderBottom: "none",
-      paddingBottom: "74px"
     }
   },
   p16Medium: {
