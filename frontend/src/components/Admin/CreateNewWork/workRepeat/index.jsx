@@ -309,7 +309,7 @@ function WorkRepeat({
             </Box>
             <Collapse in={isOpenFrequense} timeout={800} >
                 <Box className={classes.boxFirst}>
-                    <Grid item container >
+                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
                         <Grid md={4} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <SelectFieldDefault
@@ -380,37 +380,39 @@ function WorkRepeat({
                     </Grid>
                 </Box>
                 <Collapse in={typeFrequence?.value === 'week'} timeout={800} >
-                    <Box>
-                        <FormControlLabel
-                            className={classes.checkedCustom}
-                            onClick={(e) => handleSelectDayOfWeek(e, 'all')}
-                            checked={listDayOfWeekSelect.length === dayOfWeek.length}
-                            name='isAllWeek'
-                            control={<Checkbox
-                                icon={<img src={borderCheckBox} alt='' />}
-                                checkedIcon={<img src={iconChecked} alt='' />} />}
-                            label={t('tat_ca_cac_ngay_trong_tuan')}
-                        />
-                    </Box>
-
-                    <Box style={{ display: 'flex', gap: '2rem' }}>
-                        {dayOfWeek.map(item => {
-                            return <FormControlLabel
+                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10, marginTop: 12 }}>
+                        <Box>
+                            <FormControlLabel
                                 className={classes.checkedCustom}
-                                onClick={(e) => handleSelectDayOfWeek(e, item.value)}
-                                checked={listDayOfWeekSelect.includes(item.value)}
-                                name='selected_week_day'
+                                onClick={(e) => handleSelectDayOfWeek(e, 'all')}
+                                checked={listDayOfWeekSelect.length === dayOfWeek.length}
+                                name='isAllWeek'
                                 control={<Checkbox
                                     icon={<img src={borderCheckBox} alt='' />}
                                     checkedIcon={<img src={iconChecked} alt='' />} />}
-                                label={t(item.label)}
-                            />;
-                        })}
-                    </Box>
-                    {errors?.isAllWeek && <span style={{ color: 'red' }}>{errors.isAllWeek?.message}</span>}
+                                label={t('tat_ca_cac_ngay_trong_tuan')}
+                            />
+                        </Box>
+
+                        <Box style={{ display: 'flex', gap: '2rem' }}>
+                            {dayOfWeek.map(item => {
+                                return <FormControlLabel
+                                    className={classes.checkedCustom}
+                                    onClick={(e) => handleSelectDayOfWeek(e, item.value)}
+                                    checked={listDayOfWeekSelect.includes(item.value)}
+                                    name='selected_week_day'
+                                    control={<Checkbox
+                                        icon={<img src={borderCheckBox} alt='' />}
+                                        checkedIcon={<img src={iconChecked} alt='' />} />}
+                                    label={t(item.label)}
+                                />;
+                            })}
+                        </Box>
+                        {errors?.isAllWeek && <span style={{ color: 'red' }}>{errors.isAllWeek?.message}</span>}
+                    </Grid>
                 </Collapse>
                 <Collapse in={typeFrequence?.value === 'month'} timeout={800} >
-                    <Grid item container >
+                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10, marginTop: 12 }}>
                         <Grid md={6} xs={12} style={{ paddingTop: 8 }}>
                             <Box display="flex">
                                 <Typography

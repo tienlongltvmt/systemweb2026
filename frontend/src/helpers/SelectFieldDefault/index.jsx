@@ -73,6 +73,7 @@ function SelectFieldDefault(props) {
             '&:hover': {
                 border: '1px solid #B3CFE7',
             },
+            marginTop: 12,
         }),
         menu: (provided, state) => ({
             ...provided,

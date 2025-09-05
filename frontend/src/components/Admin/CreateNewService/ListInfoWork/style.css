@@ -3,28 +3,23 @@ nav {
   z-index: 1;
   display: flex;
   gap: 12px;
-  overflow: hidden;
-  overflow-x: auto;
+  overflow-x: auto; /* chỉ scroll ngang, không che ::after */
 }
 
 .tab {
   cursor: pointer;
   position: relative;
-  text-decoration: none;
-  padding: 2px 22px;
-  height: 40px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-width: 160px;
+  display: inline-block;
+  padding: 2px 16px 6px 0; /* sát trái, 6px dưới để chứa gạch */
+  font-size: 20px;
   font-weight: 500;
   color: #7E7E7E;
-  min-height: 48px;
   font-family: 'Roboto';
-}
-
-.tab::before {
-  border: 0.1em solid rgba(231, 38, 9, 0.4);
+  line-height: 24px;
+  text-align: left; /* canh chữ về bên trái */
+  min-width: auto;
+  height: auto;
+  min-height: auto;
 }
 
 .tab::before {
@@ -35,16 +30,26 @@ nav {
   bottom: 0;
   left: 0;
   z-index: -1;
-  border-bottom: none;
   border-radius: 0.5em 0.5em 0 0;
   border: none;
 }
 
 .tab.selected {
   z-index: 100;
-  color: #794F20;
-  background: #F9F1DA;
-  border-bottom: 4px solid #007FFF;
+  color: #151515;
   font-weight: 600;
-  min-height: 48px;
+  font-size: 20px;
+  line-height: 24px;
+  position: relative;
+  display: inline-block;
+}
+
+.tab.selected::after {
+  content: "";
+  position: absolute;
+  bottom: 0;                /* bám đáy box, nhờ padding-bottom tạo khoảng cách */
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60%;               /* độ dài gạch dưới (ngắn hơn chữ) */
+  border-bottom: 2px solid #007FFF;
 }

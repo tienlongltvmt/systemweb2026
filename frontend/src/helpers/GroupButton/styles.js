@@ -2,10 +2,10 @@ import { colors } from '@constants/colors';
 import { FONT_CONST } from '@constants/fontSize';
 
 const styleButtonCommon = {
-  width: 150,
-  height: 32,
+  width: 190,
+  height: 50,
   padding: 0,
-  borderRadius: 5,
+  borderRadius: 50,
   display:'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -31,8 +31,8 @@ export const styles = {
   },
   buttonImport: {
     ...styleButtonCommon,
-    backgroundColor: colors.blue,
-    color: colors.white,
+    backgroundColor: '#FFFFFF !important',
+    color: '#005FAF',
   },
   buttonExport: {
     ...styleButtonCommon,
@@ -153,7 +153,10 @@ export const styles = {
   },
   titleImport: {
     ...titleStyles,
-    color: colors.white,
+    color: '#005FAF !important',
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: '24px',
   },
   titleActive: {
     ...titleStyles,
