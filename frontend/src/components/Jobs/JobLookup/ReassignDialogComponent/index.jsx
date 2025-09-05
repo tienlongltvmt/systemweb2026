@@ -13,7 +13,8 @@ import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch } from 'react-redux';
 import * as _ from 'lodash'
 import { getModelName } from '@constants/shared';
-import { Checkbox, Typography } from '@material-ui/core';
+import { Typography } from '@material-ui/core';
+import Checkbox from '@newCommon/Checkbox';
 import { useTranslation } from 'react-i18next';
 
 const ReassignDialogComponent = (props) => {
@@ -231,7 +232,8 @@ const ReassignDialogComponent = (props) => {
         const payload = {
             login: userInfo.login,
             request_id: id
-        }
+        };
+        console.log('data reassign ==> ', data);
         if (data?.user_id && data?.assign_department) {
             dispatch(
                 workReassign({
@@ -309,18 +311,14 @@ const ReassignDialogComponent = (props) => {
                 handleChangeUser={handleChangeUser}
                 handleChangeAssignDepartment={handleChangeAssignDepartment}
                 checkBoxDepartment={checkBoxDepartment}
+                isTextArea
             />
             <div 
                 className={classes.divCheckboxFollow} 
                 style={{justifyContent:'flex-start',marginTop:8,display:'flex',alignItems:'center'}}
             >
-                <Checkbox
-                color="primary"
-                inputProps={{ 'aria-label': 'secondary checkbox' }}
-                onChange={handleChangeFollow}
-                checked={isFollow}
-                />
-                <Typography>{t('theo_doi')}</Typography>
+                <Checkbox checked={isFollow} onChange={handleChangeFollow} />
+                <Typography style={{ fontSize:16, fontWeight:400, color: '#151515' }}>{t('theo_doi_cong_viec')}</Typography>
             </div>
         </DialogActionComponent>
     )

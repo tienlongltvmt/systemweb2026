@@ -1,10 +1,9 @@
 import { Box, FormControl, Typography } from '@material-ui/core';
-import Pagination from '@mui/material/Pagination';
 import React, { useCallback, useMemo, memo } from 'react';
 import useStyles from './styles';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
+import Select from '@newCommon/Select';
 import { useTranslation } from 'react-i18next';
+import icons from '@assets/icon';
 const CustomizePagination = (props) => {
     const {
         limit = 20,
@@ -14,7 +13,16 @@ const CustomizePagination = (props) => {
         page = 1,
         isShowLimit = true,
         viewLimit = false,
-        dataListLimit = [10, 20, 50, 100],
+        dataListLimit = [{
+            label: '20',
+            value: 20,
+        }, {
+            label: '50',
+            value: 50,
+        }, {
+            label: '100',
+            value: 100,
+        }],
         onChange,
     } = props;
     const classes = useStyles();
@@ -30,20 +38,25 @@ const CustomizePagination = (props) => {
 
     const handleChangeLimit = useCallback(
         (event) => {
-            setLimit && setLimit(event.target.value);
+            setLimit && setLimit(event.value);
             setPage && setPage(1);
-            onChange && onChange({ limit: event.target.value, page: 1 });
+            onChange && onChange({ limit: event.value, page: 1 });
         },
         [limit]
     );
 
     const handleChangePage = useCallback(
-        (_, newPage) => {
+        (newPage) => {
             setPage && setPage(newPage);
             onChange && onChange({ limit: limit, page: newPage });
         },
         [page, limit]
     );
+
+    const pageOptions = Array.from({ length: count }, (_, index) => ({
+        label: `${index + 1}`,
+        value: index + 1,
+    }));
 
     return (
         <>
@@ -76,34 +89,60 @@ const CustomizePagination = (props) => {
                                         value={limit}
                                         style={{ height: 32 }}
                                         onChange={handleChangeLimit}
+                                        options={dataListLimit}
                                     >
-                                        {dataListLimit.map((item, index) => {
-                                            return (
-                                                <MenuItem value={item} key={`${item}-${index}`}>
-                                                    {item}
-                                                </MenuItem>
-                                            );
-                                        })}
                                     </Select>
                                 </FormControl>
                             )}
                             <Typography className={classes.textDefault}>
-                                {`${t('trong')} ${total ? total : 0} ${t('ban_ghi')}`}
+                                {`/ ${total ? total : 0} ${t('ban_ghi')}`}
                             </Typography>
                         </>
                     )}
                 </div>
-                <Pagination
-                    selected={true}
-                    defaultValue={1}
-                    className={classes.rootPagination}
-                    count={count}
-                    variant='outlined'
-                    shape='rounded'
-                    page={page > 0 ? page : 1}
-                    onChange={handleChangePage}
-                    siblingCount={0}
-                />
+                <div
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                    }}
+                >
+                    <img width={30} height={30} src={icons.arrowLeft}
+                         onClick={() => {
+                             if(page > 1) {
+                                 handleChangePage(page - 1);
+                             }
+                         }}
+                         alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
+                    <Typography className={classes.textDefault}>Trang</Typography>
+                    <FormControl
+                        style={{
+                            '&. MuiOutlinedInput-root': {
+                                height: 32,
+                            },
+                        }}
+                    >
+                        <Select
+                            value={page > 0 ? page : 1}
+                            width={78}
+                            height={36}
+                            onChange={(newValue) => {
+                                handleChangePage(newValue.value);
+                            }}
+                            options={pageOptions}
+                        />
+                    </FormControl>
+                    <Typography className={classes.textDefault}>
+                        /{count}
+                    </Typography>
+                    <img width={30} height={30} src={icons.arrowRightPagin}
+                         onClick={() => {
+                             if(page < count) {
+                                 handleChangePage(page + 1);
+                             }
+                         }}
+                         alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
+                </div>
             </Box>
         </>
     );

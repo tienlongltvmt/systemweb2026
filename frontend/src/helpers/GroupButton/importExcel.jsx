@@ -1,4 +1,4 @@
-import importIcon from '@assets/icon/configuration/import.svg';
+import importIcon from '@assets/icon/configuration/importV2.svg';
 import { Box } from '@material-ui/core';
 import React from 'react';
 import { styles } from './styles';

@@ -193,4 +193,4 @@ const styleTextError = {
     color: '#F64E60',
 };
 const styleImg = { width: 16, height: 16, marginBottom: 2 };
-const styleDivTitle = { display: 'flex', alignItems: 'center' };
+const styleDivTitle = { display: 'flex', alignItems: 'center', marginBottom: 12 };

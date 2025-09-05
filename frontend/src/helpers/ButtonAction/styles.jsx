@@ -4,13 +4,13 @@ import { colors } from '@constants/colors';
 //button Actions
 export default makeStyles((theme) => ({
   buttonContainer: {
-    width: 131,
-    height: 32,
-    backgroundColor: colors?.lightGray,
+    width: 190,
+    height: 50,
+    backgroundColor: '#FFFFFF',
     display: 'flex',
     flexDirection: 'row',
-    borderWidth: 0,
     alignItems: 'self-end',
+    border: '1px solid #005FAF',
   },
   iconSvg: {
     width: 15,

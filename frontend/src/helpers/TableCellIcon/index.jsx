@@ -27,13 +27,14 @@ function TableCellIcon(props) {
         <React.Fragment style={{display:'flex',alignItems: position ? position : 'center'}}>
             {
                 isTypeWorkCell ? 
-                    <Box 
+                    <Box
                         className={classes.titleDetailStatus}>
                         <Tooltip
                             title={contentCell || ''}
                             arrow
-                            placement='top-start'
+                            placement='top'
                             TransitionComponent={Zoom}
+                            classes={{ popper: classes.customTooltip }}
                         >
                             <img className={classes?.iconTypeCell} 
                                 style={iconStyles}
@@ -74,7 +75,7 @@ function TableCellIcon(props) {
                             }
                         </>
                         }
-                        <Typography style={{fontSize:14,fontWeight:'400',paddingLeft:7,
+                        <Typography style={{fontSize:14,fontWeight:'500',paddingLeft:7,
                             alignSelf:'center'}}>
                             {contentCell}
                         </Typography>

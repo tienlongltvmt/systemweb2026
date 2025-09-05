@@ -1,74 +1,63 @@
-import React, { useEffect, useRef, useState } from 'react';
-import borderCheckBox from '@assets/icon/borderCheckBox.svg';
-import iconChecked from '@assets/icon/iconChecked.svg';
-import BoxHeader from '@helpers/BoxHeader';
-import ButtonSubmit from '@helpers/ButtonSubmit';
-import ListTaskComponent from '@helpers/ListTask';
-import PageComponent from '@helpers/PageComponent';
-import { SelectFieldDefault, DatePickerHelper, LoadingHelper } from '@helpers/index';
-import { TextFieldDefault } from '@helpers/index';
-import { Box, Grid, Collapse, Typography } from '@material-ui/core';
-import Checkbox from '@material-ui/core/Checkbox';
-import FormControlLabel from '@material-ui/core/FormControlLabel';
-import Input from '@material-ui/core/Input';
-import { set, useForm } from 'react-hook-form';
-import useStyles from './styles';
-import { yupResolver } from '@hookform/resolvers/yup';
-import * as _ from 'lodash';
-import validate from './validate';
-import {
-    listDefaultImpact,
-    listDefaultUrgency,
-    listDefaultSecurity,
-} from '@constants/defaultValue';
-import { useHistory, useParams } from 'react-router';
-import { PATH_ROUTE } from '@constants/pathRoute';
-import { connect, useSelector, useDispatch } from 'react-redux';
-import { getUserInfoAruze, setTemplate } from '@commons/storage';
-import * as searchActions from '@actions/search';
-import {
-    convertTimeUTCToLocalOld,
-    getModelName,
-    convertDateStringToLocal,
-    convertObjectValue,
-} from '@constants/shared';
-import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
-import { getTemplate } from '@commons/storage';
-import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
-import Fields from './fieldArrays';
-import moment from 'moment';
-import { convertProperty } from '@commons/utils';
-import {
-    convertDataList,
-    convertDataListDescription,
-    convertDataListDetail,
-} from '@constants/shared';
-import ListInfoWork from './ListInfoWork';
-import GroupButton from '@helpers/GroupButton';
-import Submit from './Submit';
-import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
-import * as commonActions from '@actions/common';
-import DownloadButton from '@helpers/GroupButton/Download';
-import ImportExcel from '@helpers/GroupButton/importExcel';
-import PopupImportFile from './importFile';
-import WorkRepeat, { listOptionSelectDay, dayOfWeek } from './workRepeat/index';
-import * as themeActions from '@actions/theme';
-import TopicTreeSelect from '@commons/share/TopicTreeSelect';
-import ViewFlowProcess from '@components/Jobs/Detail/DialogHandle/ViewFlowProcess';
-import { actionResetDeadline } from '@services/actions/config';
-import { actionResetAssignUser } from '@services/actions/personnel';
-import TextFieldUrgencyReason from '../NewCreateProFileComponent/TextFieldUrgencyReason';
-import ButtonContainer from '@commons/Button/ButtonContainer';
-import SelectUserByDepartment from '@commons/share/SelectUserByDepartment';
-import DepartmentSelectComponent from '@commons/share/DepartmentSelectComponent';
-import { commonApi } from '@services/apis/common';
-import SelectUserAssignment from '@commons/share/SelectUserAssignment';
-import SelectDepartmentAssignment from '@commons/share/SelectDepartmentAssignment';
-import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
-import { useGetSUser } from '@hook/useGetSUser';
-import FooterRequest from '@components/Jobs/FooterRequest';
-import { useTranslation } from 'react-i18next';
-import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import React, { useEffect, useRef, useState } from "react";
+import borderCheckBox from "@assets/icon/borderCheckBox.svg";
+import iconChecked from "@assets/icon/iconChecked.svg";
+import BoxHeader from "@helpers/BoxHeader";
+import ButtonSubmit from "@helpers/ButtonSubmit";
+import ListTaskComponent from "@helpers/ListTask";
+import PageComponent from "@helpers/PageComponent";
+import icons from "@assets/icon";
+import { SelectFieldDefault, DatePickerHelper, LoadingHelper } from "@helpers/index";
+import { TextFieldDefault } from "@helpers/index";
+import { Box, Grid, Collapse, Typography, Button } from "@material-ui/core";
+import Checkbox from "@material-ui/core/Checkbox";
+import FormControlLabel from "@material-ui/core/FormControlLabel";
+import Input from "@material-ui/core/Input";
+import { set, useForm } from "react-hook-form";
+import useStyles from "./styles";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as _ from "lodash";
+import validate from "./validate";
+import { listDefaultImpact, listDefaultUrgency, listDefaultSecurity } from "@constants/defaultValue";
+import { useHistory, useParams } from "react-router";
+import { PATH_ROUTE } from "@constants/pathRoute";
+import { connect, useSelector, useDispatch } from "react-redux";
+import { getUserInfoAruze, setTemplate } from "@commons/storage";
+import * as searchActions from "@actions/search";
+import { convertTimeUTCToLocalOld, getModelName, convertDateStringToLocal, convertObjectValue } from "@constants/shared";
+import folderBoldIcon from "@assets/icon/folderBoldIcon.svg";
+import { getTemplate } from "@commons/storage";
+import TinyMCEFieldCustom from "@helpers/CommonDialog/TinyMCEField";
+import Fields from "./fieldArrays";
+import moment from "moment";
+import { convertProperty } from "@commons/utils";
+import { convertDataList, convertDataListDescription, convertDataListDetail } from "@constants/shared";
+import ListInfoWork from "./ListInfoWork";
+import GroupButton from "@helpers/GroupButton";
+import Submit from "./Submit";
+import CollapseTaskComponent from "@helpers/CollapseTaskComponent";
+import * as commonActions from "@actions/common";
+import DownloadButton from "@helpers/GroupButton/Download";
+import ImportExcel from "@helpers/GroupButton/importExcel";
+import PopupImportFile from "./importFile";
+import WorkRepeat, { listOptionSelectDay, dayOfWeek } from "./workRepeat/index";
+import * as themeActions from "@actions/theme";
+import TopicTreeSelect from "@commons/share/TopicTreeSelect";
+import ViewFlowProcess from "@components/Jobs/Detail/DialogHandle/ViewFlowProcess";
+import { actionResetDeadline } from "@services/actions/config";
+import { actionResetAssignUser } from "@services/actions/personnel";
+import TextFieldUrgencyReason from "../NewCreateProFileComponent/TextFieldUrgencyReason";
+import ButtonContainer from "@commons/Button/ButtonContainer";
+import SelectUserByDepartment from "@commons/share/SelectUserByDepartment";
+import DepartmentSelectComponent from "@commons/share/DepartmentSelectComponent";
+import { commonApi } from "@services/apis/common";
+import SelectUserAssignment from "@commons/share/SelectUserAssignment";
+import SelectDepartmentAssignment from "@commons/share/SelectDepartmentAssignment";
+import ProjectTreeSelect from "@commons/share/ProjectTreeSelect";
+import { useGetSUser } from "@hook/useGetSUser";
+import FooterRequest from "@components/Jobs/FooterRequest";
+import { useTranslation } from "react-i18next";
+import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
+import Divider from "@newCommon/Divider";
 
 const NewWorkComponent = (props) => {
     const {
@@ -136,24 +125,25 @@ const NewWorkComponent = (props) => {
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
     const statusPeronal = useSelector((state) => state.personnel.status);
     const dataCommon = useSelector((state) => state.common.dataCommon);
-    const [activeImpact, setActiveImpact] = useState('1');
-    const [activeUrgency, setActiveUrgency] = useState('1');
+    const [activeImpact, setActiveImpact] = useState("1");
+    const [activeUrgency, setActiveUrgency] = useState("1");
     const { onClickSave, open, handleClose, handleClickOpen } = props;
     const [dataListThemeWork, setDataListThemeWork] = useState([]);
     const [isLoadingCommon, setIsLoadingCommon] = useState(false);
     const [dataListSearchThemeWork, setDataListSearchThemeWork] = useState([]);
     const [defaultDate, setDefaultDate] = useState(new Date());
-    const [defaultDeadline, setDefaultDeadline] = useState('');
+    const [defaultDeadline, setDefaultDeadline] = useState("");
     const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
     const [visibleDialog, setVisibleDialog] = useState(false);
-    const [typeDialog, setTypeDialog] = useState('');
+    const [typeDialog, setTypeDialog] = useState("");
     const [dataPayload, setDataPayload] = useState(null);
     const userInfo = getUserInfoAruze();
+    const statusPerson = useSelector((state) => state.personnel.status);
 
     const closeDialog = () => {
         setVisibleDialog(false);
         setDataPayload(null);
-        setTypeDialog('');
+        setTypeDialog("");
     };
 
     // useRef
@@ -163,7 +153,7 @@ const NewWorkComponent = (props) => {
         dataListThemeWork.push({
             id: item.id,
             value: item.id,
-            label: '\u00a0'.repeat((depth - 1) * 3) + `${item.name}`,
+            label: "\u00a0".repeat((depth - 1) * 3) + `${item.name}`,
         });
 
         if (!Array.isArray(item.children) || item.children.length === 0) {
@@ -182,7 +172,7 @@ const NewWorkComponent = (props) => {
         dataListSearchThemeWork.push({
             id: item.id,
             value: item.id,
-            label: '\u00a0'.repeat((depth - 1) * 3) + `${item.name}`,
+            label: "\u00a0".repeat((depth - 1) * 3) + `${item.name}`,
             isDisabled: isDisabled,
         });
         if (item.parent_id && item.parent_id.id && !hiddenDisableTheme) {
@@ -208,8 +198,8 @@ const NewWorkComponent = (props) => {
         });
     };
     const handleOnChangeText = (fielName, content, contentLengt, editor) => {
-        setValue('request_text', editor.getContent());
-        setValue('request_text_validate', editor.getContent({ format: 'text' }));
+        setValue("request_text", editor.getContent());
+        setValue("request_text_validate", editor.getContent({ format: "text" }));
     };
     useEffect(() => {
         listTheme.map((item) => {
@@ -237,31 +227,22 @@ const NewWorkComponent = (props) => {
     const listConvertTheme = listTheme && dataListThemeWork;
     const listConvertCategory = listCategory && convertDataList(listCategory);
 
-    const listConvertAssignDepartment =
-        listAssignDepartment && convertDataList(listAssignDepartment, true); // get asssign department info
+    const listConvertAssignDepartment = listAssignDepartment && convertDataList(listAssignDepartment, true); // get asssign department info
     // nguoi thuc hien
-    const listConvertUserAssign = !_.isEmpty(listUserAssign)
-        ? convertDataListDetail(listUserAssign, true)
-        : [];
+    const listConvertUserAssign = !_.isEmpty(listUserAssign) ? convertDataListDetail(listUserAssign, true) : [];
 
     // search nguoi thuc hien
     const listConvertDataSearchPersonnel =
-        !_.isEmpty(dataSearch) && statusSearch.isSearchUser
-            ? convertDataListDetail(dataSearch, true)
-            : listConvertUserAssign;
+        !_.isEmpty(dataSearch) && statusSearch.isSearchUser ? convertDataListDetail(dataSearch, true) : listConvertUserAssign;
 
     const listConvertProject = listProject && convertDataList(listProject, true);
 
     //nguoi chu tri
-    const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
-        ? convertDataListDetail(listUserDepartment, true)
-        : [];
+    const listConvertUserDepartment = !_.isEmpty(listUserDepartment) ? convertDataListDetail(listUserDepartment, true) : [];
 
     // search nguoi chu tri
     const listConvertDataSearchPersonnelSUser =
-        !_.isEmpty(dataSearch) && statusSearch.isSearchUser
-            ? convertDataListDetail(dataSearch, true)
-            : listConvertUserDepartment;
+        !_.isEmpty(dataSearch) && statusSearch.isSearchUser ? convertDataListDetail(dataSearch, true) : listConvertUserDepartment;
 
     const listConvertReason = dataListReason && convertDataList(dataListReason, true);
 
@@ -273,16 +254,12 @@ const NewWorkComponent = (props) => {
 
     // data search
     const listConvertDataSearchService =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchService
-            ? convertDataList(dataSearch, false)
-            : listConvertConfig;
+        !_.isEmpty(dataSearch) && statusSearch.iSearchService ? convertDataList(dataSearch, false) : listConvertConfig;
 
     const listConvertDataSearchTheme = statusTheme.isGetSearch ? dataSearchTheme : themes;
 
     const listConvertDataSearchCategory =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchCategory
-            ? convertDataList(dataSearch)
-            : listConvertCategory;
+        !_.isEmpty(dataSearch) && statusSearch.iSearchCategory ? convertDataList(dataSearch) : listConvertCategory;
 
     const listConvertDataSearchDepartmentByServiceId =
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
@@ -290,9 +267,7 @@ const NewWorkComponent = (props) => {
             : listConvertDepartmentByServiceId;
 
     const listConvertDataSearchDepartment =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-            ? convertDataListDescription(dataSearch)
-            : listConvertDepartment;
+        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment ? convertDataListDescription(dataSearch) : listConvertDepartment;
 
     const {
         values,
@@ -316,12 +291,12 @@ const NewWorkComponent = (props) => {
     const [isAssigned, setIsAssigned] = React.useState(false);
     const [isPlanned, setIsPlanned] = React.useState(false);
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
-    const [maxDateCreate, setMaxDateCreate] = React.useState('');
+    const [maxDateCreate, setMaxDateCreate] = React.useState("");
     const [minDeadline, setMinDeadline] = React.useState(new Date());
     const [isUnitCode, setIsUnitCode] = React.useState(false);
-    const [errorElementId, setErrorElementId] = useState('');
+    const [errorElementId, setErrorElementId] = useState("");
 
-    const listTemplate = getTemplate('task') || [];
+    const listTemplate = getTemplate("task") || [];
 
     const dataOptions = _.isEmpty(listTemplate)
         ? []
@@ -336,46 +311,46 @@ const NewWorkComponent = (props) => {
 
     const handleSaveTemplate = (e) => {
         setIsSaveTemplate(!isSaveTemplate);
-        setValue('isSaveTemplate', !isSaveTemplate);
+        setValue("isSaveTemplate", !isSaveTemplate);
     };
 
     const handleAssign = (e) => {
-        setValue('isAssigned', !isAssigned);
+        setValue("isAssigned", !isAssigned);
         setIsAssigned(!isAssigned);
     };
     const handlePlanned = (e) => {
         if (isPlanned) setDefaultDate(new Date());
-        setValue('isPlanned', !isPlanned);
+        setValue("isPlanned", !isPlanned);
         setIsPlanned(!isPlanned);
     };
 
     const onChangeService = (data) => {
-        setValue('type_id', '');
-        setValue('category_id', '');
-        setValue('assign_department_id', '');
-        setValue('default_urgency', '');
-        setValue('date_assigned', '');
+        setValue("type_id", "");
+        setValue("category_id", "");
+        setValue("assign_department_id", "");
+        setValue("default_urgency", "");
+        setValue("date_assigned", "");
         handleChangeService(data);
         refDepartment.current.handleGetData({ service_ids: data?.id });
         refDepartment.current.resetPage();
     };
     const onChangeTheme = (data) => {
-        setValue('category_id', '');
-        setValue('assign_department_id', '');
-        setValue('default_urgency', '');
-        setValue('date_assigned', '');
+        setValue("category_id", "");
+        setValue("assign_department_id", "");
+        setValue("default_urgency", "");
+        setValue("date_assigned", "");
         handleChangeTheme(data);
     };
 
     const changeChangeAssignWork = async () => {
-        await setValue('project_id', '');
+        await setValue("project_id", "");
         // await setValue('assign_department_id', '');
-        setValue('default_urgency', '');
-        setValue('milestone_id', '');
+        setValue("default_urgency", "");
+        setValue("milestone_id", "");
         // setValue('user_id',null)
-        clearErrors('assign_department_id');
-        clearErrors('project_id');
-        setValue('isProject', !isProject);
+        clearErrors("assign_department_id");
+        clearErrors("project_id");
+        setValue("isProject", !isProject);
         setIsProject(!isProject);
         handleChangeAssignWork();
     };
@@ -383,7 +358,7 @@ const NewWorkComponent = (props) => {
     const handleClickAssignDepartment = (data) => {
         handleChangeAssignDepartment(data);
         // setValue('user_id', null);
-        setValue('date_assigned', 'none');
+        setValue("date_assigned", "none");
         // userRef.current.getListUser({department_id:data?.id ?? false})
         userRef.current.resetPage();
     };
@@ -397,7 +372,7 @@ const NewWorkComponent = (props) => {
                 partner_department_id: data?.id,
             },
         });
-        setValue('s_user_id', null);
+        setValue("s_user_id", null);
     };
 
     const onChangeSearchSUser = ({ fieldName, inputValue }) => {
@@ -412,25 +387,20 @@ const NewWorkComponent = (props) => {
 
     const handleCheckUnitCode = (unitCode) => {
         setIsUnitCode(!isUnitCode);
-        setValue('isUnitCode', !isUnitCode);
+        setValue("isUnitCode", !isUnitCode);
     };
 
     const handleClickUserId = (val) => {
         // const { data = {}} = val;
         if (checkedAssignWork) {
-            if (
-                val &&
-                String(val?.data?.department_id) !== String(getValues('assign_department_id')?.id)
-            ) {
-                setValue('assign_department_id', {
+            if (val && String(val?.data?.department_id) !== String(getValues("assign_department_id")?.id)) {
+                setValue("assign_department_id", {
                     id: data.department_id,
                     value: val.data.department_id,
                     label: (
                         <>
                             <div>{val.data.department_name}</div>
-                            {val.data.name_parent && (
-                                <div style={{ color: '#a29d9d' }}>{val.data.name_parent}</div>
-                            )}
+                            {val.data.name_parent && <div style={{ color: "#a29d9d" }}>{val.data.name_parent}</div>}
                         </>
                     ),
                 });
@@ -442,24 +412,16 @@ const NewWorkComponent = (props) => {
     };
 
     const handleClickSUserId = (data) => {
-        const findUser = listConvertDataSearchPersonnelSUser.find(
-            (u) => String(u?.id) === String(data?.id)
-        );
-        if (
-            findUser?.detail &&
-            String(findUser?.detail?.department_id) !==
-                String(getValues('partner_department_id')?.id)
-        ) {
+        const findUser = listConvertDataSearchPersonnelSUser.find((u) => String(u?.id) === String(data?.id));
+        if (findUser?.detail && String(findUser?.detail?.department_id) !== String(getValues("partner_department_id")?.id)) {
             const departmentUser = findUser?.detail;
-            setValue('partner_department_id', {
+            setValue("partner_department_id", {
                 id: departmentUser.department_id,
                 value: departmentUser.department_id,
                 label: (
                     <>
                         <div>{departmentUser.department_name}</div>
-                        {departmentUser.name_parent && (
-                            <div style={{ color: '#a29d9d' }}>{departmentUser.name_parent}</div>
-                        )}
+                        {departmentUser.name_parent && <div style={{ color: "#a29d9d" }}>{departmentUser.name_parent}</div>}
                     </>
                 ),
             });
@@ -467,18 +429,18 @@ const NewWorkComponent = (props) => {
     };
 
     const handleChangeDeadline = (date) => {
-        const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm:ss');
+        const deadlineParent = moment(date).format("YYYY-MM-DD HH:mm:ss");
         if (moment(date) < moment(minDeadline)) {
-            const min = moment(minDeadline).format('YYYY-MM-DD HH:mm:ss');
+            const min = moment(minDeadline).format("YYYY-MM-DD HH:mm:ss");
             setDefaultDeadline(new Date(min));
             setMaxDateCreate(min);
         } else setMaxDateCreate(deadlineParent);
     };
     const handleChangeDateCreate = (date) => {
-        const dateCreate = moment(date).format('YYYY-MM-DD HH:mm:ss');
+        const dateCreate = moment(date).format("YYYY-MM-DD HH:mm:ss");
         handleDateCreate(date);
         if (moment(date) < moment(new Date())) {
-            const min = moment(new Date()).format('YYYY-MM-DD HH:mm:ss');
+            const min = moment(new Date()).format("YYYY-MM-DD HH:mm:ss");
             setDefaultDate(new Date());
             setMinDeadline(dateCreate);
         } else setMinDeadline(dateCreate);
@@ -488,19 +450,19 @@ const NewWorkComponent = (props) => {
     let paramsSearchDefault = {
         login: userInfoAruze.login,
         modelName: false,
-        key_word: '',
+        key_word: "",
         limit: 100,
-        type_menu: 'task',
+        type_menu: "task",
     };
 
-    const [searchKey, setSearchKey] = React.useState('');
+    const [searchKey, setSearchKey] = React.useState("");
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
 
     React.useEffect(() => {
         if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
             // handleSearch()
             const timeOutId = setTimeout(() => {
-                if (paramsSearch.modelName === 'topic') {
+                if (paramsSearch.modelName === "topic") {
                     const { getListSearchThemeGroupBy } = themeActions;
                     setDataListSearchThemeWork([]);
                     return dispatch(
@@ -509,8 +471,8 @@ const NewWorkComponent = (props) => {
                             service_ids: [parseInt(serviceChangeWorkID)],
                             limit: 100, // todo next page select
                             page: 1,
-                            type_menu: 'task',
-                        })
+                            type_menu: "task",
+                        }),
                     );
                 }
                 return dispatch(searchActions.search({ ...paramsSearch }));
@@ -530,10 +492,7 @@ const NewWorkComponent = (props) => {
     };
 
     const onChangeSearch = (params) => {
-        if (
-            !_.isEmpty(String(params.inputValue)) &&
-            !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
-        ) {
+        if (!_.isEmpty(String(params.inputValue)) && !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))) {
             setIsSearching(true);
             let filterSearch = {
                 ...paramsSearch,
@@ -541,38 +500,34 @@ const NewWorkComponent = (props) => {
                 key_word: _.trim(params?.inputValue),
             };
             setParamsSearch({ ...filterSearch });
-            if (params.fieldName === 'type_id') {
+            if (params.fieldName === "type_id") {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_service: Number(getValues('service_id').value),
+                    filter_domain_service: Number(getValues("service_id").value),
                 });
             }
-            if (params.fieldName === 'category_id') {
+            if (params.fieldName === "category_id") {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_type: Number(getValues('type_id').value),
+                    filter_domain_type: Number(getValues("type_id").value),
                 });
             }
-            if (params.fieldName === 'assign_department_id' && getValues('service_id')?.value) {
+            if (params.fieldName === "assign_department_id" && getValues("service_id")?.value) {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_service: Number(getValues('service_id').value),
+                    filter_domain_service: Number(getValues("service_id").value),
                 });
             }
-            if (
-                !isProject &&
-                params.fieldName === 'user_id' &&
-                getValues('assign_department_id')?.value
-            ) {
+            if (!isProject && params.fieldName === "user_id" && getValues("assign_department_id")?.value) {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_ad: Number(getValues('assign_department_id').value),
+                    filter_domain_ad: Number(getValues("assign_department_id").value),
                 });
             }
-            if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
+            if (params.fieldName === "s_user_id" && getValues("partner_department_id")?.value) {
                 setParamsSearch({
                     ...filterSearch,
-                    filter_domain_pbct: Number(getValues('partner_department_id').value),
+                    filter_domain_pbct: Number(getValues("partner_department_id").value),
                 });
             }
 
@@ -580,7 +535,7 @@ const NewWorkComponent = (props) => {
         }
         if (_.isEmpty(String(params.inputValue))) {
             setIsSearching(false);
-            setSearchKey('');
+            setSearchKey("");
             dispatch(searchActions.resetSearch());
             dispatch(commonActions.actionRestDataSearch());
             dispatch(themeActions.resetSearchThemeGroupBy());
@@ -621,14 +576,14 @@ const NewWorkComponent = (props) => {
             setIsSearching(false);
             reset(dataClone);
             setIsProject(checkedAssignWork);
-            setValue('isProject', checkedAssignWork);
+            setValue("isProject", checkedAssignWork);
             // setIsAssigned(!_.isEmpty(dataClone?.s_user_id?.label));
-            setValue('isAssigned', !_.isEmpty(dataClone?.s_user_id?.label));
-            setValue('isUnitCode', requireUnitCode);
+            setValue("isAssigned", !_.isEmpty(dataClone?.s_user_id?.label));
+            setValue("isUnitCode", requireUnitCode);
             // lí do khẩn
             if (dataClone?.default_urgency?.id === 2) {
-                setValue('isShowReasonUrgency', true);
-                setValue('urgency_reason', dataClone?.urgency_reason);
+                setValue("isShowReasonUrgency", true);
+                setValue("urgency_reason", dataClone?.urgency_reason);
             }
         }
     }, [dataClone]);
@@ -645,41 +600,35 @@ const NewWorkComponent = (props) => {
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline && dataDeadline) {
-            setValue(
-                'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
-            );
-            setValue(
-                'bas_from_date',
-                convertDateStringToLocal(dataBasFromDate, 'DD/MM/YYYY HH:mm:ss')
-            );
-            if (!isPlanned) setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
-            clearErrors('date_assigned');
+            setValue("date_assigned", convertDateStringToLocal(dataDeadline, "DD/MM/YYYY HH:mm:ss"));
+            setValue("bas_from_date", convertDateStringToLocal(dataBasFromDate, "DD/MM/YYYY HH:mm:ss"));
+            if (!isPlanned) setMinDeadline(moment(dataDeadline).format("YYYY-MM-DD HH:mm:ss"));
+            clearErrors("date_assigned");
             dispatch(actionResetDeadline());
         }
         if (!dataDeadline) {
-            setValue('date_assigned', '');
+            setValue("date_assigned", "");
         }
     }, [statusConfig]);
 
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
             // nguoi thuc hien
-            setValue('assign_department_id', listConvertAssignDepartment[0]);
-            setValue('user_id', {
+            setValue("assign_department_id", listConvertAssignDepartment[0]);
+            setValue("user_id", {
                 id: dataUserAssign?.id,
                 value: dataUserAssign?.id,
                 label: dataUserAssign?.name,
             });
             handleChangeAssignDepartment(listConvertAssignDepartment[0]);
-            clearErrors('assign_department_id');
-            clearErrors('user_id');
+            clearErrors("assign_department_id");
+            clearErrors("user_id");
         } else {
-            setValue('assign_department_id', '');
-            setValue('user_id', '');
-            handleChangeAssignDepartment('');
-            clearErrors('assign_department_id');
-            clearErrors('user_id');
+            setValue("assign_department_id", "");
+            setValue("user_id", "");
+            handleChangeAssignDepartment("");
+            clearErrors("assign_department_id");
+            clearErrors("user_id");
         }
     }, [listAssignDepartment]);
     //     useEffect(() => {
@@ -696,19 +645,40 @@ const NewWorkComponent = (props) => {
     //    }, [isGetDefaultAssign, listUserAssign])
 
     useEffect(() => {
-        const { isGetDefaultAssign } = statusPeronal;
-        if (isGetDefaultAssign && dataDefaultAssignUser && !getValues('user_id')) {
+        if (listUserAssign?.length > 0) {
+            const adminUserInfo = listUserAssign.find((item) => item.is_admin);
+            if (!_.isEmpty(adminUserInfo)) {
+                setValue("user_id", convertObjectValue(adminUserInfo, true));
+            }
+        }
+    }, [listUserAssign]);
+
+    useEffect(() => {
+        const { isGetDefaultAssign } = statusPerson;
+        if (isGetDefaultAssign && dataDefaultAssignUser) {
             const { user_id = false } = dataDefaultAssignUser;
             if (user_id) {
-                setValue('user_id', convertObjectValue(user_id, true));
-                clearErrors('user_id');
+                setValue("user_id", convertObjectValue(user_id, true));
+                dispatch(actionResetAssignUser());
+                clearErrors("user_id");
+            }
+        }
+    }, [statusPerson]);
+
+    useEffect(() => {
+        const { isGetDefaultAssign } = statusPeronal;
+        if (isGetDefaultAssign && dataDefaultAssignUser && !getValues("user_id")) {
+            const { user_id = false } = dataDefaultAssignUser;
+            if (user_id) {
+                setValue("user_id", convertObjectValue(user_id, true));
+                clearErrors("user_id");
                 dispatch(actionResetAssignUser());
             }
         }
     }, [statusPeronal]);
 
     useEffect(() => {
-        setValue('attributes', listAttribute);
+        setValue("attributes", listAttribute);
     }, [listAttribute]);
 
     useEffect(() => {
@@ -717,23 +687,17 @@ const NewWorkComponent = (props) => {
         }
     }, [isLoading, createSuccess]);
     useEffect(() => {
-        setValue('isProject', false);
-        setValue('isAssigned', false);
-        setValue('isSaveTemplate', false);
-        setValue('isPlanned', false);
-        setValue('isUnitCode', false);
+        setValue("isProject", false);
+        setValue("isAssigned", false);
+        setValue("isSaveTemplate", false);
+        setValue("isPlanned", false);
+        setValue("isUnitCode", false);
     }, []);
 
     useEffect(() => {
-        if (
-            !_.isEmpty(listConvertDataSearchCategory) &&
-            listConvertDataSearchCategory.length === 1
-        ) {
-            if (
-                String(listConvertDataSearchCategory[0].value) !==
-                String(getValues('category_id')?.value)
-            ) {
-                setValue('category_id', listConvertDataSearchCategory[0]);
+        if (!_.isEmpty(listConvertDataSearchCategory) && listConvertDataSearchCategory.length === 1) {
+            if (String(listConvertDataSearchCategory[0].value) !== String(getValues("category_id")?.value)) {
+                setValue("category_id", listConvertDataSearchCategory[0]);
                 handleChangeCategory(listConvertDataSearchCategory[0]);
             }
         }
@@ -742,49 +706,45 @@ const NewWorkComponent = (props) => {
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
     const styleCustomOutline = {
         button: {
-            padding: '10px 16px !important',
-            border: 'none',
-            outline: 'none',
+            padding: "10px 16px !important",
+            border: "none",
+            outline: "none",
             width: 120,
             height: 36,
             marginLeft: 0,
-            background: '#F9D4CC',
-            borderRadius: '10px',
+            background: "#F9D4CC",
+            borderRadius: "10px",
         },
         title: {
-            color: '#EB5757',
+            color: "#EB5757",
             fontWeight: 500,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: "20px",
         },
     };
     const styleCustom = {
         button: {
-            padding: '10px 16px !important',
-            border: 'none',
-            outline: 'none',
+            padding: "10px 16px !important",
+            border: "none",
+            outline: "none",
             width: 120,
             height: 36,
             marginLeft: 0,
-            background: '#007FFF',
-            borderRadius: '10px',
+            background: "#007FFF",
+            borderRadius: "10px",
         },
         title: {
-            color: '#343434',
+            color: "#343434",
             fontWeight: 500,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: "20px",
         },
     };
     const renderGroupButton = () => {
         return (
             <>
-                <ButtonOutLine
-                    title='Hủy bỏ'
-                    styleCustom={styleCustomOutline}
-                    onClick={() => handleCancelWork()}
-                />
-                <ButtonAccept title={'Tạo mới'} styleCustom={styleCustom} type='submit' />
+                <ButtonOutLine title="Hủy bỏ" styleCustom={styleCustomOutline} onClick={() => handleCancelWork()} />
+                <ButtonAccept title={"Tạo mới"} styleCustom={styleCustom} type="submit" />
             </>
         );
     };
@@ -796,8 +756,8 @@ const NewWorkComponent = (props) => {
             let elem = document.getElementById(firstErrorElementId);
             if (
                 firstErrorElementId &&
-                firstErrorElementId !== 'name_request' &&
-                firstErrorElementId !== 'request_text_validate' &&
+                firstErrorElementId !== "name_request" &&
+                firstErrorElementId !== "request_text_validate" &&
                 _.isEmpty(elem)
             ) {
                 elem?.scrollIntoView();
@@ -809,81 +769,60 @@ const NewWorkComponent = (props) => {
 
     //download tep mau
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
-    const FILE_DOWNLOAD =
-        API_END_POINT +
-        'ai_masterdata_importer/static/import_template/giao-viec-hang-loat-template.xlsx';
-
-    const handleClickDownLoad = () => {
-        window.open(FILE_DOWNLOAD);
-    };
+    const FILE_DOWNLOAD = API_END_POINT + "ai_masterdata_importer/static/import_template/giao-viec-hang-loat-template.xlsx";
 
     const eleRight = (
-        <div style={{ display: 'flex', gap: 12, paddingTop: 8 }}>
-            <DownloadButton onClick={handleClickDownLoad} />
-            <PopupImportFile title='Import công việc' />
-        </div>
-    );
-
-    const eleActionLeft = (
-        <div>
-            <ButtonAccept
-                title={'Luồng xử lý'}
-                styleCustom={styleCustom}
-                type='submit'
-                onClick={() => setCheckProcessWorkFlow(true)}
-            />
+        <div style={{ display: "flex", gap: 12, paddingTop: 0, justifyContent: "flex-end" }}>
+            <PopupImportFile title="Import công việc" />
         </div>
     );
 
     const handleClickSave = (params) => {
         if (params?.errorsFile?.length > 0) {
-            setError('filesError', { type: 'manual', message: 'Vui lòng xóa file lỗi' });
+            setError("filesError", {
+                type: "manual",
+                message: "Vui lòng xóa file lỗi",
+            });
             return;
         }
         if (isCreateFrequence) {
             if (!params.frequency) {
-                setError('frequency', {
-                    type: 'manual',
-                    message: 'Chọn tần suất',
+                setError("frequency", {
+                    type: "manual",
+                    message: "Chọn tần suất",
                 });
             } else if (!params.start_date) {
-                setError('start_date', {
-                    type: 'manual',
-                    message: 'Chọn thời gian bắt đầu hiệu lực',
+                setError("start_date", {
+                    type: "manual",
+                    message: "Chọn thời gian bắt đầu hiệu lực",
+                });
+            } else if (params.frequency?.value === "week" && (!("selected_week_day" in params) || params?.selected_week_day.length < 1)) {
+                setError("isAllWeek", {
+                    type: "manual",
+                    message: "Chọn ngày",
+                });
+            } else if (params.frequency?.value === "month" && (!("selected_month" in params) || params?.selected_month.length < 1)) {
+                setError("selected_month", {
+                    type: "manual",
+                    message: "Chọn tháng",
                 });
             } else if (
-                params.frequency?.value === 'week' &&
-                (!('selected_week_day' in params) || params?.selected_week_day.length < 1)
-            ) {
-                setError('isAllWeek', {
-                    type: 'manual',
-                    message: 'Chọn ngày',
-                });
-            } else if (
-                params.frequency?.value === 'month' &&
-                (!('selected_month' in params) || params?.selected_month.length < 1)
-            ) {
-                setError('selected_month', {
-                    type: 'manual',
-                    message: 'Chọn tháng',
-                });
-            } else if (
-                params.frequency?.value === 'month' &&
-                params?.typeDateStart?.value === 'calender' &&
+                params.frequency?.value === "month" &&
+                params?.typeDateStart?.value === "calender" &&
                 params?.selected_day_in_month?.length < 1
             ) {
-                setError('typeDateStart', {
-                    type: 'manual',
-                    message: 'Chọn ngày trong tháng',
+                setError("typeDateStart", {
+                    type: "manual",
+                    message: "Chọn ngày trong tháng",
                 });
-            } else if (params.frequency?.value === 'month' && !params?.typeDateStart) {
-                setError('typeDateStart', {
-                    type: 'manual',
-                    message: 'Chọn ngày',
+            } else if (params.frequency?.value === "month" && !params?.typeDateStart) {
+                setError("typeDateStart", {
+                    type: "manual",
+                    message: "Chọn ngày",
                 });
             } else {
                 if (checkProcessWorkFlow) {
-                    setTypeDialog('viewFlow');
+                    setTypeDialog("viewFlow");
                     setVisibleDialog(true);
                     setCheckProcessWorkFlow(false);
                     setDataPayload(params);
@@ -893,7 +832,7 @@ const NewWorkComponent = (props) => {
             }
         } else {
             if (checkProcessWorkFlow) {
-                setTypeDialog('viewFlow');
+                setTypeDialog("viewFlow");
                 setVisibleDialog(true);
                 setCheckProcessWorkFlow(false);
                 setDataPayload(params);
@@ -911,592 +850,495 @@ const NewWorkComponent = (props) => {
         reset(dataItem);
     }, []);
 
-    //     const convertCommonData =
-    //     !_.isEmpty(dataCommon) && dataCommon.length > 0
-    //       ? convertDataList(dataCommon, false)
-    //       : [];
-    //   const dataOption =
-    //     !_.isEmpty(dataSearchCommon) && dataSearchCommon.length > 0
-    //       ? convertDataList(dataSearchCommon, false)
-    //       : convertCommonData;
-    //     const getKeyByFiledName = (key) => {
-    //         switch (key) {
-    //             case 'project_id':
-    //                 return 'bas.project.management'
-    //             case 'milestone_id':
-    //                 return 'project.milestone'
-    //             case 'user_id':
-    //                 return 'res.users'
-    //             default:
-    //             return
-    //         }
-    //     }
-    //     const getMethod = (key) => {
-    //         if( key === 'bas.project.management' ) return 'list_security_project'
-    //         if( key === 'res.users') return 'get_project_participants'
-    //         return 'search'
-    //     }
-    //     const handleFocus = async(name) => {
-    //         setIsLoadingCommon(true);
-    //         const { actionCommonRequest, actionResetDataCommon } = commonActions;
-    //         const key = getKeyByFiledName(name);
-    //         let payload = {}
-    //         payload = {
-    //             login:userInfoAruze.login,
-    //             params: {
-    //               args: [],
-    //               limit:20,
-    //             },
-    //         };
-    //         const project_id =  await getValues().project_id
-    //         if( key === 'project.milestone' ) {
-    //             payload.params.args =  [['project_id', '=', project_id?.id]]
-    //         }
-    //         if( key === 'bas.project.management'){
-    //             payload.params.json_value = {
-    //                 limit: 20,
-    //                 page: 1,
-    //                 filter_conditions: {
-    //                     state:['doing']
-    //                 },
-    //             }
-    //             delete payload.params.args
-    //             delete payload.params.limit
-    //         }
-    //         if (key ==='res.users'){
-    //             payload.params = {}
-    //             payload.id = +project_id?.id
-    //         }
-    //         if (!key || key == '') {
-    //           dispatch(actionResetDataCommon());
-    //           setIsLoadingCommon(false);
-    //           return;
-    //         }
-    //         dispatch(actionCommonRequest({
-    //             data: payload,
-    //             key: key === 'res.users' ? 'bas.project.management' : key,
-    //             method: getMethod(key)
-    //         }));
+    const listDefaultUrgency = [
+        {
+            id: 1,
+            value: "3",
+            label: "Mức độ ưu tiên - Thấp",
+        },
+        {
+            id: 2,
+            value: "1",
+            label: "Mức độ ưu tiên - Thường",
+        },
+        {
+            id: 3,
+            value: "4",
+            label: "Mức độ ưu tiên - Cao",
+        },
+        {
+            id: 4,
+            value: "2",
+            label: "Mức độ ưu tiên - Rất cao",
+        },
+    ];
+    const listDefaultImpact = [
+        {
+            id: 1,
+            value: "1",
+            label: "Mức độ quan trọng - Thông thường",
+        },
+        {
+            id: 2,
+            value: "2",
+            label: "Mức độ quan trọng - Quan trọng",
+        },
+        {
+            id: 3,
+            value: "3",
+            label: "Mức độ quan trọng - Rất quan trọng",
+        },
+    ];
+    const handleImpact = (index, item) => {
+        setActiveImpact(item?.value);
+        setValue("isShowPasswordDocument", false);
+        setValue("password_document", "");
+        if (item?.id === 2) {
+            setValue("isShowPasswordDocument", true);
+        }
+    };
+    const handleUrgency = (index, item) => {
+        setActiveUrgency(item?.value);
+        setValue("isShowReasonUrgency", false);
+        setValue("urgency_reason", "");
+        console.log(item?.id);
 
-    //       };
-    //     //  sử dụng search filed
-    //   const handleSearchCommon = (data) => {
-    //     const { inputValue, fieldName } = data;
-    //     if (!_.isEmpty(String(inputValue))) {
-    //       setIsSearching(true);
-    //       let keySearch = ''
-    //       if(fieldName.split('.')?.length > 2){
-    //         keySearch = getKeyByFiledName(fieldName.split('.')[2])
-    //       }else{
-    //         keySearch = getKeyByFiledName(fieldName);
-    //       }
-    //       setParamsSearchCommon({
-    //         key_word: String(inputValue).trim(),
-    //         key: keySearch,
-    //       });
-    //     }
-    //     if (_.isEmpty(String(inputValue))) {
-    //       setIsSearching(false);
-    //       setParamsSearchCommon({
-    //         key_word: '',
-    //         key: '',
-    //       });
-    //       dispatch(commonActions.actionRestDataSearch());
-    //     }
-    //   };
-    //   // loading list select option
-    //   useEffect(() => {
-    //     if (statusCommon.isLoading && dataCommon) {
-    //       setTimeout(() => {
-    //         setIsLoadingCommon(false);
-    //       }, 600);
-    //     }
-    //   }, [statusCommon, dataCommon]);
-    //   const [paramsSearchCommon, setParamsSearchCommon] = useState({
-    //     key_word: '',
-    //     key: '',
-    //   });
-    //   // effect check search bởi keyword và filed name
-    //   useEffect(() => {
-    //     if (!_.isEmpty(paramsSearchCommon.key_word) && !_.isEmpty(paramsSearchCommon.key)) {
-    //       const timeOutId = setTimeout(() => {
-    //         const { actionCommonSearchRequest } = commonActions;
-    //         let payloadSearch = {}
-    //         payloadSearch = {
-    //           login: userInfoAruze.login,
-    //           params: {
-    //             args: [['name', 'ilike', paramsSearchCommon?.key_word]],
-    //             limit:20,
-    //           },
-    //         };
-    //         const project_id = getValues().project_id
-    //         if(paramsSearchCommon.key === 'project.milestone' && project_id?.id){
-    //             payloadSearch.params.args =  [['name', 'ilike', paramsSearchCommon?.key_word],['project_id', '=', project_id?.id]]
-    //         }
-    //         if(paramsSearchCommon.key === 'bas.project.management' ) {
-    //             payloadSearch.params.json_value = {
-    //                 limit: 20,
-    //                 page: 1,
-    //                 filter_conditions: {
-    //                     name:paramsSearchCommon?.key_word,
-    //                     state:['doing']
-    //                 },
-    //             }
-    //             delete payloadSearch.params.args
-    //             delete payloadSearch.params.limit
+        if (item?.id === 4) {
+            setValue("isShowReasonUrgency", true);
+        }
+    };
 
-    //         }
-    //         if (paramsSearchCommon.key ==='res.users'){
-    //             payloadSearch.params = {
-    //                 limit:20,
-    //                 page:1,
-    //                 keyword:paramsSearchCommon?.key_word,
-    //             }
-    //             payloadSearch.id = project_id?.id
-    //         }
-    //         return dispatch(
-    //           actionCommonSearchRequest({
-    //             data: payloadSearch,
-    //             key: paramsSearchCommon.key === 'res.users' ? 'bas.project.management' : paramsSearchCommon.key,
-    //             method: getMethod(paramsSearchCommon.key),
-    //           })
-    //         );
-    //       }, 700);
-    //       return () => clearTimeout(timeOutId);
-    //     }
-    //   }, [paramsSearchCommon]);
-
-    //   useEffect(() => {
-    //     const isGetSearch = statusCommon;
-    //     if (isGetSearch) {
-    //       setIsSearching(false);
-    //     }
-    //   }, [statusCommon]);
-
-    //   const handleChangeProjectManagerment = (event) =>{
-    //     if(_.isEmpty(event)) return  setValue('milestone_id','')
-
-    //   }
-    const userID = watch('user_id');
+    const userID = watch("user_id");
     return (
         <PageComponent showAll handleSubmit={handleSubmit} onClickSave={handleClickSave}>
-            <LoadingHelper onCloseDialog={handleClose} openDialog={loadingWork} />
-            {typeDialog == 'viewFlow' && (
+            <LoadingHelper onCloseDialog={() => {}} openDialog={statusWork.isLoading} />
+
+            {typeDialog === "viewFlow" && (
                 <ViewFlowProcess
                     openDialog={visibleDialog}
-                    closeDialog={closeDialog}
+                    closeDialog={() => setVisibleDialog(false)}
                     typeDialog={typeDialog}
                     dataPayload={dataPayload}
                 />
             )}
+
             <Box className={classes.containerBox}>
-                <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
-                    <ListTaskComponent // danh sach tac vu
-                        onCloseDialog={handleClose}
-                        openDialog={open}
-                        listTask={dataSubTask}
-                    />
-                    <Box className={classes.headerNewWork}>
-                        <BoxHeader
-                            eleType='linkPopOver'
-                            eleTitle={t('giao_viec')}
-                            eleLeft={t('danh_sach_template')}
-                            eleRight={eleRight}
-                            eleActionLeft={eleActionLeft}
-                            noPaddingHorizontal
-                            onCLickLink={handleCloneWork} // todo clone
-                            dataOptions={dataOptions}
-                            hasAction={true}
-                        />
+                <Grid item xs={12} className={classes.headerBox}>
+                    <Box className={classes.headerBox1}>
+                        <Box style={{ display: "flex", width: "420px", "align-items": "center" }}>
+                            <Typography className={classes.heading}>{t("giao_viec")}</Typography>
+                            <BoxHeader
+                                styleBox={{
+                                    width: "100%",
+                                    lineHeight: 1,
+                                }}
+                                eleType="linkPopOver"
+                                eleLeft={t("su_dung_bieu_mau")}
+                                noPaddingHorizontal
+                                dataOptions={dataOptions}
+                                onCLickLink={handleCloneWork} // todo clone
+                            />
+                        </Box>
+                        <Box style={{ width: "100%" }}>{eleRight}</Box>
                     </Box>
-                    <CollapseTaskComponent
-                        title={t('thong_tin_chung')}
-                        defaultShow={true}
-                        actionsRight
-                        // titleActions='Tạo tác vụ'
-                    >
-                        <Box className={classes.boxFirst}>
-                            <Grid item container className={classes.listBoxFirst}>
-                                <Grid md={4} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <SelectFieldDefault
-                                            id='service_id'
-                                            require
-                                            isNoLabel={false}
-                                            label={t('nhom_chuc_nang')}
-                                            placeholder={t('chon_nhom_chuc_nang')}
-                                            handleChange={onChangeService}
-                                            isSearching={isSearching}
-                                            onChangeSearch={_.debounce(searchOnServiceInfoApi, 100)}
-                                            control={control}
-                                            dataOption={listConvertDataSearchService}
-                                            name='service_id'
-                                            error={_.get(errors, 'service_id', '')}
-                                        />
-                                    </Box>
-                                </Grid>
-                                <Grid md={4} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <NewTopicTreeSelect
+                </Grid>
+                <Grid container spacing={3}>
+                    {/* LEFT COLUMN */}
+                    <Grid item xs={12} md={8}>
+                        {/* Thông tin chung */}
+                        <div style={{ padding: "16px 16px 16px 0", borderRadius: 10, marginBottom: 16, lineHeight: "24px" }}>
+                            <CollapseTaskComponent title={t("thong_tin_chung")} defaultShow newCmsFunc={true}>
+                                <Box className={classes.boxFirst}>
+                                    <Grid container spacing={2}>
+                                        <Grid item md={4} xs={12}>
+                                            <SelectFieldDefault
+                                                id="service_id"
+                                                require
+                                                label={t("Nhóm chức năng/nhiệm vụ")}
+                                                placeholder={t("chon_nhom_chuc_nang")}
+                                                handleChange={onChangeService}
+                                                control={control}
+                                                dataOption={listConvertDataSearchService}
+                                                name="service_id"
+                                                error={_.get(errors, "service_id", "")}
+                                            />
+                                        </Grid>
+                                        <Grid item md={4} xs={12}>
+                                            <NewTopicTreeSelect
                                                 require
                                                 handleChange={onChangeTheme}
                                                 control={control}
-                                                readOnly={!getValues('service_id')?.value}
-                                                serviceId={watch('service_id')}
-                                                name='type_id'
-                                                id='type_id'
-                                                typeMenu={'task'}
-                                                error={_.get(errors, 'type_id', '')}
-                                        />
-                                        {/* <SelectFieldDefault
-                                    id="type_id"
-                                    require
-                                    isNoLabel={false}
-                                    label="Chủ đề"
-                                    placeholder='Chọn chủ đề'
-                                    handleChange={onChangeTheme}
-                                    isSearching={isSearching}
-                                    onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                    control={control}
-                                    readOnly={getValues('service_id')?.value ? false : true}
-                                    dataOption={ isSearching ? [] : listConvertDataSearchTheme}
-                                    name='type_id'
-                                    error={_.get(errors, 'type_id', '')}
-
-                                /> */}
-                                    </Box>
-                                </Grid>
-                                <Grid md={4} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <SelectFieldDefault
-                                            id='category_id'
-                                            require
-                                            isNoLabel={false}
-                                            label={t('loai_cong_viec')}
-                                            placeholder={t('chon_loai_cong_viec')}
-                                            control={control}
-                                            handleChange={handleChangeCategory}
-                                            isSearching={isSearching}
-                                            readOnly={!getValues('type_id')?.value}
-                                            onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                            dataOption={
-                                                isSearching ? [] : listConvertDataSearchCategory
-                                            }
-                                            name='category_id'
-                                            error={_.get(errors, 'category_id', '')}
-                                        />
-                                    </Box>
-                                </Grid>
-                            </Grid>
-                        </Box>
-                        {!_.isEmpty(watch('attributes')) && (
-                            <Grid className={classes.listInfomationAttributes}>
-                                <Fields
-                                    fieldsName='attributes'
-                                    handleChangeAttribute={handleChangeAttribute}
-                                    {...{ control, register, getValues, setValue, errors, reset }}
-                                />
-                            </Grid>
-                        )}
-                    </CollapseTaskComponent>
-                </Box>
-                <Box
-                    style={{ background: '#FFFFFF', borderRadius: 10, padding: 16, marginTop: 16 }}
-                >
-                    <CollapseTaskComponent
-                        title={t('thong_tin_giao_viec')}
-                        defaultShow={true}
-                        actionsRight
-                    >
-                        <Box className={watch('isFrequency') ? classes.disabled : ''}>
-                            <FormControlLabel
-                                className={classes.checkedCustom}
-                                onChange={(e) =>
-                                    !watch('isFrequency') ? changeChangeAssignWork() : ''
-                                }
-                                name='isProject'
-                                control={
-                                    watch('isFrequency') ? (
-                                        <Checkbox disabled />
-                                    ) : (
-                                        <Checkbox
-                                            icon={<img src={borderCheckBox} alt='' />}
-                                            checkedIcon={<img src={iconChecked} alt='' />}
-                                        />
-                                    )
-                                }
-                                label={t('giao_viec_theo_du_an')}
-                                checked={isProject}
-                            />
-                        </Box>
-                        <Box>
-                            <Grid item container>
-                                {checkedAssignWork && (
-                                    <Grid md={checkedAssignWork ? 4 : 6} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <ProjectTreeSelect
-                                                control={control}
-                                                handleChange={() => {}}
-                                                error={_.get(errors, 'project_id', '')}
-                                                active={true}
-                                                is_check_cms={true}
-                                                require
+                                                serviceId={watch("service_id")}
+                                                name="type_id"
+                                                id="type_id"
+                                                typeMenu="task"
+                                                error={_.get(errors, "type_id", "")}
                                             />
-                                        </Box>
-                                    </Grid>
-                                )}
-                                <Grid md={checkedAssignWork ? 4 : 6} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <SelectDepartmentAssignment
-                                            id='assign_department_id'
-                                            require
-                                            isNoLabel={false}
-                                            handleChange={handleClickAssignDepartment}
-                                            control={control}
-                                            label={t('don_vi_thuc_hien')}
-                                            placeholder={t('chon_don_vi_thuc_hien')}
-                                            name='assign_department_id'
-                                            error={_.get(errors, 'assign_department_id', '')}
-                                            filter_conditions={{
-                                                service_ids: getValues().service_id?.id,
-                                                user_id: getValues().user_id?.id,
-                                            }}
-                                            value={getValues()?.assign_department_id}
-                                            isDisable={!getValues('category_id')?.value}
-                                            ref={refDepartment}
-                                            setValue={setValue}
-                                            getValues={getValues}
-                                            clearErrors={clearErrors}
-                                            handleChangeAssignDepartment={
-                                                handleChangeAssignDepartment
-                                            }
-                                        />
-                                    </Box>
-                                </Grid>
-                                <Grid md={checkedAssignWork ? 4 : 6} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <SelectUserAssignment
-                                            id='user_id'
-                                            require
-                                            isNoLabel={false}
-                                            control={control}
-                                            handleChange={handleClickUserId}
-                                            label={t('nguoi_thuc_hien')}
-                                            placeholder={t('chon_nguoi_thuc_hien')}
-                                            isDisable={!getValues('category_id')?.value}
-                                            name='user_id'
-                                            error={_.get(errors, 'user_id', '')}
-                                            value={userID ?? null}
-                                            filter_conditions={{
-                                                department_id: getValues().assign_department_id?.id,
-                                            }}
-                                            ref={userRef}
-                                        />
-                                    </Box>
-                                </Grid>
-                            </Grid>
-                        </Box>
-                        <Box>
-                            <Box style={{ display: 'flex' }}>
-                                <FormControlLabel
-                                    className={classes.checkedCustom}
-                                    onClick={(e) => handleAssign(e)}
-                                    checked={isAssigned}
-                                    name='isAssigned'
-                                    control={
-                                        <Checkbox
-                                            icon={<img src={borderCheckBox} alt='' />}
-                                            checkedIcon={<img src={iconChecked} alt='' />}
-                                        />
-                                    }
-                                    label={t('giao_viec_ho')}
-                                />
-                            </Box>
-                            <Collapse in={isAssigned} timeout={800}>
-                                <Grid item container>
-                                    <Grid md={6} xs={12}>
-                                        <Box className={classes.boxMargin}>
+                                        </Grid>
+                                        <Grid item md={4} xs={12}>
                                             <SelectFieldDefault
-                                                id='partner_department_id'
+                                                id="category_id"
                                                 require
-                                                isNoLabel={false}
-                                                handleChange={handleClickPartnerDepartment}
+                                                label={t("loai_cong_viec")}
+                                                placeholder={t("chon_loai_cong_viec")}
                                                 control={control}
-                                                isSearching={isSearching}
-                                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                                dataOption={
-                                                    isSearching
-                                                        ? []
-                                                        : listConvertDataSearchDepartment
-                                                }
-                                                label={t('phong_ban_chu_tri')}
-                                                placeholder={t('chon_phong_ban_chu_tri')}
-                                                name='partner_department_id'
-                                                error={_.get(errors, 'partner_department_id', '')}
+                                                handleChange={handleChangeCategory}
+                                                dataOption={listConvertDataSearchCategory}
+                                                name="category_id"
+                                                error={_.get(errors, "category_id", "")}
                                             />
-                                        </Box>
+                                        </Grid>
                                     </Grid>
-                                    <Grid md={6} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <SelectFieldDefault
-                                                id='s_user_id'
+                                </Box>
+                                <Box className={classes.boxFirst}>
+                                    {/* Đơn vị thực hiện + Người thực hiện */}
+                                    <Grid container spacing={2}>
+                                        <Grid item xs={12} md={4}>
+                                            <SelectDepartmentAssignment
+                                                id="assign_department_id"
                                                 require
-                                                isNoLabel={false}
-                                                handleChange={handleClickSUserId}
+                                                label={t("don_vi_thuc_hien")}
+                                                placeholder={t("chon_don_vi_thuc_hien")}
                                                 control={control}
-                                                isSearching={isSearching}
-                                                onChangeSearch={_.debounce(
-                                                    onChangeSearchSUser,
-                                                    400
-                                                )}
-                                                dataOption={isSearching ? [] : dataOptionUsers}
-                                                label={t('nguoi_chu_tri')}
-                                                placeholder={t('chon_nguoi_chu_tri')}
-                                                name='s_user_id'
-                                                error={_.get(errors, 's_user_id', '')}
+                                                handleChange={handleClickAssignDepartment}
+                                                name="assign_department_id"
+                                                error={_.get(errors, "assign_department_id", "")}
+                                                value={getValues()?.assign_department_id}
+                                                ref={refDepartment}
+                                                setValue={setValue}
+                                                getValues={getValues}
+                                                clearErrors={clearErrors}
+                                                handleChangeAssignDepartment={handleChangeAssignDepartment}
                                             />
-                                        </Box>
-                                    </Grid>
-                                </Grid>
-                            </Collapse>
-                        </Box>
-                        <Box>
-                            <Submit
-                                control={control}
-                                errors={errors}
-                                onChangeSearch={onChangeSearch}
-                                getValues={getValues}
-                                setValue={setValue}
-                                isDisabled={true}
-                                id={id}
-                                handleChangeUrgency={handleChangeUrgency}
-                                activeImpact={activeImpact}
-                                activeUrgency={activeUrgency}
-                                setActiveImpact={setActiveImpact}
-                                setActiveUrgency={setActiveUrgency}
-                            />
-                        </Box>
-                        {getValues().isShowReasonUrgency && (
-                            <TextFieldUrgencyReason
-                                name='urgency_reason'
-                                control={control}
-                                handleOnChange={() => {}}
-                                textDefault={getValues().urgency_reason}
-                                error={errors}
-                            />
-                        )}
-                        <Box>
-                            <Box style={{ display: 'flex' }}>
-                                <FormControlLabel
-                                    className={classes.checkedCustom}
-                                    onClick={(e) => handlePlanned(e)}
-                                    checked={isPlanned}
-                                    name='isPlanned'
-                                    control={
-                                        <Checkbox
-                                            icon={<img src={borderCheckBox} alt='' />}
-                                            checkedIcon={<img src={iconChecked} alt='' />}
-                                        />
-                                    }
-                                    label={t('giao_viec_theo_ke_hoach')}
-                                />
-                            </Box>
-                            <Grid item container>
-                                {isPlanned && (
-                                    <Grid md={6} xs={12}>
-                                        <Box className={classes.boxMargin}>
+                                        </Grid>
+                                        <Grid item xs={12} md={4}>
+                                            <SelectUserAssignment
+                                                id="user_id"
+                                                className={classes.serviceId}
+                                                require
+                                                label={t("nguoi_thuc_hien")}
+                                                placeholder={t("chon_nguoi_thuc_hien")}
+                                                control={control}
+                                                handleChange={handleClickUserId}
+                                                name="user_id"
+                                                error={_.get(errors, "user_id", "")}
+                                                value={watch("user_id") ?? null}
+                                                filter_conditions={{
+                                                    department_id: getValues().assign_department_id?.id,
+                                                }}
+                                                ref={userRef}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={12} md={4}>
                                             <DatePickerHelper
-                                                defaultValue={defaultDate}
-                                                id='bas_from_date'
+                                                className={classes.serviceId}
+                                                id="date_assigned"
                                                 require
-                                                requireSignal
-                                                isNoLabel={false}
-                                                placeholder={t('ngay_bat_dau_cong_viec')}
-                                                title={t('chon_ngay_bat_dau_cong_viec')}
+                                                label={t("deadline_yeu_cau")}
+                                                title={t("Deadline")}
+                                                placeholder={t("dd/mm/yyyy  hh:ss")}
                                                 control={control}
-                                                name='bas_from_date'
-                                                error={_.get(errors, 'bas_from_date', '')}
-                                                handleChangeDate={(e) => handleChangeDateCreate(e)}
-                                                disabled={!isPlanned}
-                                                customPosition='top'
-                                                minDate={new Date()}
-                                                selectTimeStamp
-                                                maxDate={maxDateCreate}
+                                                name="date_assigned"
+                                                error={_.get(errors, "date_assigned", "")}
+                                                handleChangeDate={handleChangeDeadline}
+                                                defaultValue={getValues().date_assigned}
+                                                minDate={minDeadline}
                                             />
-                                        </Box>
+                                        </Grid>
                                     </Grid>
-                                )}
+                                </Box>
+                            </CollapseTaskComponent>
+                        </div>
 
-                                <Grid md={6} xs={12}>
-                                    <Box className={classes.boxMargin}>
-                                        <DatePickerHelper
-                                            id='date_assigned'
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            placeholder={t('deadline_yeu_cau')}
-                                            title={t('chon_deadline_yeu_cau')}
+                        {/* Thông tin giao việc */}
+                        <div style={{ padding: "16px 16px 16px 0", borderRadius: 10, marginBottom: 16 }}>
+                            <CollapseTaskComponent title={t("thong_tin_giao_viec")} newCmsFunc={true} defaultShow>
+                                <Box className={`${watch("isFrequency") ? classes.disabled : ""} ${classes.columnItem}`}>
+                                    {/* Checkbox: Giao việc theo dự án */}
+                                    <FormControlLabel
+                                        className={classes.checkedCustom}
+                                        onChange={() => (!watch("isFrequency") ? changeChangeAssignWork() : "")}
+                                        name="isProject"
+                                        control={
+                                            watch("isFrequency") ? (
+                                                <Checkbox disabled />
+                                            ) : (
+                                                <Checkbox
+                                                    icon={<img src={borderCheckBox} alt="" />}
+                                                    checkedIcon={<img src={iconChecked} alt="" />}
+                                                />
+                                            )
+                                        }
+                                        label={t("giao_viec_theo_du_an")}
+                                        checked={isProject}
+                                    />
+
+                                    {/* Đơn vị thực hiện + Người thực hiện */}
+                                    <Collapse in={checkedAssignWork} className={checkedAssignWork && classes.columnItemChild}>
+                                        <Grid container spacing={0}>
+                                            {checkedAssignWork && (
+                                                <Grid item xs={12} md={12}>
+                                                    <ProjectTreeSelect
+                                                        control={control}
+                                                        handleChange={() => {}}
+                                                        error={_.get(errors, "project_id", "")}
+                                                        active={true}
+                                                        is_check_cms={true}
+                                                        require
+                                                    />
+                                                </Grid>
+                                            )}
+                                        </Grid>
+                                    </Collapse>
+                                </Box>
+
+                                {/* Checkbox: Giao việc hộ */}
+                                <Box className={classes.columnItem}>
+                                    <FormControlLabel
+                                        className={classes.checkedCustom}
+                                        onClick={handleAssign}
+                                        checked={isAssigned}
+                                        name="isAssigned"
+                                        control={
+                                            <Checkbox
+                                                icon={<img src={borderCheckBox} alt="" />}
+                                                checkedIcon={<img src={iconChecked} alt="" />}
+                                            />
+                                        }
+                                        label={t("giao_viec_ho")}
+                                    />
+                                    <Collapse in={isAssigned} className={isAssigned && classes.columnItemChild}>
+                                        <Grid container spacing={2}>
+                                            <Grid item xs={12} md={6}>
+                                                <SelectFieldDefault
+                                                    id="partner_department_id"
+                                                    require
+                                                    label={t("phong_ban_chu_tri")}
+                                                    placeholder={t("chon_phong_ban_chu_tri")}
+                                                    control={control}
+                                                    handleChange={handleClickPartnerDepartment}
+                                                    name="partner_department_id"
+                                                    error={_.get(errors, "partner_department_id", "")}
+                                                    dataOption={listConvertDataSearchDepartment}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={12} md={6}>
+                                                <SelectFieldDefault
+                                                    id="s_user_id"
+                                                    require
+                                                    label={t("nguoi_chu_tri")}
+                                                    placeholder={t("chon_nguoi_chu_tri")}
+                                                    control={control}
+                                                    handleChange={handleClickSUserId}
+                                                    name="s_user_id"
+                                                    error={_.get(errors, "s_user_id", "")}
+                                                    dataOption={dataOptionUsers}
+                                                />
+                                            </Grid>
+                                        </Grid>
+                                    </Collapse>
+                                </Box>
+                                <Box className={classes.columnItem}>
+                                    {/* Checkbox: Giao việc theo kế hoạch */}
+                                    <FormControlLabel
+                                        className={classes.checkedCustom}
+                                        onClick={handlePlanned}
+                                        checked={isPlanned}
+                                        name="isPlanned"
+                                        control={
+                                            <Checkbox
+                                                icon={<img src={borderCheckBox} alt="" />}
+                                                checkedIcon={<img src={iconChecked} alt="" />}
+                                            />
+                                        }
+                                        label={t("giao_viec_theo_ke_hoach")}
+                                    />
+                                    {/* Deadline */}
+                                    <Collapse in={isPlanned} className={isPlanned && classes.columnItemChild}>
+                                        <Grid container spacing={0}>
+                                            {isPlanned && (
+                                                <Grid item xs={12} md={6}>
+                                                    <DatePickerHelper
+                                                        id="bas_from_date"
+                                                        require
+                                                        label={t("ngay_bat_dau_cong_viec")}
+                                                        placeholder={t("chon_ngay_bat_dau_cong_viec")}
+                                                        control={control}
+                                                        name="bas_from_date"
+                                                        error={_.get(errors, "bas_from_date", "")}
+                                                        defaultValue={defaultDate}
+                                                        handleChangeDate={handleChangeDateCreate}
+                                                        minDate={new Date()}
+                                                    />
+                                                </Grid>
+                                            )}
+                                        </Grid>
+                                    </Collapse>
+                                </Box>
+
+                                {/* Tạo công việc định kỳ */}
+                                <Box className={classes.columnItem}>
+                                    <WorkRepeat
+                                        className={classes.columnItemChild}
+                                        setIsCreateFrequence={setIsCreateFrequence}
+                                        isCreateFrequence={isCreateFrequence}
+                                        control={control}
+                                        errors={errors}
+                                        getValues={getValues}
+                                        setValue={setValue}
+                                        dataInit={!_.isEmpty(dataClone?.name_request) ? { ...dataClone, type_init: "copy" } : {}}
+                                        hasInitValue={!_.isEmpty(dataClone?.name_request)}
+                                        isProject={isProject}
+                                    />
+                                </Box>
+                            </CollapseTaskComponent>
+                        </div>
+
+                        {/* Nội dung */}
+                        <div style={{ padding: "16px 16px 16px 0", borderRadius: 10, marginBottom: 16 }}>
+                            {/* <CollapseTaskComponent title={t("noi_dung")} defaultShow newCmsFunc={true}> */}
+                                <ListInfoWork
+                                    setErrorElementId={setErrorElementId}
+                                    errorElementId={errorElementId}
+                                    errors={errors}
+                                    control={control}
+                                    getValues={getValues}
+                                    clearErrors={clearErrors}
+                                    setError={setError}
+                                    setValue={setValue}
+                                    isDisabled={true}
+                                    fileUpload={fileUpload}
+                                    handleChangeFile={props.handleChangeFile}
+                                    createSuccess={createSuccess}
+                                />
+                            {/* </CollapseTaskComponent> */}
+                        </div>
+                    </Grid>
+
+                    {/* RIGHT COLUMN */}
+                    <Grid item xs={12} md={4}>
+                        <Grid className={classes.listGroup}>
+                            <div className={classes.title}>Thông tin bổ sung</div>
+                            <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
+                            <Grid xs={12} className={classes.gridGroup}>
+                                <Box className={classes.group}>
+                                    {listDefaultUrgency?.length > 0 &&
+                                        listDefaultUrgency.map((item, index) => {
+                                            const active = item?.value === activeUrgency;
+                                            const styleActive = {
+                                                background: "#ffffff",
+                                                color: "#005FAF",
+                                                border: "1px solid #005FAF",
+                                            };
+
+                                            return (
+                                                <Button
+                                                    key={`urgency-${index}`}
+                                                    variant="contained"
+                                                    className={classes.Button}
+                                                    style={
+                                                        active
+                                                            ? styleActive
+                                                            : {
+                                                                  background: "#ffffff",
+                                                                  border: "1px solid #E3E3E3",
+                                                              }
+                                                    }
+                                                    onClick={() => handleUrgency(index, item)}
+                                                >
+                                                    {active && <img src={icons.iconAccept} alt="" />}
+                                                    {item?.label && item?.label.split("-")?.length > 1 ? item.label.split("-")[1] : ""}
+                                                </Button>
+                                            );
+                                        })}
+                                </Box>
+                                <Box>
+                                    {getValues().isShowReasonUrgency && (
+                                        <TextFieldUrgencyReason
+                                            style={{ marginTop: "24px" }}
+                                            name="urgency_reason"
                                             control={control}
-                                            handleChangeDate={(e) => handleChangeDeadline(e)}
-                                            name='date_assigned'
-                                            error={_.get(errors, 'date_assigned', '')}
-                                            selectTimeStamp
-                                            customPosition='top'
-                                            minDate={minDeadline}
-                                            defaultValue={getValues().date_assigned}
+                                            handleOnChange={() => {}}
+                                            textDefault={getValues().urgency_reason}
+                                            error={errors}
                                         />
-                                    </Box>
-                                </Grid>
+                                    )}
+                                </Box>
                             </Grid>
-                        </Box>
-                        <WorkRepeat
-                            setIsCreateFrequence={setIsCreateFrequence}
-                            isCreateFrequence={isCreateFrequence}
-                            control={control}
-                            errors={errors}
-                            getValues={getValues}
-                            setValue={setValue}
-                            dataInit={
-                                !_.isEmpty(dataClone?.name_request)
-                                    ? { ...dataClone, type_init: 'copy' }
-                                    : {}
-                            }
-                            hasInitValue={!_.isEmpty(dataClone?.name_request)}
-                            isProject={isProject}
-                        />
-                    </CollapseTaskComponent>
-                </Box>
-                <Box
-                    style={{
-                        background: '#FFFFFF',
-                        borderRadius: 10,
-                        padding: 16,
-                        marginTop: 16,
-                        paddingTop: 0,
-                    }}
-                >
-                    <ListInfoWork
-                        setErrorElementId={setErrorElementId}
-                        errorElementId={errorElementId}
-                        errors={errors}
-                        control={control}
-                        getValues={getValues}
-                        clearErrors={clearErrors}
-                        setError={setError}
-                        setValue={setValue}
-                        isDisabled={true}
-                        isSearching={isSearching}
-                        fileUpload={fileUpload}
-                        handleChangeFile={handleChangeFile}
-                        createSuccess={createSuccess}
-                        handleOnChangeText={handleOnChangeText}
-                    />
-                </Box>
+                            <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}>
+                                <Typography className={classes.title_1}>{t("muc_do_quan_trong")}</Typography>
+                                <Box className={classes.group}>
+                                    {listDefaultImpact?.length > 0 &&
+                                        listDefaultImpact.map((item, index) => {
+                                            const active = item?.value === activeImpact;
+                                            const styleActive = {
+                                                background: "#ffffff",
+                                                color: "#005FAF",
+                                                border: "1px solid #005FAF",
+                                            };
+
+                                            return (
+                                                <Button
+                                                    key={`impact-${index}`}
+                                                    variant="contained"
+                                                    className={classes.Button}
+                                                    style={
+                                                        active
+                                                            ? styleActive
+                                                            : {
+                                                                  background: "#ffffff",
+                                                                  border: "1px solid #E3E3E3",
+                                                              }
+                                                    }
+                                                    onClick={() => handleImpact(index, item)}
+                                                >
+                                                    {active && <img src={icons.iconAccept} alt="" />}
+                                                    {item?.label && item.label.split("-")?.length > 1 ? item.label.split("-")[1] : ""}
+                                                </Button>
+                                            );
+                                        })}
+                                </Box>
+                                {getValues().isShowPasswordDocument && (
+                                    <TextFieldUrgencyReason
+                                        style={{ marginTop: "12px" }}
+                                        control={control}
+                                        handleOnChange={() => {}}
+                                        textDefault={getValues().password_document}
+                                        error={errors}
+                                        title={t("mat_khau_mo_tai_lieu")}
+                                        isRequire={false}
+                                        isShowMaxLength={false}
+                                        name="password_document"
+                                        placeholder={t("nhap_mat_khau_mo_tai_lieu")}
+                                        type="password"
+                                    />
+                                )}
+                            </Grid>
+                            <Divider style={{ marginTop: "40px", marginBottom: "40px" }} />
+                            <Grid>
+                                <Box>
+                                    {!_.isEmpty(watch("attributes")) && (
+                                        <Grid className={classes.listInfomationAttributes}>
+                                            <Fields
+                                                style={{ maxWidth: "100% !important" }}
+                                                fieldsName="attributes"
+                                                handleChangeAttribute={handleChangeAttribute}
+                                                {...{ control, register, getValues, setValue, errors, reset }}
+                                            />
+                                        </Grid>
+                                    )}
+                                </Box>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                {/* Footer */}
                 <FooterRequest
                     control={control}
                     isSaveTemplate={isSaveTemplate}
                     handleCancelWork={handleCancelWork}
-                    handleSaveTemplate={handleSaveTemplate}
+                    handleSaveTemplate={() => setIsSaveTemplate(!isSaveTemplate)}
                 />
             </Box>
         </PageComponent>

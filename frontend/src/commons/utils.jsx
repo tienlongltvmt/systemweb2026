@@ -701,15 +701,28 @@ export const showIconUrgency = (key) => {
     switch (key) {
         case '1':
             return {
-                label: 'Mức độ ưu tiên - Bình thường',
-                icon: 'normalImpact',
+                label: 'Thường',
+                icon: 'normalUrgency',
                 value: '1'
             };
         case '2':
             return {
-                label: 'Mức độ ưu tiên - Khẩn cấp',
-                icon: 'importantImpact',
+                label: 'Rất cao',
+                icon: 'veryHighUrgency',
                 value: '2'
+            };
+        case '3':
+            return {
+                label: 'Thấp',
+                icon: 'lowUrgency',
+                value: '3'
+            };
+
+        case '4':
+            return {
+                label: 'Cao',
+                icon: 'highUrgency',
+                value: '4'
             };
         default:
             break;
@@ -768,7 +781,7 @@ export const showTypeWork = (key) => {
 
         case 'service_desk':
             return result = {
-                label: 'Dịch vụ hỗ trợ',
+                label: 'Dịch vụ',
                 value: 'service_desk',
                 icon: 'iconSV'
             };
@@ -1377,3 +1390,29 @@ export const makeId = (length) => {
    }
    return result;
   }
+
+export const getDeadlineStatus = (deadlineDate, showRemaining = true) => {
+    if (!deadlineDate) return '';
+
+    const now = new Date();
+    const deadline = new Date(deadlineDate);
+    const diffMs = deadline - now;
+
+    // Nếu đã quá hạn
+    if (!showRemaining && diffMs < 0) {
+        return '[Quá hạn] ';
+    }
+
+    // Nếu chưa quá hạn
+    if (showRemaining) {
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        if (diffHours <= 0 && diffMinutes <= 0) {
+            return '-';
+        }
+
+        return `Còn ${diffHours}h${diffMinutes}`;
+    }
+
+    return '';
+};
