@@ -259,6 +259,7 @@ const TopicTreeSelect = (props) => {
                 onChange={handChange}
                 onBlur={handBlur}
                 ref={refText}
+                style={{ marginTop: 12 }}
                 InputProps={{
                     disableUnderline: true,
                 }}

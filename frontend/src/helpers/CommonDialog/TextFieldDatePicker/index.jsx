@@ -102,7 +102,7 @@ function DatePickerHelper(props) {
                     !requireSignal ? (
                         <Box className={classes.titleField}>
                             <Box className={classes.title}>{title}</Box>
-                            <Box className={classes.require}>Bắt buộc</Box>
+                            {/* <Box className={classes.require}>Bắt buộc</Box> */}
                         </Box>
                     ) : (
                         <Box display='flex'>
@@ -134,6 +134,7 @@ function DatePickerHelper(props) {
                 inputRef={ref}
                 placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                 calendarPosition={customPosition || 'bottom-center'}
+                style={{ marginTop: 12 }}
                 format={
                     !onlyMonthPicker &&
                     (customFormat || FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm')
