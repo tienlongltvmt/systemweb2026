@@ -72,11 +72,11 @@ const validate = Yup.object().shape({
         then: Yup.object().typeError('chon_don_vi_tiep_nhan').required('chon_don_vi_tiep_nhan'),
         otherwise: Yup.object().nullable(true),
     }),
-    user_id: Yup.mixed().when('isNotWorkflow', {
-        is: true,
-        then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
-        otherwise: Yup.object().nullable(true),
-    }),
+    // user_id: Yup.mixed().when('isNotWorkflow', {
+    //     is: true,
+    //     then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
+    //     otherwise: Yup.object().nullable(true),
+    // }),
     deadline_date: Yup.mixed().when('isNotWorkflow', {
         is: true,
         then: Yup.string().typeError('nhap_deadline').required('nhap_deadline'),
@@ -106,92 +106,74 @@ const validate = Yup.object().shape({
         then: Yup.string().typeError('nhap_li_do_khan').required('nhap_li_do_khan'),
     }),
     //new cms
-    collapseStates: Yup.object().shape({
-        trinh_ho: Yup.boolean(),
-        vuot_cap: Yup.boolean(),
-        gia_tri: Yup.boolean(),
-        ngan_sach: Yup.boolean(),
-    }),
 
-    partner_department_id: Yup.mixed().when('collapseStates.trinh_ho', {
+    phong_ban_chu_tri: Yup.mixed().when('collapseTrinhHo', {
         is: true,
-        then: Yup.string().required('chon_phong_ban_chu_tri'),
-        otherwise: Yup.string().notRequired(),
+        then: Yup.object()
+            .nullable()
+            .test(
+                'not-empty',
+                'chon_phong_ban_chu_tri',
+                (val) => val && Object.keys(val).length > 0
+            ),
     }),
-    s_user_id: Yup.mixed().when('collapseStates.trinh_ho', {
+    nguoi_chu_tri: Yup.mixed().when('collapseTrinhHo', {
         is: true,
-        then: Yup.string().required('chon_nguoi_chu_tri'),
-        otherwise: Yup.string().notRequired(),
+        then: Yup.object()
+            .nullable()
+            .test('not-empty', 'chon_nguoi_chu_tri', (val) => val && Object.keys(val).length > 0),
     }),
-    ly_do_vuot_cap: Yup.mixed().when('collapseStates.vuot_cap', {
+    ly_do_vuot_cap: Yup.mixed().when('collapseVuotcap', {
         is: true,
         then: Yup.string().required('ly_do_vuot_cap_place'),
-        otherwise: Yup.string().notRequired(),
     }),
 
-    pre_tax_value: Yup.mixed().when('collapseStates.gia_tri', {
+    pre_tax_value: Yup.mixed().when('collapseGiaTri', {
         is: true,
         then: Yup.string().required('gia_tri_truoc_thue_place'),
-        otherwise: Yup.string().notRequired(),
     }),
-    after_tax_value: Yup.mixed().when('collapseStates.gia_tri', {
+    after_tax_value: Yup.mixed().when('collapseGiaTri', {
         is: true,
         then: Yup.string().required('gia_tri_sau_thue_place'),
-        otherwise: Yup.string().notRequired(),
     }),
 
-    fund_reason_id: Yup.mixed().when('collapseStates.ngan_sach', {
+    fund_reason_id1: Yup.mixed().when('collapseNganSach', {
         is: true,
-        then: Yup.string().required('chon_ly_do_trinh_ngan_sach'),
-        otherwise: Yup.string().notRequired(),
+        then: Yup.object()
+            .nullable()
+            .test(
+                'not-empty',
+                'chon_ly_do_trinh_ngan_sach',
+                (val) => val && Object.keys(val).length > 0
+            ),
     }),
 
-    budget_lines: Yup.mixed()
-        .when('collapseStates.ngan_sach', {
-            is: true,
-            then: Yup.array().of(
-                Yup.object().shape({
-                    fund_center_id: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.object().nullable(true),
-                    }),
-                    commitment_group_id: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.object().nullable(true),
-                    }),
-                    budget_amount: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.number()
-                            .nullable(true)
-                            .transform((_, val) => (val === Number(val) ? val : null)),
-                    }),
-                })
-            ),
-            otherwise: Yup.array().nullable(),
-        })
-        .when('isAdvanceBudget', {
-            is: true,
-            then: Yup.array().of(
-                Yup.object().shape({
-                    advance_amount: Yup.number()
-                        .required('dien_gia_tri_tam_ung')
-                        .typeError('dien_gia_tri_tam_ung')
-                        .test(
-                            'manual',
-                            'dien_gia_tri_phai_nho_hon_gia_tri_ngan_sach',
-                            (value, detail) => {
-                                const { parent } = detail;
-                                const total =
-                                    parent?.budget_amount - parent?.advance_amount > 0
-                                        ? true
-                                        : false;
-                                return total;
-                            }
-                        ),
-                })
-            ),
-            otherwise: Yup.array().nullable(),
-        }),
+    budget_lines: Yup.array().when('collapseNganSach', {
+        is: true,
+        then: (schema) =>
+            schema
+                .of(
+                    Yup.object().shape({
+                        fund_center_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_don_vi_nhan_ngan_sach',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+                        commitment_group_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_nhom_phi',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+                        amount_fund: Yup.string().required('gia_tri_ngan_sach'),
+                    })
+                )
+                .min(1, 'Cần ít nhất một dòng ngân sách'),
+        otherwise: (schema) => schema.notRequired(), // nếu không thì bỏ qua validate
+    }),
 });
 
 export default validate;

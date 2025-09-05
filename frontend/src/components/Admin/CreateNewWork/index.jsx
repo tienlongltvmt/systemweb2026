@@ -853,23 +853,13 @@ const NewWorkComponent = (props) => {
     const listDefaultUrgency = [
         {
             id: 1,
-            value: "3",
-            label: "Mức độ ưu tiên - Thấp",
-        },
-        {
-            id: 2,
             value: "1",
             label: "Mức độ ưu tiên - Thường",
         },
         {
-            id: 3,
-            value: "4",
-            label: "Mức độ ưu tiên - Cao",
-        },
-        {
-            id: 4,
+            id: 2,
             value: "2",
-            label: "Mức độ ưu tiên - Rất cao",
+            label: "Mức độ ưu tiên - Khẩn cấp",
         },
     ];
     const listDefaultImpact = [
@@ -893,7 +883,7 @@ const NewWorkComponent = (props) => {
         setActiveImpact(item?.value);
         setValue("isShowPasswordDocument", false);
         setValue("password_document", "");
-        if (item?.id === 2) {
+        if (item?.id === 3) {
             setValue("isShowPasswordDocument", true);
         }
     };
@@ -903,7 +893,7 @@ const NewWorkComponent = (props) => {
         setValue("urgency_reason", "");
         console.log(item?.id);
 
-        if (item?.id === 4) {
+        if (item?.id === 2) {
             setValue("isShowReasonUrgency", true);
         }
     };

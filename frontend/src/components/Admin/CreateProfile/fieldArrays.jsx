@@ -36,7 +36,7 @@ const Fields = (props) => {
     const dataBudgetDefault = {
         fund_center_id: '',
         commitment_group_id: '',
-        budget_amount: '',
+        budget_amount: 0,
         budget_advance: '',
         budget_result: '',
         advance_amount: 0,

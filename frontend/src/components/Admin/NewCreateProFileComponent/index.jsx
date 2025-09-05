@@ -54,6 +54,7 @@ import { uploadFileApi } from '@services/apis/uploadFile';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import OtherInformation from './OtherInformation';
+import { getDocumentTypeListAction } from '@services/actions/department';
 function NewCreateProFile(props) {
     const {
         typePage,
@@ -171,6 +172,9 @@ function NewCreateProFile(props) {
     const [listProfile, setListProfile] = useState([]);
     const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
     const [dataPayload, setDataPayload] = useState(null);
+    const [paramsSearchUser, setParamsSearchUser] = useState(null);
+    const [isSearchingUser, setIsSearchingUser] = useState(false);
+
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
         page: 1,
@@ -329,6 +333,15 @@ function NewCreateProFile(props) {
                         : false,
                 });
             }
+
+            //loai ho so
+            if (params.fieldName === 'document_type_id') {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_type: Number(getValues('type_id').value),
+                });
+            }
+
             if (params.fieldName === 'profile_id') {
                 setParamsSearch({
                     ...filterSearch,
@@ -336,7 +349,7 @@ function NewCreateProFile(props) {
                 });
             }
 
-            if (params.fieldName === 'fund_reason_id') {
+            if (params.fieldName === 'fund_reason_id1') {
                 setParamsSearchListFundReason({
                     ...paramsSearchListFundReason,
                     filter_condition: {
@@ -407,6 +420,10 @@ function NewCreateProFile(props) {
             setIsSearching(false);
         }
     }, [statusCategory]);
+
+    // useEffect(() => {
+    //     dispatch(getDocumentTypeListAction(paramsSearchDocumentType));
+    // }, [paramsSearchDocumentType]);
 
     const styleCustom = {
         button: {
@@ -994,7 +1011,7 @@ function NewCreateProFile(props) {
                               return {
                                   fund_center_id: item.fund_center_id?.id,
                                   commitment_group_id: item.commitment_group_id?.id,
-                                  amount_fund: item.budget_amount || 0,
+                                  amount_fund: item.amount_fund || 0,
                                   residual_amount: item.residual_amount,
                                   amount_advance: item.advance_amount || 0,
                                   commitment_department_id: item.cost_department_id,
@@ -1031,7 +1048,7 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
-        // onClickSave(values);
+        onClickSave(values);
     };
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
     const listNewAttribute =
@@ -1208,6 +1225,9 @@ function NewCreateProFile(props) {
                                         listProfile={listProfile}
                                         watch={watch}
                                         setIsTrueWL={setIsTrueWL}
+                                        paramsSearchUser={paramsSearchUser}
+                                        setParamsSearchUser={setParamsSearchUser}
+                                        setIsSearchingUser={setIsSearchingUser}
                                     />
                                     {/* <Additional
                                         control={control}
@@ -1330,6 +1350,9 @@ function NewCreateProFile(props) {
                                 }
                                 typePage={typePage}
                                 getDeadLineRequest={getDeadLineRequest}
+                                setParamsSearchUser={setParamsSearchUser}
+                                isSearchingUser={isSearchingUser}
+                                setIsSearchingUser={setIsSearchingUser}
                             />
                         </Box>
                     </Box>

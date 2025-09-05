@@ -51,6 +51,9 @@ const Submit = (props) => {
         setValue,
         typePage,
         getDeadLineRequest,
+        setParamsSearchUser,
+        isSearchingUser,
+        setIsSearchingUser,
     } = props;
 
     const { t } = useTranslation();
@@ -73,12 +76,10 @@ const Submit = (props) => {
     const [categoryId, setCategoryId] = useState(null);
     const [valueSearch, setValueSearch] = React.useState('');
     const isShowFieldNotWorkflow = watch('isNotWorkflow');
-    const [isSearchingUser, setIsSearchingUser] = useState(false);
     const [dataListSearchUser, setDataListSearchUser] = useState();
     const [isGetSearchUser, setIsGetSearchUser] = useState(false);
     const listUserAssign = useSelector((state) => state.user.dataAssignUser);
     const listConvertUserAssign = !_.isEmpty(listUserAssign);
-    const [paramsSearchUser, setParamsSearchUser] = useState(null);
     const [topicsWithPOCode, setTopicsWithPOCode] = useState([]);
     const [isLoadingPOCode, setIsLoadingPOCode] = useState(false);
     const selectedTopic = watch('type_id');
@@ -593,52 +594,6 @@ const Submit = (props) => {
                         </Grid>
                     </>
                 ) : null}
-
-                {/* {isShowCheckBox && (
-                    <Box>
-                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        <FormControlLabel
-                            className={classes.checkedCustom}
-                            control={<Checkbox checked={isChecked} />}
-                            label={t('Giá trị trước/ sau thuế')}
-                            onChange={() => setIsChecked(!isChecked)}
-                        />
-
-                        {isChecked && (
-                            <>
-                                <Grid md={12} xs={12} style={{ marginTop: '12px' }}>
-                                    <NumericInputField
-                                        title='Giá trị trước thuế'
-                                        placeholder='Nhập giá trị sau thuế'
-                                        requireSignal
-                                        control={control}
-                                        type='number'
-                                        name={'pre_tax_value'}
-                                        isInteger
-                                        decimalPlaces={0}
-                                        disabled={isReadOnly}
-                                        styleTitle={{ marginBottom: '8px' }}
-                                    />
-                                </Grid>
-
-                                <Grid md={12} xs={12} style={{ marginTop: '12px' }}>
-                                    <NumericInputField
-                                        title='Giá trị sau thuế'
-                                        placeholder='Nhập giá trị sau thuế'
-                                        requireSignal
-                                        control={control}
-                                        type='number'
-                                        name={'after_tax_value'}
-                                        isInteger
-                                        decimalPlaces={0}
-                                        disabled={isReadOnly}
-                                        styleTitle={{ marginBottom: '8px' }}
-                                    />
-                                </Grid>
-                            </>
-                        )}
-                    </Box>
-                )} */}
 
                 {(isShowFieldNotWorkflow || !isTrueWL) && (
                     <>

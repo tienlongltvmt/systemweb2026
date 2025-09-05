@@ -733,5 +733,7 @@
     "thuong": "Thường",
     "thap": "Thấp",
     "theo_doi_cong_viec": "Theo dõi công việc",
-    "chi_tiet_ngan_sach": "Chi tiết ngân sách"
+    "chi_tiet_ngan_sach": "Chi tiết ngân sách",
+    "chon_don_vi_nhan_ngan_sach": "Chọn đơn vị nhận ngân sách",
+    "chon_nhom_phi": "Chọn nhóm phí"
 }

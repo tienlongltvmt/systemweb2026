@@ -82,14 +82,14 @@ const InfoMation = (props) => {
                                 placeholder={t('noi_dung_trinh_50_ky_tu_dong_bo_sap')}
                                 control={control}
                                 handleOnChange={handleOnChange}
-                                name='short_name'
+                                name="short_name"
                                 error={_.get(errors, 'short_name', '')}
                                 // require
                                 disabled={id ? true : false}
                                 isCountLength={true}
                                 maxLength={50}
                                 textDefault={getValues().short_name}
-                                idError='short_name'
+                                idError="short_name"
                             />
                         </Box>
                     </Grid>
@@ -101,7 +101,7 @@ const InfoMation = (props) => {
                                 label={t('ly_do_trinh_ngan_sach')}
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
-                                name='fund_reason_id'
+                                name="fund_reason_id"
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id', event);
@@ -110,7 +110,7 @@ const InfoMation = (props) => {
                                 isSearching={isSearching}
                                 isDisable={isReadOnly}
                                 error={_.get(errors, 'fund_reason_id', '')}
-                                id='fund_reason_id'
+                                id="fund_reason_id"
                             />
                         </Box>
                     </Grid>
@@ -118,16 +118,16 @@ const InfoMation = (props) => {
                         <Box className={classes.boxHeading}>
                             <Typography className={classes.heading}></Typography>
                             <FormControlLabel
-                                name='isAdvance'
+                                name="isAdvance"
                                 style={{ fontSize: 14, paddingTop: 20 }}
                                 control={
                                     <Checkbox
-                                        color='primary'
+                                        color="primary"
                                         onClick={handleClickBudgetAdvance}
                                         checked={isBudgetAdvance}
                                         disabled={!isDisabled && id}
-                                        icon={<img src={borderCheckBox} alt='' />}
-                                        checkedIcon={<img src={iconChecked} alt='' />}
+                                        icon={<img src={borderCheckBox} alt="" />}
+                                        checkedIcon={<img src={iconChecked} alt="" />}
                                     />
                                 }
                                 label={t('co_tam_ung')}

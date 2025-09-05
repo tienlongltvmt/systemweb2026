@@ -132,7 +132,7 @@ const ItemField = (props) => {
                                 dataOption={isSearching ? [] : listConvertDataSearchFund}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Đơn vị nhận ngân sách'
-                                placeholder='Chọn đơn vị nhận ngân sách'
+                                placeholder={t('chon_don_vi_nhan_ngan_sach')}
                                 name={`budget_lines.${index}.fund_center_id`}
                                 error={_.get(errors, `budget_lines.${index}.fund_center_id`, '')}
                             />
@@ -149,7 +149,7 @@ const ItemField = (props) => {
                                 dataOption={isSearching ? [] : listConvertDataSearchCommitment}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Nhóm phí'
-                                placeholder='Chọn nhóm phí'
+                                placeholder={t('chon_nhom_phi')}
                                 name={`budget_lines.${index}.commitment_group_id`}
                                 error={_.get(
                                     errors,
@@ -190,11 +190,12 @@ const ItemField = (props) => {
                                 title='Giá trị ngân sách'
                                 control={control}
                                 type='number'
-                                placeholder='Giá trị ngân sách'
+                                placeholder={t('gia_tri_ngan_sach')}
                                 handleOnChange={budGetAdvance}
-                                name={`budget_lines.${index}.budget_amount`}
+                                name={`budget_lines.${index}.amount_fund`}
                                 isInteger
                                 decimalPlaces={0}
+                                error={_.get(errors, `budget_lines.${index}.amount_fund`, '')}
                             />
                         </Box>
                     </Grid>

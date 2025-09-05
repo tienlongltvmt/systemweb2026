@@ -1,24 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-    Box,
-    FormControl,
-    FormControlLabel,
-    Typography,
-    Grid,
-    Divider,
-    Collapse,
-} from '@material-ui/core';
+import { Box, FormControlLabel, Typography, Grid, Collapse } from '@material-ui/core';
 import { useTranslation } from 'react-i18next';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import { TextFieldDefault } from '@helpers/index';
-import BudgetDetail from './BudgetDetail';
-import iconPlus from '@assets/icon/newIconPlus.svg';
 import './index.scss';
 import useStyles from './styles';
 import Checkbox from '@newCommon/Checkbox';
 import * as _ from 'lodash';
 import { useGetSUser } from '@hook/useGetSUser';
-import { getModelName, convertDataListDescription, convertDataListDetail } from '@constants/shared';
+import { getModelName, convertDataListDetail } from '@constants/shared';
 import { useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
@@ -49,13 +39,11 @@ const OtherInformation = ({
     const [searchKey, setSearchKey] = React.useState('');
 
     const watch_budget_lines = watch('budget_lines');
+    const collapseTrinhHo = watch('collapseTrinhHo');
+    const collapseVuotcap = watch('collapseVuotcap');
+    const collapseGiaTri = watch('collapseGiaTri');
+    const collapseNganSach = watch('collapseNganSach');
 
-    const [collapseStates, setCollapseState] = useState({
-        trinh_ho: false,
-        vuot_cap: false,
-        gia_tri: false,
-        ngan_sach: false,
-    });
     const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const [isSearching, setIsSearching] = useState(false);
     const userInfoAruze = getUserInfoAruze();
@@ -252,11 +240,10 @@ const OtherInformation = ({
         );
         if (
             findUser?.detail &&
-            String(findUser?.detail?.department_id) !==
-                String(getValues('partner_department_id')?.id)
+            String(findUser?.detail?.department_id) !== String(getValues('nguoi_chu_tri')?.id)
         ) {
             const departmentUser = findUser?.detail;
-            setValue('partner_department_id', {
+            setValue('nguoi_chu_tri', {
                 id: departmentUser.department_id,
                 value: departmentUser.department_id,
                 label: (
@@ -279,7 +266,8 @@ const OtherInformation = ({
                 partner_department_id: data?.id,
             },
         });
-        setValue('s_user_id', null);
+        setValue('phong_ban_chu_tri', data.id);
+        setValue('nguoi_chu_tri', null);
     };
 
     const handleOnChange = (e, val) => {
@@ -305,25 +293,15 @@ const OtherInformation = ({
             <Box className={classes.columnItem}>
                 <FormControlLabel
                     className={classes.checkedCustom}
+                    register='collapseTrinhHo'
                     onClick={() => {
-                        setCollapseState((prevState) => ({
-                            ...prevState,
-                            trinh_ho: !prevState.trinh_ho,
-                        }));
-                        setValue('collapseStates', (prevState) => ({
-                            ...prevState,
-                            trinh_ho: !prevState.trinh_ho,
-                        }));
+                        setValue('collapseTrinhHo', !collapseTrinhHo);
                     }}
-                    checked={collapseStates.trinh_ho}
-                    control={<Checkbox checked={collapseStates.trinh_ho} />}
+                    checked={collapseTrinhHo}
+                    control={<Checkbox checked={collapseTrinhHo} />}
                     label={t('trinh_ho')}
                 />
-                <Collapse
-                    in={collapseStates.trinh_ho}
-                    timeout={800}
-                    className={collapseStates.trinh_ho && classes.columnItemChild}
-                >
+                <Collapse in={collapseTrinhHo} timeout={800} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault
@@ -336,8 +314,8 @@ const OtherInformation = ({
                                 dataOption={isSearching ? [] : listConvertDataSearchDepartment}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
-                                name='partner_department_id'
-                                error={_.get(errors, 'partner_department_id', '')}
+                                name='phong_ban_chu_tri'
+                                error={_.get(errors, 'phong_ban_chu_tri', '')}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -351,8 +329,8 @@ const OtherInformation = ({
                                 dataOption={isSearching ? [] : dataOptionUsers}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
-                                name='s_user_id'
-                                error={_.get(errors, 's_user_id', '')}
+                                name='nguoi_chu_tri'
+                                error={_.get(errors, 'nguoi_chu_tri', '')}
                             />
                         </Grid>
                     </Grid>
@@ -363,25 +341,15 @@ const OtherInformation = ({
             <Box className={classes.columnItem}>
                 <FormControlLabel
                     className={classes.checkedCustom}
+                    register='collapseVuotcap'
                     onClick={() => {
-                        setCollapseState((prevState) => ({
-                            ...prevState,
-                            vuot_cap: !prevState.vuot_cap,
-                        }));
-                        setValue('collapseStates', (prevState) => ({
-                            ...prevState,
-                            vuot_cap: !prevState.vuot_cap,
-                        }));
+                        setValue('collapseVuotcap', !collapseVuotcap);
                     }}
-                    checked={collapseStates.vuot_cap}
-                    control={<Checkbox checked={collapseStates.vuot_cap} />}
+                    checked={collapseVuotcap}
+                    control={<Checkbox checked={collapseVuotcap} />}
                     label={t('vuot_cap')}
                 />
-                <Collapse
-                    in={collapseStates.vuot_cap}
-                    timeout={800}
-                    className={collapseStates.vuot_cap && classes.columnItemChild}
-                >
+                <Collapse in={collapseVuotcap} timeout={800} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={12} item xs={12}>
                             <TextFieldDefault
@@ -391,13 +359,7 @@ const OtherInformation = ({
                                 control={control}
                                 name='ly_do_vuot_cap'
                                 require
-                                // require={isRequirePOCode}
-                                // error={
-                                //     isRequirePOCode
-                                //         ? _.get(errors, 'po_code', '')
-                                //         : ''
-                                // }
-                                // isDisable={isLoadingPOCode || isReadOnly}
+                                error={_.get(errors, 'ly_do_vuot_cap', '')}
                                 inputProps={{
                                     pattern: '[a-zA-Z0-9]*',
                                     maxLength: 150,
@@ -414,25 +376,15 @@ const OtherInformation = ({
                 <Box className={classes.columnItem}>
                     <FormControlLabel
                         className={classes.checkedCustom}
+                        register='collapseGiaTri'
                         onClick={() => {
-                            setCollapseState((prevState) => ({
-                                ...prevState,
-                                gia_tri: !prevState.gia_tri,
-                            }));
-                            setValue('collapseStates', (prevState) => ({
-                                ...prevState,
-                                gia_tri: !prevState.gia_tri,
-                            }));
+                            setValue('collapseGiaTri', !collapseGiaTri);
                         }}
-                        checked={collapseStates.gia_tri}
-                        control={<Checkbox checked={collapseStates.gia_tri} />}
+                        checked={collapseGiaTri}
+                        control={<Checkbox checked={collapseGiaTri} />}
                         label={t('gia_tri_truoc_sau_thue')}
                     />
-                    <Collapse
-                        in={collapseStates.gia_tri}
-                        timeout={800}
-                        className={collapseStates.gia_tri && classes.columnItemChild}
-                    >
+                    <Collapse in={collapseGiaTri} timeout={800} className={classes.columnItemChild}>
                         <Grid container spacing={2}>
                             <Grid md={6} item xs={12}>
                                 <NumericInputField
@@ -471,25 +423,15 @@ const OtherInformation = ({
             <Box className={classes.columnItem}>
                 <FormControlLabel
                     className={classes.checkedCustom}
+                    register='collapseNganSach'
                     onClick={() => {
-                        setCollapseState((prevState) => ({
-                            ...prevState,
-                            ngan_sach: !prevState.ngan_sach,
-                        }));
-                        setValue('collapseStates', (prevState) => ({
-                            ...prevState,
-                            ngan_sach: !prevState.ngan_sach,
-                        }));
+                        setValue('collapseNganSach', !collapseNganSach);
                     }}
-                    checked={collapseStates.ngan_sach}
-                    control={<Checkbox checked={collapseStates.ngan_sach} />}
+                    checked={collapseNganSach}
+                    control={<Checkbox checked={collapseNganSach} />}
                     label={t('bo_sung_ngan_sach')}
                 />
-                <Collapse
-                    in={collapseStates.ngan_sach}
-                    timeout={800}
-                    className={collapseStates.ngan_sach && classes.columnItemChild}
-                >
+                <Collapse in={collapseNganSach} timeout={800} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault
@@ -498,15 +440,15 @@ const OtherInformation = ({
                                 label={t('ly_do_trinh_ngan_sach')}
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
-                                name='fund_reason_id'
+                                name='fund_reason_id1'
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 handleChange={(event) => {
-                                    handleChangeFilterProfile('fund_reason_id', event);
+                                    handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
                                 dataOption={isSearching ? [] : listReasonSearch}
                                 isSearching={isSearching}
-                                error={_.get(errors, 'fund_reason_id', '')}
-                                id='fund_reason_id'
+                                error={_.get(errors, 'fund_reason_id1', '')}
+                                id='fund_reason_id1'
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -518,9 +460,7 @@ const OtherInformation = ({
                                 control={control}
                                 handleOnChange={handleOnChange}
                                 name='short_name'
-                                // name="name_request"
                                 error={_.get(errors, 'short_name', '')}
-                                // require
                                 disabled={isDisabled}
                                 isCountLength={false}
                                 maxLength={150}

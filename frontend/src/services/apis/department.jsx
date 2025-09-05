@@ -1,7 +1,13 @@
 import { axiosBodyToAPI } from '@services/axiosServices';
-import { API_GET_ASSIGN_DEPARTMENT_INFO, API_GET_LIST_DEPARTMENT, API_GET_USER_DEPARTMENT,
-    API_GET_RECEIVED_WORK_DEPARTMENT,API_GET_CREATED_WORK_DEPARTMENT, API_GET_CONCURRENTLY_DEPARTMENT, 
-    API_POST_CONCURRENTLY_DEPARTMENT
+import {
+    API_GET_ASSIGN_DEPARTMENT_INFO,
+    API_GET_LIST_DEPARTMENT,
+    API_GET_USER_DEPARTMENT,
+    API_GET_RECEIVED_WORK_DEPARTMENT,
+    API_GET_CREATED_WORK_DEPARTMENT,
+    API_GET_CONCURRENTLY_DEPARTMENT,
+    API_POST_CONCURRENTLY_DEPARTMENT,
+    API_GET_DOCUDMENT_TYPE_LIST,
 } from '@types/apiEndPoint';
 export const getListDepartmentApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_LIST_DEPARTMENT, data);
@@ -25,4 +31,8 @@ export const getConcurrentlyDepartmentApi = (data) => {
 };
 export const postConcurrentlyDepartmentApi = (data) => {
     return axiosBodyToAPI('POST', API_POST_CONCURRENTLY_DEPARTMENT, data);
+};
+
+export const getDocumentTypeListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_DOCUDMENT_TYPE_LIST, data);
 };
