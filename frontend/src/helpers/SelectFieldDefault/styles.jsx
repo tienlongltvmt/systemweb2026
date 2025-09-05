@@ -16,10 +16,12 @@ export default makeStyles((theme) => ({
         width: '100%',
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     menu: {
         height: 300,
@@ -27,9 +29,9 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title: {
-        fontSize: 16,
-        color: '#000000',
-        fontWeight: 400,
+        fontSize: 14,
+        color: '#151515',
+        fontWeight: 500,
     },
     titleVertical: {
         color: '#646464',
