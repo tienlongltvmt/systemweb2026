@@ -518,6 +518,7 @@ birthdayBtn: {
     paddingBottom: "24px",
     "&:last-child": {
       borderBottom: "none",
+      paddingBottom: "74px"
     }
   },
   p16Medium: {
