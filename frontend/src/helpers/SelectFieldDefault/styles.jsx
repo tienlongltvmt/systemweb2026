@@ -29,7 +29,7 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title: {
-        fontSize: 14,
+        fontSize: 16,
         color: '#151515',
         fontWeight: 500,
     },
