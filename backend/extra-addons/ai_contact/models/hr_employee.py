@@ -201,7 +201,8 @@ class HrEmployee(models.Model):
 
     def get_detail_data(self, employee_id, param_count_view=True):
         record = self.env['hr.employee'].search([('id', '=', employee_id)])
-        count_view = record.get_count_view_employee(increase=param_count_view)
+        # count_view = record.get_count_view_employee(increase=param_count_view)
+        count_view = 1 # default = 1 do không dùng tham số này, tránh gọi func get count view để sinh ra job queue
         list_department_id = record.get_parent_department(record.department_id)
         if list_department_id == '':
             list_parent_department_dict = []
