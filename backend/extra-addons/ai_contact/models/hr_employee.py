@@ -394,7 +394,7 @@ class HrEmployee(models.Model):
         offset = limit * (page - 1)
 
         #dùng query để order dữ liệu
-        sort_by = 'CAST (hr_employee.pin AS Decimal),"d"."name", "hr_employee"."date_join_company", "b"."code", "hr_employee"."barcode"'
+        sort_by = '"hr_employee"."name", CAST (hr_employee.pin AS Decimal),"d"."name", "hr_employee"."date_join_company", "b"."code", "hr_employee"."barcode"'
 
         query = f'''
         select hr_employee.id from hr_employee hr_employee
