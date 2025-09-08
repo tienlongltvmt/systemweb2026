@@ -2168,6 +2168,10 @@ class RequestRequest(models.Model):
                 "name": rec.service_id.name,
                 "code": rec.service_id.code
             },
+            "document_type_id": {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
+            },
             'request_type': {
                 'id': rec.type_id.id or 0,
                 'name': rec.type_id.name or '',
