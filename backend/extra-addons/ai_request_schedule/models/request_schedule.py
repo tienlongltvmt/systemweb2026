@@ -341,6 +341,8 @@ class RequestSchedule(models.Model):
         default_urgency = json_value.get('default_urgency', False)
         from_date = json_value.get('from_date', False)
         to_date = json_value.get('to_date', False)
+        effective_from_date = json_value.get('effective_from_date', False)
+        effective_to_date = json_value.get('effective_to_date', False)
 
         diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
         if from_date:
@@ -375,6 +377,10 @@ class RequestSchedule(models.Model):
             domain.extend([('create_date', '>=', convert_from_date)])
         if to_date:
             domain.extend([('create_date', '<=', convert_to_date)])
+        if effective_from_date:
+            domain.extend([('start_date', '>=', effective_from_date)])
+        if effective_to_date:
+            domain.extend([('end_date', '<=', effective_to_date)])
         if create_uid:
             domain.extend([('create_uid', '=', create_uid)])
         if frequency_type:

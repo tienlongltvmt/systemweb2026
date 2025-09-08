@@ -109,6 +109,7 @@ export default makeStyles((theme) => ({
     gap: "60px",
     alignSelf: "stretch",
     fontFamily: "Inter, sans-serif",
+    marginBottom: "74px",
   },
   dashboardContainer: {
     width: "1296px",

@@ -1728,6 +1728,10 @@ class RequestRequest(models.Model):
                 'id': rec.category_id.id or 0,
                 'name': rec.category_id.name or '',
             },
+            'document_type_id': {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
+            },
             'author_department': author_department_id,
             'assign_department': {
                 'id': rec.assign_department.id or 0,
