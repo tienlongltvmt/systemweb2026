@@ -91,7 +91,6 @@ const HeaderSearch = (props) => {
 
             if (data?.result?.RESULT === 'SUCCESS') {
                 const dataDepartment = data?.result?.DATA?.records || [];
-                console.log('dataDepartment', dataDepartment);
                 setTreeDepartmentData(dataDepartment);
             } else {
                 toastFail(data?.result?.MESSAGE || 'Lấy thông tin phòng ban thất bại');
@@ -110,7 +109,7 @@ const HeaderSearch = (props) => {
     }, [department]);
 
     const handleSelectNode = (node) => {
-        console.log('Node chọn:', node);
+        // console.log('Node chọn:', node);
     };
 
     //
@@ -258,19 +257,35 @@ const HeaderSearch = (props) => {
     const toggleFilter = () => setShowFilter((p) => !p);
 
     const handleReset = (department) => {
-        if (department) {
-            reset({
-                keyword: '',
-                department_id: department,
-                job_id: '',
-            });
-        } else {
-            reset({
-                keyword: '',
-                department_id: '',
-                job_id: '',
-            });
-        }
+        const commonResetValues = {
+            keyword: '',
+            department_id: department ? department : '',
+            job_id: '',
+        };
+
+        // reset form
+        reset(commonResetValues);
+
+        // build payload
+        const payload = {
+            ...dataFilter,
+            data: {
+                ...dataFilter.data,
+                params: {
+                    ...dataFilter.data.params,
+                    filter_conditions: {
+                        ...dataFilter.data.params.filter_conditions,
+                        ...commonResetValues,
+                        department_id: department ? department.id : '',
+                    },
+                    page: 1,
+                },
+            },
+        };
+
+        setDataFilter(payload);
+        handlerApiCommon(payload);
+        setValue('department_id', department || '');
     };
 
     return (
@@ -323,6 +338,10 @@ const HeaderSearch = (props) => {
                                             maxLength={item?.maxLength || false}
                                             isCountLength={item?.isCountLength || false}
                                             isTel={item?.isTel}
+                                            handleOnBlur={(fieldName, value) => {
+                                                const trimmed = value.trim();
+                                                setValue(fieldName, trimmed);
+                                            }}
                                         />
                                     )}
 

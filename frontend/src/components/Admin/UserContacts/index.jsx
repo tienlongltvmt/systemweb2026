@@ -52,7 +52,7 @@ const UserContacts = () => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/' },
+            { label: 'EWH', path: PATH_ROUTE.homePage },
             { label: 'Danh bạ', path: PATH_ROUTE.userContacts }
         ]));
         return () => {
@@ -91,6 +91,7 @@ const UserContacts = () => {
         let data;
         data = {
             ...values,
+            keyword: values?.keyword.trim(),
             department_id: values?.department_id ? values?.department_id?.id : '',
             job_id: values?.job_id ? values?.job_id?.id : '',
         };

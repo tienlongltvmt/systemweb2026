@@ -55,7 +55,7 @@ const DetailUserContact = () => {
         if(dataDetail) {
             // Set breadcrumb for news list page
             dispatch(settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/' },
+                { label: 'EWH', path: PATH_ROUTE.homePage },
                 { label: 'Danh bạ', path: PATH_ROUTE.userContacts },
                 { label: `Thông tin nhân sự - ${dataDetail?.name}`, path: `${PATH_ROUTE.userContacts}/${id}` }
             ]));
@@ -152,14 +152,26 @@ const DetailUserContact = () => {
                                     onOpen={() => setOpen(true)}
                                     onClose={() => setOpen(false)}
                                     IconComponent={CustomArrowIcon}
+                                    renderValue={(selected) => {
+                                        const pos = dataDetail.positions.find((p) => p.id === selected);
+                                        if (!pos) return '';
+                                        return (
+                                            <span className={classes.truncateText}>
+                                              {`${pos.job_name} - ${pos.department_name}`}
+                                            </span>
+                                        );
+                                    }}
                                 >
                                     {dataDetail.positions.map((pos) => (
                                         <MenuItem key={pos.id} value={pos.id}>
-                                            {`${pos.job_name} - ${pos.department_name}`}
+                                            <span className={classes.wrapText}>
+                                                {`${pos.job_name} - ${pos.department_name}`}
+                                            </span>
                                         </MenuItem>
                                     ))}
                                 </Select>
                             )}
+
                             <LinkOutlook email={dataDetail?.work_email} customClass={classes.emailButton}/>
                         </Box>
                     </Box>
@@ -172,8 +184,8 @@ const DetailUserContact = () => {
                                 <Typography className={classes.sectionTitle}>Thông tin cá nhân</Typography>
                                 <ItemView title="Ngày sinh" text={convertDateToShow(dataDetail?.birthday)} />
                                 <ItemView title="Giới tính" text={GENDER_LABELS[dataDetail?.gender] || ''} />
-                                <ItemLinkOutlook title="Email công việc" email={dataDetail?.work_email} />
-                                <ItemLinkOutlook title="Email cá nhân" email={dataDetail?.private_email} />
+                                <ItemView title="Email công việc" text={dataDetail?.work_email} customClass={classes.emailText} />
+                                <ItemView title="Email cá nhân" text={dataDetail?.private_email} customClass={classes.emailText} />
                                 <ItemView title="SĐT công việc" text={dataDetail?.work_phone} />
                                 <ItemView title="SĐT cá nhân" text={dataDetail?.mobile_phone} />
                                 <ItemView title="Tình trạng hôn nhân" text={MARITAL_STATUS_LABELS[dataDetail?.marital_status] || ''} />
