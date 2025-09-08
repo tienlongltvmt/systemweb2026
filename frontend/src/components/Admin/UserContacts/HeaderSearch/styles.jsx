@@ -48,6 +48,22 @@ export default makeStyles((theme) => ({
         padding: '24px 28px',
         marginBottom: 16,
         width: '100%',
+        '& .custom-title-style':{
+            color: '#151515',
+            fontSize: 14,
+            fontWeight: 500,
+        },
+        '& .select__control':{
+            minHeight: 44,
+        },
+        '& .custom-textfield-style': {
+            minHeight: 44,
+            borderRadius: 8,
+            borderColor: '#E3E3E3',
+            '& .MuiInputBase-root': {
+                minHeight: 42,
+            }
+        }
     },
     buttonGroup: {
         display: 'flex',

@@ -189,13 +189,13 @@ function SelectFieldDefault(props) {
                             })}
                         >
                             <Box display='flex'>
-                                <Typography className={classes.title}>{label}</Typography>
+                                <Typography className={clsx(classes.title, 'custom-title-style')}>{label}</Typography>
                                 <Typography className={classes.required}> &nbsp;*</Typography>
                             </Box>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={classes.title}>{label}</Typography>
+                        <Typography className={clsx(classes.title, 'custom-title-style')}>{label}</Typography>
                     )
                 ) : null}
 

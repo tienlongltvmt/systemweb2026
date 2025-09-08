@@ -9,7 +9,7 @@ const ButtonIcon = (props) => {
     } = props;
     const classes = useStyles();
     return (
-        <Tooltip title={titleTooltip}>
+        <Tooltip title={titleTooltip} placement='bottom-end'>
             <Button classes={{root: classes.widthBtn}}
                 onClick={onClick}
                 style={buttonStyles}>
