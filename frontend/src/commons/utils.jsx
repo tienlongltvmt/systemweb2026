@@ -697,6 +697,58 @@ export const showIconImpact = (key) => {
     }
 };
 
+export const showDefaultImpact = (key) => {
+    switch (key) {
+        case '1':
+            return {
+                label: 'Mức độ quan trọng - Thông thường',
+                icon: '',
+                shortLabel: 'Thông thường',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Mức độ quan trọng - Quan trọng',
+                shortLabel: 'Quan trọng', 
+                icon: '',
+                value: '2'
+            };
+
+        case '3':
+            return {
+                label: 'Mức độ quan trọng - Rất quan trọng',
+                shortLabel: 'Rất quan trọng',
+                icon: '',
+                value: '3'
+            };
+        default:
+            break;
+    }
+};
+
+export const showDefaultUrgency = (key) => {
+    switch (key) {
+        case '1':
+            return {
+                label: 'Mức độ quan trọng - Bình thường',
+                icon: '',
+                shortLabel: 'Bình thường',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Mức độ quan trọng - Khẩn cấp',
+                shortLabel: 'Khẩn cấp', 
+                icon: '',
+                value: '2'
+            };
+        default:
+            break;
+    }
+};
+
 export const showIconUrgency = (key) => {
     switch (key) {
         case '1':
