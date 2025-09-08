@@ -22,7 +22,7 @@ class MasterDataKpi(models.Model):
     @api.constrains('kpi_code')
     def _check_unique_kpi_code(self):
         for rec in self:
-            exist_records_count = self.env['master.data.kpi'].search_count([('kpi_code', '=', rec.kpi_code), ('id', '!=', rec.id)])
+            exist_records_count = self.env['master.data.kpi'].search_count([('kpi_code', '=', rec.kpi_code), ('id', '!=', rec.id), ('active', 'in', [True, False])])
             if exist_records_count > 0:
                 raise ValidationError('Mã KPI đã tồn tại')
 
@@ -33,6 +33,8 @@ class MasterDataKpi(models.Model):
             'create_kpi',
             'update_kpi',
             'delete_kpi',
+            'batch_inactive',
+            'batch_active',
         ])
         return published_model_action
 
@@ -43,22 +45,34 @@ class MasterDataKpi(models.Model):
                                   'kpi_management.res_permissions_kpi_setting'],
             'create_kpi': ['kpi_management.res_permissions_kpi_setting'],
             'update_kpi': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_inactive': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_active': ['kpi_management.res_permissions_kpi_setting'],
             'delete_kpi': ['kpi_management.res_permissions_kpi_setting'],
 
         })
         return published_action_permissions
 
     def get_kpi_list_data(self, filter_conditions, limit=20, page=1, sort='kpi_name asc'):
-        domain = []
         keyword = filter_conditions.get('keyword', False)
         kpi_category_id = filter_conditions.get('kpi_category_id', False)
         kpi_unit_id = filter_conditions.get('kpi_unit_id', False)
+        kpi_valid_from = filter_conditions.get('kpi_valid_from', False)
+        kpi_valid_to = filter_conditions.get('kpi_valid_to', False)
+        active = filter_conditions.get('active', None)
+        if active is not None:
+            domain = [('active', '=', active)]
+        else:
+            domain = [('active', 'in', [True, False])]
         if keyword:
             domain.extend(['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())])
         if kpi_category_id:
             domain.extend([('kpi_category_id', '=', kpi_category_id)])
         if kpi_unit_id:
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
+        if kpi_valid_from:
+            domain.extend([('kpi_valid_from', '>=', kpi_valid_from)])
+        if kpi_valid_to:
+            domain.extend([('kpi_valid_to', '<=', kpi_valid_to)])
         offset = limit * (page - 1)
         kpi_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
@@ -150,3 +164,57 @@ class MasterDataKpi(models.Model):
             else:
                 record.unlink()
         return ids
+
+    def batch_inactive(self, ids, valid_to):
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
+        if not isinstance(ids, list) or len(ids) == 0:
+            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
+
+        if len(ids) != len(records.ids):
+            raise ValidationError(
+                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
+
+        if not valid_to:
+            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
+
+        records.write({'active': False, 'kpi_valid_to': valid_to})
+        return ids
+
+    def batch_active(self, ids, valid_to):
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
+        if not isinstance(ids, list) or len(ids) == 0:
+            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
+
+        if len(ids) != len(records.ids):
+            raise ValidationError(
+                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
+
+        if not valid_to:
+            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
+
+        records.write({'active': True, 'kpi_valid_to': valid_to})
+        return ids
+
+    @api.model
+    def _scheduler_inactive_by_to_active(self):
+        # inactive Inactive KPI, KPI Objective, KPI Uom, KPI Category khi hết hiệu lực
+        kpi_ids = self.env['master.data.kpi'].search([
+            ('active', '=', True),
+            ('kpi_valid_to', '<', fields.Date.today()),
+        ])
+        kpi_category_ids = self.env['master.data.kpi.category'].search([
+            ('active', '=', True),
+            ('valid_to', '<', fields.Date.today()),
+        ])
+        kpi_uom_ids = self.env['master.data.kpi.uom'].search([
+            ('active', '=', True),
+            ('valid_to', '<', fields.Date.today()),
+        ])
+        kpi_objective_ids = self.env['master.data.kpi.objective'].search([
+            ('active', '=', True),
+            ('valid_to', '<', fields.Date.today()),
+        ])
+        kpi_ids.write({'active': False})
+        kpi_category_ids.write({'active': False})
+        kpi_uom_ids.write({'active': False})
+        kpi_objective_ids.write({'active': False})
