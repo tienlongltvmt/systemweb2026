@@ -112,21 +112,21 @@ export const getColumns = (t, natureOptions) =>
             isSortable: true,
             type: 'object',
         },
-        {
-            id: 7,
-            title: 'muc_do',
-            key: 'default_urgency',
-            minWidth: 150,
-            isSortable: true,
-            render: (row) => {
-                const objUrgency = showIconUrgency(row?.default_urgency?.code);
-                return (
-                    <>
-                        <img src={icons[objUrgency?.icon]}></img>
-                    </>
-                );
-            },
-        },
+        // {
+        //     id: 7,
+        //     title: 'muc_do',
+        //     key: 'default_urgency',
+        //     minWidth: 150,
+        //     isSortable: true,
+        //     render: (row) => {
+        //         const objUrgency = showIconUrgency(row?.default_urgency?.code);
+        //         return (
+        //             <>
+        //                 <img src={icons[objUrgency?.icon]}></img>
+        //             </>
+        //         );
+        //     },
+        // },
         {
             id: 8,
             title: 'phan_loai_thong_tin',
