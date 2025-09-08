@@ -64,7 +64,7 @@ const FilterJobLookup = props => {
         contentSearch: '',
         criticalLevel: '',
         workType: '',
-        primity: '',
+        // primity: '',
         createDate: [],
         processDate: [],
         deadline: [],
@@ -98,7 +98,7 @@ const FilterJobLookup = props => {
             keyword: filters.contentSearch,
             create_uid: filters.assign ? filters.assign.id : undefined,
             user_id: filters.implement ? filters.implement.id : undefined,
-            default_urgency: filters.primity ? filters.primity.key : undefined,
+            // default_urgency: filters.primity ? filters.primity.key : undefined,
             status: filters.state?.length > 0 ? filters.state.map(val => val.key) : undefined,
             create_date: filters.createDate && filters.createDate.length > 0 ? filters.createDate.map(val => val.format('YYYY-MM-DD')) : undefined,
             process_date: filters.processDate && filters.processDate.length > 0 ? filters.processDate.map(val => val.format('YYYY-MM-DD')) : undefined,
@@ -398,7 +398,7 @@ const FilterJobLookup = props => {
     };
 
     const activeFilterKeys = [
-        'primity',
+        // 'primity',
         'assign',
         'implement',
         'typeId',
@@ -540,18 +540,18 @@ const FilterJobLookup = props => {
                 appendStyle={popoverWidth ? { width: `${popoverWidth}px` } : undefined}
             >
                 <Grid container spacing={2}>
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='primity'
-                            error=''
-                            control={control}
-                            label={t('muc_do_uu_tien')}
-                            placeholder={t('tat_ca')}
-                            value={filters.primity}
-                            setValue={(val) => updateFilter('primity', val)}
-                            dataOption={primitiOptions}
-                        />
-                    </Grid>
+                    {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
+                    {/*    <SelectFieldSearch*/}
+                    {/*        name='primity'*/}
+                    {/*        error=''*/}
+                    {/*        control={control}*/}
+                    {/*        label={t('muc_do_uu_tien')}*/}
+                    {/*        placeholder={t('tat_ca')}*/}
+                    {/*        value={filters.primity}*/}
+                    {/*        setValue={(val) => updateFilter('primity', val)}*/}
+                    {/*        dataOption={primitiOptions}*/}
+                    {/*    />*/}
+                    {/*</Grid>*/}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
@@ -584,6 +584,19 @@ const FilterJobLookup = props => {
                                 placeHolder={t('chon_deadline')}
                             />
                         </Box>
+                    </Grid>
+
+                    <Grid item xs={12} sm={6} md={6} lg={3}>
+                        <SelectFieldSearch
+                            name='status'
+                            error=''
+                            control={control}
+                            label={t('tinh_trang')}
+                            placeholder={t('tat_ca')}
+                            value={filters.status}
+                            setValue={(val) => updateFilter('status', val)}
+                            dataOption={statusOptions}
+                        />
                     </Grid>
                 </Grid>
 
@@ -685,19 +698,6 @@ const FilterJobLookup = props => {
                             value={filters.nature}
                             setValue={(val) => updateFilter('nature', val)}
                             dataOption={natureOptions}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='status'
-                            error=''
-                            control={control}
-                            label={t('tinh_trang')}
-                            placeholder={t('tat_ca')}
-                            value={filters.status}
-                            setValue={(val) => updateFilter('status', val)}
-                            dataOption={statusOptions}
                         />
                     </Grid>
                 </Grid>
