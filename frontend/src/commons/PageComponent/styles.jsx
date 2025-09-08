@@ -6,7 +6,7 @@ export default makeStyles((theme) => ({
         backgroundColor: '#25364D',
         display: 'flex',
         flexDirection: 'column',
-        overflow: 'auto',
+        // overflow: 'auto',
     },
     headerTitle: {
         fontSize: '20px',
@@ -33,7 +33,7 @@ export default makeStyles((theme) => ({
         margin: '8px 0',
     },
     footerComponentPage: {
-        padding: '16px 45px',
+        padding: '16px 60px',
         borderBottomLeftRadius: 24,
         background: '#fff',
     },

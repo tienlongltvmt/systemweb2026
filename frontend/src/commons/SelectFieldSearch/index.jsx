@@ -116,7 +116,7 @@ function SelectFieldSearch(props) {
         control: (provided, state) => ({
             ...provided,
             cursor: 'pointer',
-            minHeight: 36,
+            minHeight: 40,
             borderRadius: 8,
             borderColor: isError ? colors.pink : '#E3E3E3 !important',
             boxShadow: 'none !important',
@@ -128,6 +128,7 @@ function SelectFieldSearch(props) {
         valueContainer: (provided) => ({
             ...provided,
             padding: '6px 8px',
+            paddingLeft: 16,
         }),
         input: () => ({
             display: 'inline',

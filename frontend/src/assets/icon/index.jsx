@@ -330,8 +330,15 @@ import lowUrgency from '@assets/icon/lowUrgency.svg';
 import normalUrgency from '@assets/icon/normalUrgency.svg';
 import highUrgency from '@assets/icon/highUrgency.svg';
 import veryHighUrgency from '@assets/icon/veryHighUrgency.svg';
+import iconFilterHl from '@assets/icon/filter-hl.svg';
+import iconFileXcel from '@assets/icon/file-xcel.svg';
+import iconImportant from '@assets/icon/important.svg';
 
 const icons = {
+    iconFilterHl,
+    iconFileXcel,
+    iconImportant,
+    
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,
