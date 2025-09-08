@@ -1209,7 +1209,7 @@ const NewWorkComponent = (props) => {
                     <Grid item xs={12} md={4}>
                         <Grid className={classes.listGroup}>
                             <div className={classes.title}>Thông tin bổ sung</div>
-                            <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
+                            {/* <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
                             <Grid xs={12} className={classes.gridGroup}>
                                 <Box className={classes.group}>
                                     {listDefaultUrgency?.length > 0 &&
@@ -1254,7 +1254,7 @@ const NewWorkComponent = (props) => {
                                         />
                                     )}
                                 </Box>
-                            </Grid>
+                            </Grid> */}
                             <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}>
                                 <Typography className={classes.title_1}>{t("muc_do_quan_trong")}</Typography>
                                 <Box className={classes.group}>
