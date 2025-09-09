@@ -238,7 +238,10 @@ const JobLookup = props => {
                     order={order}
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
-                    setOrder={setOrder} />
+                    setOrder={setOrder}
+                    checkboxHeaderWidth="56px"
+                    checkboxHeaderAlign="center"
+                />
             </PageComponent>
             <ReassignDialogComponent
                 typeDialog={'action_reassign'}
