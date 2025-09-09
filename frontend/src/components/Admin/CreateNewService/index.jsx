@@ -855,7 +855,7 @@ const NewServiceComponent = (props) => {
                                 style={{
                                     background: "#FFFFFF",
                                     borderRadius: 10,
-                                    padding: "0 16px 16px 0",
+                                    padding: "0 0px 16px 0",
                                     marginBottom: 16,
                                     paddingTop: 0,
                                 }}
