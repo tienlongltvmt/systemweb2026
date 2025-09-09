@@ -7,6 +7,8 @@ import * as _ from 'lodash';
 import { images } from '@assets/index';
 import { getAvatarUrl } from '@constants/shared';
 import { useTranslation } from 'react-i18next';
+import Checkbox from '@newCommon/Checkbox';
+import clsx from 'clsx';
 
 const StaffForm = (props) => {
     const classes = useStyles();
@@ -24,7 +26,9 @@ const StaffForm = (props) => {
 
     const { t } = useTranslation();
     return (
-        <Box className={classes.staffInfo}>
+        <Box className={clsx(classes.staffInfo, {
+            [classes.activeBoxStyle]: selectUser.includes(String(id)),
+        })}>
             <Box display="flex">
                 <img
                     className={classes.imgAvatar}
@@ -33,35 +37,16 @@ const StaffForm = (props) => {
                 <div className={classes.formInfoStaff}>
                     <Box className={classes.txtNameStaff}>{name}</Box>
                     <Box className={classes.txtDepartmentName}>
-                        {main_department?.name &&
-                            `${main_department?.name}` +
-                                `${_.isEmpty(positionName) ? '' : ` - ${positionName}`}`}
+                        {positionName ? positionName : ''}
                     </Box>
                 </div>
             </Box>
             {available ? (
                 <RadioGroup aria-label="gender" name="gender1">
-                    <FormControlLabel
-                        className={classes.checkedCustom}
-                        onClick={(val) => handleChooseUser(val.target.value)}
+                    <Checkbox
+                        value={id}
                         checked={selectUser.includes(String(id))}
-                        control={
-                            <Radio
-                                icon={
-                                    <img
-                                        className={classes.checkCircleIcon}
-                                        src={icons?.UnCheckedCircle}
-                                    />
-                                }
-                                checkedIcon={
-                                    <img
-                                        className={classes.checkCircleIcon}
-                                        src={icons?.CheckCircleInvite}
-                                    />
-                                }
-                                value={id}
-                            />
-                        }
+                        onChange={(val) => handleChooseUser(val.target.value)}
                     />
                 </RadioGroup>
             ) : (

@@ -9,7 +9,7 @@ import {
 import { LoadingHelper } from '@helpers/';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, CircularProgress } from '@material-ui/core';
+import { Box, CircularProgress, Grid } from '@material-ui/core';
 import { getDeadline } from '@services/actions/config';
 import { actionResetWorkStart } from '@services/actions/work';
 import { uploadFileApi } from '@services/apis/uploadFile';
@@ -45,6 +45,10 @@ import validate from './validate';
 import _ from 'lodash';
 import PageComponent from '@helpers/PageComponent';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import AdditionalInfo from './AdditionalInfo';
+import OtherInformation from '@components/Admin/NewCreateProFileComponent/OtherInformation';
+import OtherInfo from './OtherInfo';
+import UploadFileRootDialog from './DialogHandle/UploadFileRootDialog';
 
 export const tabKeys = {
     cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
@@ -119,9 +123,9 @@ function Detail(props) {
     const params = queryString.parse(location?.search);
 
     dispatch(settingCommonAction.setBreadcrumb([
-      { label: 'EWH', path: '/' },
-      { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
-      { label: 'Tra cứu công việc', path: PATH_ROUTE.detailRequestNew }
+        { label: 'EWH', path: '/' },
+        { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
+        { label: 'Tra cứu công việc', path: PATH_ROUTE.detailRequestNew }
     ]));
 
     const isCheckProfilePage =
@@ -140,15 +144,15 @@ function Detail(props) {
     const isHaveChildren = dataSource?.children?.length > 0 ? true : false;
     const lastApproved = isHaveChildren
         ? dataSource?.children
-              ?.find((item) => {
-                  if (item?.subtask?.length > 0) {
-                      const isLast = item?.subtask?.some((s) => s?.last_approval_request === true);
-                      return isLast;
-                  }
-              })
-              ?.subtask?.find((s) => {
-                  return s?.last_approval_request === true;
-              })
+            ?.find((item) => {
+                if (item?.subtask?.length > 0) {
+                    const isLast = item?.subtask?.some((s) => s?.last_approval_request === true);
+                    return isLast;
+                }
+            })
+            ?.subtask?.find((s) => {
+                return s?.last_approval_request === true;
+            })
         : {};
 
     const isLastApproved =
@@ -188,7 +192,7 @@ function Detail(props) {
         } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             setLoadingGetDetail(false);
             checkPermissions(res);
@@ -222,7 +226,7 @@ function Detail(props) {
         } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             setLoadingTab(false);
             checkPermissions(res);
@@ -247,7 +251,7 @@ function Detail(props) {
         } else {
             toastFail(
                 response?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             checkPermissions(response);
         }
@@ -271,7 +275,7 @@ function Detail(props) {
         } else {
             toastFail(
                 response?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             checkPermissions(response);
         }
@@ -293,7 +297,7 @@ function Detail(props) {
         } else {
             toastFail(
                 response?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
         }
     };
@@ -319,7 +323,7 @@ function Detail(props) {
             setLoadingAttachment(false);
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             checkPermissions(res);
             setIsReloadFiles(false);
@@ -338,7 +342,7 @@ function Detail(props) {
         } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             checkPermissions(res);
         }
@@ -359,7 +363,7 @@ function Detail(props) {
         } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             checkPermissions(res);
             setLoadingRequestMessages(false);
@@ -494,17 +498,17 @@ function Detail(props) {
                     attributes:
                         dataForEdit?.attribute_value_ids?.length > 0
                             ? dataForEdit?.attribute_value_ids.map((i) => {
-                                  return {
-                                      attribute_value_id: {
-                                          id: i.id,
-                                          value: i.id,
-                                      },
-                                      attribute_id: {
-                                          id: i?.attribute?.id,
-                                          value: i?.attribute?.id,
-                                      },
-                                  };
-                              })
+                                return {
+                                    attribute_value_id: {
+                                        id: i.id,
+                                        value: i.id,
+                                    },
+                                    attribute_id: {
+                                        id: i?.attribute?.id,
+                                        value: i?.attribute?.id,
+                                    },
+                                };
+                            })
                             : [],
                     assign_department_id: dataForEdit?.assign_department_id?.name
                         ? dataForEdit?.assign_department_id
@@ -526,7 +530,7 @@ function Detail(props) {
                     date_assigned:
                         (dataForEdit?.deadline_date !== 'Invalid date' &&
                             dataForEdit?.deadline_date) ||
-                        dataSource?.deadline_date
+                            dataSource?.deadline_date
                             ? convertDateStringToLocal(dataSource?.deadline_date)
                             : null,
                     user_id: dataForEdit?.user_id || null,
@@ -652,7 +656,7 @@ function Detail(props) {
             newGetFileAttachments();
             setLoadingRequestMessages(true);
             newGetRequestMessages();
-            setReload(false);   
+            setReload(false);
         }
     }, [reload, id]);
 
@@ -704,17 +708,17 @@ function Detail(props) {
                 attributes:
                     dataSource?.attribute_value_ids?.length > 0
                         ? dataSource?.attribute_value_ids.map((i) => {
-                              return {
-                                  attribute_value_id: {
-                                      id: i.id,
-                                      value: i.id,
-                                  },
-                                  attribute_id: {
-                                      id: i?.attribute?.id,
-                                      value: i?.attribute?.id,
-                                  },
-                              };
-                          })
+                            return {
+                                attribute_value_id: {
+                                    id: i.id,
+                                    value: i.id,
+                                },
+                                attribute_id: {
+                                    id: i?.attribute?.id,
+                                    value: i?.attribute?.id,
+                                },
+                            };
+                        })
                         : [],
                 assign_department_id: dataSource?.assign_department_id?.name
                     ? dataSource?.assign_department_id
@@ -755,7 +759,7 @@ function Detail(props) {
             )}
             <Box>
                 <Box className={classes.root}>
-                    <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2} mt={2}>
+                    <Box>
                         <HeaderDetail
                             control={control}
                             id={id}
@@ -767,48 +771,124 @@ function Detail(props) {
                             loading={loadingGetDetail}
                         />
                     </Box>
-                    <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2}>
-                        <CollapseTaskComponent
-                            title={t('thong_tin_chung')}
-                            defaultShow={true}
-                            actionsRight
-                        >
-                            {!isEdit ? (
-                                <>
-                                    <Infomation
-                                        dataSource={dataSource}
-                                        control={control}
-                                        setChangeDataCustom={setChangeDataCustom}
-                                        errors={errors}
-                                        isDisabled={isDisabled}
-                                        getDeadLineRequest={getDeadLineRequest}
-                                        setValue={setValue}
-                                        dataReturnProfile={dataSource}
-                                        setDataForEdit={setDataForEdit}
-                                        getValues={getValues}
-                                    />
-                                    <Box style={{ marginTop: 8 }}>
-                                        <UrgencyImpact
+                    <Grid container spacing={6} style={{ marginTop: 24 }}>
+                        <Grid item xs={8}>
+                            <Box>
+                                <CollapseTaskComponent
+                                    title={t('thong_tin_chung')}
+                                    defaultShow={true}
+                                    actionsRight
+                                >
+                                    {!isEdit ? (
+                                        <>
+                                            <Infomation
+                                                dataSource={dataSource}
+                                                control={control}
+                                                setChangeDataCustom={setChangeDataCustom}
+                                                errors={errors}
+                                                isDisabled={isDisabled}
+                                                getDeadLineRequest={getDeadLineRequest}
+                                                setValue={setValue}
+                                                dataReturnProfile={dataSource}
+                                                setDataForEdit={setDataForEdit}
+                                                getValues={getValues}
+                                            />
+                                            <Box style={{ marginTop: 8 }}>
+                                                <UrgencyImpact
+                                                    dataSource={dataSource}
+                                                    setChangeDataCustom={setChangeDataCustom}
+                                                    isDisabled={isDisabled}
+                                                    id={id}
+                                                    getDeadLineRequest={getDeadLineRequest}
+                                                    control={control}
+                                                    errors={errors}
+                                                    setIsShow={setIsShowReasonUrgency}
+                                                    isShow={isShowReasonUrgency}
+                                                />
+                                            </Box>
+                                        </>
+                                    ) : (
+                                        <InfomationForView
                                             dataSource={dataSource}
-                                            setChangeDataCustom={setChangeDataCustom}
-                                            isDisabled={isDisabled}
-                                            id={id}
-                                            getDeadLineRequest={getDeadLineRequest}
-                                            control={control}
-                                            errors={errors}
-                                            setIsShow={setIsShowReasonUrgency}
-                                            isShow={isShowReasonUrgency}
+                                            setDataSource={setDataSource}
                                         />
-                                    </Box>
-                                </>
-                            ) : (
-                                <InfomationForView
-                                    dataSource={dataSource}
-                                    setDataSource={setDataSource}
-                                />
-                            )}
-                        </CollapseTaskComponent>
-                    </Box>
+                                    )}
+                                </CollapseTaskComponent>
+                                <div className={classes.otherInfoContainer}>
+                                    <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
+                                        <OtherInfo dataSource={dataSource} />
+                                    </CollapseTaskComponent>
+                                </div>
+                            </Box>
+                            <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3}>
+                                {loadingTab && (
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            // minHeight: 500,
+                                        }}
+                                    >
+                                        <CircularProgress />
+                                    </div>
+                                )}
+                                {tabs && tabs?.length > 0 && !loadingTab ? (
+                                    <Tabs
+                                        showListUser={showListUser}
+                                        dataSource={dataSource}
+                                        tabs={tabs}
+                                        handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}
+                                        handleButtonRejectHistorySLA={handleButtonRejectHistorySLA}
+                                        control={control}
+                                        setValue={setValue}
+                                        isDisabled={!isDisabled}
+                                        attachments={dataSource?.attachments}
+                                        errors={errors}
+                                        handleChangeFile={handleChangeFile}
+                                        setDataForEdit={setDataForEdit}
+                                        dataForEdit={dataForEdit}
+                                        setChangeDataCustom={setChangeDataCustom}
+                                        setReload={setReload}
+                                        handleDownloadFile={handleDownloadFile}
+                                        fileUpload={fileUpload}
+                                        setReturnRequestIds={setReturnRequestIds}
+                                        returnRequestIds={returnRequestIds}
+                                        ref={TabRef}
+                                        selectHistoryTab={params && params?.redirectSummary ? true : false}
+                                        setTypeDialog={setTypeDialog}
+                                        deleteFileIds={deleteFileIds}
+                                        setIsReloadFiles={setIsReloadFiles}
+                                        filesProgessing={filesProgessing}
+                                        isReloadFiles={isReloadFiles}
+                                        messages={messages}
+                                        isCheckProfilePage={isCheckProfilePage}
+                                        setDataSource={setDataSource}
+                                        loadingSubtask={loadingSubtask}
+                                        loadingAdditionalRequest={loadingAdditionalRequest}
+                                        loadingAttachment={loadingAttachment}
+                                        loadingRequestMessages={loadingRequestMessages}
+                                        state={state}
+                                        setVisibleDialog={setVisibleDialog}
+                                    />
+                                ) : undefined}
+                            </Box>
+                        </Grid>
+                        <Grid item xs={4}>
+                            <Box>
+                                <CollapseTaskComponent
+                                    title={'Thông tin bổ sung'}
+                                    defaultShow={true}
+                                    actionsRight
+                                >
+                                    <AdditionalInfo
+                                        dataSource={dataSource}
+                                        setDataSource={setDataSource} />
+                                </CollapseTaskComponent>
+                            </Box>
+                        </Grid>
+                    </Grid>
+
                     {isViewsLastApprove ? (
                         <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2}>
                             <CollapseTaskComponent
@@ -824,58 +904,6 @@ function Detail(props) {
                             </CollapseTaskComponent>
                         </Box>
                     ) : null}
-                    <Box bgcolor='#FFFFFF' borderRadius='10px' px={2} py={1} mb={1}>
-                        {loadingTab && (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    // minHeight: 500,
-                                }}
-                            >
-                                <CircularProgress />
-                            </div>
-                        )}
-                        {tabs && tabs?.length > 0 && !loadingTab ? (
-                            <Tabs
-                                showListUser={showListUser}
-                                dataSource={dataSource}
-                                tabs={tabs}
-                                handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}
-                                handleButtonRejectHistorySLA={handleButtonRejectHistorySLA}
-                                control={control}
-                                setValue={setValue}
-                                isDisabled={!isDisabled}
-                                attachments={dataSource?.attachments}
-                                errors={errors}
-                                handleChangeFile={handleChangeFile}
-                                setDataForEdit={setDataForEdit}
-                                dataForEdit={dataForEdit}
-                                setChangeDataCustom={setChangeDataCustom}
-                                setReload={setReload}
-                                handleDownloadFile={handleDownloadFile}
-                                fileUpload={fileUpload}
-                                setReturnRequestIds={setReturnRequestIds}
-                                returnRequestIds={returnRequestIds}
-                                ref={TabRef}
-                                selectHistoryTab={params && params?.redirectSummary ? true : false}
-                                setTypeDialog={setTypeDialog}
-                                deleteFileIds={deleteFileIds}
-                                setIsReloadFiles={setIsReloadFiles}
-                                filesProgessing={filesProgessing}
-                                isReloadFiles={isReloadFiles}
-                                messages={messages}
-                                isCheckProfilePage={isCheckProfilePage}
-                                setDataSource={setDataSource}
-                                loadingSubtask={loadingSubtask}
-                                loadingAdditionalRequest={loadingAdditionalRequest}
-                                loadingAttachment={loadingAttachment}
-                                loadingRequestMessages={loadingRequestMessages}
-                                state={state}
-                            />
-                        ) : undefined}
-                    </Box>
                 </Box>
                 <Footer
                     idSLA={idSLA}

@@ -22,6 +22,12 @@ export default makeStyles((theme) => ({
             marginBottom: 20,
         },
     },
+    otherInfoContainer: {
+      padding: '40px 0',
+      margin: '40px 0',
+      borderTop: `1px solid ${colors.otherBorderC1}`,
+      borderBottom: `1px solid ${colors.otherBorderC1}`,
+    },
     rootHeader: {
         gap: 8,
         width: '100%',

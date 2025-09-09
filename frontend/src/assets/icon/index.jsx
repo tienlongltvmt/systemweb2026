@@ -321,6 +321,14 @@ import uploadImg from '@assets/icon/uploadImg.svg';
 import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
 import newCloseBtn from '@assets/icon/newCloseBtn.svg';
 import magnifer from '@assets/icon/Magnifer.svg';
+import starOutline from '@assets/icon/starOutline.svg';
+import plusBlue from '@assets/icon/plusBlue.svg';
+import addMorePeople from '@assets/icon/addMorePeople.svg';
+import exportExcel from '@assets/icon/exportExcel.svg';
+import DownloadGrayFile from '@assets/icon/DownloadGrayFile.svg';
+import pdfIcon from '@assets/icon/pdfIcon.svg';
+import imgIcon from '@assets/icon/imgIcon.svg';
+import notFoundFileIcon from '@assets/icon/notFoundFileIcon.svg';
 import arrowRefresh from '@assets/icon/arrowRefresh.svg';
 import checkedPrimary from '@assets/icon/checkedPrimary.svg';
 import minusPrimary from '@assets/icon/minusPrimary.svg';
@@ -655,6 +663,14 @@ const icons = {
     emailButton,
     uploadImg,
     magnifer,
+    starOutline,
+    plusBlue,
+    addMorePeople,
+    exportExcel,
+    DownloadGrayFile,
+    pdfIcon,
+    imgIcon,
+    notFoundFileIcon,
     arrowRefresh,
     checkedPrimary,
     minusPrimary,

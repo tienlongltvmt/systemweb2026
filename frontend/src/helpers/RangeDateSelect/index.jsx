@@ -70,7 +70,8 @@ const DatePickerCustom = (props) => {
       onFocus={openCalendar}
       startAdornment={
         <img className={classes?.iconCalender}
-          src={icons?.dateIcon} />
+          src={icons?.dateIcon}
+          onClick={openCalendar} />
       }
     />
   );

@@ -45,6 +45,7 @@ const Tabs = (props, ref) => {
         returnRequestIds,
         setReturnRequestIds,
         setTypeDialog,
+        setVisibleDialog,
         selectHistoryTab, // Nếu redirect từ thống kê chung tab phê duyệt sla thì mặc định chọn tab lịch sử SLA
         filesProgessing,
         setIsReloadFiles,
@@ -234,6 +235,8 @@ const Tabs = (props, ref) => {
                     progessFiles={filesProgessing}
                     deleteFileIds={props?.deleteFileIds}
                     loadingAttachment={loadingAttachment}
+                    setTypeDialog={setTypeDialog}
+                    setVisibleDialog={setVisibleDialog}
                 />
             )}
             {

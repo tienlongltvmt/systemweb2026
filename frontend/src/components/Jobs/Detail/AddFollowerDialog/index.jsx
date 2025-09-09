@@ -16,6 +16,9 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import TextareaAutosizeCustom from '@commons/TextFieldArea';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
+import TextField from '@newCommon/TextField';
+
 const AddFollowerDialog = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
@@ -61,7 +64,6 @@ const AddFollowerDialog = (props) => {
                 note: note,
             },
         };
-        closeDialog();
         setIsLoading && setIsLoading(true);
         commonApi({
             data: payload,
@@ -83,6 +85,7 @@ const AddFollowerDialog = (props) => {
             .finally(() => {
                 setReload(true);
                 setIsLoading && setIsLoading(false);
+                closeDialog();
                 closeDialog(true);
             });
     };
@@ -246,25 +249,44 @@ const AddFollowerDialog = (props) => {
             });
     };
     return (
-        <DialogActionComponent
-            typeDialog={typeDialog}
-            openDialog={openDialog}
-            closeDialog={closeDialog}
-            showUpload={false}
-            handleAction={handleAddFollower}
-            isNotSubmit={true}
-            titleButtonLeft={t('huy_bo')}
-            titleButtonRight={t('them_theo_doi')}
-            title={t('them_nguoi_theo_doi')}
-            ref={ref}
-            btnLeft={true}
-            defaultWidthHeight={defaultWidthHeight}
-            isNotScroll={true}
-            showIconClose={false}
+        <CommonDialog
+            //     typeDialog={typeDialog}
+            open={openDialog}
+            onClose={closeDialog}
+            //     showUpload={false}
+            // handleAction={handleAddFollower}
+            //     isNotSubmit={true}
+            //     titleButtonLeft={t('huy_bo')}
+            //     titleButtonRight={t('them_theo_doi')}
+            nameDialog={t('them_nguoi_theo_doi')}
+            title={''}
+            //     ref={ref}
+            //     btnLeft={true}
+            //     defaultWidthHeight={defaultWidthHeight}
+            //     isNotScroll={true}
+            //     showIconClose={false}
+            paddingTitle={'40px 36px 30px 36px'}
+            primaryButton={{
+                width: '180px',
+                text: 'Thêm mới',
+                variant: 'fill',
+                size: 'large',
+                onClick: handleAddFollower,
+                disabled: false
+            }}
+            secondaryButton={{
+                width: '180px',
+                text: 'Đóng',
+                variant: 'outline',
+                size: 'large',
+                onClick: closeDialog,
+                disabled: false
+            }}
+            maxWidth={'md'}
         >
             <div className={classes.rootInvite}>
                 <Box className={classes.boxMargin}>
-                    <InputSearchComponent
+                    {/* <InputSearchComponent
                         widthCustom={'100%'}
                         placeholder={t('nhap_noi_dung_tim_kiem')}
                         onChangeSearch={_.debounce(hanldeSearchUser, 100)}
@@ -281,16 +303,32 @@ const AddFollowerDialog = (props) => {
                                 },
                             });
                         }}
+                    /> */}
+                    <TextField
+                        label={''}
+                        showSearchIcon={true}
+                        placeholder={t('nhap_noi_dung_tim_kiem')}
+                        onChange={_.debounce(hanldeSearchUser, 100)}
+                        value={dataSearch?.data?.params?.keyword || ''}
+                        customWidth={'100%'}
+                        height={40}
                     />
                 </Box>
-                <Box className={classes.boxUserChoose}>
+                {/* <Box className={classes.boxUserChoose}>
                     <Typography className={classes.textLeft}>{t('toi')} :</Typography>
                     <Typography className={classes.textRight}>
                         {showNameUser(selectUser)}
                     </Typography>
-                </Box>
+                </Box> */}
                 {dataSearch && dataSearch?.data?.params?.keyword !== '' && userList?.length <= 0 ? (
-                    <Box className={classes.listStaffSearch}>{t('khong_tim_thay_ket_qua')}</Box>
+                    isSearching ?
+                        <div className={classes.loadMore} style={{
+                            margin: '24px 0'
+                        }}>
+                            <CircularProgress />
+                        </div>
+                        :
+                        <Box className={classes.listStaffSearch}>{t('khong_tim_thay_ket_qua')}</Box>
                 ) : (
                     <Box className={classes.listStaff} onScroll={handleScroll} ref={boxRef}>
                         {error && (
@@ -301,8 +339,12 @@ const AddFollowerDialog = (props) => {
                             </Box>
                         )}
                         {dataShow?.length > 0 && (
-                            <Box paddingRight={1}>
-                                {dataShow.map((item) => {
+                            <Box style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 8
+                            }}>
+                                {dataShow.filter((item) => item.available).map((item) => {
                                     return (
                                         <StaffForm
                                             {...item}
@@ -321,7 +363,7 @@ const AddFollowerDialog = (props) => {
                         )}
                     </Box>
                 )}
-                <TextareaAutosizeCustom
+                {/* <TextareaAutosizeCustom
                     name="type_work"
                     error=""
                     control={control}
@@ -332,9 +374,26 @@ const AddFollowerDialog = (props) => {
                     rows={3}
                     isCountLength
                     maxLength={256}
-                />
+                /> */}
             </div>
-        </DialogActionComponent>
+        </CommonDialog>
+        // <DialogActionComponent
+        //     typeDialog={typeDialog}
+        //     openDialog={openDialog}
+        //     closeDialog={closeDialog}
+        //     showUpload={false}
+        //     handleAction={handleAddFollower}
+        //     isNotSubmit={true}
+        //     titleButtonLeft={t('huy_bo')}
+        //     titleButtonRight={t('them_theo_doi')}
+        //     title={t('them_nguoi_theo_doi')}
+        //     ref={ref}
+        //     btnLeft={true}
+        //     defaultWidthHeight={defaultWidthHeight}
+        //     isNotScroll={true}
+        //     showIconClose={false}
+        // >
+        // </DialogActionComponent>
     );
 };
 

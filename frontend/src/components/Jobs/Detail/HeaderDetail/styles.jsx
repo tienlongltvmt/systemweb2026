@@ -8,8 +8,6 @@ export default makeStyles((theme) => ({
     },
     headingCreateUser: {
         display: 'flex',
-        paddingTop: '3px',
-        paddingLeft: '16px',
     },
     heading: {
         fontWeight: 'bold',
@@ -28,4 +26,22 @@ export default makeStyles((theme) => ({
             paddingLeft:0
         }
     },
+    typeOfWork: {
+      fontWeight: 400,
+      fontSize: '16px',
+      lineHeight: '150%',
+      letterSpacing: '0px',
+      borderLeft: '1px solid #E3E3E3',
+      paddingLeft: 24,
+      marginLeft: 24,
+      marginRight: 8
+    },
+    codeOfWork: {
+      fontWeight: 600,
+      fontSize: '16px',
+      letterSpacing: '0px',
+      paddingRight: 24,
+      lineHeight: '150%',
+      borderRight: '1px solid #E3E3E3',
+    }
 }));
