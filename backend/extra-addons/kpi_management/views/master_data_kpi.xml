@@ -9,8 +9,8 @@
                 <field name="kpi_code"/>
                 <field name="kpi_name"/>
                 <field name="kpi_unit_id"/>
-                <field name="kpi_valid_from"/>
-                <field name="kpi_valid_to"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
             </tree>
         </field>
     </record>

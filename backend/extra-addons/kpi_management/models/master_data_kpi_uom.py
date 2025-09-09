@@ -8,7 +8,7 @@ class MasterDataKpiUom(models.Model):
     _name = 'master.data.kpi.uom'
     _rec_name = 'name'
     _description = 'KPI Unit of Measurement'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
     name = fields.Char('Name', tracking=True)
     valid_from = fields.Date('Valid From', tracking=True)
@@ -23,8 +23,7 @@ class MasterDataKpiUom(models.Model):
             'create_kpi_uom',
             'update_kpi_uom',
             'delete_kpi_uom',
-            'batch_inactive',
-            'batch_active',
+            'batch_update_status',
         ])
         return published_model_action
 
@@ -35,8 +34,7 @@ class MasterDataKpiUom(models.Model):
                                       'kpi_management.res_permissions_kpi_setting'],
             'create_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
             'update_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
-            'batch_inactive': ['kpi_management.res_permissions_kpi_setting'],
-            'batch_active': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
             'delete_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
 
         })
@@ -115,34 +113,4 @@ class MasterDataKpiUom(models.Model):
                 raise ValidationError('Không thể xóa Đơn vị tính KPI do vẫn đang được sử dụng ở KPI!')
             else:
                 record.unlink()
-        return ids
-
-    def batch_inactive(self, ids, valid_to):
-        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
-        if not isinstance(ids, list) or len(ids) == 0:
-            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
-
-        if len(ids) != len(records.ids):
-            raise ValidationError(
-                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
-
-        if not valid_to:
-            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
-
-        records.write({'active': False, 'valid_to': valid_to})
-        return ids
-
-    def batch_active(self, ids, valid_to):
-        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
-        if not isinstance(ids, list) or len(ids) == 0:
-            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
-
-        if len(ids) != len(records.ids):
-            raise ValidationError(
-                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
-
-        if not valid_to:
-            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
-
-        records.write({'active': True, 'valid_to': valid_to})
         return ids

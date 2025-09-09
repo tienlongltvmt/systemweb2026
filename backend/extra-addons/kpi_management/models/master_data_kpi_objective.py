@@ -8,16 +8,13 @@ class MasterDataKpiObjective(models.Model):
     _name = 'master.data.kpi.objective'
     _rec_name = 'kpi_objective_name'
     _description = 'KPI Objective'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
     kpi_id = fields.Many2one('master.data.kpi', 'KPI', tracking=True)
     kpi_category_id = fields.Many2one('master.data.kpi.category', 'KPI Category', related='kpi_id.kpi_category_id')
     kpi_objective_code = fields.Char('KPI Code', tracking=True)
     kpi_objective_name = fields.Char('KPI Name', tracking=True)
     kpi_unit_id = fields.Many2one('master.data.kpi.uom', 'KPI Unit', related='kpi_id.kpi_unit_id')
-    active = fields.Boolean(default=True, index=True, tracking=True)
-    valid_from = fields.Date('Valid From', tracking=True)
-    valid_to = fields.Date('Valid To', tracking=True)
 
     @api.constrains('kpi_objective_code')
     def _check_unique_kpi_objective_code(self):
@@ -33,8 +30,7 @@ class MasterDataKpiObjective(models.Model):
             'create_kpi_objective',
             'update_kpi_objective',
             'delete_kpi_objective',
-            'batch_inactive',
-            'batch_active',
+            'batch_update_status',
         ])
         return published_model_action
 
@@ -45,8 +41,7 @@ class MasterDataKpiObjective(models.Model):
                                             'kpi_management.res_permissions_kpi_setting'],
             'create_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
             'update_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
-            'batch_inactive': ['kpi_management.res_permissions_kpi_setting'],
-            'batch_active': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
             'delete_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
 
         })
@@ -159,34 +154,4 @@ class MasterDataKpiObjective(models.Model):
                 'Không tồn tại mục tiêu KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
         for record in records:
             record.unlink()
-        return ids
-
-    def batch_inactive(self, ids, valid_to):
-        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
-        if not isinstance(ids, list) or len(ids) == 0:
-            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
-
-        if len(ids) != len(records.ids):
-            raise ValidationError(
-                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
-
-        if not valid_to:
-            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
-
-        records.write({'active': False, 'valid_to': valid_to})
-        return ids
-
-    def batch_active(self, ids, valid_to):
-        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
-        if not isinstance(ids, list) or len(ids) == 0:
-            raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
-
-        if len(ids) != len(records.ids):
-            raise ValidationError(
-                'Không tồn tại KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
-
-        if not valid_to:
-            raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
-
-        records.write({'active': True, 'valid_to': valid_to})
         return ids
