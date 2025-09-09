@@ -46,6 +46,9 @@ import _ from 'lodash';
 import PageComponent from '@helpers/PageComponent';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import AdditionalInfo from './AdditionalInfo';
+import OtherInformation from '@components/Admin/NewCreateProFileComponent/OtherInformation';
+import OtherInfo from './OtherInfo';
+import UploadFileRootDialog from './DialogHandle/UploadFileRootDialog';
 
 export const tabKeys = {
     cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
@@ -811,6 +814,64 @@ function Detail(props) {
                                         />
                                     )}
                                 </CollapseTaskComponent>
+                                <div className={classes.otherInfoContainer}>
+                                    <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
+                                        <OtherInfo dataSource={dataSource} />
+                                    </CollapseTaskComponent>
+                                </div>
+                            </Box>
+                            <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3}>
+                                {loadingTab && (
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            // minHeight: 500,
+                                        }}
+                                    >
+                                        <CircularProgress />
+                                    </div>
+                                )}
+                                {tabs && tabs?.length > 0 && !loadingTab ? (
+                                    <Tabs
+                                        showListUser={showListUser}
+                                        dataSource={dataSource}
+                                        tabs={tabs}
+                                        handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}
+                                        handleButtonRejectHistorySLA={handleButtonRejectHistorySLA}
+                                        control={control}
+                                        setValue={setValue}
+                                        isDisabled={!isDisabled}
+                                        attachments={dataSource?.attachments}
+                                        errors={errors}
+                                        handleChangeFile={handleChangeFile}
+                                        setDataForEdit={setDataForEdit}
+                                        dataForEdit={dataForEdit}
+                                        setChangeDataCustom={setChangeDataCustom}
+                                        setReload={setReload}
+                                        handleDownloadFile={handleDownloadFile}
+                                        fileUpload={fileUpload}
+                                        setReturnRequestIds={setReturnRequestIds}
+                                        returnRequestIds={returnRequestIds}
+                                        ref={TabRef}
+                                        selectHistoryTab={params && params?.redirectSummary ? true : false}
+                                        setTypeDialog={setTypeDialog}
+                                        deleteFileIds={deleteFileIds}
+                                        setIsReloadFiles={setIsReloadFiles}
+                                        filesProgessing={filesProgessing}
+                                        isReloadFiles={isReloadFiles}
+                                        messages={messages}
+                                        isCheckProfilePage={isCheckProfilePage}
+                                        setDataSource={setDataSource}
+                                        loadingSubtask={loadingSubtask}
+                                        loadingAdditionalRequest={loadingAdditionalRequest}
+                                        loadingAttachment={loadingAttachment}
+                                        loadingRequestMessages={loadingRequestMessages}
+                                        state={state}
+                                        setVisibleDialog={setVisibleDialog}
+                                    />
+                                ) : undefined}
                             </Box>
                         </Grid>
                         <Grid item xs={4}>
@@ -827,7 +888,6 @@ function Detail(props) {
                             </Box>
                         </Grid>
                     </Grid>
-
                     {isViewsLastApprove ? (
                         <Box bgcolor='#FFFFFF' borderRadius='10px' py={1} px={2} mb={2}>
                             <CollapseTaskComponent
@@ -843,58 +903,6 @@ function Detail(props) {
                             </CollapseTaskComponent>
                         </Box>
                     ) : null}
-                    <Box bgcolor='#FFFFFF' borderRadius='10px' px={2} py={1} mb={1}>
-                        {loadingTab && (
-                            <div
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    // minHeight: 500,
-                                }}
-                            >
-                                <CircularProgress />
-                            </div>
-                        )}
-                        {tabs && tabs?.length > 0 && !loadingTab ? (
-                            <Tabs
-                                showListUser={showListUser}
-                                dataSource={dataSource}
-                                tabs={tabs}
-                                handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}
-                                handleButtonRejectHistorySLA={handleButtonRejectHistorySLA}
-                                control={control}
-                                setValue={setValue}
-                                isDisabled={!isDisabled}
-                                attachments={dataSource?.attachments}
-                                errors={errors}
-                                handleChangeFile={handleChangeFile}
-                                setDataForEdit={setDataForEdit}
-                                dataForEdit={dataForEdit}
-                                setChangeDataCustom={setChangeDataCustom}
-                                setReload={setReload}
-                                handleDownloadFile={handleDownloadFile}
-                                fileUpload={fileUpload}
-                                setReturnRequestIds={setReturnRequestIds}
-                                returnRequestIds={returnRequestIds}
-                                ref={TabRef}
-                                selectHistoryTab={params && params?.redirectSummary ? true : false}
-                                setTypeDialog={setTypeDialog}
-                                deleteFileIds={deleteFileIds}
-                                setIsReloadFiles={setIsReloadFiles}
-                                filesProgessing={filesProgessing}
-                                isReloadFiles={isReloadFiles}
-                                messages={messages}
-                                isCheckProfilePage={isCheckProfilePage}
-                                setDataSource={setDataSource}
-                                loadingSubtask={loadingSubtask}
-                                loadingAdditionalRequest={loadingAdditionalRequest}
-                                loadingAttachment={loadingAttachment}
-                                loadingRequestMessages={loadingRequestMessages}
-                                state={state}
-                            />
-                        ) : undefined}
-                    </Box>
                 </Box>
                 <Footer
                     idSLA={idSLA}

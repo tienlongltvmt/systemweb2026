@@ -21,7 +21,7 @@ export default makeStyles((theme) => ({
         bottom: 0,
         left: 0,
         padding: '18px 16px',
-        paddingLeft: 288,
+        paddingLeft: 312,
         height: 100,
         display: 'flex',
         justifyContent: 'space-between',
@@ -117,7 +117,8 @@ export default makeStyles((theme) => ({
         textAlign: 'right',
         width: 81,
         height: 24,
-        color: '#005FAF'
+        color: '#005FAF',
+        cursor:'pointer'
     },
     previewNews: {
         display: 'flex',

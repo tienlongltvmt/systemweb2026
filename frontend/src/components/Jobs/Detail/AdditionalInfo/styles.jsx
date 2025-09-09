@@ -27,4 +27,11 @@ export default makeStyles((theme) => ({
     letterSpacing: '0px',
     color: colors.systemBlack,
   },
+  divider: {
+    height: 1,
+    color: colors.otherBorderC1,
+    padding: '0 40px',
+    marginLeft: 0,
+    width: '100%'
+  }
 }));

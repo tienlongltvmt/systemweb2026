@@ -128,7 +128,7 @@ const CreateNewsComponent = (props) => {
         dispatch(settingCommonAction.setBreadcrumb([
             { label: 'EWH', path: '/' },
             { label: 'Bản tin', path: PATH_ROUTE.newsPost },
-            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết', path: PATH_ROUTE.createNews }
+            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết' }
         ]));
         // Set show icon back for news list page
         dispatch(settingCommonAction.setShowIconBack(false));
@@ -510,10 +510,11 @@ const CreateNewsComponent = (props) => {
         setOpenDialog(false);
         setTypeDialog('');
         setValue('type', '');
-        if (action) {
-            fetchDataDetail(id);
-            getListDataComment(id);
-        }
+        setError('reason', '');
+        // if (action) {
+        //     fetchDataDetail(id);
+        //     getListDataComment(id);
+        // }
     };
 
     const handleActionNews = (dataSubmit) => {
@@ -892,6 +893,7 @@ const CreateNewsComponent = (props) => {
                                         disabled={isView}
                                         textDefault={dataDetail?.DATA?.name}
                                         height={48}
+                                        maxLength={100}
                                     />
 
                                     <TextareaAutosizeCustom
@@ -904,6 +906,7 @@ const CreateNewsComponent = (props) => {
                                         rows={4}
                                         disabled={isView}
                                         textDefault={dataDetail?.DATA?.summary}
+                                        maxLength={500}
                                     />
                                     <Grid item xs={12} md={12}>
                                         <TinyMCEFieldCustom

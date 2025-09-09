@@ -34,6 +34,8 @@ import useStyles from './styles';
  * @param {boolean} props.disableEscapeKeyDown - Vô hiệu hóa phím ESC để đóng
  * @param {React.ReactNode} props.children - Nội dung tùy chỉnh thay thế message
  * @param {string} props.appendStyle - CSS class bổ sung
+ * @param {string} props.nameDialog - Tên dialog
+ * @param {string} props.paddingTitle - Padding của title
  */
 const CommonDialog = ({
   open = false,
@@ -45,6 +47,8 @@ const CommonDialog = ({
   maxWidth = 'sm',
   contentPadding = '0',
   actionsPadding = '0',
+  nameDialog = '',
+  paddingTitle = '',
   primaryButton = {
     text: 'Đồng ý',
     variant: 'fill',
@@ -95,15 +99,17 @@ const CommonDialog = ({
       className={`${classes.dialogRoot} ${appendStyle || ''}`}
       classes={{
         paper: `${classes.dialogPaper} ${maxWidth === 'xs' ? classes.dialogPaperXs :
-            maxWidth === 'sm' ? classes.dialogPaperSm :
-              maxWidth === 'md' ? classes.dialogPaperMd :
-                maxWidth === 'lg' ? classes.dialogPaperLg :
-                  maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperSm
+          maxWidth === 'sm' ? classes.dialogPaperSm :
+            maxWidth === 'md' ? classes.dialogPaperMd :
+              maxWidth === 'lg' ? classes.dialogPaperLg :
+                maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperSm
           }`
       }}
     >
-      <DialogTitle className={classes.dialogTitle}>
-        <div></div>
+      <DialogTitle className={classes.dialogTitle} style={{
+        padding: paddingTitle ? paddingTitle : '13.4px 24px'
+      }}>
+        <p className={classes.nameDialog}>{nameDialog}</p>
         {showCloseButton && (
           <IconButton
             aria-label="close"
@@ -152,7 +158,7 @@ const CommonDialog = ({
           {secondaryButton && (
             <Button
               width={secondaryButton.width || '120px'}
-              size='xlarge'
+              size={primaryButton.size || 'xlarge'}
               variant={secondaryButton.variant}
               onClick={handleSecondaryClick}
               disabled={secondaryButton.disabled}
@@ -163,7 +169,7 @@ const CommonDialog = ({
           {primaryButton && (
             <Button
               width={primaryButton.width || '120px'}
-              size='xlarge'
+              size={primaryButton.size || 'xlarge'}
               variant={primaryButton.variant}
               onClick={handlePrimaryClick}
               disabled={primaryButton.disabled}
