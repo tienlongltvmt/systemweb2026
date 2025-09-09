@@ -47,7 +47,7 @@ function PageComponent(props) {
     if (showSearchCondition) searchHeight = searchRef?.current?.offsetHeight || 0;
     if (showGroupButtonAction) actionHeight = actionRef?.current?.offsetHeight || 0;
     const totalComponentHeight = headerHeight + filterHeight + searchHeight + actionHeight;
-    const heightPageContentCal = window.innerHeight - 175 - totalComponentHeight;
+    const heightPageContentCal = window.innerHeight - 220 - totalComponentHeight;
 
     return (
         <Paper elevation={0} className={classes.root}>
