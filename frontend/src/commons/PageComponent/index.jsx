@@ -86,7 +86,8 @@ function PageComponent(props) {
                             {showHeader && (
                                 <Box
                                     ref={headerRef}
-                                    px={paddingLeftRight ? 0 : '35px'}
+                                    px={paddingLeftRight ? 0 : 3}
+                                    pt={2}
                                     display="flex"
                                     justifyContent="space-between"
                                 >
@@ -97,23 +98,19 @@ function PageComponent(props) {
                             {showFilter && (
                                 <Box
                                     ref={filterRef}
-                                    px={paddingLeftRight ? 0 : '35px'}
+                                    px={paddingLeftRight ? 0 : 3}
+                                    pt={2}
                                     style={{marginBottom: '28px'}}
                                 >
                                     {filter}
                                 </Box>
                             )}
-                            
-                             <Box
-                                px={paddingLeftRight ? 0 : '35px'}
-                            >
-                                <div style={{height: '1px', width: '100%', backgroundColor: '#E3E3E3'}}></div>
-                            </Box>
 
                             {showSearchCondition && (
                                 <Box
                                     ref={searchRef}
-                                    px={paddingLeftRight ? 0 : '35px'}
+                                    px={paddingLeftRight ? 0 : 3}
+                                    pt={2}
                                 >
                                     {searchCodition}
                                 </Box>
@@ -121,14 +118,16 @@ function PageComponent(props) {
                             {showGroupButtonAction && (
                                 <Box
                                     ref={actionRef}
-                                    px={paddingLeftRight ? 0 : '35px'}
+                                    px={paddingLeftRight ? 0 : 3}
+                                    pt={2}
+                                    pb={2}
                                 >
                                     {groupButtonAction}
                                 </Box>
                             )}
                             <Box
                                 height={heightPageContent || heightPageContentCal}
-                                px={paddingLeftRight ? 0 : '35px'}
+                                px={paddingLeftRight ? 0 : 3}
                                 className={clsx(classes.componentPage,{[classContent]:!!classContent})}
                                 sx={{ overflow: noScroll ? 'hidden' : 'auto' }}
                             >
@@ -141,17 +140,18 @@ function PageComponent(props) {
                             {showFooter && (
                                 <Box
                                     className={classes.paging}
-                                    px={paddingLeftRight ? 0 : '35px'}
+                                    px={paddingLeftRight ? 0 : 3}
                                     style={{ marginBottom: !defaultMarginTop ? '47px' : '' }}
                                 >
                                     {footer}
                                 </Box>
                             )}
-
-                            <div className={classes.footerComponentPage}>
-                                <Footer />
-                            </div>
+                            
                         </Box>
+
+                        <div className={classes.footerComponentPage}>
+                            <Footer />
+                        </div>
                     </>
                 )}
             </form>

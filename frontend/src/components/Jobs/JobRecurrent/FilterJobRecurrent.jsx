@@ -348,6 +348,7 @@ const FilterJobRecurrent = props => {
                             dataOption={usersData}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -363,6 +364,7 @@ const FilterJobRecurrent = props => {
                             dataOption={createUsersData}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -374,6 +376,7 @@ const FilterJobRecurrent = props => {
                             value={createDate}
                             onChange={setCreateDate}
                             placeHolder={t('chon_ngay_tao')}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -385,6 +388,7 @@ const FilterJobRecurrent = props => {
                             value={effectiveDate}
                             onChange={setEffectiveDate}
                             placeHolder={t('chon_ngay_hieu_luc')}
+                            labelMarginBottom={12}
                         />
                     </Box>
                 </Box>
@@ -428,6 +432,7 @@ const FilterJobRecurrent = props => {
                             setValue={setContentSearch}
                             dataOption={[]}
                             handleSearch={handSearch}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -441,6 +446,7 @@ const FilterJobRecurrent = props => {
                             value={workType}
                             setValue={setWorkType}
                             dataOption={works}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -457,6 +463,7 @@ const FilterJobRecurrent = props => {
                             dataOption={departments}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            labelMarginBottom={12}
                         />
                     </Box>
 
@@ -470,6 +477,7 @@ const FilterJobRecurrent = props => {
                             value={criticalLevel}
                             setValue={setCriticalLevel}
                             dataOption={importantOptions}
+                            labelMarginBottom={12}
                         />
                     </Box>
                 </Box>
