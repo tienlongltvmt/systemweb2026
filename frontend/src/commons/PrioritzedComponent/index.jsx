@@ -48,13 +48,18 @@ const PrioritizedComponent = (props) => {
         }
     };
     return (
-        <div onClick={() => handleClick()} style={{cursor:'pointer'}}>
+        <span onClick={() => handleClick()} style={{
+          cursor:'pointer',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
             {!status ? (
                 <img src={icons.starPrimaryUnChecked} alt="starPrimaryUnChecked"/>
             ) : (
                 <img src={icons.starPrimaryChecked} alt="starPrimaryChecked"/>
             )}
-        </div>
+        </span>
     );
 };
 

@@ -704,7 +704,6 @@
     "loai_ho_so_place": "Chọn loại hồ sơ",
     "bo_phan_van_hanh": "Bộ phận vận hành",
     "thong_tin_bo_sung_cms": "Thông tin bổ sung",
-    "thong_tin_khac": "Thông tin khác",
     "ly_do_uu_tien_rat_cao": "Lý do ưu tiên Rất cao",
     "mat_khau_mo_tai_lieu": "Mật khẩu mở tài liệu",
     "nhap_ly_do_uu_tien_rat_cao": "Nhập lý do ưu tiên Rất cao",
@@ -728,5 +727,6 @@
     "ngay_hieu_luc": "Ngày hiệu lực",
     "chon_ngay_hieu_luc": "Chọn ngày hiệu lực",
     "lam_moi": "Làm mới",
-    "ap_dung": "Áp dụng"
+    "ap_dung": "Áp dụng",
+    "thong_tin_khac": "Thông tin khác"
 }
