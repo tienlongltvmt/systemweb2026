@@ -14,7 +14,7 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title: {
-        fontSize: 16,
+        fontSize: 14,
         color: '#151515',
         fontWeight: 500
     },

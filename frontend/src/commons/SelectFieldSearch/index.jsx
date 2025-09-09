@@ -34,6 +34,8 @@ function SelectFieldSearch(props) {
         menuPosition,
         styles = {},
         onScroll,
+
+        titleClassName
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -123,7 +125,6 @@ function SelectFieldSearch(props) {
             '&:hover': {
                 border: '1px solid #B3CFE7',
             },
-            marginTop: 12
         }),
         valueContainer: (provided) => ({
             ...provided,
@@ -171,7 +172,7 @@ function SelectFieldSearch(props) {
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
                         >
-                            <Typography className={classes.title}>{label}</Typography>
+                            <Typography className={clsx(classes.title, titleClassName)}>{label}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>

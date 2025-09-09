@@ -50,6 +50,7 @@ function DatePickerHelper(props) {
         hideOnScroll,
         id,
         isTitleNotMarginBot,
+        textFieldStyle
     } = props;
     const { t } = useTranslation();
 
@@ -134,7 +135,7 @@ function DatePickerHelper(props) {
                 inputRef={ref}
                 placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                 calendarPosition={customPosition || 'bottom-center'}
-                style={{ marginTop: 12 }}
+                style={{ ...textFieldStyle }}
                 format={
                     !onlyMonthPicker &&
                     (customFormat || FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm')

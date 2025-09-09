@@ -9,8 +9,14 @@ import { forwardRef } from 'react';
 import useStyles from './styles';
 import { Checkbox, Typography } from '@material-ui/core';
 import { useLocation } from 'react-router';
+import { makeStyles } from '@material-ui/core/styles';
+
+const useParentStyles = makeStyles(() => ({
+    label: { fontSize: 16 },
+}));
 
 const SelectDepartmentAssignment = (props, ref) => {
+    const s = useParentStyles();
     const { filter_conditions = {}, dataOption,setValue, getValues, clearErrors , params = {}, handleChangeAssignDepartment, ...other } = props;
     const userInfo = getUserInfoAruze();
     const classes = useStyles();
@@ -272,6 +278,13 @@ const SelectDepartmentAssignment = (props, ref) => {
     return (
         <SelectFieldSearch
             {...other}
+            styles={{
+                control: (base, state) => ({
+                    ...base,
+                    marginTop: 12,
+                }),
+            }}
+            titleClassName={s.label}
             onScroll={handleScroll}
             dataOption={convertDataListDescription(options)}
             onChangeSearch={_.debounce(onChangeSearch, 100)}

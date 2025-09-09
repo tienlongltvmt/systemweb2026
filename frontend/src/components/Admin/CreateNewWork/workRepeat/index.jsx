@@ -325,6 +325,12 @@ function WorkRepeat({
                                     isDisable={isDisable}
                                     error={_.get(errors, 'frequency', '')}
                                     isNoLabel={false}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                        }),
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -349,6 +355,7 @@ function WorkRepeat({
                                     handleChangeDate={(e) => handleChangeStartDate(e)}
                                     disabled={isDisable}
                                     maxDate={maxDate}
+                                    textFieldStyle={{ marginTop: 12 }}
                                 />
                             </Box>
                         </Grid>
@@ -373,6 +380,7 @@ function WorkRepeat({
                                     minDate={minDate ? minDate: new Date()}
                                     FormatDateConfig="DD/MM/YYYY"
                                     isTitleNotMarginBot={true}
+                                    textFieldStyle={{ marginTop: 12 }}
                                 />
                             </Box>
                         </Grid>

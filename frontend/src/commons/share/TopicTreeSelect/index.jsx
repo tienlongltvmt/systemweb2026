@@ -33,6 +33,7 @@ const TopicTreeSelect = (props) => {
         isSearching,
         onScroll,
         isLoadMore,
+        textFieldStyle
     } = props;
     const [valueText, setValueText] = useState('');
     const [focusInput, setFocusInput] = useState(false);
@@ -259,7 +260,7 @@ const TopicTreeSelect = (props) => {
                 onChange={handChange}
                 onBlur={handBlur}
                 ref={refText}
-                style={{ marginTop: 12 }}
+                style={{ ...textFieldStyle }}
                 InputProps={{
                     disableUnderline: true,
                 }}
