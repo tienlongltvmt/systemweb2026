@@ -135,6 +135,14 @@ const AttributeValueSelect = (props) => {
             onChangeSearch={_.debounce(onChangeSearch, 700)}
             isSearching={filterSearch.isSearching}
             isLoadMore={isLoading}
+            styles={{
+                control: (base, state) => ({
+                    ...base,
+                    marginTop: 12,
+                    borderRadius: 8,
+                    minHeight: 40
+                }),
+            }}
         />
     );
 };
