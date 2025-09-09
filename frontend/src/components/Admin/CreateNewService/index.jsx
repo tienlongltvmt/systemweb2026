@@ -66,6 +66,7 @@ import { useTranslation } from "react-i18next";
 import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
 import Divider from "@newCommon/Divider";
 import icons from "@assets/icon";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewServiceComponent = (props) => {
     const {
@@ -609,6 +610,18 @@ const NewServiceComponent = (props) => {
     }, [statusPeronal]);
 
     const userID = watch("user_id");
+
+    useEffect(() => {
+            // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Tạo mới dịch vụ hỗ trợ', path: PATH_ROUTE.createServices }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     // render ----------------------------------------------------------
     return (

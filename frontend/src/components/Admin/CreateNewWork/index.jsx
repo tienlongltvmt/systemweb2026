@@ -58,6 +58,7 @@ import FooterRequest from "@components/Jobs/FooterRequest";
 import { useTranslation } from "react-i18next";
 import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
 import Divider from "@newCommon/Divider";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewWorkComponent = (props) => {
     const {
@@ -902,6 +903,19 @@ const NewWorkComponent = (props) => {
             setValue("isShowReasonUrgency", true);
         }
     };
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Giao việc', path: PATH_ROUTE.createBusiness }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     const userID = watch("user_id");
     return (
