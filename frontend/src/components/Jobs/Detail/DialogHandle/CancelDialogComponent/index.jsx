@@ -88,8 +88,8 @@ const CancelDialogComponent = (props) => {
             showUpload={true}
             handleAction={(data, files) => handleCancelWork(data, files,typeDialog)}
             isNotSubmit={false}
-            titleButtonLeft={t('huy_bo')}
-            titleButtonRight={t('luu')}
+            titleButtonLeft={'Đóng'}
+            titleButtonRight={'Đồng ý hủy'}
             title={`Hủy ${renderTitle()}`}
             ref={ref}
             {
