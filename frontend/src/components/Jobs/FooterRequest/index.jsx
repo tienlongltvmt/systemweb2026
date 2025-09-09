@@ -39,6 +39,10 @@ const FooterRequest = (props) => {
             marginRight: 12,
             display: 'inline-flex',
             alignItems: 'center',
+            color: '#151515',
+            fontWeight: 600,
+            fontSize: 16,
+            lineHeight:'24px'
           }}
         />
 
@@ -72,8 +76,14 @@ const FooterRequest = (props) => {
             <>
               <ButtonContainer
                 title={t('huy_bo')}
+                styleTitle={{
+                  color: '#005FAF',
+                  fontWeight: 600,
+                  fontSize: 16,
+                  lineHeight:'24px'
+                }}
                 style={{
-                  background: '#F9D4CC',
+                  background: '#ffffff',
                   color: '#EB5757',
                   width: 'fit-content',
                   minWidth: !isTablet ? 124 : 84,
@@ -82,11 +92,18 @@ const FooterRequest = (props) => {
               />
               <ButtonContainer
                 title={t('tao_moi')}
+                styleTitle={{
+                  color: '#FFF',
+                  fontWeight: 600,
+                  fontSize: 16,
+                  lineHeight:'24px'
+                }}
                 style={{
-                  background: '#007FFF',
+                  background: '#005FAF',
                   color: '#343434',
                   width: 'fit-content',
                   minWidth: !isTablet ? 124 : 84,
+                  borderRadius: 50
                 }}
                 type="submit"
               />
