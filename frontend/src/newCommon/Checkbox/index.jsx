@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import CheckIcon from '@material-ui/icons/Check';
-import { Box, Checkbox as DefaultCheckbox } from '@material-ui/core';
+import { Box, Checkbox as DefaultCheckbox, makeStyles } from '@material-ui/core';
 
 const Checkbox = ({ checked, onChange, ...rest }) => {
     const onChecked = (e) => {

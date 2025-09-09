@@ -20,10 +20,10 @@ const validate = Yup.object().shape({
     request_text_validate: Yup.string()
         .required('nhap_mo_ta_cong_viec')
         .max(35000, 'nhap_mo_ta_cong_viec_nho_hon_8000_ki_tu'),
-    fund_reason_id: Yup.mixed().when('is_fund', {
-        is: true,
-        then: Yup.object().nullable(true),
-    }),
+    // fund_reason_id: Yup.mixed().when('is_fund', {
+    //     is: true,
+    //     then: Yup.object().nullable(true),
+    // }),
     // Add isRequirePOCode field to schema
     isRequirePOCode: Yup.boolean(),
     // Make po_code validation conditional based on isRequirePOCode
@@ -48,52 +48,7 @@ const validate = Yup.object().shape({
     // is_fund: Yup.boolean(),
     // isAssigned: Yup.boolean(),
     isAdvanceBudget: Yup.boolean(),
-    budget_lines: Yup.mixed()
-        .when('is_fund', {
-            is: true,
-            then: Yup.array().of(
-                Yup.object().shape({
-                    fund_center_id: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.object().nullable(true),
-                    }),
-                    commitment_group_id: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.object().nullable(true),
-                    }),
-                    budget_amount: Yup.mixed().when('is_fund', {
-                        is: true,
-                        then: Yup.number()
-                            .nullable(true)
-                            .transform((_, val) => (val === Number(val) ? val : null)),
-                    }),
-                })
-            ),
-            otherwise: Yup.array().nullable(),
-        })
-        .when('isAdvanceBudget', {
-            is: true,
-            then: Yup.array().of(
-                Yup.object().shape({
-                    advance_amount: Yup.number()
-                        .required('dien_gia_tri_tam_ung')
-                        .typeError('dien_gia_tri_tam_ung')
-                        .test(
-                            'manual',
-                            'dien_gia_tri_phai_nho_hon_gia_tri_ngan_sach',
-                            (value, detail) => {
-                                const { parent } = detail;
-                                const total =
-                                    parent?.budget_amount - parent?.advance_amount > 0
-                                        ? true
-                                        : false;
-                                return total;
-                            }
-                        ),
-                })
-            ),
-            otherwise: Yup.array().nullable(),
-        }),
+
     frequency: Yup.mixed().when('isFrequency', {
         is: true,
         then: Yup.object().typeError('chon_tan_suat').required('chon_tan_suat'),
@@ -117,11 +72,11 @@ const validate = Yup.object().shape({
         then: Yup.object().typeError('chon_don_vi_tiep_nhan').required('chon_don_vi_tiep_nhan'),
         otherwise: Yup.object().nullable(true),
     }),
-    user_id: Yup.mixed().when('isNotWorkflow', {
-        is: true,
-        then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
-        otherwise: Yup.object().nullable(true),
-    }),
+    // user_id: Yup.mixed().when('isNotWorkflow', {
+    //     is: true,
+    //     then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
+    //     otherwise: Yup.object().nullable(true),
+    // }),
     deadline_date: Yup.mixed().when('isNotWorkflow', {
         is: true,
         then: Yup.string().typeError('nhap_deadline').required('nhap_deadline'),
@@ -149,6 +104,75 @@ const validate = Yup.object().shape({
     urgency_reason: Yup.mixed().when('isShowReasonUrgency', {
         is: true,
         then: Yup.string().typeError('nhap_li_do_khan').required('nhap_li_do_khan'),
+    }),
+    //new cms
+
+    phong_ban_chu_tri: Yup.mixed().when('collapseTrinhHo', {
+        is: true,
+        then: Yup.object()
+            .nullable()
+            .test(
+                'not-empty',
+                'chon_phong_ban_chu_tri',
+                (val) => val && Object.keys(val).length > 0
+            ),
+    }),
+    nguoi_chu_tri: Yup.mixed().when('collapseTrinhHo', {
+        is: true,
+        then: Yup.object()
+            .nullable()
+            .test('not-empty', 'chon_nguoi_chu_tri', (val) => val && Object.keys(val).length > 0),
+    }),
+    ly_do_vuot_cap: Yup.mixed().when('collapseVuotcap', {
+        is: true,
+        then: Yup.string().required('ly_do_vuot_cap_place'),
+    }),
+
+    pre_tax_value: Yup.mixed().when('collapseGiaTri', {
+        is: true,
+        then: Yup.string().required('gia_tri_truoc_thue_place'),
+    }),
+    after_tax_value: Yup.mixed().when('collapseGiaTri', {
+        is: true,
+        then: Yup.string().required('gia_tri_sau_thue_place'),
+    }),
+
+    fund_reason_id1: Yup.mixed().when('collapseNganSach', {
+        is: true,
+        then: Yup.object()
+            .nullable()
+            .test(
+                'not-empty',
+                'chon_ly_do_trinh_ngan_sach',
+                (val) => val && Object.keys(val).length > 0
+            ),
+    }),
+
+    budget_lines: Yup.array().when('collapseNganSach', {
+        is: true,
+        then: (schema) =>
+            schema
+                .of(
+                    Yup.object().shape({
+                        fund_center_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_don_vi_nhan_ngan_sach',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+                        commitment_group_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_nhom_phi',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+                        amount_fund: Yup.string().required('gia_tri_ngan_sach'),
+                    })
+                )
+                .min(1, 'Cần ít nhất một dòng ngân sách'),
+        otherwise: (schema) => schema.notRequired(), // nếu không thì bỏ qua validate
     }),
 });
 

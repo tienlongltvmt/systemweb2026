@@ -400,15 +400,16 @@ export const listProjectStatus = [
 export const listDefaultUrgency = [
     {
         id: 1,
-        value: "1",
-        label: "Mức độ ưu tiên - Thường",
+        value: '1',
+        label: 'Mức độ ưu tiên - Thường',
     },
     {
         id: 2,
-        value: "2",
-        label: "Mức độ ưu tiên - Khẩn cấp",
+        value: '2',
+        label: 'Mức độ ưu tiên - Khẩn cấp',
     },
 ];
+
 export const listDefaultSecurity = [
     {
         id: 1,

@@ -10,6 +10,10 @@ export default makeStyles((theme) => ({
         borderRadius: '6px',
         marginTop: 8,
     },
+    checkedCustom: {
+        marginTop: '10px',
+    },
+
     heading: {
         fontWeight: 500,
         fontSize: '18px',

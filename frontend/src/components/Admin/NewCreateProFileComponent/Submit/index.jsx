@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
-import { Box, Grid, Typography, Button } from '@material-ui/core';
+import { Box, Grid, Typography, Button, FormControlLabel } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import * as _ from 'lodash';
 import useStyles from './styles';
@@ -10,7 +10,7 @@ import { useLocation } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
 import TextFieldUrgencyReason from '../TextFieldUrgencyReason';
-import { commonApi } from '@services/apis/common';
+import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
 import { useFieldArray } from 'react-hook-form';
 import { getUserInfoAruze } from '@commons/storage';
 import AttributeValueSelect from '@commons/share/AttributeValueSelect';
@@ -18,6 +18,7 @@ import Divider from '@newCommon/Divider';
 import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import iconChecked from '@assets/icon/iconChecked.svg';
 import {
+    convertDataListDescription,
     convertDataListDetail,
     convertDateStringLocalToISOUTC,
     convertObjectValue,
@@ -27,8 +28,9 @@ import { DatePickerHelper } from '@helpers/index';
 import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
-import { getDefaultAssignUser } from '@services/actions/personnel';
+import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import Checkbox from '@newCommon/Checkbox';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -39,6 +41,7 @@ const Submit = (props) => {
         control,
         getValues,
         watch,
+        isTrueWL,
         onChangeSearch,
         handleSearchListFundCode,
         isSearching,
@@ -48,6 +51,9 @@ const Submit = (props) => {
         setValue,
         typePage,
         getDeadLineRequest,
+        setParamsSearchUser,
+        isSearchingUser,
+        setIsSearchingUser,
     } = props;
 
     const { t } = useTranslation();
@@ -69,18 +75,16 @@ const Submit = (props) => {
     const [serviceId, setServiceId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [valueSearch, setValueSearch] = React.useState('');
-    const [isChecked, setIsChecked] = useState(false);
     const isShowFieldNotWorkflow = watch('isNotWorkflow');
-    const [isTrueWL, setIsTrueWL] = useState(true);
-    const [isSearchingUser, setIsSearchingUser] = useState(false);
     const [dataListSearchUser, setDataListSearchUser] = useState();
     const [isGetSearchUser, setIsGetSearchUser] = useState(false);
     const listUserAssign = useSelector((state) => state.user.dataAssignUser);
     const listConvertUserAssign = !_.isEmpty(listUserAssign);
-    const [paramsSearchUser, setParamsSearchUser] = useState(null);
     const [topicsWithPOCode, setTopicsWithPOCode] = useState([]);
     const [isLoadingPOCode, setIsLoadingPOCode] = useState(false);
     const selectedTopic = watch('type_id');
+    const statusPerson = useSelector((state) => state.personnel.status);
+    const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
 
     // const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
@@ -93,7 +97,9 @@ const Submit = (props) => {
     );
 
     const isFund = getValues()?.is_fund ? true : false;
-    const dataServiceId = watch('service_id');
+
+    const defaultUrgency = ['1', '2'];
+    const defaultImpact = ['1', '2', '3'];
 
     //x
 
@@ -101,52 +107,51 @@ const Submit = (props) => {
     const [activeUrgency, setActiveUrgency] = useState('1');
     const detailWork = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     // const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
-    // const dataSearch = useSelector((state) => state.search.dataSearch);
-    // const statusSearch = useSelector((state) => state.search.status);
+    const dataSearch = useSelector((state) => state.search.dataSearch);
+    const statusSearch = useSelector((state) => state.search.status);
     // list phòng ban
     const listDepartment = useSelector((state) => state.department.dataListDepartment) || [];
-    // const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
-    // const listConvertDataSearchDepartment =
-    //     !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-    //         ? convertDataListDescription(dataSearch)
-    //         : listConvertDepartment;
+    const listConvertDepartment = listDepartment && convertDataListDescription(listDepartment);
+    const listConvertDataSearchDepartment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
+            ? convertDataListDescription(dataSearch)
+            : listConvertDepartment;
     // list chủ trì
-    const listUserDepartment = useSelector((state) => state.department.dataListUser);
-    const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
-        ? convertDataListDetail(listUserDepartment, true)
-        : [];
+    // const listUserDepartment = useSelector((state) => state.department.dataListUser);
+    // const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
+    //     ? convertDataListDetail(listUserDepartment, true)
+    //     : [];
     // const listConvertDataSearchPersonnelSUser =
     //     !_.isEmpty(dataSearch) && statusSearch.isSearchUser
     //         ? convertDataListDetail(dataSearch, true)
     //         : listConvertUserDepartment;
 
     //list ưu tiên
-    // const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
-
-    // const listUrgencyConvert = convertProperty(listUrgencyConfig, 'urgency');
+    const listUrgencyConfig = useSelector((state) => state.config.dataUrgencyConfig);
+    const listUrgencyConvert = convertProperty(
+        listUrgencyConfig?.length > 0 ? listUrgencyConfig : defaultUrgency,
+        'urgency'
+    );
     // list quan trọng
     const listImpactConfig = useSelector((state) => state.config.dataImpactConfig);
-    // const listImpactCovert = convertProperty(listImpactConfig, 'impact');
+    const listImpactCovert = convertProperty(
+        listImpactConfig?.length > 0 ? listImpactConfig : defaultImpact,
+        'impact'
+    );
     const isReadOnly = id ? true : false;
 
     useEffect(() => {
         if (detailWork?.DATA?.DATA) return handleSetValueDetail(detailWork?.DATA?.DATA);
     }, [detailWork]);
-    const handleSetValueDetail = (dataSource) => {
-        const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
-        const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
 
-        setActiveImpact(impactId ? impactId : '1');
-        setActiveUrgency(urgencyId ? urgencyId : '1');
-        if (Number(urgencyId) === 2) {
-            setValue('isShowReasonUrgency', true);
-            setValue('urgency_reason', dataSource?.urgency_reason);
+    useEffect(() => {
+        if (listUserAssign?.length > 0) {
+            const adminUserInfo = listUserAssign.find((item) => item.is_admin);
+            if (!_.isEmpty(adminUserInfo)) {
+                setValue('user_id', convertObjectValue(adminUserInfo, true));
+            }
         }
-    };
-
-    const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
-    }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
+    }, [listUserAssign]);
 
     useEffect(() => {
         if (dataCreateProfile) {
@@ -159,6 +164,56 @@ const Submit = (props) => {
     useEffect(() => {
         checkHaveWL();
     }, [typeId, serviceId, categoryId, fields]);
+
+    useEffect(() => {
+        const { isGetDefaultAssign } = statusPerson;
+        if (isGetDefaultAssign && dataDefaultAssignUser) {
+            const { user_id = false } = dataDefaultAssignUser;
+            if (user_id) {
+                setValue('user_id', convertObjectValue(user_id, true));
+                dispatch(actionResetAssignUser());
+                clearErrors('user_id');
+            }
+        }
+    }, [statusPerson]);
+
+    const handleSetValueDetail = (dataSource) => {
+        const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
+        const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
+
+        setActiveImpact(impactId ? impactId : '1');
+        setActiveUrgency(urgencyId ? urgencyId : '1');
+        if (Number(urgencyId) === 2) {
+            setValue('isShowReasonUrgency', true);
+            setValue('urgency_reason', dataSource?.urgency_reason);
+        }
+    };
+
+    const fetchTopicsWithPOCode = async () => {
+        setIsLoadingPOCode(true);
+        try {
+            const payload = {
+                data: {},
+            };
+            getRequestTypeCodeApi(payload).then((res) => {
+                const { data = {} } = res;
+                const { result = {} } = data;
+                setTopicsWithPOCode(result || []);
+            });
+        } catch (error) {
+            setTopicsWithPOCode([]);
+        } finally {
+            setIsLoadingPOCode(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTopicsWithPOCode();
+    }, []);
+
+    const isRequirePOCode = useMemo(() => {
+        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
+    }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     const handleUrgency = (index, item) => {
         if (isNotReadyEdit) return;
@@ -187,46 +242,6 @@ const Submit = (props) => {
             setValue('isShowPasswordDocument', true);
         }
     };
-
-    const listDefaultUrgency = [
-        {
-            id: 3,
-            value: '3',
-            label: 'Mức độ ưu tiên - Thấp',
-        },
-        {
-            id: 1,
-            value: '1',
-            label: 'Mức độ ưu tiên - Thường',
-        },
-        {
-            id: 4,
-            value: '4',
-            label: 'Mức độ ưu tiên - Cao',
-        },
-        {
-            id: 2,
-            value: '2',
-            label: 'Mức độ ưu tiên - Rất cao',
-        },
-    ];
-    const listDefaultImpact = [
-        {
-            id: 1,
-            value: '1',
-            label: 'Mức độ quan trọng - Thông thường',
-        },
-        {
-            id: 2,
-            value: '2',
-            label: 'Mức độ quan trọng - Quan trọng',
-        },
-        {
-            id: 3,
-            value: '3',
-            label: 'Mức độ quan trọng - Rất quan trọng',
-        },
-    ];
 
     const checkHaveWL = () => {
         if (
@@ -331,15 +346,12 @@ const Submit = (props) => {
                     moment(Date().now).format('DD-MM-YYYY HH:mm:ss')
                 ),
             };
-
             dispatch(userAction.getAssignUser(payload));
             getAssignUserInfo(event?.value);
         } else {
             dispatch(userAction.resetAssignUser());
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
-
-        // setValue('department_id', event?.value);
         setValue('deadline_date', '');
         setValue('user_id', null);
     };
@@ -390,10 +402,6 @@ const Submit = (props) => {
             ? dataListSearchUser
             : listConvertUserAssign;
 
-    const isShowCheckBox = useMemo(() => {
-        return dataServiceId?.label?.includes('08');
-    }, [dataServiceId]);
-
     return (
         <Box className={classes.root}>
             <Typography
@@ -408,11 +416,11 @@ const Submit = (props) => {
                 {t('thong_tin_bo_sung_cms')}
             </Typography>
             <Grid className={classes.listGroup}>
-                <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
+                {/* <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
                 <Grid xs={12} className={classes.gridGroup}>
                     <Box className={classes.group}>
-                        {listDefaultUrgency?.length > 0 &&
-                            listDefaultUrgency.map((item, index) => {
+                        {listUrgencyConvert?.length > 0 &&
+                            listUrgencyConvert.map((item, index) => {
                                 const active = item?.value === activeUrgency;
                                 const styleActive = {
                                     background: '#ffffff',
@@ -455,12 +463,12 @@ const Submit = (props) => {
                             placeholder={t('nhap_ly_do_uu_tien_rat_cao')}
                         />
                     )}
-                </Grid>
+                </Grid> */}
                 <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
                     <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
                     <Box className={classes.group}>
-                        {listDefaultImpact?.length > 0 &&
-                            listDefaultImpact.map((item, index) => {
+                        {listImpactCovert?.length > 0 &&
+                            listImpactCovert.map((item, index) => {
                                 const active = item?.value === activeImpact;
                                 const styleActive = {
                                     background: '#ffffff',
@@ -505,6 +513,7 @@ const Submit = (props) => {
                             isShowMaxLength={false}
                             name='password_document'
                             placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                            type='password'
                         />
                     )}
                 </Grid>
@@ -547,90 +556,48 @@ const Submit = (props) => {
                     )}
 
                 {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
-                    <Grid md={4} xs={12} className={classes.GridFiled}>
-                        <TextFieldDefault
-                            isNoLabel={false}
-                            title={t('ho_so_ngan_sach_lien_quan')}
-                            placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                            control={control}
-                            name='fund_info'
-                            disabled={isReadOnly}
-                            handleOnBlur={handleOnBlur}
-                            requireSignal
-                            error={_.get(errors, 'fund_info', '')}
-                        />
-                    </Grid>
-                ) : !id && isFund ? (
-                    <Grid md={4} xs={12} className={classes.GridFiled}>
-                        <TextFieldDefault
-                            isNoLabel={false}
-                            title={t('ho_so_ngan_sach_lien_quan')}
-                            placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                            control={control}
-                            name='fund_info'
-                            disabled={isReadOnly}
-                            handleOnBlur={handleOnBlur}
-                            requireSignal
-                            error={_.get(errors, 'fund_info', '')}
-                            isSuggest={true}
-                            titleSuggest={t(
-                                'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
-                            )}
-                        />
-                    </Grid>
-                ) : null}
-
-                {isShowCheckBox && (
-                    <FormControlLabel
-                        className={classes.checkedCustom}
-                        control={
-                            <Checkbox
-                                icon={<img src={borderCheckBox} alt='' />}
-                                checkedIcon={<img src={iconChecked} alt='' />}
-                                checked={isChecked}
-                            />
-                        }
-                        label={t('Giá trị trước/ sau thuế')}
-                        onChange={() => setIsChecked(!isChecked)}
-                    />
-                )}
-                <Grid item container className={classes.listInfomation}>
-                    {isChecked && (
-                        <Grid md={4} xs={12} className={classes.GridFiled}>
-                            <NumericInputField
-                                title='Giá trị trước thuế'
-                                placeholder='Nhập giá trị sau thuế'
-                                requireSignal
-                                control={control}
-                                type='number'
-                                name={'pre_tax_value'}
-                                isInteger
-                                decimalPlaces={0}
-                                disabled={isReadOnly}
-                            />
-                        </Grid>
-                    )}
-                    {isChecked && (
-                        <Grid md={4} xs={12} className={classes.GridFiled}>
-                            <NumericInputField
-                                title='Giá trị sau thuế'
-                                placeholder='Nhập giá trị sau thuế'
-                                requireSignal
-                                control={control}
-                                type='number'
-                                name={'after_tax_value'}
-                                isInteger
-                                decimalPlaces={0}
-                                disabled={isReadOnly}
-                            />
-                        </Grid>
-                    )}
-                </Grid>
-                {(isShowFieldNotWorkflow || !isTrueWL) && (
-                    // Grid item container className={classes.listInfomation}
                     <>
                         <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        {console.log('getValues()?.department_id, ', getValues()?.department_id)}
+                        <Grid md={12} xs={12} className={classes.GridFiled}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title={t('ho_so_ngan_sach_lien_quan')}
+                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
+                                control={control}
+                                name='fund_info'
+                                disabled={isReadOnly}
+                                handleOnBlur={handleOnBlur}
+                                requireSignal
+                                error={_.get(errors, 'fund_info', '')}
+                            />
+                        </Grid>
+                    </>
+                ) : !id && isFund ? (
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <Grid md={12} xs={12} className={classes.GridFiled}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title={t('ho_so_ngan_sach_lien_quan')}
+                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
+                                control={control}
+                                name='fund_info'
+                                disabled={isReadOnly}
+                                handleOnBlur={handleOnBlur}
+                                requireSignal
+                                error={_.get(errors, 'fund_info', '')}
+                                isSuggest={true}
+                                titleSuggest={t(
+                                    'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
+                                )}
+                            />
+                        </Grid>
+                    </>
+                ) : null}
+
+                {(isShowFieldNotWorkflow || !isTrueWL) && (
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
                         <Grid md={12} xs={12}>
                             <Box className={classes.boxSelect}>
                                 <DepartmentSelectComponent
@@ -698,24 +665,27 @@ const Submit = (props) => {
                     </>
                 )}
                 {isRequirePOCode && (
-                    <Grid md={4} xs={12}>
-                        <Box className={classes.boxSelect}>
-                            <TextFieldDefault
-                                isNoLabel={false}
-                                title={t('PO Code')}
-                                placeholder={t('Nhập mã PO')}
-                                control={control}
-                                name='po_code'
-                                require={isRequirePOCode}
-                                error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
-                                isDisable={isLoadingPOCode || isReadOnly}
-                                inputProps={{
-                                    pattern: '[a-zA-Z0-9]*',
-                                    maxLength: 150,
-                                }}
-                            />
-                        </Box>
-                    </Grid>
+                    <>
+                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                        <Grid md={12} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TextFieldDefault
+                                    isNoLabel={false}
+                                    title={t('PO Code')}
+                                    placeholder={t('Nhập mã PO')}
+                                    control={control}
+                                    name='po_code'
+                                    require={isRequirePOCode}
+                                    error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
+                                    isDisable={isLoadingPOCode || isReadOnly}
+                                    inputProps={{
+                                        pattern: '[a-zA-Z0-9]*',
+                                        maxLength: 150,
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
                 )}
             </Grid>
         </Box>

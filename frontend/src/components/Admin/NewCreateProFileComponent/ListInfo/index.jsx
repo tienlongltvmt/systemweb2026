@@ -483,6 +483,7 @@ const ListInfo = (props) => {
         checkRenderTab(tab) === 'isShowInfoMation' || (isNewPage && tab === 1 && isFund)
             ? 'block'
             : 'none';
+
     const isShowTree = checkRenderTab(tab) === 'isShowTree' ? 'block' : 'none';
 
     const isShowAction = checkRenderTab(tab) === 'isShowAction' ? 'block' : 'none';
@@ -502,6 +503,7 @@ const ListInfo = (props) => {
 
     const isShowChat = checkRenderTab(tab) === 'isShowChat' ? 'block' : 'none';
     let listTaskRender = [];
+
     if (typePage === 'schedule') {
         listTaskRender = listTabShowPageSchedule;
     } else {
@@ -546,42 +548,40 @@ const ListInfo = (props) => {
             listIds?.filter((i) => !i?.is_add).map((i) => i?.id)
         );
     };
+
+    const hiddenIndexes = ['thong_tin_ngan_sach', 'thong_tin_bo_sung'];
+    // const hiddenIndexes = [];
+
     return (
         <Box className={classes.root}>
-            <nav className="left">
+            <nav className='left'>
                 {Array.isArray(listTaskRender) &&
-                    listTaskRender?.length > 0 &&
-                    listTaskRender.map((item, index) => {
-                        const isSelected = tab === index ? true : false;
+                    listTaskRender.map((item, originalIndex) => {
+                        // Bỏ qua nếu nằm trong danh sách cần ẩn
+                        if (hiddenIndexes.includes(item)) return null;
 
-                        const isSubTask = item === t('tac_vu') ? true : false;
+                        const isSelected = tab === originalIndex;
+                        const isSubTask = item === t('tac_vu');
                         const isUploadFileBudget =
-                            item === t('file_dinh_kem') && id && getValues().is_fund ? true : false;
+                            item === t('file_dinh_kem') && id && getValues().is_fund;
+
                         return (
-                            <>
-                                {!isSubTask && (
-                                    <p
-                                        className={`tab ${isSelected ? 'selected' : ''}`}
-                                        style={{
-                                            zIndex: listTaskRender.length - index,
-                                            display: isSubTask ? 'none' : 'block',
-                                        }}
-                                        onClick={() => handleChangeTab(index)}
-                                        style={
-                                            isSubTask
-                                                ? styleSubTask
-                                                : {
-                                                      minWidth: 'unset',
-                                                      marginLeft: isUploadFileBudget
-                                                          ? '-4px'
-                                                          : '-1px',
-                                                  }
-                                        }
-                                    >
-                                        {t(item)}
-                                    </p>
-                                )}
-                            </>
+                            <p
+                                key={originalIndex}
+                                className={`tab ${isSelected ? 'selected' : ''}`}
+                                onClick={() => handleChangeTab(originalIndex)}
+                                style={
+                                    isSubTask
+                                        ? styleSubTask
+                                        : {
+                                              minWidth: 'unset',
+                                              marginLeft: isUploadFileBudget ? '-4px' : '-1px',
+                                              zIndex: listTaskRender.length - originalIndex,
+                                          }
+                                }
+                            >
+                                {t(item)}
+                            </p>
                         );
                     })}
             </nav>
@@ -600,7 +600,7 @@ const ListInfo = (props) => {
                     handleChangeFilterProfile={handleChangeFilterProfile}
                 />
             </div>
-            {
+            {/* {
                 <div style={{ display: isShowInfoMation }}>
                     <InfoMation
                         dataCreateProfile={dataCreateProfile}
@@ -615,7 +615,7 @@ const ListInfo = (props) => {
                         watch={watch}
                     />
                 </div>
-            }
+            } */}
             <div style={{ display: isShowTree }}>
                 <TreeBusiness
                     isDisabled={isDisabled}

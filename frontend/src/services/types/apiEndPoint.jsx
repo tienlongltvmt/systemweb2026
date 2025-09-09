@@ -192,6 +192,9 @@ export const API_DELETE_DEVICE = `${API_END_POINT}/v1/delete_device_token`;
 // select position
 export const API_GET_CONCURRENTLY_DEPARTMENT = `${API_END_POINT}/v1/get_concurrently_department`;
 export const API_POST_CONCURRENTLY_DEPARTMENT = `${API_END_POINT}/v1/post_concurrently_department`;
+
+//loai ho so
+export const API_GET_DOCUDMENT_TYPE_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 //api download file
 export const API_DOWNLOAD_ATTACH_FILE = `${API_END_POINT}/v1/download_file_in_request`;
 

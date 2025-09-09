@@ -50,7 +50,7 @@ function Additional(props) {
     }, [processWork, userProfile]);
 
     const handleSetValue = (data) => {
-        setValue('partner_department_id', data);
+        setValue('partner_department_id1', data);
     };
     return fullWidth ? (
         <Box className={classes.boxSelect}>
@@ -58,11 +58,11 @@ function Additional(props) {
                 readOnly={true}
                 label={t('phong_ban_trinh')}
                 placeholder={t('chon_phong_ban_trinh')}
-                handleChange={(event) => handleChangeFilterProfile('partner_department_id', event)}
+                handleChange={(event) => handleChangeFilterProfile('partner_department_id1', event)}
                 isSearching={isSearching}
                 control={control}
                 dataOption={isSearching ? [] : listConvertDataSearchDepartment}
-                name='partner_department_id'
+                name='partner_department_id1'
                 disabled={true}
                 isDisable={true}
             />
@@ -80,13 +80,13 @@ function Additional(props) {
                             label={t('phong_ban_trinh')}
                             placeholder={t('chon_phong_ban_trinh')}
                             handleChange={(event) =>
-                                handleChangeFilterProfile('partner_department_id', event)
+                                handleChangeFilterProfile('partner_department_id1', event)
                             }
                             // onChangeSearch={_.debounce(onChangeSearch, 100)}
                             isSearching={isSearching}
                             control={control}
                             dataOption={isSearching ? [] : listConvertDataSearchDepartment}
-                            name='partner_department_id'
+                            name='partner_department_id1'
                             disabled={true}
                             isDisable={true}
                         />
