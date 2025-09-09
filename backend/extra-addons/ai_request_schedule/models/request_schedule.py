@@ -425,6 +425,7 @@ class RequestSchedule(models.Model):
             }
             return res
         domain = self.prepare_domain_list(json_value)
+        domain = self.apply_security_rule(domain)
 
         offset = limit * (page - 1)
         # schedule_list = self.search(domain, limit=limit, offset=offset, order=sort)
