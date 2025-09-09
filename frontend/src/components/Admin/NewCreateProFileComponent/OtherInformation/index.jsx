@@ -20,6 +20,8 @@ import Fields from '../../CreateProfile/fieldArrays';
 import { getListFundCenter } from '@services/actions/fundCenter';
 import { getListCommitment } from '@services/actions/commitment';
 import { getListReason } from '@services/actions/reason';
+import Divider from '@newCommon/Divider';
+import ButtonIconText from '@commons/Button/ButtomIconText';
 
 const OtherInformation = ({
     control,
@@ -480,6 +482,24 @@ const OtherInformation = ({
                         onChangeSearch={onChangeSearch}
                         {...{ control, register, dataItem, getValues, setValue, errors }}
                     />
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>Tổng giá trị Trong ngân sách</span>
+                        <span className='normalText'>0 đ</span>
+                    </Box>
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>Tổng giá trị Ngoài ngân sách</span>
+                        <span className='normalText'>0 đ</span>
+                    </Box>
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>Tổng giá trị cần chi</span>
+                        <span className='normalText'>0 đ</span>
+                    </Box>
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>Tổng giá trị tạm ứng</span>
+                        <span className='normalText'>0 đ</span>
+                    </Box>
                 </Collapse>
             </Box>
         </Box>

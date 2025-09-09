@@ -809,9 +809,9 @@ const NewCreateProFileContainer = (props) => {
                               ...item,
                               fund_center_id: item.fund_center_id,
                               commitment_group_id: item.commitment_group_id,
-                              amount_fund: item.amount_fund,
+                              amount_fund: Number(item.amount_fund.replace(/,/g, '')) || 0,
                               residual_amount: item.residual_amount,
-                              amount_advance: item.amount_advance,
+                              amount_advance: Number(item.amount_advance.replace(/,/g, '')) || 0,
                               commitment_department_id: item.cost_department_id,
                           };
                       })

@@ -75,7 +75,6 @@ const ProfileInfomation = (props) => {
     const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
     const [checkDuplicateType, setCheckDuplicateType] = useState(null);
     // params search user
-
     //
     const dataDeadline = useSelector((state) => state.config.dataDeadline);
     const statusConfig = useSelector((state) => state.config.status);
@@ -89,7 +88,6 @@ const ProfileInfomation = (props) => {
     const detailWork = useSelector((state) => state?.work?.dataWorkDetailContent);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     const dataDetail = useSelector((state) => state?.scheduleRequest.detailSchedule);
-    const dataSearchCommon = useSelector((state) => state.common.dataSearch);
     //loai ho so
     const listDocumentType = useSelector((state) => state.department.listDocumentType);
     const listDocumentTypeConfig =
@@ -99,8 +97,6 @@ const ProfileInfomation = (props) => {
             ? convertDataList(dataSearch, false)
             : listDocumentTypeConfig;
 
-    const statusCommon = useSelector((state) => state.common.status);
-    const statusTheme = useSelector((state) => state.theme.status);
     // nhóm chức năng options
     const listService = useSelector((state) => state.config.dataConfigInfo?.list_service);
     const listConvertConfig = Array.isArray(listService) && convertDataList(listService, false);
@@ -110,8 +106,6 @@ const ProfileInfomation = (props) => {
             : listConvertConfig;
     // nhóm chủ đề options
     const listTheme = useSelector((state) => state.theme.dataListTheme);
-    const dataSearchTheme = useSelector((state) => state.theme.dataSearch) || [];
-    const listConvertDataSearchTheme = statusTheme.isGetSearch ? dataSearchTheme : listTheme;
     // nhóm loại công việc
     const listServices = useSelector((state) => state?.config?.dataServiceConfig);
     const listServiceOption = convertDataList(listServices, true);
@@ -510,7 +504,6 @@ const ProfileInfomation = (props) => {
                 const { RESULT, MESSAGE, list_user = [] } = result;
                 if (RESULT === 'SUCCESS') {
                     const newData = convertDataList(list_user, true);
-                    setDataListSearchUser(newData);
                 } else {
                     toastFail(
                         MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_lay_danh_sach_nhan_vien')
@@ -521,7 +514,6 @@ const ProfileInfomation = (props) => {
                 toastFail(t('da_co_loi_xay_ra_khi_lay_danh_sach_nhan_vien'));
             })
             .finally(() => {
-                setIsGetSearchUser(true);
                 setIsSearchingUser(false);
             });
     };
@@ -546,10 +538,8 @@ const ProfileInfomation = (props) => {
             setParamsSearchUser(payload);
         }
         if (_.isEmpty(inputValue)) {
-            setIsGetSearchUser(false);
             setIsSearchingUser(false);
             setParamsSearchUser(null);
-            setDataListSearchUser([]);
         }
     };
     useEffect(() => {
