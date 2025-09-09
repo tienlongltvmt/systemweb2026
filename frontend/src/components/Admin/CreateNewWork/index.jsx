@@ -955,6 +955,8 @@ const NewWorkComponent = (props) => {
                                                     control: (base, state) => ({
                                                         ...base,
                                                         marginTop: 12,
+                                                        borderRadius: 8,
+                                                        minHeight: 40
                                                     }),
                                                 }}
                                             />
@@ -969,7 +971,7 @@ const NewWorkComponent = (props) => {
                                                 id="type_id"
                                                 typeMenu="task"
                                                 error={_.get(errors, "type_id", "")}
-                                                textFieldStyle={{ marginTop: 12 }}
+                                                textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12}>
@@ -987,6 +989,8 @@ const NewWorkComponent = (props) => {
                                                     control: (base, state) => ({
                                                         ...base,
                                                         marginTop: 12,
+                                                        borderRadius: 8,
+                                                        minHeight: 40
                                                     }),
                                                 }}
                                             />
@@ -1036,9 +1040,9 @@ const NewWorkComponent = (props) => {
                                             <DatePickerHelper
                                                 className={classes.serviceId}
                                                 id="date_assigned"
+                                                requireSignal
                                                 require
-                                                label={t("deadline_yeu_cau")}
-                                                title={t("Deadline")}
+                                                title={t("dead_line_yeu_cau")}
                                                 placeholder={t("dd/mm/yyyy  hh:ss")}
                                                 control={control}
                                                 name="date_assigned"
@@ -1046,7 +1050,7 @@ const NewWorkComponent = (props) => {
                                                 handleChangeDate={handleChangeDeadline}
                                                 defaultValue={getValues().date_assigned}
                                                 minDate={minDeadline}
-                                                textFieldStyle={{ marginTop: 12 }}
+                                                textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1089,7 +1093,7 @@ const NewWorkComponent = (props) => {
                                                         active={true}
                                                         is_check_cms={true}
                                                         require
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Grid>
                                             )}
@@ -1129,6 +1133,8 @@ const NewWorkComponent = (props) => {
                                                         control: (base, state) => ({
                                                             ...base,
                                                             marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40
                                                         }),
                                                     }}
                                                 />
@@ -1148,6 +1154,8 @@ const NewWorkComponent = (props) => {
                                                         control: (base, state) => ({
                                                             ...base,
                                                             marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40
                                                         }),
                                                     }}
                                                 />
@@ -1186,6 +1194,7 @@ const NewWorkComponent = (props) => {
                                                         defaultValue={defaultDate}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Grid>
                                             )}

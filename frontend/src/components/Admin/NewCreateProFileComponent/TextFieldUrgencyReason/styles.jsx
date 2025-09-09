@@ -5,6 +5,7 @@ export default makeStyles((theme) => ({
             // background: "#FFFFFF",
             // border:" 1px solid #D8D8D8;",
             borderRadius: 10,
+            height: 40,
             "& input":{
                 "&::placeholder":{
                     fontStyle:'normal',
