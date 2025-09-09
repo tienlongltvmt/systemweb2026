@@ -9,8 +9,14 @@ import moment from 'moment';
 import { getAssignUserApi } from '@services/apis/user';
 import { useImperativeHandle } from 'react';
 import { useLocation } from 'react-router';
+import { makeStyles } from '@material-ui/core/styles';
+
+const useParentStyles = makeStyles(() => ({
+    label: { fontSize: 16 },
+}));
 
 const SelectUserAssignment = (props, ref) => {
+    const s = useParentStyles();
     const { filter_conditions = {}, dataOption, params = {}, ...other } = props;
     const userInfo = getUserInfoAruze();
     // data default
@@ -223,6 +229,13 @@ const SelectUserAssignment = (props, ref) => {
     return (
         <SelectFieldSearch
             {...other}
+            styles={{
+                control: (base, state) => ({
+                    ...base,
+                    marginTop: 12,
+                }),
+            }}
+            titleClassName={s.label}
             onScroll={handleScroll}
             dataOption={listOptionsUserAssign}
             onChangeSearch={_.debounce(onChangeSearchUser, 100)}

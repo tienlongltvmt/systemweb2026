@@ -13,7 +13,7 @@ const getTotalPage = (total, limit) => {
 };
 
 const NewTopicTreeSelect = (props) => {
-    const { errors, typeMenu, serviceId, name, ...rest } = props;
+    const { errors, typeMenu, serviceId, name, textFieldStyle, ...rest } = props;
     const [data, setData] = useState([]);
     const [isLoadMore, setLoadMore] = useState(false);
     const [pagination, setPagination] = useState({
@@ -119,6 +119,7 @@ const NewTopicTreeSelect = (props) => {
             isSearching={isSearch}
             onScroll={onScroll}
             isLoadMore={isLoadMore}
+            textFieldStyle={textFieldStyle}
             {...rest}
         />
     );

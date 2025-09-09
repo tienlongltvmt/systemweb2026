@@ -672,6 +672,12 @@ const NewServiceComponent = (props) => {
                                                         placeholder={t("chon_nhom_chuc_nang")}
                                                         name="service_id"
                                                         error={_.get(errors, "service_id", "")}
+                                                        styles={{
+                                                            control: (base, state) => ({
+                                                                ...base,
+                                                                marginTop: 12,
+                                                            }),
+                                                        }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -687,6 +693,7 @@ const NewServiceComponent = (props) => {
                                                         id="type_id"
                                                         typeMenu="service_desk"
                                                         error={_.get(errors, "type_id", "")}
+                                                        textFieldStyle={{ marginTop: 12 }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -707,6 +714,12 @@ const NewServiceComponent = (props) => {
                                                         placeholder={t("chon_loai_cong_viec")}
                                                         name="category_id"
                                                         error={_.get(errors, "category_id", "")}
+                                                        styles={{
+                                                            control: (base, state) => ({
+                                                                ...base,
+                                                                marginTop: 12,
+                                                            }),
+                                                        }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -777,6 +790,7 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, "date_assigned", "")}
                                                         minDate={minDeadline}
                                                         defaultValue={getValues().date_assigned}
+                                                        textFieldStyle={{ marginTop: 12 }}
                                                     />
                                                 </Box>
                                             </Grid>

@@ -951,6 +951,12 @@ const NewWorkComponent = (props) => {
                                                 dataOption={listConvertDataSearchService}
                                                 name="service_id"
                                                 error={_.get(errors, "service_id", "")}
+                                                styles={{
+                                                    control: (base, state) => ({
+                                                        ...base,
+                                                        marginTop: 12,
+                                                    }),
+                                                }}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12}>
@@ -963,6 +969,7 @@ const NewWorkComponent = (props) => {
                                                 id="type_id"
                                                 typeMenu="task"
                                                 error={_.get(errors, "type_id", "")}
+                                                textFieldStyle={{ marginTop: 12 }}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12}>
@@ -976,6 +983,12 @@ const NewWorkComponent = (props) => {
                                                 dataOption={listConvertDataSearchCategory}
                                                 name="category_id"
                                                 error={_.get(errors, "category_id", "")}
+                                                styles={{
+                                                    control: (base, state) => ({
+                                                        ...base,
+                                                        marginTop: 12,
+                                                    }),
+                                                }}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1033,6 +1046,7 @@ const NewWorkComponent = (props) => {
                                                 handleChangeDate={handleChangeDeadline}
                                                 defaultValue={getValues().date_assigned}
                                                 minDate={minDeadline}
+                                                textFieldStyle={{ marginTop: 12 }}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1075,6 +1089,7 @@ const NewWorkComponent = (props) => {
                                                         active={true}
                                                         is_check_cms={true}
                                                         require
+                                                        textFieldStyle={{ marginTop: 12 }}
                                                     />
                                                 </Grid>
                                             )}
@@ -1110,6 +1125,12 @@ const NewWorkComponent = (props) => {
                                                     name="partner_department_id"
                                                     error={_.get(errors, "partner_department_id", "")}
                                                     dataOption={listConvertDataSearchDepartment}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                        }),
+                                                    }}
                                                 />
                                             </Grid>
                                             <Grid item xs={12} md={6}>
@@ -1123,6 +1144,12 @@ const NewWorkComponent = (props) => {
                                                     name="s_user_id"
                                                     error={_.get(errors, "s_user_id", "")}
                                                     dataOption={dataOptionUsers}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                        }),
+                                                    }}
                                                 />
                                             </Grid>
                                         </Grid>
