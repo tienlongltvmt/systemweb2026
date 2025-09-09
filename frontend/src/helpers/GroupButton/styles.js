@@ -43,7 +43,8 @@ export const styles = {
     ...styleButtonCommon,
     color: colors.blueActive,
     backgroundColor: colors.white,
-    border: '1px solid #75A7FB',
+    border: 'unset',
+    width: 110
   },
   buttonDeleteProject: {
     ...styleButtonCommon,
@@ -141,9 +142,12 @@ export const styles = {
   },
   titleDownload: {
     ...titleStyles,
-    color: '#7791e0',
+    color: '#005FAF',
     width: 100,
     textDecoration: 'auto',
+    fontWeight: 400,
+    lineHeight: '150%',
+    marginLeft: '-6px'
   },
   titleDeleteProject: {
     ...titleStyles,
@@ -157,6 +161,7 @@ export const styles = {
     fontSize: 16,
     fontWeight: 600,
     lineHeight: '24px',
+    marginLeft: '10px'
   },
   titleActive: {
     ...titleStyles,
