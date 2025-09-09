@@ -17,6 +17,7 @@ import clsx from 'clsx';
 import { CircularProgress, Typography, withStyles } from '@material-ui/core';
 import { PageContentContext } from '@commons/PageComponent';
 import './style.scss';
+import icons from '@assets/icon';
 
 const StickyTableCell = withStyles((theme) => ({
     head: {
@@ -25,7 +26,7 @@ const StickyTableCell = withStyles((theme) => ({
         zIndex: theme.zIndex.appBar + 2,
     },
     body: {
-        borderBottom: '1px solid #DDDDDD !important',
+        borderBottom: 'none !important',
         backgroundColor: 'inherit',
         minWidth: 50,
         right: 0,
@@ -198,7 +199,21 @@ const CustomizedTable = (props) => {
     };
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
-            <TableContainer component={Paper} style={{ height: !isLoading && heightTabel }}>
+            <TableContainer 
+                component={Paper} 
+                style={{ height: !isLoading && heightTabel, border: 'none' }}
+                sx={{
+                    border: 'none !important',
+                    outline: 'none !important',
+                    boxShadow: 'none !important',
+                    '& *': {
+                        borderLeft: 'none !important',
+                        border: 'none !important',
+                        outline: 'none !important',
+                        boxShadow: 'none !important',
+                    }
+                }}
+            >
                 <Table
                     className={'table'}
                     sx={{ minWidth: 750 }}
@@ -265,11 +280,18 @@ const CustomizedTable = (props) => {
                                                     </TableCell>
                                                 )}
                                                 {isHasCheckbox ? (
-                                                    <TableCell>
+                                                    <TableCell width="56px" 
+                                                        align="center"
+                                                        style={{ padding: '8px 4px' }}>
                                                         <Checkbox
-                                                            color="primary"
                                                             checked={isSelected}
                                                             onClick={() => handleSelected(row)}
+                                                            icon={<span className="cbx" />}
+                                                            checkedIcon={(
+                                                                <span className="cbx cbx--checked">
+                                                                    <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                                </span>
+                                                            )}
                                                         />
                                                     </TableCell>
                                                 ) : null}
@@ -332,7 +354,10 @@ const CustomizedTable = (props) => {
                                                                         )
                                                                     ) : (
                                                                         <Typography
-                                                                            style={{ fontSize: 14 }}
+                                                                            style={{
+                                                                                fontSize: 14,
+                                                                                fontWeight: 500,
+                                                                            }}
                                                                         >
                                                                             {handleShowData(
                                                                                 row[key],
@@ -373,13 +398,20 @@ const CustomizedTable = (props) => {
                                                               {/* default collapse column */}
                                                               <TableCell></TableCell>
                                                               {isHasCheckbox ? (
-                                                                  <TableCell>
+                                                                  <TableCell width="56px" 
+                                                                      align="center"
+                                                                      style={{ padding: '8px 4px' }}>
                                                                       <Checkbox
-                                                                          color="primary"
                                                                           checked={isChildSelected}
                                                                           onClick={() =>
                                                                               handleSelected(child)
                                                                           }
+                                                                          icon={<span className="cbx" />}
+                                                                          checkedIcon={(
+                                                                              <span className="cbx cbx--checked">
+                                                                                  <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                                              </span>
+                                                                          )}
                                                                       />
                                                                   </TableCell>
                                                               ) : null}
@@ -448,6 +480,7 @@ const CustomizedTable = (props) => {
                                                                               <Typography
                                                                                   style={{
                                                                                       fontSize: 14,
+                                                                                      fontWeight: 500,
                                                                                   }}
                                                                               >
                                                                                   {handleShowData(

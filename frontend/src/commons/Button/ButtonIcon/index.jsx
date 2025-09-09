@@ -5,15 +5,16 @@ import { Button, Tooltip } from '@material-ui/core';
 
 const ButtonIcon = (props) => {
     const { iconSvg, onClick, titleTooltip, type,
-        iconStyles, buttonStyles // Neu can style lai
+        iconStyles, buttonStyles, total // Neu can style lai
     } = props;
     const classes = useStyles();
     return (
-        <Tooltip title={titleTooltip}>
+        <Tooltip title={titleTooltip} placement='bottom-end'>
             <Button classes={{root: classes.widthBtn}}
                 onClick={onClick}
                 style={buttonStyles}>
                 <img style={iconStyles} src={iconSvg} />
+                {total && <span className={classes.subElm}>{total}</span>}
             </Button>
         </Tooltip>
     );

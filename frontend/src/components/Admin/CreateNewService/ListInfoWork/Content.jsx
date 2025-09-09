@@ -46,8 +46,6 @@ const Content = (props) => {
               <TinyMCEFieldCustom
                 idError="request_text"
                 handleOnChange={handleOnChangeText}
-                require
-                title={t('mo_ta_dich_vu_ho_tro')}
                 placeholder={t('them_mo_ta')}
                 control={control}
                 multiline

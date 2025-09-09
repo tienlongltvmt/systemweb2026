@@ -84,7 +84,7 @@ const TextFieldCustom = (props) => {
                 require ? (
                     <Box display='flex' style={{ justifyContent: 'space-between' }}>
                         <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={clsx(classes.titleVertical, 'custom-title-style')}>{title}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             &nbsp;
                             {isSuggest && (
@@ -115,7 +115,7 @@ const TextFieldCustom = (props) => {
                         }}
                     >
                         <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={clsx(classes.titleVertical, 'custom-title-style')}>{title}</Typography>
                             &nbsp;
                             {isSuggest && (
                                 <Tooltip title={titleSuggest} arrow placement='top'>
@@ -148,7 +148,7 @@ const TextFieldCustom = (props) => {
                 // required={require}  error please fill out this field
                 disabled={disabled}
                 className={clsx(
-                    classes.contentInput,
+                    classes.contentInput, 'custom-textfield-style',
                     { [classes.contentInputError]: !disabled && isError },
                     { [classes.contentInputDisable]: disabled },
                     { [classes.clearBorder]: noBorder },
@@ -193,4 +193,4 @@ const styleTextError = {
     color: '#F64E60',
 };
 const styleImg = { width: 16, height: 16, marginBottom: 2 };
-const styleDivTitle = { display: 'flex', alignItems: 'center' };
+const styleDivTitle = { display: 'flex', alignItems: 'center', marginBottom: 12 };

@@ -11,7 +11,7 @@ export default makeStyles((theme) => ({
             borderRadius: 10,
         },
         '& .MuiTableContainer-root': {
-            borderRadius: 10,
+            borderRadius: 0,
             overflowX: 'auto',
             overflowY: 'auto',
         },
@@ -21,16 +21,14 @@ export default makeStyles((theme) => ({
     },
     TableHead: {
         '& .MuiTableCell-root': {
-            textTransform: 'uppercase',
-            background: '#F9F1DA',
-            borderBottom: '1px solid #DDDDDD !important',
+            background: '#F2F6FA',
+            borderBottom: 'none !important',
             fontStyle: 'normal',
             fontWeight: '600',
-            fontSize: '12px',
+            fontSize: '14px',
             lineHeight: '14px',
-            color: '#794F20',
-            padding: 0,
-            height: 40,
+            color: '#151515',
+            height: 56,
             padding: '0 16px',
             borderRight: ' 1px solid #FFFFFF',
             // "&:last-child": {
@@ -41,32 +39,68 @@ export default makeStyles((theme) => ({
             //     borderRadius: "10px 0 0 0"
             //   }
         },
-        '& .MuiCheckbox-indeterminate': {
-            color: '#4F4F4F !important',
+        '& .MuiTableCell-root .MuiCheckbox-root': {
+            padding: 2,
+        },
+        '& .MuiTableCell-root .cbx': {
+            width: 22,
+            height: 22,
+            boxSizing: 'border-box',
+            borderRadius: 8,
+            background: '#fff',
+            border: '1px solid #E3E3E3',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 16,
+        },
+        '& .MuiTableCell-root .cbx--checked': {
+            background: '#fff',
+            borderColor: '#005FAF',
+            color: '#005FAF', // màu của CheckIcon
         },
     },
     cellTableSort: {
         '& .MuiTypography-root': {
-            textTransform: 'uppercase',
-            background: '#F9F1DA',
+            background: '#F2F6FA',
             fontStyle: 'normal',
             fontWeight: '600',
-            fontSize: '12px',
+            fontSize: '14px',
             lineHeight: '14px',
-            color: '#794F20',
+            color: '#151515',
         },
     },
     TableBody: {
         '& .MuiTableCell-root': {
-            borderBottom: '1px solid #DDDDDD !important',
+            borderBottom: 'none !important',
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontSize: '14px',
-            lineHeight: '20px',
-            color: '#393A5C',
-            height: 44,
+            lineHeight: '1.5',
+            color: '#151515',
+            height: 60,
             zIndex: '1 !important',
             // hidden body if scroll
+        },
+        '& .MuiTableCell-root .MuiCheckbox-root': {
+            padding: 2,
+        },
+        '& .MuiTableCell-root .cbx': {
+            width: 22,
+            height: 22,
+            boxSizing: 'border-box',
+            borderRadius: 8,
+            background: '#fff',
+            border: '1px solid #E3E3E3',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            fontSize: 16,
+        },
+        '& .MuiTableCell-root .cbx--checked': {
+            background: '#fff',
+            borderColor: '#005FAF',
+            color: '#005FAF',
         },
     },
     tableCell: {
@@ -79,9 +113,8 @@ export default makeStyles((theme) => ({
         padding: 0,
     },
     selectedRow: {
-        background: '#D8D8D8',
-        border: '1px solid #E5EAED',
-        boxShadow: '0px 2px 4px rgba(17, 41, 63, 0.32)',
+        background: '#EAEBEE',
+        border: '1px dashed #E3E3E3',
         '& .MuiTableCell-root': {
             fontFamily: 'Roboto',
             color: '#222222',
@@ -92,24 +125,24 @@ export default makeStyles((theme) => ({
     },
     tableRow: {
         '&:hover': {
-            backgroundColor: '#ECECEC !important',
+            backgroundColor: '#FFEDED !important',
         },
         '& .MuiTableCell-root': {
-            padding: '4px 16px',
+            padding: '10px 16px',
         },
     },
     tableRowChild: {
         '&:hover': {
-            backgroundColor: '#F4F4F4 !important',
+            backgroundColor: '#F2F6FA !important',
         },
         '& .MuiTableCell-root': {
-            padding: '4px 16px',
+            padding: '10px 16px',
         },
     },
     evenRow: {
         '& .MuiTableCell-root': {
             background: '#F4F4F4',
-            borderBottom: '1px solid #DDDDDD',
+            borderBottom: 'none',
         },
     },
 }));

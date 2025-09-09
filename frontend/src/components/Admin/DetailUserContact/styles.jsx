@@ -56,6 +56,11 @@ export default makeStyles((theme) => ({
         },
     },
     customSelectPosition: {
+        width: 310,
+        [theme.breakpoints.down('855')]: {
+            width: 220,
+        },
+        height: 44,
         '& .MuiSelect-select': {
             fontSize: '14px',
             backgroundColor: '#fff',
@@ -72,6 +77,18 @@ export default makeStyles((theme) => ({
         '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
             borderColor: '#1976d2',
         },
+    },
+    truncateText: {
+        display: 'block',
+        maxWidth: '100%',
+        overflow: 'hidden',
+        whiteSpace: 'nowrap',
+        textOverflow: 'ellipsis',
+    },
+    wrapText: {
+        whiteSpace: 'normal',
+        wordBreak: 'break-word',
+        lineHeight: 1.4,
     },
     arrowDown: {
         width: '9px',
@@ -93,6 +110,7 @@ export default makeStyles((theme) => ({
         gap: '8px',
         backgroundColor: '#005FAF',
         color: '#fff',
+        height: 44,
         borderRadius: '28px',
         padding: '10px 20px',
         textTransform: 'none',
@@ -131,10 +149,12 @@ export default makeStyles((theme) => ({
         flexDirection: 'column',
         maxHeight: '62vh',
         overflowY: 'auto',
+        minWidth: '50vh',
         [theme.breakpoints.down('1280')]: {
             overflowY: 'hidden',
+            minWidth: 0,
+            maxHeight: '100%',
         },
-        minWidth: '50vh',
     },
     infoCard: {
         backgroundColor: '#FFFFFF',
@@ -175,5 +195,12 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
         whiteSpace: 'nowrap',
         width: 'fit-content',
-    }
+    },
+    emailText: {
+        fontSize: 14,
+        color: '#1976d2',
+        textDecoration: 'none',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+    },
 }));

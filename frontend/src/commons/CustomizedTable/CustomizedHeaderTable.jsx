@@ -9,6 +9,7 @@ import { Typography } from '@material-ui/core';
 import clsx from 'clsx';
 import './style.scss';
 import { useTranslation } from 'react-i18next';
+import icons from '@assets/icon';
 
 const CustomizedHeaderTable = (props) => {
     const {
@@ -82,15 +83,27 @@ const CustomizedHeaderTable = (props) => {
             <TableRow>
                 {isHasChildren && <TableCell width="50px">{/* collapse to do */}</TableCell>}
                 {isHasCheckbox ? (
-                    <TableCell width="80px">
+                    <TableCell width="56px" 
+                        align="center"
+                        style={{ padding: '8px 4px' }}>
                         <Checkbox
-                            color="primary"
                             indeterminate={numSelected > 0 && numSelected < numRows}
                             checked={numRows > 0 && numSelected === numRows}
                             onChange={handleSelectAllClick}
                             inputProps={{
                                 'aria-label': 'select all desserts',
                             }}
+                            icon={<span className="cbx" />}
+                            checkedIcon={(
+                                <span className="cbx cbx--checked">
+                                    <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                </span>
+                            )}
+                            indeterminateIcon={(
+                                <span className="cbx cbx--checked">
+                                    <img src={icons.minusPrimary} alt="minusPrimary"/>
+                                </span>
+                            )}
                         />
                     </TableCell>
                 ) : null}

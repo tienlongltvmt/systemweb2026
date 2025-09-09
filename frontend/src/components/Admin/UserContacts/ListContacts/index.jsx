@@ -5,7 +5,6 @@ import icons from '@assets/icon';
 import images from '@assets/images';
 import { getAvatarUrl } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { LinkOutlook } from '@components/Admin/DetailUserContact';
 import Button from '@newCommon/Button';
 
 const ListContacts = (props) => {
@@ -97,7 +96,7 @@ const CardItemView = (props) => {
                 </Typography>
                 <Box className={classes.emailRow}>
                     <img src={icons.mail2} alt="" className={classes.iconMail} />
-                    <LinkOutlook email={work_email} />
+                    <Typography className={classes.emailText}>{work_email}</Typography>
                 </Box>
             </Box>
         </Box>

@@ -21,8 +21,6 @@ function UserDepartment(props) {
     }, []);
 
     const handleClick = (department) => {
-        handleReset(department);
-
         const newDepartment = department && department.id ? department : null;
 
         const payload = {
@@ -32,8 +30,8 @@ function UserDepartment(props) {
                 params: {
                     ...dataFilter.data.params,
                     filter_conditions: {
+                        ...dataFilter.data.params.filter_conditions,
                         department_id: newDepartment ? newDepartment.id : '',
-                        job_id: '',
                     },
                     page: 1
                 },
@@ -46,22 +44,6 @@ function UserDepartment(props) {
         setValue('department_id', newDepartment);
         setObjDepartment(newDepartment);
         setChangeDepartment(newDepartment);
-    };
-
-    const handleReset = (department) => {
-        if (department) {
-            reset({
-                keyword: '',
-                department_id: department,
-                job_id: '',
-            });
-        } else {
-            reset({
-                keyword: '',
-                department_id: '',
-                job_id: '',
-            });
-        }
     };
 
     const tabs = [
@@ -82,7 +64,7 @@ function UserDepartment(props) {
     ];
 
     return (
-        <Box display="flex" flexWrap="wrap">
+        <Box style={{ display:'flex', flexWrap:'wrap', gap:40 }}>
             {tabs.map((tab) => {
                 const isActive =
                     (objDepartment && tab.value && objDepartment.id === tab.value.id) ||

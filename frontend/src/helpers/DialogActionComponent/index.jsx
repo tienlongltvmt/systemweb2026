@@ -1,5 +1,5 @@
 import React, { forwardRef, useRef, useEffect } from "react";
-import Button from "@material-ui/core/Button";
+import Button from '@newCommon/Button';
 import Dialog from "@material-ui/core/Dialog";
 import DialogActions from "@material-ui/core/DialogActions";
 import DialogContent from "@material-ui/core/DialogContent";
@@ -159,6 +159,7 @@ const DiaLogActionComponent = (props, ref) => {
     if(showPrivate && fileWFPrivateErrors?.length > 0) {
       return setError("errorFile",{ type:"manual",message:t('vui_long_xoa_file_loi')})
     }
+    console.log('value click save reassign ==> ', value);
       handleAction(
         {
           ...value,
@@ -349,26 +350,30 @@ const DiaLogActionComponent = (props, ref) => {
                       {_.get(errors,'errorFile',false) && _.get(errors,'errorFile',false).message}
             </FormHelperText>
           </DialogContent>
-          <DialogActions>
+          <DialogActions className={classes.boxButtonAction}>
           {
-            btnLeft && 
-            <Button
-            onClick={onVisible}
-            className={classes.buttonCancel}
-            variant="contained"
-          >
-            {titleButtonLeft || t('huy')}
-          </Button>
+            btnLeft &&
+              <Button size='small'
+                      variant='outline'
+                      width={120}
+                      height={44}
+                      onClick={onVisible}
+              >
+                  <p className={classes.textButton}>{titleButtonLeft || t('huy')}</p>
+              </Button>
           }
           {
             btnRight &&
-            <button
-            className={classes.buttonSave}
-            type={isNotSubmit ? "button" : "submit"}
-            onClick={() => handleClickSaveNotSubmit()}
-          >
-            {titleButtonRight || t('luu')}
-          </button>
+              <Button
+                  type={isNotSubmit ? 'button' : 'submit'}
+                  size='small'
+                  width={120}
+                  height={44}
+                  backgroundColor={'#005FAF'}
+                  onClick={() => handleClickSaveNotSubmit()}
+              >
+                  <p className={classes.textButton}>{titleButtonRight || t('luu')}</p>
+              </Button>
           }          
           </DialogActions>
         </form>

@@ -45,6 +45,8 @@ function SelectFieldDefault(props) {
         isLoading,
         isMulti,
         onScroll,
+
+        styles = {},
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -188,13 +190,13 @@ function SelectFieldDefault(props) {
                             })}
                         >
                             <Box display='flex'>
-                                <Typography className={classes.title}>{label}</Typography>
+                                <Typography className={clsx(classes.title, 'custom-title-style')}>{label}</Typography>
                                 <Typography className={classes.required}> &nbsp;*</Typography>
                             </Box>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={classes.title}>{label}</Typography>
+                        <Typography className={clsx(classes.title, 'custom-title-style')}>{label}</Typography>
                     )
                 ) : null}
 
@@ -216,7 +218,7 @@ function SelectFieldDefault(props) {
                     options={isSearching ? [] : dataOption}
                     onInputChange={handleInputChange}
                     classNamePrefix='select'
-                    styles={customStyles}
+                    styles={{ ...customStyles, ...styles }}
                     autosize
                     menuShouldBlockScroll
                     menuPosition={menuPosition ? menuPosition : false}

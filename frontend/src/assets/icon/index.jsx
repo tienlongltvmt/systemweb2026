@@ -241,6 +241,10 @@ import flag_cancel from '@assets/icon/flag_cancel.svg';
 import flag_reject from '@assets/icon/flag_reject.svg';
 import closed from '@assets/icon/closed.svg';
 import started from '@assets/icon/started.svg';
+import approved_request_request from '@assets/icon/approved_request_request.svg';
+import refuse_request_request from '@assets/icon/refuse_request_request.svg';
+import save_request_request from '@assets/icon/save_request_request.svg';
+import refuse_after_approved_request_request from '@assets/icon/refuse_after_approved_request_request.svg';
 import waiting_done from '@assets/icon/waiting_done.svg';
 import TrashCmsReturn from '@assets/icon/TrashCmsReturn.svg';
 import EmptyListReturn from '@assets/icon/EmptyListReturn.svg';
@@ -325,8 +329,24 @@ import DownloadGrayFile from '@assets/icon/DownloadGrayFile.svg';
 import pdfIcon from '@assets/icon/pdfIcon.svg';
 import imgIcon from '@assets/icon/imgIcon.svg';
 import notFoundFileIcon from '@assets/icon/notFoundFileIcon.svg';
+import arrowRefresh from '@assets/icon/arrowRefresh.svg';
+import checkedPrimary from '@assets/icon/checkedPrimary.svg';
+import minusPrimary from '@assets/icon/minusPrimary.svg';
+import starPrimaryChecked from '@assets/icon/starPrimaryChecked.svg';
+import starPrimaryUnChecked from '@assets/icon/starPrimaryUnChecked.svg';
+import lowUrgency from '@assets/icon/lowUrgency.svg';
+import normalUrgency from '@assets/icon/normalUrgency.svg';
+import highUrgency from '@assets/icon/highUrgency.svg';
+import veryHighUrgency from '@assets/icon/veryHighUrgency.svg';
+import iconFilterHl from '@assets/icon/filter-hl.svg';
+import iconFileXcel from '@assets/icon/file-xcel.svg';
+import iconImportant from '@assets/icon/important.svg';
 
 const icons = {
+    iconFilterHl,
+    iconFileXcel,
+    iconImportant,
+    
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,
@@ -576,6 +596,10 @@ const icons = {
     flag_reject,
     closed,
     started,
+    approved_request_request,
+    refuse_request_request,
+    save_request_request,
+    refuse_after_approved_request_request,
     waiting_done,
     TrashCmsReturn,
     EmptyListReturn,
@@ -647,6 +671,15 @@ const icons = {
     pdfIcon,
     imgIcon,
     notFoundFileIcon,
+    arrowRefresh,
+    checkedPrimary,
+    minusPrimary,
+    starPrimaryChecked,
+    starPrimaryUnChecked,
+    lowUrgency,
+    normalUrgency,
+    highUrgency,
+    veryHighUrgency
 };
 
 export default icons;

@@ -23,10 +23,10 @@ export default makeStyles((theme) => ({
     },
     blockHeader: {
         padding: ' 0px 15px 21px 15px',
-        borderBottom: '1px solid #E6E8EC',
+        // borderBottom: '1px solid #E6E8EC',
     },
     blockHeaderNoPadding: {
-        padding: '0px 0px 8px 0px',
+        padding: '0px 0px 0px 0px',
     },
     blockHeaderCenter: {},
     linkHelper: {

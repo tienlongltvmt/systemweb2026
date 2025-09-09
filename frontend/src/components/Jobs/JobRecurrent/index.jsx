@@ -15,6 +15,8 @@ import { useHistory } from "react-router";
 import { PATH_ROUTE } from "@constants/pathRoute";
 import { getPropertyByPath, handleSetListColumnChecked } from "@constants/shared";
 import { useTranslation } from "react-i18next";
+import Footer from '@components/Footer';
+
 
 const JobRecurrent = props => {
     const history = useHistory();
@@ -30,7 +32,7 @@ const JobRecurrent = props => {
     const property = getPropertyByPath()
     const defaultColumnChecked = getListColumnSelectedDefault();
     const colIds = columns.map(val => val.id);
-    const [checkedColumns, setCheckedColumns] = React.useState(defaultColumnChecked[property] ? defaultColumnChecked[property] : colIds);
+    const [checkedColumns, setCheckedColumns] = React.useState(defaultColumnChecked[property] ? [...defaultColumnChecked[property], 12, 13, 14, 15] : colIds);
     //Table
     const [dataSource, setDataSource] = useState([]);
     const [selected, setSelected] = useState([]);
@@ -112,6 +114,7 @@ const JobRecurrent = props => {
             limit: limit,
             page: page,
             sort: order ? `${orderBy} ${order}` : "create_date desc",
+            get_avatar: true,
             sort_by: orderBy ? orderBy : undefined,
         }
         getListScheduleRequest(param).then(response => {
@@ -135,7 +138,7 @@ const JobRecurrent = props => {
         <>
             <PageComponent
                 showHeader
-                headerTitle={t('cong_viec_dinh_ky')}
+                // headerTitle={t('cong_viec_dinh_ky')}
                 showFilter
                 filter={<FilterJobRecurrent
                     checkedOptionFilter={checkedOptionFilter}
@@ -151,6 +154,7 @@ const JobRecurrent = props => {
                         handExportExcell={handExportExcell}
                         checkedColumns={checkedColumns}
                         setCheckedColumns={setCheckedColumns}
+                        total={total}
                     />}
                 showFooter
                 footer={
@@ -167,7 +171,7 @@ const JobRecurrent = props => {
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
-                    isHasCheckbox={false}
+                    isHasCheckbox={true}
                     selected={selected}
                     setSelected={setSelected}
                     order={order}
@@ -175,6 +179,7 @@ const JobRecurrent = props => {
                     setOrderBy={setOrderBy}
                     setOrder={setOrder} />
             </PageComponent>
+            
         </>
     )
 }

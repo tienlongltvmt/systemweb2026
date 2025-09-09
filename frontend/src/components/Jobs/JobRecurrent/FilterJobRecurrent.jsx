@@ -1,49 +1,27 @@
 import icons from "@assets/icon";
 import ButtonContainer from "@commons/Button/ButtonContainer";
 import ButtonIcon from "@commons/Button/ButtonIcon";
+import Button from '@newCommon/Button';
 import InputSearchComponent from "@commons/InputSearchComponent";
-import { RangeDateCustomize } from "@commons/RangeDateSelect";
+import { RangeDatePicker } from "@commons/ReangeDatePicker";
 import SelectFieldSearch from "@commons/SelectFieldSearch";
 import { getUserInfoAruze } from '@commons/storage';
-import TextFieldDefault from "@commons/TextFieldDefault";
 import { convertDataListDescription } from "@constants/shared";
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, Checkbox, Grid, Typography } from '@material-ui/core';
-import List from '@mui/material/List';
-import ListItem from '@mui/material/ListItem';
-import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
-import ListItemText from '@mui/material/ListItemText';
-import Popover from '@mui/material/Popover';
+import { Box, Grid, Typography } from '@material-ui/core';
+import Popover from '@newCommon/Popover';
 import { getListDepartmentApi } from "@services/apis/department";
 import { searchApi } from "@services/apis/search";
 import { getListCategoryV2 } from "@services/apis/workflow";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from 'react-hook-form';
 import { useTranslation } from "react-i18next";
-import { importantOptions, primitiOptions } from "../JobLookup/FilterJobLookup";
 import useStyles from './styles';
+import {
+    importantOptions
+} from '@constants/options';
+import { commonApi } from "@services/apis/common";
 
-const filterValue = {
-    primity: 1,
-    time: 2,
-    department: 3
-}
-
-const filterOptions = [
-    {
-        id: filterValue.primity,
-        label: 'muc_do_uu_tien'
-    },
-    {
-        id: filterValue.time,
-        label: 'thoi_gian'
-    },
-    {
-        id: filterValue.department,
-        label: 'phong_ban_xu_ly'
-    }
-]
 
 const FilterJobRecurrent = props => {
     const { setCheckedOptionFilter, checkedOptionFilter, handSearch, filterCondition, setFilterCondition } = props;
@@ -62,30 +40,42 @@ const FilterJobRecurrent = props => {
     const [workType, setWorkType] = useState('');
     const [createDate, setCreateDate] = useState([]);
     const [criticalLevel, setCriticalLevel] = useState('');
-    const [primity, setPrimity] = useState('');
     const [department, setDepartment] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [departmentsSearch, setDepartmentsSearch] = useState([]);
     const [works, setWorks] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
+    const [usersData, setUsersData] = useState([]);
+    const [createUsersData, setCreateUsersData] = useState([]);
+    const [implement, setimplement] = useState('');
+    const [effectiveDate, setEffectiveDate] = useState([]);
+    const [createUser, setCreateUser] = useState([]);
+    const [departmentImplement, setDepartmentImplement] = useState([]);
 
     useEffect(() => {
         const condition = {
             keyword: contentSearch,
             default_impact: criticalLevel ? criticalLevel.key : undefined,
-            default_urgency: primity ? primity.key : undefined,
             from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
+            to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
+            // effective date range for recurrent jobs
+            effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
+            effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
             department_id: department ? department.id : undefined,
+            user_id: implement ? implement.id : undefined,
+            create_uid: createUser ? createUser.id : undefined,
+            assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
+                ? departmentImplement.map(d => d.id)
+                : (department && department.id ? [department.id] : undefined),
             value: {
                 type_menu: workType ? workType.id : undefined,
                 filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
-                filter_domain_urgency_id: primity ? primity.key : undefined,
                 filter_processing_department_id: department ? department.id : undefined,
             },
             category_id: workType ? workType.id : undefined,
         }
         setFilterCondition(condition);
-    }, [contentSearch, criticalLevel, workType, createDate, primity, department])
+    }, [contentSearch, criticalLevel, workType, createDate, effectiveDate, implement, createUser, department, departmentImplement])
 
 
     // Lấy thông tin 
@@ -111,13 +101,135 @@ const FilterJobRecurrent = props => {
         })
     }, [])
 
+    // Lấy thông tin dự án, user
+    useEffect(() => {
+        const payloadUsers = {
+            data: {
+                login: userInfo.login,
+                params: {
+                    limit: 100,
+                    page: 1
+                },
+            },
+            key: "res.users",
+            method: "get_users",
+        }
+        commonApi(payloadUsers).then(res => {
+            const lstUsers = res.data.result.DATA.records.map(val => {
+                const temp = {
+                    id: val.id,
+                    value: val.id,
+                    label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name
+                }
+                return temp;
+            });
+            setUsersData(lstUsers);
+            setCreateUsersData(lstUsers);
+        })
+    }, [])
+
     const hanchangeRangeCreateDate = (key, value) => {
         if (value && value.length === 2) setCreateDate([`${value[0].format('YYYY-MM-DD')}`, `${value[1].format('YYYY-MM-DD')}`]);
         else setCreateDate([])
     }
 
     const onChangeSearch = ({ fieldName, inputValue }) => {
-        if (fieldName === 'department' && !_.isEmpty(String(inputValue))) {
+        if (fieldName === 'implement' && !_.isEmpty(String(inputValue))) {
+            setIsSearching(true);
+            const payloadUsers = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        name: inputValue,
+                        limit: 50,
+                        page: 1
+                    },
+                },
+                key: 'res.users',
+                method: 'get_users',
+            };
+            commonApi(payloadUsers).then(res => {
+                const lstUsers = res.data.result.DATA.records.map(val => {
+                    const temp = {
+                        id: val.id,
+                        value: val.id,
+                        label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name
+                    };
+                    return temp;
+                });
+                setUsersData(lstUsers);
+                
+                // Auto-select if only 1 result found
+                if (lstUsers.length === 1) {
+                    setimplement(lstUsers[0]);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+            })
+            .finally(() => {
+                setIsSearching(false);
+            });
+        }
+        if (fieldName === 'createUser' && !_.isEmpty(String(inputValue))) {
+            setIsSearching(true);
+            const payloadUsers = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        name: inputValue,
+                        limit: 50,
+                        page: 1
+                    },
+                },
+                key: 'res.users',
+                method: 'get_users',
+            };
+            commonApi(payloadUsers).then(res => {
+                const lstUsers = res.data.result.DATA.records.map(val => {
+                    const temp = {
+                        id: val.id,
+                        value: val.id,
+                        label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name
+                    };
+                    return temp;
+                });
+                setCreateUsersData(lstUsers);
+                
+                // Auto-select if only 1 result found
+                if (lstUsers.length === 1) {
+                    setCreateUser(lstUsers[0]);
+                }
+            })
+            .catch(err => {
+                console.error(err);
+            })
+            .finally(() => {
+                setIsSearching(false);
+            });
+        }
+        if (fieldName === 'departmentImplement' && !_.isEmpty(String(inputValue))) {
+            setIsSearching(true);
+            const param = {
+                key_word: inputValue,
+                limit: 20,
+                login: userInfo.login,
+                model: "hr.department",
+                page: 1
+            }
+            searchApi(param).then(res => {
+                const result = res?.data?.result;
+                if (result.RESULT === "SUCCESS") {
+                    setDepartmentImplement(convertDataListDescription(result.list_result))
+                }
+            }).catch(err => {
+                console.error(err)
+            })
+            .finally(() => {
+                setIsSearching(false)
+            })
+        }
+        if ((fieldName === 'department' || fieldName === 'departmentImplement') && !_.isEmpty(String(inputValue))) {
             setIsSearching(true);
             const param = {
                 key_word: inputValue,
@@ -141,75 +253,162 @@ const FilterJobRecurrent = props => {
         if (_.isEmpty(String(inputValue))) {
             setDepartmentsSearch([]);
             setIsSearching(false);
+            // Reset users data to original list when search is cleared
+            if (fieldName === 'implement') {
+                setUsersData(createUsersData);
+            }
+            if (fieldName === 'createUser') {
+                setCreateUsersData(createUsersData);
+            }
         }
     }
 
     const listDepartment = departmentsSearch && departmentsSearch.length > 0 ? departmentsSearch : departments;
     /////////////////////////////////////////////////Popover bộ lọc
     const [anchorEl, setAnchorEl] = React.useState(null);
+    const groupInputRef = useRef(null);
+    const [groupWidth, setGroupWidth] = useState(undefined);
 
     const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
+        // anchor to groupInput container instead of the icon button
+        const el = groupInputRef.current;
+        if (el) {
+            setAnchorEl(el);
+            const width = el.getBoundingClientRect().width;
+            setGroupWidth(Math.max(300, Math.floor(width)));
+        }
     };
+
+    // keep popover width in sync with anchor element and window resize
+    useEffect(() => {
+        if (!open) return;
+        const el = groupInputRef.current;
+        if (!el) return;
+
+        const computeWidth = () => {
+            const rect = el.getBoundingClientRect();
+            const style = window.getComputedStyle(el);
+            const gap = parseFloat(style.columnGap || style.gap || '0');
+            const paddingLeft = parseFloat(style.paddingLeft || '0');
+            const paddingRight = parseFloat(style.paddingRight || '0');
+            // rect.width already includes padding/border; add gap if present to better match visual width
+            const measured = Math.floor(rect.width + gap);
+            setGroupWidth(Math.max(300, measured));
+        };
+
+        computeWidth();
+        const handleResize = () => computeWidth();
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, [open]);
+    
 
     const handleClose = () => {
         setAnchorEl(null);
     };
 
+    const resetFilters = () => {
+        // Reset all filter states to default values
+        setContentSearch('');
+        setWorkType('');
+        setCriticalLevel('');
+        setCreateDate([]);
+        setEffectiveDate([]);
+        setDepartment([]);
+        setimplement('');
+        setCreateUser([]);
+        
+        // Reset users data to original list
+        setUsersData(createUsersData);
+        setCreateUsersData(createUsersData);
+        
+        // Reset departments data
+        setDepartmentsSearch([]);
+
+        setDepartmentImplement([]);
+    }
+
     const open = Boolean(anchorEl);
     const id = open ? 'filter-job' : undefined;
 
     const Options = props => {
-        const { checked, setChecked } = props;
-        const handleToggle = (value) => () => {
-            const currentIndex = checked.indexOf(value);
-            const newChecked = [...checked];
-
-            if (currentIndex === -1) {
-                newChecked.push(value);
-            } else {
-                newChecked.splice(currentIndex, 1);
-            }
-
-            setChecked(newChecked);
-        };
+        
         return (
-            <List sx={{ width: '100%', maxWidth: 360, }}>
-                {filterOptions.map((value) => {
-                    const labelId = `checkbox-list-label-${value.id}`;
+            <Box sx={{ width: '100%'}}>
+                <Box display={'flex'} alignItems={'start'} style={{gap: '16px'}}>
+                    <Box flex={1}>
+                        <SelectFieldSearch 
+                            name='implement'
+                            error=''
+                            control={control}
+                            label={t('nguoi_thuc_hien')}
+                            placeholder={t('tat_ca')}
+                            value={implement}
+                            setValue={setimplement}
+                            dataOption={usersData}
+                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            isSearching={isSearching}
+                        />
+                    </Box>
 
-                    return (
-                        <ListItem
-                            key={value.id}
-                            disablePadding
-                        >
-                            <ListItemButton role={undefined} onClick={handleToggle(value.id)} dense>
-                                <ListItemIcon>
-                                    <Checkbox
-                                        edge="start"
-                                        checked={checked.indexOf(value.id) !== -1}
-                                        tabIndex={-1}
-                                        disableRipple
-                                        inputProps={{ 'aria-labelledby': labelId }}
-                                        sx={{
-                                            '& .MuiSvgIcon-root': { fontSize: 24 },
-                                            color: '#B3B3B3',
-                                            '&.Mui-checked': {
-                                                color: '#4F4F4F',
-                                            },
-                                            '& .MuiCheckbox-indeterminate': {
-                                                color: '#4F4F4F !important',
-                                                background: '#4F4F4F !important',
-                                            },
-                                        }}
-                                    />
-                                </ListItemIcon>
-                                <ListItemText id={labelId} primary={t(value.label)} />
-                            </ListItemButton>
-                        </ListItem>
-                    );
-                })}
-            </List>
+                    <Box flex={1}>
+                        <SelectFieldSearch
+                            name='createUser'
+                            error=''
+                            control={control}
+                            label={t('nguoi_tao')}
+                            placeholder={t('tat_ca')}
+                            value={createUser}
+                            setValue={setCreateUser}
+                            dataOption={createUsersData}
+                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            isSearching={isSearching}
+                        />
+                    </Box>
+
+                    <Box
+                        flex={1}
+                    >
+                        <Typography className={classes.txtLabel}>{t('ngay_tao')}</Typography>
+                        <RangeDatePicker
+                            value={createDate}
+                            onChange={setCreateDate}
+                            placeHolder={t('chon_ngay_tao')}
+                        />
+                    </Box>
+
+                    <Box
+                        flex={1}
+                    >
+                        <Typography className={classes.txtLabel}>{t('ngay_hieu_luc')}</Typography>
+                        <RangeDatePicker
+                            value={effectiveDate}
+                            onChange={setEffectiveDate}
+                            placeHolder={t('chon_ngay_hieu_luc')}
+                        />
+                    </Box>
+                </Box>
+
+                <Box display={'flex'} alignItems={'start'} justifyContent={'center'} style={{marginTop: '28px', gap: '16px'}}>
+                    <Button size='small' variant='outline' width={105}
+                            onClick={resetFilters}
+                    >
+                        <p className={classes.textSearchButton}>Làm mới</p>
+                    </Button>
+                    
+                     <Button
+                         size='small'
+                         width={105}
+                         backgroundColor={'#669FCF'}
+                         onClick={() => {
+                             handSearch();
+                             handleClose();
+                         }}
+                     >
+                         <p className={classes.textSearchButton}>Áp dụng</p>
+                     </Button>
+                </Box>
+            </Box>
         )
     }
     ////////////////////////////////////////
@@ -217,95 +416,87 @@ const FilterJobRecurrent = props => {
     return (
         <Box>
             <Grid container className={classes.container}>
-                <Box display='flex' pt={2}>
-                    <ButtonIcon iconSvg={icons.settingIcon} onClick={handleClick} titleTooltip={t('lua_chon_tieu_chi')}></ButtonIcon>
-                    <Typography style={{ fontWeight: 700, fontSize: 14, color: '#3E85F7', marginLeft: 12 }}>{t('bo_loc')}:</Typography>
+                <Box className={classes.groupInput} ref={groupInputRef}>
+                    <Box className={classes.flex1}>
+                        <InputSearchComponent
+                            name='contentSearch'
+                            error=''
+                            control={control}
+                            title={t('ten_cong_viec')}
+                            placeholder={t('nhap_ten_cong_viec')}
+                            value={contentSearch}
+                            setValue={setContentSearch}
+                            dataOption={[]}
+                            handleSearch={handSearch}
+                        />
+                    </Box>
+
+                    <Box className={classes.flex1}>
+                        <SelectFieldSearch
+                            name='type_work'
+                            error=''
+                            control={control}
+                            label={t('loai_cong_viec')}
+                            placeholder={t('tat_ca')}
+                            value={workType}
+                            setValue={setWorkType}
+                            dataOption={works}
+                        />
+                    </Box>
+
+                    <Box className={classes.flex1}>
+                        <SelectFieldSearch
+                            isMulti
+                            name='departmentImplement'
+                            error=''
+                            control={control}
+                            label={t('phong_ban')}
+                            placeholder={t('tat_ca')}
+                            value={departmentImplement}
+                            setValue={setDepartmentImplement}
+                            dataOption={departments}
+                            isSearching={isSearching}
+                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                        />
+                    </Box>
+
+                    <Box className={classes.flex1}>
+                        <SelectFieldSearch
+                            name='type_work'
+                            error=''
+                            control={control}
+                            label={t('phan_loai_thong_tin')}
+                            placeholder={t('tat_ca')}
+                            value={criticalLevel}
+                            setValue={setCriticalLevel}
+                            dataOption={importantOptions}
+                        />
+                    </Box>
                 </Box>
 
-                <Box width={220}>
-                    <SelectFieldSearch
-                        name='type_work'
-                        error=''
-                        control={control}
-                        label={t('loai_cong_viec')}
-                        placeholder={t('chon_loai_cong_viec')}
-                        value={workType}
-                        setValue={setWorkType}
-                        dataOption={works}
-                    />
-                </Box>
-                <Box width={220}>
-                    <SelectFieldSearch
-                        name='type_work'
-                        error=''
-                        control={control}
-                        label={t('muc_do_quan_trong')}
-                        placeholder={t('chon_muc_do_quan_trong')}
-                        value={criticalLevel}
-                        setValue={setCriticalLevel}
-                        dataOption={importantOptions}
-                    />
-                </Box>
-                {/* Điều kiện lọc */}
-                {checkedOptionFilter.includes(filterValue.primity) && <Box width={220}>
-                    <SelectFieldSearch
-                        name='primity'
-                        error=''
-                        control={control}
-                        label={t('muc_do_uu_tien')}
-                        placeholder={t('chon_muc_do_uu_tien')}
-                        value={primity}
-                        setValue={setPrimity}
-                        dataOption={primitiOptions}
-                    />
-                </Box>
-                }
-                {checkedOptionFilter.includes(filterValue.time) && <Box width={220}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('ngay_tao')}</Typography>
-                    <RangeDateCustomize
-                        value={createDate}
-                        onChange={setCreateDate}
-                        placeHolder={t('chon_ngay_tao')}
+                <Box width={165} className={classes.actions}>
+                    <Box display='flex'>
+                        <ButtonIcon 
+                            iconSvg={icons.iconFilterHl} 
+                            onClick={handleClick} 
+                            titleTooltip={t('lua_chon_tieu_chi')}
+                            buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
+                            iconStyles={{ width: 20, height: 20 }}
+                            total={4}
+                        ></ButtonIcon>
+                    </Box>
+                    
 
-                    />
-                </Box>
-                }
-                {checkedOptionFilter.includes(filterValue.department) && <Box width={220}>
-                    <SelectFieldSearch
-                        name='department'
-                        error=''
-                        control={control}
-                        label={t('phong_ban_xu_ly')}
-                        placeholder={t('chon_phong_ban_xu_ly')}
-                        value={department}
-                        setValue={setDepartment}
-                        dataOption={isSearching ? [] : listDepartment}
-                        isSearching={isSearching}
-                        onChangeSearch={_.debounce(onChangeSearch, 100)}
-                    />
-                </Box>
-                }
-                {/* Hết điều kiện lọc */}
-                <Box width={220}>
-                    <InputSearchComponent
-                        name='contentSearch'
-                        error=''
-                        control={control}
-                        title={t('nhap_noi_dung_tim_kiem')}
-                        placeholder={t('nhap_noi_dung_tim_kiem')}
-                        value={contentSearch}
-                        setValue={setContentSearch}
-                        dataOption={[]}
-                        handleSearch={handSearch}
-                    />
-                </Box>
-                <Box style={{ paddingTop: '20px' }}>
-                    <ButtonContainer
-                        onClick={handSearch}
-                        style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
-                        title={t('tim_kiem')}></ButtonContainer>
+                    <Box flex={1}>
+                        <ButtonContainer
+                            onClick={handSearch}
+                            styleTitle={{fontWeight: 500, fontSize: '14px', color: '#fff'}}
+                            style={{ backgroundColor: '#669FCF',  borderRadius: '50px', padding: '9.5px 24px', height: 'auto', width: '100%' }}
+                            title={t('tim_kiem')}></ButtonContainer>
+                    </Box>
                 </Box>
             </Grid>
+            
             <Popover
                 id={id}
                 open={open}
@@ -315,6 +506,14 @@ const FilterJobRecurrent = props => {
                     vertical: 'bottom',
                     horizontal: 'left',
                 }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left',
+                }}
+                minWidth={(groupWidth ? groupWidth + 68 : 500)}
+                marginTop={6}
+                paperPadding="28px 24px"
+                appendStyle={groupWidth ? { width: `${groupWidth + 68}px` } : undefined}
             >
                 <Options checked={checkedOptionFilter} setChecked={setCheckedOptionFilter} />
             </Popover>

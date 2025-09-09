@@ -101,8 +101,6 @@ const CollapseTaskComponent = (props) => {
                             float: 'left',
                             alignItems: 'center',
                             cursor: 'pointer',
-                            justifyContent: 'space-between',
-                            width: '100%',
                         }}
                         onClick={handleClickShow}
                     >
@@ -111,27 +109,27 @@ const CollapseTaskComponent = (props) => {
                                 style={{ width: 15, height: 15, marginRight: 11 }}
                                 src={showDetail ? icons?.hiddenIcon : icons?.showIcon}
                             />
-                        ) : <></>}
+                        ) : (
+                            <img
+                                style={{
+                                    width: 10,
+                                    height: 6,
+                                    marginRight: 11,
+                                    transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
+                                }}
+                                className={classes?.animatedItem}
+                                src={showDetail ? icons?.arrowDown : icons?.arrowDown}
+                            />
+                        )}
                         <Typography
                             style={{
                                 fontSize: 20,
                                 fontWeight: '600',
                                 color: '#151515',
-                                lineHeight: '140%',
                             }}
                         >
                             {title}
                         </Typography>
-                        <img
-                          style={{
-                            width: 10,
-                            height: 6,
-                            marginRight: 11,
-                            transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
-                          }}
-                          className={classes?.animatedItem}
-                          src={showDetail ? icons?.arrowDown : icons?.arrowDown}
-                        />
                     </Box>
                 )}
 
