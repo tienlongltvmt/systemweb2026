@@ -900,7 +900,7 @@ const NewWorkComponent = (props) => {
 
     const userID = watch("user_id");
     return (
-        <PageComponent showAll handleSubmit={handleSubmit} onClickSave={handleClickSave}>
+        <PageComponent showAll handleSubmit={handleSubmit} onClickSave={handleClickSave} showFotter={false}>
             <LoadingHelper onCloseDialog={() => {}} openDialog={statusWork.isLoading} />
 
             {typeDialog === "viewFlow" && (

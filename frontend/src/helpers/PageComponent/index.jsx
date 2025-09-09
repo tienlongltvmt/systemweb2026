@@ -18,7 +18,7 @@ const PageComponent = React.forwardRef((props, ref) => {
     const open = useSelector((state) => state.common.statusMenu);
     const {
         children, isDisablePadding, isDisableOverFlow, data, title,
-        status, showAll, onClickSave, handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX
+        status, showAll, onClickSave, handleSubmit, isHiddenFlowX, isHiddenFlowY, paddingX, showFotter = true,
     } = props;
     const classes = useStyles();
     const { loading } = icons;
@@ -64,12 +64,12 @@ const PageComponent = React.forwardRef((props, ref) => {
                                         <div>
                                             {children}
                                         </div>
-                                        <Footer />
+                                        {showFotter && <Footer />}
                                     </div>
                                 </div>
                                 : <div className={classes.containerPage} ref={ref}>
                                     {children}
-                                    <Footer />
+                                    {showFotter && <Footer />}
                                 </div>
                         )
                 }
