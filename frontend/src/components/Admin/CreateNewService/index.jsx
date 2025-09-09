@@ -676,6 +676,8 @@ const NewServiceComponent = (props) => {
                                                             control: (base, state) => ({
                                                                 ...base,
                                                                 marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40
                                                             }),
                                                         }}
                                                     />
@@ -693,7 +695,7 @@ const NewServiceComponent = (props) => {
                                                         id="type_id"
                                                         typeMenu="service_desk"
                                                         error={_.get(errors, "type_id", "")}
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -718,6 +720,8 @@ const NewServiceComponent = (props) => {
                                                             control: (base, state) => ({
                                                                 ...base,
                                                                 marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40
                                                             }),
                                                         }}
                                                     />
@@ -790,7 +794,7 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, "date_assigned", "")}
                                                         minDate={minDeadline}
                                                         defaultValue={getValues().date_assigned}
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>
