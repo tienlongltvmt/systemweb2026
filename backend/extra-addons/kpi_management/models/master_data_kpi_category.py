@@ -109,7 +109,8 @@ class MasterDataKpiCategory(models.Model):
         code = data.get('code', record.code)
         valid_from = data.get('valid_from', record.valid_from)
         valid_to = data.get('valid_to', record.valid_to)
-        vals = {'name': name, 'code': code, 'valid_from': valid_from, 'valid_to': valid_to}
+        active = data.get('active', record.active)
+        vals = {'name': name, 'code': code, 'valid_from': valid_from, 'valid_to': valid_to, 'active': active}
         self._validate_record(vals)
         record.write(vals)
         return id

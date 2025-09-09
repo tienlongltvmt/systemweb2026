@@ -96,7 +96,8 @@ class MasterDataKpiUom(models.Model):
         name = data.get('name', record.name)
         valid_from = data.get('valid_from', record.valid_from)
         valid_to = data.get('valid_to', record.valid_to)
-        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to}
+        active = data.get('active', record.active)
+        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to, 'active': active}
         self._validate_record(vals)
         record.write(vals)
         return id
