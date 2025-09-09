@@ -90,7 +90,7 @@ class MasterDataKpiUom(models.Model):
         return uom.id
 
     def update_kpi_uom(self, id, data):
-        record = self.search([('id', '=', id)])
+        record = self.search([('id', '=', id), ('active', 'in', [True, False])])
         if not record:
             raise ValidationError('Không tồn tại Đơn vị tính KPI có id ' + str(id) + '!')
         name = data.get('name', record.name)
@@ -103,7 +103,7 @@ class MasterDataKpiUom(models.Model):
         return id
 
     def delete_kpi_uom(self, ids):
-        records = self.search([('id', 'in', ids)])
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:
             raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
 
