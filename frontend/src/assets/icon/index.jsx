@@ -317,6 +317,9 @@ import uploadImg from '@assets/icon/uploadImg.svg';
 import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
 import newCloseBtn from '@assets/icon/newCloseBtn.svg';
 import magnifer from '@assets/icon/Magnifer.svg';
+import starOutline from '@assets/icon/starOutline.svg';
+import plusBlue from '@assets/icon/plusBlue.svg';
+import addMorePeople from '@assets/icon/addMorePeople.svg';
 
 const icons = {
     bgDetailVideo,
@@ -631,6 +634,9 @@ const icons = {
     emailButton,
     uploadImg,
     magnifer,
+    starOutline,
+    plusBlue,
+    addMorePeople,
 };
 
 export default icons;

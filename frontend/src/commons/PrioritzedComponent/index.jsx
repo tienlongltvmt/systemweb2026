@@ -5,6 +5,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { updateProfileApi } from '@services/apis/work';
 import { commonApi } from '@services/apis/common';
+import icons from '@assets/icon';
 
 const PrioritizedComponent = (props) => {
     const { is_priority = false, id , code = '', keyRequest = 'request.request', method ='pin_request_request',request_id } = props;
@@ -45,13 +46,18 @@ const PrioritizedComponent = (props) => {
         }
     };
     return (
-        <div onClick={() => handleClick()} style={{cursor:'pointer'}}>
+        <span onClick={() => handleClick()} style={{
+          cursor:'pointer',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
             {!status ? (
-                <StarBorderIcon style={style.starBorder} />
+                <img src={icons.starOutline} />
             ) : (
                 <StarIcon style={style.startIcon} />
             )}
-        </div>
+        </span>
     );
 };
 
