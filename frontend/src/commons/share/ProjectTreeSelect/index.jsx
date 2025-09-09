@@ -94,8 +94,8 @@ const ProjectTreeSelect = (props) => {
             data={dataOptionProject}
             placeholder={t('chon_du_an')}
             label={t('du_an')}
-            name="project_id"
-            id="project_id"
+            name='project_id'
+            id='project_id'
             onChangeSearch={onChangeSearch}
             isLoading={isLoading}
             isSearching={isSearching}

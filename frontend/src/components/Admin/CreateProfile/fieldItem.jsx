@@ -135,6 +135,12 @@ const ItemField = (props) => {
                                 placeholder={t('chon_don_vi_nhan_ngan_sach')}
                                 name={`budget_lines.${index}.fund_center_id`}
                                 error={_.get(errors, `budget_lines.${index}.fund_center_id`, '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -156,6 +162,12 @@ const ItemField = (props) => {
                                     `budget_lines.${index}.commitment_group_id`,
                                     ''
                                 )}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -177,6 +189,12 @@ const ItemField = (props) => {
                                     `budget_lines.${index}.cost_department_id`,
                                     ''
                                 )}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Box>
                     </Grid>

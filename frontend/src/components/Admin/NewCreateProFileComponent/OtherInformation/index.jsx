@@ -22,6 +22,7 @@ import { getListCommitment } from '@services/actions/commitment';
 import { getListReason } from '@services/actions/reason';
 import Divider from '@newCommon/Divider';
 import ButtonIconText from '@commons/Button/ButtomIconText';
+import { parseMoney } from '@commons/utils';
 
 const OtherInformation = ({
     control,
@@ -172,6 +173,34 @@ const OtherInformation = ({
         dispatch(getListReason(payload));
     }, []);
 
+    const total = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
+
+    const totalIn = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[0]?.id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalOut = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[1].id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalAdvance = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.advance_amount || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
+
     const isShowCheckBox = useMemo(() => {
         return dataServiceId?.label?.includes('08');
     }, [dataServiceId]);
@@ -318,6 +347,12 @@ const OtherInformation = ({
                                 placeholder={t('chon_phong_ban_chu_tri')}
                                 name='phong_ban_chu_tri'
                                 error={_.get(errors, 'phong_ban_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -333,6 +368,12 @@ const OtherInformation = ({
                                 placeholder={t('chon_nguoi_chu_tri')}
                                 name='nguoi_chu_tri'
                                 error={_.get(errors, 'nguoi_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Grid>
                     </Grid>
@@ -451,6 +492,12 @@ const OtherInformation = ({
                                 isSearching={isSearching}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                    }),
+                                }}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -484,21 +531,37 @@ const OtherInformation = ({
                     />
                     <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
                     <Box display='flex' alignItems='center' justifyContent='space-between'>
-                        <span className='normalText'>Tổng giá trị Trong ngân sách</span>
-                        <span className='normalText'>0 đ</span>
+                        <span className='normalText'>{t('tong_gia_tri_trong_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalIn)} đ</span>
+                        {console.log('totalIn, ', totalIn)}
                     </Box>
-                    <Box display='flex' alignItems='center' justifyContent='space-between'>
-                        <span className='normalText'>Tổng giá trị Ngoài ngân sách</span>
-                        <span className='normalText'>0 đ</span>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_gia_tri_ngoai_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalOut)} đ</span>
                     </Box>
                     <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
-                    <Box display='flex' alignItems='center' justifyContent='space-between'>
-                        <span className='normalText'>Tổng giá trị cần chi</span>
-                        <span className='normalText'>0 đ</span>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_ngan_sach_can_chi')}</span>
+                        <span className='largeText'>{parseMoney(total)} đ</span>
                     </Box>
-                    <Box display='flex' alignItems='center' justifyContent='space-between'>
-                        <span className='normalText'>Tổng giá trị tạm ứng</span>
-                        <span className='normalText'>0 đ</span>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('gia_tri_tam_ung_luy_ke')}</span>
+                        <span className='largeText'>{parseMoney(totalAdvance)} đ</span>
                     </Box>
                 </Collapse>
             </Box>

@@ -45,6 +45,8 @@ function SelectFieldDefault(props) {
         isLoading,
         isMulti,
         onScroll,
+
+        styles = {},
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -73,7 +75,6 @@ function SelectFieldDefault(props) {
             '&:hover': {
                 border: '1px solid #B3CFE7',
             },
-            marginTop: 12,
         }),
         menu: (provided, state) => ({
             ...provided,
@@ -217,7 +218,7 @@ function SelectFieldDefault(props) {
                     options={isSearching ? [] : dataOption}
                     onInputChange={handleInputChange}
                     classNamePrefix='select'
-                    styles={customStyles}
+                    styles={{ ...customStyles, ...styles }}
                     autosize
                     menuShouldBlockScroll
                     menuPosition={menuPosition ? menuPosition : false}

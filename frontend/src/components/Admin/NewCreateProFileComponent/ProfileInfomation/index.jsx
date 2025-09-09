@@ -710,6 +710,12 @@ const ProfileInfomation = (props) => {
                             error={_.get(errors, 'service_id', '')}
                             isDisable={isReadOnly}
                             id='service_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -726,6 +732,7 @@ const ProfileInfomation = (props) => {
                             typeMenu={'cms'}
                             error={_.get(errors, 'type_id', '')}
                             isDisable={isReadOnly}
+                            textFieldStyle={{ marginTop: 12 }}
                         />
                     </Box>
                 </Grid>
@@ -747,6 +754,12 @@ const ProfileInfomation = (props) => {
                             error={_.get(errors, 'category_id', '')}
                             isDisable={isReadOnly}
                             id='category_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -768,6 +781,12 @@ const ProfileInfomation = (props) => {
                             name='document_type_id'
                             error={_.get(errors, 'document_type_id', '')}
                             id='document_type_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -790,6 +809,7 @@ const ProfileInfomation = (props) => {
                             handleChange={handleChangeProject}
                             is_check_cms={true}
                             active={true}
+                            textFieldStyle={{ marginTop: 12 }}
                         />
                     </Box>
                 </Grid>

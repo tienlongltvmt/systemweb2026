@@ -893,7 +893,7 @@ const NewCreateProFileContainer = (props) => {
             delete payload.data.fund_reason_id1;
             delete payload.data.budget_lines;
             console.log('payload, ', payload);
-            // return;
+            return;
             if (id) {
                 workActionCreators.actionUpdateProfile(payload);
             } else {
