@@ -28,7 +28,7 @@ const ItemTreeBusiness = (props) => {
     const isHightLightText = isActive || unStepActive ? true : false;
     return (
         <Box display={'flex'}>
-            <Box width='30px' marginTop='-8px'>
+            {/* <Box width='30px' marginTop='-8px'>
                 <Box display={'flex'}>
                     <CustomizedCheckedLabel
                         checked={
@@ -39,7 +39,7 @@ const ItemTreeBusiness = (props) => {
                         setChecked={() => handleSelectedFileExport(props?.item)}
                     />
                 </Box>
-            </Box>
+            </Box> */}
             <Box
                 className={clsx(
                     classes.rootElementTree,
@@ -104,6 +104,7 @@ const ItemTreeBusiness = (props) => {
 export default ItemTreeBusiness;
 
 const Item = (props) => {
+  console.log(props);
     const { t } = useTranslation();
     const {
         item,
@@ -125,7 +126,7 @@ const Item = (props) => {
             ? `1px solid ${dataViewStage.border_color}`
             : '';
     const typeWorkEnum = {
-        task: `${t('ma_cv')}:`,
+        task: 'Công việc',
         cms: `${t('ma_hs')}:`,
         service_desk: `${'ma_dv'}:`,
     };
@@ -233,18 +234,12 @@ const Item = (props) => {
                                     placement='top'
                                     TransitionComponent={Zoom}
                                 >
-                                    <Typography
-                                        style={{
-                                            fontWeight: 500,
-                                            color: isActive ? '#A96E2D' : '',
-                                        }}
-                                        className={classes?.txtUsername}
-                                    >
+                                    <Typography className={classes?.txtUsername}>
                                         {item?.user_id?.name || ''}
                                     </Typography>
                                 </Tooltip>
                                 &nbsp;
-                                <Typography style={{ fontWeight: 500 }}>
+                                <Typography className={classes?.txtUsername}>
                                     {' '}
                                     - {item?.assign_department?.name}
                                 </Typography>
@@ -254,30 +249,30 @@ const Item = (props) => {
                                 item?.user_id?.name &&
                                 item?.user_id?.position?.name && (
                                     <Box>
-                                        <Typography
-                                            className={classes?.txtUsername}
-                                            style={{
-                                                fontWeight: 400,
-                                                fontSize: 12,
-                                                color: '#7E7E7E',
-                                            }}
-                                        >
+                                        <Typography className={classes?.departmentName}>
                                             {item?.user_id?.position?.name}
                                         </Typography>
                                     </Box>
                                 )}
 
-                            <Box style={{ display: 'flex' }}>
+                            <Box style={{ display: 'flex', alignItems: 'center', gap: 38 }}>
                                 <Typography
                                     style={{ fontSize: 12, cursor: 'pointer' }}
                                     onClick={() => changePageSubTask(id, false, name)}
                                 >
-                                    {name ? `${typeWork} ${name} ` : ''}
+                                    {name ? `${typeWork} ` : ''}
+                                    <span className={classes?.nameOfTask}>${name ? name: ''}</span>
                                 </Typography>
-                                <Box className={classes.roundch}></Box>
+                                <Typography className={classes?.txtClock}>
+                                    {t('deadline')}{' '}
+                                    {item?.deadline_date
+                                        ? convertDateStringToLocal(item?.deadline_date)
+                                        : ''}
+                                </Typography>
+                                {/* <Box className={classes.roundch}></Box>
                                 <Typography className={classes.categoryName}>
                                     {item.category_id?.name || ''}
-                                </Typography>
+                                </Typography> */}
                                 {attachments &&
                                     Array.isArray(attachments) &&
                                     attachments.length > 0 && (
@@ -300,19 +295,13 @@ const Item = (props) => {
                                     )}
                             </Box>
                             <Box style={{ display: 'flex' }}>
-                                <Typography className={classes?.txtClock}>
-                                    {t('deadline')}:{' '}
-                                    {item?.deadline_date
-                                        ? convertDateStringToLocal(item?.deadline_date)
-                                        : ''}
-                                </Typography>
-                                <Box className={classes.roundch}></Box>
-                                <Typography className={classes?.txtClock}>
+                                {/* <Box className={classes.roundch}></Box> */}
+                                {/* <Typography className={classes?.txtClock}>
                                     {t('ngay_hoan_thanh')}:{' '}
                                     {item?.date_modified
                                         ? convertDateStringToLocal(item?.date_modified)
                                         : ''}
-                                </Typography>
+                                </Typography> */}
                             </Box>
                             {/* <Box style={{ display: 'flex' }}>
                                 <Typography className={classes?.txtClock}>
@@ -334,7 +323,7 @@ const Item = (props) => {
                     </Box>
                     <Box display={'flex'} flexDirection='column' alignItems={'flex-end'}>
                         <Box>
-                            {isCurrentRequest && (
+                            {/* {isCurrentRequest && (
                                 <img
                                     src={icons.MarkStar}
                                     style={{
@@ -344,7 +333,7 @@ const Item = (props) => {
                                         height: '25px',
                                     }}
                                 />
-                            )}
+                            )} */}
                         </Box>
                         <Box
                             style={{
@@ -355,59 +344,12 @@ const Item = (props) => {
                         >
                             <Box style={{ display: 'flex', alignItems: 'center' }}>
                                 <Typography className={classes.TextDropList}>
-                                    {t('so_nguoi_theo_doi')}:
+                                  {t('so_nguoi_theo_doi')}:
                                 </Typography>
-                                <div className={classes.groupAvatarFollower}>
-                                    {item?.follower_ids?.map((i, index) => {
-                                        const right = `${10 + index * 10}px`;
-                                        return (
-                                            <>
-                                                {index < 3 && (
-                                                    <Tooltip
-                                                        title={
-                                                            <ShowToolTipInfo
-                                                                name={i.name}
-                                                                departmentName={
-                                                                    i?.main_department?.name
-                                                                }
-                                                            />
-                                                        }
-                                                        arrow
-                                                        placement='top-start'
-                                                        TransitionComponent={Zoom}
-                                                    >
-                                                        <div
-                                                            className={classes.userFollower}
-                                                            style={{ zIndex: 2 + index, right }}
-                                                        >
-                                                            <img
-                                                                src={
-                                                                    i?.avatar
-                                                                        ? i?.avatar
-                                                                        : images?.avatarDefault
-                                                                }
-                                                                width={24}
-                                                                height={24}
-                                                                className={classes.avatarFollower}
-                                                            />
-                                                        </div>
-                                                    </Tooltip>
-                                                )}
-                                            </>
-                                        );
-                                    })}
-                                    {item?.follower_ids?.length > 3 && (
-                                        <div
-                                            className={classes.userFollowerFisrt}
-                                            style={{ zIndex: 10, right: 40 }}
-                                            onClick={() => showListUser()}
-                                        >
-                                            <Typography className={classes.textCount}>
-                                                +{item?.follower_ids?.length - 3}
-                                            </Typography>
-                                        </div>
-                                    )}
-                                </div>
+                                <Typography className={classes.TextDropList}>
+                                  {item?.follower_ids?.length || 0}
+                                </Typography>
+
                             </Box>
                             <Typography
                                 className={classes?.statusWork}
@@ -416,7 +358,20 @@ const Item = (props) => {
                                 {isShowStateComponent ? (
                                     <StateComponent state={state} />
                                 ) : (
-                                    <img src={icons[state?.code]}></img>
+                                  <div style={{
+                                    backgroundColor: state?.light_mode?.bg_color,
+                                    color: state?.light_mode?.label_color,
+                                    borderRadius: 8,
+                                    padding: '6px 12px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                  }}>
+                                    <p style={{
+                                      fontSize: 14,
+                                      lineHeight: '150%'
+                                    }}>{state?.name}</p>
+                                  </div>
                                 )}
                             </Typography>
                             <Tooltip
@@ -436,7 +391,7 @@ const Item = (props) => {
                     </Box>
                 </Grid>
             </Grid>
-            <Divider></Divider>
+            <hr className={classes?.dividerTask}/>
             <Box className={classes.content}>
                 <Box className={classes.contentTree}>
                     <Box

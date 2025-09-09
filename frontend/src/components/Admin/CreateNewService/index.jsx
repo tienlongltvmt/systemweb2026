@@ -613,7 +613,7 @@ const NewServiceComponent = (props) => {
     // render ----------------------------------------------------------
     return (
         <>
-            <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+            <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit} showFotter={false}>
                 <LoadingHelper onCloseDialog={handleClose} openDialog={loadingWork || isLoading} />
 
                 {typeDialog === "viewFlow" ? (

@@ -54,7 +54,8 @@ import { uploadFileApi } from '@services/apis/uploadFile';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import OtherInformation from './OtherInformation';
-import { getDocumentTypeListAction } from '@services/actions/department';
+import * as settingCommonAction from '@actions/settingCommon';
+
 function NewCreateProFile(props) {
     const {
         typePage,
@@ -207,6 +208,9 @@ function NewCreateProFile(props) {
     const [searchKey, setSearchKey] = React.useState('');
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
+
+    const detailWorkNewV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+
     const isParent = id && detailWorkV2?.root_request_id?.id === detailWorkV2?.id ? true : false;
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
     const lastApproved = isHaveChildren
@@ -899,6 +903,20 @@ function NewCreateProFile(props) {
           });
 
     useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                { label: 'Trình tạo hồ sơ', path: PATH_ROUTE.newCreateProfile },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
+    useEffect(() => {
         reset(dataItem);
         clearErrors();
     }, []);
@@ -1083,7 +1101,12 @@ function NewCreateProFile(props) {
     };
 
     return (
-        <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+        <PageComponent
+            showAll
+            onClickSave={onSubmit}
+            showFotter={false}
+            handleSubmit={handleSubmit}
+        >
             <LoadingHelper
                 onCloseDialog={handleClose}
                 openDialog={openLoading | isLoadingUpdateSchedule | statusWork.isLoadingClone}
@@ -1199,6 +1222,7 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
+                                    style={{ marginTop: '50px' }}
                                     // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation

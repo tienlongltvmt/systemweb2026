@@ -50,7 +50,7 @@ export const columsProject = [
         >
           <div style={{ display: 'flex', gap: 7 }}>
             <Tooltip
-              title={item?.state?.code == 'approved' ? 'Đã duyệt' : 'Phê duyệt'}
+              title={item?.state?.name}
               placement="top"
               arrow
               slotProps={{
@@ -81,7 +81,7 @@ export const columsProject = [
               }}
             >
               <img
-                src={item?.state?.code == 'approved' ? icons.unCheckedApproveBtn : icons.checkedApproveBtn}
+                src={item?.state?.code == 'wait_approve' ? icons.checkedApproveBtn : icons.unCheckedApproveBtn}
                 width={32}
                 height={32}
                 onClick={(e) => {
@@ -124,14 +124,12 @@ export const columsProject = [
               }}
             >
               <img
-                src={item?.state?.code == 'approved' ? icons.disableEditBtn : icons.editBtn}
+                src={icons.editBtn}
                 width={32}
                 height={32}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (item?.state?.code != 'approved') {
-                    handleChangePage(item.id, ACTION_TABLE_NEWS.EDIT);
-                  }
+                  handleChangePage(item.id, ACTION_TABLE_NEWS.EDIT);
                 }}
               />
             </Tooltip>
@@ -258,7 +256,7 @@ export const columsProject = [
       const { item } = data;
       return (
         <TableCell style={{ wordBreak: 'break-word' }} align='left'>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
             <img src={item.avatar} width={54} height={42} style={{ borderRadius: 4 }} />
             <p className='text-truncate-2-lines' style={{
               ...normalText,

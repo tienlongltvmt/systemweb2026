@@ -29,8 +29,6 @@ import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
 import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
-import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import Checkbox from '@newCommon/Checkbox';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -105,7 +103,8 @@ const Submit = (props) => {
 
     const [activeImpact, setActiveImpact] = useState('1');
     const [activeUrgency, setActiveUrgency] = useState('1');
-    const detailWork = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+    const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+
     // const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
@@ -141,8 +140,8 @@ const Submit = (props) => {
     const isReadOnly = id ? true : false;
 
     useEffect(() => {
-        if (detailWork?.DATA?.DATA) return handleSetValueDetail(detailWork?.DATA?.DATA);
-    }, [detailWork]);
+        if (detailWorkV2?.DATA?.DATA) return handleSetValueDetail(detailWorkV2?.DATA?.DATA);
+    }, []);
 
     useEffect(() => {
         if (listUserAssign?.length > 0) {
@@ -181,12 +180,15 @@ const Submit = (props) => {
         const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
         const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
 
+        const author_department_id = dataSource?.author_department_id.id;
+
         setActiveImpact(impactId ? impactId : '1');
         setActiveUrgency(urgencyId ? urgencyId : '1');
         if (Number(urgencyId) === 2) {
             setValue('isShowReasonUrgency', true);
             setValue('urgency_reason', dataSource?.urgency_reason);
         }
+        setValue('department_id', author_department_id);
     };
 
     const fetchTopicsWithPOCode = async () => {
@@ -621,6 +623,7 @@ const Submit = (props) => {
                                     }}
                                     value={getValues()?.department_id}
                                 />
+                                {console.trace('getValues ', getValues())}
                             </Box>
                         </Grid>
                         <Grid md={12} style={{ marginTop: '25px' }} xs={12}>

@@ -35,7 +35,7 @@ function SelectFieldSearch(props) {
         styles = {},
         onScroll,
 
-        titleClassName
+        titleClassName,
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -173,7 +173,9 @@ function SelectFieldSearch(props) {
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
                         >
-                            <Typography className={clsx(classes.title, titleClassName)}>{label}</Typography>
+                            <Typography className={clsx(classes.title, titleClassName)}>
+                                {label}
+                            </Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>

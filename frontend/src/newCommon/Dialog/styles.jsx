@@ -15,6 +15,7 @@ export default makeStyles((theme) => ({
       fontWeight: 600,
       fontSize: '24px !important',
       lineHeight: '120%',
+      minHeight: '24px',
       letterSpacing: '0px',
       color: `${colors.systemBlack} !important`,
       margin: '4px 0 !important'
@@ -32,7 +33,7 @@ export default makeStyles((theme) => ({
   },
   dialogPaperMd: {
     '&.MuiDialog-paper': {
-      maxWidth: '700px'
+      maxWidth: '650px'
     }
   },
   dialogPaperLg: {
@@ -49,10 +50,13 @@ export default makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '0 !important',
     '& .MuiTypography-root': {
       fontSize: '18px',
       fontWeight: 600,
+      color: '#1a1a1a'
+    },
+    '&:hover': {
+      cursor: 'pointer',
       color: '#1a1a1a'
     }
   },
@@ -89,9 +93,6 @@ export default makeStyles((theme) => ({
     }
   },
   closeButton: {
-    position: 'absolute',
-    top: 13.5,
-    right: 24,
     padding: '0 !important',
     '& svg': {
       width: 30,
@@ -113,6 +114,14 @@ export default makeStyles((theme) => ({
     '& .MuiDialog-paper': {
       animation: '$dialogSlideIn 0.3s ease-out'
     }
+  },
+  nameDialog: {
+    fontWeight: 600,
+    fontSize: '24px',
+    lineHeight: '120%',
+    letterSpacing: '0px',
+    color: colors.systemBlack
+    
   },
   // Responsive
   '@media (max-width: 600px)': {

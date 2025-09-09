@@ -99,6 +99,8 @@ function Additional(props) {
                                 control: (base, state) => ({
                                     ...base,
                                     marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
                                 }),
                             }}
                         />

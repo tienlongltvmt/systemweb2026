@@ -139,6 +139,8 @@ const ItemField = (props) => {
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -166,6 +168,8 @@ const ItemField = (props) => {
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -193,6 +197,8 @@ const ItemField = (props) => {
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -214,6 +220,10 @@ const ItemField = (props) => {
                                 isInteger
                                 decimalPlaces={0}
                                 error={_.get(errors, `budget_lines.${index}.amount_fund`, '')}
+                                textFieldStyle={{
+                                    marginTop: 12,
+                                    minHeight: 40,
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -230,6 +240,10 @@ const ItemField = (props) => {
                                 isInteger
                                 decimalPlaces={0}
                                 onChangeCheckbox={onChangeCheckbox}
+                                textFieldStyle={{
+                                    marginTop: 12,
+                                    minHeight: 40,
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -255,6 +269,10 @@ const ItemField = (props) => {
                                         `budget_lines.${index}.residual_amount`,
                                         ''
                                     )}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                    }}
                                 />
                             </Box>
                         </Box>
@@ -275,6 +293,10 @@ const ItemField = (props) => {
                                     decimalPlaces={0}
                                     readOnly
                                     error={_.get(errors, `budget_lines.${index}.sidual_amount`, '')}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                    }}
                                 />
                             </Box>
                         </Box>

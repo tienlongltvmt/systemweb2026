@@ -300,7 +300,7 @@
     "gui_ho_so_khong_thanh_cong": "Gửi hồ sơ không thành công",
     "da_co_loi_xay_ra_khi_gui_ho_so": "Đã có lỗi xảy ra khi gửi hồ sơ",
     "da_co_loi_xay_ra_khi_lay_danh_sach_ho_so_tra_lai": "Đã có lỗi xảy ra khi lấy danh sách hồ sơ trả lại",
-    "ma_ho_so": "Mã hồ sơ",
+    "ma_ho_so": "Mã hồ sơ/Công việc",
     "ten_tieu_de": "Tên tiêu đề",
     "chon_ma_ho_so": "Chọn mã hồ sơ",
     "don_vi_ky_hop_dong": "Đơn vị ký hợp đồng",
@@ -704,7 +704,6 @@
     "loai_ho_so_place": "Chọn loại hồ sơ",
     "bo_phan_van_hanh": "Bộ phận vận hành",
     "thong_tin_bo_sung_cms": "Thông tin bổ sung",
-    "thong_tin_khac": "Thông tin khác",
     "ly_do_uu_tien_rat_cao": "Lý do ưu tiên Rất cao",
     "mat_khau_mo_tai_lieu": "Mật khẩu mở tài liệu",
     "nhap_ly_do_uu_tien_rat_cao": "Nhập lý do ưu tiên Rất cao",
@@ -741,5 +740,6 @@
     "ngay_hieu_luc": "Ngày hiệu lực",
     "chon_ngay_hieu_luc": "Chọn ngày hiệu lực",
     "lam_moi": "Làm mới",
-    "ap_dung": "Áp dụng"
+    "ap_dung": "Áp dụng",
+    "thong_tin_khac": "Thông tin khác"
 }

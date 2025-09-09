@@ -47,6 +47,7 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
                 value={rowsPerPage}
                 style={{ height: 36, width: 92 }}
                 onChange={handleChangeRowsPerPage}
+                isSearchable={false}
                 options={[{
                   label: '20',
                   value: 20,
@@ -78,7 +79,13 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
                 handleChangePage(page - 1);
               }
             }}
-            alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
+            alt="icon-arrow-left"
+              style={{
+                marginRight: 16,
+                cursor: page > 1 ? 'pointer' : 'not-allowed',
+                opacity: page > 1 ? 1 : 0.2
+              }} 
+            />
             <Typography className={classes.textDefault}>Trang</Typography>
             <FormControl
               style={{
@@ -91,6 +98,7 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
                 value={page > 0 ? page : 1}
                 width={78}
                 height={36}
+                menuPlacement="top"
                 onChange={(newValue) => {
                   // Gọi handleChangePage với event và newValue để giữ nguyên logic cũ
                   handleChangePage(newValue.value);
@@ -107,7 +115,11 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
                 handleChangePage(page + 1);
               }
             }}
-            alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
+            alt="icon-arrow-right" 
+              style={{
+                marginLeft: 16, cursor: page < count ? 'pointer' : 'not-allowed', opacity: page < count ? 1 : 0.2
+              }}
+            />
           </div>
         </Box>
         </>

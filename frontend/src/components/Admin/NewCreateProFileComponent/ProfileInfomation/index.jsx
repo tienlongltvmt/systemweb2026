@@ -248,10 +248,13 @@ const ProfileInfomation = (props) => {
 
             const detailUser = convertObjectValue(user_id, true);
             const detailDepartment = convertObjectValue(assign_department_id, true);
+            console.log('processWork, ', processWork);
+
+            setValue('department_id', detailDepartment.id);
+
             const deadline = convertDateStringToLocal(deadline_date);
             setValue('user_id', detailUser);
-            setValue('department_id', detailDepartment);
-            setValue('deadline_date', deadline);
+            // setValue('deadline_date', deadline);
             if (request_type?.undefined) {
                 setValue('isNotWorkflow', true);
             } else {
@@ -335,6 +338,10 @@ const ProfileInfomation = (props) => {
         }
         if (workStatus.isRequestInfo) {
             const item = convertObjectValue(detailWorkV2?.DATA?.DATA?.project_id);
+            // const document_type_id = convertObjectValue(
+            //     detailWorkV2?.DATA?.DATA?.document_type_id?.id
+            // );
+            // setValue('document_type_id', document_type_id);
             setValue('project_id', item);
         }
     }, [workStatus]);
@@ -714,6 +721,8 @@ const ProfileInfomation = (props) => {
                                 control: (base, state) => ({
                                     ...base,
                                     marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
                                 }),
                             }}
                         />
@@ -732,7 +741,12 @@ const ProfileInfomation = (props) => {
                             typeMenu={'cms'}
                             error={_.get(errors, 'type_id', '')}
                             isDisable={isReadOnly}
-                            textFieldStyle={{ marginTop: 12 }}
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 0px 7px 15px',
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -758,6 +772,8 @@ const ProfileInfomation = (props) => {
                                 control: (base, state) => ({
                                     ...base,
                                     marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
                                 }),
                             }}
                         />
@@ -785,6 +801,8 @@ const ProfileInfomation = (props) => {
                                 control: (base, state) => ({
                                     ...base,
                                     marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
                                 }),
                             }}
                         />
@@ -809,7 +827,12 @@ const ProfileInfomation = (props) => {
                             handleChange={handleChangeProject}
                             is_check_cms={true}
                             active={true}
-                            textFieldStyle={{ marginTop: 12 }}
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 0px 7px 15px',
+                            }}
                         />
                     </Box>
                 </Grid>

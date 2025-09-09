@@ -247,6 +247,7 @@ import save_request_request from '@assets/icon/save_request_request.svg';
 import refuse_after_approved_request_request from '@assets/icon/refuse_after_approved_request_request.svg';
 import waiting_done from '@assets/icon/waiting_done.svg';
 import TrashCmsReturn from '@assets/icon/TrashCmsReturn.svg';
+import NewUIClose from '@assets/icon/newUIClose.svg';
 import EmptyListReturn from '@assets/icon/EmptyListReturn.svg';
 import UserList from '@assets/icon/UserList.svg';
 import iconSLAPreview from '@assets/icon/iconSLAPreview.svg';
@@ -321,6 +322,14 @@ import uploadImg from '@assets/icon/uploadImg.svg';
 import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
 import newCloseBtn from '@assets/icon/newCloseBtn.svg';
 import magnifer from '@assets/icon/Magnifer.svg';
+import starOutline from '@assets/icon/starOutline.svg';
+import plusBlue from '@assets/icon/plusBlue.svg';
+import addMorePeople from '@assets/icon/addMorePeople.svg';
+import exportExcel from '@assets/icon/exportExcel.svg';
+import DownloadGrayFile from '@assets/icon/DownloadGrayFile.svg';
+import pdfIcon from '@assets/icon/pdfIcon.svg';
+import imgIcon from '@assets/icon/imgIcon.svg';
+import notFoundFileIcon from '@assets/icon/notFoundFileIcon.svg';
 import arrowRefresh from '@assets/icon/arrowRefresh.svg';
 import checkedPrimary from '@assets/icon/checkedPrimary.svg';
 import minusPrimary from '@assets/icon/minusPrimary.svg';
@@ -338,7 +347,7 @@ const icons = {
     iconFilterHl,
     iconFileXcel,
     iconImportant,
-    
+
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,
@@ -594,6 +603,7 @@ const icons = {
     refuse_after_approved_request_request,
     waiting_done,
     TrashCmsReturn,
+    NewUIClose,
     EmptyListReturn,
     iconSLAPreview,
     iconCheckedSimulateVoc,
@@ -655,6 +665,14 @@ const icons = {
     emailButton,
     uploadImg,
     magnifer,
+    starOutline,
+    plusBlue,
+    addMorePeople,
+    exportExcel,
+    DownloadGrayFile,
+    pdfIcon,
+    imgIcon,
+    notFoundFileIcon,
     arrowRefresh,
     checkedPrimary,
     minusPrimary,
@@ -663,7 +681,7 @@ const icons = {
     lowUrgency,
     normalUrgency,
     highUrgency,
-    veryHighUrgency
+    veryHighUrgency,
 };
 
 export default icons;

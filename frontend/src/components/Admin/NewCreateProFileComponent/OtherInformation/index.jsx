@@ -307,7 +307,7 @@ const OtherInformation = ({
     };
 
     return (
-        <Box mt={2}>
+        <Box mt={5}>
             <Typography
                 style={{
                     fontWeight: '600',
@@ -351,6 +351,8 @@ const OtherInformation = ({
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -372,6 +374,8 @@ const OtherInformation = ({
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -408,6 +412,10 @@ const OtherInformation = ({
                                     maxLength: 150,
                                 }}
                                 appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    marginTop: 12,
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </Grid>
@@ -440,7 +448,11 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    styleTitle={{ marginBottom: '8px' }}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
                                 />
                             </Grid>
                             <Grid md={6} item xs={12}>
@@ -454,7 +466,11 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    styleTitle={{ marginBottom: '8px' }}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
                                 />
                             </Grid>
                         </Grid>
@@ -496,6 +512,8 @@ const OtherInformation = ({
                                     control: (base, state) => ({
                                         ...base,
                                         marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
                                     }),
                                 }}
                             />
@@ -516,6 +534,9 @@ const OtherInformation = ({
                                 textDefault={getValues().short_name}
                                 idError='short_name'
                                 appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </Grid>
@@ -533,7 +554,6 @@ const OtherInformation = ({
                     <Box display='flex' alignItems='center' justifyContent='space-between'>
                         <span className='normalText'>{t('tong_gia_tri_trong_ngan_sach')}</span>
                         <span className='normalText'>{parseMoney(totalIn)} đ</span>
-                        {console.log('totalIn, ', totalIn)}
                     </Box>
                     <Box
                         display='flex'

@@ -99,6 +99,7 @@ const ProjectTreeSelect = (props) => {
             onChangeSearch={onChangeSearch}
             isLoading={isLoading}
             isSearching={isSearching}
+            textFieldStyle={props.textFieldStyle}
             {...props}
         />
     );

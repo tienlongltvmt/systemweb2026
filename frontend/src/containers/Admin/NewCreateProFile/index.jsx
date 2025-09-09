@@ -806,13 +806,14 @@ const NewCreateProFileContainer = (props) => {
                 otherFundLines?.length > 0
                     ? otherFundLines.map((item) => {
                           return {
-                              ...item,
+                              //   ...item,
                               fund_center_id: item.fund_center_id,
                               commitment_group_id: item.commitment_group_id,
                               amount_fund: Number(item.amount_fund.replace(/,/g, '')) || 0,
                               residual_amount: item.residual_amount,
                               amount_advance: Number(item.amount_advance.replace(/,/g, '')) || 0,
-                              commitment_department_id: item.cost_department_id,
+                              // trong ngan sach = 1 => return true
+                              isChecked: item.cost_department_id === '1' ? true : false,
                           };
                       })
                     : [];

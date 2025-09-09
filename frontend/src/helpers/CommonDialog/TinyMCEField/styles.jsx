@@ -3,22 +3,22 @@ import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
     formContainer: {
-        "& .tox-tinymce": {
+        '& .tox-tinymce': {
             height: '309px !important',
             borderRadius: 16
         },
-        "& .tox-statusbar": {
+        '& .tox-statusbar': {
             height: '40px !important',
         }
     },
     formContainerShowBorderErrorSubmit: {
-        "& .tox-tinymce": {
-            border: "1px solid red !important",
+        '& .tox-tinymce': {
+            border: '1px solid red !important',
         }
     },
     formContainerShowBorderHightlight: {
-        "& .tox-tinymce": {
-            border: "1px solid #007aff !important",
+        '& .tox-tinymce': {
+            border: '1px solid #007aff !important',
         }
     },
     contentInput: {

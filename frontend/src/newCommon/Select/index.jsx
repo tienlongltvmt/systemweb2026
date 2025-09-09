@@ -26,6 +26,7 @@ const Select = ({
     require,
     requireSignal,
     label,
+    menuPlacement,
     // ...rest
     ...rest
 }) => {
@@ -124,13 +125,20 @@ const Select = ({
                 placeholder={placeholder}
                 isDisabled={disabled}
                 isLoading={isLoading}
+                menuPlacement={menuPlacement || 'bottom'}
                 isSearchable={isSearchable}
                 isClearable={isClearable}
                 classNamePrefix='custom-select'
                 noOptionsMessage={() => isLoading ? 'Đang tìm kiếm...' : 'Không tìm thấy kết quả'}
-                styles={selectStyle}
                 name={finalName}
                 ref={finalRef}
+                styles={{
+                  ...selectStyle,
+                  menuList: (base) => ({
+                    ...base,
+                    maxHeight: 250,
+                  }),
+                }}
                 {...rest}
             />
             

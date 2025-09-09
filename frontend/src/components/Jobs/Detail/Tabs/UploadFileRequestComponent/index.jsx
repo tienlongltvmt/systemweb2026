@@ -1,6 +1,5 @@
 import {
     Box,
-    Button,
     Divider,
     Typography,
     FormHelperText,
@@ -31,6 +30,8 @@ import iconGIF from '@assets/icon/typeFilesDetail/gif.svg';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import LockIcon from '@material-ui/icons/Lock';
 import { useTranslation } from 'react-i18next';
+import Button from '@newCommon/Button';
+import icons from '@assets/icon';
 // note : lưu ý convert data list attachments về dạng (ở dưới) trước khi set vào props
 // data =[{
 // name,---> tên file
@@ -52,6 +53,8 @@ const UploadFileRequestComponent = (props) => {
         deleteFileIds = [],
         setReload,
         loadingAttachment,
+        setTypeDialog,
+        setVisibleDialog,
     } = props;
     const { t } = useTranslation();
     const uploadRef = useRef();
@@ -121,13 +124,13 @@ const UploadFileRequestComponent = (props) => {
             case 'docx' || 'doc':
                 return iconDocxFile;
             case 'pdf':
-                return iconPdfFile;
+                return icons.pdfIcon;
             case 'pptx' || 'ppt':
                 return iconPPFile;
             case 'gif':
                 return iconGIF;
             default:
-                return iconFile;
+                return icons.imgIcon;
         }
     };
 
@@ -141,6 +144,24 @@ const UploadFileRequestComponent = (props) => {
                 return t('dich_vu_ho_tro');
         }
     };
+
+    const handleAddFile = () => {
+        setTypeDialog('add_file_attachments');
+        setVisibleDialog(true);
+    };
+
+    const notFoundFile = (addFile = false) => {
+        return <div className={classes.notFoundFileContainer}>
+            <img src={icons.notFoundFileIcon} alt="" />
+            <p className={classes.notFoundFileText}>Chưa có file đính kèm</p>
+            {addFile && (
+                <Button className={classes.buttonUpload} size='medium' onClick={() => handleAddFile()}>
+                    Bổ sung File đính kèm
+                </Button>
+            )}
+        </div>;
+    };
+
     const renderListFileUploaded = (deleteFile, deleteFileError) => {
         return (
             <>
@@ -186,7 +207,6 @@ const UploadFileRequestComponent = (props) => {
                                         <div style={{ display: 'flex' }}>
                                             <Typography
                                                 className={classes.titleFileName}
-                                                style={{ paddingTop: '2px' }}
                                             >
                                                 {item?.name ? item?.name : ''}
                                             </Typography>
@@ -195,48 +215,6 @@ const UploadFileRequestComponent = (props) => {
                                             )}
                                         </div>
                                         <Box className={classes.groupInfo}>
-                                            <Typography
-                                                style={{
-                                                    display: 'flex',
-                                                    gap: '4px',
-                                                }}
-                                            >
-                                                <Typography className={classes.requestType}>
-                                                    {t('nguon')}:
-                                                </Typography>
-                                                <Typography className={classes.requestName}>
-                                                    {item?.source}
-                                                </Typography>
-                                            </Typography>
-                                        </Box>
-                                        <Box className={classes.groupInfo}>
-                                            <Typography
-                                                className={classes.name}
-                                                style={{
-                                                    display: 'flex',
-                                                    gap: '4px',
-                                                }}
-                                            >
-                                                <Typography className={classes.requestType}>
-                                                    {t('ma_hs_cv')}:
-                                                </Typography>
-                                                <Typography
-                                                    className={classes.requestName}
-                                                    onClick={() =>
-                                                        changePageSubTask(item?.request_id?.id)
-                                                    }
-                                                >
-                                                    {item?.request_id?.name}
-                                                </Typography>
-                                            </Typography>
-                                            <Typography className={classes.name}>
-                                                {item?.create_user
-                                                    ? item.create_user?.name
-                                                    : userInfo.name}
-                                            </Typography>
-                                            <Typography className={classes.name}>
-                                                {item?.department?.name ?? ''}
-                                            </Typography>
                                             <Typography className={classes.time}>
                                                 {item?.create_date
                                                     ? convertDateStringToLocal(item?.create_date)
@@ -245,16 +223,23 @@ const UploadFileRequestComponent = (props) => {
                                         </Box>
                                     </Box>
                                     <Box className={classes.GroupAction}>
+                                        {id && isExistUploaded && (
+                                            <img
+                                                src={icons.DownloadGrayFile}
+                                                alt=""
+                                                onClick={() => handleDownloadFile(item?.id)}
+                                                style={{ cursor: 'pointer' }}
+                                            />
+                                        )}
                                         {id && isExistUploaded && isAccpetPreView && (
-                                            <Typography
-                                                className={classes.titleDowndload}
+                                            <Button
+                                                size='medium'
+                                                variant='outline'
                                                 onClick={() =>
                                                     handlePreviewFile(item?.id, typeFile, id)
-                                                }
-                                                style={{ cursor: 'pointer', background: '#D8D8D8' }}
-                                            >
-                                                {t('preview')}
-                                            </Typography>
+                                                }>
+                                                Xem file
+                                            </Button>
                                         )}
                                         {disabled && (
                                             <Typography
@@ -265,26 +250,11 @@ const UploadFileRequestComponent = (props) => {
                                                 {t('xoa_file')}
                                             </Typography>
                                         )}
-                                        {id && isExistUploaded && (
-                                            <Typography
-                                                className={classes.titleDowndload}
-                                                onClick={() => handleDownloadFile(item?.id)}
-                                                style={{ cursor: 'pointer' }}
-                                            >
-                                                {t('tai_file_xuong')}
-                                            </Typography>
-                                        )}
                                     </Box>
                                 </Box>
                             );
                         })
-                    ) : (
-                        <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
-                            <Typography style={{ fontSize: 14, fontWeight: 500, color: '#222222' }}>
-                                {t('khong_co_file_dinh_kem')}
-                            </Typography>
-                        </div>
-                    )}
+                    ) : (notFoundFile(true))}
                 </Box>
                 {dataSource && dataSource?.state?.code !== 'draft' ? (
                     <Box
@@ -376,11 +346,11 @@ const UploadFileRequestComponent = (props) => {
                                                 <Typography className={classes.time}>
                                                     {item?.create_date
                                                         ? convertDateStringToLocal(
-                                                              item?.create_date
-                                                          )
+                                                            item?.create_date
+                                                        )
                                                         : moment(Date.now()).format(
-                                                              'DD/MM/YYYY hh:mm'
-                                                          )}
+                                                            'DD/MM/YYYY hh:mm'
+                                                        )}
                                                 </Typography>
                                             </Box>
                                         </Box>
@@ -428,17 +398,7 @@ const UploadFileRequestComponent = (props) => {
                                     </Box>
                                 );
                             })
-                        ) : (
-                            <div
-                                style={{ display: 'flex', justifyContent: 'center', width: '100%' }}
-                            >
-                                <Typography
-                                    style={{ fontSize: 14, fontWeight: 500, color: '#222222' }}
-                                >
-                                    {t('khong_co_file_dinh_kem')}
-                                </Typography>
-                            </div>
-                        )}
+                        ) : (notFoundFile())}
                     </Box>
                 ) : null}
             </>
@@ -451,9 +411,9 @@ const UploadFileRequestComponent = (props) => {
         const fls =
             fileUpload?.length > 0
                 ? fileUpload?.filter((item) => {
-                      if (item?.id) return !files.find((val) => val?.id === item?.id);
-                      else return !files.find((val) => val?.lastModified === item?.lastModified);
-                  })
+                    if (item?.id) return !files.find((val) => val?.id === item?.id);
+                    else return !files.find((val) => val?.lastModified === item?.lastModified);
+                })
                 : [];
         setFileUpload([...fls, ...files]);
     };
