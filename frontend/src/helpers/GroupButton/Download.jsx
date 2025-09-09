@@ -1,7 +1,7 @@
 import { Box } from '@material-ui/core';
 import React from 'react';
 import { styles } from './styles';
-import downloadIcon from '@assets/icon/configuration/download.svg';
+import downloadIcon from '@assets/icon/configuration/download2.svg';
 import ButtonActions from '@helpers/ButtonAction';
 import { useTranslation } from 'react-i18next';
 

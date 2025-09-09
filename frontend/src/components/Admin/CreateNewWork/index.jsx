@@ -771,8 +771,13 @@ const NewWorkComponent = (props) => {
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
     const FILE_DOWNLOAD = API_END_POINT + "ai_masterdata_importer/static/import_template/giao-viec-hang-loat-template.xlsx";
 
+    const handleClickDownLoad = () => {
+        window.open(FILE_DOWNLOAD);
+    };
+
     const eleRight = (
         <div style={{ display: "flex", gap: 12, paddingTop: 0, justifyContent: "flex-end" }}>
+            <DownloadButton onClick={handleClickDownLoad} />
             <PopupImportFile title="Import công việc" />
         </div>
     );
