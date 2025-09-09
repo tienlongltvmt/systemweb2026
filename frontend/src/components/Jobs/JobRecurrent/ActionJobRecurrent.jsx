@@ -2,6 +2,7 @@ import icons from '@assets/icon';
 import ButtonOutLine from '@commons/Button/ButtomOutline';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
+import ButtonIconText from '@commons/Button/ButtomIconText';
 import { Box, Grid } from '@material-ui/core';
 import React, { useState } from 'react';
 import useStyles from './styles';
@@ -18,7 +19,7 @@ import { handleSetListColumnChecked } from '@constants/shared';
 import { useTranslation } from 'react-i18next';
 
 const ActionJobRecurrent = (props) => {
-    const { handExportExcell, checkedColumns, setCheckedColumns, loadingExportExcell } = props;
+    const { handExportExcell, checkedColumns, setCheckedColumns, loadingExportExcell, total } = props;
     const classes = useStyles();
 
     const { t } = useTranslation();
@@ -93,47 +94,39 @@ const ActionJobRecurrent = (props) => {
     ////////////////////////////////////////
 
     return (
-        <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '28px 0 16px 0' }}>
+            <Box>
+                <h4 className={classes.heading4}>
+                    {t('danh_sach_cong_viec')} {total > 0 ? `(${total})` : ''}
+                </h4>
+            </Box>
+
             <Box>
                 <Grid container className={classes.container}>
-                    <ButtonContainer
+                    <ButtonIconText
                         onClick={handExportExcell}
                         isLoading={loadingExportExcell}
+                        iconSvg={icons.iconFileXcel}
                         style={{
-                            backgroundColor: 'rgb(247, 194, 69)',
-                            width: 150,
-                            color: 'rgb(255, 255, 255)',
-                            fontWeight: 500,
-                            fontSize: '14px',
+                            backgroundColor: '#fff',
+                            border: '1px solid #005FAF',
+                            borderRadius: '50px',
+                            width: '190px',
+                            height: 'auto',
+                            gap: 1,
+                            padding: '11px 24px',
+                            justifyContent: 'center',
+                        }}
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontWeight: 600,
+                            fontSize: '16px',
+                            marginLeft: '8px',
                         }}
                         title={t('xuat_file_excel')}
-                    ></ButtonContainer>
+                    ></ButtonIconText>
                 </Grid>
             </Box>
-            <Box>
-                <Grid container className={classes.container}>
-                    {/* <ButtonIcon
-                        iconSvg={icons.iconCollapse}
-                        titleTooltip='Hiển thị dạng dòng'></ButtonIcon> */}
-                    <ButtonOutLine
-                        onClick={handleClick}
-                        style={{ fontWeight: 500, fontSize: '14px' }}
-                        title={t('hien_thi_cot')}
-                    />
-                </Grid>
-            </Box>
-            <Popover
-                id={id}
-                open={open}
-                anchorEl={anchorEl}
-                onClose={handleClose}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'left',
-                }}
-            >
-                <Options checked={checkedColumns} setChecked={setCheckedColumns} />
-            </Popover>
         </Box>
     );
 };

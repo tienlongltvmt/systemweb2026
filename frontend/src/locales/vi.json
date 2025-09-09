@@ -53,6 +53,7 @@
     "loai": "Loại",
     "ma_cong_viec": "Mã công việc",
     "ten_cong_viec": "Tên công việc",
+    "nhap_ten_cong_viec": "Nhập tên công việc",
     "bo_phan": "Bộ phận",
     "trang_thai": "Trạng thái",
     "chon_trang_thai": "Chọn trạng thái",
@@ -442,7 +443,7 @@
     "bat_dau_danh_gia": "Bắt đầu đánh giá",
     "dong_ky_danh_gia": "Đóng kỳ đánh giá",
     "tong_hop_ket_qua_danh_gia_theo_don_vi": "Tổng hợp kết quả đánh giá theo đơn vị",
-    "so_luong_cong_viec": "Số lượng công việc",
+    "so_luong_cong_viec": "Số lượng CV",
     "ky_danh_gia": "Kỳ đánh giá",
     "chon_ky": "Chọn kỳ",
     "don_vi_danh_gia": "Đơn vị đánh giá",
@@ -735,5 +736,10 @@
     "theo_doi_cong_viec": "Theo dõi công việc",
     "chi_tiet_ngan_sach": "Chi tiết ngân sách",
     "chon_don_vi_nhan_ngan_sach": "Chọn đơn vị nhận ngân sách",
-    "chon_nhom_phi": "Chọn nhóm phí"
+    "chon_nhom_phi": "Chọn nhóm phí",
+    "danh_sach_cong_viec": "Danh sách công việc",
+    "ngay_hieu_luc": "Ngày hiệu lực",
+    "chon_ngay_hieu_luc": "Chọn ngày hiệu lực",
+    "lam_moi": "Làm mới",
+    "ap_dung": "Áp dụng"
 }

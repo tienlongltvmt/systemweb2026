@@ -83,7 +83,9 @@ const CustomizedHeaderTable = (props) => {
             <TableRow>
                 {isHasChildren && <TableCell width="50px">{/* collapse to do */}</TableCell>}
                 {isHasCheckbox ? (
-                    <TableCell width="80px">
+                    <TableCell width="56px" 
+                        align="center"
+                        style={{ padding: '8px 4px' }}>
                         <Checkbox
                             indeterminate={numSelected > 0 && numSelected < numRows}
                             checked={numRows > 0 && numSelected === numRows}

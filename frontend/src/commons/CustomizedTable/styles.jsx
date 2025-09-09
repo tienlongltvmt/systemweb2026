@@ -11,7 +11,7 @@ export default makeStyles((theme) => ({
             borderRadius: 10,
         },
         '& .MuiTableContainer-root': {
-            borderRadius: 10,
+            borderRadius: 0,
             overflowX: 'auto',
             overflowY: 'auto',
         },
@@ -22,13 +22,13 @@ export default makeStyles((theme) => ({
     TableHead: {
         '& .MuiTableCell-root': {
             background: '#F2F6FA',
-            borderBottom: '1px solid #E3E3E3 !important',
+            borderBottom: 'none !important',
             fontStyle: 'normal',
             fontWeight: '600',
             fontSize: '14px',
             lineHeight: '14px',
             color: '#151515',
-            height: 40,
+            height: 56,
             padding: '0 16px',
             borderRight: ' 1px solid #FFFFFF',
             // "&:last-child": {
@@ -72,13 +72,13 @@ export default makeStyles((theme) => ({
     },
     TableBody: {
         '& .MuiTableCell-root': {
-            borderBottom: '1px dashed #E3E3E3 !important',
+            borderBottom: 'none !important',
             fontStyle: 'normal',
             fontWeight: 'normal',
             fontSize: '14px',
-            lineHeight: '20px',
-            color: '#393A5C',
-            height: 44,
+            lineHeight: '1.5',
+            color: '#151515',
+            height: 60,
             zIndex: '1 !important',
             // hidden body if scroll
         },
@@ -142,7 +142,7 @@ export default makeStyles((theme) => ({
     evenRow: {
         '& .MuiTableCell-root': {
             background: '#F4F4F4',
-            borderBottom: '1px dashed #E3E3E3',
+            borderBottom: 'none',
         },
     },
 }));

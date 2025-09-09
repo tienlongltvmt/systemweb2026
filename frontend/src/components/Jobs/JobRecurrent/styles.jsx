@@ -5,6 +5,48 @@ export default makeStyles(theme => ({
         flexWrap: 'wrap',
         display: 'flex',
         alignItems: 'center',
-        gap: 12,
+        gap: 28,
     },
+
+    groupInput: {
+        flex: 1,
+        display: 'flex',
+        alignItems: 'start',
+        justifyContent: 'space-between',
+        gap: 16,
+    },
+
+    flex1: {
+        flex: 1,
+    },
+
+    actions: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 16,
+        alignSelf: 'end',
+    },
+
+    heading4: {
+        color: '#151515',
+        fontWeight: 500,
+        fontSize: '20px',
+        marginTop: 0,
+        marginBottom: 0,
+    },
+
+    txtLabel: {
+        color: '#151515',
+        fontWeight: 500,
+        fontSize: '14px',
+        marginBottom: 12,
+        lineHeight: '1.5'
+    },
+
+    textSearchButton: {
+        fontWeight: 500,
+        fontSize: '14px',
+    }
+
+
 }))

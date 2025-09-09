@@ -1209,7 +1209,7 @@ const NewWorkComponent = (props) => {
                     <Grid item xs={12} md={4}>
                         <Grid className={classes.listGroup}>
                             <div className={classes.title}>Thông tin bổ sung</div>
-                            <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
+                            {/* <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
                             <Grid xs={12} className={classes.gridGroup}>
                                 <Box className={classes.group}>
                                     {listDefaultUrgency?.length > 0 &&
@@ -1254,8 +1254,9 @@ const NewWorkComponent = (props) => {
                                         />
                                     )}
                                 </Box>
-                            </Grid>
-                            <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}>
+                            </Grid> */}
+                            {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}> */}
+                            <Grid xs={12} className={classes.gridGroup}>
                                 <Typography className={classes.title_1}>{t("muc_do_quan_trong")}</Typography>
                                 <Box className={classes.group}>
                                     {listDefaultImpact?.length > 0 &&
@@ -1304,11 +1305,11 @@ const NewWorkComponent = (props) => {
                                     />
                                 )}
                             </Grid>
-                            <Divider style={{ marginTop: "40px", marginBottom: "40px" }} />
                             <Grid>
                                 <Box>
                                     {!_.isEmpty(watch("attributes")) && (
                                         <Grid className={classes.listInfomationAttributes}>
+                                            <Divider style={{ marginTop: "40px", marginBottom: "40px" }} />
                                             <Fields
                                                 style={{ maxWidth: "100% !important" }}
                                                 fieldsName="attributes"
@@ -1328,7 +1329,7 @@ const NewWorkComponent = (props) => {
                     control={control}
                     isSaveTemplate={isSaveTemplate}
                     handleCancelWork={handleCancelWork}
-                    handleSaveTemplate={() => setIsSaveTemplate(!isSaveTemplate)}
+                    handleSaveTemplate={handleSaveTemplate}
                 />
             </Box>
         </PageComponent>

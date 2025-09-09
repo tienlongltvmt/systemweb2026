@@ -5,12 +5,12 @@ export default makeStyles((theme) => ({
     
     contentInput: {
         width: '100%',
-        padding: '2px 8px',
-        border: '1px solid #D8D8D8',
+        padding: '5px 8px',
+        border: '1px solid #E3E3E3',
         backgroundColor: '#FFFFFF',
-        borderRadius: 10,
-        minHeight: 36,
-        height: 36,
+        borderRadius: 8,
+        minHeight: 40,
+        height: 40,
         color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {

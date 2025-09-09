@@ -165,6 +165,8 @@ class RequestRequest(models.Model):
                 "service_name": clone_request.service_id.name or '',
                 "type_id": clone_request.type_id.id or '',
                 "type_name": clone_request.type_id.name or '',
+                "document_type_id": clone_request.document_type_id.id or '',
+                "document_type_name": clone_request.document_type_id.name or '',
                 "category_id": clone_request.category_id.id or '',
                 "category_name": clone_request.category_id.name or '',
                 "list_attribute_id": attribute_ids,
@@ -283,6 +285,8 @@ class RequestRequest(models.Model):
             'after_tax_value': api_vals.get('after_tax_value', ''),
             'po_code': api_vals.get('po_code', '')
         }
+        if api_vals.get('type', False) == 'cms' and api_vals.get('document_type_id', False):
+            vals['document_type_id'] = api_vals.get('document_type_id', False)
 
         parent_request = self.search([('id', '=', api_vals.get('parent_id', False))], limit=1)
         if parent_request.id:

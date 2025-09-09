@@ -53,7 +53,7 @@ const InputSearchComponent = (props) => {
                                     &nbsp;
                                 </div>
                             </Box>)
-                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative' }}  >
+                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative', marginBottom: 12 }}  >
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
