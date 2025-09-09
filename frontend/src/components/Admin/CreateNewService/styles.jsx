@@ -310,8 +310,8 @@ export default makeStyles((theme) => ({
 
   Button: {
     minWidth: 107,
-    height: 36,
-    borderRadius: 12,
+    height: 40,
+    borderRadius: 8,
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
