@@ -21,7 +21,9 @@ const ProfileComponent = (props) => {
   const [rawBase64, setRawBase64] = useState(null);
   const login = getUserInfoAruze()?.login;
   const fileInputRef = useRef(null);
+
   const isMobile = useMediaQuery("(max-width:768px)");
+  const isTabletOrBelow = useMediaQuery("(max-width:1200px)");
 
   const resetFileInput = () => {
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -42,9 +44,7 @@ const ProfileComponent = (props) => {
         toastFail(error?.data?.MESSAGE ?? "Đã có lỗi xảy ra khi lấy thông tin nhân viên");
         console.error(error, "<<<<<---error");
       })
-      .finally(() => {
-        setIsLoading(false);
-      });
+      .finally(() => setIsLoading(false));
   };
 
   useEffect(() => {
@@ -69,52 +69,45 @@ const ProfileComponent = (props) => {
       toastFail(msg);
       setPreviewAvatar(null);
       setRawBase64(null);
-      resetFileInput(); // cho phép chọn lại cùng file và vẫn nhận onChange
+      resetFileInput(); // cho phép chọn lại cùng file vẫn trigger onChange
     };
 
-    // Size
+    // 1) Size
     if (file.size > MAX_BYTES) {
       fail(`Dung lượng file vượt quá ${MAX_AVATAR_MB}MB`);
       return;
     }
 
-    // Extension & MIME
+    // 2) Định dạng
     const ext = (file.name.split(".").pop() || "").toLowerCase();
     if (!ALLOWED_EXTS.includes(ext) || !ALLOWED_TYPES.includes(file.type)) {
       fail("Chỉ chấp nhận file ảnh JPG, JPEG, PNG, GIF, WEBP");
       return;
     }
 
+    // 3) Đọc file
     const reader = new FileReader();
     reader.onloadend = () => {
       const base64String = reader.result;
       const raw = String(base64String).split(",")[1];
       setPreviewAvatar(base64String);
       setRawBase64(raw);
-      resetFileInput(); // clear value để lần sau chọn lại cùng file vẫn trigger
+      resetFileInput();
     };
     reader.readAsDataURL(file);
   };
 
   const handleSaveAvatar = async () => {
     if (!rawBase64) return;
-
     setIsLoading(true);
     try {
       const res = await uploadAvatarApi({ params: { data: { avatar: rawBase64 } } });
-
       if (res.data.result.RESULT === "SUCCESS") {
         toastSuccess("Cập nhật avatar thành công");
         const newAvatar = `${res.data.result.avatar_url}?t=${Date.now()}`;
 
-        setDataUserProfile((prev) => ({
-          ...prev,
-          avatar_url: newAvatar,
-        }));
-
-        updateUserProfileLogin({
-          avatar_url: newAvatar,
-        });
+        setDataUserProfile((prev) => ({ ...prev, avatar_url: newAvatar }));
+        updateUserProfileLogin({ avatar_url: newAvatar });
 
         setPreviewAvatar(null);
         setRawBase64(null);
@@ -140,7 +133,7 @@ const ProfileComponent = (props) => {
     <PageComponent
       showAll
       onClickSave={onClickSave}
-      {...(!isMobile ? { paddingX: "0 155px" } : { paddingX: "0 24px" })}
+      paddingX={isTabletOrBelow ? "0 24px" : "0 155px"}
     >
       <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
       <Box className={classes.titlePage}>Hồ sơ cá nhân</Box>
@@ -162,23 +155,32 @@ const ProfileComponent = (props) => {
             >
               <h5 className={classes.heading5}>Thông tin tài khoản</h5>
 
-              {/* Desktop */}
+              {/* Desktop/Tablet: 2 cột đúng thứ tự theo thiết kế */}
               <div className={classes.desktopContent}>
+                {/* Cột trái */}
                 <div className={classes.infoGroup}>
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Họ tên</div>
                     <div className={classes.P16}>{dataUserProfile?.user_name}</div>
                   </div>
+
+                  <div className={classes.infoCard}>
+                    <div className={classes.P14}>Giới tính</div>
+                    <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
+                  </div>
+
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Email</div>
                     <div className={classes.P16}>{dataUserProfile?.work_email}</div>
                   </div>
+
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Thường trú</div>
                     <div className={classes.P16}>{dataUserProfile?.address}</div>
                   </div>
                 </div>
 
+                {/* Cột phải */}
                 <div className={classes.infoGroup}>
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Ngày sinh</div>
@@ -186,52 +188,41 @@ const ProfileComponent = (props) => {
                       {dataUserProfile?.birthday ? moment(dataUserProfile?.birthday).format("DD/MM/YYYY") : ""}
                     </div>
                   </div>
+
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>SĐT cá nhân</div>
                     <div className={classes.P16}>{dataUserProfile?.mobile_phone}</div>
-                  </div>
-                </div>
-
-                <div className={classes.infoGroup}>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Giới tính</div>
-                    <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
                   </div>
                 </div>
               </div>
 
-              {/* Mobile */}
+              {/* Mobile: mỗi mục 1 dòng, đúng thứ tự đọc */}
               <div className={classes.mobileContent}>
-                <div className={classes.infoGroup}>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Họ tên</div>
-                    <div className={classes.P16}>{dataUserProfile?.user_name}</div>
-                  </div>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Giới tính</div>
-                    <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
-                  </div>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Email</div>
-                    <div className={classes.P16}>{dataUserProfile?.work_email}</div>
-                  </div>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Thường trú</div>
-                    <div className={classes.P16}>{dataUserProfile?.address}</div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>Họ tên</div>
+                  <div className={classes.P16}>{dataUserProfile?.user_name}</div>
+                </div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>Ngày sinh</div>
+                  <div className={classes.P16}>
+                    {dataUserProfile?.birthday ? moment(dataUserProfile?.birthday).format("DD/MM/YYYY") : ""}
                   </div>
                 </div>
-
-                <div className={classes.infoGroup}>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Ngày sinh</div>
-                    <div className={classes.P16}>
-                      {dataUserProfile?.birthday ? moment(dataUserProfile?.birthday).format("DD/MM/YYYY") : ""}
-                    </div>
-                  </div>
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>SĐT cá nhân</div>
-                    <div className={classes.P16}>{dataUserProfile?.mobile_phone}</div>
-                  </div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>Giới tính</div>
+                  <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
+                </div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>SĐT cá nhân</div>
+                  <div className={classes.P16}>{dataUserProfile?.mobile_phone}</div>
+                </div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>Email</div>
+                  <div className={classes.P16}>{dataUserProfile?.work_email}</div>
+                </div>
+                <div className={classes.infoCard}>
+                  <div className={classes.P14}>Thường trú</div>
+                  <div className={classes.P16}>{dataUserProfile?.address}</div>
                 </div>
               </div>
             </div>
@@ -263,7 +254,6 @@ const ProfileComponent = (props) => {
                   >
                     <div className={classes.P14Medium}>Lưu Ảnh</div>
                   </div>
-
                   <div
                     className={`${classes.buttonBase} ${classes.buttonSecondary}`}
                     onClick={handleCancelPreview}
@@ -279,10 +269,11 @@ const ProfileComponent = (props) => {
                   aria-label="Đổi ảnh đại diện"
                 >
                   {/* Icon camera */}
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
+                                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                         <path d="M4.45319 9.55556H3.70319V9.55556L4.45319 9.55556ZM4.45319 10.6667L3.92494 11.1991C4.21735 11.4892 4.68902 11.4892 4.98143 11.1991L4.45319 10.6667ZM6.1013 10.088C6.39535 9.79623 6.39721 9.32135 6.10547 9.02731C5.81373 8.73327 5.33886 8.73141 5.04482 9.02315L5.57306 9.55556L6.1013 10.088ZM3.86156 9.02315C3.56751 8.73141 3.09264 8.73327 2.8009 9.02731C2.50916 9.32135 2.51103 9.79623 2.80507 10.088L3.33331 9.55556L3.86156 9.02315ZM14.1974 7.05946C14.4143 7.41232 14.8762 7.52252 15.2291 7.30558C15.582 7.08865 15.6921 6.62674 15.4752 6.27388L14.8363 6.66667L14.1974 7.05946ZM10.0526 4V3.25C6.55146 3.25 3.70319 6.06755 3.70319 9.55556H4.45319H5.20319C5.20319 6.90706 7.36876 4.75 10.0526 4.75V4ZM4.45319 9.55556L3.70319 9.55556L3.70319 10.6667H4.45319L5.20319 10.6667L5.20319 9.55556H4.45319ZM4.45319 10.6667L4.98143 11.1991L6.1013 10.088L5.57306 9.55556L5.04482 9.02315L3.92494 10.1343L4.45319 10.6667ZM4.45319 10.6667L4.98143 10.1343L3.86156 9.02315L3.33331 9.55556L2.80507 10.088L3.92494 11.1991L4.45319 10.6667ZM14.8363 6.66667L15.4752 6.27388C14.3604 4.46049 12.348 3.25 10.0526 3.25V4V4.75C11.8091 4.75 13.346 5.67466 14.1974 7.05946L14.8363 6.66667Z" fill="white"/>
                         <path d="M15.5426 9.33301L16.0698 8.79959C15.7777 8.51081 15.3076 8.51081 15.0154 8.79959L15.5426 9.33301ZM13.8912 9.9107C13.5966 10.2019 13.5939 10.6767 13.885 10.9713C14.1762 11.2659 14.6511 11.2687 14.9457 10.9775L14.4185 10.4441L13.8912 9.9107ZM16.1395 10.9775C16.4341 11.2687 16.909 11.2659 17.2002 10.9713C17.4914 10.6767 17.4886 10.2019 17.194 9.9107L16.6668 10.4441L16.1395 10.9775ZM5.75806 12.9391C5.54053 12.5866 5.07843 12.4772 4.72593 12.6948C4.37344 12.9123 4.26403 13.3744 4.48156 13.7269L5.11981 13.333L5.75806 12.9391ZM9.92184 15.9997V16.7497C13.432 16.7497 16.2926 13.9348 16.2926 10.4441H15.5426H14.7926C14.7926 13.0899 12.6202 15.2497 9.92184 15.2497V15.9997ZM15.5426 10.4441H16.2926V9.33301H15.5426H14.7926V10.4441H15.5426ZM15.5426 9.33301L15.0154 8.79959L13.8912 9.9107L14.4185 10.4441L14.9457 10.9775L16.0698 9.86642L15.5426 9.33301ZM15.5426 9.33301L15.0154 9.86642L16.1395 10.9775L16.6668 10.4441L17.194 9.9107L16.0698 8.79959L15.5426 9.33301ZM5.11981 13.333L4.48156 13.7269C5.60076 15.5404 7.62001 16.7497 9.92184 16.7497V15.9997V15.2497C8.15621 15.2497 6.61255 14.3238 5.75806 12.9391L5.11981 13.333Z" fill="white"/>
                     </svg>
+
                   <div className={classes.P14Medium}>Đổi Avatar</div>
                 </div>
               )}
