@@ -209,7 +209,7 @@ const TinyMCEFieldCustom = (props) => {
 };
 
 export default TinyMCEFieldCustom;
-const styleDivTitle = { display: 'flex', alignItems: 'center' };
+const styleDivTitle = { display: 'flex', alignItems: 'baseline' };
 const styleImg = { width: 16, height: 16, marginBottom: 2 };
 const styleTextLength = {
     marginLeft: 2,

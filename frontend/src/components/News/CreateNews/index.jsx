@@ -917,6 +917,7 @@ const CreateNewsComponent = (props) => {
                                         placeholder={'Nội dung'}
                                         control={control}
                                         name='summary'
+                                        require
                                         error={_.get(errors, 'summary', '')}
                                         handleOnChange={handleOnChangeContentBrief}
                                         rows={4}
@@ -926,7 +927,7 @@ const CreateNewsComponent = (props) => {
                                     />
                                     <Grid item xs={12} md={12}>
                                         <TinyMCEFieldCustom
-                                            // require
+                                            require
                                             // requireSignal
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
                                             title={'Nội dung'}
@@ -1020,6 +1021,7 @@ const CreateNewsComponent = (props) => {
                                         disabled={isView}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                        setError={setError}
                                         avatar={getValues('avatar') || dataDetail?.DATA?.avatar || ''}
                                         slideshow={getValues('slideshow') || dataDetail?.DATA?.slideshow || []}
                                     />
