@@ -57,7 +57,7 @@ const DetailUserContact = () => {
             dispatch(settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: PATH_ROUTE.homePage },
                 { label: 'Danh bạ', path: PATH_ROUTE.userContacts },
-                { label: `Thông tin nhân sự - ${dataDetail?.name}`, path: `${PATH_ROUTE.userContacts}/${id}` }
+                { label: 'Thông tin nhân sự', path: `${PATH_ROUTE.userContacts}/${id}` }
             ]));
             return () => {
                 dispatch(settingCommonAction.clearBreadcrumb());
