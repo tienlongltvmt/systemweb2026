@@ -111,11 +111,11 @@ const DiaLogActionComponent = (props, ref) => {
 
   const renderButtonUploadFile = () => {
     return (
-      <>
+      <div className={classes.containerImportFile}>
         <Typography style={styleCustom} component="span">
-          {t('them_file')}
+          Nhập file
         </Typography>
-      </>
+      </div>
     );
   };
 

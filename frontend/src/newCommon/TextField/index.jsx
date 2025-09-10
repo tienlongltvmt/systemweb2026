@@ -28,11 +28,11 @@ export default function TextField({
     handleOnChange,
     textDefault,
     height,
+    onBlur,
     ...rest
 }) {
     const [touched, setTouched] = useState(false);
     const [localValue, setLocalValue] = useState(textDefault || value || '');
-
     // Use react-hook-form controller if control is provided
     const controller = control ? useController({
         name,
@@ -65,12 +65,21 @@ export default function TextField({
     };
 
     const handleBlur = () => {
-        setLocalValue(localValue.trim());
-        setTouched(true);
-        if (control && controller) {
-            controller.field.onBlur();
-        }
-    };
+      const trimmedValue = fieldValue?.trim() || '';
+  
+      if (control && controller) {
+          controller.field.onChange(trimmedValue); // cập nhật lại vào form
+          controller.field.onBlur();
+      } else {
+          setLocalValue(trimmedValue); // cập nhật state local
+      }
+  
+      setTouched(true);
+      
+      if (onBlur) {
+          onBlur(trimmedValue);
+      }
+  };
 
     const handleClear = () => {
         const emptyValue = '';
@@ -91,7 +100,7 @@ export default function TextField({
     };
 
     // Show error when: touched OR when there's an error (for immediate validation on submit)
-    const shouldShowError = (touched || fieldError || error) && (fieldError || error) && !fieldValue;
+    const shouldShowError = (touched || fieldError || error) && (fieldError || error);
     return (
         <div
             className={clsx('custom-textfield', size, appendStyle)}
