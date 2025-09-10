@@ -7,7 +7,9 @@ import useStyles from './styles';
 
 const InputSearchComponent = (props) => {
     const {
-        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch,handleOnChange, isLoading
+        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch,handleOnChange, isLoading,
+        // custom styles
+        labelMarginBottom = 0,
     } = props;
     const classes = useStyles();
 
@@ -44,7 +46,7 @@ const InputSearchComponent = (props) => {
                 >
                     {!isNoLabel
                         ? (require
-                            ? (<Box display="flex" style={{ justifyContent: 'space-between' }}>
+                            ? (<Box display="flex" style={{ justifyContent: 'space-between', marginBottom: labelMarginBottom }}>
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
@@ -53,7 +55,7 @@ const InputSearchComponent = (props) => {
                                     &nbsp;
                                 </div>
                             </Box>)
-                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative' }}  >
+                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative', marginBottom: labelMarginBottom }}  >
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}

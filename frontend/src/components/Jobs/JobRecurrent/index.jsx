@@ -177,7 +177,11 @@ const JobRecurrent = props => {
                     order={order}
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
-                    setOrder={setOrder} />
+                    setOrder={setOrder}
+                    checkboxHeaderWidth="56px"
+                    checkboxHeaderAlign="center"
+                    checkboxHeaderStyle={{ padding: '8px 4px' }}
+                />
             </PageComponent>
             
         </>

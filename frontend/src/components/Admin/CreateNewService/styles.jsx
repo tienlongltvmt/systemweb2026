@@ -48,7 +48,7 @@ export default makeStyles((theme) => ({
     fontSize: 24,
     // maxWidth: 108,
     width: '100%',
-    lineHeight: '120%',
+    lineHeight: '185%',
     marginRight: '-610px',
   },
 
@@ -60,7 +60,7 @@ export default makeStyles((theme) => ({
   },
 
   boxMargin: {
-    padding: '8px 16px',
+    padding: '8px 0px',
     paddingLeft: 0,
     '& .MuiFormControl-root': {
       minHeight: 'unset',

@@ -58,6 +58,7 @@ import FooterRequest from "@components/Jobs/FooterRequest";
 import { useTranslation } from "react-i18next";
 import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
 import Divider from "@newCommon/Divider";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewWorkComponent = (props) => {
     const {
@@ -771,8 +772,13 @@ const NewWorkComponent = (props) => {
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
     const FILE_DOWNLOAD = API_END_POINT + "ai_masterdata_importer/static/import_template/giao-viec-hang-loat-template.xlsx";
 
+    const handleClickDownLoad = () => {
+        window.open(FILE_DOWNLOAD);
+    };
+
     const eleRight = (
         <div style={{ display: "flex", gap: 12, paddingTop: 0, justifyContent: "flex-end" }}>
+            <DownloadButton onClick={handleClickDownLoad} />
             <PopupImportFile title="Import công việc" />
         </div>
     );
@@ -897,6 +903,19 @@ const NewWorkComponent = (props) => {
             setValue("isShowReasonUrgency", true);
         }
     };
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Giao việc', path: PATH_ROUTE.createBusiness }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     const userID = watch("user_id");
     return (

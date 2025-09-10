@@ -454,6 +454,7 @@ const FilterJobLookup = props => {
                                 setValue={(val) => updateFilter('contentSearch', val)}
                                 dataOption={[]}
                                 handleSearch={handSearch}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -467,6 +468,7 @@ const FilterJobLookup = props => {
                                 value={filters.criticalLevel}
                                 setValue={(val) => updateFilter('criticalLevel', val)}
                                 dataOption={importantOptions}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -480,11 +482,12 @@ const FilterJobLookup = props => {
                                 value={filters.workType}
                                 setValue={handleChangeWorkType}
                                 dataOption={jobOptions}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                                 {t('trang_thai')}
                             </Typography>
                             <AutoSelect
@@ -539,7 +542,7 @@ const FilterJobLookup = props => {
                 paperPadding="24px"
                 appendStyle={popoverWidth ? { width: `${popoverWidth}px` } : undefined}
             >
-                <Grid container spacing={2}>
+                <Grid container spacing={2} style={{ marginBottom: 12 }}>
                     {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
                     {/*    <SelectFieldSearch*/}
                     {/*        name='primity'*/}
@@ -555,7 +558,7 @@ const FilterJobLookup = props => {
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('ngay_tao')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_tao')}</Typography>
                             <RangeDateCustomize
                                 value={filters.createDate}
                                 onChange={(val) => updateFilter('createDate', val)}
@@ -566,7 +569,7 @@ const FilterJobLookup = props => {
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('ngay_xu_ly')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_xu_ly')}</Typography>
                             <RangeDateCustomize
                                 value={filters.processDate}
                                 onChange={(val) => updateFilter('processDate', val)}
@@ -577,7 +580,7 @@ const FilterJobLookup = props => {
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{t('deadline')}</Typography>
+                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('deadline')}</Typography>
                             <RangeDateCustomize
                                 value={filters.deadline}
                                 onChange={(val) => updateFilter('deadline', val)}
@@ -596,11 +599,12 @@ const FilterJobLookup = props => {
                             value={filters.status}
                             setValue={(val) => updateFilter('status', val)}
                             dataOption={statusOptions}
+                            labelMarginBottom={12}
                         />
                     </Grid>
                 </Grid>
 
-                <Grid container spacing={2}>
+                <Grid container spacing={2} style={{ marginBottom: 12 }}>
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectFieldSearch
                             isMulti
@@ -614,6 +618,7 @@ const FilterJobLookup = props => {
                             dataOption={departments}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            labelMarginBottom={12}
                         />
                     </Grid>
 
@@ -630,6 +635,7 @@ const FilterJobLookup = props => {
                             dataOption={departments}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            labelMarginBottom={12}
                         />
                     </Grid>
 
@@ -645,6 +651,7 @@ const FilterJobLookup = props => {
                             dataOption={usersDataAssgin}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Grid>
 
@@ -660,11 +667,12 @@ const FilterJobLookup = props => {
                             dataOption={usersDataImplement}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Grid>
                 </Grid>
 
-                <Grid container spacing={2}>
+                <Grid container spacing={2} style={{ marginBottom: 12 }}>
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectFieldSearch
                             name='request_type_id'
@@ -677,6 +685,7 @@ const FilterJobLookup = props => {
                             dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
                             onChangeSearch={_.debounce(onChangeSearch, 700)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Grid>
 
@@ -698,6 +707,7 @@ const FilterJobLookup = props => {
                             value={filters.nature}
                             setValue={(val) => updateFilter('nature', val)}
                             dataOption={natureOptions}
+                            labelMarginBottom={12}
                         />
                     </Grid>
                 </Grid>

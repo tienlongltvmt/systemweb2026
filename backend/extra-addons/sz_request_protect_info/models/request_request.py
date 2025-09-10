@@ -299,14 +299,14 @@ class RequestRequest(models.Model):
         return user_id not in users.ids
 
     @performance_check
-    def get_data_for_detail_api(self, org_level=4, view_type='web'):
+    def get_data_for_detail_api(self, org_level=4, view_type='web', request_password=None):
         """
 
         @param org_level:
         @param view_type:
         @return:
         """
-        res = super(RequestRequest, self).get_data_for_detail_api(org_level, view_type)
+        res = super(RequestRequest, self).get_data_for_detail_api(org_level, view_type, request_password)
 
         # Clear cache
         self.env.user.get_inspecting_requests(refresh=True)
