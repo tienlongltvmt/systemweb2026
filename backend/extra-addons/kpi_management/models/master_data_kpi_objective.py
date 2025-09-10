@@ -8,19 +8,18 @@ class MasterDataKpiObjective(models.Model):
     _name = 'master.data.kpi.objective'
     _rec_name = 'kpi_objective_name'
     _description = 'KPI Objective'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
     kpi_id = fields.Many2one('master.data.kpi', 'KPI', tracking=True)
     kpi_category_id = fields.Many2one('master.data.kpi.category', 'KPI Category', related='kpi_id.kpi_category_id')
     kpi_objective_code = fields.Char('KPI Code', tracking=True)
     kpi_objective_name = fields.Char('KPI Name', tracking=True)
     kpi_unit_id = fields.Many2one('master.data.kpi.uom', 'KPI Unit', related='kpi_id.kpi_unit_id')
-    active = fields.Boolean(default=True, index=True, tracking=True)
 
     @api.constrains('kpi_objective_code')
     def _check_unique_kpi_objective_code(self):
         for rec in self:
-            exist_records_count = self.env['master.data.kpi.objective'].search_count([('kpi_objective_code', '=', rec.kpi_objective_code), ('id', '!=', rec.id)])
+            exist_records_count = self.env['master.data.kpi.objective'].search_count([('kpi_objective_code', '=', rec.kpi_objective_code), ('id', '!=', rec.id), ('active', 'in', [True, False])])
             if exist_records_count > 0:
                 raise ValidationError('Mã mục tiêu KPI đã tồn tại')
 
@@ -31,6 +30,7 @@ class MasterDataKpiObjective(models.Model):
             'create_kpi_objective',
             'update_kpi_objective',
             'delete_kpi_objective',
+            'batch_update_status',
         ])
         return published_model_action
 
@@ -41,13 +41,14 @@ class MasterDataKpiObjective(models.Model):
                                             'kpi_management.res_permissions_kpi_setting'],
             'create_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
             'update_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
             'delete_kpi_objective': ['kpi_management.res_permissions_kpi_setting'],
 
         })
         return published_action_permissions
 
     def get_kpi_objective_list_data(self, filter_conditions, limit=20, page=1, sort='kpi_objective_name asc'):
-        domain = []
+        domain = self._prepare_base_domain(filter_conditions)
         keyword = filter_conditions.get('keyword', False)
         kpi_category_id = filter_conditions.get('kpi_category_id', False)
         kpi_unit_id = filter_conditions.get('kpi_unit_id', False)
@@ -76,6 +77,8 @@ class MasterDataKpiObjective(models.Model):
                 'kpi_unit_name': kpi_objective.kpi_unit_id.name or '',
                 'kpi_objective_code': kpi_objective.kpi_objective_code or '',
                 'kpi_objective_name': kpi_objective.kpi_objective_name or '',
+                'valid_from': kpi_objective.valid_from,
+                'valid_to': kpi_objective.valid_to,
                 'active': kpi_objective.active,
             })
         return {
@@ -87,10 +90,14 @@ class MasterDataKpiObjective(models.Model):
         kpi_objective_code = data.get('kpi_objective_code', False)
         kpi_objective_name = data.get('kpi_objective_name', False)
         kpi_id = data.get('kpi_id', False)
+        valid_from = data.get('valid_from', False)
+        valid_to = data.get('valid_to', False)
         vals = {
             'kpi_id': kpi_id,
             'kpi_objective_code': kpi_objective_code,
             'kpi_objective_name': kpi_objective_name,
+            'valid_from': valid_from,
+            'valid_to': valid_to,
         }
         self._validate_kpi_record(vals)
         kpi = self.create(vals)
@@ -103,6 +110,8 @@ class MasterDataKpiObjective(models.Model):
             raise ValidationError('Vui lòng chọn KPI!')
         if not obj['kpi_objective_code']:
             raise ValidationError('Vui lòng nhập mã mục tiêu KPI!')
+        if not obj['valid_from'] or not obj['valid_to']:
+            raise ValidationError('Vui lòng nhập thời gian hiệu lực của mục tiêu KPI!')
 
     def update_kpi_objective(self, id, data):
         record = self.search([('id', '=', id), ('active', 'in', [True, False])])
@@ -112,11 +121,15 @@ class MasterDataKpiObjective(models.Model):
         kpi_objective_name = data.get('kpi_objective_name', record.kpi_objective_name)
         active = data.get('active', record.active)
         kpi_id = data.get('kpi_id', record.kpi_id.id)
+        valid_from = data.get('valid_from', record.valid_from)
+        valid_to = data.get('valid_to', record.valid_to)
         vals = {
             'kpi_id': kpi_id,
             'kpi_objective_code': kpi_objective_code,
             'kpi_objective_name': kpi_objective_name,
             'active': active,
+            'valid_from': valid_from,
+            'valid_to': valid_to,
         }
         self._validate_kpi_record(vals)
         record.write(vals)

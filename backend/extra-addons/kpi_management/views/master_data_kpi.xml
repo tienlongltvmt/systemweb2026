@@ -9,8 +9,8 @@
                 <field name="kpi_code"/>
                 <field name="kpi_name"/>
                 <field name="kpi_unit_id"/>
-                <field name="kpi_valid_from"/>
-                <field name="kpi_valid_to"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
             </tree>
         </field>
     </record>
@@ -21,6 +21,8 @@
             <tree editable="bottom">
                 <field name="code"/>
                 <field name="name"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
             </tree>
         </field>
     </record>
@@ -30,6 +32,8 @@
         <field name="arch" type="xml">
             <tree editable="bottom">
                 <field name="name"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
             </tree>
         </field>
     </record>
@@ -43,6 +47,8 @@
                 <field name="kpi_objective_code"/>
                 <field name="kpi_objective_name"/>
                 <field name="kpi_unit_id"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
             </tree>
         </field>
     </record>
