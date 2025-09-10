@@ -18,4 +18,9 @@ export default makeStyles(theme => ({
         fontSize: 14,
         fontWeight: 500,
     },
+    gridContainer:{
+        display: 'flex',
+        gap: 12,
+        padding: 16,
+    },
 }));

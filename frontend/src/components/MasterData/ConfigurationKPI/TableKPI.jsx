@@ -26,6 +26,8 @@ const TableKPI = props => {
                 order={order}
                 orderBy={orderBy} 
                 setOrderBy={setOrderBy}
+                checkboxHeaderWidth="56px"
+                checkboxHeaderAlign="center"
                 isLoading={isLoading}>  
             </CustomizedTable>
     )

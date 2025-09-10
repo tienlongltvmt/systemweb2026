@@ -86,7 +86,13 @@ const ConfigurationKPI = props => {
             const payload = {
                 data: {
                     login: userInfo?.login,
-                    params: { keyword, limit: 10, page: 1 },
+                    params: {
+                        limit: 10,
+                        page: 1,
+                        filter_conditions:{
+                            keyword,
+                        }
+                    },
                 },
                 key: cfg.key,
                 method: cfg.method,

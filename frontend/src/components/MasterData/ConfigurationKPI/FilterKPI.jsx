@@ -58,8 +58,8 @@ const FilterKPI = (props) => {
             keyword: filters.contentSearch?.trim() || '',
             kpi_unit_id: filters.kpi_unit ? filters.kpi_unit.id : undefined,
             active: filters.active ? filters.active.key : undefined,
-            kpi_valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
-            kpi_valid_to: filters.effectiveDate?.[1]?.format('YYYY-MM-DD'),
+            valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
+            valid_to: filters.effectiveDate?.[1]?.format('YYYY-MM-DD'),
         };
         setFilterCondition(condition);
     }, [filters]);
@@ -81,6 +81,7 @@ const FilterKPI = (props) => {
                                 setValue={(val) => updateFilter('contentSearch', val)}
                                 dataOption={[]}
                                 handleSearch={handSearch}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -96,6 +97,7 @@ const FilterKPI = (props) => {
                                 dataOption={kpiUomDataList}
                                 onChangeSearch={_.debounce(onChangeSearch, 700)}
                                 isSearching={isSearching}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -109,12 +111,13 @@ const FilterKPI = (props) => {
                                 value={filters.active}
                                 setValue={(val) => updateFilter('active', val)}
                                 dataOption={activeOptions}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
                             <Box>
-                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{'Hiệu lực'}</Typography>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom:12 }}>{'Hiệu lực'}</Typography>
                                 <RangeDateCustomize
                                     value={filters.effectiveDate}
                                     onChange={(val) => updateFilter('effectiveDate', val)}
@@ -137,8 +140,8 @@ const FilterKPI = (props) => {
                                     keyword: '',
                                     kpi_unit_id: undefined,
                                     active: undefined,
-                                    kpi_valid_from: undefined,
-                                    kpi_valid_to: undefined,
+                                    valid_from: undefined,
+                                    valid_to: undefined,
                                 });
                             }}
                     >

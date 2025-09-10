@@ -110,7 +110,7 @@ const ActionKPI = (props) => {
                     disabled: false
                 }}
             >
-                <Grid container spacing={2}>
+                <Grid className={classes.gridContainer}>
                     <Grid item xs={12} sm={6} md={6} lg={4}>
                         <SelectFieldSearch
                             require
@@ -155,9 +155,10 @@ const ActionKPI = (props) => {
                         />
                     </Grid>
                 </Grid>
-                <Grid container spacing={2}>
+                <Grid className={classes.gridContainer}>
                     <Grid item xs={12} sm={6} md={6} lg={4}>
                         <SelectFieldSearch
+                            require
                             name='kpi_unit'
                             control={control}
                             label={'Đơn vị tính'}

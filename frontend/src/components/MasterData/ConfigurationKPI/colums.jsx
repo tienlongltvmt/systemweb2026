@@ -8,7 +8,7 @@ export const getColumns = () =>
             id: 1,
             title: '',
             key: 'action',
-            minWidth: 70,
+            minWidth: 60,
             isClickRow:false,
             render: (row) => {
                 return (
@@ -32,30 +32,29 @@ export const getColumns = () =>
             id: 3,
             title: 'Mã KPI',
             key: 'kpi_code',
-            minWidth: 190,
+            minWidth: 100,
         },
         {
             id: 4,
             title: 'Tên KPI',
             key: 'kpi_name',
-            minWidth: 70,
+            minWidth: 200,
         },
         {
             id: 5,
             title: 'Đơn vị tính',
             key: 'kpi_unit_name',
-            minWidth: 250,
+            minWidth: 70,
         },
         {
             id: 6,
             title: 'Hiệu lực',
-            key: 'kpi_valid_from',
-            minWidth: 150,
-            isSortable: true,
+            key: 'valid_from',
+            minWidth: 160,
             render: (row) => {
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>
-                        {row?.kpi_valid_from && row?.kpi_valid_to ? row?.kpi_valid_from + '-' + row?.kpi_valid_from : row?.kpi_valid_from ? row?.kpi_valid_from : row?.kpi_valid_to ? row?.kpi_valid_to : ''}
+                        {row?.valid_from && row?.valid_to ? row?.valid_from + '-' + row?.valid_from : row?.valid_from ? row?.valid_from : row?.valid_to ? row?.valid_to : ''}
                     </Box>
                 );
             },
