@@ -67,11 +67,6 @@ export default makeStyles((theme) => ({
   },
   dialogContent: {
     padding: '0 0 16px 0 !important',
-    '& .MuiTypography-root': {
-      fontSize: '14px',
-      color: '#666',
-      lineHeight: 1.5
-    }
   },
   dialogActions: {
     padding: '16px 0 28px 0 !important',

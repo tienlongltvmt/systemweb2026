@@ -100,7 +100,6 @@ function PageComponent(props) {
                                     ref={filterRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
-                                    style={{marginBottom: '28px'}}
                                 >
                                     {filter}
                                 </Box>

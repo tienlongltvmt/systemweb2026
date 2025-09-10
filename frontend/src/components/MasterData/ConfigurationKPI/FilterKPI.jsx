@@ -66,7 +66,12 @@ const FilterKPI = (props) => {
 
     return (
         <Box>
-            <Grid container spacing={2}>
+            <Grid container spacing={2}
+                  style={{
+                      paddingBottom: 16,
+                      borderBottom:'1px solid #E3E3E3'
+                  }}
+            >
                 {/* Item filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2}>
@@ -138,10 +143,6 @@ const FilterKPI = (props) => {
                                 resetFilters();
                                 handSearch({
                                     keyword: '',
-                                    kpi_unit_id: undefined,
-                                    active: undefined,
-                                    valid_from: undefined,
-                                    valid_to: undefined,
                                 });
                             }}
                     >

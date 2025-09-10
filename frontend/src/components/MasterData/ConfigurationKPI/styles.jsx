@@ -10,7 +10,7 @@ export default makeStyles(theme => ({
     buttonContainer: {
         display:'flex',
         alignItems: 'end',
-        justifyContent: 'right',
+        justifyContent: 'center',
         gap:16
     },
     textSearchButton: {
@@ -18,9 +18,22 @@ export default makeStyles(theme => ({
         fontSize: 14,
         fontWeight: 500,
     },
+    dialogContainer:{
+      height:300,
+    },
     gridContainer:{
         display: 'flex',
         gap: 12,
-        padding: 16,
+        padding: '16px 28px',
+        '& .custom-title-style':{
+            fontSize: 14,
+            fontWeight: 500,
+            color: '#151515'
+        }
+    },
+    titleSelectField:{
+        fontSize: 14,
+        fontWeight: 500,
+        color: '#151515'
     },
 }));

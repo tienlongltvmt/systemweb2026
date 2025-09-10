@@ -6,7 +6,7 @@ import { LoadingHelper } from '@helpers/index';
 import Button from '@newCommon/Button';
 import CustomizedDialogs from '@commons/CustomizedDialogs';
 import ButtonContainer from '@commons/Button/ButtonContainer';
-import TextFieldDefault from '@commons/TextFieldDefault';
+import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import TextareaAutosizeCustom from '@commons/TextFieldArea';
 import CustomizedCheckedLabel from '@commons/Checked/CustomizedCheckedLabel';
@@ -110,79 +110,85 @@ const ActionKPI = (props) => {
                     disabled: false
                 }}
             >
-                <Grid className={classes.gridContainer}>
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                        <SelectFieldSearch
-                            require
-                            name='kpi_category'
-                            control={control}
-                            label={'Nhóm KPI'}
-                            placeholder={'Chọn nhóm KPI'}
-                            error={_.get(errors, 'kpi_category', '')}
-                            value={form.kpi_category}
-                            setValue={(val) => updateForm('kpi_category', val)}
-                            dataOption={kpiCategoryDataList}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                        <TextFieldDefault
-                            require
-                            isNoLabel={false}
-                            title="Mã KPI"
-                            placeholder="Nhập mã KPI"
-                            control={control}
-                            name="kpi_code"
-                            error={_.get(errors, 'kpi_code', '')}
-                            value={form.kpi_code}
-                            setValue={(val) => updateForm('kpi_code', val)}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                        <TextFieldDefault
-                            require
-                            isNoLabel={false}
-                            title="Tên KPI"
-                            placeholder="Nhập tên KPI"
-                            control={control}
-                            name="kpi_name"
-                            error={_.get(errors, 'kpi_name', '')}
-                            value={form.kpi_name}
-                            setValue={(val) => updateForm('kpi_name', val)}
-                        />
-                    </Grid>
-                </Grid>
-                <Grid className={classes.gridContainer}>
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                        <SelectFieldSearch
-                            require
-                            name='kpi_unit'
-                            control={control}
-                            label={'Đơn vị tính'}
-                            placeholder={'Chọn đơn vị tính'}
-                            error={_.get(errors, 'kpi_unit', '')}
-                            value={form.kpi_unit}
-                            setValue={(val) => updateForm('kpi_unit', val)}
-                            dataOption={kpiUomDataList}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={8}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500 }}>{'Hiệu lực'}</Typography>
-                            <RangeDateCustomize
-                                value={form.effectiveDate}
-                                onChange={(val) => updateForm('effectiveDate', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                <Box className={classes.dialogContainer}>
+                    <Grid className={classes.gridContainer}>
+                        <Grid item xs={12} sm={6} md={6} lg={4}>
+                            <SelectFieldSearch
+                                require
+                                name='kpi_category'
+                                control={control}
+                                label={'Nhóm KPI'}
+                                placeholder={'Chọn nhóm KPI'}
+                                error={_.get(errors, 'kpi_category', '')}
+                                value={form.kpi_category}
+                                setValue={(val) => updateForm('kpi_category', val)}
+                                dataOption={kpiCategoryDataList}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                labelMarginBottom={12}
                             />
-                        </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={4}>
+                            <TextFieldDefault
+                                require
+                                requireSignal
+                                isNoLabel={false}
+                                title="Mã KPI"
+                                placeholder="Nhập mã KPI"
+                                control={control}
+                                name="kpi_code"
+                                error={_.get(errors, 'kpi_code', '')}
+                                value={form.kpi_code}
+                                setValue={(val) => updateForm('kpi_code', val)}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={4}>
+                            <TextFieldDefault
+                                require
+                                requireSignal
+                                isNoLabel={false}
+                                title="Tên KPI"
+                                placeholder="Nhập tên KPI"
+                                control={control}
+                                name="kpi_name"
+                                error={_.get(errors, 'kpi_name', '')}
+                                value={form.kpi_name}
+                                setValue={(val) => updateForm('kpi_name', val)}
+                            />
+                        </Grid>
                     </Grid>
-                </Grid>
+                    <Grid className={classes.gridContainer}>
+                        <Grid item xs={12} sm={6} md={6} lg={4}>
+                            <SelectFieldSearch
+                                require
+                                name='kpi_unit'
+                                control={control}
+                                label={'Đơn vị tính'}
+                                placeholder={'Chọn đơn vị tính'}
+                                error={_.get(errors, 'kpi_unit', '')}
+                                value={form.kpi_unit}
+                                setValue={(val) => updateForm('kpi_unit', val)}
+                                dataOption={kpiUomDataList}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={8}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{'Hiệu lực'}</Typography>
+                                <RangeDateCustomize
+                                    value={form.effectiveDate}
+                                    onChange={(val) => updateForm('effectiveDate', val)}
+                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                                />
+                            </Box>
+                        </Grid>
+                    </Grid>
+                </Box>
             </CommonDialog>
         </Box>
     );
