@@ -13,6 +13,7 @@
         'security/ir.model.access.csv',
         'data/res_permissions.xml',
         'data/res_roles.xml',
+        'data/ir_cron.xml',
         'views/master_data_kpi.xml',
     ],
     'installable': True,
