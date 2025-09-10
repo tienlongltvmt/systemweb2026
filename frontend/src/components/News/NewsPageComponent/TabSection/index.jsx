@@ -144,7 +144,7 @@ export default function TabSection({ tabInfo = [] }) {
                             style={{ backgroundColor: '#005FAF', borderRadius: 50 }}
                             onClick={handleClickLoadMore}
                         >
-                            Xem thêm
+                            Xem tiếp
                         </Button>
                     </Box>
                 )}

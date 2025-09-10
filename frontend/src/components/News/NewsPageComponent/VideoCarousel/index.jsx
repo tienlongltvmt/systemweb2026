@@ -21,23 +21,24 @@ const VideoCarousel = ({ data }) => {
     return (
         <div className='video-carousel-wrapper'>
             <div className='video-carousel-header'>
-                <h2>Video EWH</h2>
+                <h2 className='video-carousel-title'>Video EWH</h2>
                 {data?.length > 2 && (
                     <a href='/news/videos' className='view-all'>
                         Xem tất cả
+                        <img src={icons.iconArrowRight} />
                     </a>
                 )}
             </div>
 
             <Swiper
-                spaceBetween={1}
+                spaceBetween={24}
                 slidesPerView={2.5}
                 pagination={{ clickable: true }}
                 breakpoints={{
                     0: { slidesPerView: 1 }, // Mobile
                     600: { slidesPerView: 1.5 }, // Small tablet
                     768: { slidesPerView: 2 }, // Tablet
-                    1024: { slidesPerView: 2.5 }, // Desktop
+                    1024: { slidesPerView: 2.6 }, // Desktop
                 }}
                 className='video-swiper'
             >

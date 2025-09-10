@@ -3,6 +3,23 @@
     // gap: 24px;
     max-width: 100%;
 
+    &.custom-style {
+        .content-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            .line-clamp-2 {
+                flex: 1;
+            }
+            .content-card-meta {
+                align-self: end;
+            }
+        }
+        .content-card-meta{
+            margin-top: 0px;
+        }
+    }
+
     @media (max-width: 1440px) {
         gap: 20px;
     }
