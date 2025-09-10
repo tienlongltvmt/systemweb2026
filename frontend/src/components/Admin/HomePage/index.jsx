@@ -31,21 +31,17 @@ const ProfileComponent = (props) => {
 
     const [showBirthdayPopup, setShowBirthdayPopup] = useState(false);
     const [showQr, setShowQr] = useState(false);
-    const [hasShownQrThisLogin, setHasShownQrThisLogin] = useState(false); // 👈 kiểm soát trong session login
 
     useEffect(() => {
-        const userId = getUserInfoAruze()?.uid;
-        if (!userId) return;
-
-        const key = `hasSeenQr_${userId}`;
-        const hasSeenQr = localStorage.getItem(key);
-
-        if (!hasSeenQr && !hasShownQrThisLogin) {
-            setShowQr(true);
-            localStorage.setItem(key, "true");
-            setHasShownQrThisLogin(true); // 👈 đảm bảo chỉ show 1 lần sau login
+        const uid = getUserInfoAruze()?.uid;
+        if (!uid) return;
+        const key = `qrSeenThisTab_${uid}`; // mỗi tab có sessionStorage riêng
+        if (!sessionStorage.getItem(key)) {
+            setShowQr(true); // mở popup đúng 1 lần cho tab này
+            sessionStorage.setItem(key, "1");
         }
-    }, [getUserInfoAruze()?.uid, hasShownQrThisLogin]);
+        // không cần dependency -> chạy 1 lần khi mount
+    }, []);
 
     const login = getUserInfoAruze()?.login;
     const isMobile = useMediaQuery("(max-width:768px)");
@@ -78,12 +74,6 @@ const ProfileComponent = (props) => {
             if (res.data.result.RESULT === "SUCCESS") {
                 const profile = res?.data?.result?.profile ?? {};
                 setDataUserProfile(profile);
-
-                // 👉 reset flag khi login thành công
-                if (profile?.uid) {
-                    localStorage.removeItem(`hasSeenQr_${profile.uid}`);
-                    setHasShownQrThisLogin(false); // reset session flag
-                }
             } else {
                 console.log(res?.data?.result?.MESSAGE ?? "Lấy thông tin nhân viên không thành công");
             }
