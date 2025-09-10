@@ -5,6 +5,7 @@ import { getAvatarUrl } from '@constants/shared';
 import { useHistory, useLocation } from 'react-router';
 import useStyles from './styles';
 import { icons } from '@assets/index';
+import clsx from 'clsx';
 
 function DiagramOrganization({ dataDiagram, loading }) {
     const DEFAULT_VIEW_CHILDREN_SIZE = 6;
@@ -37,6 +38,8 @@ function DiagramOrganization({ dataDiagram, loading }) {
     };
 
     const visibleChildren = children.slice(0, visibleCount);
+    const childrenArray = Array.isArray(visibleChildren) ? visibleChildren : [];
+    const childCount = childrenArray.length;
 
     return (
         <Grid item>
@@ -53,7 +56,7 @@ function DiagramOrganization({ dataDiagram, loading }) {
                         <>
                             {manager?.id ? (
                                 <div className={classes.wrapperNode}>
-                                    <div className={`${classes.level} ${classes.noLineNode}`}
+                                    <div className={clsx(classes.level, classes.noLineNode)}
                                          onClick={() => onViewDetail(manager?.id)}>
                                         <Avatar
                                             alt=''
@@ -78,7 +81,7 @@ function DiagramOrganization({ dataDiagram, loading }) {
                                         </div>
                                     </div>
                                     <div className={classes.wrapperNodeLevel}>
-                                        <div className={`${classes.level} ${classes.selfNode}`}
+                                        <div className={clsx(classes.level, classes.selfNode)}
                                              onClick={() => onViewDetail(self?.id)}>
                                             <Avatar
                                                 alt=''
@@ -104,38 +107,36 @@ function DiagramOrganization({ dataDiagram, loading }) {
                                                 </div>
                                             ) : null}
                                         </div>
-                                        <div className={`${classes.wrapperNodeLevel} ${classes.verticalLine}`}>
-                                            {visibleChildren &&
-                                            Array.isArray(visibleChildren) &&
-                                            visibleChildren.length > 0
-                                                ? visibleChildren.map((item) => (
-                                                      <div className={`${classes.level} ${classes.childrenNode}`}
-                                                           key={item?.id}
-                                                           onClick={() => onViewDetail(item?.id)}>
-                                                          <Avatar
-                                                              alt=''
-                                                              src={
-                                                                  item ? getAvatarUrl(item) : images?.avatarDefault
-                                                              }
-                                                              className={classes.avatar}
-                                                          />
-                                                          <div className={classes.content}>
-                                                              <div className={classes.title}>
-                                                                  {item?.name}
-                                                              </div>
-                                                              <div className={classes.subTitle}>
-                                                                  {item?.job?.name}
-                                                              </div>
-                                                          </div>
-                                                          {item?.sub_count !== 0 ? (
-                                                              <div className={classes.userGroupRounded}>
-                                                                  <img src={icons?.userGroupRounded} width={18} height={18} />
-                                                                  {item?.sub_count}
-                                                              </div>
-                                                          ) : null}
-                                                      </div>
-                                                  ))
-                                                : null}
+                                        <div className={clsx(classes.wrapperNodeLevel,
+                                            classes.verticalLine,
+                                            childCount === 1 ? classes.oneChild : classes.multiChild)}>
+                                                {childrenArray.map((item) => (
+                                                    <div className={clsx(classes.level, classes.childrenNode)}
+                                                         key={item?.id}
+                                                         onClick={() => onViewDetail(item?.id)}>
+                                                        <Avatar
+                                                            alt=''
+                                                            src={
+                                                                item ? getAvatarUrl(item) : images?.avatarDefault
+                                                            }
+                                                            className={classes.avatar}
+                                                        />
+                                                        <div className={classes.content}>
+                                                            <div className={classes.title}>
+                                                                {item?.name}
+                                                            </div>
+                                                            <div className={classes.subTitle}>
+                                                                {item?.job?.name}
+                                                            </div>
+                                                        </div>
+                                                        {item?.sub_count !== 0 ? (
+                                                            <div className={classes.userGroupRounded}>
+                                                                <img src={icons?.userGroupRounded} width={18} height={18} />
+                                                                {item?.sub_count}
+                                                            </div>
+                                                        ) : null}
+                                                    </div>
+                                                ))}
                                         </div>
                                     </div>
                                 </div>

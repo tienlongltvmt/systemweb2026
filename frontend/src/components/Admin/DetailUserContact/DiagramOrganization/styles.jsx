@@ -51,15 +51,21 @@ export default makeStyles((theme) => ({
         }
     },
     verticalLine:{
+        position: 'relative',
         '&::before': {
             content: '""',
             position: 'absolute',
             left: 20,
             top: -8,
-            height: '90%',
             borderLeft: '1px solid #E3E3E3',
             pointerEvents: 'none',
-        }
+        },
+    },
+    oneChild: {
+        '&::before': { height: '40%' },
+    },
+    multiChild: {
+        '&::before': { height: '90%' },
     },
     noLineNode: {
         composes: '$level',
