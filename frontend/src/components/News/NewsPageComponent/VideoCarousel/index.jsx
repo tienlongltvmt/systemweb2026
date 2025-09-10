@@ -55,7 +55,9 @@ const VideoCarousel = ({ data }) => {
                                     <img src={video.avatar} alt={video.id} />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
-                                <h3 className='video-title' title={video.name}>
+                                <h3 className='video-title' title={video.name} onClick={() => {
+                                        onClickDetailVideo(video);
+                                    }}>
                                     {video.name}
                                 </h3>
 

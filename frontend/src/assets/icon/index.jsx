@@ -343,6 +343,7 @@ import iconFileXcel from '@assets/icon/file-xcel.svg';
 import iconImportant from '@assets/icon/important.svg';
 import iconEye from '@assets/icon/eye.svg';
 import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
+import iconShare from '@assets/icon/share.svg';
 
 const icons = {
     iconFilterHl,
@@ -350,6 +351,7 @@ const icons = {
     iconImportant,
     iconEye,
     iconArrowRight,
+    iconShare,
     
     bgDetailVideo,
     newCloseBtn,
