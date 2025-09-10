@@ -12,6 +12,20 @@ class MasterDataKpiBase(models.Model):
     valid_to = fields.Date('Valid To', tracking=True)
     active = fields.Boolean(default=True, index=True, tracking=True)
 
+    def _prepare_base_domain(self, filter_conditions):
+        valid_from = filter_conditions.get('valid_from', False)
+        valid_to = filter_conditions.get('valid_to', False)
+        active = filter_conditions.get('active', None)
+        if active is not None:
+            domain = [('active', '=', active)]
+        else:
+            domain = [('active', 'in', [True, False])]
+        if valid_from:
+            domain.extend([('valid_from', '>=', valid_from)])
+        if valid_to:
+            domain.extend([('valid_to', '<=', valid_to)])
+        return domain
+
     def batch_update_status(self, ids, active, valid_to):
         records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:

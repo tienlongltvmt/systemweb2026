@@ -47,19 +47,9 @@ class MasterDataKpiCategory(models.Model):
 
     def get_kpi_category_list_data(self, filter_conditions, limit=20, page=1, sort='name asc'):
         keyword = filter_conditions.get('keyword', False)
-        valid_from = filter_conditions.get('valid_from', False)
-        valid_to = filter_conditions.get('valid_to', False)
-        active = filter_conditions.get('active', None)
-        if active is not None:
-            domain = [('active', '=', active)]
-        else:
-            domain = [('active', 'in', [True, False])]
+        domain = self._prepare_base_domain(filter_conditions)
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
-        if valid_from:
-            domain.append(('valid_from', '>=', valid_from))
-        if valid_to:
-            domain.append(('valid_to', '<=', valid_to))
         offset = limit * (page - 1)
         category_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)

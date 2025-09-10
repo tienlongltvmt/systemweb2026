@@ -48,13 +48,7 @@ class MasterDataKpiObjective(models.Model):
         return published_action_permissions
 
     def get_kpi_objective_list_data(self, filter_conditions, limit=20, page=1, sort='kpi_objective_name asc'):
-        active = filter_conditions.get('active', None)
-        if active is not None:
-            domain = [('active', '=', active)]
-        else:
-            domain = [('active', 'in', [True, False])]
-        valid_from = filter_conditions.get('valid_from', False)
-        valid_to = filter_conditions.get('valid_to', False)
+        domain = self._prepare_base_domain(filter_conditions)
         keyword = filter_conditions.get('keyword', False)
         kpi_category_id = filter_conditions.get('kpi_category_id', False)
         kpi_unit_id = filter_conditions.get('kpi_unit_id', False)
@@ -67,10 +61,6 @@ class MasterDataKpiObjective(models.Model):
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
         if kpi_id:
             domain.extend([('kpi_id', '=', kpi_id)])
-        if valid_from:
-            domain.append(('valid_from', '>=', valid_from))
-        if valid_to:
-            domain.append(('valid_to', '<=', valid_to))
         offset = limit * (page - 1)
         kpi_objective_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
