@@ -16,6 +16,8 @@ export default makeStyles((theme) => ({
     img: {
       width: 120,
       height: 120,
+      borderRadius: '50%',     // tròn như thiết kế
+      objectFit: 'cover',
     },
     contentPage: {
         padding: '45px 25px 0px 18px'
@@ -109,26 +111,70 @@ export default makeStyles((theme) => ({
   },
 
   button: {
-    display: 'flex',
-    height: '36px',
-    padding: '8px 28px',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: '8px',
-    alignSelf: 'stretch',
-    borderRadius: '50px',
-    background: '#005FAF',
-  },
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: 36,                  // H = 36px
+  padding: '8px 28px',         // padding theo Figma
+  width: '100%',               // khớp W 100% của khung 211px
+  gap: 8,
+  borderRadius: 20,            // bo góc 20
+  background: '#005FAF',       // Fill-Button
+  color: '#FFF',
+  border: '1px solid transparent',
+  cursor: 'pointer',
+  transition: 'background .15s ease, transform .05s ease',
+  '&:hover': { background: '#0A66C2' },
+  '&:active': { transform: 'translateY(1px)' },
+  '& svg': { width: 20, height: 20, flexShrink: 0 }, // icon 20px
+},
+buttonGrey: {
+  composes: '$button',
+  background: '#CCCCCC',
+  color: '#151515',
+  '&:hover': { background: '#BDBDBD' },
+},
+actions: {
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr', // mỗi nút chiếm 1/2
+  gap: 8,
+  width: '100%',
+},
+buttonBase: {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  height: 36,
+  padding: '8px 28px',
+  width: '100%',
+  gap: 8,
+  borderRadius: 20,
+  border: '1px solid transparent',
+  cursor: 'pointer',
+  transition: 'background .15s ease, transform .05s ease',
+  '&:active': { transform: 'translateY(1px)' },
+  '& svg': { width: 20, height: 20, flexShrink: 0 },
+},
+buttonPrimary: {
+  background: '#005FAF',
+  color: '#FFF',
+  '&:hover': { background: '#0A66C2' },
+},
+buttonSecondary: {
+  background: '#CCCCCC',
+  color: '#151515',
+  '&:hover': { background: '#BDBDBD' },
+},
 
-  P14Medium: {
-    color: '#FFF',
-    textAlign: 'right',
-    fontFamily: 'Inter, sans-serif',
-    fontSize: '14px',
-    fontStyle: 'normal',
-    fontWeight: 500,
-    lineHeight: '150%', // 21px
-  },
+
+P14Medium: {
+  color: '#FFF',
+  fontFamily: 'Inter, sans-serif',
+  fontSize: 14,
+  fontWeight: 500,
+  lineHeight: '20px',          // text line-height nhỏ gọn (Small)
+  whiteSpace: 'nowrap',
+},
 
   infoGroup: {
     display: 'flex',
