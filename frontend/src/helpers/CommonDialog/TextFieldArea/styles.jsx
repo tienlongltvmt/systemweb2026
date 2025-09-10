@@ -17,7 +17,7 @@ export default makeStyles((theme) => ({
         borderColor: colors.borderGray,
         backgroundColor: colors.white,
         borderRadius: 5,
-        color: 'inherit',
+        color: colors.systemBlack,
         fontFamily: 'inherit',
         fontSize: 14,
         '& textarea:forcus': {

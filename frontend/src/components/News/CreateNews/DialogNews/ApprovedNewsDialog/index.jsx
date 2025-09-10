@@ -50,13 +50,13 @@ const ApprovedNewsDialog = (props) => {
         console.log(error, '<<<------error');
       })
       .finally(() => {
-        closeDialog(true);
+        closeDialog(true, 'approve');
       });
   };
   return (
     <CommonDialog
       open={openDialog}
-      onClose={closeDialog}
+      onClose={() => closeDialog()}
       title={'Thông báo'}
       message={t('vui_long_xac_nhan_phe_duyet')}
       icon={icons.alertDialog}
@@ -72,7 +72,7 @@ const ApprovedNewsDialog = (props) => {
         width: '160px',
         text: 'Không duyệt',
         variant: 'outline',
-        onClick: closeDialog,
+        onClick: () => closeDialog(null, 'refuse'),
         disabled: false
       }}
     >
