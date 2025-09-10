@@ -8,9 +8,12 @@ class MasterDataKpiUom(models.Model):
     _name = 'master.data.kpi.uom'
     _rec_name = 'name'
     _description = 'KPI Unit of Measurement'
-    _inherit = ['mail.thread']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
     name = fields.Char('Name', tracking=True)
+    valid_from = fields.Date('Valid From', tracking=True)
+    valid_to = fields.Date('Valid To', tracking=True)
+    active = fields.Boolean(default=True, index=True, tracking=True)
     kpi_ids = fields.One2many('master.data.kpi', 'kpi_unit_id')
 
     def _get_published_model_action(self):
@@ -20,6 +23,7 @@ class MasterDataKpiUom(models.Model):
             'create_kpi_uom',
             'update_kpi_uom',
             'delete_kpi_uom',
+            'batch_update_status',
         ])
         return published_model_action
 
@@ -30,14 +34,16 @@ class MasterDataKpiUom(models.Model):
                                       'kpi_management.res_permissions_kpi_setting'],
             'create_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
             'update_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
             'delete_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
 
         })
         return published_action_permissions
 
-    def get_kpi_uom_list_data(self, keyword=None, limit=20, page=1, sort='name asc'):
-        domain = []
-        if keyword is not None:
+    def get_kpi_uom_list_data(self, filter_conditions, limit=20, page=1, sort='name asc'):
+        keyword = filter_conditions.get('keyword', False)
+        domain = self._prepare_base_domain(filter_conditions)
+        if keyword:
             domain.extend([('name', 'ilike', keyword.strip())])
         offset = limit * (page - 1)
         uom_list = self.search(domain, offset=offset, limit=limit, order=sort)
@@ -46,34 +52,46 @@ class MasterDataKpiUom(models.Model):
         for uom in uom_list:
             data.append({
                 'id': uom.id,
-                'name': uom.name
+                'name': uom.name,
+                'valid_from': uom.valid_from,
+                'valid_to': uom.valid_to,
+                'active': uom.active,
             })
         return {
             'records': data,
             'total_record': total_record,
         }
 
+    def _validate_record(self, obj: dict) -> None:
+        if not obj['name']:
+            raise ValidationError('Vui lòng nhập tên Đơn vị tính KPI!')
+        if not obj['valid_from'] or not obj['valid_to']:
+            raise ValidationError('Vui lòng nhập thời gian hiệu lực của Đơn vị tính KPI!')
+
     def create_kpi_uom(self, data):
         name = data.get('name', False)
-        vals = {'name': name}
-        if not name:
-            raise ValidationError('Vui lòng nhập tên Đơn vị tính KPI!')
+        valid_from = data.get('valid_from', False)
+        valid_to = data.get('valid_to', False)
+        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to}
+        self._validate_record(vals)
         uom = self.create(vals)
         return uom.id
 
     def update_kpi_uom(self, id, data):
-        record = self.search([('id', '=', id)])
+        record = self.search([('id', '=', id), ('active', 'in', [True, False])])
         if not record:
             raise ValidationError('Không tồn tại Đơn vị tính KPI có id ' + str(id) + '!')
         name = data.get('name', record.name)
-        if not name:
-            raise ValidationError('Vui lòng nhập tên Đơn vị tính KPI!')
-        vals = {'name': name}
+        valid_from = data.get('valid_from', record.valid_from)
+        valid_to = data.get('valid_to', record.valid_to)
+        active = data.get('active', record.active)
+        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to, 'active': active}
+        self._validate_record(vals)
         record.write(vals)
         return id
 
     def delete_kpi_uom(self, ids):
-        records = self.search([('id', 'in', ids)])
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:
             raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
 

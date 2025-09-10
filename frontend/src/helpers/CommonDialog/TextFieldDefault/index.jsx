@@ -41,6 +41,7 @@ const TextFieldCustom = (props) => {
         InputProps,
         appendStyle,
         textFieldStyle,
+        customTitleStyle,
     } = props;
     const classes = useStyles();
     const {
@@ -87,6 +88,7 @@ const TextFieldCustom = (props) => {
                         <div style={styleDivTitle}>
                             <Typography
                                 className={clsx(classes.titleVertical, 'custom-title-style')}
+                                style={customTitleStyle}
                             >
                                 {title}
                             </Typography>
@@ -122,6 +124,7 @@ const TextFieldCustom = (props) => {
                         <div style={styleDivTitle}>
                             <Typography
                                 className={clsx(classes.titleVertical, 'custom-title-style')}
+                                style={customTitleStyle}
                             >
                                 {title}
                             </Typography>

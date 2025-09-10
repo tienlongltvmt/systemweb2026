@@ -52,6 +52,7 @@ class RequestRequest(models.Model):
             'get_data_for_homepage',
             'get_data_for_parent_request',
             'get_data_for_detail_api',
+            'reset_request_password',
             'has_workflow',
             'preview_request_workflow_steps',
             'get_returned_requests',
@@ -74,6 +75,7 @@ class RequestRequest(models.Model):
             'get_data_for_parent_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'update_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_detail_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'reset_request_password': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_returned_requests': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'has_workflow': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'preview_request_workflow_steps': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -2562,10 +2564,29 @@ class RequestRequest(models.Model):
         if not check_result and len(request_rating) == 0:
             raise AccessError('Bạn không có quyền nhìn bản ghi này!')
 
-    def get_data_for_detail_api(self, org_level=4, view_type='web'):
+    def reset_request_password(self, new_password):
+        if self.env.user.id != self.create_uid.id:
+            raise ValidationError('Bạn không có quyền thay đổi mật khẩu của bản ghi này!')
+        elif not new_password or new_password is None:
+            raise ValidationError('Vui lòng nhập mật khẩu mới cho bản ghi này!')
+        else:
+            new_encrypted_password = self.get_request_encrypted_password(new_password)
+            self.write({'request_password': new_encrypted_password})
+            if self.child_ids:
+                self.child_ids.write({'request_password': new_encrypted_password})
+            return self.id
+
+    def get_data_for_detail_api(self, org_level=4, view_type='web', request_password=None):
         rec = self
 
         rec.check_detail_request_security()
+        # check password
+        if rec.default_impact == '3':
+            if request_password is None or not request_password:
+                raise ValidationError('Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
+            else:
+                if not rec.check_request_password(request_password):
+                    raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
 
         # TODO: Move child request info to new API
         children, additional_request = self.with_context(current_request_id=self.id)._build_subtasks_group_info(rec, org_level)

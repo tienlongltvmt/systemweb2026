@@ -66,6 +66,7 @@ import { useTranslation } from "react-i18next";
 import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
 import Divider from "@newCommon/Divider";
 import icons from "@assets/icon";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewServiceComponent = (props) => {
     const {
@@ -610,6 +611,18 @@ const NewServiceComponent = (props) => {
 
     const userID = watch("user_id");
 
+    useEffect(() => {
+            // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Tạo mới dịch vụ hỗ trợ', path: PATH_ROUTE.createServices }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
     // render ----------------------------------------------------------
     return (
         <>
@@ -676,6 +689,8 @@ const NewServiceComponent = (props) => {
                                                             control: (base, state) => ({
                                                                 ...base,
                                                                 marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40
                                                             }),
                                                         }}
                                                     />
@@ -693,7 +708,7 @@ const NewServiceComponent = (props) => {
                                                         id="type_id"
                                                         typeMenu="service_desk"
                                                         error={_.get(errors, "type_id", "")}
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -718,6 +733,8 @@ const NewServiceComponent = (props) => {
                                                             control: (base, state) => ({
                                                                 ...base,
                                                                 marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40
                                                             }),
                                                         }}
                                                     />
@@ -790,7 +807,7 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, "date_assigned", "")}
                                                         minDate={minDeadline}
                                                         defaultValue={getValues().date_assigned}
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>
@@ -838,7 +855,7 @@ const NewServiceComponent = (props) => {
                                 style={{
                                     background: "#FFFFFF",
                                     borderRadius: 10,
-                                    padding: "0 16px 16px 0",
+                                    padding: "0 0px 16px 0",
                                     marginBottom: 16,
                                     paddingTop: 0,
                                 }}

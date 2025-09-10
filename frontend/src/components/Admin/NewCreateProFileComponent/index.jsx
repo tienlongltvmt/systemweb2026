@@ -175,6 +175,10 @@ function NewCreateProFile(props) {
     const [dataPayload, setDataPayload] = useState(null);
     const [paramsSearchUser, setParamsSearchUser] = useState(null);
     const [isSearchingUser, setIsSearchingUser] = useState(false);
+    const [serviceId, setServiceId] = useState(null);
+    const [typeId, setTypeId] = useState(null);
+    const [categoryId, setCategoryId] = useState(null);
+    const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
@@ -1009,8 +1013,6 @@ function NewCreateProFile(props) {
     };
 
     const onSubmit = (values) => {
-        console.log('values, ', values);
-
         if (values?.po_code) {
             values.po_code = values?.po_code;
         }
@@ -1252,6 +1254,10 @@ function NewCreateProFile(props) {
                                         paramsSearchUser={paramsSearchUser}
                                         setParamsSearchUser={setParamsSearchUser}
                                         setIsSearchingUser={setIsSearchingUser}
+                                        setServiceId={setServiceId}
+                                        setTypeId={setTypeId}
+                                        setCategoryId={setCategoryId}
+                                        setCheckTypeNotWF={setCheckTypeNotWF}
                                     />
                                     {/* <Additional
                                         control={control}
@@ -1358,6 +1364,7 @@ function NewCreateProFile(props) {
                             <Submit
                                 control={control}
                                 isTrueWL={isTrueWL}
+                                setIsTrueWL={setIsTrueWL}
                                 errors={errors}
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 onChangeSearch={onChangeSearch}
@@ -1377,6 +1384,13 @@ function NewCreateProFile(props) {
                                 setParamsSearchUser={setParamsSearchUser}
                                 isSearchingUser={isSearchingUser}
                                 setIsSearchingUser={setIsSearchingUser}
+                                setServiceId={setServiceId}
+                                setTypeId={setTypeId}
+                                setCategoryId={setCategoryId}
+                                serviceId={serviceId}
+                                typeId={typeId}
+                                categoryId={categoryId}
+                                checkTypeNotWF={checkTypeNotWF}
                             />
                         </Box>
                     </Box>

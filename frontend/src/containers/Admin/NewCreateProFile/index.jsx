@@ -725,8 +725,6 @@ const NewCreateProFileContainer = (props) => {
         }
     };
     const onClickSave = (params) => {
-        console.log('params, ', params);
-
         const isFund = params?.is_fund ? true : false;
         if (typeDialog === '' && !visibleDialog && typeDialog !== 'chat') {
             delete dataCreateProfile.fund_lines;
@@ -809,15 +807,17 @@ const NewCreateProFileContainer = (props) => {
                               //   ...item,
                               fund_center_id: item.fund_center_id,
                               commitment_group_id: item.commitment_group_id,
-                              amount_fund: Number(item.amount_fund.replace(/,/g, '')) || 0,
+                              amount_fund: Number(String(item.amount_fund).replace(/,/g, '')) || 0,
                               residual_amount: item.residual_amount,
-                              amount_advance: Number(item.amount_advance.replace(/,/g, '')) || 0,
+                              amount_advance:
+                                  Number(String(item.amount_advance).replace(/,/g, '')) || 0,
                               // trong ngan sach = 1 => return true
                               isChecked: item.cost_department_id === '1' ? true : false,
                           };
                       })
                     : [];
             setIsLoading(false);
+
             const payload = {
                 data: {
                     ...dataCreateProfile,
@@ -836,10 +836,11 @@ const NewCreateProFileContainer = (props) => {
                     partner_name: params.partner_name,
                     contract_department_sign: params.contract_department_sign,
                     fund_reason: params.fund_reason,
-                    fund_lines:
-                        listFundLinseRequest?.length > 0
+                    fund_lines: params?.collapseNganSach
+                        ? listFundLinseRequest?.length > 0
                             ? listFundLinseRequest
-                            : listOtherFundLinseRequest,
+                            : listOtherFundLinseRequest
+                        : [],
                     assign_department_id: params?.department_id?.value
                         ? Number(params?.department_id?.value)
                         : false,
@@ -893,8 +894,11 @@ const NewCreateProFileContainer = (props) => {
 
             delete payload.data.fund_reason_id1;
             delete payload.data.budget_lines;
+
+            if (dataCreateProfile.type === 'cms') {
+                payload.data.s_user_id = params?.nguoi_chu_tri?.id;
+            }
             console.log('payload, ', payload);
-            return;
             if (id) {
                 workActionCreators.actionUpdateProfile(payload);
             } else {

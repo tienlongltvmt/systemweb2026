@@ -41,58 +41,56 @@ const ItemField = (props) => {
         }
     };
 
-    const setToltalBudget = () => {
-        const sum = _.sumBy(getValues('budget_lines'), function (item) {
-            return _.isInteger(parseInt(item?.budget_amount || 0, 10))
-                ? parseInt(item?.budget_amount || 0, 10)
-                : 0;
-        });
-        const total = _.isInteger(sum) && sum !== 0 ? sum : 0;
-        setValue('total_budget', total);
-    };
+    // const setToltalBudget = () => {
+    //     const sum = _.sumBy(getValues('budget_lines'), function (item) {
+    //         return _.isInteger(parseInt(item?.budget_amount || 0, 10))
+    //             ? parseInt(item?.budget_amount || 0, 10)
+    //             : 0;
+    //     });
+    //     const total = _.isInteger(sum) && sum !== 0 ? sum : 0;
+    //     setValue('total_budget', total);
+    // };
 
-    const budGetAdvance = (fieldName, val) => {
-        if (_.isEqual(fieldName, `budget_lines.${index}.budget_amount`)) {
-            setValue(`budget_lines.${index}.budget_amount`, val);
-            const residual_amount =
-                Number(val) - Number(_.get(watch_budget_lines[index], 'advance_amount', ''));
-            const result =
-                residual_amount === 0 && _.isEmpty(getValues(`budget_lines.${index}.budget_amount`))
-                    ? 0
-                    : residual_amount;
-            setValue(`budget_lines.${index}.residual_amount`, result);
-        }
-        if (_.isEqual(fieldName, `budget_lines.${index}.advance_amount`)) {
-            setValue(`budget_lines.${index}.advance_amount`, val);
-            const residual_amount =
-                Number(_.get(watch_budget_lines[index], 'budget_amount', '')) - Number(val);
-            const result =
-                residual_amount === 0 && _.isEmpty(getValues(`budget_lines.${index}.budget_amount`))
-                    ? 0
-                    : residual_amount;
-            setValue(`budget_lines.${index}.residual_amount`, result);
-        }
-        setToltalBudget();
-    };
+    // const budGetAdvance = (fieldName, val) => {
+    //     if (_.isEqual(fieldName, `budget_lines.${index}.budget_amount`)) {
+    //         setValue(`budget_lines.${index}.budget_amount`, val);
+    //         const residual_amount =
+    //             Number(val) - Number(_.get(watch_budget_lines[index], 'advance_amount', ''));
+    //         const result =
+    //             residual_amount === 0 && _.isEmpty(getValues(`budget_lines.${index}.budget_amount`))
+    //                 ? 0
+    //                 : residual_amount;
+    //         setValue(`budget_lines.${index}.residual_amount`, result);
+    //     }
+    //     if (_.isEqual(fieldName, `budget_lines.${index}.advance_amount`)) {
+    //         setValue(`budget_lines.${index}.advance_amount`, val);
+    //         const residual_amount =
+    //             Number(_.get(watch_budget_lines[index], 'budget_amount', '')) - Number(val);
+    //         const result =
+    //             residual_amount === 0 && _.isEmpty(getValues(`budget_lines.${index}.budget_amount`))
+    //                 ? 0
+    //                 : residual_amount;
+    //         setValue(`budget_lines.${index}.residual_amount`, result);
+    //     }
+    //     // setToltalBudget();
+    // };
 
-    React.useEffect(() => {
-        setValue(`budget_lines.${index}.isBudget`, getValues('isBudget'));
-    }, [getValues('isBudget')]);
+    // React.useEffect(() => {
+    //     setValue(`budget_lines.${index}.isBudget`, getValues('isBudget'));
+    // }, [getValues('isBudget')]);
 
-    React.useEffect(() => {
-        if (!_.isEmpty(fields)) {
-            setValue(`budget_lines.${index}.fund_center_id`, fields[index].fund_center_id);
-            setValue(
-                `budget_lines.${index}.commitment_group_id`,
-                fields[index].commitment_group_id
-            );
-            setValue(`budget_lines.${index}.cost_department_id`, fields[index].cost_department_id);
-            setValue(`budget_lines.${index}.budget_amount`, fields[index].budget_amount);
-            setValue(`budget_lines.${index}.advance_amount`, fields[index].advance_amount);
-        }
-    }, [fields]);
-
-    const onChangeCheckbox = () => {};
+    // React.useEffect(() => {
+    //     if (!_.isEmpty(fields)) {
+    //         setValue(`budget_lines.${index}.fund_center_id`, fields[index].fund_center_id);
+    //         setValue(
+    //             `budget_lines.${index}.commitment_group_id`,
+    //             fields[index].commitment_group_id
+    //         );
+    //         setValue(`budget_lines.${index}.cost_department_id`, fields[index].cost_department_id);
+    //         setValue(`budget_lines.${index}.budget_amount`, fields[index].budget_amount);
+    //         setValue(`budget_lines.${index}.advance_amount`, fields[index].advance_amount);
+    //     }
+    // }, [fields]);
 
     return (
         <Box style={{ marginTop: 20 }} key={index}>
@@ -215,7 +213,6 @@ const ItemField = (props) => {
                                 control={control}
                                 type='number'
                                 placeholder={t('gia_tri_ngan_sach')}
-                                handleOnChange={budGetAdvance}
                                 name={`budget_lines.${index}.amount_fund`}
                                 isInteger
                                 decimalPlaces={0}
@@ -224,6 +221,7 @@ const ItemField = (props) => {
                                     marginTop: 12,
                                     minHeight: 40,
                                 }}
+                                defaultValue={getValues(`budget_lines.${index}.amount_fund`)}
                             />
                         </Box>
                     </Grid>
@@ -235,15 +233,14 @@ const ItemField = (props) => {
                                 control={control}
                                 type='number'
                                 placeholder='0'
-                                handleOnChange={budGetAdvance}
                                 name={`budget_lines.${index}.advance_amount`}
                                 isInteger
                                 decimalPlaces={0}
-                                onChangeCheckbox={onChangeCheckbox}
                                 textFieldStyle={{
                                     marginTop: 12,
                                     minHeight: 40,
                                 }}
+                                defaultValue={getValues(`budget_lines.${index}.advance_amount`)}
                             />
                         </Box>
                     </Grid>
@@ -259,7 +256,7 @@ const ItemField = (props) => {
                                     control={control}
                                     type='number'
                                     placeholder='0'
-                                    handleOnChange={budGetAdvance}
+                                    // handleOnChange={budGetAdvance}
                                     name={`budget_lines.${index}.residual_amount`}
                                     isInteger
                                     decimalPlaces={0}
@@ -273,6 +270,9 @@ const ItemField = (props) => {
                                         marginTop: 12,
                                         minHeight: 40,
                                     }}
+                                    defaultValue={getValues(
+                                        `budget_lines.${index}.residual_amount`
+                                    )}
                                 />
                             </Box>
                         </Box>
@@ -287,7 +287,7 @@ const ItemField = (props) => {
                                     control={control}
                                     type='number'
                                     placeholder='0'
-                                    handleOnChange={budGetAdvance}
+                                    // handleOnChange={budGetAdvance}
                                     name={`budget_lines.${index}.sidual_amount`}
                                     isInteger
                                     decimalPlaces={0}
@@ -297,6 +297,7 @@ const ItemField = (props) => {
                                         marginTop: 12,
                                         minHeight: 40,
                                     }}
+                                    defaultValue={getValues(`budget_lines.${index}.sidual_amount`)}
                                 />
                             </Box>
                         </Box>

@@ -44,7 +44,7 @@ const CommonDialog = ({
   message,
   icon,
   iconColor = '#ffa726',
-  maxWidth = 'sm',
+  maxWidth,
   contentPadding = '0',
   actionsPadding = '0',
   nameDialog = '',
@@ -102,7 +102,7 @@ const CommonDialog = ({
           maxWidth === 'sm' ? classes.dialogPaperSm :
             maxWidth === 'md' ? classes.dialogPaperMd :
               maxWidth === 'lg' ? classes.dialogPaperLg :
-                maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperSm
+                maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperAuto
           }`
       }}
     >

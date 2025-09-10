@@ -40,6 +40,7 @@ const Submit = (props) => {
         getValues,
         watch,
         isTrueWL,
+        setIsTrueWL,
         onChangeSearch,
         handleSearchListFundCode,
         isSearching,
@@ -52,6 +53,13 @@ const Submit = (props) => {
         setParamsSearchUser,
         isSearchingUser,
         setIsSearchingUser,
+        typeId,
+        setTypeId,
+        serviceId,
+        setServiceId,
+        categoryId,
+        setCategoryId,
+        checkTypeNotWF,
     } = props;
 
     const { t } = useTranslation();
@@ -69,9 +77,7 @@ const Submit = (props) => {
 
     //x
     const login = getUserInfoAruze()?.login;
-    const [typeId, setTypeId] = useState(null);
-    const [serviceId, setServiceId] = useState(null);
-    const [categoryId, setCategoryId] = useState(null);
+
     const [valueSearch, setValueSearch] = React.useState('');
     const isShowFieldNotWorkflow = watch('isNotWorkflow');
     const [dataListSearchUser, setDataListSearchUser] = useState();
@@ -83,8 +89,6 @@ const Submit = (props) => {
     const selectedTopic = watch('type_id');
     const statusPerson = useSelector((state) => state.personnel.status);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
-
-    // const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
     const { fields } = useFieldArray({
         control,
@@ -273,7 +277,7 @@ const Submit = (props) => {
                 const { result = {} } = data;
                 const { DATA } = result;
                 if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                    // setIsTrueWL(DATA);
+                    setIsTrueWL(DATA);
                     setValue('isNotWorkflow', !DATA);
                     if (DATA) {
                         setValue('user_id', null);
@@ -283,12 +287,14 @@ const Submit = (props) => {
                 }
             });
         } else {
-            // setIsTrueWL(true);
-            // !checkTypeNotWF && setValue('isNotWorkflow', false);
+            setIsTrueWL(true);
+            !checkTypeNotWF && setValue('isNotWorkflow', false);
+
             setValue('isNotWorkflow', false);
             setValue('user_id', null);
-            setValue('department_id', null);
-            setValue('deadline_date', '');
+            // load data department_id
+            // setValue('department_id', null);
+            // setValue('deadline_date', '');
         }
     };
 
@@ -571,6 +577,9 @@ const Submit = (props) => {
                                 handleOnBlur={handleOnBlur}
                                 requireSignal
                                 error={_.get(errors, 'fund_info', '')}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </>
@@ -592,6 +601,9 @@ const Submit = (props) => {
                                 titleSuggest={t(
                                     'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
                                 )}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </>
@@ -621,9 +633,8 @@ const Submit = (props) => {
                                     filter_conditions={{
                                         approval_permission: true,
                                     }}
-                                    value={getValues()?.department_id}
+                                    value={getValues('department_id')}
                                 />
-                                {console.trace('getValues ', getValues())}
                             </Box>
                         </Grid>
                         <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
@@ -642,6 +653,14 @@ const Submit = (props) => {
                                     error={_.get(errors, 'user_id', '')}
                                     isDisable={true}
                                     id='user_id'
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40,
+                                        }),
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -662,6 +681,9 @@ const Submit = (props) => {
                                     selectTimeStamp
                                     defaultValue={getValues().deadline_date}
                                     minDate={new Date()}
+                                    textFieldStyle={{
+                                        minHeight: 40,
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -684,6 +706,9 @@ const Submit = (props) => {
                                     inputProps={{
                                         pattern: '[a-zA-Z0-9]*',
                                         maxLength: 150,
+                                    }}
+                                    textFieldStyle={{
+                                        minHeight: 40,
                                     }}
                                 />
                             </Box>

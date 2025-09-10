@@ -46,6 +46,11 @@ export default makeStyles((theme) => ({
       maxWidth: '1200px'
     }
   },
+  dialogPaperAuto: {
+    '&.MuiDialog-paper': {
+      maxWidth: 'fit-content'
+    }
+  },
   dialogTitle: {
     display: 'flex',
     alignItems: 'center',

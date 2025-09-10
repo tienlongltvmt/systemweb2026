@@ -342,12 +342,13 @@ import veryHighUrgency from '@assets/icon/veryHighUrgency.svg';
 import iconFilterHl from '@assets/icon/filter-hl.svg';
 import iconFileXcel from '@assets/icon/file-xcel.svg';
 import iconImportant from '@assets/icon/important.svg';
+import iconEye from '@assets/icon/eye.svg';
 
 const icons = {
     iconFilterHl,
     iconFileXcel,
     iconImportant,
-
+    iconEye,
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,

@@ -287,6 +287,12 @@ class RequestRequest(models.Model):
         }
         if api_vals.get('type', False) == 'cms' and api_vals.get('document_type_id', False):
             vals['document_type_id'] = api_vals.get('document_type_id', False)
+        if api_vals.get('default_impact', False) == '3':
+            request_password = api_vals.get('request_password', False)
+            if not request_password or request_password is None:
+                raise ValidationError('Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
+            else:
+                vals['request_password'] = self.get_request_encrypted_password(request_password)
 
         parent_request = self.search([('id', '=', api_vals.get('parent_id', False))], limit=1)
         if parent_request.id:

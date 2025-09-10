@@ -58,6 +58,7 @@ import FooterRequest from "@components/Jobs/FooterRequest";
 import { useTranslation } from "react-i18next";
 import NewTopicTreeSelect from "@commons/NewTopicTreeSelect";
 import Divider from "@newCommon/Divider";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewWorkComponent = (props) => {
     const {
@@ -771,8 +772,13 @@ const NewWorkComponent = (props) => {
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
     const FILE_DOWNLOAD = API_END_POINT + "ai_masterdata_importer/static/import_template/giao-viec-hang-loat-template.xlsx";
 
+    const handleClickDownLoad = () => {
+        window.open(FILE_DOWNLOAD);
+    };
+
     const eleRight = (
         <div style={{ display: "flex", gap: 12, paddingTop: 0, justifyContent: "flex-end" }}>
+            <DownloadButton onClick={handleClickDownLoad} />
             <PopupImportFile title="Import công việc" />
         </div>
     );
@@ -898,6 +904,19 @@ const NewWorkComponent = (props) => {
         }
     };
 
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Giao việc', path: PATH_ROUTE.createBusiness }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
     const userID = watch("user_id");
     return (
         <PageComponent showAll handleSubmit={handleSubmit} onClickSave={handleClickSave} showFotter={false}>
@@ -955,6 +974,8 @@ const NewWorkComponent = (props) => {
                                                     control: (base, state) => ({
                                                         ...base,
                                                         marginTop: 12,
+                                                        borderRadius: 8,
+                                                        minHeight: 40
                                                     }),
                                                 }}
                                             />
@@ -969,7 +990,7 @@ const NewWorkComponent = (props) => {
                                                 id="type_id"
                                                 typeMenu="task"
                                                 error={_.get(errors, "type_id", "")}
-                                                textFieldStyle={{ marginTop: 12 }}
+                                                textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12}>
@@ -987,6 +1008,8 @@ const NewWorkComponent = (props) => {
                                                     control: (base, state) => ({
                                                         ...base,
                                                         marginTop: 12,
+                                                        borderRadius: 8,
+                                                        minHeight: 40
                                                     }),
                                                 }}
                                             />
@@ -1036,9 +1059,9 @@ const NewWorkComponent = (props) => {
                                             <DatePickerHelper
                                                 className={classes.serviceId}
                                                 id="date_assigned"
+                                                requireSignal
                                                 require
-                                                label={t("deadline_yeu_cau")}
-                                                title={t("Deadline")}
+                                                title={t("dead_line_yeu_cau")}
                                                 placeholder={t("dd/mm/yyyy  hh:ss")}
                                                 control={control}
                                                 name="date_assigned"
@@ -1046,7 +1069,7 @@ const NewWorkComponent = (props) => {
                                                 handleChangeDate={handleChangeDeadline}
                                                 defaultValue={getValues().date_assigned}
                                                 minDate={minDeadline}
-                                                textFieldStyle={{ marginTop: 12 }}
+                                                textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1089,7 +1112,7 @@ const NewWorkComponent = (props) => {
                                                         active={true}
                                                         is_check_cms={true}
                                                         require
-                                                        textFieldStyle={{ marginTop: 12 }}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Grid>
                                             )}
@@ -1129,6 +1152,8 @@ const NewWorkComponent = (props) => {
                                                         control: (base, state) => ({
                                                             ...base,
                                                             marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40
                                                         }),
                                                     }}
                                                 />
@@ -1148,6 +1173,8 @@ const NewWorkComponent = (props) => {
                                                         control: (base, state) => ({
                                                             ...base,
                                                             marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40
                                                         }),
                                                     }}
                                                 />
@@ -1186,6 +1213,7 @@ const NewWorkComponent = (props) => {
                                                         defaultValue={defaultDate}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
+                                                        textFieldStyle={{ marginTop: 12, minHeight: 40, height: 40, padding: '4px 0px 7px 15px' }}
                                                     />
                                                 </Grid>
                                             )}

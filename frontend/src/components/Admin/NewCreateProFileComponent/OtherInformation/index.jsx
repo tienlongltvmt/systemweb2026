@@ -8,7 +8,7 @@ import useStyles from './styles';
 import Checkbox from '@newCommon/Checkbox';
 import * as _ from 'lodash';
 import { useGetSUser } from '@hook/useGetSUser';
-import { getModelName, convertDataListDetail } from '@constants/shared';
+import { getModelName, convertDataListDetail, convertDataList } from '@constants/shared';
 import { useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
@@ -23,6 +23,7 @@ import { getListReason } from '@services/actions/reason';
 import Divider from '@newCommon/Divider';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import { parseMoney } from '@commons/utils';
+import { getListFundReason } from '@services/apis/work';
 
 const OtherInformation = ({
     control,
@@ -39,7 +40,7 @@ const OtherInformation = ({
     const classes = useStyles();
     const isReadOnly = id ? true : false;
 
-    const [searchKey, setSearchKey] = React.useState('');
+    const [searchKey, setSearchKey] = useState('');
 
     const watch_budget_lines = watch('budget_lines');
     const collapseTrinhHo = watch('collapseTrinhHo');
@@ -49,6 +50,8 @@ const OtherInformation = ({
 
     const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const [isSearching, setIsSearching] = useState(false);
+    const [listReason, setListReason] = useState([]);
+
     const userInfoAruze = getUserInfoAruze();
     const dispatch = useDispatch();
     let paramsSearchDefault = {
@@ -58,12 +61,11 @@ const OtherInformation = ({
         limit: 100,
         type_menu: 'task',
     };
-    const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
+    const [paramsSearch, setParamsSearch] = useState(paramsSearchDefault);
     const dataServiceId = watch('service_id');
 
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
-    const listReason = useSelector((state) => state.reason.dataListReason) || [];
 
     const listDepartment = useSelector((state) => state.department.dataListDepartment);
     const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
@@ -126,24 +128,6 @@ const OtherInformation = ({
             ? convertDataListDetail(dataSearch, true)
             : listConvertUserDepartment;
 
-    const listReasonConvert =
-        listReason?.length > 0
-            ? listReason.map((item) => {
-                  return {
-                      id: item.id,
-                      label: item.name,
-                      value: item.id,
-                  };
-              })
-            : [];
-
-    const listReasonSearch =
-        dataSearch && dataSearch?.length > 0
-            ? dataSearch.map((i) => {
-                  return { id: i.id, label: i.name, value: i.id };
-              })
-            : listReasonConvert;
-
     const listConvertFundCenter = !_.isEmpty(listFundCenter)
         ? listFundCenter.map((item) => ({
               id: item.id,
@@ -170,8 +154,30 @@ const OtherInformation = ({
         dispatch(getListDepartment(payload));
         dispatch(getListFundCenter(payload));
         dispatch(getListCommitment(payload));
-        dispatch(getListReason(payload));
+        // dispatch(getListReason(payload));
     }, []);
+
+    useEffect(() => {
+        getListFundReasonBudget();
+    }, []);
+    const getListFundReasonBudget = () => {
+        getListFundReason({
+            filter_condition: {},
+            limit: 100,
+            login: userInfoAruze.login,
+            page: 1,
+        })
+            .then((response) => {
+                const { DATA = [], RESULT = '', MESSAGE = '' } = response?.data?.result;
+                if (RESULT === 'SUCCESS') {
+                    const newData = convertDataList(DATA);
+                    setListReason(newData);
+                }
+            })
+            .catch((e) => {
+                console.error('error --->', e);
+            });
+    };
 
     const total = watch_budget_lines?.reduce((sum, item) => {
         const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
@@ -413,9 +419,9 @@ const OtherInformation = ({
                                 }}
                                 appendStyle={{ width: '100%' }}
                                 textFieldStyle={{
-                                    marginTop: 12,
                                     minHeight: 40,
                                 }}
+                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
                             />
                         </Grid>
                     </Grid>
@@ -504,7 +510,7 @@ const OtherInformation = ({
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
-                                dataOption={isSearching ? [] : listReasonSearch}
+                                dataOption={listReason}
                                 isSearching={isSearching}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'
@@ -537,6 +543,7 @@ const OtherInformation = ({
                                 textFieldStyle={{
                                     minHeight: 40,
                                 }}
+                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
                             />
                         </Grid>
                     </Grid>

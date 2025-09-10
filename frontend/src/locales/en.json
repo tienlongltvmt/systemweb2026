@@ -723,5 +723,6 @@
     "ngay_hieu_luc": "Effective date",
     "chon_ngay_hieu_luc": "Select effective date",
     "lam_moi": "Refresh",
-    "ap_dung": "Apply"
+    "ap_dung": "Apply",
+    "mat_khau_mo_file": "Password to open file"
 }

@@ -350,6 +350,7 @@ const TableRelatedFund = (props) => {
                     alignItems: 'center',
                     cursor: 'pointer',
                     marginTop: '8px',
+                    width: 'fit-content',
                 }}
                 onClick={() => handleAddField()}
             >

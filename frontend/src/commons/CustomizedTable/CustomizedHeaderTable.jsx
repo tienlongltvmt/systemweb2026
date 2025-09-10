@@ -25,6 +25,10 @@ const CustomizedHeaderTable = (props) => {
         columnRefs,
         onClickResizeColumn,
         customToolBar,
+        // Customizable props for the checkbox header cell
+        checkboxHeaderWidth = '80px',
+        checkboxHeaderAlign = '',
+        checkboxHeaderStyle = {},
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -83,9 +87,9 @@ const CustomizedHeaderTable = (props) => {
             <TableRow>
                 {isHasChildren && <TableCell width="50px">{/* collapse to do */}</TableCell>}
                 {isHasCheckbox ? (
-                    <TableCell width="56px" 
-                        align="center"
-                        style={{ padding: '8px 4px' }}>
+                    <TableCell width={checkboxHeaderWidth}
+                        align={checkboxHeaderAlign}
+                        style={{ ...checkboxHeaderStyle }}>
                         <Checkbox
                             indeterminate={numSelected > 0 && numSelected < numRows}
                             checked={numRows > 0 && numSelected === numRows}

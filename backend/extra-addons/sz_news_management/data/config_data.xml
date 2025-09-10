@@ -116,8 +116,8 @@
         <field name="code">wait_approve</field>
         <field name="name">Chờ duyệt</field>
         <field name="sequence">2</field>
-        <field name="bg_color">#007FFF</field>
-        <field name="label_color">#FFFFFF</field>
+        <field name="bg_color">#FFF0E4</field>
+        <field name="label_color">#EE6300</field>
         <field name="border_color">#007FFF</field>
         <field name="bg_color_dark_mode">#007FFF</field>
         <field name="label_color_dark_mode">#FFFFFF</field>
