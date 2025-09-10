@@ -13,12 +13,12 @@ export default makeStyles((theme) => ({
     },
     '& .dialog-title': {
       fontWeight: 600,
-      fontSize: '24px !important',
+      fontSize: '24px',
       lineHeight: '120%',
       minHeight: '24px',
       letterSpacing: '0px',
-      color: `${colors.systemBlack} !important`,
-      margin: '4px 0 !important'
+      color: `${colors.systemBlack}`,
+      margin: '4px 0'
     },
   },
   dialogPaperXs: {
@@ -66,12 +66,6 @@ export default makeStyles((theme) => ({
     }
   },
   dialogContent: {
-    padding: '0 0 16px 0 !important',
-    '& .MuiTypography-root': {
-      fontSize: '14px',
-      color: '#666',
-      lineHeight: 1.5
-    }
   },
   dialogActions: {
     padding: '16px 0 28px 0 !important',

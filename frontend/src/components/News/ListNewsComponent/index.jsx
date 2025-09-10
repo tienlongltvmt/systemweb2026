@@ -128,6 +128,10 @@ const ListNewsComponent = (props) => {
     const payload = {
       data: {
         login: userInfoAruze.login,
+        params: {
+          // 'front_page': true
+          'setting': true
+      }
       },
       key: 'insider.news',
       method: 'get_kind_of_news',

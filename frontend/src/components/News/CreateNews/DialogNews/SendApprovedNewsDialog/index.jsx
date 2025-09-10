@@ -97,7 +97,7 @@ const SendApprovedNewsDialog = (props) => {
     return (
         <CommonDialog
         open={openDialog}
-        onClose={closeDialog}
+        onClose={() => closeDialog()}
         title={'Thông báo'}
         message={t('gui_duyet_bai_dang')}
         icon={icons.alertDialog}
@@ -111,7 +111,7 @@ const SendApprovedNewsDialog = (props) => {
         secondaryButton={{
             text: t('huy'),
             variant: 'outline',
-            onClick: closeDialog,
+            onClick: () => closeDialog(),
             disabled: false
         }}
     >
