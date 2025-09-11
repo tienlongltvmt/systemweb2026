@@ -197,10 +197,6 @@ const CardInfoCommentComponent = (props) => {
                                 : count_comment}{' '}
                             {t('binh_luan')}
                         </div>
-                        <div className="share comment">
-                            <img src={icons.iconShare} alt="" />
-                            <span>Chia sẻ</span>
-                        </div>
                     </div>
                     <div className='card-comment__footer'>
                         <CommentNews
