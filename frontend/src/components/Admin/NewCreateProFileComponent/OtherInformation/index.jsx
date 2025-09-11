@@ -16,7 +16,6 @@ import * as commonActions from '@actions/common';
 import * as themeActions from '@actions/theme';
 import { getListDepartment } from '@services/actions/department';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import Fields from '../../CreateProfile/fieldArrays';
 import { getListFundCenter } from '@services/actions/fundCenter';
 import { getListCommitment } from '@services/actions/commitment';
 import { getListReason } from '@services/actions/reason';
@@ -24,6 +23,7 @@ import Divider from '@newCommon/Divider';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import { parseMoney } from '@commons/utils';
 import { getListFundReason } from '@services/apis/work';
+import FieldArrays from '../Field/fieldArrays';
 
 const OtherInformation = ({
     control,
@@ -454,7 +454,7 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    textFieldStyle={{
+                                    styleInput={{
                                         marginTop: 12,
                                         minHeight: 40,
                                         marginBottom: '8px',
@@ -472,7 +472,7 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    textFieldStyle={{
+                                    styleInput={{
                                         marginTop: 12,
                                         minHeight: 40,
                                         marginBottom: '8px',
@@ -547,7 +547,7 @@ const OtherInformation = ({
                             />
                         </Grid>
                     </Grid>
-                    <Fields
+                    <FieldArrays
                         listConvertDataSearchFund={listConvertDataSearchFund}
                         listConvertDataSearchCommitment={listConvertDataSearchCommitment}
                         fieldsName='budget_lines'

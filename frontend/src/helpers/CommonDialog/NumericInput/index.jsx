@@ -27,7 +27,6 @@ function NumericInputField(props) {
         decimalPlaces,
         disabled,
         styleInput,
-        textFieldStyle,
         requireSignal,
         idError,
         modifyValueOnWheel = false,
@@ -79,7 +78,7 @@ function NumericInputField(props) {
                     }}
                 >
                     <ReactNumeric
-                        style={{ ...textFieldStyle, ...styleInput }}
+                        style={styleInput}
                         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                         className={clsx(
                             classes.blockInput,
