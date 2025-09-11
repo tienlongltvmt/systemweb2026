@@ -67,14 +67,30 @@ class MasterDataKpiObjective(models.Model):
         data = []
         for kpi_objective in kpi_objective_list:
             data.append({
-                'id': kpi_objective.id,
-                'kpi_id': kpi_objective.kpi_id.id or 0,
-                'kpi_code': kpi_objective.kpi_id.kpi_code or '',
-                'kpi_name': kpi_objective.kpi_id.kpi_name or '',
-                'kpi_category_id': kpi_objective.kpi_category_id.id or 0,
-                'kpi_category_name': kpi_objective.kpi_category_id.name or '',
-                'kpi_unit_id': kpi_objective.kpi_unit_id.id or 0,
-                'kpi_unit_name': kpi_objective.kpi_unit_id.name or '',
+                'id': kpi_objective.id or 0,
+                'kpi': {
+                    'id': kpi_objective.kpi_id.id or 0,
+                    'kpi_name': kpi_objective.kpi_id.kpi_name or '',
+                    'kpi_code': kpi_objective.kpi_id.kpi_code or '',
+                    'valid_from': kpi_objective.kpi_id.valid_from or '',
+                    'valid_to': kpi_objective.kpi_id.valid_to or '',
+                    'active': kpi_objective.kpi_id.active,
+                },
+                'kpi_category': {
+                    'id': kpi_objective.kpi_category_id.id or 0,
+                    'name': kpi_objective.kpi_category_id.name or '',
+                    'code': kpi_objective.kpi_category_id.code or '',
+                    'valid_from': kpi_objective.kpi_category_id.valid_from or '',
+                    'valid_to': kpi_objective.kpi_category_id.valid_to or '',
+                    'active': kpi_objective.kpi_category_id.active,
+                },
+                'kpi_unit': {
+                    'id': kpi_objective.kpi_unit_id.id or 0,
+                    'name': kpi_objective.kpi_unit_id.name or '',
+                    'valid_from': kpi_objective.kpi_unit_id.valid_from or '',
+                    'valid_to': kpi_objective.kpi_unit_id.valid_to or '',
+                    'active': kpi_objective.kpi_unit_id.active,
+                },
                 'kpi_objective_code': kpi_objective.kpi_objective_code or '',
                 'kpi_objective_name': kpi_objective.kpi_objective_name or '',
                 'valid_from': kpi_objective.valid_from,
