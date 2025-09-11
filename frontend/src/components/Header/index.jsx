@@ -361,10 +361,7 @@ function Header(props) {
 
     const handlePressKey = (event) => {
         if (event.key === 'Enter') {
-            const trimmedWord = word?.trim();
-            if (trimmedWord) {
-                return handleClickSearch();
-            }
+            return handleClickSearch();
         }
         return null;
     };
