@@ -27,7 +27,7 @@ export const nameColumns = {
   statusNews: 'status_news',
   stateNews: 'state_news',
   countView: 'count_view',
-  countLike: 'count_like',
+  countLike: 'count_liked',
   countComment: 'count_comment',
   action: 'action',
 };

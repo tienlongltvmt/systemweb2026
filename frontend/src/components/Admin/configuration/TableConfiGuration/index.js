@@ -205,6 +205,10 @@ const TableConfiguration = (props) => {
         setOrderBy(property);
         setFilterListSort({
             ...filterListSort,
+            params: {
+              ...filterListSort.params,
+              sort: property + ' ' + newOrder,
+            },
             sort: property + ' ' + newOrder,
             page: page,
         });

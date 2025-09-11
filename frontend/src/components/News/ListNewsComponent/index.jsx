@@ -777,9 +777,6 @@ const ListNewsComponent = (props) => {
           hiddenFilter
           hiddenActionSearch={true}
           hiddenCollapse={true}
-          sortingColumns={[nameColumns.codeNews,nameColumns.dateSubmit,nameColumns.countView,nameColumns.countLike,nameColumns.countComment]}
-          setFilterListSort={setFilterWork}
-          filterListSort={filterWork}
         />
       </div>
       {visibleDialog && (
