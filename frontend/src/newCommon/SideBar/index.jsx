@@ -6,7 +6,7 @@ import ContentCardHorizontal from '@newCommon/CardContentHorizontal';
 const Sidebar = ({ data = [], configTopSide, configNormalSz }) => {
     return (
         <div className='sidebar'>
-            <span className='sidebar-title'>Bài viết nổi bật</span>
+            <p className='sidebar-title' style={{marginBottom: '20px'}}>Bài viết nổi bật</p>
             <ul className='sidebar-post-list'>
                 {data?.length > 0 &&
                     data.map((item, index) => {
@@ -27,6 +27,7 @@ const Sidebar = ({ data = [], configTopSide, configNormalSz }) => {
                                         componentConfig={configNormalSz}
                                         key={item.id}
                                         appendStyle='appendStyle'
+                                        customClassName='custom-style'
                                     />
                                 )}
                                 <div className='divider' />
