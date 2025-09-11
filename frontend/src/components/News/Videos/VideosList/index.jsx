@@ -73,7 +73,9 @@ const VideosList = () => {
                                     <img src={item.avatar} alt='video.image' />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
-                                <span className='video-summary' title={item.summary}>
+                                <span className='video-summary' title={item.summary} onClick={() => {
+                                        onClickDetailVideo(item);
+                                    }}>
                                     {item.summary}
                                 </span>
 
