@@ -86,7 +86,7 @@ export default makeStyles((theme) => ({
         marginTop: 0,
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     require: {
         backgroundColor: '#FFF0ED',

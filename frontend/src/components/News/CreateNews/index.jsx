@@ -359,8 +359,21 @@ const CreateNewsComponent = (props) => {
         if (!avatar) {
             delete values.avatar;
         }
+        if (isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         handleActionNews(values);
     };
+
     const onPreview = () => {
         setIsPreview(true);
         setIsView(true);
@@ -374,6 +387,7 @@ const CreateNewsComponent = (props) => {
         if (isView) return;
         setIsVideo(!isVideo);
         setValue('video_news', !isVideo);
+        setValue('video_link', '');
     };
     const onChangeSearch = (params) => {
         setSearching(false);
@@ -498,32 +512,34 @@ const CreateNewsComponent = (props) => {
         setValue('type', 'action_send');
     };
 
-    const onClose = async (action) => {
-        if (typeDialog === 'action_approve' && !action) {
-            if (getValues('reason') === '') {
+    const onClose = (action, type) => {
+        if (typeDialog === 'action_approve' && type === 'refuse') {
+            if (!getValues('reason')) {
                 setError('reason', { type: 'custom', message: 'Vui lòng nhập lý do không duyệt' });
                 return;
             } else {
                 onSendRefuse(getValues('reason'));
             }
+        } else {
+            setOpenDialog(false);
+            setTypeDialog('');
+            setValue('type', '');
+            clearErrors('reason');
+            if (action) {
+                fetchDataDetail(id);
+                getListDataComment(id);
+            }
         }
-        setOpenDialog(false);
-        setTypeDialog('');
-        setValue('type', '');
-        setError('reason', '');
-        // if (action) {
-        //     fetchDataDetail(id);
-        //     getListDataComment(id);
-        // }
+
     };
 
     const handleActionNews = (dataSubmit) => {
         setIsLoading(true);
-        const tempDataSubmit = {...dataSubmit};
-        if(id) {
+        const tempDataSubmit = { ...dataSubmit };
+        if (id) {
             const firstSlide = tempDataSubmit?.slideshow?.[0];
             const isNewImg = firstSlide && typeof firstSlide === 'string' && !firstSlide.startsWith('http');
-            if(isNewImg) {
+            if (isNewImg) {
                 tempDataSubmit.slideshow = {
                     uploaded: [],
                     new: tempDataSubmit.slideshow
@@ -812,20 +828,20 @@ const CreateNewsComponent = (props) => {
     };
 
     const renderLabelStatus = () => {
-      switch(dataDetail?.DATA?.state?.code) {
-        case 'draft':
-          return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
-        case 'wait_approve':
-          return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
-      }
+        switch (dataDetail?.DATA?.state?.code) {
+            case 'draft':
+                return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'wait_approve':
+                return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
+        }
     }
 
     return (
         <>
             <PageComponent
-              showAll onClickSave={onClickSave}
-              handleSubmit={handleSubmit}
-              paddingX={isTablet && '0 24px'}>
+                showAll onClickSave={onClickSave}
+                handleSubmit={handleSubmit}
+                paddingX={isTablet && '0 24px'}>
                 <DialogNews
                     open={openDialog}
                     type={typeDialog}
@@ -845,9 +861,9 @@ const CreateNewsComponent = (props) => {
                         </div>
                     ) :
                         <>
-                            <div style={{display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39}}>
-                              <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
-                              <p>{renderLabelStatus()}</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39 }}>
+                                <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
+                                <p>{renderLabelStatus()}</p>
                             </div>
                             <Grid container spacing={3} className={classes.contentContainer}>
                                 <Grid item xs={12} md={8} spacing={6}
@@ -901,6 +917,7 @@ const CreateNewsComponent = (props) => {
                                         placeholder={'Nội dung'}
                                         control={control}
                                         name='summary'
+                                        require
                                         error={_.get(errors, 'summary', '')}
                                         handleOnChange={handleOnChangeContentBrief}
                                         rows={4}
@@ -910,7 +927,7 @@ const CreateNewsComponent = (props) => {
                                     />
                                     <Grid item xs={12} md={12}>
                                         <TinyMCEFieldCustom
-                                            // require
+                                            require
                                             // requireSignal
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
                                             title={'Nội dung'}
@@ -945,7 +962,7 @@ const CreateNewsComponent = (props) => {
                                                 font_formats:
                                                     'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
                                                 content_style:
-                                                    '@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap\'); body { font-family: Roboto; font-size:14px;}',
+                                                    `@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap\'); body { font-family: Roboto; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
                                                 fontsize_formats:
                                                     '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
                                                 file_picker_callback: function (cb, value, meta) {
@@ -1004,6 +1021,7 @@ const CreateNewsComponent = (props) => {
                                         disabled={isView}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                        setError={setError}
                                         avatar={getValues('avatar') || dataDetail?.DATA?.avatar || ''}
                                         slideshow={getValues('slideshow') || dataDetail?.DATA?.slideshow || []}
                                     />
@@ -1021,20 +1039,25 @@ const CreateNewsComponent = (props) => {
                                             handleChange={handleChangeVideo}
                                             disabled={isView || !isApprove}
                                         />
-                                        <TextField
-                                            label={'Link video'}
-                                            placeholder='Link video'
-                                            disabled={isView || !isApprove}
-                                            width={311.75}
-                                            control={control}
-                                            name='video_link'
-                                            error={_.get(errors, 'video_link', '')}
-                                            require
-                                            maxLength={100}
-                                            handleOnChange={handleOnChangeVideoLink}
-                                            textDefault={dataDetail?.DATA?.video_link}
-                                            height={41}
-                                        />
+                                        {
+                                            isVideo ?
+                                                <TextField
+                                                    label={'Link video'}
+                                                    placeholder='Link video'
+                                                    disabled={isView || !isApprove}
+                                                    width={311.75}
+                                                    control={control}
+                                                    name='video_link'
+                                                    error={_.get(errors, 'video_link', '')}
+                                                    require
+                                                    maxLength={100}
+                                                    handleOnChange={handleOnChangeVideoLink}
+                                                    textDefault={dataDetail?.DATA?.video_link}
+                                                    height={41}
+                                                />
+                                                :
+                                                <></>
+                                        }
                                     </div>
                                 </Grid>
                                 <Grid item xs={12} md={12}>
@@ -1064,10 +1087,10 @@ const CreateNewsComponent = (props) => {
                 <div className={classes.footer}>
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
-                            id && 
-                        <p className={classes.buttonPreview}
-                            onClick={onPreview}
-                        >{t('xem_truoc')}</p>
+                            id &&
+                            <p className={classes.buttonPreview}
+                                onClick={onPreview}
+                            >{t('xem_truoc')}</p>
                         }
                         <Button
                             variant='outline'

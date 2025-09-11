@@ -2231,6 +2231,19 @@ class RequestRequest(models.Model):
                 'id': rec.root_request_id.id or 0,
                 'name': rec.root_request_id.name or '',
             },
+            "personal_responsible_id": {
+                "id": rec.personal_responsible_id.id or 0,
+                "name": rec.personal_responsible_id.name or '',
+                "status": self._employee_status_info(rec.personal_responsible_id.employee_id.employee_status),
+                'avatar': rec.personal_responsible_id.get_avatar_url(),
+                'login': rec.personal_responsible_id.login or '',
+                'email': rec.personal_responsible_id.email or '',
+                'user_department_id': {
+                    'id': rec.personal_responsible_id.current_department_id.id or 0,
+                    'name': rec.personal_responsible_id.current_department_id.name or '',
+                    'code': rec.personal_responsible_id.current_department_id.code or '',
+                }
+            },
             'original_request_id': {
                 'id': rec.original_request_id.id or 0,
                 'name': rec.original_request_id.name or ''

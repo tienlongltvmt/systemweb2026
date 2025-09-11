@@ -44,7 +44,7 @@ export const columsProject = [
       return (
         <TableCell
           style={{
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 74
+            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'left', minHeight: 74
           }}
           align='left'
         >
@@ -176,50 +176,55 @@ export const columsProject = [
                 }}
               />
             </Tooltip>
-            <Tooltip
-              title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
-              arrow
-              placement="top"
-              slotProps={{
-                tooltip: {
-                  sx: {
-                    backgroundColor: colors.brandTooltip,
-                    color: colors.white,
-                    fontSize: '12px',
-                    fontWeight: 500,
-                    borderRadius: '8px',
-                    maxWidth: '91px',
-                    maxHeight: '29px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                  },
-                },
-                arrow: {
-                  sx: {
-                    color: colors.brandTooltip,
-                    '&::before': {
-                      boxShadow: 'none',
-                      border: 'none',
+            {
+              item?.state?.code == 'approved' ?
+                <Tooltip
+                  title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
+                  arrow
+                  placement="top"
+                  slotProps={{
+                    tooltip: {
+                      sx: {
+                        backgroundColor: colors.brandTooltip,
+                        color: colors.white,
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        borderRadius: '8px',
+                        maxWidth: '91px',
+                        maxHeight: '29px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                      },
                     },
-                  },
-                }
-              }}
-            >
-              <img
-                src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
-                width={32}
-                height={32}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleChangePage(item.id, item.status == listStatusNews.REMOVE_PUBLIC
-                    ? ACTION_TABLE_NEWS.PUBLIC
-                    : ACTION_TABLE_NEWS.UN_PUBLIC
-                  )
-                }}
-              />
-            </Tooltip>
+                    arrow: {
+                      sx: {
+                        color: colors.brandTooltip,
+                        '&::before': {
+                          boxShadow: 'none',
+                          border: 'none',
+                        },
+                      },
+                    }
+                  }}
+                >
+                  <img
+                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
+                    width={32}
+                    height={32}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleChangePage(item.id, item.status == listStatusNews.REMOVE_PUBLIC
+                        ? ACTION_TABLE_NEWS.PUBLIC
+                        : ACTION_TABLE_NEWS.UN_PUBLIC
+                      )
+                    }}
+                  />
+                </Tooltip>
+                :
+                <></>
+            }
           </div>
         </TableCell>
       );

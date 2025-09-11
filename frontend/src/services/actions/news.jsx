@@ -5,6 +5,7 @@ import {
     NEWS_SEARCH,
     NEWS_SEARCH_SUCCESS,
     NEWS_SEARCH_FAILED,
+    NEWS_CLEAR_SEARCH,
 } from '@services/types/news';
 
 export const actionNewsHomePageData = (params) => ({
@@ -27,16 +28,18 @@ export const actionNewsHomePageDataFailed = (error) => ({
 });
 
 // SEARCH NEWS
-export const actionNewsSearch = (params) => ({
+export const actionNewsSearch = (params, isLoadMore = false) => ({
     type: NEWS_SEARCH,
     payload: {
         params,
+        isLoadMore,
     },
 });
-export const actionNewsSearchSuccess = (params) => ({
+export const actionNewsSearchSuccess = (params, isLoadMore = false) => ({
     type: NEWS_SEARCH_SUCCESS,
     payload: {
         data: params,
+        isLoadMore,
     },
 });
 export const actionNewsSearchFailed = (error) => ({
@@ -44,4 +47,9 @@ export const actionNewsSearchFailed = (error) => ({
     payload: {
         error,
     },
+});
+
+// CLEAR SEARCH NEWS
+export const actionClearNewsSearch = () => ({
+    type: NEWS_CLEAR_SEARCH,
 });

@@ -21,6 +21,8 @@ import {
     configTopSideBar,
     configTopSideBarTablet,
 } from './config';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 const NewsDetailComponent = () => {
     const { id } = useParams();
@@ -33,6 +35,18 @@ const NewsDetailComponent = () => {
     const relateData = useSelector((store) => store.newsDetail.relateData);
     const loading = useSelector((store) => store.newsDetail.status.isLoading);
     const dispatch = useDispatch();
+
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/' },
+            { label: 'Bản tin', path: `${PATH_ROUTE.newsDetail}/${id}` }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     useEffect(() => {
         const payload = {
@@ -57,6 +71,7 @@ const NewsDetailComponent = () => {
 
     useEffect(() => {
         if (detailData) {
+            console.log('detailData', detailData);
             handleScrollToTop();
         }
     }, [id]);
@@ -72,7 +87,14 @@ const NewsDetailComponent = () => {
                     <LoadingHelper openDialog={loading} />
                     <div className='post-layout'>
                         <PostHeader data={detailData} />
-                        <PostImage data={detailData?.slideshow} />
+                        {detailData?.slideshow?.length > 0 ? (
+                            <PostImage data={detailData?.slideshow} />
+                        ) : (
+                            <div className="post-avatar">
+                                <img src={detailData?.avatar} alt="#" />
+                            </div>
+                        )}
+                        
                         <div className='post-content-layout'>
                             <main className='post-main'>
                                 <CardInfoCommentComponent

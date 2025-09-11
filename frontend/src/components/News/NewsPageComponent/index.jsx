@@ -22,6 +22,7 @@ import {
     configTopSideBarTablet,
     configTopSideTablet,
 } from './config';
+import { Box } from '@material-ui/core';
 
 const NewsPageComponent = () => {
     const userInfo = getUserInfoAruze();
@@ -57,17 +58,32 @@ const NewsPageComponent = () => {
             <div className='page-layout' ref={ref}>
                 <div className='main-content'>
                     {normalNews[0]?.id && (
-                        <CardContentVertical
-                            data={normalNews[0]}
-                            componentConfig={isTablet ? configTopSideTablet : configTopSide}
-                            isPosterNews='isPosterNews'
-                        />
+                        <Box mb={5}>
+                            <CardContentVertical
+                                data={normalNews[0]}
+                                componentConfig={isTablet ? configTopSideTablet : configTopSide}
+                                isPosterNews='isPosterNews'
+                            />
+                        </Box>
                     )}
-                    <ArticleGrid data={normalNews.slice(1, 4)} />
-                    <Divider />
-                    {videoNews?.length > 0 && <VideoCarousel data={videoNews} />}
-                    <Divider />
-                    <TabSection tabInfo={dataTabSection.DATA} />
+
+                    <Box mb={5}>
+                        <ArticleGrid data={normalNews.slice(1, 4)} />
+                    </Box>
+
+                   <Divider />
+                    {videoNews?.length > 0 &&
+                        <>
+                            <Box mt={5} mb={5}>
+                                <VideoCarousel data={videoNews} />
+                            </Box>
+                            <Divider />
+                        </>
+                    }
+                   
+                    <Box mt={5}>
+                        <TabSection tabInfo={dataTabSection.DATA} />
+                    </Box>
                 </div>
                 <Sidebar
                     data={hotNews}

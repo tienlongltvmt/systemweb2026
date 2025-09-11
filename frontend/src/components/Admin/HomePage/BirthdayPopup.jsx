@@ -65,13 +65,21 @@ const BirthdayPopup = ({ month = new Date().getMonth() + 1, onClose }) => {
   useEffect(() => {
     fetchData(1);
   }, [month]);
+  const scRef = React.useRef(null);
+  const loadMore = async () => {
+  if (!hasMore || loading) return;
+  const sc = scRef.current;
+  const prevBottom = sc.scrollHeight - sc.scrollTop; // khoảng cách tới đáy
 
-  const loadMore = () => {
-    if (!hasMore || loading) return;
-    const nextPage = page + 1;
-    setPage(nextPage);
-    fetchData(nextPage);
-  };
+  const nextPage = page + 1;
+  setPage(nextPage);
+  await fetchData(nextPage);
+
+  // khôi phục vị trí so với đáy
+  requestAnimationFrame(() => {
+    sc.scrollTop = sc.scrollHeight - prevBottom;
+  });
+};
 
   return (
     <div className={classes.popupContainer}>
@@ -97,7 +105,7 @@ const BirthdayPopup = ({ month = new Date().getMonth() + 1, onClose }) => {
       </div>
 
       {/* Content */}
-      <div className={classes.contentContainer}>
+      <div ref={scRef} className={classes.contentContainer}>
         <div className={classes.content}>
           {loading && data.length === 0 ? (
             <div className={classes.loadingText}>Đang tải dữ liệu...</div>
@@ -135,7 +143,7 @@ const BirthdayPopup = ({ month = new Date().getMonth() + 1, onClose }) => {
 
         {hasMore && !loading && (
           <div className={classes.loadMoreBtn} onClick={loadMore}>
-            Xem thêm
+            Xem thêm 10 người khác
           </div>
         )}
       </div>

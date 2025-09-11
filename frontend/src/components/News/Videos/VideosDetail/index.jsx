@@ -13,7 +13,7 @@ import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
 
 const VideoDetail = ({ videoInfo, onClose }) => {
-    const { video_link, id } = videoInfo;
+    const { video_link, id, video_news } = videoInfo;
     const userInfo = getUserInfoAruze();
     const commentRef = useRef();
     const detailData = useSelector((store) => store.newsDetail.detailData);
@@ -35,11 +35,42 @@ const VideoDetail = ({ videoInfo, onClose }) => {
             },
         };
         dispatch(actionNewsDetailData(payload));
-    };
+    }
 
-    const getYoutubeEmbedUrl = (url) => {
-        const videoId = url.split('v=')[1]?.split('&')[0];
-        return `https://www.youtube.com/embed/${videoId}?autoplay=1`;
+    const renderVideo = (url) => {
+        console.log('url', url);
+        if (!url) return null;
+
+        // YouTube
+        if (url.includes("youtube.com") || url.includes("youtu.be")) {
+            const videoId = url.includes("v=")
+            ? url.split("v=")[1]?.split("&")[0]
+            : url.split("/").pop();
+            return (
+            <iframe
+                src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                width="100%"
+                height="400"
+                frameBorder="0"
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+                className="you-video-detail"
+                title="YouTube Video"
+            ></iframe>
+            );
+        }
+
+        // File video trực tiếp (.mp4, .webm, ...)
+        if (url.match(/\.(mp4|webm|ogg)$/)) {
+            return (
+            <video width="100%" height="400" controls autoPlay>
+                <source src={url} type={`video/${url.split(".").pop()}`} />
+            </video>
+            );
+        }
+
+        // Các loại khác
+        return null
     };
 
     const handleFavoriteTimeline = async () => {
@@ -96,11 +127,13 @@ const VideoDetail = ({ videoInfo, onClose }) => {
                 <div className='video-detail-container'>
                     <div className='video-popup-wrapper'>
                         {/* Ảnh nền */}
-                        <img
-                            className='bg-video-detail'
-                            src={icons.bgDetailVideo}
-                            alt='background'
-                        />
+                        {!video_news && (
+                            <img
+                                className='bg-video-detail'
+                                src={icons.bgDetailVideo}
+                                alt='background'
+                            />
+                        )}
 
                         {/* Nút đóng */}
                         <img
@@ -110,17 +143,10 @@ const VideoDetail = ({ videoInfo, onClose }) => {
                             onClick={onClose}
                         />
 
-                        {/* Video iframe */}
-                        <iframe
-                            src={getYoutubeEmbedUrl(video_link)}
-                            width='100%'
-                            height='400'
-                            frameBorder='0'
-                            allow='autoplay; encrypted-media'
-                            allowFullScreen
-                            className='you-video-detail'
-                            title='YouTube Video'
-                        ></iframe>
+                        {/* Video */}
+                        <div className="video-player-wrapper">
+                            {renderVideo(video_link)}
+                        </div>
                     </div>
 
                     <div className='video-content-container'>

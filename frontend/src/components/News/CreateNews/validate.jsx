@@ -8,9 +8,9 @@ const validate = Yup.object().shape({
         .required('Nhập tiêu đề'),
     summary: Yup.string().required('Nhập nội dung')
         .typeError('Nhập nội dung'),
-    // content_preview: Yup.string().required('Nhập nội dung')
-    //     .typeError('Nhập nội dung')
-    //     .required('Nhập nội dung'),
+    content_preview: Yup.string().required('Nhập nội dung')
+        .typeError('Nhập nội dung')
+        .required('Nhập nội dung'),
     isNotRequireAvatar:Yup.boolean(),
     avatar: Yup.mixed()
     .when('isNotRequireAvatar', {

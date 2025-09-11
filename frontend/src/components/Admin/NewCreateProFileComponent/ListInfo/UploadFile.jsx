@@ -94,12 +94,19 @@ const UploadFileCustom = (props) => {
             gap: '4px',
         },
         fileName: {
-            color: '#333#1C2D44',
+            color: '#1C2D44',
             margin: 0,
-            fontWeight: 400,
+            fontWeight: 500,
             fontSize: 14,
             lineHeight: '150%',
             letterSpacing: 0,
+        },
+        fileSize: {
+            marginLeft: 16,
+            color: '#7C8694',
+            margin: 0,
+            fontWeight: 400,
+            fontSize: 14,
         },
         progressContainer: {
             width: '100%',
@@ -194,7 +201,7 @@ const UploadFileCustom = (props) => {
     }));
 
     const classes = style();
-    const acceptImage = ['jpg', 'jpge', 'png', 'pdf'];
+    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf'];
 
     const renderButtonUploadFile = () => {
         return (
@@ -464,6 +471,19 @@ const UploadFileCustom = (props) => {
     const handleGetDeleteFiles = (files) => {
         handleChangeFilterProfile('files', files);
     };
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0B';
+
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const k = 1024;
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        const size = bytes / Math.pow(k, i);
+
+        const formatted = size.toFixed(2);
+        return `${formatted}${units[i]}`;
+    }
+
     return (
         <Box style={{ width: '100%' }}>
             {/* <UploadFileHelper
@@ -529,7 +549,15 @@ const UploadFileCustom = (props) => {
                                 />
                             </div>
                             <div className={classes.imageInfo}>
-                                <Typography className={classes.fileName}>{image.name}</Typography>
+                                <div style={{ display: 'flex', flexDirection: 'row' }}>
+                                    <Typography className={classes.fileName}>
+                                        {image.name}
+                                    </Typography>
+                                    <Typography className={classes.fileSize}>
+                                        {formatFileSize(image.size)}
+                                    </Typography>
+                                </div>
+
                                 <div className={classes.progressContainer}>
                                     <LinearProgress
                                         variant='determinate'

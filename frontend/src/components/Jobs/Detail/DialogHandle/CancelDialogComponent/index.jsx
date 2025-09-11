@@ -107,6 +107,7 @@ const CancelDialogComponent = (props) => {
                     openDialog={openDialog}
                     type={typeDialog}
                     title={t('ly_do_huy')}
+                    isTextArea
                     {...{
                         control,
                         register,
