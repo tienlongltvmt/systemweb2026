@@ -44,12 +44,12 @@ const Checkbox = ({ checked, onChange, ...rest }) => {
 
     return (
         <DefaultCheckbox
+            {...rest}
             color='default'
             icon={<CustomUncheckedIcon />}
             checkedIcon={<CustomCheckedIcon />}
             checked={checked}
             onChange={onChecked}
-            {...rest}
         />
     );
 };
