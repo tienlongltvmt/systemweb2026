@@ -288,9 +288,15 @@ function Header(props) {
     const handleChangeSearch = (e) => setWord(e.target.value);
 
     const handleClickSearch = () => {
+        // Trim whitespace and check if empty or only spaces
+        const trimmedWord = word?.trim();
+        if (!trimmedWord) {
+            return; // Don't search if empty or only spaces
+        }
+        
         history.push({
             pathname: PATH_ROUTE.searchNews,
-            search: word ? '?keyword=' + word : '',
+            search: '?keyword=' + trimmedWord,
         });
         setWord('');
     };
@@ -354,8 +360,11 @@ function Header(props) {
     };
 
     const handlePressKey = (event) => {
-        if (event.key === 'Enter' && !_.isEmpty(word)) {
-            return handleClickSearch();
+        if (event.key === 'Enter') {
+            const trimmedWord = word?.trim();
+            if (trimmedWord) {
+                return handleClickSearch();
+            }
         }
         return null;
     };
