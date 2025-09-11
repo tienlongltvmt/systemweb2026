@@ -24,7 +24,7 @@ function* sagaSearchNewsData(action) {
     try {
         const response = yield call(getDataSearchNewsApi, action.payload.params);
 
-        yield put(actionNewsSearchSuccess(response?.data.result));
+        yield put(actionNewsSearchSuccess(response?.data.result, action.payload.isLoadMore));
     } catch (error) {
         yield put(actionNewsSearchFailed(error));
         yield put(fetchError(error));

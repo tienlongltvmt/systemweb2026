@@ -8,7 +8,7 @@ import { useHistory, useLocation } from 'react-router';
 import moment from 'moment';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
 import { useDispatch, useSelector } from 'react-redux';
-import { actionNewsSearch } from '@services/actions/news';
+import { actionNewsSearch, actionClearNewsSearch } from '@services/actions/news';
 import { LoadingHelper } from '@helpers/index';
 import Button from '@newCommon/Button';
 import cloneDeep from 'lodash/cloneDeep';
@@ -59,6 +59,11 @@ const SearchNewsComponent = () => {
             setParamSearch(data);
             fetchData(data);
         }
+        
+        // Clear search data when component unmounts
+        return () => {
+            dispatch(actionClearNewsSearch());
+        };
     }, [location]);
 
     useEffect(() => {
@@ -83,7 +88,7 @@ const SearchNewsComponent = () => {
             payload.params.page = 1;
         }
 
-        dispatch(actionNewsSearch(payload));
+        dispatch(actionNewsSearch(payload, isLoadMore));
     };
 
     const handleData = (search) => {
