@@ -148,6 +148,20 @@ export default makeStyles((theme) => ({
         height: 'auto',
         objectFit: 'cover',
     },
+    videoPreview: {
+        position: 'relative',
+        width: '100%',
+        paddingTop: '56.25%',
+        overflow: 'hidden',
+        '& iframe': {
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: '100%',
+            border: 0,
+        }
+    },
     contentPreview: {
         fontSize: 16,
     },
@@ -188,5 +202,35 @@ export default makeStyles((theme) => ({
       display: 'flex',
       justifyContent: 'center',
       alignItems: 'center'
+    },
+    labelStatusApproved: {
+      fontWeight: 400,
+      fontSize: 14,
+      lineHeight: '150%',
+      letterSpacing: 0,
+      color: '#007E0F',
+      backgroundColor: '#C5FFE2',
+      borderRadius: 8,
+      height: 33,
+      textAlign: 'center',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: '0 16px'
+    },
+    labelStatusRefuse: {
+      fontWeight: 400,
+      fontSize: 14,
+      lineHeight: '150%',
+      letterSpacing: 0,
+      color: '#EE0000',
+      backgroundColor: '#FFEDED',
+      borderRadius: 8,
+      height: 33,
+      textAlign: 'center',
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: '0 16px'
     }
 }));

@@ -36,7 +36,8 @@ const HeaderSearchComponent = (props) => {
     dataNewUser,
     setCheckSaveFilter,
     resetFilterWork,
-    selected
+    selected,
+    setFilterWork
   } = props;
   const classes = useStyles();
   const { t } = useTranslation();
@@ -234,6 +235,28 @@ const HeaderSearchComponent = (props) => {
 
     // Kiểm tra date_submit
     if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+      count++;
+    }
+
+    // Kiểm tra date_submit
+    if (filterWork?.key_word && filterWork.key_word !== '' && filterWork.key_word !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_status
+    if (filterWork?.filter_status && filterWork.filter_status !== '' && filterWork.filter_status !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_state
+    if (filterWork?.filter_state && filterWork.filter_state !== '' && filterWork.filter_state !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_kind_of_news
+    if (filterWork?.filter_kind_of_news
+      && filterWork.filter_kind_of_news !== ''
+      && filterWork.filter_kind_of_news !== null) {
       count++;
     }
 
@@ -718,9 +741,9 @@ const HeaderSearchComponent = (props) => {
             undefined
             :
             {
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
           transformOrigin={{
             vertical: 'top',
             horizontal: isSmTablet ? 'left' : 'right',
