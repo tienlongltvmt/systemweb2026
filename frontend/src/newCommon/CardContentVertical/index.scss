@@ -4,6 +4,10 @@
     gap: 20px;
     width: 100%;
     max-width: 100%;
+    &.first-post {
+        height: 277px;
+        overflow: hidden;
+    }
     @media (max-width: 1023px) {
         gap: 12px;
     }

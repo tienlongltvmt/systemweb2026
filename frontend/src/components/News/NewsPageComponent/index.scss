@@ -2,7 +2,7 @@
     display: flex;
     width: 100%;
     min-height: 100%;
-    gap: 32px;
+    gap: 48px;
     // overflow: visible;
     // Desktop
     flex-direction: row;
@@ -41,7 +41,6 @@
     flex: 1; // tự co giãn
     min-width: 0;
     // gap: 32px;
-    max-width: 840px;
     min-height: calc(100vh - 100px);
 
     @media (max-width: 1024px) {

@@ -17,6 +17,7 @@ const VideoDetail = ({ videoInfo, onClose }) => {
     const userInfo = getUserInfoAruze();
     const commentRef = useRef();
     const detailData = useSelector((store) => store.newsDetail.detailData);
+    const [localDetail, setLocalDetail] = useState(null);
     const loading = useSelector((store) => store.newsDetail.status.isLoading);
 
     const dispatch = useDispatch();
@@ -24,6 +25,12 @@ const VideoDetail = ({ videoInfo, onClose }) => {
     useEffect(() => {
         fetchData();
     }, []);
+
+    useEffect(() => {
+        if (detailData) {
+            setLocalDetail(detailData);
+        }
+    }, [detailData]);
 
     const fetchData = () => {
         const payload = {
@@ -83,7 +90,7 @@ const VideoDetail = ({ videoInfo, onClose }) => {
                     },
                 },
                 key: 'insider.news',
-                method: detailData?.liked ? 'unlike_insider_news' : 'like_insider_news',
+                method: (localDetail?.liked ?? detailData?.liked) ? 'unlike_insider_news' : 'like_insider_news',
             };
 
             const res = await commonApi(payload);
@@ -92,7 +99,16 @@ const VideoDetail = ({ videoInfo, onClose }) => {
             const { result = {} } = data;
             const { RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
             if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                fetchData(id);
+                // Update UI locally to avoid refetching detail which may increment view count
+                setLocalDetail((prev) => {
+                    const wasLiked = prev?.liked ?? detailData?.liked;
+                    const currentCount = prev?.count_liked ?? detailData?.count_liked ?? 0;
+                    return {
+                        ...prev,
+                        liked: !wasLiked,
+                        count_liked: wasLiked ? Math.max(0, currentCount - 1) : currentCount + 1,
+                    };
+                });
             } else {
                 toastFail(MESSAGE ? MESSAGE : t('loi_khi_tha_tim'));
             }
@@ -123,7 +139,7 @@ const VideoDetail = ({ videoInfo, onClose }) => {
     return (
         <NewWindow title='Video Detail' features={getPopupFeatures()} onUnload={onClose}>
             <LoadingHelper openDialog={loading} />
-            {detailData?.id && (
+            {localDetail?.id && (
                 <div className='video-detail-container'>
                     <div className='video-popup-wrapper'>
                         {/* Ảnh nền */}
@@ -151,26 +167,26 @@ const VideoDetail = ({ videoInfo, onClose }) => {
 
                     <div className='video-content-container'>
                         <PostInfo
-                            authorIcon={detailData.author.avatar}
-                            authorName={detailData.author.name}
-                            postTime={detailData.create_date}
-                            views={detailData.count_view}
-                            likes={detailData.count_liked}
-                            comments={detailData.count_comment}
-                            postTitle={detailData.name}
-                            postContent={detailData.content}
+                            authorIcon={localDetail.author.avatar}
+                            authorName={localDetail.author.name}
+                            postTime={localDetail.create_date}
+                            views={localDetail.count_view}
+                            likes={localDetail.count_liked}
+                            comments={localDetail.count_comment}
+                            postTitle={localDetail.name}
+                            postContent={localDetail.content}
                         />
                         <div className='card-comment-main'>
                             <div className='favorite-info' onClick={handleFavoriteTimeline}>
                                 <img
-                                    src={detailData?.liked ? icons.notFavorite : icons.newIconHeart}
+                                    src={(localDetail?.liked ? icons.notFavorite : icons.newIconHeart)}
                                     alt=''
                                 />
-                                {detailData?.count_liked} {t('yeu_thich')}
+                                {localDetail?.count_liked} {t('yeu_thich')}
                             </div>
                             <div className='comment-info' onClick={handleFocusComment}>
                                 <img src={icons.newIconCmtNewsDetail} alt='' />
-                                {detailData?.count_comment} {t('binh_luan')}
+                                {localDetail?.count_comment} {t('binh_luan')}
                             </div>
                             <div />
                         </div>
@@ -178,10 +194,13 @@ const VideoDetail = ({ videoInfo, onClose }) => {
                             <CommentNews
                                 id={id}
                                 ref={commentRef}
-                                data={detailData.comments}
-                                count_comment={detailData.count_comment}
-                                handleReloadTimeline={fetchData}
-                                avatarUser={detailData.author.avatar}
+                                data={localDetail.comments}
+                                count_comment={localDetail.count_comment}
+                                handleReloadTimeline={() => setLocalDetail((prev) => ({
+                                    ...prev,
+                                    count_comment: (prev?.count_comment ?? 0) + 1,
+                                }))}
+                                avatarUser={localDetail.author.avatar}
                             />
                         </div>
                     </div>
