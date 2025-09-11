@@ -445,6 +445,9 @@ const ListNewsComponent = (props) => {
       });
     }
     if (key === 'date_created') {
+      const dateRange = [];
+      value?.[0] && dateRange.push(convertDateToSubmit(value?.[0]?.format(userInfoAruze?.format_lang?.date_format)));
+      value?.[1] && dateRange.push(convertDateToSubmit(value?.[1]?.format(userInfoAruze?.format_lang?.date_format)));
       return setFilterWork({
         ...filterWork,
         params: {
@@ -454,14 +457,7 @@ const ListNewsComponent = (props) => {
             ...filterWork.params.filter_conditions,
             create_date:
               value?.length > 0
-                ? [
-                  convertDateToSubmit(
-                    value?.[0].format(userInfoAruze?.format_lang?.date_format)
-                  ),
-                  convertDateToSubmit(
-                    value?.[1].format(userInfoAruze?.format_lang?.date_format)
-                  ),
-                ] || false
+                ? dateRange || false
                 : [],
           },
         },
@@ -481,7 +477,7 @@ const ListNewsComponent = (props) => {
               value?.length > 0
                 ? [
                   convertDateToSubmit(
-                    value?.[0].format(userInfoAruze?.format_lang?.date_format)
+                    value?.[0]?.format(userInfoAruze?.format_lang?.date_format)
                   ),
                   convertDateToSubmit(
                     value?.[1].format(userInfoAruze?.format_lang?.date_format)

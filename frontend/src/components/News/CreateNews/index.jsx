@@ -1156,6 +1156,12 @@ const CreateNewsComponent = (props) => {
                             <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
+                                disabled={!(getValues('content_preview')
+                                    && getValues('name')
+                                    && getValues('kind_of_news')
+                                    && getValues('summary')
+                                    // && (isVideo ? getValues('video_link') : true)
+                                    && getValues('avatar'))}
                             >
                                 {t('gui_duyet')}
                             </Button>

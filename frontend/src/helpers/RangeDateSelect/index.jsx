@@ -27,21 +27,6 @@ function RangeDateSelect(props) {
       getValueRangeDate(keyField, value);
     }
   };
-
-  const handleClosePicker = () => {
-    const v = valueDate ?? values;
-    if (!Array.isArray(v)) return;
-
-    const from = v[0];
-    const to = v[1];
-
-    if (from && !to) {
-      const next = [from, from];
-      setValues(next);
-      getValueRangeDate(keyField, next);
-    }
-  };
-
   return (
     <div className={classes.containerDatePicker}>
       <DatePicker
@@ -51,7 +36,6 @@ function RangeDateSelect(props) {
         inputClass={classes?.containerSelect}
         value={valueDate ? valueDate : values}
         onChange={handleChangeDate}
-        onClose={handleClosePicker}
         range
         portal
         format={'DD/MM/YYYY'}
