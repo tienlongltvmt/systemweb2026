@@ -509,7 +509,7 @@ const ListNewsComponent = (props) => {
 
   useEffect(() => {
     getListNewsList(filterWork);
-  }, [filterWork?.params?.page]);
+  }, [filterWork?.params?.page, filterWork?.sort]);
 
   const getListNewsList = (payload) => {
     if (payload) {
@@ -730,7 +730,6 @@ const ListNewsComponent = (props) => {
     setFilterWork(initialFilterWork);
   };
 
-
   return (
     <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
       <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
@@ -778,6 +777,9 @@ const ListNewsComponent = (props) => {
           hiddenFilter
           hiddenActionSearch={true}
           hiddenCollapse={true}
+          sortingColumns={[nameColumns.codeNews,nameColumns.dateSubmit,nameColumns.countView,nameColumns.countLike,nameColumns.countComment]}
+          setFilterListSort={setFilterWork}
+          filterListSort={filterWork}
         />
       </div>
       {visibleDialog && (

@@ -374,7 +374,19 @@ const CreateNewsComponent = (props) => {
         handleActionNews(values);
     };
 
-    const onPreview = () => {
+    const onPreview = (values) => {
+        if (isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         setIsPreview(true);
         setIsView(true);
     };
@@ -581,6 +593,7 @@ const CreateNewsComponent = (props) => {
                                 : t('tao_moi_bai_dang_thanh_cong')
                     );
                     history.push(`${PATH_ROUTE.viewNews}/${parseInt(+DATA)}`);
+                    fetchDataDetail(id);
                 } else {
                     toastFail(
                         MESSAGE
@@ -871,6 +884,10 @@ const CreateNewsComponent = (props) => {
         }
     };
 
+    const convertImageToPreview = (value) => {
+        return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
+    }
+
     return (
         <>
             <PageComponent
@@ -907,7 +924,10 @@ const CreateNewsComponent = (props) => {
                             <div className={classes.previewNews}>
                                 <p className={classes.titlePreview}>Bản xem trước</p>
                                 <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
-                                <img className={classes.imgPreview} src={getValues('avatar') || dataDetail?.DATA?.avatar} alt="avatar" />
+                                <img className={classes.imgPreview} src={
+                                    convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
+                                }
+                                    alt="avatar" />
                                 <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
                             </div>
                     ) :
@@ -1136,11 +1156,20 @@ const CreateNewsComponent = (props) => {
                         </>
                 }
                 <div className={classes.footer}>
+                    {
+                        !id && isPreview && isView &&
+                        <p className={classes.buttonPreview}
+                        onClick={() => {
+                            setIsPreview(false);
+                            setIsView(false);
+                        }}
+                    >Quay lại</p>
+                    }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
                             // id &&
                             <p className={classes.buttonPreview}
-                                onClick={onPreview}
+                                onClick={handleSubmit(onPreview)}
                             >{t('xem_truoc')}</p>
                         }
                         <Button

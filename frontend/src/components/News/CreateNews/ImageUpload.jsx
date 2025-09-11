@@ -304,7 +304,7 @@ export const ImageUpload = (props) => {
     useEffect(() => {
         const images = getAllImages();
         setAllImages(images);
-    }, [disabled, getValues('avatar'), getValues('slideshow')], avatar, slideshow);
+    }, [disabled, getValues('avatar'), getValues('slideshow')]);
 
     useEffect(() => {
         if (avatar) {
