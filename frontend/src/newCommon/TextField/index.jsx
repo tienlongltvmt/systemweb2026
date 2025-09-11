@@ -44,6 +44,15 @@ export default function TextField({
     const fieldValue = control ? controller?.field?.value : localValue;
     const fieldError = control ? controller?.fieldState?.error : error;
 
+    // Chuẩn hoá thông báo lỗi thành chuỗi để tránh render object
+    const errorMessage = fieldError?.message ?? (
+        typeof error === 'string' || typeof error === 'number'
+            ? String(error)
+            : (error && typeof error === 'object'
+                ? (error.message || error.type || '')
+                : '')
+    );
+
     // Sync external value/textDefault into local state when not using react-hook-form
     useEffect(() => {
         if (!control) {
@@ -118,7 +127,7 @@ export default function TextField({
     };
 
     // Show error when: touched OR when there's an error (for immediate validation on submit)
-    const shouldShowError = (touched || fieldError || error) && (fieldError || error);
+    const shouldShowError = Boolean((touched || fieldError || error) && errorMessage);
     return (
         <div
             className={clsx('custom-textfield', size, appendStyle)}
@@ -169,7 +178,7 @@ export default function TextField({
                     lineHeight: '150%',
                     fontWeight: 500,
                 }}>
-                    {fieldError?.message || error}
+                    {errorMessage}
                 </div>
             )}
         </div>
