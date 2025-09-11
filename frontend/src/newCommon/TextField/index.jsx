@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './index.scss';
 import clsx from 'clsx';
 import { INPUT_SIZE, INPUT_TYPE } from './constants';
@@ -43,6 +43,24 @@ export default function TextField({
 
     const fieldValue = control ? controller?.field?.value : localValue;
     const fieldError = control ? controller?.fieldState?.error : error;
+
+    // Sync external value/textDefault into local state when not using react-hook-form
+    useEffect(() => {
+        if (!control) {
+            const incoming = (textDefault ?? value ?? '');
+            setLocalValue(incoming);
+        }
+    }, [textDefault, value, control]);
+
+    // Sync external value/textDefault into react-hook-form when provided
+    useEffect(() => {
+        if (control && controller) {
+            const incoming = (textDefault ?? value);
+            if (incoming !== undefined && incoming !== null && controller.field.value !== incoming) {
+                controller.field.onChange(incoming);
+            }
+        }
+    }, [textDefault, value, control, controller && controller.field && controller.field.value]);
 
     const handleChange = (e) => {
         const newValue = e.target.value;

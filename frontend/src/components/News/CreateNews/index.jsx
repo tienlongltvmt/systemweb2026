@@ -543,7 +543,7 @@ const CreateNewsComponent = (props) => {
                 tempDataSubmit.slideshow = {
                     uploaded: [],
                     new: tempDataSubmit.slideshow
-                }
+                };
             }
         }
         let data = {
@@ -831,10 +831,45 @@ const CreateNewsComponent = (props) => {
         switch (dataDetail?.DATA?.state?.code) {
             case 'draft':
                 return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'approved':
+                return <p className={classes.labelStatusApproved}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'refuse':
+                return <p className={classes.labelStatusRefuse}>{dataDetail?.DATA?.state?.name}</p>;
             case 'wait_approve':
                 return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
         }
-    }
+    };
+
+    const getYouTubeEmbedUrl = (input) => {
+        if (!input || typeof input !== 'string') return '';
+        try {
+            const url = new URL(input);
+            const hostname = url.hostname.replace('www.', '');
+            let videoId = '';
+
+            if (hostname === 'youtu.be') {
+                videoId = url.pathname.slice(1);
+            } else if (
+                hostname === 'youtube.com' ||
+                hostname === 'm.youtube.com' ||
+                hostname === 'youtube-nocookie.com'
+            ) {
+                if (url.pathname === '/watch') {
+                    videoId = url.searchParams.get('v') || '';
+                } else if (url.pathname.startsWith('/shorts/')) {
+                    const parts = url.pathname.split('/');
+                    videoId = parts[2] || '';
+                } else if (url.pathname.startsWith('/embed/')) {
+                    return input; // đã là link embed
+                }
+            }
+
+            if (!videoId) return input;
+            return `https://www.youtube.com/embed/${videoId}`;
+        } catch (e) {
+            return input;
+        }
+    };
 
     return (
         <>
@@ -853,12 +888,28 @@ const CreateNewsComponent = (props) => {
                 <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
                 {
                     isPreview ? (
-                        <div className={classes.previewNews}>
-                            <p className={classes.titlePreview}>Bản xem trước</p>
-                            <p className={classes.titleNamePreview}>{dataDetail?.DATA?.name}</p>
-                            <img className={classes.imgPreview} src={dataDetail?.DATA?.avatar} alt="avatar" />
-                            <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: dataDetail?.DATA?.content }} />
-                        </div>
+                        getValues('video_link') ?
+                            <div className={classes.previewNews}>
+                                <p className={classes.titlePreview}>Bản xem trước</p>
+                                <div className={classes.videoPreview}>
+                                    <iframe
+                                        src={getYouTubeEmbedUrl(getValues('video_link'))}
+                                        title="video"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                    />
+                                </div>
+                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                            </div>
+                            :
+                            <div className={classes.previewNews}>
+                                <p className={classes.titlePreview}>Bản xem trước</p>
+                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                                <img className={classes.imgPreview} src={getValues('avatar') || dataDetail?.DATA?.avatar} alt="avatar" />
+                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                            </div>
                     ) :
                         <>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39 }}>
@@ -962,7 +1013,7 @@ const CreateNewsComponent = (props) => {
                                                 font_formats:
                                                     'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
                                                 content_style:
-                                                    `@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap\'); body { font-family: Roboto; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
+                                                    `@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
                                                 fontsize_formats:
                                                     '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
                                                 file_picker_callback: function (cb, value, meta) {
@@ -1087,7 +1138,7 @@ const CreateNewsComponent = (props) => {
                 <div className={classes.footer}>
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
-                            id &&
+                            // id &&
                             <p className={classes.buttonPreview}
                                 onClick={onPreview}
                             >{t('xem_truoc')}</p>

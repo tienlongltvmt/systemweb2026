@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { TableContainer, TableCellDetail, TableCellIcon, LoadingHelper } from '@helpers/index';
 import { PageComponent } from '@helpers';
-import { Typography, Box, Checkbox, TableCell, Button, TableRow } from '@material-ui/core';
+import { Typography, Box, TableCell, Button, TableRow } from '@material-ui/core';
 import HeaderSearchComponent from './HeaderSearch';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
@@ -27,6 +27,7 @@ import {
   handleMessage,
 } from '@components/News/ListNewsComponent/contants';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
+import Checkbox from '@newCommon/Checkbox';
 
 const ListNewsComponent = (props) => {
   const { isTablet } = useGetWindowSize();
@@ -131,7 +132,7 @@ const ListNewsComponent = (props) => {
         params: {
           // 'front_page': true
           'setting': true
-      }
+        }
       },
       key: 'insider.news',
       method: 'get_kind_of_news',
@@ -574,47 +575,9 @@ const ListNewsComponent = (props) => {
           <div style={{ display: 'flex' }}>
             <Checkbox
               checked={isItemSelected}
+              onClick={(event) => handleClick(event, item?.id)}
               inputProps={{
                 'aria-label': 'select all desserts',
-              }}
-              onClick={(event) => handleClick(event, item?.id)}
-              labelStyle={{ color: 'white' }}
-              iconStyle={{ fill: 'red' }}
-              sx={{
-                '& .MuiSvgIcon-root': {
-                  fontSize: 20,
-                  borderRadius: '6px',
-                  border: '2px solid',
-                  borderColor: '#1976d2',
-                  backgroundColor: '#ffffff',
-                  width: '20px',
-                  height: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                color: 'transparent',
-                '&.Mui-checked': {
-                  color: '#1976d2',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                    backgroundColor: '#ffffff',
-                  },
-                },
-                '& .MuiCheckbox-indeterminate': {
-                  color: '#1976d2',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                    backgroundColor: '#ffffff',
-                  },
-                },
-                '&:hover': {
-                  backgroundColor: 'transparent',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                  },
-                },
-                padding: '4px',
               }}
             />
           </div>
@@ -790,6 +753,7 @@ const ListNewsComponent = (props) => {
         initFilter={location?.state}
         resetFilterWork={resetFilterWork}
         selected={selected}
+        setFilterWork={setFilterWork}
       />
       <div style={{ paddingBottom: '33px' }}>
         <TableConfiguration
