@@ -51,10 +51,10 @@ class MasterDataKpiUom(models.Model):
         data = []
         for uom in uom_list:
             data.append({
-                'id': uom.id,
-                'name': uom.name,
-                'valid_from': uom.valid_from,
-                'valid_to': uom.valid_to,
+                'id': uom.id or 0,
+                'name': uom.name or '',
+                'valid_from': uom.valid_from or '',
+                'valid_to': uom.valid_to or '',
                 'active': uom.active,
             })
         return {
