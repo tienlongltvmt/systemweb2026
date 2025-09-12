@@ -376,7 +376,7 @@ const CreateNewsComponent = (props) => {
     };
 
     const onPreview = (values) => {
-        if (isVideo) {
+        if (!id &&  isView && isVideo) {
             if (!values.video_link) {
                 setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
                 return;
@@ -631,6 +631,7 @@ const CreateNewsComponent = (props) => {
         setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
+        setValue('video_link', data?.video_link);
         let res;
         if (_.isEmpty(data)) return;
         const listKey = Object.keys(data);
