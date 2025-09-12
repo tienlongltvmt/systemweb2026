@@ -46,6 +46,7 @@ const CreateNewsComponent = (props) => {
         setValue,
         reset,
         clearErrors,
+        watch,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -888,6 +889,9 @@ const CreateNewsComponent = (props) => {
         return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
     }
 
+    const watched = watch(['content_preview', 'name', 'kind_of_news', 'summary', 'avatar']);
+    const hasAny = watched.some(v => typeof v === 'string' ? v.trim() !== '' : !!v);
+
     return (
         <>
             <PageComponent
@@ -1159,11 +1163,11 @@ const CreateNewsComponent = (props) => {
                     {
                         !id && isPreview && isView &&
                         <p className={classes.buttonPreview}
-                        onClick={() => {
-                            setIsPreview(false);
-                            setIsView(false);
-                        }}
-                    >Quay lại</p>
+                            onClick={() => {
+                                setIsPreview(false);
+                                setIsView(false);
+                            }}
+                        >Quay lại</p>
                     }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
@@ -1185,12 +1189,7 @@ const CreateNewsComponent = (props) => {
                             <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
-                                disabled={!(getValues('content_preview')
-                                    && getValues('name')
-                                    && getValues('kind_of_news')
-                                    && getValues('summary')
-                                    // && (isVideo ? getValues('video_link') : true)
-                                    && getValues('avatar'))}
+                                disabled={!hasAny}
                             >
                                 {t('gui_duyet')}
                             </Button>
