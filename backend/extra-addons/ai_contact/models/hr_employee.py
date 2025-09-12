@@ -106,6 +106,7 @@ class HrEmployee(models.Model):
             'get_organizational_chart_v2',
             'get_contact_info',
             'get_contact_list',
+            'get_contact_list_by_birthday',
             'get_list',
         ])
         return published_model_action
@@ -121,6 +122,7 @@ class HrEmployee(models.Model):
             'get_organizational_chart_v2': ['sz2_servicedesk_customize.res_permissions_contact_get_organization_chart'],
             'get_contact_info': ['sz2_servicedesk_customize.res_permissions_contact_get_info'],
             'get_contact_list': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
+            'get_contact_list_by_birthday': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
             'get_list': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
         })
         return published_action_permissions
@@ -432,6 +434,81 @@ class HrEmployee(models.Model):
 
         last_page = total_record <= offset + limit
 
+        return {
+            'records': data,
+            'total_record': total_record,
+            'last_page': last_page,
+        }
+
+    # API lấy danh sách sinh nhật theo tháng, order nhân viên có sinh nhật hôm nay lên đầu, tiếp theo là các nhân viên có
+    # sinh nhật gần nhất, không hiển thị danh sách nhân viên có sinh nhật đã qua
+    def get_contact_list_by_birthday(self, month, limit=20, page=1):
+        #validate month
+        if month not in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
+            raise ValidationError('Dữ liệu tháng không hợp lệ!')
+        offset = limit * (page - 1)
+
+        #dùng query để order dữ liệu
+        sort_by = f"""
+            CASE
+                WHEN EXTRACT(DAY FROM birthday) = EXTRACT(DAY FROM CURRENT_DATE) THEN 0
+                ELSE 1
+            END,
+            EXTRACT(DAY FROM birthday),
+            name ASC
+        """
+
+        #đếm số bản ghi
+        query_count = f"""
+            SELECT COUNT(id)
+            FROM hr_employee
+            WHERE birthday IS NOT NULL
+                AND month_birthday = {month}
+                AND employee_status = '3'
+                AND EXTRACT(DAY FROM birthday) >= EXTRACT(DAY FROM CURRENT_DATE)
+        """
+        self._cr.execute(query_count)
+        count_employee_result = self._cr.fetchone()
+        total_record = count_employee_result[0]
+
+        query = f"""
+            SELECT id
+            FROM hr_employee
+            WHERE birthday IS NOT NULL
+                AND month_birthday = {month}
+                AND employee_status = '3'
+                AND EXTRACT(DAY FROM birthday) >= EXTRACT(DAY FROM CURRENT_DATE)
+            ORDER BY {sort_by}
+            LIMIT {limit} OFFSET {offset};
+        """
+        self._cr.execute(query)
+        employee_id_list = self._cr.fetchall()
+        employee_ids = [data[0] for data in employee_id_list]
+        employees = self.env['hr.employee'].sudo().search([('id', 'in', employee_ids)])
+
+        data = []
+        for record in employees:
+            result = {
+                'id': record.id,
+                'name': record.name or '',
+                'code': record.barcode or '',
+                'birthday': record.birthday or '',
+                "job": {
+                    'id': record.job_id.id or 0,
+                    'name': record.job_id.name or '',
+                    'code': record.job_id.code or ''
+                },
+                "department": {
+                    'id': record.department_id.id or 0,
+                    'name': record.department_id.name or '',
+                    'code': record.department_id.code or ''
+                },
+                'gender': record.gender,
+                'avatar': record.user_id.get_avatar_url() if record.user_id else ''
+            }
+            data.append(result)
+
+        last_page = total_record <= offset + limit
         return {
             'records': data,
             'total_record': total_record,
