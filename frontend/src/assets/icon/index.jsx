@@ -344,6 +344,9 @@ import iconImportant from '@assets/icon/important.svg';
 import iconEye from '@assets/icon/eye.svg';
 import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
+import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
+import iconTrash2 from '@assets/icon/trash.svg';
+import iconPen2 from '@assets/icon/pen2.svg';
 
 const icons = {
     iconFilterHl,
@@ -352,6 +355,9 @@ const icons = {
     iconEye,
     iconArrowRight,
     iconShare,
+    iconUploadMinimalistic,
+    iconTrash2,
+    iconPen2,
     
     bgDetailVideo,
     newCloseBtn,

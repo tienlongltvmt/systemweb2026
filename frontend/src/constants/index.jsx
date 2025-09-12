@@ -107,8 +107,17 @@ import ModifyBusinessOwner from '@components/Jobs/BusinessOwner/ModifyBusinessOw
 import HomePage from '@components/Admin/HomePage';
 import VideosList from '@components/News/Videos/VideosList';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
+import TargetList from '@components/GoalManagement/TargetList';
 
 export const ADMIN_ROUTES = [
+    {
+        id: 1000,
+        pathRoute: PATH_ROUTE.targetList,
+        name: 'Danh sách mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: TargetList,
+    },
     {
         id: 998,
         pathRoute: `${PATH_ROUTE.newsBlock}/:id`,
