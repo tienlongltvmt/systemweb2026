@@ -484,12 +484,16 @@ export default makeStyles((theme) => ({
     noticeContainer: { width: "100%" },
     dashboardCardAdvertiseContainer: { padding: "24px" },
     dashboardCardImage: {
+      cursor: 'pointer',
       width: "auto",
       height: "374px",
       borderRadius: "24px",
       backgroundSize: "cover",
       backgroundPosition: "center",
       "& > img": { width: "648px", height: "374px", backgroundSize: "cover", backgroundPosition: "center" },
+    },
+    clickable: {
+      cursor: 'pointer'
     },
     workGroup: { gap: "24px" },
     workItem: {
