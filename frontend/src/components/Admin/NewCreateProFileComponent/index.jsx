@@ -8,7 +8,9 @@ import Additional from './Additional';
 import ProfileInfomation from './ProfileInfomation';
 import ListInfo from './ListInfo';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, Button, Checkbox, FormControlLabel, Typography } from '@material-ui/core';
+import { Box, Button, Checkbox, FormControlLabel, Typography, Grid } from '@material-ui/core';
+import ButtonCommon from '@newCommon/Button';
+
 import useStyles from './styles';
 import Submit from './Submit';
 import GroupButton from '@helpers/GroupButton';
@@ -24,6 +26,8 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     actionSaveTemplate,
     convertDateStringLocalToISOUTC,
+    convertTimeStampLocalToUTC,
+    formatDateTimeToUTCCustomFormat,
     getModelName,
 } from '@constants/shared';
 import * as workActions from '@actions/work';
@@ -48,13 +52,17 @@ import { toastSuccess, toastFail } from '@commons/utils';
 import { getDeadline } from '@services/actions/config';
 import moment from 'moment';
 import { commonApi } from '@services/apis/common';
-import TextFieldUrgencyReason from './TextFieldUrgencyReason';
-import ButtonContainer from '@commons/Button/ButtonContainer';
 import { uploadFileApi } from '@services/apis/uploadFile';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import OtherInformation from './OtherInformation';
-import { getDocumentTypeListAction } from '@services/actions/department';
+import * as settingCommonAction from '@actions/settingCommon';
+import TypographyCustom from './TypographyCustom';
+import { listTimeDuration } from './constant';
+import Divider from '@newCommon/Divider';
+import icons from '@assets/icon';
+import SideBarSchedule from './SideBarSchedule';
+
 function NewCreateProFile(props) {
     const {
         typePage,
@@ -174,6 +182,10 @@ function NewCreateProFile(props) {
     const [dataPayload, setDataPayload] = useState(null);
     const [paramsSearchUser, setParamsSearchUser] = useState(null);
     const [isSearchingUser, setIsSearchingUser] = useState(false);
+    const [serviceId, setServiceId] = useState(null);
+    const [typeId, setTypeId] = useState(null);
+    const [categoryId, setCategoryId] = useState(null);
+    const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
@@ -207,6 +219,9 @@ function NewCreateProFile(props) {
     const [searchKey, setSearchKey] = React.useState('');
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
+
+    const detailWorkNewV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+
     const isParent = id && detailWorkV2?.root_request_id?.id === detailWorkV2?.id ? true : false;
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
     const lastApproved = isHaveChildren
@@ -899,6 +914,20 @@ function NewCreateProFile(props) {
           });
 
     useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                { label: 'Trình tạo hồ sơ', path: PATH_ROUTE.newCreateProfile },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
+    useEffect(() => {
         reset(dataItem);
         clearErrors();
     }, []);
@@ -978,6 +1007,9 @@ function NewCreateProFile(props) {
     );
 
     const renderTitleCollapse = () => {
+        if (typePage === 'schedule') {
+            return t('thong_tin_chung');
+        }
         if (!id) {
             return t('thong_tin_chung');
         }
@@ -987,12 +1019,11 @@ function NewCreateProFile(props) {
         if (processWork.type === 'task') {
             return t('thong_tin_cong_viec');
         }
+
         return t('thong_tin_cong_viec');
     };
 
     const onSubmit = (values) => {
-        console.log('values, ', values);
-
         if (values?.po_code) {
             values.po_code = values?.po_code;
         }
@@ -1083,7 +1114,12 @@ function NewCreateProFile(props) {
     };
 
     return (
-        <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+        <PageComponent
+            showAll
+            onClickSave={onSubmit}
+            showFotter={false}
+            handleSubmit={handleSubmit}
+        >
             <LoadingHelper
                 onCloseDialog={handleClose}
                 openDialog={openLoading | isLoadingUpdateSchedule | statusWork.isLoadingClone}
@@ -1175,7 +1211,7 @@ function NewCreateProFile(props) {
                                                     >
                                                         {dataDetail?.code && (
                                                             <>
-                                                                Mã CV:{' '}
+                                                                Mã công việc:{' '}
                                                                 <span style={{ fontWeight: '600' }}>
                                                                     {dataDetail.code}
                                                                 </span>
@@ -1195,7 +1231,7 @@ function NewCreateProFile(props) {
                                                         >
                                                             {/* coding */}
                                                         </Box>
-
+                                                        {console.log('dataDetail, ', dataDetail)}
                                                         <Typography
                                                             className={classes.textFollower}
                                                         >
@@ -1230,7 +1266,34 @@ function NewCreateProFile(props) {
                             </Box>
                         </Box>
 
-                        <Box className={`${classes.wRight} w-righteft`}>right</Box>
+                        <Box
+                            className={`${classes.wRight} w-righteft`}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                            }}
+                        >
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#ffff',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#005FAF'
+                                icon={icons.iconPrinter}
+                                children='In tờ trình'
+                            />
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#005FAF',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#ffff'
+                                children='Luồng xử lý'
+                            />
+                        </Box>
                     </Box>
 
                     <Box
@@ -1249,6 +1312,7 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
+                                    style={{ marginTop: '50px' }}
                                     // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
@@ -1278,6 +1342,10 @@ function NewCreateProFile(props) {
                                         paramsSearchUser={paramsSearchUser}
                                         setParamsSearchUser={setParamsSearchUser}
                                         setIsSearchingUser={setIsSearchingUser}
+                                        setServiceId={setServiceId}
+                                        setTypeId={setTypeId}
+                                        setCategoryId={setCategoryId}
+                                        setCheckTypeNotWF={setCheckTypeNotWF}
                                     />
                                     {/* <Additional
                                         control={control}
@@ -1287,7 +1355,7 @@ function NewCreateProFile(props) {
                                     /> */}
                                     {/* max */}
 
-                                    {typePage === 'schedule' && (
+                                    {/* {typePage === 'schedule' && (
                                         <WorkRepeat
                                             isCreateFrequence={true}
                                             control={control}
@@ -1299,22 +1367,61 @@ function NewCreateProFile(props) {
                                             dataInit={dataDetail}
                                             isDisable={isDisabled}
                                         />
-                                    )}
+                                    )} */}
                                 </CollapseTaskComponent>
 
-                                {/* thông tin khác */}
+                                <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
 
-                                <OtherInformation
-                                    id={id}
-                                    isDisabled={isDisabled}
-                                    control={control}
-                                    errors={errors}
-                                    setValue={setValue}
-                                    getValues={getValues}
-                                    watch={watch}
-                                    register={register}
-                                    handleChangeFilterProfile={handleChangeFilterProfile}
-                                />
+                                <CollapseTaskComponent
+                                    title={t('cong_viec_dinh_ky')}
+                                    defaultShow={true}
+                                    newCmsFunc={true}
+                                    style={{ marginTop: '50px' }}
+                                >
+                                    <Grid item container style={{ marginTop: '16px' }}>
+                                        <Grid md={4} xs={12}>
+                                            <Box className={classes.boxSelect}>
+                                                <TypographyCustom
+                                                    title={t('tan_suat')}
+                                                    content={t(
+                                                        listTimeDuration[getValues('frequency')]
+                                                    )}
+                                                />
+                                            </Box>
+                                        </Grid>
+                                        <Grid md={4} xs={12}>
+                                            <Box className={classes.boxSelect}>
+                                                <TypographyCustom
+                                                    title={t('hieu_luc')}
+                                                    content={`${convertTimeStampLocalToUTC(
+                                                        getValues('start_date'),
+                                                        'DD/MM/YYYY'
+                                                    )} - ${convertTimeStampLocalToUTC(
+                                                        getValues('end_date'),
+                                                        'DD/MM/YYYY'
+                                                    )}`}
+                                                />
+                                            </Box>
+                                        </Grid>
+                                    </Grid>
+                                </CollapseTaskComponent>
+
+                                <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+
+                                {/* thông tin khác */}
+                                {typePage !== 'schedule' && (
+                                    <OtherInformation
+                                        id={id}
+                                        isDisabled={isDisabled}
+                                        control={control}
+                                        errors={errors}
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        watch={watch}
+                                        register={register}
+                                        handleChangeFilterProfile={handleChangeFilterProfile}
+                                    />
+                                )}
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>
@@ -1382,29 +1489,41 @@ function NewCreateProFile(props) {
                             style={{ marginTop: '60px', marginLeft: '10px' }}
                         >
                             {/* sidebar */}
-                            <Submit
-                                control={control}
-                                isTrueWL={isTrueWL}
-                                errors={errors}
-                                handleChangeFilterProfile={handleChangeFilterProfile}
-                                onChangeSearch={onChangeSearch}
-                                getValues={getValues}
-                                setValue={setValue}
-                                watch={watch}
-                                clearErrors={clearErrors}
-                                handleSearchListFundCode={handleSearchListFundCode}
-                                state={state}
-                                isDisabled={isDisabled}
-                                id={id}
-                                dataCreateProfile={
-                                    typePage === 'schedule' ? dataDetail : dataCreateProfile
-                                }
-                                typePage={typePage}
-                                getDeadLineRequest={getDeadLineRequest}
-                                setParamsSearchUser={setParamsSearchUser}
-                                isSearchingUser={isSearchingUser}
-                                setIsSearchingUser={setIsSearchingUser}
-                            />
+                            {typePage === 'schedule' ? (
+                                <SideBarSchedule dataDetail={dataDetail} />
+                            ) : (
+                                <Submit
+                                    control={control}
+                                    isTrueWL={isTrueWL}
+                                    setIsTrueWL={setIsTrueWL}
+                                    errors={errors}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
+                                    onChangeSearch={onChangeSearch}
+                                    getValues={getValues}
+                                    setValue={setValue}
+                                    watch={watch}
+                                    clearErrors={clearErrors}
+                                    handleSearchListFundCode={handleSearchListFundCode}
+                                    state={state}
+                                    isDisabled={isDisabled}
+                                    id={id}
+                                    dataCreateProfile={
+                                        typePage === 'schedule' ? dataDetail : dataCreateProfile
+                                    }
+                                    typePage={typePage}
+                                    getDeadLineRequest={getDeadLineRequest}
+                                    setParamsSearchUser={setParamsSearchUser}
+                                    isSearchingUser={isSearchingUser}
+                                    setIsSearchingUser={setIsSearchingUser}
+                                    setServiceId={setServiceId}
+                                    setTypeId={setTypeId}
+                                    setCategoryId={setCategoryId}
+                                    serviceId={serviceId}
+                                    typeId={typeId}
+                                    categoryId={categoryId}
+                                    checkTypeNotWF={checkTypeNotWF}
+                                />
+                            )}
                         </Box>
                     </Box>
 

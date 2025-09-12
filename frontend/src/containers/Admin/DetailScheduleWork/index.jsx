@@ -99,8 +99,8 @@ function DetailFrequencyWork() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Chi tiết công việc định kỳ', path: PATH_ROUTE.listScheduleRequest },
+                { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                { label: 'Chi tiết công việc định kỳ' },
             ])
         );
         return () => {

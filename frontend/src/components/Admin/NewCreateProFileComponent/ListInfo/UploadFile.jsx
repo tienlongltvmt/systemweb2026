@@ -1,7 +1,5 @@
-import { Box, Button, FormHelperText, Typography } from '@material-ui/core';
-import React, { memo, useState, useEffect } from 'react';
-import { UploadFileHelper } from '@helpers/';
-import useStyles from './styleUpload';
+import { Box, Button, FormHelperText, LinearProgress, Typography } from '@material-ui/core';
+import React, { useState, useRef } from 'react';
 import icons from '@assets/icon';
 import { getUserInfoAruze } from '@commons/storage';
 import moment from 'moment';
@@ -11,6 +9,11 @@ import { useSelector } from 'react-redux';
 import { convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
 import ItemFileError from '@components/Jobs/Detail/Tabs/UploadFileRequestComponent/ItemFileError';
 import { useTranslation } from 'react-i18next';
+import { makeStyles } from '@material-ui/core/styles';
+import { colors } from '@constants/colors';
+import { IconButton } from '@mui/material';
+import CloseIcon from '@material-ui/icons/Close';
+import * as _ from 'lodash';
 
 const UploadFileCustom = (props) => {
     const {
@@ -23,22 +26,213 @@ const UploadFileCustom = (props) => {
         errorElementId,
     } = props;
     const { t } = useTranslation();
-    const classes = useStyles();
+    // const classes = useStyles();
     const userInfo = getUserInfoAruze();
-    const [files, setFiles] = useState([]);
+    //max
+
     const [fileErrors, setFileErrors] = useState([]);
     const processWork = useSelector((state) => state?.work?.dataWorkDetail);
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
     const API_END_POINT = process.env.URL_API.substring(0, process.env.URL_API.length - 3);
     const { id } = useParams();
+    const fileInputRef = useRef(null);
+
+    const style = makeStyles((theme) => ({
+        button: {
+            width: '120px',
+            height: '36px',
+            padding: '0px',
+            borderRadius: '5px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '8px',
+            background: 'rgb(255, 194, 14)',
+            color: 'rgb(255, 255, 255) !important',
+            textTransform: 'none !important',
+            fontFamily: 'Noto Sans,sans-serif',
+            fontWeight: '300 !important',
+        },
+        label: {
+            borderRadius: '5px',
+            paddingTop: '2px',
+            backgroundColor: '#007FFF',
+        },
+        required: {
+            color: colors.pink,
+        },
+        textErrorForm: {
+            color: colors.redC1,
+            fontSize: 12,
+            marginTop: 0,
+            lineHeight: '150%',
+            fontWeight: 500,
+        },
+        imageContainer: {
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            marginTop: '13px',
+        },
+        imageItem: {
+            display: 'flex',
+            alignItems: 'center',
+            backgroundColor: '#fff',
+            gap: '12px',
+        },
+        thumbnail: {
+            width: '30px',
+            height: '30px',
+            borderRadius: '8px',
+            objectFit: 'cover',
+            flexShrink: 0,
+        },
+        imageInfo: {
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '4px',
+        },
+        fileName: {
+            color: '#1C2D44',
+            margin: 0,
+            fontWeight: 500,
+            fontSize: 14,
+            lineHeight: '150%',
+            letterSpacing: 0,
+        },
+        fileSize: {
+            marginLeft: 16,
+            color: '#7C8694',
+            margin: 0,
+            fontWeight: 400,
+            fontSize: 14,
+        },
+        progressContainer: {
+            width: '100%',
+        },
+        progressBar: {
+            height: '4px',
+            borderRadius: '3px',
+            backgroundColor: '#e0e0e0',
+            '& .MuiLinearProgress-bar': {
+                backgroundColor: '#1976d2',
+            },
+        },
+        closeButton: {
+            padding: '4px',
+            color: '#666',
+            width: 16,
+            height: 16,
+            '&:hover': {
+                backgroundColor: 'rgba(0, 0, 0, 0.04)',
+            },
+        },
+        uploadArea: {
+            width: '100%',
+            backgroundColor: colors.brandThirdC100,
+            border: `1px solid ${colors.otherBorderC1}`,
+            borderRadius: 16,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexDirection: 'column',
+            padding: '40px 0',
+            cursor: 'pointer',
+            '&:hover': {
+                backgroundColor: colors.brandThirdC200,
+            },
+        },
+        labelText: {
+            display: 'flex',
+            gap: 4,
+            marginBottom: 6,
+        },
+        labelText1: {
+            fontSize: 16,
+            fontWeight: 600,
+            lineHeight: '150%',
+            letterSpacing: 0,
+            textAlign: 'center',
+            color: colors.systemBlack,
+        },
+        labelText2: {
+            fontSize: 16,
+            fontWeight: 600,
+            lineHeight: '150%',
+            letterSpacing: 0,
+            textAlign: 'center',
+            color: colors.brandSecondC1000,
+        },
+        labelInfoImg: {
+            display: 'flex',
+            gap: 4,
+        },
+        labelTypeImg: {
+            fontSize: 14,
+            fontWeight: 400,
+            lineHeight: '150%',
+            letterSpacing: 0,
+            color: colors.brandMainC600,
+        },
+        labelCapaImg: {
+            fontSize: 14,
+            fontWeight: 400,
+            lineHeight: '150%',
+            letterSpacing: 0,
+            color: colors.brandMainC600,
+        },
+        imageContainerIsView: {
+            display: 'flex',
+            gap: 20,
+            flexWrap: 'wrap',
+            width: '100%',
+        },
+        imageItemIsView: {
+            width: 'calc(50% - 10px)',
+            height: 'auto',
+        },
+        thumbnailIsView: {
+            width: '100%',
+            height: 'auto',
+            objectFit: 'cover',
+            borderRadius: 12,
+        },
+    }));
+
+    const classes = style();
+    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf'];
+
     const renderButtonUploadFile = () => {
         return (
             <>
                 <div className={classes.divUpload}>
                     <Typography className={classes.titleListFile}>{t('danh_sach_file')}</Typography>
-                    <Button className={classes.buttonUpload} component="span">
+                    <Button className={classes.buttonUpload} component='span'>
                         {t('tai_file_len')}
                     </Button>
+                </div>
+
+                <input
+                    style={{ display: 'none' }}
+                    accept={acceptImage}
+                    type='file'
+                    multiple
+                    // onChange={handleChangeFile}
+                    id='icon-button-photo'
+                />
+                <div style={{ display: 'flex', flexDirection: 'column' }} component='span'>
+                    <label htmlFor='icon-button-photo' className={classes.uploadArea}>
+                        <img src={icons.uploadImg} alt='uploadImg' />
+                        <div className={classes.labelText}>
+                            <p className={classes.labelText1}>Kéo thả hình ảnh hoặc</p>
+                            <p className={classes.labelText2}>Tải lên</p>
+                        </div>
+                        <div className={classes.labelInfoImg}>
+                            <p className={classes.labelTypeImg}>Hỗ trợ: JPG, PNG</p>
+                            <p className={classes.labelCapaImg}>Dung lượng tối đa: 100MB</p>
+                        </div>
+                    </label>
                 </div>
             </>
         );
@@ -243,15 +437,56 @@ const UploadFileCustom = (props) => {
         setValue('errorsFile', errors);
     };
 
-    const handleChangeFile = (files) => {
-        handleChangeFilterProfile('files', files);
+    const handleChangeFile = async (e) => {
+        const files = Array.from(e.target.files);
+        handleChangeFilterProfile('files', [...dataCreateProfile.files, ...files]);
+        //
+        e.target.value = null;
     };
+
+    const handleRemove = (indexToRemove) => {
+        // setFilesData((prev) => {
+        //     const newList = [...prev];
+        //     const fileToRemove = newList[indexToRemove];
+
+        //     // Hủy URL để tránh rò rỉ bộ nhớ
+        //     URL.revokeObjectURL(fileToRemove.preview);
+
+        //     newList.splice(indexToRemove, 1);
+        //     return newList;
+        // });
+
+        const newList = [...dataCreateProfile.files];
+        const fileToRemove = newList[indexToRemove];
+        URL.revokeObjectURL(fileToRemove.preview);
+        newList.splice(indexToRemove, 1);
+
+        handleChangeFilterProfile('files', newList);
+
+        if (fileInputRef.current) {
+            fileInputRef.current.value = null;
+        }
+    };
+
     const handleGetDeleteFiles = (files) => {
         handleChangeFilterProfile('files', files);
     };
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0B';
+
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const k = 1024;
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        const size = bytes / Math.pow(k, i);
+
+        const formatted = size.toFixed(2);
+        return `${formatted}${units[i]}`;
+    }
+
     return (
-        <Box>
-            <UploadFileHelper
+        <Box style={{ width: '100%' }}>
+            {/* <UploadFileHelper
                 styleInputUploadFile={{ display: 'none' }}
                 buttonCustomElement={renderButtonUploadFile()}
                 handleGetFile={handleGetFile}
@@ -263,7 +498,86 @@ const UploadFileCustom = (props) => {
                 }
                 isDisabled={!isDisabled}
                 handleGetDeleteFiles={handleGetDeleteFiles}
-            />
+            /> */}
+
+            {
+                <>
+                    <input
+                        style={{ display: 'none' }}
+                        accept={acceptImage}
+                        type='file'
+                        multiple
+                        onChange={handleChangeFile}
+                        id='icon-button-photo'
+                        ref={fileInputRef}
+                    />
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <label htmlFor='icon-button-photo' className={classes.uploadArea}>
+                            <img src={icons.uploadImg} alt='uploadImg' />
+                            <div className={classes.labelText}>
+                                <p className={classes.labelText1}>Kéo thả hình ảnh hoặc</p>
+                                <p className={classes.labelText2}>Tải lên</p>
+                            </div>
+                            <div className={classes.labelInfoImg}>
+                                <p className={classes.labelTypeImg}>Hỗ trợ: JPG, PNG</p>
+                                <p className={classes.labelCapaImg}>Dung lượng tối đa: 100MB</p>
+                            </div>
+                        </label>
+                    </div>
+                </>
+            }
+
+            {dataCreateProfile.files?.length > 0 ? (
+                <div className={classes.imageContainer}>
+                    {dataCreateProfile.files?.map((image, index) => (
+                        <div key={index} className={classes.imageItem}>
+                            <div
+                                style={{
+                                    width: '48px',
+                                    height: '48px',
+                                    borderRadius: '50%',
+                                    backgroundColor: '#e3e3e3',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <img
+                                    src={URL.createObjectURL(image)}
+                                    alt={image.name}
+                                    className={classes.thumbnail}
+                                />
+                            </div>
+                            <div className={classes.imageInfo}>
+                                <div style={{ display: 'flex', flexDirection: 'row' }}>
+                                    <Typography className={classes.fileName}>
+                                        {image.name}
+                                    </Typography>
+                                    <Typography className={classes.fileSize}>
+                                        {formatFileSize(image.size)}
+                                    </Typography>
+                                </div>
+
+                                <div className={classes.progressContainer}>
+                                    <LinearProgress
+                                        variant='determinate'
+                                        value={100}
+                                        className={classes.progressBar}
+                                    />
+                                </div>
+                            </div>
+                            <IconButton
+                                className={classes.closeButton}
+                                onClick={() => handleRemove(index)}
+                            >
+                                <CloseIcon />
+                            </IconButton>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <></>
+            )}
             <FormHelperText className={classes.textErrorForm}>
                 {_.get(errors, 'filesError', false) && _.get(errors, 'filesError', false).message}
             </FormHelperText>
@@ -272,21 +586,3 @@ const UploadFileCustom = (props) => {
 };
 
 export default UploadFileCustom;
-
-const styleCustom = {
-    background: '#007FFF',
-    borderRadius: '4px',
-    width: '93px',
-    height: '36px',
-    margin: '20px 0',
-
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-
-    fontSize: 14,
-    lineHeight: '17px',
-    fontWeight: 500,
-    color: '#FFFFFF',
-    fontFamily: 'Noto Sans,sans-serif',
-};

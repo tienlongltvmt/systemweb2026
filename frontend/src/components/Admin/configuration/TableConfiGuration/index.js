@@ -137,7 +137,7 @@ const TableConfiguration = (props) => {
                                 >
                                     {sortingColumns && sortingColumns.indexOf(headCell.id) >= 0 ? (
                                         <TableSortLabel
-                                            active={orderBy === headCell.id}
+                                            active
                                             direction={orderBy === headCell.id ? order : 'asc'}
                                             onClick={createSortHandler(headCell.id)}
                                         >
@@ -205,6 +205,10 @@ const TableConfiguration = (props) => {
         setOrderBy(property);
         setFilterListSort({
             ...filterListSort,
+            params: {
+              ...filterListSort.params,
+              sort: property + ' ' + newOrder,
+            },
             sort: property + ' ' + newOrder,
             page: page,
         });

@@ -84,7 +84,7 @@ class MasterDataKpi(models.Model):
                 },
                 'valid_from': kpi.valid_from or '',
                 'valid_to': kpi.valid_to or '',
-                'active': kpi.active or '',
+                'active': kpi.active,
             })
         return {
             'records': data,

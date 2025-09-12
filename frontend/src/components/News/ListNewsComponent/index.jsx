@@ -509,7 +509,7 @@ const ListNewsComponent = (props) => {
 
   useEffect(() => {
     getListNewsList(filterWork);
-  }, [filterWork?.params?.page]);
+  }, [filterWork?.params?.page, filterWork?.sort]);
 
   const getListNewsList = (payload) => {
     if (payload) {
@@ -729,7 +729,6 @@ const ListNewsComponent = (props) => {
     };
     setFilterWork(initialFilterWork);
   };
-
 
   return (
     <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
