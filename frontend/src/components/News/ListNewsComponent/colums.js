@@ -86,7 +86,7 @@ export const columsProject = [
                 height={32}
                 onClick={(e) => {
                   e.stopPropagation();
-                  if (item?.state?.code != 'approved') {
+                  if (item?.state?.code == 'wait_approve') {
                     handleChangePage(item.id, ACTION_TABLE_NEWS.APPROVED);
                   }
                 }}
@@ -362,7 +362,7 @@ export const columsProject = [
         <TableCell align='left'>
           <TableCellIconNew
             isStatusCell
-            contentCell={'trang_thai'}
+            contentCell={item?.state?.name}
             propsStatus={{ ...item, userLogged: userInfoAruze?.uid }}
           />
         </TableCell>
