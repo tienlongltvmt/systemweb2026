@@ -85,6 +85,7 @@ export const MAP_MENU_KEY = {
     REQUEST_BUSINESS_OWNER: 'REQUEST_BUSINESS_OWNER',
     MAGAZINE_HUB: 'MAGAZINE_HUB',
     HOMEPAGE: 'HOME',
+    CONFIGURATION_KPI: 'CONFIGURATION_KPI', // danh mục KPI
 };
 
 export const MAP_MENU_OBJECT = {
@@ -207,6 +208,11 @@ export const MAP_MENU_OBJECT = {
         key: MAP_MENU_KEY.CONFIGURATION_REQUEST_TYPE,
         iconLight: iconMenuChecked.ICON_CONFIG_TOPIC,
         iconDark: iconMenu.ICON_CONFIG_TOPIC,
+    },
+    [MAP_MENU_KEY.CONFIGURATION_KPI]: {
+        pathRoute: PATH_ROUTE.configurationKPI,
+        label: 'Danh mục KPI',
+        key: MAP_MENU_KEY.CONFIGURATION_KPI,
     },
     [MAP_MENU_KEY.CONFIGURATION_ASSIGNMENT_RULE]: {
         pathRoute: PATH_ROUTE.mapping,
