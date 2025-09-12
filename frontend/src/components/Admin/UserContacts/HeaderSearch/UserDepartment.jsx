@@ -87,7 +87,6 @@ function UserDepartment(props) {
 const styles = {
     tab: {
         padding: '10px 0',
-        marginRight: 24,
         fontSize: 16,
         fontWeight: 500,
         color: '#555',
@@ -96,7 +95,6 @@ const styles = {
     },
     tabActive: {
         padding: '10px 0',
-        marginRight: 24,
         fontSize: 16,
         fontWeight: 600,
         color: '#000',
