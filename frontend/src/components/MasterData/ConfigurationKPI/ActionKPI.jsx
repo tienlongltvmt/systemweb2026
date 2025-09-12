@@ -268,6 +268,8 @@ const ActionKPI = (props) => {
                 maxWidth={'lg'}
                 nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới KPI' : 'Chỉnh sửa KPI'}
                 paddingTitle={'24px'}
+                appendDialogContentStyle={classes.overFlowVisible}
+                appendPaperStyle={classes.overFlowVisible}
             >
                 <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
                 <form
@@ -476,7 +478,9 @@ const ActionKPI = (props) => {
                                     height={44}
                                     type={'submit'}
                                 >
-                                    <p className={classes.textSearchButton}>{mode === FORM_MODE.CREATE ? 'Lưu' : 'Cập nhật'}</p>
+                                    <p className={classes.textSearchButton}>
+                                        {mode === FORM_MODE.CREATE ? 'Lưu' : 'Cập nhật'}
+                                    </p>
                                 </Button>
                             </Box>
                         </Grid>

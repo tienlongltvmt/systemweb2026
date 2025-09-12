@@ -34,12 +34,9 @@ export default makeStyles(theme => ({
         '& .custom-textfield-style':{
             minHeight: 40,
         },
-        // '& .select__menu':{
-        //     zIndex: '20000 !important'
-        // },
     },
     paddingButton:{
-        padding: '16px 0px',
+        padding: '16px 24px 24px 24px',
     },
     warning: {
         display: 'flex',
@@ -56,5 +53,8 @@ export default makeStyles(theme => ({
         textAlign: 'center',
         color: colors.systemBlack,
         padding: '0 46px'
-    }
+    },
+    overFlowVisible:{
+        overflow: 'visible !important',
+    },
 }));

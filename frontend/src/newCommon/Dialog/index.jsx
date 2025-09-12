@@ -34,6 +34,8 @@ import useStyles from './styles';
  * @param {boolean} props.disableEscapeKeyDown - Vô hiệu hóa phím ESC để đóng
  * @param {React.ReactNode} props.children - Nội dung tùy chỉnh thay thế message
  * @param {string} props.appendStyle - CSS class bổ sung
+ * @param {string} props.appendDialogContentStyle - CSS class bổ sung cho dialogContent
+ * @param {string} props.appendPaperStyle - CSS class bổ sung cho paper
  * @param {string} props.nameDialog - Tên dialog
  * @param {string} props.paddingTitle - Padding của title
  */
@@ -55,7 +57,9 @@ const CommonDialog = ({
   disableBackdropClick = false,
   disableEscapeKeyDown = false,
   children,
-  appendStyle
+  appendStyle,
+  appendDialogContentStyle,
+  appendPaperStyle,
 }) => {
   const classes = useStyles();
 
@@ -88,7 +92,7 @@ const CommonDialog = ({
       disableEscapeKeyDown={disableEscapeKeyDown}
       className={`${classes.dialogRoot} ${appendStyle || ''}`}
       classes={{
-        paper: `${classes.dialogPaper} ${maxWidth === 'xs' ? classes.dialogPaperXs :
+        paper: `${classes.dialogPaper} ${appendPaperStyle || ''} ${maxWidth === 'xs' ? classes.dialogPaperXs :
           maxWidth === 'sm' ? classes.dialogPaperSm :
             maxWidth === 'md' ? classes.dialogPaperMd :
               maxWidth === 'lg' ? classes.dialogPaperLg :
@@ -112,7 +116,7 @@ const CommonDialog = ({
       </DialogTitle>
 
       <DialogContent
-        className={classes.dialogContent}
+        className={`${classes.dialogContent} ${appendDialogContentStyle || ''}`}
         style={{ padding: contentPadding }}
       >
         <Box

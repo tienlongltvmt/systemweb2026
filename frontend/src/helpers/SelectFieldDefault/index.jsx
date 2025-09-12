@@ -262,7 +262,6 @@ function SelectFieldDefault(props) {
                         Option,
                         ...(hideClearIndicator ? { ClearIndicator: () => null } : {})
                     }}
-                    menuPortalTarget={document.body}
                     // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
                     // defaultMenuIsOpen={true}
                 />
