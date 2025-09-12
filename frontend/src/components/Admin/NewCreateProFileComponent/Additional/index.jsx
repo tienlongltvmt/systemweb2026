@@ -65,6 +65,12 @@ function Additional(props) {
                 name='partner_department_id1'
                 disabled={true}
                 isDisable={true}
+                styles={{
+                    control: (base, state) => ({
+                        ...base,
+                        marginTop: 12,
+                    }),
+                }}
             />
         </Box>
     ) : (
@@ -89,6 +95,14 @@ function Additional(props) {
                             name='partner_department_id1'
                             disabled={true}
                             isDisable={true}
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
