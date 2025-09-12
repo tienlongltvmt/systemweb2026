@@ -320,6 +320,8 @@ export const API_GET_REQUEST_OFFER_CHANGES = `${API_END_POINT}/v2/common/request
 export const API_GET_REQUEST_HOT_NEWS = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;
 export const API_GET_REQUEST_CATEGORIES = `${API_END_POINT}/v2/common/insider.news/get_kind_of_news`;
 export const API_GET_REQUEST_BIRTHDAY = `${API_END_POINT}/v2/common/hr.employee/get_contact_list`;
+export const API_GET_REQUEST_TASK = `${API_END_POINT}/v2/common/request.request/get_data_for_homepage`;
+
 
 export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_homepage_data`;
 export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
