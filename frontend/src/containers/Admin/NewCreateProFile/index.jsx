@@ -898,7 +898,10 @@ const NewCreateProFileContainer = (props) => {
             if (dataCreateProfile.type === 'cms') {
                 payload.data.s_user_id = params?.nguoi_chu_tri?.id;
             }
-            console.log('payload, ', payload);
+            if (dataCreateProfile?.default_impact === '3') {
+                payload.data.request_password = params?.password_document;
+            }
+            // console.log('payload, ', payload);
             if (id) {
                 workActionCreators.actionUpdateProfile(payload);
             } else {

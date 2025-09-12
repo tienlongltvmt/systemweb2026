@@ -410,6 +410,10 @@ const Submit = (props) => {
             ? dataListSearchUser
             : listConvertUserAssign;
 
+    const onChangePassword = (name, val) => {
+        setValue(name, val);
+    };
+
     return (
         <Box className={classes.root}>
             <Typography
@@ -513,7 +517,7 @@ const Submit = (props) => {
                         <TextFieldUrgencyReason
                             style={{ marginTop: '12px' }}
                             control={control}
-                            handleOnChange={() => {}}
+                            handleOnChange={onChangePassword}
                             textDefault={getValues().password_document}
                             error={errors}
                             title={t('mat_khau_mo_tai_lieu')}
