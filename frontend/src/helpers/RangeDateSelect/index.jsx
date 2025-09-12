@@ -28,6 +28,15 @@ function RangeDateSelect(props) {
     }
   };
 
+  useEffect(() => {
+    if (valueDate === null || 
+        (Array.isArray(valueDate) && valueDate.length === 0)) {
+      setValues(['', '']);
+    } else if (Array.isArray(valueDate)) {
+      setValues(valueDate);
+    }
+  }, [valueDate]);
+
     const handleClosePicker = () => {
     const v = valueDate ?? values;
     if (!Array.isArray(v)) return;

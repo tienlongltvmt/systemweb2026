@@ -629,7 +629,8 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+        <div className={classes.headerSelectContent}
+         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
           <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
@@ -866,6 +867,7 @@ const HeaderSearchComponent = (props) => {
           alignItems: 'center',
           paddingBottom: 16,
         }}
+        className={classes.actionContainer}
       >
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <p

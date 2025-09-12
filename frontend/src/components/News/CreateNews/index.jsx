@@ -46,6 +46,7 @@ const CreateNewsComponent = (props) => {
         setValue,
         reset,
         clearErrors,
+        watch,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -375,7 +376,7 @@ const CreateNewsComponent = (props) => {
     };
 
     const onPreview = (values) => {
-        if (isVideo) {
+        if (!id &&  isView && isVideo) {
             if (!values.video_link) {
                 setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
                 return;
@@ -630,6 +631,7 @@ const CreateNewsComponent = (props) => {
         setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
+        setValue('video_link', data?.video_link);
         let res;
         if (_.isEmpty(data)) return;
         const listKey = Object.keys(data);
@@ -887,6 +889,9 @@ const CreateNewsComponent = (props) => {
     const convertImageToPreview = (value) => {
         return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
     }
+
+    const watched = watch(['content_preview', 'name', 'kind_of_news', 'summary', 'avatar']);
+    const hasAny = watched.some(v => typeof v === 'string' ? v.trim() !== '' : !!v);
 
     return (
         <>
@@ -1159,11 +1164,11 @@ const CreateNewsComponent = (props) => {
                     {
                         !id && isPreview && isView &&
                         <p className={classes.buttonPreview}
-                        onClick={() => {
-                            setIsPreview(false);
-                            setIsView(false);
-                        }}
-                    >Quay lại</p>
+                            onClick={() => {
+                                setIsPreview(false);
+                                setIsView(false);
+                            }}
+                        >Quay lại</p>
                     }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
@@ -1185,12 +1190,7 @@ const CreateNewsComponent = (props) => {
                             <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
-                                disabled={!(getValues('content_preview')
-                                    && getValues('name')
-                                    && getValues('kind_of_news')
-                                    && getValues('summary')
-                                    // && (isVideo ? getValues('video_link') : true)
-                                    && getValues('avatar'))}
+                                disabled={!hasAny}
                             >
                                 {t('gui_duyet')}
                             </Button>

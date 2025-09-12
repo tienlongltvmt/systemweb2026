@@ -205,7 +205,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         // marginLeft: 46,
         marginTop: 6,
-        padding: '0px 14px'
+        padding: '0px'
     },
     btnAttach: {
         height: 20,

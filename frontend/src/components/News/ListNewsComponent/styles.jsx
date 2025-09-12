@@ -232,5 +232,19 @@ export default makeStyles((theme) => ({
         gridTemplateColumns: 'repeat(2, 1fr) !important',
         gap: '10px',
       }
+    },
+    '@media (max-width: 1265px)': {
+      actionContainer: {
+        flexWrap: 'wrap',
+        gap: 16
+      }
+    },
+    '@media (min-width: 1025px) and (max-width: 1215px)': {
+      headerSelect: {
+        flexDirection: 'column',
+      },
+      headerSelectContent: {
+        width: '100% !important'
+      }
     }
 }));

@@ -177,6 +177,8 @@ const style = makeStyles((theme) => ({
 
 export const ImageUpload = (props) => {
     const { control, title, setValue, getValues, avatar = '', slideshow = [], disabled, errors, clearErrors, setError } = props;
+    console.log('avatar', avatar);
+    console.log('slideshow', slideshow);
     const [selectedFile, setSelectedFile] = useState();
     const [preview, setPreview] = useState();
     const [allImages, setAllImages] = useState([]);
@@ -272,8 +274,8 @@ export const ImageUpload = (props) => {
 
     // Hàm để lấy tất cả ảnh từ avatar và slideshow
     const getAllImages = () => {
-        const currentAvatar = getValues('avatar');
-        const currentSlideshow = getValues('slideshow') || [];
+        const currentAvatar = getValues('avatar') || avatar || '';
+        const currentSlideshow = getValues('slideshow') || slideshow || [];
         const images = [];
         
         // Thêm avatar nếu có
