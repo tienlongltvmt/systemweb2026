@@ -38,14 +38,13 @@ function RangeDateSelect(props) {
   }, [valueDate]);
 
     const handleClosePicker = () => {
-    const v = valueDate ?? values;
+    const v = values ?? valueDate ;
     if (!Array.isArray(v)) return;
 
     const from = v[0];
     const to = v[1];
-
-    if (from && !to) {
-      const next = [from, from];
+    if ((from && !to) || (to && !from)) {
+      const next = [from || to, from || to];
       setValues(next);
       getValueRangeDate(keyField, next);
     }
