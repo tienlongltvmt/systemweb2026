@@ -6,7 +6,7 @@ import PageComponent from "@helpers/PageComponent";
 import { getUserInfoApi } from "@services/apis/user";
 import "./slick.css";
 import "./slick-theme.css";
-import { getHotNews, getDataCatogories, getDataBirthday } from "@services/apis/homePage";
+import { getHotNews, getDataCatogories, getDataBirthday, getDataTask } from "@services/apis/homePage";
 import { getUserInfoAruze } from "@commons/storage";
 import { LoadingHelper } from "@helpers/";
 import { toastFail } from "@commons/utils";
@@ -24,6 +24,7 @@ const ProfileComponent = (props) => {
 
     const [imagesHotNews, setImagesHotNews] = useState([]);
     const [birthDay, setBirthDay] = useState([]);
+    const [task, setTask] = useState({});
     const [listCategories, setListCategories] = useState([]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [tabData, setTabData] = useState([]);
@@ -157,11 +158,25 @@ const ProfileComponent = (props) => {
         }
     };
 
+    const fetchTask = async () => {
+        try {
+            const res = await getDataTask({});
+            if (res.data.result.RESULT === "SUCCESS") {
+                console.log(res.data.result.DATA.data || [], "Task");
+                setTask(res.data.result.DATA.data || {});
+            } else {
+                toastFail(res?.data?.result?.MESSAGE ?? "Lấy Task thất bại");
+            }
+        } catch (err) {
+            toastFail("Đã có lỗi khi lấy Task");
+            console.error(err);
+        }
+    };
+
     // ================== INIT LOAD ==================
     useEffect(() => {
         setIsLoading(true);
-
-        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay()])
+        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay(), fetchTask()])
             .then(() => {
                 fetchCategories();
             })
@@ -317,7 +332,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.all_request || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec1} alt="Công việc" />
@@ -333,7 +348,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc đến hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.due_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec2} alt="Công việc" />
@@ -349,7 +364,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc quá hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.overdue_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec3} alt="Công việc" />
