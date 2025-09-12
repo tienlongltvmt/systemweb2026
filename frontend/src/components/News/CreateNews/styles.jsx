@@ -142,6 +142,7 @@ export default makeStyles((theme) => ({
       lineHeight: '140%',
       letterSpacing: 0,
       color: colors.systemBlack,
+      wordWrap: 'break-word'
     },
     imgPreview: {
         width: '100%',
