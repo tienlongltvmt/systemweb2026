@@ -92,6 +92,20 @@ export default makeStyles((theme) => ({
     },
   },
 
+  /* ======= TEXT UTILS ======= */
+  lineClamp2: {
+    display: "-webkit-box",
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: "vertical",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    overflowWrap: "anywhere",
+    wordBreak: "break-word",
+  },
+
+  clickable: { cursor: "pointer" },
+
+  /* ======= SLIDER OVERLAY + IMAGE ======= */
   dashboardCardImage: {
     position: "relative",
     maxWidth: "1296px",
@@ -190,6 +204,7 @@ export default makeStyles((theme) => ({
     maxWidth: "760px",
     padding: "8px 12px",
     borderRadius: "12px",
+    minWidth: 0, // cho phép clamp trong flex
   },
   advertiseTitleText: {
     display: "-webkit-box",
@@ -373,6 +388,7 @@ export default makeStyles((theme) => ({
     width: "100%",
     maxWidth: "100%",
     flex: "0 0 auto",
+    minWidth: 0,
   },
 
   // Ảnh bám theo bề rộng, giữ tỉ lệ an toàn mọi màn
@@ -412,12 +428,13 @@ export default makeStyles((theme) => ({
   noticeContainer: { display: "flex", flexDirection: "column", gap: "20px" },
 
   postImgItem: { width: "110px", height: "90px", borderRadius: "12px" },
-  postItem: { display: "flex", flexDirection: "column", justifyContent: "center", gap: "12px", flex: 1 },
+  postItem: { display: "flex", flexDirection: "column", justifyContent: "center", gap: "12px", flex: 1, minWidth: 0 },
   postItemGroup: {
     display: "flex",
     gap: "16px",
     borderBottom: "1px dashed #E3E3E3",
     paddingBottom: "24px",
+    alignItems: "flex-start",
     "&:last-child": { borderBottom: "none" },
   },
 
@@ -431,6 +448,8 @@ export default makeStyles((theme) => ({
     fontSize: "16px",
     fontWeight: 500,
     lineHeight: "150%",
+    wordBreak: "break-word",
+    overflowWrap: "anywhere",
   },
 
   /* Tabs scroll */
@@ -484,16 +503,13 @@ export default makeStyles((theme) => ({
     noticeContainer: { width: "100%" },
     dashboardCardAdvertiseContainer: { padding: "24px" },
     dashboardCardImage: {
-      cursor: 'pointer',
+      cursor: "pointer",
       width: "auto",
       height: "374px",
       borderRadius: "24px",
       backgroundSize: "cover",
       backgroundPosition: "center",
       "& > img": { width: "648px", height: "374px", backgroundSize: "cover", backgroundPosition: "center" },
-    },
-    clickable: {
-      cursor: 'pointer'
     },
     workGroup: { gap: "24px" },
     workItem: {

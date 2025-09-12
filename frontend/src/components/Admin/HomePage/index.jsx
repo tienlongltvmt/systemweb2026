@@ -103,20 +103,10 @@ const ProfileComponent = (props) => {
     const fetchBirthDay = async () => {
         try {
             const currentMonth = new Date().getMonth() + 1;
-            const data = { params: { page: 1, limit: 10, filter_conditions: { month_birthday: currentMonth } } };
+            const data = { params: { page: 1, limit: 10, month: currentMonth } };
             const res = await getDataBirthday(data);
             if (res?.data?.result?.RESULT === "SUCCESS") {
                 let records = res?.data?.result?.DATA?.records || [];
-                // sort: hôm nay -> lớn hơn hôm nay -> nhỏ hơn hôm nay
-                records = records.sort((a, b) => {
-                    const aDate = moment(a.birthday, "YYYY-MM-DD").format("MM-DD");
-                    const bDate = moment(b.birthday, "YYYY-MM-DD").format("MM-DD");
-                    if (aDate === today && bDate !== today) return -1;
-                    if (bDate === today && aDate !== today) return 1;
-                    if (aDate >= today && bDate < today) return -1;
-                    if (bDate >= today && aDate < today) return 1;
-                    return aDate.localeCompare(bDate);
-                });
                 setBirthDay(records);
             } else {
                 toastFail(res?.data?.result?.MESSAGE ?? "Lấy sinh nhật thất bại");
@@ -454,17 +444,13 @@ const ProfileComponent = (props) => {
                                     {(() => {
                                         const today = moment().format("MM-DD");
                                         const loginUid = getUserInfoAruze()?.uid?.toString();
-                                        // Tìm user login có sinh nhật trùng hôm nay
-                                        const birthdayTodayLogin = birthDay.find((u) => {
-                                            return moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid;
-                                        });
+
                                         // Các user khác
                                         const otherBirthdays = birthDay.filter(
                                             (u) => !(moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid),
                                         );
 
-                                        // Hiển thị user login lên đầu nếu có
-                                        const list = [...(birthdayTodayLogin ? [birthdayTodayLogin] : []), ...otherBirthdays];
+                                        const list = [...otherBirthdays];
 
                                         if (list.length === 0) {
                                             return <div style={{ color: "#888" }}>Không có sinh nhật</div>;
@@ -473,45 +459,6 @@ const ProfileComponent = (props) => {
                                         return list.map((u, idx) => {
                                             const isLogin = u.code?.toString() === loginUid?.toString();
                                             const isToday = moment(u.birthday).format("MM-DD") === today;
-
-                                            // Chỉ đánh dấu đặc biệt nếu là user login và sinh nhật hôm nay
-                                            if (isLogin && isToday) {
-                                                return (
-                                                    <div
-                                                        key={u.uid || idx}
-                                                        className={classes.birthdaySpecial}
-                                                        style={{
-                                                            backgroundColor: "lightgray",
-                                                            backgroundImage: `url(${images.birthday})`,
-                                                            backgroundRepeat: "no-repeat",
-                                                            backgroundPosition: "center center",
-                                                            backgroundSize: "cover",
-                                                        }}
-                                                    >
-                                                        <div className={classes.birthdayUser}>
-                                                            <img
-                                                                src={u.avatar || "Avatar.png"}
-                                                                alt={u.name}
-                                                                className={classes.birthdayAvatar}
-                                                                style={{
-                                                                    borderRadius: "50%",
-                                                                }}
-                                                            />
-                                                            <div className={classes.birthdayName}>{u.name} (Bạn)</div>
-                                                        </div>
-                                                        <div
-                                                            style={{
-                                                                display: "flex",
-                                                                alignItems: "center",
-                                                                gap: "6px",
-                                                            }}
-                                                        >
-                                                            <img src={images.iconBirthday} alt="iconBirthday" />
-                                                            <span>{moment(u.birthday).format("DD/MM")}</span>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            }
 
                                             // Các trường hợp còn lại
                                             return (
@@ -632,7 +579,7 @@ const ProfileComponent = (props) => {
                                         <div className={classes.p18Medium}>
                                             <Link
                                                 to={`/news/news-detail/${tabData[0]?.id}`}
-                                                className={classes.mainPostTitle}
+                                                className={`${classes.mainPostTitle} ${classes.lineClamp2}`}
                                                 style={{ color: "inherit", textDecoration: "none" }}
                                             >
                                                 {tabData[0]?.name}
@@ -713,6 +660,7 @@ const ProfileComponent = (props) => {
                                                 <div className={classes.p16Medium}>
                                                     <Link
                                                         to={`/news/news-detail/${item.id}`}
+                                                        className={classes.lineClamp2}
                                                         style={{ color: "inherit", textDecoration: "none" }}
                                                     >
                                                         {item.name}
@@ -785,15 +733,16 @@ const ProfileComponent = (props) => {
                 <div
                     style={{
                         position: "fixed",
-                        top: 0,
-                        left: 0,
-                        width: "100vw",
-                        height: "100vh",
+                        inset: 0,
+                        width: "100%",
+                        height: "100dvh",
                         background: "rgba(0,0,0,0.25)",
                         zIndex: 9999,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
+                        overscrollBehavior: "contain",
+                        WebkitOverflowScrolling: "touch",
                     }}
                 >
                     <BirthdayPopup month={new Date().getMonth() + 1} onClose={() => setShowBirthdayPopup(false)} />
