@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 // import iconDownloadFile from '@assets/icon/iconDownloadFile.svg';
 // import iconAttachActive from '@assets/icon/iconAttachActive.svg';
 // import ExportPdfComponent from '@components/Admin/DetailBusiness/ExportPdf';
+import UploadFileCustom from './UploadFile';
 
 const ListInfoWork = (props) => {
   const {
@@ -159,7 +160,11 @@ const ListInfoWork = (props) => {
       </div>
       <div style={{ display: checkTabRender() === 'isShowUploadFile' || tab === 1 ? 'block' : 'none' }}>
         {' '}
-        <UploadFile
+        <UploadFileCustom 
+          handleChangeFilterProfile={handleChangeFile}
+          dataCreateProfile={fileUpload}
+        />
+        {/* <UploadFile
           isDisabled={isDisabled}
           handleChangeFile={handleChangeFile}
           fileUpload={fileUpload}
@@ -168,7 +173,8 @@ const ListInfoWork = (props) => {
           errorField={errors}
           control={control}
           setValue={setValue}
-        />{' '}
+        /> */}
+        {' '}
       </div>
     </Box>
   );

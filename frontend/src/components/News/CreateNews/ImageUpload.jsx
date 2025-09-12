@@ -177,8 +177,6 @@ const style = makeStyles((theme) => ({
 
 export const ImageUpload = (props) => {
     const { control, title, setValue, getValues, avatar = '', slideshow = [], disabled, errors, clearErrors, setError } = props;
-    console.log('avatar', avatar);
-    console.log('slideshow', slideshow);
     const [selectedFile, setSelectedFile] = useState();
     const [preview, setPreview] = useState();
     const [allImages, setAllImages] = useState([]);
