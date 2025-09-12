@@ -128,7 +128,7 @@ const CreateNewsComponent = (props) => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/' },
+            { label: 'EWH', path: PATH_ROUTE.homePage },
             { label: 'Bản tin', path: PATH_ROUTE.newsPost },
             { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết' }
         ]));
