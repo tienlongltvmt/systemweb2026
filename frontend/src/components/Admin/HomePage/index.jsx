@@ -15,11 +15,12 @@ import SvgIcon from "./SvgIcon";
 import images from "@assets/images";
 import BirthdayPopup from "./BirthdayPopup";
 import QrCode from "./QrCode";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 
 const ProfileComponent = (props) => {
     const { onClickSave } = props;
     const classes = useStyles();
+    const history = useHistory();
     const [isLoading, setIsLoading] = useState(false);
 
     const [imagesHotNews, setImagesHotNews] = useState([]);
@@ -215,12 +216,22 @@ const ProfileComponent = (props) => {
                             {imagesHotNews.map((item, index) => (
                                 <div key={index} className={classes.slickSlide}>
                                     <div
-                                        className={classes.dashboardCardImage}
                                         style={{
                                             backgroundImage: `url(${item.avatar})`,
                                             backgroundSize: "cover",
                                             backgroundPosition: "center",
                                         }}
+                                        role="link"
+                                        tabIndex={0}
+                                        onClick={() => history.push(`/news/news-detail/${item.id}`)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                history.push(`/news/news-detail/${item.id}`);
+                                            }
+                                        }}
+                                        // để user thấy có thể click
+                                        className={`${classes.dashboardCardImage} ${classes.clickable}`}
                                     >
                                         {/* Overlay */}
                                         <div className={classes.overlay}>
