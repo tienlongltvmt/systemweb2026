@@ -1090,110 +1090,160 @@ function NewCreateProFile(props) {
             />
             {isCheckRole ? (
                 <>
-                    <Box display='flex' flexDirection={{ xs: 'column', md: 'row' }} gap={2}>
-                        <Box flex={{ xs: '1 1 100%', md: '0 0 68%' }} className={classes.root}>
-                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
-                                <Box className={classes.rootHeader}>
-                                    <Box className={classes.rootTitle}>
-                                        {typePage === 'schedule' ? (
-                                            <Typography className={classes.heading}>
-                                                {id
-                                                    ? dataDetail && dataDetail?.request_name
-                                                        ? `${dataDetail.request_name} `
-                                                        : ''
-                                                    : t('giao_viec')}
-                                            </Typography>
-                                        ) : (
-                                            <Typography className={classes.heading}>
-                                                {id
-                                                    ? processWork && processWork?.name_request
-                                                        ? `${processWork.name_request} `
-                                                        : ''
-                                                    : t('trinh_ho_so')}
-                                            </Typography>
+                    <Box className={`${classes.wrapElm} wrap-elm`}>
+                        <Box className={`${classes.wLeft} w-left`}>
+                            <Box className='r-header'>
+                                <Box className={classes.rootTitle}>
+                                    {typePage === 'schedule' ? (
+                                        <Typography className={classes.heading}>
+                                            {id
+                                                ? dataDetail && dataDetail?.request_name
+                                                    ? `${dataDetail.request_name}`
+                                                    : ''
+                                                : t('giao_viec')}
+                                        </Typography>
+                                    ) : (
+                                        <Typography className={classes.heading}>
+                                            {id
+                                                ? processWork && processWork?.name_request
+                                                    ? `${processWork.name_request}`
+                                                    : ''
+                                                : t('trinh_ho_so')}
+                                        </Typography>
+                                    )}
+
+                                    {/* <Box
+                                        // display={'flex'}
+                                        width='200px'
+                                        // justifyContent={'flex-start'}
+                                        // alignItems={'center'}
+                                    >
+
+                                        {!id && (
+                                            <BoxHeader
+                                                styleBox={{
+                                                    width: '100%',
+                                                    marginLeft: '10px',
+                                                }}
+                                                eleType='linkPopOver'
+                                                eleLeft={t('su_dung_bieu_mau')}
+                                                noPaddingHorizontal
+                                                dataOptions={dataOptions}
+                                                onCLickLink={handleCloneWork} // todo clone
+                                            />
                                         )}
-                                        <Box
-                                            // display={'flex'}
-                                            width='200px'
-                                            // justifyContent={'flex-start'}
-                                            // alignItems={'center'}
-                                        >
-                                            {!id && (
-                                                <BoxHeader
-                                                    styleBox={{
-                                                        width: '100%',
-                                                        marginLeft: '10px',
-                                                    }}
-                                                    eleType='linkPopOver'
-                                                    eleLeft={t('su_dung_bieu_mau')}
-                                                    noPaddingHorizontal
-                                                    dataOptions={dataOptions}
-                                                    onCLickLink={handleCloneWork} // todo clone
+                                        {!id && (
+                                            <Box marginLeft={2}>
+                                                <ButtonAccept
+                                                    title={t('luong_xu_ly')}
+                                                    styleCustom={styleCustom}
+                                                    type='submit'
+                                                    onClick={() =>
+                                                        setCheckProcessWorkFlow(true)
+                                                    }
                                                 />
-                                            )}
-                                            {/* {!id && (
-                                                <Box marginLeft={2}>
-                                                    <ButtonAccept
-                                                        title={t('luong_xu_ly')}
-                                                        styleCustom={styleCustom}
-                                                        type='submit'
-                                                        onClick={() =>
-                                                            setCheckProcessWorkFlow(true)
-                                                        }
-                                                    />
-                                                </Box>
-                                            )} */}
-                                        </Box>
-                                        {id && (
-                                            <Box>
-                                                {typePage === 'schedule' && dataDetail ? (
-                                                    <Box className={classes.rootStatus}>
-                                                        <Typography
-                                                            className={classes.headingStatus}
-                                                            style={{
-                                                                background: dataDetail?.active
-                                                                    ? '#4fd53f'
-                                                                    : '#C4C4C4',
-                                                            }}
-                                                        >
-                                                            {dataDetail?.active
-                                                                ? 'Hoạt động'
-                                                                : 'Đã đóng'}
-                                                        </Typography>
-                                                        <Typography
-                                                            className={classes.headingNameRequest}
-                                                        >
-                                                            {dataDetail && dataDetail?.code
-                                                                ? `Mã CV: ${dataDetail.code} `
-                                                                : ''}
-                                                        </Typography>
-                                                    </Box>
-                                                ) : (
-                                                    <Box className={classes.rootStatus}>
-                                                        <Typography
-                                                            className={classes.headingStatus}
-                                                            style={{
-                                                                backgroundColor: bgColorStatus,
-                                                                color: colorTextStatus,
-                                                                border: borderStatus,
-                                                            }}
-                                                        >
-                                                            {dataView?.state_style?.name || ''}
-                                                        </Typography>
-                                                        <Typography
-                                                            className={classes.headingNameRequest}
-                                                        >
-                                                            {processWork && processWork?.name
-                                                                ? `Mã CV: ${processWork.name} `
-                                                                : ''}
-                                                        </Typography>
-                                                    </Box>
-                                                )}
                                             </Box>
                                         )}
-                                    </Box>
-                                </Box>
+                                    </Box> */}
 
+                                    {id && (
+                                        <Box>
+                                            {typePage === 'schedule' && dataDetail ? (
+                                                <Box className={`${classes.rootStatus} r-status`}>
+                                                    <Typography
+                                                        className={classes.headingStatus}
+                                                        style={{
+                                                            background: dataDetail?.active
+                                                                ? '#4fd53f'
+                                                                : '#C4C4C4',
+                                                            color: dataDetail?.active
+                                                                ? '#fff'
+                                                                : '#3B4B5F',
+                                                        }}
+                                                    >
+                                                        {dataDetail?.active
+                                                            ? 'Hoạt động'
+                                                            : 'Đã đóng'}
+                                                    </Typography>
+
+                                                    <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
+
+                                                    <Typography
+                                                        className={classes.headingNameRequest}
+                                                    >
+                                                        {dataDetail?.code && (
+                                                            <>
+                                                                Mã CV:{' '}
+                                                                <span style={{ fontWeight: '600' }}>
+                                                                    {dataDetail.code}
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </Typography>
+
+                                                    <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
+
+                                                    <Box
+                                                        className={`${classes.wrapLollower} wrap-follower`}
+                                                    >
+                                                        <Box
+                                                            className={`${classes.wrapAvatar} wrap-avatar`}
+                                                        >
+                                                            {/* coding */}
+                                                        </Box>
+
+                                                        <Typography
+                                                            className={classes.textFollower}
+                                                        >
+                                                            5 người theo dõi
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+                                            ) : (
+                                                <Box className={classes.rootStatus}>
+                                                    <Typography
+                                                        className={classes.headingStatus}
+                                                        style={{
+                                                            backgroundColor: bgColorStatus,
+                                                            color: colorTextStatus,
+                                                            border: borderStatus,
+                                                        }}
+                                                    >
+                                                        {dataView?.state_style?.name || ''}
+                                                    </Typography>
+                                                    <Typography
+                                                        className={classes.headingNameRequest}
+                                                    >
+                                                        {processWork && processWork?.name
+                                                            ? `Mã CV: ${processWork.name} `
+                                                            : ''}
+                                                    </Typography>
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    )}
+                                </Box>
+                            </Box>
+                        </Box>
+
+                        <Box className={`${classes.wRight} w-righteft`}>right</Box>
+                    </Box>
+
+                    <Box
+                        className='wrap-content'
+                        display='flex'
+                        flexDirection={{ xs: 'column', md: 'row' }}
+                        gap={2}
+                    >
+                        <Box
+                            flex={{ xs: '1 1 100%', md: '0 0 68%' }}
+                            className={`${classes.root} zone-content`}
+                        >
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
                                 <CollapseTaskComponent
                                     title={renderTitleCollapse()}
                                     defaultShow={true}
@@ -1327,6 +1377,7 @@ function NewCreateProFile(props) {
                         </Box>
 
                         <Box
+                            className='zone-sidebar'
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
                             style={{ marginTop: '60px', marginLeft: '10px' }}
                         >

@@ -184,26 +184,19 @@ const ProfileInfomation = (props) => {
     }, [processWork, listAttribute]);
 
     useEffect(() => {
-        if (dataDetail && typePage === 'schedule') {
-            if (!_.isEmpty(dataDetail)) {
-                setValue('service_id', convertDataOptionTrueFormat(dataDetail.service));
-                setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type));
-                setValue('category_id', convertDataOptionTrueFormat(dataDetail.category));
-                setValue(
-                    'partner_department_id1',
-                    convertDataOptionTrueFormat(dataDetail.department)
-                );
-                dataDetail.attributes.map((item, index) => {
-                    setValue(
-                        `attributes.${index}.attribute`,
-                        convertDataOptionTrueFormat(
-                            item?.attribute_value ? item?.attribute_value : item
-                        )
-                    );
-                });
-            }
-        }
-    }, [dataDetail, typePage, listServiceOption]);
+    if (typePage === 'schedule' && dataDetail && !_.isEmpty(dataDetail)) {
+        setValue('service_id', convertDataOptionTrueFormat(dataDetail.service), { shouldDirty: false, shouldValidate: false, shouldTouch: false }); // shouldDirty, shouldValidate, shouldTouch tránh trigger validate/dirtiness không cần thiết
+        setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type), { shouldDirty: false, shouldValidate: false, shouldTouch: false });
+        setValue('category_id', convertDataOptionTrueFormat(dataDetail.category), { shouldDirty: false, shouldValidate: false, shouldTouch: false });
+        setValue('partner_department_id1', convertDataOptionTrueFormat(dataDetail.department), { shouldDirty: false, shouldValidate: false, shouldTouch: false });
+        const attrs = Array.isArray(dataDetail.attributes)
+        ? dataDetail.attributes.map((item) => ({
+            attribute: convertDataOptionTrueFormat(item?.attribute_value ? item?.attribute_value : item),
+            }))
+        : [];
+        setValue('attributes', attrs, { shouldDirty: false, shouldValidate: false, shouldTouch: false });
+    }
+    }, [dataDetail, typePage]);
 
     const handleSetDetailValue = (data) => {
         const {

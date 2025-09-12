@@ -41,18 +41,18 @@ export const columns =
             },
         },
 
-        {
-            id: 3,
-            title: 'uu_tien',
-            key: 'is_priority',
-            isClickRow:false,
-            minWidth: 116,
-            render: (row) => {
-                return (
-                    <PrioritizedComponent keyRequest="request.schedule" method="pin_request_schedule" {...row} />
-                );
-            },
-        },
+        // {
+        //     id: 3,
+        //     title: 'uu_tien',
+        //     key: 'is_priority',
+        //     isClickRow:false,
+        //     minWidth: 116,
+        //     render: (row) => {
+        //         return (
+        //             <PrioritizedComponent keyRequest="request.schedule" method="pin_request_schedule" {...row} />
+        //         );
+        //     },
+        // },
 
         {
             id: 4,
