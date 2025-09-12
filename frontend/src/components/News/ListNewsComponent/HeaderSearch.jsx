@@ -723,7 +723,7 @@ const HeaderSearchComponent = (props) => {
           />
           <Button onClick={() => {
             onClickSearch();
-          }} size='small' width={109}>
+          }} size='large' width={109}>
             <p className={classes.textSearchButton}>Tìm kiếm</p>
           </Button>
         </div>
