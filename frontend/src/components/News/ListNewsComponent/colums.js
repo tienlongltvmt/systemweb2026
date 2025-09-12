@@ -17,7 +17,7 @@ const normalText = {
 
 export const nameColumns = {
   checkbox: 'checkbox',
-  codeNews: 'code_news',
+  codeNews: 'code',
   nameNews: 'name_news',
   groupNews: 'group_news',
   dateCreated: 'date_created',
@@ -27,7 +27,7 @@ export const nameColumns = {
   statusNews: 'status_news',
   stateNews: 'state_news',
   countView: 'count_view',
-  countLike: 'count_like',
+  countLike: 'count_liked',
   countComment: 'count_comment',
   action: 'action',
 };
@@ -44,7 +44,7 @@ export const columsProject = [
       return (
         <TableCell
           style={{
-            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 74
+            cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'left', minHeight: 74
           }}
           align='left'
         >
@@ -176,57 +176,62 @@ export const columsProject = [
                 }}
               />
             </Tooltip>
-            <Tooltip
-              title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
-              arrow
-              placement="top"
-              slotProps={{
-                tooltip: {
-                  sx: {
-                    backgroundColor: colors.brandTooltip,
-                    color: colors.white,
-                    fontSize: '12px',
-                    fontWeight: 500,
-                    borderRadius: '8px',
-                    maxWidth: '91px',
-                    maxHeight: '29px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    textAlign: 'center',
-                  },
-                },
-                arrow: {
-                  sx: {
-                    color: colors.brandTooltip,
-                    '&::before': {
-                      boxShadow: 'none',
-                      border: 'none',
+            {
+              item?.state?.code == 'approved' ?
+                <Tooltip
+                  title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
+                  arrow
+                  placement="top"
+                  slotProps={{
+                    tooltip: {
+                      sx: {
+                        backgroundColor: colors.brandTooltip,
+                        color: colors.white,
+                        fontSize: '12px',
+                        fontWeight: 500,
+                        borderRadius: '8px',
+                        maxWidth: '91px',
+                        maxHeight: '29px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                      },
                     },
-                  },
-                }
-              }}
-            >
-              <img
-                src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
-                width={32}
-                height={32}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleChangePage(item.id, item.status == listStatusNews.REMOVE_PUBLIC
-                    ? ACTION_TABLE_NEWS.PUBLIC
-                    : ACTION_TABLE_NEWS.UN_PUBLIC
-                  )
-                }}
-              />
-            </Tooltip>
+                    arrow: {
+                      sx: {
+                        color: colors.brandTooltip,
+                        '&::before': {
+                          boxShadow: 'none',
+                          border: 'none',
+                        },
+                      },
+                    }
+                  }}
+                >
+                  <img
+                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
+                    width={32}
+                    height={32}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleChangePage(item.id, item.status == listStatusNews.REMOVE_PUBLIC
+                        ? ACTION_TABLE_NEWS.PUBLIC
+                        : ACTION_TABLE_NEWS.UN_PUBLIC
+                      )
+                    }}
+                  />
+                </Tooltip>
+                :
+                <></>
+            }
           </div>
         </TableCell>
       );
     },
   },
   {
-    id: 1,
+    id: nameColumns.codeNews,
     key: nameColumns.codeNews,
     numeric: false,
     disablePadding: false,
@@ -246,7 +251,7 @@ export const columsProject = [
     },
   },
   {
-    id: 2,
+    id: nameColumns.nameNews,
     key: nameColumns.nameNews,
     numeric: true,
     disablePadding: false,
@@ -267,7 +272,7 @@ export const columsProject = [
     },
   },
   {
-    id: 3,
+    id: nameColumns.groupNews,
     key: nameColumns.groupNews,
     numeric: true,
     disablePadding: false,
@@ -285,7 +290,7 @@ export const columsProject = [
     },
   },
   {
-    id: 4,
+    id: nameColumns.dateCreated,
     key: nameColumns.dateCreated,
     numeric: true,
     disablePadding: false,
@@ -325,7 +330,7 @@ export const columsProject = [
     },
   },
   {
-    id: 6,
+    id: nameColumns.dateSubmit,
     key: nameColumns.dateSubmit,
     numeric: true,
     disablePadding: false,
@@ -345,7 +350,7 @@ export const columsProject = [
     },
   },
   {
-    id: 7,
+    id: nameColumns.statusNews,
     key: nameColumns.statusNews,
     numeric: true,
     disablePadding: false,
@@ -365,7 +370,7 @@ export const columsProject = [
     },
   },
   {
-    id: 8,
+    id: nameColumns.stateNews,
     key: nameColumns.stateNews,
     numeric: true,
     disablePadding: false,
@@ -396,7 +401,7 @@ export const columsProject = [
     },
   },
   {
-    id: 9,
+    id: nameColumns.userApproved,
     key: nameColumns.userApproved,
     numeric: true,
     disablePadding: false,
@@ -418,7 +423,7 @@ export const columsProject = [
     },
   },
   {
-    id: 10,
+    id: nameColumns.countView,
     key: nameColumns.countView,
     numeric: true,
     disablePadding: false,
@@ -435,7 +440,7 @@ export const columsProject = [
     },
   },
   {
-    id: 11,
+    id: nameColumns.countLike,
     key: nameColumns.countLike,
     numeric: true,
     disablePadding: false,
@@ -452,7 +457,7 @@ export const columsProject = [
     },
   },
   {
-    id: 12,
+    id: nameColumns.countComment,
     key: nameColumns.countComment,
     numeric: true,
     disablePadding: false,

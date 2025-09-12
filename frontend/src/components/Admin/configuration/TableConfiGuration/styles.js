@@ -6,7 +6,9 @@ import { FONT_CONST } from '@constants/fontSize';
 export default makeStyles((theme) => ({
     container: {},
     customTableContainer: {
-        overflowX: 'auto'
+        overflowX: 'auto',
+        maxHeight: '800px',
+        overflowY: 'scroll'
     },
     headerContainer: {
         display: 'flex',
@@ -171,6 +173,9 @@ export default makeStyles((theme) => ({
     },
     TableHead: {
         height: 68,
+        position: 'sticky',
+        top: 0,
+        zIndex: 1,
         '& .MuiTableCell-root': {
             backgroundColor: '#F2F6FA',
             borderBottom: 'none',

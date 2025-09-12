@@ -215,7 +215,7 @@
 
     <record id="insider_news_state_approved" model="access.info.screen.state">
         <field name="code">approved</field>
-        <field name="name">Phê duyệt</field>
+        <field name="name">Đã duyệt</field>
         <field name="sequence">3</field>
         <field name="bg_color">#E0F5EB</field>
         <field name="label_color">#00882D</field>

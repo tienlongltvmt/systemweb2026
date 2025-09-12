@@ -87,15 +87,6 @@ const Select = ({
             borderRadius: 5,
             zIndex: 9999,
         }),
-        option: (base, state) => ({
-            ...base,
-            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : 'white',
-            cursor: 'pointer',
-            '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.04)',
-            },
-            color: '#000000',
-        }),
     };
 
     return (
@@ -132,13 +123,7 @@ const Select = ({
                 noOptionsMessage={() => isLoading ? 'Đang tìm kiếm...' : 'Không tìm thấy kết quả'}
                 name={finalName}
                 ref={finalRef}
-                styles={{
-                  ...selectStyle,
-                  menuList: (base) => ({
-                    ...base,
-                    maxHeight: 250,
-                  }),
-                }}
+                styles={selectStyle}
                 {...rest}
             />
             

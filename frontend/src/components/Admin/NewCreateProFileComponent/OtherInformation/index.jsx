@@ -8,7 +8,7 @@ import useStyles from './styles';
 import Checkbox from '@newCommon/Checkbox';
 import * as _ from 'lodash';
 import { useGetSUser } from '@hook/useGetSUser';
-import { getModelName, convertDataListDetail } from '@constants/shared';
+import { getModelName, convertDataListDetail, convertDataList } from '@constants/shared';
 import { useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
@@ -16,10 +16,14 @@ import * as commonActions from '@actions/common';
 import * as themeActions from '@actions/theme';
 import { getListDepartment } from '@services/actions/department';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import Fields from '../../CreateProfile/fieldArrays';
 import { getListFundCenter } from '@services/actions/fundCenter';
 import { getListCommitment } from '@services/actions/commitment';
 import { getListReason } from '@services/actions/reason';
+import Divider from '@newCommon/Divider';
+import ButtonIconText from '@commons/Button/ButtomIconText';
+import { parseMoney } from '@commons/utils';
+import { getListFundReason } from '@services/apis/work';
+import FieldArrays from '../Field/fieldArrays';
 
 const OtherInformation = ({
     control,
@@ -36,7 +40,7 @@ const OtherInformation = ({
     const classes = useStyles();
     const isReadOnly = id ? true : false;
 
-    const [searchKey, setSearchKey] = React.useState('');
+    const [searchKey, setSearchKey] = useState('');
 
     const watch_budget_lines = watch('budget_lines');
     const collapseTrinhHo = watch('collapseTrinhHo');
@@ -46,6 +50,8 @@ const OtherInformation = ({
 
     const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const [isSearching, setIsSearching] = useState(false);
+    const [listReason, setListReason] = useState([]);
+
     const userInfoAruze = getUserInfoAruze();
     const dispatch = useDispatch();
     let paramsSearchDefault = {
@@ -55,12 +61,11 @@ const OtherInformation = ({
         limit: 100,
         type_menu: 'task',
     };
-    const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
+    const [paramsSearch, setParamsSearch] = useState(paramsSearchDefault);
     const dataServiceId = watch('service_id');
 
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
-    const listReason = useSelector((state) => state.reason.dataListReason) || [];
 
     const listDepartment = useSelector((state) => state.department.dataListDepartment);
     const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
@@ -123,24 +128,6 @@ const OtherInformation = ({
             ? convertDataListDetail(dataSearch, true)
             : listConvertUserDepartment;
 
-    const listReasonConvert =
-        listReason?.length > 0
-            ? listReason.map((item) => {
-                  return {
-                      id: item.id,
-                      label: item.name,
-                      value: item.id,
-                  };
-              })
-            : [];
-
-    const listReasonSearch =
-        dataSearch && dataSearch?.length > 0
-            ? dataSearch.map((i) => {
-                  return { id: i.id, label: i.name, value: i.id };
-              })
-            : listReasonConvert;
-
     const listConvertFundCenter = !_.isEmpty(listFundCenter)
         ? listFundCenter.map((item) => ({
               id: item.id,
@@ -167,8 +154,58 @@ const OtherInformation = ({
         dispatch(getListDepartment(payload));
         dispatch(getListFundCenter(payload));
         dispatch(getListCommitment(payload));
-        dispatch(getListReason(payload));
+        // dispatch(getListReason(payload));
     }, []);
+
+    useEffect(() => {
+        getListFundReasonBudget();
+    }, []);
+    const getListFundReasonBudget = () => {
+        getListFundReason({
+            filter_condition: {},
+            limit: 100,
+            login: userInfoAruze.login,
+            page: 1,
+        })
+            .then((response) => {
+                const { DATA = [], RESULT = '', MESSAGE = '' } = response?.data?.result;
+                if (RESULT === 'SUCCESS') {
+                    const newData = convertDataList(DATA);
+                    setListReason(newData);
+                }
+            })
+            .catch((e) => {
+                console.error('error --->', e);
+            });
+    };
+
+    const total = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
+
+    const totalIn = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[0]?.id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalOut = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[1].id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalAdvance = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.advance_amount || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
 
     const isShowCheckBox = useMemo(() => {
         return dataServiceId?.label?.includes('08');
@@ -276,7 +313,7 @@ const OtherInformation = ({
     };
 
     return (
-        <Box mt={2}>
+        <Box mt={5}>
             <Typography
                 style={{
                     fontWeight: '600',
@@ -316,6 +353,14 @@ const OtherInformation = ({
                                 placeholder={t('chon_phong_ban_chu_tri')}
                                 name='phong_ban_chu_tri'
                                 error={_.get(errors, 'phong_ban_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -331,6 +376,14 @@ const OtherInformation = ({
                                 placeholder={t('chon_nguoi_chu_tri')}
                                 name='nguoi_chu_tri'
                                 error={_.get(errors, 'nguoi_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
                             />
                         </Grid>
                     </Grid>
@@ -365,6 +418,10 @@ const OtherInformation = ({
                                     maxLength: 150,
                                 }}
                                 appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
+                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
                             />
                         </Grid>
                     </Grid>
@@ -397,7 +454,11 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    styleTitle={{ marginBottom: '8px' }}
+                                    styleInput={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
                                 />
                             </Grid>
                             <Grid md={6} item xs={12}>
@@ -411,7 +472,11 @@ const OtherInformation = ({
                                     isInteger
                                     decimalPlaces={0}
                                     disabled={isReadOnly}
-                                    styleTitle={{ marginBottom: '8px' }}
+                                    styleInput={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
                                 />
                             </Grid>
                         </Grid>
@@ -445,10 +510,18 @@ const OtherInformation = ({
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
-                                dataOption={isSearching ? [] : listReasonSearch}
+                                dataOption={listReason}
                                 isSearching={isSearching}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
@@ -467,10 +540,14 @@ const OtherInformation = ({
                                 textDefault={getValues().short_name}
                                 idError='short_name'
                                 appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
+                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
                             />
                         </Grid>
                     </Grid>
-                    <Fields
+                    <FieldArrays
                         listConvertDataSearchFund={listConvertDataSearchFund}
                         listConvertDataSearchCommitment={listConvertDataSearchCommitment}
                         fieldsName='budget_lines'
@@ -480,6 +557,39 @@ const OtherInformation = ({
                         onChangeSearch={onChangeSearch}
                         {...{ control, register, dataItem, getValues, setValue, errors }}
                     />
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>{t('tong_gia_tri_trong_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalIn)} đ</span>
+                    </Box>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_gia_tri_ngoai_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalOut)} đ</span>
+                    </Box>
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_ngan_sach_can_chi')}</span>
+                        <span className='largeText'>{parseMoney(total)} đ</span>
+                    </Box>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('gia_tri_tam_ung_luy_ke')}</span>
+                        <span className='largeText'>{parseMoney(totalAdvance)} đ</span>
+                    </Box>
                 </Collapse>
             </Box>
         </Box>

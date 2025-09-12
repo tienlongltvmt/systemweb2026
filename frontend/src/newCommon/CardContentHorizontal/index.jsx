@@ -9,6 +9,7 @@ export default function ContentCardHorizontal({
     componentConfig,
     isDisplaySummary,
     appendStyle = '',
+    customClassName = '',
 }) {
     const { avatar, name, author, count_view, count_liked, count_comment, id, summary } = data;
 
@@ -20,7 +21,7 @@ export default function ContentCardHorizontal({
 
     return (
         <div
-            className='content-card-container'
+            className={`content-card-container ${customClassName}`}
             style={{
                 width: componentConfig.componentSz.width,
                 height: componentConfig.componentSz.height,

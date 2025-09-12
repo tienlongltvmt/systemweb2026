@@ -59,10 +59,13 @@ const reducer = (state = initialState, action) => {
             };
         }
         case newsTypes.NEWS_SEARCH_SUCCESS: {
+            const isLoadMore = action.payload.isLoadMore;
             return {
                 ...state,
                 status: statusDefault,
-                searchNewsData: [...state.searchNewsData, ...action.payload.data.DATA.records],
+                searchNewsData: isLoadMore 
+                    ? [...state.searchNewsData, ...action.payload.data.DATA.records]
+                    : action.payload.data.DATA.records,
                 totalSearchNews: action.payload.data.DATA.total_record,
             };
         }
@@ -71,6 +74,15 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case newsTypes.NEWS_CLEAR_SEARCH: {
+            return {
+                ...state,
+                searchNewsData: [],
+                totalSearchNews: 0,
                 status: statusDefault,
             };
         }

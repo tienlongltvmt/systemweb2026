@@ -36,7 +36,8 @@ const HeaderSearchComponent = (props) => {
     dataNewUser,
     setCheckSaveFilter,
     resetFilterWork,
-    selected
+    selected,
+    setFilterWork
   } = props;
   const classes = useStyles();
   const { t } = useTranslation();
@@ -234,6 +235,28 @@ const HeaderSearchComponent = (props) => {
 
     // Kiểm tra date_submit
     if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+      count++;
+    }
+
+    // Kiểm tra date_submit
+    if (filterWork?.key_word && filterWork.key_word !== '' && filterWork.key_word !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_status
+    if (filterWork?.filter_status && filterWork.filter_status !== '' && filterWork.filter_status !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_state
+    if (filterWork?.filter_state && filterWork.filter_state !== '' && filterWork.filter_state !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_kind_of_news
+    if (filterWork?.filter_kind_of_news
+      && filterWork.filter_kind_of_news !== ''
+      && filterWork.filter_kind_of_news !== null) {
       count++;
     }
 
@@ -606,7 +629,8 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+        <div className={classes.headerSelectContent}
+         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
           <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
@@ -718,9 +742,9 @@ const HeaderSearchComponent = (props) => {
             undefined
             :
             {
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
           transformOrigin={{
             vertical: 'top',
             horizontal: isSmTablet ? 'left' : 'right',
@@ -843,6 +867,7 @@ const HeaderSearchComponent = (props) => {
           alignItems: 'center',
           paddingBottom: 16,
         }}
+        className={classes.actionContainer}
       >
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <p

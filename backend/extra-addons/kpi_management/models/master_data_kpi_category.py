@@ -56,11 +56,11 @@ class MasterDataKpiCategory(models.Model):
         data = []
         for category in category_list:
             data.append({
-                'id': category.id,
-                'name': category.name,
-                'code': category.code,
-                'valid_from': category.valid_from,
-                'valid_to': category.valid_to,
+                'id': category.id or 0,
+                'name': category.name or '',
+                'code': category.code or '',
+                'valid_from': category.valid_from or '',
+                'valid_to': category.valid_to or '',
                 'active': category.active,
             })
         return {

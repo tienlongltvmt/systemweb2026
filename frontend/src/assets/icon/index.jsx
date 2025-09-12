@@ -247,6 +247,7 @@ import save_request_request from '@assets/icon/save_request_request.svg';
 import refuse_after_approved_request_request from '@assets/icon/refuse_after_approved_request_request.svg';
 import waiting_done from '@assets/icon/waiting_done.svg';
 import TrashCmsReturn from '@assets/icon/TrashCmsReturn.svg';
+import NewUIClose from '@assets/icon/newUIClose.svg';
 import EmptyListReturn from '@assets/icon/EmptyListReturn.svg';
 import UserList from '@assets/icon/UserList.svg';
 import iconSLAPreview from '@assets/icon/iconSLAPreview.svg';
@@ -342,13 +343,16 @@ import iconFilterHl from '@assets/icon/filter-hl.svg';
 import iconFileXcel from '@assets/icon/file-xcel.svg';
 import iconImportant from '@assets/icon/important.svg';
 import iconEye from '@assets/icon/eye.svg';
+import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
+import iconShare from '@assets/icon/share.svg';
 
 const icons = {
     iconFilterHl,
     iconFileXcel,
     iconImportant,
     iconEye,
-    
+    iconArrowRight,
+    iconShare,
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,
@@ -604,6 +608,7 @@ const icons = {
     refuse_after_approved_request_request,
     waiting_done,
     TrashCmsReturn,
+    NewUIClose,
     EmptyListReturn,
     iconSLAPreview,
     iconCheckedSimulateVoc,
@@ -681,7 +686,7 @@ const icons = {
     lowUrgency,
     normalUrgency,
     highUrgency,
-    veryHighUrgency
+    veryHighUrgency,
 };
 
 export default icons;

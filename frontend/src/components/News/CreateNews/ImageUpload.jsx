@@ -142,6 +142,9 @@ const style = makeStyles((theme) => ({
         lineHeight: '150%',
         letterSpacing: 0,
         color: colors.brandMainC600,
+        paddingRight: 14,
+        borderRight: '1px solid #E3E3E3',
+        marginRight: 14
     },
     labelCapaImg: {
         fontSize: 14,
@@ -149,6 +152,10 @@ const style = makeStyles((theme) => ({
         lineHeight: '150%',
         letterSpacing: 0,
         color: colors.brandMainC600,
+    },
+    uploadAreaDragging: {
+        backgroundColor: colors.brandThirdC200,
+        border: `1px dashed ${colors.brandSecondC1000}`,
     },
     imageContainerIsView: {
       display: 'flex',
@@ -169,10 +176,13 @@ const style = makeStyles((theme) => ({
 }));
 
 export const ImageUpload = (props) => {
-    const { control, title, setValue, getValues, avatar = '', slideshow = [], disabled, errors, clearErrors } = props;
+    const { control, title, setValue, getValues, avatar = '', slideshow = [], disabled, errors, clearErrors, setError } = props;
+    console.log('avatar', avatar);
+    console.log('slideshow', slideshow);
     const [selectedFile, setSelectedFile] = useState();
     const [preview, setPreview] = useState();
     const [allImages, setAllImages] = useState([]);
+    const [isDragging, setIsDragging] = useState(false);
     const classes = style();
     const { id } = useParams();
     const { t } = useTranslation();
@@ -189,39 +199,83 @@ export const ImageUpload = (props) => {
         return () => URL.revokeObjectURL(objectUrl);
     }, [selectedFile]);
 
-    const onSelectFile = async (e) => {
-        if (!e.target.files || e.target.files.length === 0) {
+    const processFiles = async (files) => {
+        if (!files || files.length === 0) return;
+
+        const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 100MB
+        const imageFiles = Array.from(files).filter((f) => f && f.type && f.type.startsWith('image/'));
+        if (imageFiles.length === 0) return;
+
+        // Lấy file đầu tiên cho avatar
+        const firstFile = imageFiles[0];
+        if (firstFile.size > MAX_IMAGE_SIZE) {
+            setError && setError('avatar', { type: 'custom', message: 'Ảnh vượt quá 100MB. Vui lòng chọn ảnh khác.' });
             return;
         }
 
-        // Lấy file đầu tiên cho avatar
-        const firstFile = e.target.files[0];
         setSelectedFile(firstFile);
-
-        // Chuyển file đầu tiên thành base64 cho avatar
         const firstFileData = await fileToBase64(firstFile);
         setValue('avatar', firstFileData.split(',')[1]);
         clearErrors && clearErrors('avatar');
 
         // Xử lý các file còn lại (từ thứ 2 trở đi) cho slideshow
-        if (e.target.files.length > 1) {
-            const remainingFiles = Array.from(e.target.files).slice(1);
+        if (imageFiles.length > 1) {
+            const remainingFiles = imageFiles.slice(1);
             const base64Array = [];
+            let hasOversize = false;
 
             for (const file of remainingFiles) {
+                if (file.size > MAX_IMAGE_SIZE) {
+                    hasOversize = true;
+                    continue;
+                }
                 const fileData = await fileToBase64(file);
                 base64Array.push(fileData.split(',')[1]);
             }
 
             setValue('slideshow', base64Array);
+            if (hasOversize) {
+                setError && setError('slideshow', { type: 'custom', message: 'Một số ảnh slideshow vượt quá 100MB và đã bị bỏ qua.' });
+            } else {
+                clearErrors && clearErrors('slideshow');
+            }
+        } else {
             clearErrors && clearErrors('slideshow');
         }
     };
 
+    const onSelectFile = async (e) => {
+        if (!e.target.files || e.target.files.length === 0) {
+            return;
+        }
+        await processFiles(Array.from(e.target.files));
+    };
+
+    const handleDragOver = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isDragging) setIsDragging(true);
+    };
+
+    const handleDragLeave = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isDragging) setIsDragging(false);
+    };
+
+    const handleDrop = async (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+        const dtFiles = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        if (dtFiles.length === 0) return;
+        await processFiles(dtFiles);
+    };
+
     // Hàm để lấy tất cả ảnh từ avatar và slideshow
     const getAllImages = () => {
-        const currentAvatar = getValues('avatar');
-        const currentSlideshow = getValues('slideshow') || [];
+        const currentAvatar = getValues('avatar') || avatar || '';
+        const currentSlideshow = getValues('slideshow') || slideshow || [];
         const images = [];
         
         // Thêm avatar nếu có
@@ -275,7 +329,14 @@ export const ImageUpload = (props) => {
                             id='icon-button-photo'
                         />
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            <label htmlFor='icon-button-photo' className={classes.uploadArea}>
+                            <label
+                                htmlFor='icon-button-photo'
+                                className={`${classes.uploadArea} ${isDragging ? classes.uploadAreaDragging : ''}`}
+                                onDragOver={handleDragOver}
+                                onDragEnter={handleDragOver}
+                                onDragLeave={handleDragLeave}
+                                onDrop={handleDrop}
+                            >
                                 <img src={icons.uploadImg} alt='uploadImg' />
                                 <div className={classes.labelText}>
                                     <p className={classes.labelText1}>Kéo thả hình ảnh hoặc</p>
@@ -370,6 +431,9 @@ export const ImageUpload = (props) => {
             </div>
             <FormHelperText className={classes.textErrorForm}>
                 {_.get(errors, 'avatar', false) && _.get(errors, 'avatar', false).message}
+            </FormHelperText>
+            <FormHelperText className={classes.textErrorForm}>
+                {_.get(errors, 'slideshow', false) && _.get(errors, 'slideshow', false).message}
             </FormHelperText>
         </>
     );

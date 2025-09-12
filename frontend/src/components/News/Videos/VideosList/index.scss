@@ -18,22 +18,11 @@
     width: 100%;
     height: 100%;
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    // tự chia 4, 3, 2, 1 cột tùy theo màn hình
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 24px;
     box-sizing: border-box;
     padding: 40px 0 40px 0;
-
-    @media (max-width: 1440px) {
-        grid-template-columns: repeat(3, 1fr);
-    }
-
-    @media (max-width: 1023px) {
-        grid-template-columns: repeat(3 1fr);
-    }
-
-    @media (max-width: 767px) {
-        grid-template-columns: repeat(2 1fr);
-    }
 }
 
 .video-item {
@@ -77,6 +66,7 @@
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
+    cursor: pointer;
 
     @media (max-width: 1023px) {
         height: 60px;

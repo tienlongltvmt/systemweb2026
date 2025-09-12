@@ -64,15 +64,26 @@ class MasterDataKpi(models.Model):
         data = []
         for kpi in kpi_list:
             data.append({
-                'id': kpi.id,
-                'kpi_code': kpi.kpi_code,
-                'kpi_name': kpi.kpi_name,
-                'kpi_category_id': kpi.kpi_category_id.id or 0,
-                'kpi_category_name': kpi.kpi_category_id.name or '',
-                'kpi_unit_id': kpi.kpi_unit_id.id or 0,
-                'kpi_unit_name': kpi.kpi_unit_id.name or '',
-                'valid_from': kpi.valid_from,
-                'valid_to': kpi.valid_to,
+                'id': kpi.id or 0,
+                'kpi_code': kpi.kpi_code or '',
+                'kpi_name': kpi.kpi_name or '',
+                'kpi_category': {
+                    'id': kpi.kpi_category_id.id or 0,
+                    'name': kpi.kpi_category_id.name or '',
+                    'code': kpi.kpi_category_id.code or '',
+                    'valid_from': kpi.kpi_category_id.valid_from or '',
+                    'valid_to': kpi.kpi_category_id.valid_to or '',
+                    'active': kpi.kpi_category_id.active,
+                },
+                'kpi_unit': {
+                    'id': kpi.kpi_unit_id.id or 0,
+                    'name': kpi.kpi_unit_id.name or '',
+                    'valid_from': kpi.kpi_unit_id.valid_from or '',
+                    'valid_to': kpi.kpi_unit_id.valid_to or '',
+                    'active': kpi.kpi_unit_id.active,
+                },
+                'valid_from': kpi.valid_from or '',
+                'valid_to': kpi.valid_to or '',
                 'active': kpi.active,
             })
         return {

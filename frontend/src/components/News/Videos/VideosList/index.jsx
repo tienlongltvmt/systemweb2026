@@ -31,7 +31,7 @@ const VideosList = () => {
             data: {
                 login: userInfo.login,
                 params: {
-                    limit: 10,
+                    limit: 8,
                     page: isLoadMore ? page + 1 : page,
                     filter_conditions: {
                         video_news: true,
@@ -40,32 +40,6 @@ const VideosList = () => {
             },
         };
         dispatch(actionShowVideosList(payload));
-    };
-
-    const componentConfig = {
-        componentSz: {
-            width: '306px',
-            height: '312px',
-        },
-        imageSz: {
-            width: '306px',
-            height: '204px',
-        },
-        titleSz: '16px',
-        summarySz: '14px',
-    };
-
-    const tabletConfig = {
-        componentSz: {
-            width: '200px',
-            height: '247px',
-        },
-        imageSz: {
-            width: '200px',
-            height: '133px',
-        },
-        titleSz: '16px',
-        summarySz: '14px',
     };
 
     const handleClickLoadMore = () => {
@@ -78,8 +52,6 @@ const VideosList = () => {
         setVideoInfo(video);
     };
 
-    const configSize = isTablet ? tabletConfig : componentConfig;
-
     return (
         <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
             <LoadingHelper openDialog={loading} />
@@ -91,10 +63,6 @@ const VideosList = () => {
                             <div
                                 key={item.id}
                                 className='video-item'
-                                style={{
-                                    width: configSize.componentSz.width,
-                                    height: configSize.componentSz.height,
-                                }}
                             >
                                 <div
                                     className='video-avata'
@@ -105,7 +73,9 @@ const VideosList = () => {
                                     <img src={item.avatar} alt='video.image' />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
-                                <span className='video-summary' title={item.summary}>
+                                <span className='video-summary' title={item.summary} onClick={() => {
+                                        onClickDetailVideo(item);
+                                    }}>
                                     {item.summary}
                                 </span>
 

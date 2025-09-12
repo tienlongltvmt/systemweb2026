@@ -46,6 +46,7 @@ const CreateNewsComponent = (props) => {
         setValue,
         reset,
         clearErrors,
+        watch,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -359,9 +360,34 @@ const CreateNewsComponent = (props) => {
         if (!avatar) {
             delete values.avatar;
         }
+        if (isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         handleActionNews(values);
     };
-    const onPreview = () => {
+
+    const onPreview = (values) => {
+        if (!id &&  isView && isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         setIsPreview(true);
         setIsView(true);
     };
@@ -374,6 +400,7 @@ const CreateNewsComponent = (props) => {
         if (isView) return;
         setIsVideo(!isVideo);
         setValue('video_news', !isVideo);
+        setValue('video_link', '');
     };
     const onChangeSearch = (params) => {
         setSearching(false);
@@ -498,36 +525,38 @@ const CreateNewsComponent = (props) => {
         setValue('type', 'action_send');
     };
 
-    const onClose = async (action) => {
-        if (typeDialog === 'action_approve' && !action) {
-            if (getValues('reason') === '') {
+    const onClose = (action, type) => {
+        if (typeDialog === 'action_approve' && type === 'refuse') {
+            if (!getValues('reason')) {
                 setError('reason', { type: 'custom', message: 'Vui lòng nhập lý do không duyệt' });
                 return;
             } else {
                 onSendRefuse(getValues('reason'));
             }
+        } else {
+            setOpenDialog(false);
+            setTypeDialog('');
+            setValue('type', '');
+            clearErrors('reason');
+            if (action) {
+                fetchDataDetail(id);
+                getListDataComment(id);
+            }
         }
-        setOpenDialog(false);
-        setTypeDialog('');
-        setValue('type', '');
-        setError('reason', '');
-        // if (action) {
-        //     fetchDataDetail(id);
-        //     getListDataComment(id);
-        // }
+
     };
 
     const handleActionNews = (dataSubmit) => {
         setIsLoading(true);
-        const tempDataSubmit = {...dataSubmit};
-        if(id) {
+        const tempDataSubmit = { ...dataSubmit };
+        if (id) {
             const firstSlide = tempDataSubmit?.slideshow?.[0];
             const isNewImg = firstSlide && typeof firstSlide === 'string' && !firstSlide.startsWith('http');
-            if(isNewImg) {
+            if (isNewImg) {
                 tempDataSubmit.slideshow = {
                     uploaded: [],
                     new: tempDataSubmit.slideshow
-                }
+                };
             }
         }
         let data = {
@@ -565,6 +594,7 @@ const CreateNewsComponent = (props) => {
                                 : t('tao_moi_bai_dang_thanh_cong')
                     );
                     history.push(`${PATH_ROUTE.viewNews}/${parseInt(+DATA)}`);
+                    fetchDataDetail(id);
                 } else {
                     toastFail(
                         MESSAGE
@@ -601,6 +631,7 @@ const CreateNewsComponent = (props) => {
         setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
+        setValue('video_link', data?.video_link);
         let res;
         if (_.isEmpty(data)) return;
         const listKey = Object.keys(data);
@@ -812,20 +843,62 @@ const CreateNewsComponent = (props) => {
     };
 
     const renderLabelStatus = () => {
-      switch(dataDetail?.DATA?.state?.code) {
-        case 'draft':
-          return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
-        case 'wait_approve':
-          return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
-      }
+        switch (dataDetail?.DATA?.state?.code) {
+            case 'draft':
+                return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'approved':
+                return <p className={classes.labelStatusApproved}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'refuse':
+                return <p className={classes.labelStatusRefuse}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'wait_approve':
+                return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
+        }
+    };
+
+    const getYouTubeEmbedUrl = (input) => {
+        if (!input || typeof input !== 'string') return '';
+        try {
+            const url = new URL(input);
+            const hostname = url.hostname.replace('www.', '');
+            let videoId = '';
+
+            if (hostname === 'youtu.be') {
+                videoId = url.pathname.slice(1);
+            } else if (
+                hostname === 'youtube.com' ||
+                hostname === 'm.youtube.com' ||
+                hostname === 'youtube-nocookie.com'
+            ) {
+                if (url.pathname === '/watch') {
+                    videoId = url.searchParams.get('v') || '';
+                } else if (url.pathname.startsWith('/shorts/')) {
+                    const parts = url.pathname.split('/');
+                    videoId = parts[2] || '';
+                } else if (url.pathname.startsWith('/embed/')) {
+                    return input; // đã là link embed
+                }
+            }
+
+            if (!videoId) return input;
+            return `https://www.youtube.com/embed/${videoId}`;
+        } catch (e) {
+            return input;
+        }
+    };
+
+    const convertImageToPreview = (value) => {
+        return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
     }
+
+    const watched = watch(['content_preview', 'name', 'kind_of_news', 'summary', 'avatar']);
+    const hasAny = watched.some(v => typeof v === 'string' ? v.trim() !== '' : !!v);
 
     return (
         <>
             <PageComponent
-              showAll onClickSave={onClickSave}
-              handleSubmit={handleSubmit}
-              paddingX={isTablet && '0 24px'}>
+                showAll onClickSave={onClickSave}
+                handleSubmit={handleSubmit}
+                paddingX={isTablet && '0 24px'}>
                 <DialogNews
                     open={openDialog}
                     type={typeDialog}
@@ -837,17 +910,36 @@ const CreateNewsComponent = (props) => {
                 <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
                 {
                     isPreview ? (
-                        <div className={classes.previewNews}>
-                            <p className={classes.titlePreview}>Bản xem trước</p>
-                            <p className={classes.titleNamePreview}>{dataDetail?.DATA?.name}</p>
-                            <img className={classes.imgPreview} src={dataDetail?.DATA?.avatar} alt="avatar" />
-                            <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: dataDetail?.DATA?.content }} />
-                        </div>
+                        getValues('video_link') ?
+                            <div className={classes.previewNews}>
+                                <p className={classes.titlePreview}>Bản xem trước</p>
+                                <div className={classes.videoPreview}>
+                                    <iframe
+                                        src={getYouTubeEmbedUrl(getValues('video_link'))}
+                                        title="video"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                        allowFullScreen
+                                        referrerPolicy="strict-origin-when-cross-origin"
+                                    />
+                                </div>
+                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                            </div>
+                            :
+                            <div className={classes.previewNews}>
+                                <p className={classes.titlePreview}>Bản xem trước</p>
+                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                                <img className={classes.imgPreview} src={
+                                    convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
+                                }
+                                    alt="avatar" />
+                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                            </div>
                     ) :
                         <>
-                            <div style={{display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39}}>
-                              <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
-                              <p>{renderLabelStatus()}</p>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39 }}>
+                                <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
+                                <p>{renderLabelStatus()}</p>
                             </div>
                             <Grid container spacing={3} className={classes.contentContainer}>
                                 <Grid item xs={12} md={8} spacing={6}
@@ -901,6 +993,7 @@ const CreateNewsComponent = (props) => {
                                         placeholder={'Nội dung'}
                                         control={control}
                                         name='summary'
+                                        require
                                         error={_.get(errors, 'summary', '')}
                                         handleOnChange={handleOnChangeContentBrief}
                                         rows={4}
@@ -910,7 +1003,7 @@ const CreateNewsComponent = (props) => {
                                     />
                                     <Grid item xs={12} md={12}>
                                         <TinyMCEFieldCustom
-                                            // require
+                                            require
                                             // requireSignal
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
                                             title={'Nội dung'}
@@ -945,7 +1038,7 @@ const CreateNewsComponent = (props) => {
                                                 font_formats:
                                                     'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
                                                 content_style:
-                                                    '@import url(\'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap\'); body { font-family: Roboto; font-size:14px;}',
+                                                    `@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
                                                 fontsize_formats:
                                                     '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
                                                 file_picker_callback: function (cb, value, meta) {
@@ -1004,6 +1097,7 @@ const CreateNewsComponent = (props) => {
                                         disabled={isView}
                                         errors={errors}
                                         clearErrors={clearErrors}
+                                        setError={setError}
                                         avatar={getValues('avatar') || dataDetail?.DATA?.avatar || ''}
                                         slideshow={getValues('slideshow') || dataDetail?.DATA?.slideshow || []}
                                     />
@@ -1021,20 +1115,25 @@ const CreateNewsComponent = (props) => {
                                             handleChange={handleChangeVideo}
                                             disabled={isView || !isApprove}
                                         />
-                                        <TextField
-                                            label={'Link video'}
-                                            placeholder='Link video'
-                                            disabled={isView || !isApprove}
-                                            width={311.75}
-                                            control={control}
-                                            name='video_link'
-                                            error={_.get(errors, 'video_link', '')}
-                                            require
-                                            maxLength={100}
-                                            handleOnChange={handleOnChangeVideoLink}
-                                            textDefault={dataDetail?.DATA?.video_link}
-                                            height={41}
-                                        />
+                                        {
+                                            isVideo ?
+                                                <TextField
+                                                    label={'Link video'}
+                                                    placeholder='Link video'
+                                                    disabled={isView || !isApprove}
+                                                    width={311.75}
+                                                    control={control}
+                                                    name='video_link'
+                                                    error={_.get(errors, 'video_link', '')}
+                                                    require
+                                                    maxLength={100}
+                                                    handleOnChange={handleOnChangeVideoLink}
+                                                    textDefault={dataDetail?.DATA?.video_link}
+                                                    height={41}
+                                                />
+                                                :
+                                                <></>
+                                        }
                                     </div>
                                 </Grid>
                                 <Grid item xs={12} md={12}>
@@ -1062,12 +1161,21 @@ const CreateNewsComponent = (props) => {
                         </>
                 }
                 <div className={classes.footer}>
+                    {
+                        !id && isPreview && isView &&
+                        <p className={classes.buttonPreview}
+                            onClick={() => {
+                                setIsPreview(false);
+                                setIsView(false);
+                            }}
+                        >Quay lại</p>
+                    }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
-                            id && 
-                        <p className={classes.buttonPreview}
-                            onClick={onPreview}
-                        >{t('xem_truoc')}</p>
+                            // id &&
+                            <p className={classes.buttonPreview}
+                                onClick={handleSubmit(onPreview)}
+                            >{t('xem_truoc')}</p>
                         }
                         <Button
                             variant='outline'
@@ -1082,6 +1190,7 @@ const CreateNewsComponent = (props) => {
                             <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
+                                disabled={!hasAny}
                             >
                                 {t('gui_duyet')}
                             </Button>

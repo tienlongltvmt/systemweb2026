@@ -20,6 +20,7 @@ const CollapseTaskComponent = (props) => {
         onHandleActionRight,
         actionButton,
         viewRight,
+        style,
     } = props;
     const [showDetail, setShowDetail] = React.useState(defaultShow);
 
@@ -42,6 +43,7 @@ const CollapseTaskComponent = (props) => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: actionsRight || actionButton ? 'space-between' : 'flex-start',
+                    ...style,
                 }}
             >
                 {newCmsFunc ? (
@@ -111,7 +113,9 @@ const CollapseTaskComponent = (props) => {
                                 style={{ width: 15, height: 15, marginRight: 11 }}
                                 src={showDetail ? icons?.hiddenIcon : icons?.showIcon}
                             />
-                        ) : <></>}
+                        ) : (
+                            <></>
+                        )}
                         <Typography
                             style={{
                                 fontSize: 20,
@@ -123,14 +127,14 @@ const CollapseTaskComponent = (props) => {
                             {title}
                         </Typography>
                         <img
-                          style={{
-                            width: 10,
-                            height: 6,
-                            marginRight: 11,
-                            transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
-                          }}
-                          className={classes?.animatedItem}
-                          src={showDetail ? icons?.arrowDown : icons?.arrowDown}
+                            style={{
+                                width: 10,
+                                height: 6,
+                                marginRight: 11,
+                                transform: showDetail ? 'rotate(180deg)' : 'rotate(0deg)',
+                            }}
+                            className={classes?.animatedItem}
+                            src={showDetail ? icons?.arrowDown : icons?.arrowDown}
                         />
                     </Box>
                 )}

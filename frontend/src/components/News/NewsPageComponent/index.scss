@@ -2,11 +2,12 @@
     display: flex;
     width: 100%;
     min-height: 100%;
-    gap: 32px;
-    overflow: visible;
+    gap: 48px;
+    // overflow: visible;
     // Desktop
     flex-direction: row;
     align-items: flex-start;
+    margin-bottom: 80px;
 
     @media (max-width: 1440px) {
         // laptop
@@ -39,8 +40,7 @@
     flex-direction: column;
     flex: 1; // tự co giãn
     min-width: 0;
-    gap: 32px;
-    max-width: 840px;
+    // gap: 32px;
     min-height: calc(100vh - 100px);
 
     @media (max-width: 1024px) {

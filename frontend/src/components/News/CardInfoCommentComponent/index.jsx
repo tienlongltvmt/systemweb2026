@@ -37,9 +37,13 @@ const CardInfoCommentComponent = (props) => {
     const { pathname } = location;
     const splitName = pathname.split('/');
     const [isLike, setIsLike] = useState(false);
+    const [localCountLiked, setLocalCountLiked] = useState(count_liked);
     useEffect(() => {
         setIsLike(liked);
     }, [liked]);
+    useEffect(() => {
+        setLocalCountLiked(count_liked);
+    }, [count_liked]);
 
     const [data, setData] = useState();
     const [loading, setLoading] = useState(false);
@@ -106,7 +110,10 @@ const CardInfoCommentComponent = (props) => {
             const { result = {} } = data;
             const { RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
             if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                fetchData(id);
+                // Update UI locally to avoid refetching which may increment view count
+                const newIsLike = !isLike;
+                setIsLike(newIsLike);
+                setLocalCountLiked((prev) => (newIsLike ? prev + 1 : Math.max(0, prev - 1)));
             } else {
                 toastFail(MESSAGE ? MESSAGE : t('loi_khi_tha_tim'));
             }
@@ -180,7 +187,7 @@ const CardInfoCommentComponent = (props) => {
                     <div className='card-comment__main'>
                         <div className='favorite' onClick={() => handleFavoriteTimeline()}>
                             <img src={isLike ? icons.notFavorite : icons.newIconHeart} alt='' />
-                            {data?.DATA?.count_liked ? data?.DATA?.count_liked : count_liked}{' '}
+                            {localCountLiked}{' '}
                             {t('yeu_thich')}
                         </div>
                         <div className='comment' onClick={() => handleFocusComment()}>
@@ -190,7 +197,6 @@ const CardInfoCommentComponent = (props) => {
                                 : count_comment}{' '}
                             {t('binh_luan')}
                         </div>
-                        <div />
                     </div>
                     <div className='card-comment__footer'>
                         <CommentNews

@@ -80,8 +80,8 @@ const CustomizedTable = (props) => {
     const heightTabel = height || contentPage?.height;
 
     // Inherit header checkbox props by default if body-specific ones are not provided
-    const effectiveCheckboxWidth = (props.checkboxCellWidth || props.checkboxHeaderWidth || '80px');
-    const effectiveCheckboxAlign = (props.checkboxCellAlign || props.checkboxHeaderAlign || '');
+    const effectiveCheckboxWidth = props.checkboxCellWidth || props.checkboxHeaderWidth || '80px';
+    const effectiveCheckboxAlign = props.checkboxCellAlign || props.checkboxHeaderAlign || '';
     const effectiveCheckboxStyle = {
         padding: '8px 4px',
         ...(props.checkboxHeaderStyle || {}),
@@ -212,15 +212,12 @@ const CustomizedTable = (props) => {
     };
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
-            <TableContainer 
-                component={Paper} 
-                style={{ height: !isLoading && heightTabel}}
-            >
+            <TableContainer component={Paper} style={{ height: !isLoading && heightTabel }}>
                 <Table
                     className={'table'}
                     sx={{ minWidth: 750 }}
                     stickyHeader
-                    aria-label="sticky table"
+                    aria-label='sticky table'
                 >
                     <CustomizedHeaderTable
                         {...rest}
@@ -259,7 +256,7 @@ const CustomizedTable = (props) => {
                                                 }}
                                                 onMouseLeave={() => setShowActionId(-1)}
                                                 hover
-                                                role="checkbox"
+                                                role='checkbox'
                                                 key={id}
                                                 className={clsx(classes.tableRow, {
                                                     [classes.selectedRow]: isSelected,
@@ -270,30 +267,35 @@ const CustomizedTable = (props) => {
                                                     <TableCell>
                                                         {isOpen ? (
                                                             <ExpandLessIcon
-                                                                fontSize="24"
+                                                                fontSize='24'
                                                                 onClick={() => handleToggle(row)}
                                                             />
                                                         ) : (
                                                             <ExpandMoreIcon
-                                                                fontSize="24"
+                                                                fontSize='24'
                                                                 onClick={() => handleToggle(row)}
                                                             />
                                                         )}
                                                     </TableCell>
                                                 )}
                                                 {isHasCheckbox ? (
-                                                    <TableCell width={effectiveCheckboxWidth}
+                                                    <TableCell
+                                                        width={effectiveCheckboxWidth}
                                                         align={effectiveCheckboxAlign}
-                                                        style={effectiveCheckboxStyle}>
+                                                        style={effectiveCheckboxStyle}
+                                                    >
                                                         <Checkbox
                                                             checked={isSelected}
                                                             onClick={() => handleSelected(row)}
-                                                            icon={<span className="cbx" />}
-                                                            checkedIcon={(
-                                                                <span className="cbx cbx--checked">
-                                                                    <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                            icon={<span className='cbx' />}
+                                                            checkedIcon={
+                                                                <span className='cbx cbx--checked'>
+                                                                    <img
+                                                                        src={icons.checkedPrimary}
+                                                                        alt='checkedPrimary'
+                                                                    />
                                                                 </span>
-                                                            )}
+                                                            }
                                                         />
                                                     </TableCell>
                                                 ) : null}
@@ -389,7 +391,7 @@ const CustomizedTable = (props) => {
                                                               }
                                                               key={childId}
                                                               hover
-                                                              role="checkbox"
+                                                              role='checkbox'
                                                               className={clsx(
                                                                   classes.tableRowChild,
                                                                   {
@@ -401,20 +403,29 @@ const CustomizedTable = (props) => {
                                                               {/* default collapse column */}
                                                               <TableCell></TableCell>
                                                               {isHasCheckbox ? (
-                                                                  <TableCell width={effectiveCheckboxWidth}
+                                                                  <TableCell
+                                                                      width={effectiveCheckboxWidth}
                                                                       align={effectiveCheckboxAlign}
-                                                                      style={effectiveCheckboxStyle}>
+                                                                      style={effectiveCheckboxStyle}
+                                                                  >
                                                                       <Checkbox
                                                                           checked={isChildSelected}
                                                                           onClick={() =>
                                                                               handleSelected(child)
                                                                           }
-                                                                          icon={<span className="cbx" />}
-                                                                          checkedIcon={(
-                                                                              <span className="cbx cbx--checked">
-                                                                                  <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                                          icon={
+                                                                              <span className='cbx' />
+                                                                          }
+                                                                          checkedIcon={
+                                                                              <span className='cbx cbx--checked'>
+                                                                                  <img
+                                                                                      src={
+                                                                                          icons.checkedPrimary
+                                                                                      }
+                                                                                      alt='checkedPrimary'
+                                                                                  />
                                                                               </span>
-                                                                          )}
+                                                                          }
                                                                       />
                                                                   </TableCell>
                                                               ) : null}

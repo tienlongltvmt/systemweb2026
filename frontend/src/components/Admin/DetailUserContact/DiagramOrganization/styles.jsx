@@ -10,7 +10,6 @@ export default makeStyles((theme) => ({
     body: {
         background: '#fff',
         borderRadius: '12px',
-        maxHeight: 'calc(100vh - 200px)',
     },
     header: {
         fontSize: 18,
@@ -65,7 +64,7 @@ export default makeStyles((theme) => ({
         '&::before': { height: '40%' },
     },
     multiChild: {
-        '&::before': { height: '90%' },
+        '&::before': { height: '93%' },
     },
     noLineNode: {
         composes: '$level',

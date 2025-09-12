@@ -45,7 +45,7 @@ const CommonDialog = ({
   icon,
   iconColor = '#ffa726',
   maxWidth,
-  contentPadding = '0',
+  contentPadding = '10px 24px 16px 24px',
   actionsPadding = '0',
   nameDialog = '',
   paddingTitle = '',
@@ -71,12 +71,12 @@ const CommonDialog = ({
 
   const handlePrimaryClick = () => {
     primaryButton.onClick?.();
-    onClose?.();
+    // onClose?.();
   };
 
   const handleSecondaryClick = () => {
     secondaryButton.onClick?.();
-    onClose?.();
+    // onClose?.();
   };
 
   return (

@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { TableContainer, TableCellDetail, TableCellIcon, LoadingHelper } from '@helpers/index';
 import { PageComponent } from '@helpers';
-import { Typography, Box, Checkbox, TableCell, Button, TableRow } from '@material-ui/core';
+import { Typography, Box, TableCell, Button, TableRow } from '@material-ui/core';
 import HeaderSearchComponent from './HeaderSearch';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
@@ -27,6 +27,7 @@ import {
   handleMessage,
 } from '@components/News/ListNewsComponent/contants';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
+import Checkbox from '@newCommon/Checkbox';
 
 const ListNewsComponent = (props) => {
   const { isTablet } = useGetWindowSize();
@@ -128,6 +129,10 @@ const ListNewsComponent = (props) => {
     const payload = {
       data: {
         login: userInfoAruze.login,
+        params: {
+          // 'front_page': true
+          'setting': true
+        }
       },
       key: 'insider.news',
       method: 'get_kind_of_news',
@@ -440,6 +445,9 @@ const ListNewsComponent = (props) => {
       });
     }
     if (key === 'date_created') {
+      const dateRange = [];
+      value?.[0] && dateRange.push(convertDateToSubmit(value?.[0]?.format(userInfoAruze?.format_lang?.date_format)));
+      value?.[1] && dateRange.push(convertDateToSubmit(value?.[1]?.format(userInfoAruze?.format_lang?.date_format)));
       return setFilterWork({
         ...filterWork,
         params: {
@@ -449,14 +457,7 @@ const ListNewsComponent = (props) => {
             ...filterWork.params.filter_conditions,
             create_date:
               value?.length > 0
-                ? [
-                  convertDateToSubmit(
-                    value?.[0].format(userInfoAruze?.format_lang?.date_format)
-                  ),
-                  convertDateToSubmit(
-                    value?.[1].format(userInfoAruze?.format_lang?.date_format)
-                  ),
-                ] || false
+                ? dateRange || false
                 : [],
           },
         },
@@ -476,7 +477,7 @@ const ListNewsComponent = (props) => {
               value?.length > 0
                 ? [
                   convertDateToSubmit(
-                    value?.[0].format(userInfoAruze?.format_lang?.date_format)
+                    value?.[0]?.format(userInfoAruze?.format_lang?.date_format)
                   ),
                   convertDateToSubmit(
                     value?.[1].format(userInfoAruze?.format_lang?.date_format)
@@ -508,7 +509,7 @@ const ListNewsComponent = (props) => {
 
   useEffect(() => {
     getListNewsList(filterWork);
-  }, [filterWork?.params?.page]);
+  }, [filterWork?.params?.page, filterWork?.sort]);
 
   const getListNewsList = (payload) => {
     if (payload) {
@@ -570,47 +571,9 @@ const ListNewsComponent = (props) => {
           <div style={{ display: 'flex' }}>
             <Checkbox
               checked={isItemSelected}
+              onClick={(event) => handleClick(event, item?.id)}
               inputProps={{
                 'aria-label': 'select all desserts',
-              }}
-              onClick={(event) => handleClick(event, item?.id)}
-              labelStyle={{ color: 'white' }}
-              iconStyle={{ fill: 'red' }}
-              sx={{
-                '& .MuiSvgIcon-root': {
-                  fontSize: 20,
-                  borderRadius: '6px',
-                  border: '2px solid',
-                  borderColor: '#1976d2',
-                  backgroundColor: '#ffffff',
-                  width: '20px',
-                  height: '20px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                },
-                color: 'transparent',
-                '&.Mui-checked': {
-                  color: '#1976d2',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                    backgroundColor: '#ffffff',
-                  },
-                },
-                '& .MuiCheckbox-indeterminate': {
-                  color: '#1976d2',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                    backgroundColor: '#ffffff',
-                  },
-                },
-                '&:hover': {
-                  backgroundColor: 'transparent',
-                  '& .MuiSvgIcon-root': {
-                    borderColor: '#1976d2',
-                  },
-                },
-                padding: '4px',
               }}
             />
           </div>
@@ -767,7 +730,6 @@ const ListNewsComponent = (props) => {
     setFilterWork(initialFilterWork);
   };
 
-
   return (
     <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
       <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
@@ -786,6 +748,7 @@ const ListNewsComponent = (props) => {
         initFilter={location?.state}
         resetFilterWork={resetFilterWork}
         selected={selected}
+        setFilterWork={setFilterWork}
       />
       <div style={{ paddingBottom: '33px' }}>
         <TableConfiguration

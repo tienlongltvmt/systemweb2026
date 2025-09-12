@@ -6,7 +6,7 @@ import PageComponent from "@helpers/PageComponent";
 import { getUserInfoApi } from "@services/apis/user";
 import "./slick.css";
 import "./slick-theme.css";
-import { getHotNews, getDataCatogories, getDataBirthday } from "@services/apis/homePage";
+import { getHotNews, getDataCatogories, getDataBirthday, getDataTask } from "@services/apis/homePage";
 import { getUserInfoAruze } from "@commons/storage";
 import { LoadingHelper } from "@helpers/";
 import { toastFail } from "@commons/utils";
@@ -15,15 +15,17 @@ import SvgIcon from "./SvgIcon";
 import images from "@assets/images";
 import BirthdayPopup from "./BirthdayPopup";
 import QrCode from "./QrCode";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 
 const ProfileComponent = (props) => {
     const { onClickSave } = props;
     const classes = useStyles();
+    const history = useHistory();
     const [isLoading, setIsLoading] = useState(false);
 
     const [imagesHotNews, setImagesHotNews] = useState([]);
     const [birthDay, setBirthDay] = useState([]);
+    const [task, setTask] = useState({});
     const [listCategories, setListCategories] = useState([]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [tabData, setTabData] = useState([]);
@@ -31,24 +33,23 @@ const ProfileComponent = (props) => {
 
     const [showBirthdayPopup, setShowBirthdayPopup] = useState(false);
     const [showQr, setShowQr] = useState(false);
-    const [hasShownQrThisLogin, setHasShownQrThisLogin] = useState(false); // 👈 kiểm soát trong session login
 
     useEffect(() => {
-        const userId = getUserInfoAruze()?.uid;
-        if (!userId) return;
-
-        const key = `hasSeenQr_${userId}`;
-        const hasSeenQr = localStorage.getItem(key);
-
-        if (!hasSeenQr && !hasShownQrThisLogin) {
-            setShowQr(true);
-            localStorage.setItem(key, "true");
-            setHasShownQrThisLogin(true); // 👈 đảm bảo chỉ show 1 lần sau login
+        const uid = getUserInfoAruze()?.uid;
+        if (!uid) return;
+        const key = `qrSeenThisTab_${uid}`; // mỗi tab có sessionStorage riêng
+        if (!sessionStorage.getItem(key)) {
+            setShowQr(true); // mở popup đúng 1 lần cho tab này
+            sessionStorage.setItem(key, "1");
         }
-    }, [getUserInfoAruze()?.uid, hasShownQrThisLogin]);
+        // không cần dependency -> chạy 1 lần khi mount
+    }, []);
 
     const login = getUserInfoAruze()?.login;
     const isMobile = useMediaQuery("(max-width:768px)");
+    const isIpadPortrait = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: portrait)");
+    const isIpadLandscape = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: landscape)");
+    const isIpad = isIpadPortrait || isIpadLandscape;
     const today = moment().format("MM-DD");
 
     // ================== SLIDER CONFIG ==================
@@ -75,12 +76,6 @@ const ProfileComponent = (props) => {
             if (res.data.result.RESULT === "SUCCESS") {
                 const profile = res?.data?.result?.profile ?? {};
                 setDataUserProfile(profile);
-
-                // 👉 reset flag khi login thành công
-                if (profile?.uid) {
-                    localStorage.removeItem(`hasSeenQr_${profile.uid}`);
-                    setHasShownQrThisLogin(false); // reset session flag
-                }
             } else {
                 console.log(res?.data?.result?.MESSAGE ?? "Lấy thông tin nhân viên không thành công");
             }
@@ -134,11 +129,15 @@ const ProfileComponent = (props) => {
     const fetchCategories = async () => {
         try {
             const params = { params: { front_page: true } };
+
             const res = await getDataCatogories(params);
             if (res.data.result.RESULT === "SUCCESS") {
-                const categories = res.data.result.DATA.DATA || [];
+                const raw = res.data.result.DATA.DATA || [];
+                const categories = raw.slice(0, 3);
+
                 setListCategories(categories);
-                if (categories.length > 0) fetchTabData(categories[0].id);
+                setActiveIndex(0);
+                if (categories[0]?.id) fetchTabData(categories[0].id);
             } else {
                 toastFail(res?.data?.result?.MESSAGE ?? "Lấy categories thất bại");
             }
@@ -160,11 +159,25 @@ const ProfileComponent = (props) => {
         }
     };
 
+    const fetchTask = async () => {
+        try {
+            const res = await getDataTask({});
+            if (res.data.result.RESULT === "SUCCESS") {
+                console.log(res.data.result.DATA.data || [], "Task");
+                setTask(res.data.result.DATA.data || {});
+            } else {
+                toastFail(res?.data?.result?.MESSAGE ?? "Lấy Task thất bại");
+            }
+        } catch (err) {
+            toastFail("Đã có lỗi khi lấy Task");
+            console.error(err);
+        }
+    };
+
     // ================== INIT LOAD ==================
     useEffect(() => {
         setIsLoading(true);
-
-        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay()])
+        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay(), fetchTask()])
             .then(() => {
                 fetchCategories();
             })
@@ -194,7 +207,7 @@ const ProfileComponent = (props) => {
     // ================== RENDER ==================
 
     return (
-        <PageComponent showAll onClickSave={onClickSave} {...(!isMobile ? { paddingX: "0px 159px" } : { paddingX: "0px 24px" })}>
+        <PageComponent showAll onClickSave={onClickSave} paddingX={isIpad ? "0px 24px" : "0px 159px"}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             <div className={classes.container}>
                 <div className={classes.dashboardContainer}>
@@ -203,12 +216,22 @@ const ProfileComponent = (props) => {
                             {imagesHotNews.map((item, index) => (
                                 <div key={index} className={classes.slickSlide}>
                                     <div
-                                        className={classes.dashboardCardImage}
                                         style={{
                                             backgroundImage: `url(${item.avatar})`,
                                             backgroundSize: "cover",
                                             backgroundPosition: "center",
                                         }}
+                                        role="link"
+                                        tabIndex={0}
+                                        onClick={() => history.push(`/news/news-detail/${item.id}`)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                history.push(`/news/news-detail/${item.id}`);
+                                            }
+                                        }}
+                                        // để user thấy có thể click
+                                        className={`${classes.dashboardCardImage} ${classes.clickable}`}
                                     >
                                         {/* Overlay */}
                                         <div className={classes.overlay}>
@@ -217,7 +240,8 @@ const ProfileComponent = (props) => {
                                                     <div className={classes.advertiseHeaderAdvertiseTitle}>
                                                         <Link
                                                             to={`/news/news-detail/${item.id}`}
-                                                            style={{ color: "inherit", textDecoration: "none" }}
+                                                            className={classes.advertiseTitleText}
+                                                            style={{ textDecoration: "none", color: "inherit" }}
                                                         >
                                                             {item.name}
                                                         </Link>
@@ -319,7 +343,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.all_request || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec1} alt="Công việc" />
@@ -335,7 +359,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc đến hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.due_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec2} alt="Công việc" />
@@ -351,7 +375,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc quá hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.overdue_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec3} alt="Công việc" />
@@ -389,27 +413,17 @@ const ProfileComponent = (props) => {
                                                 cảm ơn bạn vì đã đồng hành cùng chúng tôi trong
                                             </span>
                                         </div>
-                                        <div>
-                                            <span className={classes.customP2} style={{ fontWeight: 600 }}>
-                                                {year}
+                                        <div className={classes.durationLine}>
+                                            <span className={classes.customP2}>
+                                                <b>{year}</b> năm
                                             </span>
-                                            <span className={classes.customP2} style={{ fontWeight: 400 }}>
-                                                {" "}
-                                                năm{" "}
+                                            <span className={classes.dotSep}>{"\u00A0.\u00A0"}</span>
+                                            <span className={classes.customP2}>
+                                                <b>{month}</b> tháng
                                             </span>
-                                            <span className={classes.customP2} style={{ fontWeight: 600 }}>
-                                                {month}
-                                            </span>
-                                            <span className={classes.customP2} style={{ fontWeight: 400 }}>
-                                                {" "}
-                                                tháng{" "}
-                                            </span>
-                                            <span className={classes.customP2} style={{ fontWeight: 600 }}>
-                                                {day}
-                                            </span>
-                                            <span className={classes.customP2} style={{ fontWeight: 400 }}>
-                                                {" "}
-                                                ngày
+                                            <span className={classes.dotSep}>{"\u00A0.\u00A0"}</span>
+                                            <span className={classes.customP2}>
+                                                <b>{day}</b> ngày
                                             </span>
                                         </div>
                                     </div>
@@ -572,83 +586,69 @@ const ProfileComponent = (props) => {
                                 </div>
                             ))}
                         </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                        <Link
+                            to="/news"
+                            style={{ display: "flex", alignItems: "center", gap: 4, textDecoration: "none", color: "#005FAF" }}
+                            aria-label="Xem tất cả tin tức"
+                        >
                             <div className={classes.p14Medium}>Xem tất cả</div>
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path
                                     d="M8 5.33325L12 9.99992L8 14.6666"
                                     stroke="#005FAF"
-                                    stroke-width="1.5"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
                                 />
                             </svg>
-                        </div>
+                        </Link>
                     </div>
 
                     <div className={classes.postContainer} style={{ marginTop: "20px" }}>
-                        {tabData.length > 0 ? (
+                        {Array.isArray(tabData) && tabData.length > 0 ? (
                             <>
                                 {/* Main Post */}
                                 <div className={classes.postMain}>
-                                    <div
-                                        className={classes.mainPostImage}
-                                        style={{
-                                            backgroundImage: `url(${tabData[0]?.avatar})`,
-                                            backgroundPosition: "center",
-                                            backgroundRepeat: "no-repeat",
-                                            backgroundSize: "cover",
-                                        }}
-                                    ></div>
-
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            flexDirection: "column",
-                                            gap: "12px",
-                                        }}
+                                    {/* Ảnh: chỉ ảnh click được */}
+                                    <Link
+                                        to={`/news/news-detail/${tabData[0]?.id}`}
+                                        className={classes.mainPostImageLink}
+                                        style={{ display: "block", textDecoration: "none", color: "inherit" }}
+                                        aria-label={`Xem chi tiết: ${tabData[0]?.name || ""}`}
                                     >
+                                        <div
+                                            className={classes.mainPostImage}
+                                            style={{
+                                                backgroundImage: `url(${tabData[0]?.avatar})`,
+                                                backgroundPosition: "center",
+                                                backgroundRepeat: "no-repeat",
+                                                backgroundSize: "cover",
+                                            }}
+                                        />
+                                    </Link>
+
+                                    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                                        {/* Title: 2 dòng + ellipsis, chỉ title click */}
                                         <div className={classes.p18Medium}>
                                             <Link
                                                 to={`/news/news-detail/${tabData[0]?.id}`}
-                                                style={{
-                                                    color: "inherit",
-                                                    textDecoration: "none",
-                                                    wordWrap: "break-word" /* cho phép ngắt từ */,
-                                                    overflowWrap: "break-word" /* modern browsers */,
-                                                    wordBreak: "break-word" /* fallback */,
-                                                    whiteSpace: "pre-wrap" /* giữ xuống dòng và khoảng trắng */,
-                                                }}
+                                                className={classes.mainPostTitle}
+                                                style={{ color: "inherit", textDecoration: "none" }}
                                             >
                                                 {tabData[0]?.name}
                                             </Link>
                                         </div>
 
-                                        {/* Author + Stats */}
-                                        <div
-                                            style={{
-                                                display: "flex",
-                                                alignItems: "center",
-                                                gap: "20px",
-                                            }}
-                                        >
-                                            {/* Avatar + User */}
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    gap: "8px",
-                                                }}
-                                            >
+                                        {/* Author + Stats (không clickable) */}
+                                        <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+                                            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                                 <div className={classes.avatar}>
                                                     <img
                                                         width="24"
                                                         height="24"
                                                         src={tabData[0]?.author?.avatar || "Avatar.png"}
                                                         alt=""
-                                                        style={{
-                                                            borderRadius: "50%",
-                                                        }}
+                                                        style={{ borderRadius: "50%" }}
                                                     />
                                                 </div>
                                                 <div className={classes.userName} style={{ color: "#151515" }}>
@@ -656,65 +656,28 @@ const ProfileComponent = (props) => {
                                                 </div>
                                             </div>
 
-                                            {/* Stats */}
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "center",
-                                                    gap: "16px",
-                                                }}
-                                            >
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: "4px",
-                                                    }}
-                                                >
+                                            <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                                                <div style={{ display: "flex", gap: "4px" }}>
                                                     <div>
                                                         <img src={images.view1} alt="" />
                                                     </div>
-                                                    <div
-                                                        className={classes.numberCount}
-                                                        style={{
-                                                            color: "#7C8694",
-                                                        }}
-                                                    >
+                                                    <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                         {tabData[0]?.count_view || 0}
                                                     </div>
                                                 </div>
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: "4px",
-                                                    }}
-                                                >
+                                                <div style={{ display: "flex", gap: "4px" }}>
                                                     <div>
                                                         <img src={images.tym1} alt="" />
                                                     </div>
-                                                    <div
-                                                        className={classes.numberCount}
-                                                        style={{
-                                                            color: "#7C8694",
-                                                        }}
-                                                    >
+                                                    <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                         {tabData[0]?.count_liked || 0}
                                                     </div>
                                                 </div>
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        gap: "4px",
-                                                    }}
-                                                >
+                                                <div style={{ display: "flex", gap: "4px" }}>
                                                     <div>
                                                         <img src={images.comment1} alt="" />
                                                     </div>
-                                                    <div
-                                                        className={classes.numberCount}
-                                                        style={{
-                                                            color: "#7C8694",
-                                                        }}
-                                                    >
+                                                    <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                         {tabData[0]?.count_comment || 0}
                                                     </div>
                                                 </div>
@@ -727,17 +690,26 @@ const ProfileComponent = (props) => {
                                 <div className={classes.postList}>
                                     {tabData.slice(1).map((item) => (
                                         <div className={classes.postItemGroup} key={item.id}>
-                                            <div
-                                                className={classes.postImgItem}
-                                                style={{
-                                                    backgroundImage: `url(${item?.avatar})`,
-                                                    backgroundPosition: "center",
-                                                    backgroundRepeat: "no-repeat",
-                                                    backgroundSize: "cover",
-                                                }}
-                                            ></div>
+                                            {/* Ảnh: chỉ ảnh click được */}
+                                            <Link
+                                                to={`/news/news-detail/${item.id}`}
+                                                className={classes.postImgItemLink}
+                                                style={{ display: "block", textDecoration: "none", color: "inherit" }}
+                                                aria-label={`Xem chi tiết: ${item.name || ""}`}
+                                            >
+                                                <div
+                                                    className={classes.postImgItem}
+                                                    style={{
+                                                        backgroundImage: `url(${item?.avatar})`,
+                                                        backgroundPosition: "center",
+                                                        backgroundRepeat: "no-repeat",
+                                                        backgroundSize: "cover",
+                                                    }}
+                                                />
+                                            </Link>
 
                                             <div className={classes.postItem}>
+                                                {/* Title: giữ Link */}
                                                 <div className={classes.p16Medium}>
                                                     <Link
                                                         to={`/news/news-detail/${item.id}`}
@@ -747,101 +719,45 @@ const ProfileComponent = (props) => {
                                                     </Link>
                                                 </div>
 
-                                                {/* Author + Stats */}
-                                                <div
-                                                    style={{
-                                                        display: "flex",
-                                                        alignItems: "center",
-                                                        gap: "20px",
-                                                    }}
-                                                >
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            gap: "8px",
-                                                        }}
-                                                    >
+                                                {/* Author + Stats (không clickable) */}
+                                                <div style={{ display: "flex", alignItems: "center", gap: "20px" }}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                                                         <div className={classes.avatar}>
                                                             <img
                                                                 width="24"
                                                                 height="24"
                                                                 src={item.author?.avatar || "Avatar.png"}
                                                                 alt=""
-                                                                style={{
-                                                                    borderRadius: "50%",
-                                                                }}
+                                                                style={{ borderRadius: "50%" }}
                                                             />
                                                         </div>
-                                                        <div
-                                                            className={classes.userName}
-                                                            style={{
-                                                                color: "#151515",
-                                                            }}
-                                                        >
+                                                        <div className={classes.userName} style={{ color: "#151515" }}>
                                                             {item.author?.name || "LanNTD"}
                                                         </div>
                                                     </div>
 
-                                                    {/* Stats */}
-                                                    <div
-                                                        style={{
-                                                            display: "flex",
-                                                            alignItems: "center",
-                                                            gap: "16px",
-                                                        }}
-                                                    >
-                                                        <div
-                                                            style={{
-                                                                display: "flex",
-                                                                gap: "4px",
-                                                            }}
-                                                        >
+                                                    <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+                                                        <div style={{ display: "flex", gap: "4px" }}>
                                                             <div>
                                                                 <img src={images.view1} alt="" />
                                                             </div>
-                                                            <div
-                                                                className={classes.numberCount}
-                                                                style={{
-                                                                    color: "#7C8694",
-                                                                }}
-                                                            >
+                                                            <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                                 {item.count_view || 0}
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            style={{
-                                                                display: "flex",
-                                                                gap: "4px",
-                                                            }}
-                                                        >
+                                                        <div style={{ display: "flex", gap: "4px" }}>
                                                             <div>
                                                                 <img src={images.tym1} alt="" />
                                                             </div>
-                                                            <div
-                                                                className={classes.numberCount}
-                                                                style={{
-                                                                    color: "#7C8694",
-                                                                }}
-                                                            >
+                                                            <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                                 {item.count_liked || 0}
                                                             </div>
                                                         </div>
-                                                        <div
-                                                            style={{
-                                                                display: "flex",
-                                                                gap: "4px",
-                                                            }}
-                                                        >
+                                                        <div style={{ display: "flex", gap: "4px" }}>
                                                             <div>
                                                                 <img src={images.comment1} alt="" />
                                                             </div>
-                                                            <div
-                                                                className={classes.numberCount}
-                                                                style={{
-                                                                    color: "#7C8694",
-                                                                }}
-                                                            >
+                                                            <div className={classes.numberCount} style={{ color: "#7C8694" }}>
                                                                 {item.count_comment || 0}
                                                             </div>
                                                         </div>
@@ -853,7 +769,12 @@ const ProfileComponent = (props) => {
                                 </div>
                             </>
                         ) : (
-                            <p>Không có dữ liệu</p>
+                            // ====== NHÁNH KHÔNG CÓ DỮ LIỆU ======
+                            <div className={classes.emptyWrap} style={{ padding: "24px 0" }}>
+                                <p className={classes.p14Medium} style={{ color: "#7C8694", margin: 0 }}>
+                                    Không có dữ liệu
+                                </p>
+                            </div>
                         )}
                     </div>
                 </div>
