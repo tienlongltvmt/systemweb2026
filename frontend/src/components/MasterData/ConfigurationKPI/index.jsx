@@ -5,11 +5,13 @@ import FilterKPI from './FilterKPI';
 import TableKPI from './TableKPI';
 import { getUserInfoAruze, getTokenAzure } from '@commons/storage';
 import CustomizePagination from '@commons/CustomizePagination';
-import { useLocation } from 'react-router';
 import { commonApi } from '@services/apis/common';
 import * as settingCommonAction from '@actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useDispatch } from 'react-redux';
+import { FORM_MODE } from './formMode';
+import { activeOptions } from '@components/MasterData/ConfigurationKPI/activeOptions';
+import { toastFail } from '@commons/utils';
 
 const ConfigurationKPI = props => {
     const userInfo = getUserInfoAruze();
@@ -29,16 +31,51 @@ const ConfigurationKPI = props => {
     //Filter
     const [filterCondition, setFilterCondition] = useState({});
 
-    const [isLoadingList, setIsLoadingList] = useState(false);
-    const location = useLocation();
-
     //action
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoadingList, setIsLoadingList] = useState(false);
     const [reloadCreate, setReloadCreate] = useState(false);
-
     const [kpiUomDataList, setKpiUomDataList] = useState([]);
     const [kpiCategoryDataList, setKpiCategoryDataList] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
+    const [openDialog, setOpenDialog] = useState(false);
+    const [openActiveDialog, setOpenActiveDialog] = useState(false);
+    const [isActive, setIsActive] = useState(false);
+    const [mode, setMode] = useState(FORM_MODE.CREATE);
+    const [editData, setEditData] = useState(null);
+
+    const openCreateDialog = () => {
+        setMode(FORM_MODE.CREATE);
+        setEditData(null);
+        setOpenDialog(true);
+    };
+
+    const openEditDialog = (row) => {
+        setMode(FORM_MODE.EDIT);
+        setEditData(mapRowToForm(row));
+        setOpenDialog(true);
+    };
+
+    const mapRowToForm = (row) => {
+        if (!row) return null;
+
+        const active =
+            activeOptions.find((e) => e.value === row?.active) || null;
+
+        return {
+            ...row,
+            kpi_category: {
+                id: row.kpi_category?.id,
+                value: row.kpi_category?.id,
+                label: `${row.kpi_category?.code || ''} - ${row.kpi_category?.name || ''}`,
+            },
+            kpi_unit: {
+                id: row.kpi_unit?.id,
+                value: row.kpi_unit?.id,
+                label: row.kpi_unit?.name,
+            },
+            active,
+        };
+    };
 
     useEffect(() => {
         // Set breadcrumb
@@ -125,8 +162,8 @@ const ConfigurationKPI = props => {
                 data: {
                     login: userInfo?.login,
                     params: {
-                        limit: 10,
-                        page: 1,
+                        limit: limit,
+                        page: page,
                         filter_conditions: {
                             ...(newCondition ?? filterCondition)
                         }
@@ -165,6 +202,31 @@ const ConfigurationKPI = props => {
         fetKpiList();
     }, [limit, page, orderBy, order]);
 
+    useEffect(() => {
+        if(reloadCreate) {
+            setReloadCreate(false);
+            fetKpiList();
+        }
+    }, [reloadCreate]);
+
+    const handlePopupOpenActive = () => {
+        if (selected.length <= 0) {
+            toastFail('Vui lòng tích chọn KPI');
+        } else {
+            setOpenActiveDialog(true);
+            setIsActive(true);
+        }
+    };
+
+    const handlePopupOpenUnActive = () => {
+        if (selected.length <= 0) {
+            toastFail('Vui lòng tích chọn KPI');
+        } else {
+            setOpenActiveDialog(true);
+            setIsActive(false);
+        }
+    };
+
     return (
         <PageComponent
             showFilter
@@ -184,6 +246,18 @@ const ConfigurationKPI = props => {
                     kpiCategoryDataList={kpiCategoryDataList}
                     onChangeSearch={onChangeSearch}
                     isSearching={isSearching}
+                    setReloadCreate={setReloadCreate}
+                    openDialog={openDialog}
+                    setOpenDialog={setOpenDialog}
+                    mode={mode}
+                    editData={editData}
+                    openCreateDialog={openCreateDialog}
+                    handlePopupOpenActive={handlePopupOpenActive}
+                    handlePopupOpenUnActive={handlePopupOpenUnActive}
+                    openActiveDialog={openActiveDialog}
+                    setOpenActiveDialog={setOpenActiveDialog}
+                    isActive={isActive}
+                    selected={selected}
                 />
             }
             showFooter
@@ -205,7 +279,9 @@ const ConfigurationKPI = props => {
                 orderBy={orderBy}
                 setOrderBy={setOrderBy}
                 setOrder={setOrder}
-                isLoading={isLoadingList}/>
+                isLoading={isLoadingList}
+                openEditDialog={openEditDialog}
+            />
         </PageComponent>
     );
 };

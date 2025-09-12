@@ -1,4 +1,5 @@
 import { makeStyles } from '@material-ui/styles';
+import { colors } from '@constants/colors';
 
 export default makeStyles(theme => ({
     container: {
@@ -19,21 +20,41 @@ export default makeStyles(theme => ({
         fontWeight: 500,
     },
     dialogContainer:{
-      height:300,
+      // height: 'auto',
     },
     gridContainer:{
         display: 'flex',
         gap: 12,
-        padding: '16px 28px',
+        padding: '8px 28px',
         '& .custom-title-style':{
             fontSize: 14,
             fontWeight: 500,
             color: '#151515'
-        }
+        },
+        '& .custom-textfield-style':{
+            minHeight: 40,
+        },
+        // '& .select__menu':{
+        //     zIndex: '20000 !important'
+        // },
     },
-    titleSelectField:{
-        fontSize: 14,
-        fontWeight: 500,
-        color: '#151515'
+    paddingButton:{
+        padding: '16px 0px',
     },
+    warning: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'column',
+        width: '100%',
+    },
+    warningText: {
+        fontWeight: 400,
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        textAlign: 'center',
+        color: colors.systemBlack,
+        padding: '0 46px'
+    }
 }));

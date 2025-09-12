@@ -8,21 +8,7 @@ import { RangeDateCustomize } from '@commons/RangeDateSelect';
 import * as _ from 'lodash';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import Button from '@newCommon/Button';
-
-const activeOptions = [
-    {
-        id: 1,
-        value: 1,
-        label: 'Hiệu lực',
-        key: true
-    },
-    {
-        id: 2,
-        value: 2,
-        label: 'Hết hiệu lực',
-        key: false
-    }
-];
+import { activeOptions } from './activeOptions';
 
 const FilterKPI = (props) => {
     const { handSearch, setFilterCondition, kpiUomDataList, onChangeSearch, isSearching } = props;
@@ -57,7 +43,7 @@ const FilterKPI = (props) => {
         const condition = {
             keyword: filters.contentSearch?.trim() || '',
             kpi_unit_id: filters.kpi_unit ? filters.kpi_unit.id : undefined,
-            active: filters.active ? filters.active.key : undefined,
+            active: filters.active ? filters.active.value : undefined,
             valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
             valid_to: filters.effectiveDate?.[1]?.format('YYYY-MM-DD'),
         };

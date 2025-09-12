@@ -1,82 +1,252 @@
-import icons from '@assets/icon';
-import { Box, Grid, FormHelperText, Typography, CircularProgress } from '@material-ui/core';
-import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { FORM_MODE } from './formMode';
+import { Box, Grid, Typography } from '@material-ui/core';
+import React, { useState, useEffect } from 'react';
 import useStyles from './styles';
 import { LoadingHelper } from '@helpers/index';
 import Button from '@newCommon/Button';
-import CustomizedDialogs from '@commons/CustomizedDialogs';
-import ButtonContainer from '@commons/Button/ButtonContainer';
-import { TextFieldDefault } from '@helpers/index';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
-import TextareaAutosizeCustom from '@commons/TextFieldArea';
-import CustomizedCheckedLabel from '@commons/Checked/CustomizedCheckedLabel';
+import { TextFieldDefault, SelectFieldDefault } from '@helpers/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
-import { axiosBodyToAPI } from '@services/axiosServices';
-import { convertDataList } from '@constants/shared';
-import { API_END_POINT } from '@services/types/apiEndPoint';
-import { toastFail, toastSuccess } from '@commons/utils';
 import CommonDialog from '@newCommon/Dialog';
-import InputSearchComponent from '@commons/InputSearchComponent';
 import * as _ from 'lodash';
-import { RangeDateCustomize } from '@commons/RangeDateSelect';
+import clsx from 'clsx';
+import { toastFail, toastSuccess } from '@commons/utils';
+import { getUserInfoAruze } from '@commons/storage';
+import dayjs from 'dayjs';
+import { commonApi } from '@apis/common';
+import { activeOptions } from './activeOptions';
+import { colors } from '@constants/colors';
+
+// init form
+const initForm = () => ({
+    kpi_category: null,
+    kpi_code: '',
+    kpi_name: '',
+    kpi_unit: null,
+});
 
 const validate = Yup.object().shape({
-    kpiCode: Yup.string()
-    .typeError('Nhập mã chủ đề')
-    .required('Nhập mã chủ đề'),
-    kpiName: Yup.string()
-    .typeError('Nhập tên chủ đề')
-    .required('Nhập tên chủ đề'),
-    groupFunction: Yup.object()
-    .typeError('Chọn nhóm chức năng')
-    .required('Chọn nhóm chức năng')
+    kpi_category: Yup.object()
+        .typeError('Chọn nhóm KPI')
+        .required('Chọn nhóm KPI'),
+    kpi_code: Yup.string()
+        .trim('Nhập mã KPI')
+        .typeError('Nhập mã KPI')
+        .required('Nhập mã KPI'),
+    kpi_name: Yup.string()
+        .trim('Nhập tên KPI')
+        .typeError('Nhập tên KPI')
+        .required('Nhập tên KPI'),
+    kpi_unit: Yup.object()
+        .typeError('Chọn đơn vị tính')
+        .required('Chọn đơn vị tính')
 });
 
 const ActionKPI = (props) => {
-    const { kpiUomDataList, kpiCategoryDataList, onChangeSearch, isSearching } = props;
+    const {
+        kpiUomDataList,
+        kpiCategoryDataList,
+        onChangeSearch,
+        isSearching,
+        setReloadCreate,
+        openDialog,
+        setOpenDialog,
+        mode,
+        editData,
+        openCreateDialog,
+        handlePopupOpenActive,
+        handlePopupOpenUnActive,
+        openActiveDialog,
+        setOpenActiveDialog,
+        isActive,
+        selected,
+    } = props;
+    const userInfo = getUserInfoAruze();
     const classes = useStyles();
 
-    const [openCreate, setOpenCreate] = React.useState(false);
+    const [isLoading, setIsLoading] = useState(false);
 
     const {
         formState: { errors },
         handleSubmit,
         control,
+        reset,
     } = useForm({
-        resolver: yupResolver({}),
+        defaultValues: initForm(),
+        resolver: yupResolver(validate),
     });
 
-    // open Create new
-    const openDialog = () => {
-        setOpenCreate(true);
-    };
+    useEffect(() => {
+        if (mode === FORM_MODE.EDIT && editData) {
+            reset(editData);
+        } else {
+            reset(initForm());
+        }
+    }, [mode, editData, reset]);
 
-    // close create new
+    // close dialog
     const closeDialog = () => {
-        setOpenCreate(false);
+        setOpenDialog(false);
+        reset(initForm());
     };
 
-    // init form
-    const initForm = () => ({
-        kpi_category: '',
-        kpi_code: '',
-        kpi_name: '',
-        kpi_unit: '',
-        effectiveDate: [],
-    });
+    // close active dialog
+    const closeActiveDialog = () => {
+        setOpenActiveDialog(false);
+    };
 
-    // state form
-    const [form, setForm] = useState(initForm);
-    const updateForm = (key, value) => {
-        setForm(prev => ({ ...prev, [key]: value }));
+    const handleAction = async (data) => {
+        try {
+            setIsLoading(true);
+
+            const isCreate = mode === FORM_MODE.CREATE;
+            const isEdit = mode === FORM_MODE.EDIT;
+
+            const activeValue = data?.active?.value;
+            const valid_from = isCreate ? dayjs().format('YYYY-MM-DD') : undefined;
+            const valid_to = isCreate
+                ? '9999-12-30'
+                : !activeValue
+                    ? dayjs().subtract(1, 'day').format('YYYY-MM-DD')
+                    : undefined;
+            const kpi_category_id = isCreate ? data?.kpi_category?.id : undefined;
+            const kpi_code = isCreate ? data?.kpi_code : undefined;
+            const kpi_unit_id = isCreate ? data?.kpi_unit?.id : undefined;
+
+            const payload = {
+                data: {
+                    login: userInfo?.login,
+                    params: {
+                        ...(isEdit && { id: editData?.id }),
+                        data: {
+                            ...(kpi_category_id && { kpi_category_id }),
+                            ...(kpi_code && { kpi_code }),
+                            kpi_name: data?.kpi_name,
+                            ...(kpi_unit_id && { kpi_unit_id }),
+                            ...(valid_from && { valid_from }),
+                            ...(valid_to && { valid_to }),
+                            ...(isEdit && { active: activeValue }),
+                        },
+                    },
+                },
+                key: 'master.data.kpi',
+                method: isCreate ? 'create_kpi' : 'update_kpi',
+            };
+
+            const res = await commonApi(payload);
+            if(res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (mode === FORM_MODE.CREATE
+                        ? 'Tạo mới danh mục KPI thành công'
+                        : 'Cập nhật danh mục KPI thành công')
+                );
+                setOpenDialog(false);
+                setReloadCreate(true);
+                if(isCreate){
+                    reset(initForm());
+                }
+            }
+            else {
+                toastFail(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (mode === FORM_MODE.CREATE
+                        ? 'Đã có lỗi xảy ra khi tạo mới danh mục KPI'
+                        : 'Đã có lỗi xảy ra khi cập nhật danh mục KPI')
+                );
+            }
+        } catch (err) {
+            toastFail(
+                mode === FORM_MODE.CREATE
+                    ? 'Đã có lỗi xảy ra khi tạo mới danh mục KPI'
+                    : 'Đã có lỗi xảy ra khi cập nhật danh mục KPI'
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleUpdateActive = async() => {
+        try {
+            setIsLoading(true);
+
+            const valid_to = isActive
+                ? '9999-12-30'
+                : dayjs().subtract(1, 'day').format('YYYY-MM-DD');
+
+            const payload = {
+                data: {
+                    login: userInfo?.login,
+                    params: {
+                        ids: selected ? selected : [],
+                        active: isActive,
+                        ...(valid_to && { valid_to }),
+                    },
+                },
+                key: 'master.data.kpi',
+                method: 'batch_update_status',
+            };
+
+            const res = await commonApi(payload);
+            if(res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (isActive
+                        ? 'Mở hiệu lực KPI thành công'
+                        : 'Hết hiệu lực KPI thành công')
+                );
+                setOpenActiveDialog(false);
+                setReloadCreate(true);
+            }
+            else {
+                toastFail(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (isActive
+                        ? 'Đã có lỗi xảy ra khi mở hiệu lực KPI'
+                        : 'Đã có lỗi xảy ra khi hết hiệu lực KPI')
+                );
+            }
+        } catch (err) {
+            toastFail(
+                isActive
+                    ? 'Đã có lỗi xảy ra khi mở hiệu lực KPI'
+                    : 'Đã có lỗi xảy ra khi hết hệu lực KPI'
+            );
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     return (
         <Box style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 20, paddingBottom:20 }}>
             <Box style={{ display: 'flex', gap: 5, alignItems: 'center'}}>
                 <Typography style={{ fontSize: 20, color: '#151515', fontWeight: 600 }}>Danh mục KPI</Typography>
+                {
+                    selected.length > 0 && <>
+                        <Button
+                            size='small'
+                            variant='outline'
+                            backgroundColor={colors.brandMainC800}
+                            textColor={colors.white}
+                            onClick={handlePopupOpenUnActive}
+                            width={124}
+                            height={44}
+                        >
+                            <p className={classes.textSearchButton}>Hết hiệu lực</p>
+                        </Button>
+
+                        <Button
+                            size='small'
+                            width={124}
+                            height={44}
+                            backgroundColor={'#005FAF'}
+                            onClick={handlePopupOpenActive}
+                        >
+                            <p className={classes.textSearchButton}>Mở hiệu lực</p>
+                        </Button>
+                    </>
+                }
             </Box>
             <Box>
                 <Button
@@ -84,111 +254,264 @@ const ActionKPI = (props) => {
                     width={124}
                     height={44}
                     backgroundColor={'#005FAF'}
-                    onClick={openDialog}
+                    onClick={openCreateDialog}
                 >
                     <p className={classes.textSearchButton}>Thêm mới</p>
                 </Button>
             </Box>
+
+            {/* Dialog create/update */}
             <CommonDialog
-                open={openCreate}
+                open={openDialog}
                 onClose={closeDialog}
                 title=''
                 maxWidth={'lg'}
-                nameDialog='Thêm mới KPI'
+                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới KPI' : 'Chỉnh sửa KPI'}
+                paddingTitle={'24px'}
+            >
+                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+                <form
+                    autoComplete="off"
+                    role="presentation"
+                    onSubmit={handleSubmit && handleSubmit(handleAction)}
+                    onKeyPress={(e) => {
+                        if (e.key === 'Enter') e.preventDefault();
+                    }}
+                >
+                    <Box className={classes.dialogContainer}>
+                        {/* Line 1 */}
+                        <Grid className={classes.gridContainer}>
+                            {mode === FORM_MODE.CREATE ?
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            require
+                                            name='kpi_category'
+                                            control={control}
+                                            label={'Nhóm KPI'}
+                                            placeholder={'Chọn nhóm KPI'}
+                                            error={_.get(errors, 'kpi_category', '')}
+                                            dataOption={kpiCategoryDataList}
+                                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                            isSearching={isSearching}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Mã KPI"
+                                            placeholder="Nhập mã KPI"
+                                            control={control}
+                                            name="kpi_code"
+                                            error={_.get(errors, 'kpi_code', '')}
+                                        />
+                                    </Grid>
+                                </>
+                                :
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                                        <SelectFieldDefault
+                                            require
+                                            name='kpi_category'
+                                            control={control}
+                                            label={'Nhóm KPI'}
+                                            placeholder={'Chọn nhóm KPI'}
+                                            error={_.get(errors, 'kpi_category', '')}
+                                            dataOption={kpiCategoryDataList}
+                                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                            isSearching={isSearching}
+                                            isDisable={true}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Mã KPI"
+                                            placeholder="Nhập mã KPI"
+                                            control={control}
+                                            name="kpi_code"
+                                            error={_.get(errors, 'kpi_code', '')}
+                                            disabled={true}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tên KPI"
+                                            placeholder="Nhập tên KPI"
+                                            control={control}
+                                            name="kpi_name"
+                                            error={_.get(errors, 'kpi_name', '')}
+                                        />
+                                    </Grid>
+                                </>
+                            }
+                        </Grid>
+
+                        {/* Line 2 */}
+                        <Grid className={classes.gridContainer}>
+                            {mode === FORM_MODE.CREATE ?
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tên KPI"
+                                            placeholder="Nhập tên KPI"
+                                            control={control}
+                                            name="kpi_name"
+                                            error={_.get(errors, 'kpi_name', '')}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            require
+                                            name='kpi_unit'
+                                            control={control}
+                                            label={'Đơn vị tính'}
+                                            placeholder={'Chọn đơn vị tính'}
+                                            error={_.get(errors, 'kpi_unit', '')}
+                                            dataOption={kpiUomDataList}
+                                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                            isSearching={isSearching}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+                                </>
+                                :
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            require
+                                            name='kpi_unit'
+                                            control={control}
+                                            label={'Đơn vị tính'}
+                                            placeholder={'Chọn đơn vị tính'}
+                                            error={_.get(errors, 'kpi_unit', '')}
+                                            dataOption={kpiUomDataList}
+                                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                            isSearching={isSearching}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                            isDisable={true}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            name='active'
+                                            error=''
+                                            control={control}
+                                            label={'Trạng thái'}
+                                            dataOption={activeOptions}
+                                            hideClearIndicator
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+                                </>
+                            }
+                        </Grid>
+
+                        {/* Button */}
+                        <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
+                            <Button size='small'
+                                    variant='outline'
+                                    width={118}
+                                    height={44}
+                                    onClick={closeDialog}
+                            >
+                                <p className={classes.textSearchButton}>Hủy</p>
+                            </Button>
+                            <Box>
+                                <Button
+                                    size='small'
+                                    width={118}
+                                    height={44}
+                                    type={'submit'}
+                                >
+                                    <p className={classes.textSearchButton}>{mode === FORM_MODE.CREATE ? 'Lưu' : 'Cập nhật'}</p>
+                                </Button>
+                            </Box>
+                        </Grid>
+                    </Box>
+                </form>
+            </CommonDialog>
+
+
+            {/* Dialog active/inactive */}
+            <CommonDialog
+                open={openActiveDialog}
+                onClose={closeActiveDialog}
+                title=''
+                maxWidth={'md'}
+                nameDialog={isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'}
+                paddingTitle={'24px'}
                 primaryButton={{
-                    width: '118px',
-                    height: '44px',
-                    text: 'Lưu',
+                    text: 'Đồng ý',
                     variant: 'fill',
+                    onClick: handleUpdateActive,
                     disabled: false
                 }}
                 secondaryButton={{
-                    width: '118px',
-                    height: '44px',
                     text: 'Hủy',
                     variant: 'outline',
+                    onClick: closeActiveDialog,
                     disabled: false
                 }}
             >
-                <Box className={classes.dialogContainer}>
-                    <Grid className={classes.gridContainer}>
-                        <Grid item xs={12} sm={6} md={6} lg={4}>
-                            <SelectFieldSearch
-                                require
-                                name='kpi_category'
-                                control={control}
-                                label={'Nhóm KPI'}
-                                placeholder={'Chọn nhóm KPI'}
-                                error={_.get(errors, 'kpi_category', '')}
-                                value={form.kpi_category}
-                                setValue={(val) => updateForm('kpi_category', val)}
-                                dataOption={kpiCategoryDataList}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={4}>
-                            <TextFieldDefault
-                                require
-                                requireSignal
-                                isNoLabel={false}
-                                title="Mã KPI"
-                                placeholder="Nhập mã KPI"
-                                control={control}
-                                name="kpi_code"
-                                error={_.get(errors, 'kpi_code', '')}
-                                value={form.kpi_code}
-                                setValue={(val) => updateForm('kpi_code', val)}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={4}>
-                            <TextFieldDefault
-                                require
-                                requireSignal
-                                isNoLabel={false}
-                                title="Tên KPI"
-                                placeholder="Nhập tên KPI"
-                                control={control}
-                                name="kpi_name"
-                                error={_.get(errors, 'kpi_name', '')}
-                                value={form.kpi_name}
-                                setValue={(val) => updateForm('kpi_name', val)}
-                            />
-                        </Grid>
-                    </Grid>
-                    <Grid className={classes.gridContainer}>
-                        <Grid item xs={12} sm={6} md={6} lg={4}>
-                            <SelectFieldSearch
-                                require
-                                name='kpi_unit'
-                                control={control}
-                                label={'Đơn vị tính'}
-                                placeholder={'Chọn đơn vị tính'}
-                                error={_.get(errors, 'kpi_unit', '')}
-                                value={form.kpi_unit}
-                                setValue={(val) => updateForm('kpi_unit', val)}
-                                dataOption={kpiUomDataList}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={8}>
-                            <Box>
-                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{'Hiệu lực'}</Typography>
-                                <RangeDateCustomize
-                                    value={form.effectiveDate}
-                                    onChange={(val) => updateForm('effectiveDate', val)}
-                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                                />
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Box>
+                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+                <div className={classes.warning}>
+                    <Typography className={classes.warningText}>
+                        {'Bạn có thực sự muốn ' + (isActive ? 'mở hiệu lực' : 'hết hiệu lực') + ' những KPI này không?'}
+                    </Typography>
+                </div>
             </CommonDialog>
         </Box>
     );

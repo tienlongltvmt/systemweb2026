@@ -1,23 +1,25 @@
-import { Box, Typography } from '@material-ui/core';
+import { Box } from '@material-ui/core';
 import React from 'react';
 import { icons } from '@assets/index';
+import dayjs from 'dayjs';
 
-export const getColumns = () =>
+export const getColumns = (onEdit) =>
     [
         {
             id: 1,
             title: '',
             key: 'action',
-            minWidth: 60,
+            minWidth: 40,
             isClickRow:false,
             render: (row) => {
                 return (
-                    <>
+                    <Box style={{ display:'flex', justifyContent:'center' }}>
                         <img
-                            src={icons.iconEditWorkFlow}
-                            style={{ marginRight: '8px', cursor: 'pointer' }}
+                            src={icons.editBtn}
+                            style={{ width: 32, height: 32, }}
+                            onClick={() => onEdit(row)}
                         />
-                    </>
+                    </Box>
                 );
             },
         },
@@ -26,35 +28,71 @@ export const getColumns = () =>
             title: 'Nhóm KPI',
             key: 'kpi_category_name',
             isClickRow: false,
-            minWidth: 85,
+            minWidth: 150,
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
+                        {row?.kpi_category?.name}
+                    </Box>
+                );
+            },
         },
         {
             id: 3,
             title: 'Mã KPI',
             key: 'kpi_code',
-            minWidth: 100,
+            minWidth: 155,
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 500, color: '#005FAF' }}>
+                        {row?.kpi_code}
+                    </Box>
+                );
+            },
         },
         {
             id: 4,
             title: 'Tên KPI',
             key: 'kpi_name',
-            minWidth: 200,
+            minWidth: 345,
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
+                        {row?.kpi_name}
+                    </Box>
+                );
+            },
         },
         {
             id: 5,
             title: 'Đơn vị tính',
             key: 'kpi_unit_name',
-            minWidth: 70,
+            minWidth: 130,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {row?.kpi_unit?.name}
+                    </Box>
+                );
+            },
         },
         {
             id: 6,
             title: 'Hiệu lực',
             key: 'valid_from',
-            minWidth: 160,
-            render: (row) => {
+            minWidth: 300,
+            render: ({ valid_from, valid_to }) => {
+                const formatDate = (date) =>
+                    date ? dayjs(date).format('DD.MM.YYYY') : '';
+
+                const value = [formatDate(valid_from), formatDate(valid_to)]
+                    .filter(Boolean)
+                    .join(' - ');
+
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
-                        {row?.valid_from && row?.valid_to ? row?.valid_from + '-' + row?.valid_from : row?.valid_from ? row?.valid_from : row?.valid_to ? row?.valid_to : ''}
+                    <Box sx={{ fontSize: 14, fontWeight: 400 }}>
+                        {value}
                     </Box>
                 );
             },
@@ -63,13 +101,31 @@ export const getColumns = () =>
             id: 7,
             title: 'Trạng thái',
             key: 'active',
-            minWidth: 150,
+            minWidth: 180,
+            styleHead: { textAlign:'center' },
             render: (row) => {
+                const isActive = row?.active;
+
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
-                        {row?.active ? 'Hiệu lực' : 'Không hiệu lực'}
+                    <Box style={{ textAlign:'center' }}>
+                        <Box
+                            sx={{
+                                display: 'inline-block',
+                                padding: '12px 6px',
+                                borderRadius: 8,
+                                fontSize: 14,
+                                fontWeight: 400,
+                                color: isActive ? '#00882D' : '#EE0000',
+                                backgroundColor: isActive ? '#E0F5EB' : '#FFEDED',
+                                textAlign: 'center',
+                                minWidth: '100px',
+                            }}
+                        >
+                            {isActive ? 'Hiệu lực' : 'Hết hiệu lực'}
+                        </Box>
                     </Box>
+
                 );
             },
-        },
+        }
     ];

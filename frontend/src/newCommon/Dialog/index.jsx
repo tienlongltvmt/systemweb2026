@@ -49,18 +49,8 @@ const CommonDialog = ({
   actionsPadding = '0',
   nameDialog = '',
   paddingTitle = '',
-  primaryButton = {
-    text: 'Đồng ý',
-    variant: 'fill',
-    onClick: () => { },
-    disabled: false
-  },
-  secondaryButton = {
-    text: 'Huỷ',
-    variant: 'outline',
-    onClick: () => { },
-    disabled: false
-  },
+  primaryButton,
+  secondaryButton,
   showCloseButton = true,
   disableBackdropClick = false,
   disableEscapeKeyDown = false,

@@ -45,7 +45,7 @@ function SelectFieldDefault(props) {
         isLoading,
         isMulti,
         onScroll,
-
+        hideClearIndicator = false,
         styles = {},
     } = props;
     const {
@@ -253,7 +253,12 @@ function SelectFieldDefault(props) {
                     }
                     name={name}
                     control={control}
-                    components={{ MenuList: SelectMenuButton, Option }}
+                    components={{
+                        MenuList: SelectMenuButton,
+                        Option,
+                        ...(hideClearIndicator ? { ClearIndicator: () => null } : {})
+                    }}
+                    menuPortalTarget={document.body}
                     // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
                     // defaultMenuIsOpen={true}
                 />
