@@ -233,5 +233,27 @@ export default makeStyles((theme) => ({
       justifyContent: 'center',
       alignItems: 'center',
       padding: '0 16px'
+    },
+    titleImgContainer: {
+      display: 'flex',
+      alignItems: 'flex-start',
+      gap: 4
+    },
+    required: {
+      color: colors.redC1,
+    },
+    videoPreviewContainer: {
+      position: 'relative',
+    },
+    videoPreviewImg: {
+
+    },
+    playButton: {
+      width: 80,
+      height: 80,
+      position: 'absolute',
+      top: '50%',
+      left: '50%',
+      transform: 'translate(-50%, -50%)',
     }
 }));
