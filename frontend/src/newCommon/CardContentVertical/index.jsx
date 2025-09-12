@@ -10,6 +10,7 @@ export default function CardContentVertical({
     componentConfig,
     isDisplaySummary,
     appendStyle = '',
+    customClassName,
     isPosterNews, // thêm class isPosterNews để responsive case pc
 }) {
     const { avatar, name, author, count_view, count_liked, count_comment, id, summary } = data;
@@ -22,7 +23,7 @@ export default function CardContentVertical({
 
     return (
         <div
-            className='content-card-container-vertical'
+            className={`content-card-container-vertical ${customClassName}`}
             style={{
                 maxWidth: componentConfig.componentSz.width,
                 maxHeight: componentConfig.componentSz.height,
