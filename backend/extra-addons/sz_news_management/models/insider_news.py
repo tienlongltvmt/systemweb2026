@@ -1010,7 +1010,8 @@ class InsiderNews(models.Model):
             },
             'author_approve': {
                 'id': self.author_approve_id.id,
-                'email': self.author_approve_id.login,
+                'name': self.author_approve_id.name or '',
+                'email': self.author_approve_id.login or '',
                 'avatar': self.author_approve_id.get_avatar_url() or '',
             }
         }
