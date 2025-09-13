@@ -26,6 +26,9 @@ class MasterDataKpiBase(models.Model):
             domain.extend([('valid_to', '<=', valid_to)])
         return domain
 
+    def _validate_inactive_records(self):
+        return True
+
     def batch_update_status(self, ids, active, valid_to):
         records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:
@@ -37,6 +40,9 @@ class MasterDataKpiBase(models.Model):
 
         if not valid_to:
             raise ValidationError('Vui lòng điền ngày hết hiệu lực!')
+
+        if not active:
+            records._validate_inactive_records()
 
         records.write({'active': active, 'valid_to': valid_to})
         return ids
