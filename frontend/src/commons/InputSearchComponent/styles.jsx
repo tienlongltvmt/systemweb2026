@@ -23,7 +23,9 @@ export default makeStyles((theme) => ({
                 }
             }
         },
-        
+        '&:focus-within': {
+            borderColor: '#B3CFE7',
+        },
     },
     contentInputError: {
         borderColor: colors.pink,

@@ -1,0 +1,101 @@
+.page-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #151515;
+    margin: 0 0 22px 0;
+}
+
+.filter-versions {
+    max-width: 833px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    align-items: start;
+    margin-bottom: 20px;
+    
+    // Override InputSearchComponent height từ 36px lên 40px chỉ khi disabled
+    .MuiFormControl-root:has(.Mui-disabled),
+    .MuiFormControl-root .Mui-disabled {
+        height: 40px !important;
+        min-height: 40px !important;
+    }
+    
+    .MuiInputBase-root.Mui-disabled {
+        height: 40px !important;
+        min-height: 40px !important;
+    }
+    
+    .MuiInputBase-input.Mui-disabled {
+        height: 40px !important;
+        padding: 0 14px !important;
+    }
+}
+
+// Main create
+.main-create {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 12px;
+    background: #F6F6F6;
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    overflow-x: hidden;
+
+    .zone-content {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 12px;
+    }
+
+    .func-task {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        padding: 16px;
+        background: #fff;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+
+        .list-func {
+            
+        }
+    }
+
+    .wrap-goal {
+        display: flex;
+        gap: 20px;
+        overflow-x: hidden;
+    }
+
+    .yearly-goal {
+        padding: 16px 18px;
+        background: #fff;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        .search-crtl {
+            margin-bottom: 24px;
+        }
+    }
+
+    .monthly-goals {
+        flex: 1;
+        padding: 16px 7px;
+        background: #fff;
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+        overflow-x: auto;
+
+        .wrap-month {
+            display: grid;
+            grid-template-columns: repeat(12, 178px);
+            height: 100%;
+            .month-item {
+                padding: 0 12px;
+                &:not(:last-child) {
+                    border-right: 1px solid #ddd;
+                }
+            }
+        }
+    }
+}

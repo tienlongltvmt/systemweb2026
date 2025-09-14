@@ -108,6 +108,8 @@ import HomePage from '@components/Admin/HomePage';
 import VideosList from '@components/News/Videos/VideosList';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 import TargetList from '@components/GoalManagement/TargetList';
+import CreateTarget from '@components/GoalManagement/CreateTarget';
+
 
 export const ADMIN_ROUTES = [
     {
@@ -117,6 +119,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: TargetList,
+    },
+    {
+        id: 1001,
+        pathRoute: PATH_ROUTE.createTarget,
+        name: 'Khai báo mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: CreateTarget,
     },
     {
         id: 998,

@@ -2,6 +2,7 @@ import React from "react";
 
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
+import BoxStatus from '@helpers/BoxStatus'
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
@@ -80,6 +81,7 @@ export const columns = (t, options) =>
         title: 'Tên version',
         key: 'name_version',
         minWidth: 193,
+        align: 'center',
         isSortable: false,
     },
 
@@ -88,7 +90,13 @@ export const columns = (t, options) =>
         title: 'Trạng thái',
         key: 'status',
         minWidth: 180,
+        align: 'center',
         isSortable: false,
+        render: (row) => {
+            return (
+                <BoxStatus status={row?.status} />
+            )
+        }
     },
 
     {
@@ -96,7 +104,18 @@ export const columns = (t, options) =>
         title: 'Người tạo',
         key: 'create_user',
         minWidth: 295,
+        align: 'center',
         isSortable: false,
+        render: (row) => {
+            return (
+                <>
+                    <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{gap: '12px'}}>
+                        <img src={row?.create_user?.avatar} width={30} height={30} style={{ borderRadius: '50%' }} alt="#" />
+                        <span>{row?.create_user?.name}</span>
+                    </Box>
+                </>
+            );
+        },
     },
 
     {
@@ -105,7 +124,7 @@ export const columns = (t, options) =>
         key: 'create_date',
         minWidth: 295,
         isSortable: false,
-         render: (row) => {
+        render: (row) => {
             return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
         },
     },

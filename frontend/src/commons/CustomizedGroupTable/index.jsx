@@ -218,7 +218,7 @@ const CustomizedGroupTable = (props) => {
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
             <TableContainer 
                 component={Paper} 
-                style={{ height: !isLoading && heightTabel, overflowX: 'hidden' }}
+                style={{ height: !isLoading && heightTabel }}
             >
                 <Table
                     className={'table'}

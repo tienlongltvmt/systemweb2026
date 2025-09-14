@@ -749,6 +749,44 @@ export const showDefaultUrgency = (key) => {
     }
 };
 
+export const showTargetStatus = (key) => {
+    switch (key) {
+        case '0':
+            return {
+                label: 'Lưu nháp',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: '0'
+            };
+
+        case '1':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: '2'
+            };
+
+         case '3':
+            return {
+                label: 'Hết hiệu lực',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: '3'
+            };
+        default:
+            break;
+    }
+};
+
 export const showIconUrgency = (key) => {
     switch (key) {
         case '1':

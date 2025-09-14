@@ -3,12 +3,14 @@ import { Box, Grid, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
+import { statusTarget } from '@constants/options'
+
 import InputSearchComponent from "@commons/InputSearchComponent";
 import SelectFieldSearch from "@commons/SelectFieldSearch";
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 export default function FilterTargetList(props) {
-    const {handSearch } = props;
+    const { handSearch } = props;
 
     const {
         formState: { errors },
@@ -21,7 +23,19 @@ export default function FilterTargetList(props) {
     const [contentSearch, setContentSearch] = useState('');
     const [unit, setUnit] = useState([]);
     const [location, setLocation] = useState([]);
-    const [situation, setSituation] = useState([]);
+    const [status, setStatus] = useState([]);
+
+    // Hàm xử lý search với tất cả parameters
+    const handleSearch = () => {
+        const searchParams = {
+            keyword: contentSearch,
+            unit: unit,
+            location: location,
+            status: status
+        };
+        
+        handSearch(searchParams);
+    };
 
     return (
         <Box className='filter-arrea'>
@@ -37,7 +51,7 @@ export default function FilterTargetList(props) {
                             value={contentSearch}
                             setValue={setContentSearch}
                             dataOption={[]}
-                            handleSearch={handSearch}
+                            handleSearch={handleSearch}
                             labelMarginBottom={12}
                         />
                     </Box>
@@ -72,14 +86,14 @@ export default function FilterTargetList(props) {
 
                     <Box>
                         <SelectFieldSearch
-                            name='situation'
+                            name='status'
                             error=''
                             control={control}
-                            label='Tình trạng'
+                            label='Trạng thái'
                             placeholder='Tất cả'
-                            value={situation}
-                            setValue={setSituation}
-                            dataOption={[]}
+                            value={status}
+                            setValue={setStatus}
+                            dataOption={statusTarget}
                             labelMarginBottom={12}
                         />
                     </Box>
@@ -87,7 +101,7 @@ export default function FilterTargetList(props) {
 
                 <Box className='group-action'>
                     <ButtonContainer
-                        onClick={handSearch}
+                        onClick={handleSearch}
                         styleTitle={{fontWeight: 500, fontSize: '14px', color: '#fff'}}
                         style={{ backgroundColor: '#669FCF',  borderRadius: '50px', padding: '9.5px 0', height: 'auto', width: '100%' }}
                         title='Tìm kiếm'
