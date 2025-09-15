@@ -13,7 +13,7 @@ import Popover from '@newCommon/Popover';
 import { getListDepartmentApi } from "@services/apis/department";
 import { searchApi } from "@services/apis/search";
 import { getListCategoryV2 } from "@services/apis/workflow";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from 'react-hook-form';
 import { useTranslation } from "react-i18next";
 import useStyles from './styles';
@@ -331,6 +331,20 @@ const FilterJobRecurrent = props => {
     const open = Boolean(anchorEl);
     const id = open ? 'filter-job' : undefined;
 
+    // Calculate total active filters (default 0). Increases/decreases as user changes filters
+    const activeFiltersTotal = useMemo(() => {
+        let total = 0;
+        if (String(contentSearch).trim()) total += 1;
+        if (workType) total += 1;
+        if (criticalLevel) total += 1;
+        if (Array.isArray(createDate) && createDate.length === 2 && createDate[0] && createDate[1]) total += 1;
+        if (Array.isArray(effectiveDate) && effectiveDate.length === 2 && effectiveDate[0] && effectiveDate[1]) total += 1;
+        if (Array.isArray(departmentImplement) && departmentImplement.length > 0) total += 1;
+        if (implement) total += 1;
+        if (Array.isArray(createUser) ? createUser.length > 0 : !!createUser) total += 1;
+        return total;
+    }, [contentSearch, workType, criticalLevel, createDate, effectiveDate, departmentImplement, implement, createUser]);
+
     const Options = props => {
         
         return (
@@ -490,7 +504,7 @@ const FilterJobRecurrent = props => {
                             titleTooltip={t('lua_chon_tieu_chi')}
                             buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
                             iconStyles={{ width: 20, height: 20 }}
-                            total={4}
+                            total={activeFiltersTotal}
                         ></ButtonIcon>
                     </Box>
                     

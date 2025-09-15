@@ -528,7 +528,6 @@ export default makeStyles((theme) => ({
         WebkitMaskSize: 'contain',
     },
     TextDropList: {
-        fontFamily: 'Roboto',
         fontStyle: 'normal;',
         fontWeight: '400',
         fontSize: '12px;',
@@ -569,7 +568,6 @@ export default makeStyles((theme) => ({
         color: '#007FFF',
     },
     TextDropList: {
-        fontFamily: 'Roboto',
         fontStyle: 'normal;',
         fontWeight: '400',
         fontSize: '12px;',

@@ -152,7 +152,6 @@ const DetailPeriod = (props) => {
                             <Box display='flex' justifyContent='space-between'>
                                 <Typography
                                     style={{
-                                        fontFamily: 'Roboto',
                                         fontSize: 14,
                                         fontWeight: 700,
                                         color: '#343434',
@@ -167,7 +166,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 15%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#343434',
                                             fontWeight: 400,
@@ -179,7 +177,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 30%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#222222',
                                             fontWeight: 500,
@@ -191,7 +188,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 15%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#343434',
                                             fontWeight: 400,
@@ -203,7 +199,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 30%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#222222',
                                             fontWeight: 500,
@@ -217,7 +212,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 15%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#343434',
                                             fontWeight: 400,
@@ -229,7 +223,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 30%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#222222',
                                             fontWeight: 500,
@@ -241,7 +234,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 15%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#343434',
                                             fontWeight: 400,
@@ -253,7 +245,6 @@ const DetailPeriod = (props) => {
                                 <Box style={{ flex: '1 1 30%' }}>
                                     <Typography
                                         style={{
-                                            fontFamily: 'Roboto',
                                             fontSize: 14,
                                             color: '#222222',
                                             fontWeight: 500,

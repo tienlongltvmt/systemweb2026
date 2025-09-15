@@ -209,12 +209,12 @@ const DetailVoter = props => {
                         display: 'flex'
                     }}>
                         <Box style={{ flex: '1 1 50%' }}>
-                            <Typography style={{ fontFamily: 'Roboto', fontWeight: 400, color: '#343434', fontSize: 14, display: 'block' }}>Kỳ đánh giá</Typography>
-                            <Typography style={{ fontFamily: 'Roboto', fontWeight: 500, color: '#343434', fontSize: 14, display: 'block' }}>{dataDetail?.period?.name}</Typography>
+                            <Typography style={{ fontWeight: 400, color: '#343434', fontSize: 14, display: 'block' }}>Kỳ đánh giá</Typography>
+                            <Typography style={{ fontWeight: 500, color: '#343434', fontSize: 14, display: 'block' }}>{dataDetail?.period?.name}</Typography>
                         </Box>
                         <Box style={{ flex: '1 1 50%' }}>
-                            <Typography style={{ fontFamily: 'Roboto', fontWeight: 400, color: '#343434', fontSize: 14, display: 'block' }}>Đơn vị</Typography>
-                            <Typography style={{ fontFamily: 'Roboto', fontWeight: 500, color: '#343434', fontSize: 14, display: 'block' }}>{dataDetail?.department?.name}</Typography>
+                            <Typography style={{ fontWeight: 400, color: '#343434', fontSize: 14, display: 'block' }}>Đơn vị</Typography>
+                            <Typography style={{ fontWeight: 500, color: '#343434', fontSize: 14, display: 'block' }}>{dataDetail?.department?.name}</Typography>
                         </Box>
                     </Box>
 
@@ -227,10 +227,10 @@ const DetailVoter = props => {
                     }}>
                         <Box display='flex' bgcolor='#F9F1DA' style={{ borderTopLeftRadius: 10, borderTopRightRadius: 10 }}>
                             <Box p={1} style={{ flex: '1 1 45%', borderRight: '1px solid #F9CEA0' }}>
-                                <Typography style={{ fontFamily: 'Roboto', fontSize: 12, fontWeight: 700, color: '#794F20', textTransform: 'uppercase' }}>Loại phiếu</Typography>
+                                <Typography style={{ fontSize: 12, fontWeight: 700, color: '#794F20', textTransform: 'uppercase' }}>Loại phiếu</Typography>
                             </Box>
                             <Box p={1} style={{ flex: '1 1 45%' }}>
-                                <Typography style={{ fontFamily: 'Roboto', fontSize: 12, fontWeight: 700, color: '#794F20', textTransform: 'uppercase' }}>Người bỏ phiếu</Typography>
+                                <Typography style={{ fontSize: 12, fontWeight: 700, color: '#794F20', textTransform: 'uppercase' }}>Người bỏ phiếu</Typography>
                             </Box>
                             <Box p={1} style={{ flex: '1 1 10%' }}></Box>
                         </Box>

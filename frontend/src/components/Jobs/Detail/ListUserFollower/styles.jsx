@@ -5,7 +5,6 @@ const text = {
     fontSize: 14,
     lineHeight: '20px',
     fontWeight: 400,
-    fontFamily: 'Roboto',
 };
 
 export default makeStyles((theme) => ({

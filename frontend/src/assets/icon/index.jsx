@@ -354,8 +354,14 @@ import iconMenuDots from '@assets/icon/menu-dots.svg';
 import trashBinMini from '@assets/icon/trash-bin-mini.svg'
 import pen2 from '@assets/icon/pen-2.svg'
 import iconPlusBlue from '@assets/icon/plus-blue.svg'
+import iconPrinter from '@assets/icon/iconPrinters.svg';
+import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
+import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
 
 const icons = {
+    DownloadMinimalistic,
+    shieldKeyhole,
+    iconPrinter,
     iconFilterHl,
     iconFileXcel,
     iconImportant,
