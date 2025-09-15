@@ -166,7 +166,6 @@ export default makeStyles((theme) => ({
         '& li':{
             fontSize:14,
             fontWeight:400,
-            fontFamily:'Roboto',
         },
         '& span':{
             fontSize:'unset !important'

@@ -16,7 +16,7 @@ export default makeStyles((theme)=>({
         alignItems:'center',
         '& input': {
             '&::placeholder': {
-                color: '#646464 !important', fontStyle: 'normal', fontFamily: 'Roboto'
+                color: '#646464 !important', fontStyle: 'normal'
             }
         }
     },

@@ -112,7 +112,6 @@ export default makeStyles((theme) => ({
         background: '#EAEBEE',
         border: '1px dashed #E3E3E3',
         '& .MuiTableCell-root': {
-            fontFamily: 'Roboto',
             color: '#222222',
             fontWeight: 500,
             fontSize: 14,

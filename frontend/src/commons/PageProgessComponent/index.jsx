@@ -13,7 +13,6 @@ const PageProgessComponent = () => {
             }}
         >
             <Typography style={{
-                fontFamily: 'Roboto',
                 fontWeight: 600,
                 fontSize: 40,
                 lineHeight: "47px",
