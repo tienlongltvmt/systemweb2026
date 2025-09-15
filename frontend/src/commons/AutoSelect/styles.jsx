@@ -24,7 +24,7 @@ export default makeStyles((theme) => ({
         },
         '& .MuiSelect-select': {
             fontSize: '0.875rem !important',
-            fontFamily: 'Roboto !important',
+            fontFamily: 'Inter !important',
             fontWeight: '400 !important',
         },
         '& .MuiAutocomplete-inputRoot .MuiAutocomplete-input': {

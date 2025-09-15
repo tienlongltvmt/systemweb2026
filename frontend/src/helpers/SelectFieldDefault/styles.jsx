@@ -36,7 +36,7 @@ export default makeStyles((theme) => ({
     titleVertical: {
         color: '#646464',
         fontStyle: 'normal',
-        fontFamily: 'Roboto',
+        fontFamily: 'Inter',
     },
     required: {
         color: colors.pink,

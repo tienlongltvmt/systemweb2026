@@ -30,7 +30,7 @@ const Theme = createTheme ({
     },
     typography: {
         fontFamily: [
-          'Roboto'
+          'Inter'
         ].join(','),
         fontSize: 14,
         overflow: 'hidden',
