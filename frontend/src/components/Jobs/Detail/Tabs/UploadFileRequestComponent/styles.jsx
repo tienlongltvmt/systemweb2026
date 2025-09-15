@@ -2,7 +2,6 @@ import { makeStyles } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
 
 const text = {
-    fontFamily: 'Roboto',
     fontWeight: '400',
     fontSize: 12,
     lineHeight: '14px',
@@ -43,7 +42,6 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         lineHeight: '14px',
         color: ' #343434',
-        fontFamily: 'Roboto',
         position: 'relative',
         '&::before': {
             content: '""',
@@ -80,7 +78,6 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         color: '#343434',
         fontWeight: 500,
-        fontFamily: 'Roboto',
         background: '#007FFF',
         borderRadius: 8,
         width: 100,
@@ -94,7 +91,6 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         color: '#711500',
         fontWeight: 500,
-        fontFamily: 'Roboto',
         background: '#F9D4CC',
         borderRadius: 8,
         width: 79,
@@ -173,13 +169,11 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         lineHeight: '20px',
         color: '#FF0000',
-        fontFamily: 'Roboto',
     },
     textErr:{
         fontSize: 12,
         lineHeight: '20px',
         color: '#FF0000',
-        fontFamily: 'Roboto',
         marginTop:8,
     },
     rootError:{
@@ -219,14 +213,12 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         fontWeight: 500,
         color: '#343434',
-        fontFamily: 'Roboto',
         padding:'8px 16px',
         '&:hover':{
             background: '#D8D8D8',
         }
     },
     titleListFile:{
-        fontFamily: 'Roboto',
         fontWeight: 700,
         fontSize: 14,
         lineHeight:'20px',
@@ -243,7 +235,6 @@ export default makeStyles((theme) => ({
         cursor: 'pointer'
     },
     titleBoxFile:{
-        fontFamily: 'Roboto',
         fontWeight: 700,
         fontSize: 14,
         lineHeight:'20px',

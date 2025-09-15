@@ -303,7 +303,6 @@ const Tabs = (props, ref) => {
                     alignItems: "center",
                     justifyContent: "center",
                     flexDirection: "column",
-                    fontFamily: 'Roboto',
                     fontWeight: 500,
                     fontSize: 14,
                     lineHeight: "20px;"

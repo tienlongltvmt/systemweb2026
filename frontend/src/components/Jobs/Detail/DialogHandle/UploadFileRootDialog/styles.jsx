@@ -20,7 +20,6 @@ export default makeStyles((theme) => ({
     },
     checked:{
         "& .MuiTypography-root":{
-            fontFamily: 'Roboto',
             fontWeight: 400,
             fontSize: 14,
             lineHeight: "20px",
@@ -28,7 +27,6 @@ export default makeStyles((theme) => ({
         }
     },
     heading:{
-        fontFamily: 'Roboto',
         fontWeight: 700,
         fontSize: 14,
         lineHeight:"20px",
