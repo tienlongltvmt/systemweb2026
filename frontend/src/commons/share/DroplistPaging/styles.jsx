@@ -15,7 +15,7 @@ export default makeStyles((theme) => ({
         '& .MuiInputBase-root': {
             minHeight: 32,
             '& input::placeholder': {
-                color: '#646464 !important', fontStyle: 'normal', fontFamily: 'Roboto'
+                color: '#646464 !important', fontStyle: 'normal'
             },
             '& .MuiInputBase-input': {
                 textOverflow: 'ellipsis'
@@ -36,7 +36,7 @@ export default makeStyles((theme) => ({
         '& .MuiInputBase-root': {
             minHeight: 32,
             '& input::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#646464', fontStyle: 'normal'
             },
             '& .MuiInputBase-input': {
                 textOverflow: 'ellipsis'
@@ -58,7 +58,7 @@ export default makeStyles((theme) => ({
         '& .MuiInputBase-root': {
             minHeight: 32,
             '& input::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#646464', fontStyle: 'normal'
             },
             '& .MuiInputBase-input': {
                 textOverflow: 'ellipsis'

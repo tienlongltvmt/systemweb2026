@@ -10,7 +10,6 @@
 }
 .head_diagram {
     span {
-        font-family: 'Roboto';
         font-size: 14px;
         font-weight: 600;
         color: #343434;
@@ -31,7 +30,6 @@ body {
     .level-title-self {
         cursor: pointer;
         user-select: none;
-        font-family: 'Roboto';
         font-weight: 600;
         font-size: 16px;
         line-height: 19px;
@@ -42,14 +40,12 @@ body {
     }
     .sub-info-title {
         padding: 20px 0 0 5px;
-        font-family: 'Roboto';
         font-weight: 400;
         font-size: 14px;
     }
     .sub-info-title-total {
         padding: 10px 0 0 5px;
         margin-top: 10px;
-        font-family: 'Roboto';
         font-weight: 600;
         font-size: 14px;
         border-top: 1px solid #F4F4F4
@@ -72,7 +68,6 @@ $primary-color: #bada55;
         align-items: center;
 
         .treeview_title {
-            font-family: 'Roboto';
             font-style: normal;
             font-weight: 700;
             font-size: 14px;
@@ -251,7 +246,6 @@ $primary-color: #bada55;
         cursor: pointer;
         padding-bottom:5px;
         user-select: none;
-        font-family: 'Roboto';
         font-weight: 600;
         font-size: 16px;
         color: #222222; 
@@ -264,7 +258,6 @@ $primary-color: #bada55;
         cursor: pointer;
         padding-bottom:5px;
         user-select: none;
-        font-family: 'Roboto';
         font-weight: 600;
         font-size: 16px;
         line-height: 19px;
@@ -274,7 +267,6 @@ $primary-color: #bada55;
         }
     }
     .sub-title {
-        font-family: 'Roboto';
         font-weight: 400;
         font-size: 12px;
         line-height: 14px;

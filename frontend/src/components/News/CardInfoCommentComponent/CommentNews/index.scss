@@ -1,6 +1,4 @@
-html {
-    font-family: 'Roboto';
-}
+
 .news-comment {
     display: flex;
     flex-direction: column;
@@ -10,7 +8,6 @@ html {
         z-index: 10000;
     }
     .more-comments {
-        font-family: 'Roboto';
         font-style: normal;
         color: #ffb300;
         cursor: pointer;
@@ -125,7 +122,6 @@ html {
                 }
             }
             .title {
-                font-family: 'Roboto';
                 font-style: normal;
                 font-weight: 600;
                 font-size: 16px;
@@ -151,7 +147,6 @@ html {
                 display: flex;
                 gap: 16px;
                 .position {
-                    font-family: 'Roboto';
                     font-style: normal;
                     font-weight: 400;
                     font-size: 12px;
@@ -163,7 +158,6 @@ html {
                     }
                 }
                 .text-comment {
-                    font-family: 'Roboto';
                     font-style: normal;
                     font-weight: 400;
                     font-size: 14px;
@@ -184,7 +178,6 @@ html {
                 gap: 12px;
                 margin-top: 2px;
                 .reply {
-                    font-family: 'Roboto';
                     font-weight: 400;
                     font-size: 14px;
                     line-height: 20px;
@@ -192,7 +185,6 @@ html {
                     color: var(--Brand-Second-C1000, #005faf);
                 }
                 .time-line {
-                    font-family: 'Roboto';
                     font-style: normal;
                     font-weight: 400;
                     font-size: 12px;
@@ -203,7 +195,6 @@ html {
             .info-reply {
                 display: flex;
                 align-items: center;
-                font-family: 'Roboto';
                 font-style: normal;
                 font-weight: 500;
                 font-size: 14px;
@@ -246,7 +237,6 @@ html {
                     line-height: 19px;
                     font-style: normal;
                     color: #646464;
-                    font-size: 'Roboto';
                 }
             }
         }

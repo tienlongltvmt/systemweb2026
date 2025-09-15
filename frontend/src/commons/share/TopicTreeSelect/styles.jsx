@@ -20,7 +20,6 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: '#646464',
                     fontStyle: 'normal',
-                    fontFamily: 'Roboto',
                 },
             },
         },

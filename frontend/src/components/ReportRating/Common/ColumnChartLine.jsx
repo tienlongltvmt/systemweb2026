@@ -70,7 +70,6 @@ const ColumnChartLine = (props) => {
             label: {
                 style: {
                     width: 100,
-                    fontFamily: 'Roboto',
                     fontSize: 12,
                     fontWeight: 500,
                     fill: '#000000',

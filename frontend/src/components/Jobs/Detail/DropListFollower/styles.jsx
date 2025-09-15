@@ -31,7 +31,6 @@ export default makeStyles((theme) => ({
         }
     },
     count:{
-        fontFamily: 'Roboto',
         fontStyle: "normal;",
         fontWeight: "700",
         fontSize: "12px;",
@@ -42,7 +41,6 @@ export default makeStyles((theme) => ({
         padding: "8px 12px !important",
         gap:6.5,
         "& .MuiTypography-root":{
-            fontFamily: 'Roboto',
             fontStyle: "normal;",
             fontWeight: "500;",
             fontSize: "14px;",

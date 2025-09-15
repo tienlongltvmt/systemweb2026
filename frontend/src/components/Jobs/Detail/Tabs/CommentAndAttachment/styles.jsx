@@ -166,7 +166,6 @@ export default makeStyles((theme) => ({
         '& li':{
             fontSize:14,
             fontWeight:400,
-            fontFamily:'Roboto',
         },
         '& span':{
             fontSize:'unset !important'
@@ -248,7 +247,6 @@ export default makeStyles((theme) => ({
         marginLeft:48,        
     },
     reply:{
-        fontFamily: 'Roboto',
         fontWeight: 500,
         fontSize: 12,
         lineHeight: "14px",
@@ -256,7 +254,6 @@ export default makeStyles((theme) => ({
         cursor: "pointer",
     },
     timeReply :{
-        fontFamily: 'Roboto',
         fontWeight: 400,
         fontSize: 12,
         lineHeight: "14px",
@@ -311,7 +308,6 @@ export default makeStyles((theme) => ({
         color: "#007FFF",
     },
     TextDropList:{
-        fontFamily: 'Roboto',
         fontStyle: "normal;",
         fontWeight: "400",
         fontSize: "12px;",

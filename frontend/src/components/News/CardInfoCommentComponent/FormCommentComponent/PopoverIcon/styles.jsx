@@ -28,7 +28,6 @@ export default makeStyles((theme) => ({
         
     },
     title:{
-        fontFamily: "Roboto",
         fontStyle: "normal",
         fontWeight: 500,
         fontSize: 14,
