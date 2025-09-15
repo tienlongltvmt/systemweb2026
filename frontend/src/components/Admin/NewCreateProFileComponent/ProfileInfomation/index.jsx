@@ -273,7 +273,6 @@ const ProfileInfomation = (props) => {
                 short_name,
                 fund_lines,
             } = processWork;
-            console.log('processWork, ', processWork);
 
             const detailUser = convertObjectValue(user_id, true);
             const detailDepartment = convertObjectValue(assign_department_id, true);

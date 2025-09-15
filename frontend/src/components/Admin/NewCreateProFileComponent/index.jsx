@@ -1201,11 +1201,9 @@ function NewCreateProFile(props) {
                                                             ? 'Hoạt động'
                                                             : 'Đã đóng'}
                                                     </Typography>
-
                                                     <span
                                                         className={`${classes.eLine} e-line`}
                                                     ></span>
-
                                                     <Typography
                                                         className={classes.headingNameRequest}
                                                     >
@@ -1218,26 +1216,21 @@ function NewCreateProFile(props) {
                                                             </>
                                                         )}
                                                     </Typography>
-
-                                                    <span
+                                                    {/* <span
                                                         className={`${classes.eLine} e-line`}
                                                     ></span>
-
                                                     <Box
                                                         className={`${classes.wrapLollower} wrap-follower`}
                                                     >
                                                         <Box
                                                             className={`${classes.wrapAvatar} wrap-avatar`}
-                                                        >
-                                                            {/* coding */}
-                                                        </Box>
-                                                        {console.log('dataDetail, ', dataDetail)}
+                                                        > coding</Box>
                                                         <Typography
                                                             className={classes.textFollower}
                                                         >
                                                             5 người theo dõi
                                                         </Typography>
-                                                    </Box>
+                                                    </Box> */}
                                                 </Box>
                                             ) : (
                                                 <Box className={classes.rootStatus}>
@@ -1265,8 +1258,8 @@ function NewCreateProFile(props) {
                                 </Box>
                             </Box>
                         </Box>
-
-                        <Box
+                        {/* đẻ tạm đây có khả năng lại phải dùng */}
+                        {/* <Box
                             className={`${classes.wRight} w-righteft`}
                             style={{
                                 display: 'flex',
@@ -1293,7 +1286,7 @@ function NewCreateProFile(props) {
                                 textColor='#ffff'
                                 children='Luồng xử lý'
                             />
-                        </Box>
+                        </Box> */}
                     </Box>
 
                     <Box
@@ -1370,44 +1363,53 @@ function NewCreateProFile(props) {
                                     )} */}
                                 </CollapseTaskComponent>
 
-                                <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                                {typePage === 'schedule' && (
+                                    <>
+                                        <Divider
+                                            style={{ marginTop: '40px', marginBottom: '40px' }}
+                                        />
 
-                                <CollapseTaskComponent
-                                    title={t('cong_viec_dinh_ky')}
-                                    defaultShow={true}
-                                    newCmsFunc={true}
-                                    style={{ marginTop: '50px' }}
-                                >
-                                    <Grid item container style={{ marginTop: '16px' }}>
-                                        <Grid md={4} xs={12}>
-                                            <Box className={classes.boxSelect}>
-                                                <TypographyCustom
-                                                    title={t('tan_suat')}
-                                                    content={t(
-                                                        listTimeDuration[getValues('frequency')]
-                                                    )}
-                                                />
-                                            </Box>
-                                        </Grid>
-                                        <Grid md={4} xs={12}>
-                                            <Box className={classes.boxSelect}>
-                                                <TypographyCustom
-                                                    title={t('hieu_luc')}
-                                                    content={`${convertTimeStampLocalToUTC(
-                                                        getValues('start_date'),
-                                                        'DD/MM/YYYY'
-                                                    )} - ${convertTimeStampLocalToUTC(
-                                                        getValues('end_date'),
-                                                        'DD/MM/YYYY'
-                                                    )}`}
-                                                />
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </CollapseTaskComponent>
+                                        <CollapseTaskComponent
+                                            title={t('cong_viec_dinh_ky')}
+                                            defaultShow={true}
+                                            newCmsFunc={true}
+                                            style={{ marginTop: '50px' }}
+                                        >
+                                            <Grid item container style={{ marginTop: '16px' }}>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('tan_suat')}
+                                                            content={t(
+                                                                listTimeDuration[
+                                                                    getValues('frequency')
+                                                                ]
+                                                            )}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('hieu_luc')}
+                                                            content={`${convertTimeStampLocalToUTC(
+                                                                getValues('start_date'),
+                                                                'DD/MM/YYYY'
+                                                            )} - ${convertTimeStampLocalToUTC(
+                                                                getValues('end_date'),
+                                                                'DD/MM/YYYY'
+                                                            )}`}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                            </Grid>
+                                        </CollapseTaskComponent>
 
-                                <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-
+                                        <Divider
+                                            style={{ marginTop: '40px', marginBottom: '40px' }}
+                                        />
+                                    </>
+                                )}
                                 {/* thông tin khác */}
                                 {typePage !== 'schedule' && (
                                     <OtherInformation
@@ -1479,6 +1481,7 @@ function NewCreateProFile(props) {
                                     onClickSearchStaff={onClickSearchStaff}
                                     createGroupChat={createGroupChat}
                                     watch={watch}
+                                    dataDetail={dataDetail}
                                 />
                             </Box>
                         </Box>

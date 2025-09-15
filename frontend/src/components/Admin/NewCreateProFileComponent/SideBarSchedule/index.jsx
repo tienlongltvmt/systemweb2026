@@ -1,11 +1,10 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@material-ui/core';
-import ImpactComponent from './impactComponent';
+import ImpactComponent from '@newCommon/ImpactComponent';
 
 const SideBarSchedule = ({ dataDetail }) => {
     const { t } = useTranslation();
-    console.log('dataDetail, ', dataDetail);
 
     return (
         <Box className=''>
@@ -24,7 +23,11 @@ const SideBarSchedule = ({ dataDetail }) => {
                 <Typography style={{ fontWeight: 400, fontSize: '14x', color: '#64768B' }}>
                     {t('phan_loai_thong_tin')}
                 </Typography>
-                <ImpactComponent type='3' password='khanh ne' />
+                <ImpactComponent
+                    type={dataDetail?.default_impact}
+                    password={dataDetail?.request_password}
+                    isShowPasswordArea
+                />
             </Box>
         </Box>
     );

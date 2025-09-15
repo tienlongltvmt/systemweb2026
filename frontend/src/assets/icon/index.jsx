@@ -347,8 +347,10 @@ import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
 import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
+import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
 
 const icons = {
+    DownloadMinimalistic,
     shieldKeyhole,
     iconPrinter,
     iconFilterHl,

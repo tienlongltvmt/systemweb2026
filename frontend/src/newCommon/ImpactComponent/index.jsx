@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { Box, Typography } from '@material-ui/core';
 import icons from '@assets/icon';
 //
-const ImpactComponent = ({ type, password = '' }) => {
+const ImpactComponent = ({ type, password = '', isShowPasswordArea = false }) => {
     const [hidePassword, setHidePassword] = useState(true);
     const { t } = useTranslation();
     const typeImpact = Number(type) || 1;
-    console.log('type, ', type);
 
     const listImpact = {
         1: 'Thường',
@@ -51,7 +50,9 @@ const ImpactComponent = ({ type, password = '' }) => {
                     {listImpact[typeImpact]}
                 </Typography>
             </Box>
-            {type === '3' && (
+
+            {/* type rất quan trọng */}
+            {type === '3' && isShowPasswordArea && (
                 <Box
                     style={{
                         display: 'flex',
