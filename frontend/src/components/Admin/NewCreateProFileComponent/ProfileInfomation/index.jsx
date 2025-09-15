@@ -29,6 +29,8 @@ import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Additional from '../Additional';
 import { useGetSUser } from '@hook/useGetSUser';
+import TypographyCustom from '../TypographyCustom';
+import Divider from '@newCommon/Divider';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -174,26 +176,45 @@ const ProfileInfomation = (props) => {
     }, [processWork, listAttribute]);
 
     useEffect(() => {
-        if (dataDetail && typePage === 'schedule') {
-            if (!_.isEmpty(dataDetail)) {
-                setValue('service_id', convertDataOptionTrueFormat(dataDetail.service));
-                setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type));
-                setValue('category_id', convertDataOptionTrueFormat(dataDetail.category));
-                setValue(
-                    'partner_department_id1',
-                    convertDataOptionTrueFormat(dataDetail.department)
-                );
-                dataDetail.attributes.map((item, index) => {
-                    setValue(
-                        `attributes.${index}.attribute`,
-                        convertDataOptionTrueFormat(
-                            item?.attribute_value ? item?.attribute_value : item
-                        )
-                    );
-                });
-            }
+        if (typePage === 'schedule' && dataDetail && !_.isEmpty(dataDetail)) {
+            setValue('service_id', convertDataOptionTrueFormat(dataDetail.service), {
+                shouldDirty: false,
+                shouldValidate: false,
+                shouldTouch: false,
+            }); // shouldDirty, shouldValidate, shouldTouch tránh trigger validate/dirtiness không cần thiết
+            setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type), {
+                shouldDirty: false,
+                shouldValidate: false,
+                shouldTouch: false,
+            });
+            setValue('category_id', convertDataOptionTrueFormat(dataDetail.category), {
+                shouldDirty: false,
+                shouldValidate: false,
+                shouldTouch: false,
+            });
+            setValue('partner_department_id1', convertDataOptionTrueFormat(dataDetail.department), {
+                shouldDirty: false,
+                shouldValidate: false,
+                shouldTouch: false,
+            });
+            const attrs = Array.isArray(dataDetail.attributes)
+                ? dataDetail.attributes.map((item) => ({
+                      attribute: convertDataOptionTrueFormat(
+                          item?.attribute_value ? item?.attribute_value : item
+                      ),
+                  }))
+                : [];
+            setValue('attributes', attrs, {
+                shouldDirty: false,
+                shouldValidate: false,
+                shouldTouch: false,
+            });
+
+            setValue('frequency', dataDetail.type);
+            setValue('start_date', dataDetail.start_date);
+            setValue('end_date', dataDetail.end_date);
         }
-    }, [dataDetail, typePage, listServiceOption]);
+    }, [dataDetail, typePage]);
 
     const handleSetDetailValue = (data) => {
         const {
@@ -649,141 +670,213 @@ const ProfileInfomation = (props) => {
         <Box className={classes.root}>
             {/* <Typography className={classes.heading}>Thông tin hồ sơ</Typography> */}
             <Grid item container className={classes.listInfomation}>
-                <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <SelectFieldDefault
-                            require
-                            placeholder={t('chon_nhom_chuc_nang')}
-                            label={t('nhom_chuc_nang')}
-                            handleChange={handleChangeService}
-                            onChangeSearch={_.debounce(onChangeSearch, 100)}
-                            isSearching={isSearching}
-                            control={control}
-                            dataOption={isSearching ? [] : listConvertDataSearchService}
-                            name='service_id'
-                            error={_.get(errors, 'service_id', '')}
-                            isDisable={isReadOnly}
-                            id='service_id'
-                            styles={{
-                                control: (base, state) => ({
-                                    ...base,
-                                    marginTop: 12,
-                                    borderRadius: 8,
-                                    minHeight: 40,
-                                }),
-                            }}
-                        />
-                    </Box>
-                </Grid>
-                <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <NewTopicTreeSelect
-                            require
-                            handleChange={handleChangeType}
-                            control={control}
-                            readOnly={!getValues('service_id')?.value}
-                            serviceId={watch('service_id')}
-                            name='type_id'
-                            id='type_id'
-                            typeMenu={'cms'}
-                            error={_.get(errors, 'type_id', '')}
-                            isDisable={isReadOnly}
-                            textFieldStyle={{
-                                marginTop: 12,
-                                minHeight: 40,
-                                height: 40,
-                                padding: '4px 0px 7px 15px',
-                            }}
-                        />
-                    </Box>
-                </Grid>
-                <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <SelectFieldDefault
-                            require
-                            placeholder={t('chon_loai_cong_viec')}
-                            label={t('loai_cong_viec')}
-                            control={control}
-                            readOnly={getValues('type_id')?.value ? false : true}
-                            handleChange={(event) =>
-                                handleChangeFilterProfile('category_id', event)
-                            }
-                            onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            isSearching={isSearching}
-                            dataOption={isSearching ? [] : listConvertDataSearchCategory}
-                            name='category_id'
-                            error={_.get(errors, 'category_id', '')}
-                            isDisable={isReadOnly}
-                            id='category_id'
-                            styles={{
-                                control: (base, state) => ({
-                                    ...base,
-                                    marginTop: 12,
-                                    borderRadius: 8,
-                                    minHeight: 40,
-                                }),
-                            }}
-                        />
-                    </Box>
-                </Grid>
+                {typePage === 'schedule' ? (
+                    <>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('nhom_chuc_nang1')}
+                                    content={getValues('service_id')?.label}
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('chuc_nang_nhiem_vu1')}
+                                    content={getValues('type_id')?.label}
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('loai_cong_viec')}
+                                    content={getValues('category_id')?.label}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
+                ) : (
+                    <>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <SelectFieldDefault
+                                    require
+                                    placeholder={t('chon_nhom_chuc_nang')}
+                                    label={t('nhom_chuc_nang')}
+                                    handleChange={handleChangeService}
+                                    onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                    isSearching={isSearching}
+                                    control={control}
+                                    dataOption={isSearching ? [] : listConvertDataSearchService}
+                                    name='service_id'
+                                    error={_.get(errors, 'service_id', '')}
+                                    isDisable={isReadOnly}
+                                    id='service_id'
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40,
+                                        }),
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <NewTopicTreeSelect
+                                    require
+                                    handleChange={handleChangeType}
+                                    control={control}
+                                    readOnly={!getValues('service_id')?.value}
+                                    serviceId={watch('service_id')}
+                                    name='type_id'
+                                    id='type_id'
+                                    typeMenu={'cms'}
+                                    error={_.get(errors, 'type_id', '')}
+                                    isDisable={isReadOnly}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        height: 40,
+                                        padding: '4px 0px 7px 15px',
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <SelectFieldDefault
+                                    require
+                                    placeholder={t('chon_loai_cong_viec')}
+                                    label={t('loai_cong_viec')}
+                                    control={control}
+                                    readOnly={getValues('type_id')?.value ? false : true}
+                                    handleChange={(event) =>
+                                        handleChangeFilterProfile('category_id', event)
+                                    }
+                                    onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                    isSearching={isSearching}
+                                    dataOption={isSearching ? [] : listConvertDataSearchCategory}
+                                    name='category_id'
+                                    error={_.get(errors, 'category_id', '')}
+                                    isDisable={isReadOnly}
+                                    id='category_id'
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40,
+                                        }),
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
+                )}
             </Grid>
 
             {/* new field for cms has not workflow */}
             <Grid item container className={classes.listInfomationAttributes}>
-                <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <SelectFieldDefault
-                            // require
-                            placeholder={t('loai_ho_so_place')}
-                            label={t('loai_ho_so')}
-                            control={control}
-                            readOnly={false}
-                            handleChange={handleChangeDocument}
-                            onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            dataOption={listDocumentTypeConfig}
-                            name='document_type_id'
-                            error={_.get(errors, 'document_type_id', '')}
-                            id='document_type_id'
-                            styles={{
-                                control: (base, state) => ({
-                                    ...base,
-                                    marginTop: 12,
-                                    borderRadius: 8,
-                                    minHeight: 40,
-                                }),
-                            }}
-                            value={getValues('document_type_id')}
-                        />
-                    </Box>
-                </Grid>
-
-                <Grid md={4} xs={12}>
-                    <Additional
-                        fullWidth={true}
-                        control={control}
-                        handleChangeFilterProfile={handleChangeFilterProfile}
-                        setValue={setValue}
-                        state={state}
-                    />
-                </Grid>
-
-                <Grid md={4} xs={12}>
-                    <Box className={classes.boxSelect}>
-                        <ProjectTreeSelect
-                            control={control}
-                            // value={watch(`project_id`)}
-                            handleChange={handleChangeProject}
-                            is_check_cms={true}
-                            active={true}
-                            textFieldStyle={{
-                                marginTop: 12,
-                                minHeight: 40,
-                                height: 40,
-                                padding: '4px 0px 7px 15px',
+                {typePage === 'schedule' ? (
+                    <>
+                        <Divider
+                            style={{
+                                borderTop: '1px dashed #e3e3e3',
+                                borderBottom: 'none', // đảm bảo chỉ có top border
+                                opacity: 1,
+                                marginBottom: '20px',
                             }}
                         />
-                    </Box>
-                </Grid>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('loai_ho_so')}
+                                    content={getValues('document_type_id')?.label}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('phong_ban_trinh')}
+                                    content={getValues('partner_department_id1')?.label}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <TypographyCustom
+                                    title={t('du_an')}
+                                    content={getValues('project_id')?.label}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
+                ) : (
+                    <>
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <SelectFieldDefault
+                                    // require
+                                    placeholder={t('loai_ho_so_place')}
+                                    label={t('loai_ho_so')}
+                                    control={control}
+                                    readOnly={false}
+                                    handleChange={handleChangeDocument}
+                                    onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                    dataOption={listDocumentTypeConfig}
+                                    name='document_type_id'
+                                    error={_.get(errors, 'document_type_id', '')}
+                                    id='document_type_id'
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40,
+                                        }),
+                                    }}
+                                    value={getValues('document_type_id')}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid md={4} xs={12}>
+                            <Additional
+                                fullWidth={true}
+                                control={control}
+                                handleChangeFilterProfile={handleChangeFilterProfile}
+                                setValue={setValue}
+                                state={state}
+                            />
+                        </Grid>
+
+                        <Grid md={4} xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <ProjectTreeSelect
+                                    control={control}
+                                    // value={watch(`project_id`)}
+                                    handleChange={handleChangeProject}
+                                    is_check_cms={true}
+                                    active={true}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        height: 40,
+                                        padding: '4px 0px 7px 15px',
+                                    }}
+                                />
+                            </Box>
+                        </Grid>
+                    </>
+                )}
             </Grid>
         </Box>
     );

@@ -24,6 +24,7 @@ const Button = ({
     height,
     type = 'button',
     backgroundColor,
+    style = {},
 }) => {
     const isIconOnly = !!icon && !children;
 
@@ -39,14 +40,15 @@ const Button = ({
             )}
             style={{
                 color: textColor,
-                width: width,
-                backgroundColor: backgroundColor,
-                height: height,
+                width,
+                backgroundColor,
+                height,
+                ...style,
             }}
             disabled={disabled}
             onClick={onClick || (() => {})}
         >
-            {icon && iconPosition === 'left' && <span className='btn__icon'>{icon}</span>}
+            {icon && iconPosition === 'left' && <img className='btn__icon' src={icon} />}
             {children && <span className='btn__text'>{children}</span>}
             {icon && iconPosition === 'right' && <span className='btn__icon'>{icon}</span>}
         </button>
