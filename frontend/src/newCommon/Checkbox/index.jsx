@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
 import CheckIcon from '@material-ui/icons/Check';
-import { Box, Checkbox as DefaultCheckbox, makeStyles } from '@material-ui/core';
+import { Box, Checkbox as DefaultCheckbox, makeStyles, Typography } from '@material-ui/core';
 
-const Checkbox = ({ checked, onChange, ...rest }) => {
+const Checkbox = ({ 
+    checked, 
+    onChange, 
+    label, 
+    showLabel = true,
+    labelStyle = {},
+    containerStyle = {},
+    ...rest 
+}) => {
     const onChecked = (e) => {
         onChange && onChange(e);
     };
@@ -43,14 +51,32 @@ const Checkbox = ({ checked, onChange, ...rest }) => {
     );
 
     return (
-        <DefaultCheckbox
-            color='default'
-            icon={<CustomUncheckedIcon />}
-            checkedIcon={<CustomCheckedIcon />}
-            checked={checked}
-            onChange={onChecked}
-            {...rest}
-        />
+        <Box 
+            display="flex" 
+            alignItems="center" 
+            style={containerStyle}
+        >
+            <DefaultCheckbox
+                color='default'
+                icon={<CustomUncheckedIcon />}
+                checkedIcon={<CustomCheckedIcon />}
+                checked={checked}
+                onChange={onChecked}
+                {...rest}
+            />
+            {showLabel && label && (
+                <Typography 
+                    style={{
+                        fontSize: '14px',
+                        color: '#151515',
+                        marginLeft: '8px',
+                        ...labelStyle
+                    }}
+                >
+                    {label}
+                </Typography>
+            )}
+        </Box>
     );
 };
 

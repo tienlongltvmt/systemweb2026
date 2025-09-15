@@ -357,6 +357,7 @@ import iconPlusBlue from '@assets/icon/plus-blue.svg'
 import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
+import iconClose2 from '@assets/icon/close2.svg'
 
 const icons = {
     DownloadMinimalistic,
@@ -377,6 +378,7 @@ const icons = {
     trashBinMini,
     pen2,
     iconPlusBlue,
+    iconClose2,
     
     bgDetailVideo,
     newCloseBtn,

@@ -2,17 +2,20 @@
     font-size: 24px;
     font-weight: 600;
     color: #151515;
-    margin: 0 0 22px 0;
+    margin: 0;
 }
 
 .filter-versions {
     max-width: 833px;
     width: 100%;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 24px;
-    align-items: start;
-    margin-bottom: 20px;
+    .wrapper-filter {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 24px;
+        align-items: start;
+        margin-bottom: 20px;
+    }
     
     // Override InputSearchComponent height từ 36px lên 40px chỉ khi disabled
     .MuiFormControl-root:has(.Mui-disabled),
@@ -66,6 +69,12 @@
         display: flex;
         gap: 20px;
         overflow-x: hidden;
+        @media (max-width: 1280px) {
+            flex-direction: column;
+            .yearly-goal {
+                width: 100% !important;
+            }
+        }
     }
 
     .yearly-goal {
@@ -92,8 +101,7 @@
             height: 100%;
             .month-item {
                 padding: 0 12px;
-                border-top-left-radius: 8px;
-                border-top-right-radius: 8px;
+                border-radius: 8px;
                 &:not(:last-child) {
                     border-right: 1px solid #ddd;
                 }

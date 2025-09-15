@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
+import { useHistory } from 'react-router-dom';
 import FilterTargetList from './FilterTargetList';
 import ActionTargetList from './ActionTargetList';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
@@ -7,6 +8,7 @@ import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 import './index.scss';
 
@@ -177,6 +179,8 @@ const dataSource = [
 ];
 
 export default function TargetList() {
+    const history = useHistory();
+    
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -204,7 +208,9 @@ export default function TargetList() {
     };
 
     const handAddNew = () => {
-        console.log('handAddNew');
+        history.push({
+            pathname: PATH_ROUTE.createTarget,
+        });
     };
 
     const handExportExcell = () => {
@@ -216,7 +222,10 @@ export default function TargetList() {
     };
 
     const handleClickRow = (id) => {
-        console.log('ID row', id)
+        history.push({
+            pathname: PATH_ROUTE.createTarget,
+            state: { targetId: id },
+        });
     }
 
     return (

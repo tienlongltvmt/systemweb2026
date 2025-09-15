@@ -8,7 +8,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 export default function FilterVersions(props) {
-    const { onSearch } = props;
+    const { onSearch, isDetail } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -18,7 +18,7 @@ export default function FilterVersions(props) {
     });
 
     const currentYear = new Date().getFullYear();
-    const [yearsExperience, setYearsExperience] = useState({
+    const [planningYear, setPlanningYear] = useState({
         value: currentYear.toString(),
         label: currentYear.toString(),
     });
@@ -34,18 +34,18 @@ export default function FilterVersions(props) {
     // Hàm xử lý search khi có thay đổi
     const handleSearch = () => {
         const searchParams = {
-            yearsExperience: yearsExperience,
+            planningYear: planningYear,
             oldVersion: oldVersion,
             codeVersion: codeVersion
         };
-        
+
         console.log('FilterVersions search params:', searchParams);
         onSearch && onSearch(searchParams);
     };
 
-    // Hàm xử lý khi thay đổi yearsExperience
+    // Hàm xử lý khi thay đổi planningYear
     const handleYearsExperienceChange = (selectedOption) => {
-        setYearsExperience(selectedOption);
+        setPlanningYear(selectedOption);
         handleSearch();
     };
 
@@ -57,42 +57,69 @@ export default function FilterVersions(props) {
 
     return (
         <Box className='filter-versions'>
-            <SelectFieldSearch
-                name='yearsExperience'
-                error=''
-                control={control}
-                label='Năm kinh nghiệm'
-                value={yearsExperience}
-                setValue={handleYearsExperienceChange}
-                dataOption={yearsOptions}
-                labelMarginBottom={12}
-            />
+            {
+                isDetail ? (
+                    <Box className='wrapper-filter'>
+                        <Box display={'flex'} flexDirection={'column'} style={{gap: 2}}>
+                            <Typography style={{color: '#151515'}}>Năm kế hoạch</Typography>
+                            <Typography style={{color: '#151515', fontSize: 16, fontWeight: 500}}>2025</Typography>
+                        </Box>
 
-            <SelectFieldSearch
-                name='oldVersion'
-                error=''
-                control={control}
-                label='Version cũ'
-                placeholder='Chọn version'
-                value={oldVersion}
-                setValue={handleOldVersionChange}
-                dataOption={[]}
-                labelMarginBottom={12}
-            />
+                        <Box display={'flex'} flexDirection={'column'} style={{gap: 2}}>
+                            <Typography style={{color: '#151515'}}>Version</Typography>
+                            <Typography style={{color: '#151515', fontSize: 16, fontWeight: 500}}>Version 001</Typography>
+                        </Box>
 
-            <InputSearchComponent
-                name='codeVersion'
-                error=''
-                control={control}
-                title='Mã version'
-                value={codeVersion}
-                setValue={setCodeVersion}
-                dataOption={[]}
-                labelMarginBottom={12}
-                disabled
-                require
-                showSearchIcon={false} 
-            />
+                        <Box display={'flex'} flexDirection={'column'} style={{gap: 2}}>
+                            <Typography style={{color: '#151515'}}>
+                                Mã version
+                                <span style={{color: '#EE0000'}}> *</span>
+                            </Typography>
+                            <Typography style={{color: '#151515', fontSize: 16, fontWeight: 500}}>MT.2025.09.001</Typography>
+                        </Box>
+                    </Box>
+                ) : (
+                    <Box className='wrapper-filter'>
+                        <SelectFieldSearch
+                            name='planningYear'
+                            error=''
+                            control={control}
+                            label='Năm kế hoạch'
+                            value={planningYear}
+                            setValue={handleYearsExperienceChange}
+                            dataOption={yearsOptions}
+                            labelMarginBottom={12}
+                        />
+
+                        <SelectFieldSearch
+                            name='oldVersion'
+                            error=''
+                            control={control}
+                            label='Version cũ'
+                            placeholder='Chọn version'
+                            value={oldVersion}
+                            setValue={handleOldVersionChange}
+                            dataOption={[]}
+                            labelMarginBottom={12}
+                        />
+
+                        <InputSearchComponent
+                            name='codeVersion'
+                            error=''
+                            control={control}
+                            title='Mã version'
+                            value={codeVersion}
+                            setValue={setCodeVersion}
+                            dataOption={[]}
+                            labelMarginBottom={12}
+                            disabled
+                            require
+                            showSearchIcon={false}
+                        />
+                    </Box>
+                )
+            }
+
         </Box>
     );
 }

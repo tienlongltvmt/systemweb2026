@@ -14,14 +14,20 @@ import ButtonContainer from "@commons/Button/ButtonContainer";
 import { Button } from '@mui/material';
 import Checkbox from '@newCommon/Checkbox';
 
+
 export default function MainCreate(props) {
-    const { 
+    const {
         onAddNewTarget, 
         onEditTarget, 
         onDeleteTarget, 
         onApplicableMonth,
         onSearchFunction,
-        onSearchTargetYearly 
+        onSearchTargetYearly,
+        monthlyGoalsData = [],
+        onClearMonthlyData,
+        onLoadTargetMonthlyData,
+        onCreateNewTask,
+        activeFromTargetCode
     } = props;
 
     const {
@@ -36,6 +42,16 @@ export default function MainCreate(props) {
     const [targetYearly, setTargetYearly] = useState('');
     const [formName, setFormName] = useState('');
     const [showFormName, setShowFormName] = useState(true);
+    const [selectedTasks, setSelectedTasks] = useState([]);
+    const [fakeDataMonthly, setFakeDataMonthly] = useState([]);
+    const [listTarget, setListTarget] = useState([]);
+
+    // Clear data khi component mount
+    React.useEffect(() => {
+        setSelectedTasks([]);
+        setFakeDataMonthly([]);
+        setListTarget([]);
+    }, []);
 
     const handleSearch = () => {
         console.log('Searching for:', searchValue);
@@ -67,8 +83,59 @@ export default function MainCreate(props) {
         onApplicableMonth?.(targetId);
     }
 
+    const handleTargetClick = (target) => {
+        console.log('handleTargetClick - target:', target);
+        // Load monthly data của target này (nếu có)
+        onLoadTargetMonthlyData?.(target);
+    }
+
+    const handleCreateNewTask = (monthId) => {
+        console.log('handleCreateNewTask - monthId:', monthId);
+        // Gọi handler để mở modal thêm mới mục tiêu tháng
+        onCreateNewTask?.(monthId);
+    }
+
+    // Preselect target if navigated from list via target code click
+    React.useEffect(() => {
+        if (activeFromTargetCode?.rowId) {
+            setListTarget([{
+                id: String(activeFromTargetCode.rowId),
+                title: `#${activeFromTargetCode.rowId} - Đang chọn từ danh sách`, // tạm để khi gọi handleClickTargetCode ở ChildrenColumns
+                isExistingTarget: true,
+            }]);
+        }
+    }, [activeFromTargetCode]);
+
+    // Không cần handler này nữa vì monthlyGoalsData được truyền từ props
+
     const handleCheckboxChange = (event) => {
         setShowFormName(event.target.checked);
+    }
+
+    // Handler cho TaskList khi click sub item
+    const handleSubItemClick = (subItemId, subItemData) => {
+        console.log('TaskList - Sub item clicked:', subItemId, subItemData);
+        
+        // Tạo task mới
+        const newTask = {
+            id: subItemId,
+            title: subItemData.title,
+            count: subItemData.count
+        };
+        
+        // Replace selectedTasks với task mới (không push)
+        setSelectedTasks([newTask]);
+        
+        // Replace listTarget với target mới (không push)
+        const newTarget = {
+            id: subItemId,
+            title: subItemData.title,
+            isExistingTarget: false // Đánh dấu đây là target mới
+        };
+        setListTarget([newTarget]);
+        
+        // Clear monthly data khi chọn task mới
+        onClearMonthlyData?.();
     }
 
     const handCancel = () => {
@@ -83,37 +150,10 @@ export default function MainCreate(props) {
         console.log('handSave');
     }
 
-    // Fake data để test monthly goals
-    const fakeDataMonthly = [
-        { 
-            id: 1, 
-            title: 'Tháng 1',
-            tasks: [
-                {
-                    id: 1,
-                    title: 'Đảm bảo vận hành hệ thống CNNT'
-                },
-                {
-                    id: 2,
-                    title: 'Hồ sơ mời thầu SUPPER APP'
-                }
-            ]
-        },
-        { id: 2, title: 'Tháng 2' },
-        { id: 3, title: 'Tháng 3' },
-        { id: 4, title: 'Tháng 4' },
-        { id: 5, title: 'Tháng 5' },
-        { id: 6, title: 'Tháng 6' },
-        { id: 7, title: 'Tháng 7' },
-        { id: 8, title: 'Tháng 8' },
-        { id: 9, title: 'Tháng 9' },
-        { id: 10, title: 'Tháng 10' },
-        { id: 11, title: 'Tháng 11' },
-        { id: 12, title: 'Tháng 12' },
-    ];
+    // Sử dụng fakeDataMonthly từ state (được tạo từ TaskList hoặc handApplicableMonth)
 
-    // Tính toán width của yearly-goal
-    const shouldShowMonthly = fakeDataMonthly?.length > 0;
+    // Tính toán width của yearly-goal - chỉ hiển thị khi có tháng được chọn từ modal
+    const shouldShowMonthly = monthlyGoalsData?.length > 0;
     const yearlyGoalWidth = shouldShowMonthly ? '469px' : '100%';
 
     return (
@@ -129,7 +169,7 @@ export default function MainCreate(props) {
                         />
                     </Box>
                     <Box className='list-func'>
-                        <TaskList />
+                        <TaskList onSubItemClick={handleSubItemClick} />
                     </Box>
                 </Box>
 
@@ -149,6 +189,7 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
+                        {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
                         <AddNewTarget
                             handleAddNewTarget={handleAddNewTarget}
                         />
@@ -157,15 +198,17 @@ export default function MainCreate(props) {
                             onEditTarget={handleEditTarget}
                             onDeleteTarget={handleDeleteTarget}
                             onApplicableMonth={handleApplicableMonth}
-                            shouldTruncateText={shouldShowMonthly}
+                            shouldTruncateText={monthlyGoalsData?.length > 0}
+                            listTarget={listTarget}
+                            onTargetClick={handleTargetClick}
                         />
                     </Box>
                     
                     {
-                        fakeDataMonthly?.length > 0 && (
+                        monthlyGoalsData?.length > 0 && (
                             <Box className='monthly-goals'>
                                 <Box className='wrap-month'>
-                                    {fakeDataMonthly.map((item) => (
+                                    {monthlyGoalsData.map((item) => (
                                         <Box 
                                             className='month-item' 
                                             key={item.id}
@@ -186,6 +229,7 @@ export default function MainCreate(props) {
                                                     {item.title}
                                                 </Typography>
                                                 <Button
+                                                    onClick={() => handleCreateNewTask(item.id)}
                                                     style={{
                                                         padding: '0',
                                                         background: 'transparent',
@@ -248,6 +292,7 @@ export default function MainCreate(props) {
                                                                     minWidth: 'unset',
                                                                     textTransform: 'capitalize'
                                                                 }}
+                                                                onClick={() => handleCreateNewTask(item.id)}
                                                             >
                                                                 Tạo ngay
                                                             </Button>
@@ -286,50 +331,85 @@ export default function MainCreate(props) {
                         />
                     )}
                 </Box>
+                    {/* Trường hợp bản nháp */}
+                    <Box className='footer-right'>
+                        <Button
+                            style={{
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize'
+                            }}
+                        >
+                            Đóng
+                        </Button>
 
-                <Box className='footer-right'>
-                    <Button
-                        onClick={handCancel}
-                        style={{
-                            padding: '0',
-                            background: 'transparent',
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                            minWidth: 'unset',
-                            textTransform: 'capitalize'
-                        }}
-                    >
-                        Huỷ
-                    </Button>
+                        <ButtonIconText
+                            // onClick={handEditTarget}
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 24px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF'
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Chỉnh sửa'
+                        />
+                    </Box>
                     
+                    {/* Tạo mới */}
+                    <Box className='footer-right'>
+                        <Button
+                            onClick={handCancel}
+                            style={{
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize'
+                            }}
+                        >
+                            Huỷ
+                        </Button>
+                        
+                        <ButtonIconText
+                            onClick={handSaveDraft}
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 24px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF'
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Lưu nháp'
+                        />
 
-                    <ButtonIconText
-                        onClick={handSaveDraft}
-                        style={{
-                            alignTtems: 'center',
-                            width: 'unset',
-                            height: 'unset',
-                            padding: '9px 24px',
-                            background: 'transparent',
-                            borderRadius: '50px',
-                            border: '1px solid #005FAF'
-                        }}
-                        styleTitle={{
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                        }}
-                        title='Lưu nháp'
-                    />
-
-                    <ButtonContainer
-                        onClick={handSave}
-                        styleTitle={{fontWeight: 600, fontSize: '16px', color: '#fff'}}
-                        style={{ backgroundColor: '#005FAF',  borderRadius: '50px', padding: '10px 24px', height: 'auto',}}
-                        title='Trinh hiệu lực'
-                    />
-                </Box>
+                        <ButtonContainer
+                            onClick={handSave}
+                            styleTitle={{fontWeight: 600, fontSize: '16px', color: '#fff'}}
+                            style={{ backgroundColor: '#005FAF',  borderRadius: '50px', padding: '10px 24px', height: 'auto',}}
+                            title='Trình hiệu lực'
+                        />
+                    </Box>
             </Box>
         </Box>
     );

@@ -753,7 +753,7 @@ export const showTargetStatus = (key) => {
     switch (key) {
         case '0':
             return {
-                label: 'Lưu nháp',
+                label: 'Đang soạn thảo',
                 bgr: '#F6F6F6',
                 color: '#758598',
                 value: '0'

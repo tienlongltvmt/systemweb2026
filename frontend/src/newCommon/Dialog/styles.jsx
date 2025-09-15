@@ -119,7 +119,8 @@ export default makeStyles((theme) => ({
     fontSize: '24px',
     lineHeight: '120%',
     letterSpacing: '0px',
-    color: colors.systemBlack
+    color: colors.systemBlack,
+    fontFamily: 'Inter',
     
   },
   // Responsive
