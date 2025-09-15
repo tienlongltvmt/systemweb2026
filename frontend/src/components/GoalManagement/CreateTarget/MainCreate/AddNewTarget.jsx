@@ -19,17 +19,19 @@ export default function AddNewTarget(props) {
     const [newTarget, setNewTarget] = useState('');
     return (
         <Box className='wrap-add'>
-            <InputSearchComponent
-                name='newTarget'
-                error=''
-                control={control}
-                title='Thêm mục tiêu'
-                placeholder='Thêm mục tiêu năm'
-                value={newTarget}
-                setValue={setNewTarget}
-                labelMarginBottom={8}
-                showSearchIcon={false}
-            />
+            <Box flex={1}>
+                <InputSearchComponent
+                    name='newTarget'
+                    error=''
+                    control={control}
+                    title='Thêm mục tiêu'
+                    placeholder='Thêm mục tiêu năm'
+                    value={newTarget}
+                    setValue={setNewTarget}
+                    labelMarginBottom={8}
+                    showSearchIcon={false}
+                />
+            </Box>
 
             <ButtonContainer
                 onClick={() => handleAddNewTarget(newTarget)}

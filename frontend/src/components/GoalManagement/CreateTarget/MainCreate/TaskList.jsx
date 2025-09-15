@@ -50,13 +50,51 @@ const TaskList = () => {
             title: '[02] Chiến lược - Kế hoạch',
             count: 0,
             children: [
+                
+            ],
+        },
+        {
+            id: '04',
+            title: '[04] Nguồn vốn',
+            count: 0,
+            children: [
+                { id: '04.01', title: '[04.01] Quản lý ngân sách', count: 0 },
+                { id: '04.02', title: '[04.02] Đầu tư tài chính', count: 0 },
+                { id: '04.03', title: '[04.03] Báo cáo tài chính', count: 0 },
+            ],
+        },
+        {
+            id: '05',
+            title: '[02] Chiến lược - Kế hoạch',
+            count: 0,
+            children: [
                 { id: '02.01', title: '[02.01] Lập kế hoạch chiến lược', count: 0 },
                 { id: '02.02', title: '[02.02] Phân tích thị trường', count: 0 },
                 { id: '02.03', title: '[02.03] Đánh giá hiệu quả', count: 0 },
             ],
         },
         {
-            id: '04',
+            id: '06',
+            title: '[04] Nguồn vốn',
+            count: 0,
+            children: [
+                { id: '04.01', title: '[04.01] Quản lý ngân sách', count: 0 },
+                { id: '04.02', title: '[04.02] Đầu tư tài chính', count: 0 },
+                { id: '04.03', title: '[04.03] Báo cáo tài chính', count: 0 },
+            ],
+        },
+        {
+            id: '07',
+            title: '[02] Chiến lược - Kế hoạch',
+            count: 0,
+            children: [
+                { id: '02.01', title: '[02.01] Lập kế hoạch chiến lược', count: 0 },
+                { id: '02.02', title: '[02.02] Phân tích thị trường', count: 0 },
+                { id: '02.03', title: '[02.03] Đánh giá hiệu quả', count: 0 },
+            ],
+        },
+        {
+            id: '08',
             title: '[04] Nguồn vốn',
             count: 0,
             children: [
@@ -87,25 +125,26 @@ const TaskList = () => {
                         </Typography>
                     </Box>
 
-                    {/* Sub Items */}
-                    <Collapse className='collapse-item' in={expandedCategories.includes(category.id)}>
-                        <Box>
-                            {category.children.map((subItem) => (
-                                <Box
-                                    key={subItem.id}
-                                    className={`sub-item ${activeSubItem === subItem.id ? 'active' : ''}`}
-                                    onClick={() => handleSubItemClick(subItem.id)}
-                                >
-                                    <Typography className='sub-item-title'>
-                                        {subItem.title}
-                                    </Typography>
-                                    <Typography className='sub-item-number'>
-                                        {subItem.count}
-                                    </Typography>
-                                </Box>
-                            ))}
-                        </Box>
-                    </Collapse>
+                    {   /* Sub Items */
+                        category?.children?.length > 0 && (
+                            <Collapse className='collapse-item' in={expandedCategories.includes(category.id)}>
+                                {category.children.map((subItem) => (
+                                    <Box
+                                        key={subItem.id}
+                                        className={`sub-item ${activeSubItem === subItem.id ? 'active' : ''}`}
+                                        onClick={() => handleSubItemClick(subItem.id)}
+                                    >
+                                        <Typography className='sub-item-title'>
+                                            {subItem.title}
+                                        </Typography>
+                                        <Typography className='sub-item-number'>
+                                            {subItem.count}
+                                        </Typography>
+                                    </Box>
+                                ))}
+                            </Collapse>
+                        )
+                    }
                 </Box>
             ))}
         </Box>

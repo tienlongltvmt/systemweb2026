@@ -11,6 +11,7 @@ const InputSearchComponent = (props) => {
         showSearchIcon = true, // Mặc định hiển thị icon search
         // custom styles
         labelMarginBottom = 0,
+        style = {},
     } = props;
     const classes = useStyles();
 
@@ -75,6 +76,7 @@ const InputSearchComponent = (props) => {
                                 { [classes.contentInputDisable]: disabled }
                             )
                         }
+                        style={style}
                         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                         InputProps={{
                             disableUnderline: true,

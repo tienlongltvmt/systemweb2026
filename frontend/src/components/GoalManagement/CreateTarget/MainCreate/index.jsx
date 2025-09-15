@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Box } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import {icons} from '@assets/index';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import TaskList from './TaskList';
 import AddNewTarget from './AddNewTarget'
@@ -11,6 +12,7 @@ import InputSearchComponent from "@commons/InputSearchComponent";
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from "@commons/Button/ButtonContainer";
 import { Button } from '@mui/material';
+import Checkbox from '@newCommon/Checkbox';
 
 export default function MainCreate(props) {
     const { 
@@ -33,6 +35,7 @@ export default function MainCreate(props) {
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
     const [formName, setFormName] = useState('');
+    const [showFormName, setShowFormName] = useState(true);
 
     const handleSearch = () => {
         console.log('Searching for:', searchValue);
@@ -64,9 +67,38 @@ export default function MainCreate(props) {
         onApplicableMonth?.(targetId);
     }
 
+    const handleCheckboxChange = (event) => {
+        setShowFormName(event.target.checked);
+    }
+
+    const handCancel = () => {
+        console.log('handCancel');
+    }
+
+    const handSaveDraft = () => {
+        console.log('handSaveDraft');
+    }
+
+    const handSave = () => {
+        console.log('handSave');
+    }
+
     // Fake data để test monthly goals
     const fakeDataMonthly = [
-        { id: 1, title: 'Tháng 1' },
+        { 
+            id: 1, 
+            title: 'Tháng 1',
+            tasks: [
+                {
+                    id: 1,
+                    title: 'Đảm bảo vận hành hệ thống CNNT'
+                },
+                {
+                    id: 2,
+                    title: 'Hồ sơ mời thầu SUPPER APP'
+                }
+            ]
+        },
         { id: 2, title: 'Tháng 2' },
         { id: 3, title: 'Tháng 3' },
         { id: 4, title: 'Tháng 4' },
@@ -78,7 +110,6 @@ export default function MainCreate(props) {
         { id: 10, title: 'Tháng 10' },
         { id: 11, title: 'Tháng 11' },
         { id: 12, title: 'Tháng 12' },
-
     ];
 
     // Tính toán width của yearly-goal
@@ -135,7 +166,96 @@ export default function MainCreate(props) {
                             <Box className='monthly-goals'>
                                 <Box className='wrap-month'>
                                     {fakeDataMonthly.map((item) => (
-                                        <Box className='month-item' key={item.id}>{item.title}</Box>
+                                        <Box 
+                                            className='month-item' 
+                                            key={item.id}
+                                        >
+                                            <Box 
+                                                display={'flex'} 
+                                                alignItems={'center'} 
+                                                justifyContent={'space-between'}
+                                                mb={3}
+                                            >
+                                                <Typography 
+                                                    className='month-title'
+                                                    style={{
+                                                        fontWeight: '500',
+                                                        color: '#151515',
+                                                    }}
+                                                >
+                                                    {item.title}
+                                                </Typography>
+                                                <Button
+                                                    style={{
+                                                        padding: '0',
+                                                        background: 'transparent',
+                                                        color: '#005FAF',
+                                                        fontSize: '14px',
+                                                        fontWeight: '500',
+                                                        minWidth: 'unset',
+                                                        textTransform: 'capitalize'
+                                                    }}
+                                                >
+                                                    <img src={icons?.iconPlusBlue} alt="#" />
+                                                </Button>
+                                            </Box>
+
+                                            {
+                                                item?.tasks?.length ? (
+                                                    <Box 
+                                                        className='tasks'
+                                                        display={'flex'}
+                                                        flexDirection={'column'}
+                                                        style={{
+                                                            gap: '16px',
+                                                            maxHeight: '400px',
+                                                            overflowY: 'auto'
+                                                        }}
+                                                    >
+                                                        {item?.tasks?.map((task) => (
+                                                            <Box 
+                                                                className='task-item' 
+                                                                key={task.id}
+                                                            >
+                                                                <Typography 
+                                                                    className='task-title'
+                                                                    style={{
+                                                                        color: '#000000',
+                                                                    }}
+                                                                >
+                                                                    {task.title}
+                                                                </Typography>
+                                                            </Box>
+                                                        ))}
+                                                    </Box>
+                                                ) : (
+                                                    <Box>
+                                                        <Typography 
+                                                            className='task-title'
+                                                            style={{
+                                                                color: '#677383',
+                                                                fontSize: '12px',
+                                                            }}
+                                                        >
+                                                            Bạn chưa tạo mục tiêu tháng.
+                                                            <Button 
+                                                                style={{
+                                                                    padding: '0',
+                                                                    background: 'transparent',
+                                                                    color: '#005FAF',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: '400',
+                                                                    minWidth: 'unset',
+                                                                    textTransform: 'capitalize'
+                                                                }}
+                                                            >
+                                                                Tạo ngay
+                                                            </Button>
+                                                        </Typography>
+                                                    </Box>
+                                                )
+                                            }
+                                        </Box>
                                     ))}
                                 </Box>
                             </Box>
@@ -145,28 +265,37 @@ export default function MainCreate(props) {
             </Box>
 
             <Box className='zone-bottom'>
-                <Box>
-                    <InputSearchComponent
-                        name='formName'
-                        error=''
-                        control={control}
-                        placeholder='Têm biểu mẫu'
-                        value={formName}
-                        setValue={setFormName}
-                        showSearchIcon={false}
-                        isNoLabel
+                <Box className='footer-left'>
+                    <Checkbox 
+                        checked={showFormName}
+                        onChange={handleCheckboxChange}
                     />
+                    {showFormName && (
+                        <InputSearchComponent
+                            name='formName'
+                            error=''
+                            control={control}
+                            placeholder='Tên biểu mẫu'
+                            value={formName}
+                            setValue={setFormName}
+                            showSearchIcon={false}
+                            isNoLabel
+                            style={{
+                                paddingLeft: '20px',
+                            }}
+                        />
+                    )}
                 </Box>
 
                 <Box className='footer-right'>
                     <Button
-                        // onClick={handExportExcell}
+                        onClick={handCancel}
                         style={{
                             padding: '0',
                             background: 'transparent',
                             color: '#005FAF',
-                            fontSize: '14px',
-                            fontWeight: '500',
+                            fontSize: '16px',
+                            fontWeight: '600',
                             minWidth: 'unset',
                             textTransform: 'capitalize'
                         }}
@@ -176,7 +305,7 @@ export default function MainCreate(props) {
                     
 
                     <ButtonIconText
-                        // onClick={handImportExcel}
+                        onClick={handSaveDraft}
                         style={{
                             alignTtems: 'center',
                             width: 'unset',
@@ -188,15 +317,15 @@ export default function MainCreate(props) {
                         }}
                         styleTitle={{
                             color: '#005FAF',
-                            fontSize: '14px',
-                            fontWeight: '500',
+                            fontSize: '16px',
+                            fontWeight: '600',
                         }}
                         title='Lưu nháp'
                     />
 
                     <ButtonContainer
-                        // onClick={handAddNew}
-                        styleTitle={{fontWeight: 500, fontSize: '14px', color: '#fff'}}
+                        onClick={handSave}
+                        styleTitle={{fontWeight: 600, fontSize: '16px', color: '#fff'}}
                         style={{ backgroundColor: '#005FAF',  borderRadius: '50px', padding: '10px 24px', height: 'auto',}}
                         title='Trinh hiệu lực'
                     />

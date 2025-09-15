@@ -353,6 +353,7 @@ import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
 import iconMenuDots from '@assets/icon/menu-dots.svg';
 import trashBinMini from '@assets/icon/trash-bin-mini.svg'
 import pen2 from '@assets/icon/pen-2.svg'
+import iconPlusBlue from '@assets/icon/plus-blue.svg'
 
 const icons = {
     iconFilterHl,
@@ -369,6 +370,7 @@ const icons = {
     iconMenuDots,
     trashBinMini,
     pen2,
+    iconPlusBlue,
     
     bgDetailVideo,
     newCloseBtn,

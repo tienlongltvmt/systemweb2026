@@ -92,8 +92,13 @@
             height: 100%;
             .month-item {
                 padding: 0 12px;
+                border-top-left-radius: 8px;
+                border-top-right-radius: 8px;
                 &:not(:last-child) {
                     border-right: 1px solid #ddd;
+                }
+                &:hover {
+                    background: #F6F6F6;
                 }
             }
         }
