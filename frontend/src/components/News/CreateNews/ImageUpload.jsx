@@ -272,8 +272,8 @@ export const ImageUpload = (props) => {
 
     // Hàm để lấy tất cả ảnh từ avatar và slideshow
     const getAllImages = () => {
-        const currentAvatar = getValues('avatar');
-        const currentSlideshow = getValues('slideshow') || [];
+        const currentAvatar = getValues('avatar') || avatar || '';
+        const currentSlideshow = getValues('slideshow') || slideshow || [];
         const images = [];
         
         // Thêm avatar nếu có
@@ -304,7 +304,7 @@ export const ImageUpload = (props) => {
     useEffect(() => {
         const images = getAllImages();
         setAllImages(images);
-    }, [disabled, getValues('avatar'), getValues('slideshow')], avatar, slideshow);
+    }, [disabled, getValues('avatar'), getValues('slideshow')]);
 
     useEffect(() => {
         if (avatar) {

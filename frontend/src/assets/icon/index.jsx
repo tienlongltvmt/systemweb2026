@@ -247,6 +247,7 @@ import save_request_request from '@assets/icon/save_request_request.svg';
 import refuse_after_approved_request_request from '@assets/icon/refuse_after_approved_request_request.svg';
 import waiting_done from '@assets/icon/waiting_done.svg';
 import TrashCmsReturn from '@assets/icon/TrashCmsReturn.svg';
+import NewUIClose from '@assets/icon/newUIClose.svg';
 import EmptyListReturn from '@assets/icon/EmptyListReturn.svg';
 import UserList from '@assets/icon/UserList.svg';
 import iconSLAPreview from '@assets/icon/iconSLAPreview.svg';
@@ -624,6 +625,7 @@ const icons = {
     refuse_after_approved_request_request,
     waiting_done,
     TrashCmsReturn,
+    NewUIClose,
     EmptyListReturn,
     iconSLAPreview,
     iconCheckedSimulateVoc,
@@ -701,7 +703,7 @@ const icons = {
     lowUrgency,
     normalUrgency,
     highUrgency,
-    veryHighUrgency
+    veryHighUrgency,
 };
 
 export default icons;

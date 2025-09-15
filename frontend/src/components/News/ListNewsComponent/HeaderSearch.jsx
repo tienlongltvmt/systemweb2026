@@ -92,7 +92,7 @@ const HeaderSearchComponent = (props) => {
           id: 1,
           data: 'listkindNews',
           label: t('nhom_tin'),
-          placeholder: t('chon_nhom_tin'),
+          placeholder: t('tat_ca'),
           key: 'filter_kind_of_news',
           isSearch: true,
           widthElement: 200,
@@ -101,7 +101,7 @@ const HeaderSearchComponent = (props) => {
           id: 2,
           data: 'listStateNews',
           label: t('trang_thai'),
-          placeholder: t('chon_trang_thai'),
+          placeholder: t('tat_ca'),
           key: 'filter_state',
           isSearch: true,
           widthElement: 200,
@@ -110,7 +110,7 @@ const HeaderSearchComponent = (props) => {
           id: 3,
           data: 'listStatusNews',
           label: t('tinh_trang'),
-          placeholder: t('chon_tinh_trang'),
+          placeholder: t('tat_ca'),
           key: 'filter_status',
           isSearch: true,
           widthElement: 200,
@@ -122,7 +122,7 @@ const HeaderSearchComponent = (props) => {
           id: 1,
           data: 'listkindNews',
           label: t('nhom_tin'),
-          placeholder: t('chon_nhom_tin'),
+          placeholder: t('tat_ca'),
           key: 'filter_kind_of_news',
           isSearch: true,
           widthElement: 200,
@@ -131,7 +131,7 @@ const HeaderSearchComponent = (props) => {
           id: 2,
           data: 'listStateNews',
           label: t('trang_thai'),
-          placeholder: t('chon_trang_thai'),
+          placeholder: t('tat_ca'),
           key: 'filter_state',
           isSearch: true,
           widthElement: 200,
@@ -140,7 +140,7 @@ const HeaderSearchComponent = (props) => {
           id: 3,
           data: 'listStatusNews',
           label: t('tinh_trang'),
-          placeholder: t('chon_tinh_trang'),
+          placeholder: t('tat_ca'),
           key: 'filter_status',
           isSearch: true,
           widthElement: 200,
@@ -463,7 +463,7 @@ const HeaderSearchComponent = (props) => {
 
     // If value is null/undefined or empty, return "All" option
     if (!value || value === '') {
-      return { label: t('tat_ca'), value: '' };
+      return { label: '', value: '' };
     }
     // If value is already an object with {label, value} format, return as is
     if (typeof value === 'object' && value.label && value.value) {
@@ -476,7 +476,7 @@ const HeaderSearchComponent = (props) => {
       let options = [];
       // Handle case where data is direct array (like filter_hot_news)
       if (Array.isArray(fieldConfig.data)) {
-        options = [{ label: t('tat_ca'), value: '' }, ...fieldConfig.data];
+        options = [{ label: t('tat_ca'), value: 'all' }, ...fieldConfig.data];
       } else {
         options = handleThreadData(fieldConfig.data, key);
       }
@@ -487,7 +487,7 @@ const HeaderSearchComponent = (props) => {
         }
       }
     }
-    return { label: t('tat_ca'), value: '' };
+    return { label: '', value: '' };
   };
 
   /**
@@ -560,7 +560,7 @@ const HeaderSearchComponent = (props) => {
     // Add "All" option at the beginning
     const allOption = {
       label: t('tat_ca'),
-      value: ''
+      value: 'all'
     };
 
     return [allOption, ...options];
@@ -629,7 +629,8 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+        <div className={classes.headerSelectContent}
+         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
           <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
@@ -693,9 +694,9 @@ const HeaderSearchComponent = (props) => {
                     name={item?.key}
                     placeholder={item?.placeholder}
                     options={Array.isArray(item?.data) ? [
-                      { label: t('tat_ca'), value: '' },
+                      { label: t('tat_ca'), value: 'all' },
                       ...item?.data
-                    ] : [{ label: t('tat_ca'), value: '' }]}
+                    ] : [{ label: t('tat_ca'), value: 'all' }]}
                     onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
                     value={renderDefaultValue(
                       item?.key,
@@ -722,7 +723,7 @@ const HeaderSearchComponent = (props) => {
           />
           <Button onClick={() => {
             onClickSearch();
-          }} size='small' width={109}>
+          }} size='large' width={109}>
             <p className={classes.textSearchButton}>Tìm kiếm</p>
           </Button>
         </div>
@@ -799,9 +800,9 @@ const HeaderSearchComponent = (props) => {
                     name={item?.key}
                     placeholder={item?.placeholder}
                     options={Array.isArray(item?.data) ? [
-                      { label: t('tat_ca'), value: '' },
+                      { label: t('tat_ca'), value: 'all' },
                       ...item?.data
-                    ] : [{ label: t('tat_ca'), value: '' }]}
+                    ] : [{ label: t('tat_ca'), value: 'all' }]}
                     onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
                     value={renderDefaultValue(
                       item?.key,
@@ -866,6 +867,7 @@ const HeaderSearchComponent = (props) => {
           alignItems: 'center',
           paddingBottom: 16,
         }}
+        className={classes.actionContainer}
       >
         <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
           <p

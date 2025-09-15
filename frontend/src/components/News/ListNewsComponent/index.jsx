@@ -54,7 +54,7 @@ const ListNewsComponent = (props) => {
     setListSelect(columsProject);
     // Set breadcrumb for news list page
     dispatch(settingCommonAction.setBreadcrumb([
-      { label: 'EWH', path: '/' },
+      { label: 'EWH', path: PATH_ROUTE.homePage },
       { label: 'Danh sách bản tin', path: PATH_ROUTE.newsPost }
     ]));
     // Set show icon back for news list page
@@ -498,7 +498,27 @@ const ListNewsComponent = (props) => {
   };
 
   const onClickSearch = () => {
-    getListNewsList(filterWork);
+    let payload = { ...filterWork };
+
+    if (payload && payload.filter_kind_of_news === 'all') {
+      payload.filter_kind_of_news = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.kind_of_news_id = '';
+      }
+    }
+    if (payload && payload.filter_state === 'all') {
+      payload.filter_state = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.state = '';
+      }
+    }
+    if (payload && payload.filter_status === 'all') {
+      payload.filter_status = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.status = '';
+      }
+    }
+    getListNewsList(payload);
   };
 
   const handleSearchData = (data) => {
@@ -509,7 +529,7 @@ const ListNewsComponent = (props) => {
 
   useEffect(() => {
     getListNewsList(filterWork);
-  }, [filterWork?.params?.page]);
+  }, [filterWork?.params?.page, filterWork?.sort]);
 
   const getListNewsList = (payload) => {
     if (payload) {
@@ -729,7 +749,6 @@ const ListNewsComponent = (props) => {
     };
     setFilterWork(initialFilterWork);
   };
-
 
   return (
     <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>

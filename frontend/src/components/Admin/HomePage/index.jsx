@@ -6,7 +6,7 @@ import PageComponent from "@helpers/PageComponent";
 import { getUserInfoApi } from "@services/apis/user";
 import "./slick.css";
 import "./slick-theme.css";
-import { getHotNews, getDataCatogories, getDataBirthday } from "@services/apis/homePage";
+import { getHotNews, getDataCatogories, getDataBirthday, getDataTask } from "@services/apis/homePage";
 import { getUserInfoAruze } from "@commons/storage";
 import { LoadingHelper } from "@helpers/";
 import { toastFail } from "@commons/utils";
@@ -15,15 +15,17 @@ import SvgIcon from "./SvgIcon";
 import images from "@assets/images";
 import BirthdayPopup from "./BirthdayPopup";
 import QrCode from "./QrCode";
-import { Link } from "react-router-dom";
+import { Link, useHistory } from "react-router-dom";
 
 const ProfileComponent = (props) => {
     const { onClickSave } = props;
     const classes = useStyles();
+    const history = useHistory();
     const [isLoading, setIsLoading] = useState(false);
 
     const [imagesHotNews, setImagesHotNews] = useState([]);
     const [birthDay, setBirthDay] = useState([]);
+    const [task, setTask] = useState({});
     const [listCategories, setListCategories] = useState([]);
     const [activeIndex, setActiveIndex] = useState(0);
     const [tabData, setTabData] = useState([]);
@@ -101,20 +103,10 @@ const ProfileComponent = (props) => {
     const fetchBirthDay = async () => {
         try {
             const currentMonth = new Date().getMonth() + 1;
-            const data = { params: { page: 1, limit: 10, filter_conditions: { month_birthday: currentMonth } } };
+            const data = { params: { page: 1, limit: 10, month: currentMonth } };
             const res = await getDataBirthday(data);
             if (res?.data?.result?.RESULT === "SUCCESS") {
                 let records = res?.data?.result?.DATA?.records || [];
-                // sort: hôm nay -> lớn hơn hôm nay -> nhỏ hơn hôm nay
-                records = records.sort((a, b) => {
-                    const aDate = moment(a.birthday, "YYYY-MM-DD").format("MM-DD");
-                    const bDate = moment(b.birthday, "YYYY-MM-DD").format("MM-DD");
-                    if (aDate === today && bDate !== today) return -1;
-                    if (bDate === today && aDate !== today) return 1;
-                    if (aDate >= today && bDate < today) return -1;
-                    if (bDate >= today && aDate < today) return 1;
-                    return aDate.localeCompare(bDate);
-                });
                 setBirthDay(records);
             } else {
                 toastFail(res?.data?.result?.MESSAGE ?? "Lấy sinh nhật thất bại");
@@ -157,11 +149,25 @@ const ProfileComponent = (props) => {
         }
     };
 
+    const fetchTask = async () => {
+        try {
+            const res = await getDataTask({});
+            if (res.data.result.RESULT === "SUCCESS") {
+                console.log(res.data.result.DATA.data || [], "Task");
+                setTask(res.data.result.DATA.data || {});
+            } else {
+                toastFail(res?.data?.result?.MESSAGE ?? "Lấy Task thất bại");
+            }
+        } catch (err) {
+            toastFail("Đã có lỗi khi lấy Task");
+            console.error(err);
+        }
+    };
+
     // ================== INIT LOAD ==================
     useEffect(() => {
         setIsLoading(true);
-
-        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay()])
+        Promise.allSettled([fetchUserInfo(), fetchHotNews(), fetchBirthDay(), fetchTask()])
             .then(() => {
                 fetchCategories();
             })
@@ -200,12 +206,22 @@ const ProfileComponent = (props) => {
                             {imagesHotNews.map((item, index) => (
                                 <div key={index} className={classes.slickSlide}>
                                     <div
-                                        className={classes.dashboardCardImage}
                                         style={{
                                             backgroundImage: `url(${item.avatar})`,
                                             backgroundSize: "cover",
                                             backgroundPosition: "center",
                                         }}
+                                        role="link"
+                                        tabIndex={0}
+                                        onClick={() => history.push(`/news/news-detail/${item.id}`)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Enter" || e.key === " ") {
+                                                e.preventDefault();
+                                                history.push(`/news/news-detail/${item.id}`);
+                                            }
+                                        }}
+                                        // để user thấy có thể click
+                                        className={`${classes.dashboardCardImage} ${classes.clickable}`}
                                     >
                                         {/* Overlay */}
                                         <div className={classes.overlay}>
@@ -317,7 +333,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.all_request || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec1} alt="Công việc" />
@@ -333,7 +349,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc đến hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.due_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec2} alt="Công việc" />
@@ -349,7 +365,7 @@ const ProfileComponent = (props) => {
                                             }}
                                         >
                                             <div className={classes.p14Regular}>Công việc quá hạn</div>
-                                            <div className={classes.heading2}>412</div>
+                                            <div className={classes.heading2}>{task?.overdue_task_count || 0}</div>
                                         </div>
                                         <div className={classes.workIconItem}>
                                             <img src={images.congviec3} alt="Công việc" />
@@ -428,17 +444,13 @@ const ProfileComponent = (props) => {
                                     {(() => {
                                         const today = moment().format("MM-DD");
                                         const loginUid = getUserInfoAruze()?.uid?.toString();
-                                        // Tìm user login có sinh nhật trùng hôm nay
-                                        const birthdayTodayLogin = birthDay.find((u) => {
-                                            return moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid;
-                                        });
+
                                         // Các user khác
                                         const otherBirthdays = birthDay.filter(
                                             (u) => !(moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid),
                                         );
 
-                                        // Hiển thị user login lên đầu nếu có
-                                        const list = [...(birthdayTodayLogin ? [birthdayTodayLogin] : []), ...otherBirthdays];
+                                        const list = [...otherBirthdays];
 
                                         if (list.length === 0) {
                                             return <div style={{ color: "#888" }}>Không có sinh nhật</div>;
@@ -447,45 +459,6 @@ const ProfileComponent = (props) => {
                                         return list.map((u, idx) => {
                                             const isLogin = u.code?.toString() === loginUid?.toString();
                                             const isToday = moment(u.birthday).format("MM-DD") === today;
-
-                                            // Chỉ đánh dấu đặc biệt nếu là user login và sinh nhật hôm nay
-                                            if (isLogin && isToday) {
-                                                return (
-                                                    <div
-                                                        key={u.uid || idx}
-                                                        className={classes.birthdaySpecial}
-                                                        style={{
-                                                            backgroundColor: "lightgray",
-                                                            backgroundImage: `url(${images.birthday})`,
-                                                            backgroundRepeat: "no-repeat",
-                                                            backgroundPosition: "center center",
-                                                            backgroundSize: "cover",
-                                                        }}
-                                                    >
-                                                        <div className={classes.birthdayUser}>
-                                                            <img
-                                                                src={u.avatar || "Avatar.png"}
-                                                                alt={u.name}
-                                                                className={classes.birthdayAvatar}
-                                                                style={{
-                                                                    borderRadius: "50%",
-                                                                }}
-                                                            />
-                                                            <div className={classes.birthdayName}>{u.name} (Bạn)</div>
-                                                        </div>
-                                                        <div
-                                                            style={{
-                                                                display: "flex",
-                                                                alignItems: "center",
-                                                                gap: "6px",
-                                                            }}
-                                                        >
-                                                            <img src={images.iconBirthday} alt="iconBirthday" />
-                                                            <span>{moment(u.birthday).format("DD/MM")}</span>
-                                                        </div>
-                                                    </div>
-                                                );
-                                            }
 
                                             // Các trường hợp còn lại
                                             return (
@@ -606,7 +579,7 @@ const ProfileComponent = (props) => {
                                         <div className={classes.p18Medium}>
                                             <Link
                                                 to={`/news/news-detail/${tabData[0]?.id}`}
-                                                className={classes.mainPostTitle}
+                                                className={`${classes.mainPostTitle} ${classes.lineClamp2}`}
                                                 style={{ color: "inherit", textDecoration: "none" }}
                                             >
                                                 {tabData[0]?.name}
@@ -687,6 +660,7 @@ const ProfileComponent = (props) => {
                                                 <div className={classes.p16Medium}>
                                                     <Link
                                                         to={`/news/news-detail/${item.id}`}
+                                                        className={classes.lineClamp2}
                                                         style={{ color: "inherit", textDecoration: "none" }}
                                                     >
                                                         {item.name}
@@ -759,15 +733,16 @@ const ProfileComponent = (props) => {
                 <div
                     style={{
                         position: "fixed",
-                        top: 0,
-                        left: 0,
-                        width: "100vw",
-                        height: "100vh",
+                        inset: 0,
+                        width: "100%",
+                        height: "100dvh",
                         background: "rgba(0,0,0,0.25)",
                         zIndex: 9999,
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
+                        overscrollBehavior: "contain",
+                        WebkitOverflowScrolling: "touch",
                     }}
                 >
                     <BirthdayPopup month={new Date().getMonth() + 1} onClose={() => setShowBirthdayPopup(false)} />

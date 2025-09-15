@@ -18,6 +18,7 @@ const Sidebar = ({ data = [], configTopSide, configNormalSz }) => {
                                         isDisplaySummary={false}
                                         key={item.id}
                                         componentConfig={configTopSide}
+                                        customClassName='first-post'
                                     />
                                 )}
                                 {index !== 0 && (

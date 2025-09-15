@@ -9,12 +9,12 @@ import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { getUserInfoAruze } from '@commons/storage';
 import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
-import { convertDataList } from '@constants/shared';
 import icons from '@assets/icon';
 import clsx from 'clsx';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+import iconPlus from '@assets/icon/newIconPlus.svg';
 
 const defaultValue = [{ id: false, name: '', name_request: '', is_add: true, state: {} }];
 const TableRelatedFund = (props) => {
@@ -88,7 +88,6 @@ const TableRelatedFund = (props) => {
                                 ? error?.data?.MESSAGE
                                 : t('da_co_loi_xay_ra_khi_lay_danh_sach_ho_so_tra_lai')
                         );
-                        console.error(error?.data, '<<<<<---error');
                     })
                     .finally(() => {
                         setIsSearching(false);
@@ -145,7 +144,6 @@ const TableRelatedFund = (props) => {
                         ? error?.data?.MESSAGE
                         : 'Đã có lỗi xảy ra khi lấy danh sách hồ sơ trả lại'
                 );
-                console.error(error?.data, '<<<<<---error');
             });
     };
 
@@ -215,7 +213,6 @@ const TableRelatedFund = (props) => {
                             <SelectFieldSearch
                                 name={`name-${row.index}`}
                                 placeholder={t('chon_ma_ho_so')}
-                                isNoLabel={false}
                                 control={control}
                                 dataOption={isSearching ? [] : listOption}
                                 isSearching={isSearching}
@@ -223,7 +220,7 @@ const TableRelatedFund = (props) => {
                                 onChangeSearch={_.debounce(onChangeSearch, 20)}
                                 value={value}
                                 isDisable={isDisabled || row?.isReadOnly}
-                                menuPosition="fixed"
+                                menuPosition='fixed'
                                 styles={{
                                     indicatorsContainer: (styles, { data }) => ({
                                         ...styles,
@@ -231,7 +228,8 @@ const TableRelatedFund = (props) => {
                                     }),
                                     control: (styles) => ({
                                         ...styles,
-                                        borderRadius: '10px',
+                                        borderRadius: '8px',
+                                        border: '1px solid #E3E3E3 !important',
                                     }),
                                     singleValue: (styles) => ({
                                         ...styles,
@@ -287,24 +285,17 @@ const TableRelatedFund = (props) => {
                     return (
                         <div
                             className={classes.divAction}
-                            style={{ visibility: (isDisabled || row?.isReadOnly) && 'hidden' }}
+                            style={{
+                                visibility: (isDisabled || row?.isReadOnly) && 'hidden',
+                            }}
                         >
-                            {row?.is_add ? (
-                                <div
-                                    className={classes.btnAddReturn}
-                                    onClick={() => handleAddField()}
-                                    style={{
-                                        visibility: row && row?.id && row?.name ? '' : 'hidden',
-                                    }}
-                                >
-                                    {t('them')}
-                                </div>
-                            ) : (
+                            {dataTable?.length > 1 && (
                                 <img
-                                    src={icons.TrashCmsReturn}
-                                    alt=""
+                                    src={icons.NewUIClose}
+                                    alt=''
                                     width={20}
                                     height={20}
+                                    style={{ cursor: 'pointer' }}
                                     onClick={() => handleRemoveField(row)}
                                 />
                             )}
@@ -323,7 +314,7 @@ const TableRelatedFund = (props) => {
             };
         });
 
-        setDataTable([...defaultValue, ...newData]);
+        setDataTable([...newData, ...defaultValue]);
         handleGetData && handleGetData([...defaultValue, ...newData]);
     };
     const handleRemoveField = (row) => {
@@ -335,7 +326,6 @@ const TableRelatedFund = (props) => {
     };
     useEffect(() => {
         if (state?.related_bid && workStatus.isCloneWork) {
-            console.log(state.related_bid);
             let nowData = [...defaultValue];
             nowData.push({
                 id: state.id,
@@ -348,7 +338,34 @@ const TableRelatedFund = (props) => {
     }, [state, workStatus.isCloneWork]);
     return (
         <Box className={clsx(classes.root, { [classes.rootCreate]: !id })}>
-            <CustomizedTable dataSource={dataTable} columns={columns} showIsEven={true} />
+            <CustomizedTable
+                dataSource={dataTable}
+                columns={columns}
+                showIsEven={true}
+                isDivide={true}
+            />
+            <div
+                style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    cursor: 'pointer',
+                    marginTop: '8px',
+                    width: 'fit-content',
+                }}
+                onClick={() => handleAddField()}
+            >
+                <img src={iconPlus} />
+                <span
+                    style={{
+                        frontSize: '14px',
+                        fontWeight: 500,
+                        color: '#005FAF',
+                        marginLeft: '12px',
+                    }}
+                >
+                    {t('them_don_vi_nhan_ngan_sach')}
+                </span>
+            </div>
         </Box>
     );
 };

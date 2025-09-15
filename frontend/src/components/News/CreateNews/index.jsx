@@ -29,6 +29,7 @@ import TextField from '@newCommon/TextField';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
+import icons from '@assets/icon';
 
 const CreateNewsComponent = (props) => {
     const classes = useStyles();
@@ -46,6 +47,7 @@ const CreateNewsComponent = (props) => {
         setValue,
         reset,
         clearErrors,
+        watch,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -126,7 +128,7 @@ const CreateNewsComponent = (props) => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/' },
+            { label: 'EWH', path: PATH_ROUTE.homePage },
             { label: 'Bản tin', path: PATH_ROUTE.newsPost },
             { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết' }
         ]));
@@ -374,7 +376,19 @@ const CreateNewsComponent = (props) => {
         handleActionNews(values);
     };
 
-    const onPreview = () => {
+    const onPreview = (values) => {
+        if (!id && !isView && isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         setIsPreview(true);
         setIsView(true);
     };
@@ -471,7 +485,11 @@ const CreateNewsComponent = (props) => {
         const payload = {
             data: {
                 ...data,
-                login: userInfo.login,
+                login: userInfo.login,  
+                params: {
+                    ...data?.params,
+                    setting: true
+                }
             },
             key: 'insider.news',
             method: 'get_kind_of_news',
@@ -581,6 +599,7 @@ const CreateNewsComponent = (props) => {
                                 : t('tao_moi_bai_dang_thanh_cong')
                     );
                     history.push(`${PATH_ROUTE.viewNews}/${parseInt(+DATA)}`);
+                    fetchDataDetail(id);
                 } else {
                     toastFail(
                         MESSAGE
@@ -617,6 +636,7 @@ const CreateNewsComponent = (props) => {
         setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
+        setValue('video_link', data?.video_link);
         let res;
         if (_.isEmpty(data)) return;
         const listKey = Object.keys(data);
@@ -871,6 +891,13 @@ const CreateNewsComponent = (props) => {
         }
     };
 
+    const convertImageToPreview = (value) => {
+        return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
+    }
+
+    const watched = watch(['content_preview', 'name', 'kind_of_news', 'summary', 'avatar']);
+    const hasAny = watched.some(v => typeof v === 'string' ? v.trim() !== '' : !!v);
+
     return (
         <>
             <PageComponent
@@ -888,28 +915,26 @@ const CreateNewsComponent = (props) => {
                 <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
                 {
                     isPreview ? (
-                        getValues('video_link') ?
-                            <div className={classes.previewNews}>
-                                <p className={classes.titlePreview}>Bản xem trước</p>
-                                <div className={classes.videoPreview}>
-                                    <iframe
-                                        src={getYouTubeEmbedUrl(getValues('video_link'))}
-                                        title="video"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                                        allowFullScreen
-                                        referrerPolicy="strict-origin-when-cross-origin"
-                                    />
-                                </div>
-                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
-                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
-                            </div>
-                            :
-                            <div className={classes.previewNews}>
-                                <p className={classes.titlePreview}>Bản xem trước</p>
-                                <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
-                                <img className={classes.imgPreview} src={getValues('avatar') || dataDetail?.DATA?.avatar} alt="avatar" />
-                                <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
-                            </div>
+                        <div className={classes.previewNews}>
+                            <p className={classes.titlePreview}>Bản xem trước</p>
+                            <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                            {
+                                getValues('video_link') ?
+                                    <div className={classes.videoPreviewContainer}>
+                                        <img className={classes.imgPreview} src={
+                                            convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
+                                        }
+                                            alt="avatar" />
+                                        <img className={classes.playButton} src={icons.newBtnPlayVideo} />
+                                    </div> :
+
+                                    <img className={classes.imgPreview} src={
+                                        convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
+                                    }
+                                        alt="avatar" />
+                            }
+                            <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                        </div>
                     ) :
                         <>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39 }}>
@@ -1063,7 +1088,11 @@ const CreateNewsComponent = (props) => {
                                     </Grid>
                                 </Grid>
                                 <Grid item xs={12} md={4}>
-                                    <p className={classes.titleImg}>Hình ảnh</p>
+                                    <div className={classes.titleImgContainer}>
+                                        <p className={classes.titleImg}>Hình ảnh</p>
+                                        <span className={classes.required}>*</span>
+                                    </div>
+
                                     <ImageUpload
                                         control={control}
                                         title={t('anh_bia')}
@@ -1136,11 +1165,20 @@ const CreateNewsComponent = (props) => {
                         </>
                 }
                 <div className={classes.footer}>
+                    {
+                        !id && isPreview && isView &&
+                        <p className={classes.buttonPreview}
+                            onClick={() => {
+                                setIsPreview(false);
+                                setIsView(false);
+                            }}
+                        >Quay lại</p>
+                    }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
                         {
                             // id &&
                             <p className={classes.buttonPreview}
-                                onClick={onPreview}
+                                onClick={handleSubmit(onPreview)}
                             >{t('xem_truoc')}</p>
                         }
                         <Button
@@ -1156,12 +1194,7 @@ const CreateNewsComponent = (props) => {
                             <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
-                                disabled={!(getValues('content_preview')
-                                    && getValues('name')
-                                    && getValues('kind_of_news')
-                                    && getValues('summary')
-                                    // && (isVideo ? getValues('video_link') : true)
-                                    && getValues('avatar'))}
+                                disabled={!hasAny}
                             >
                                 {t('gui_duyet')}
                             </Button>

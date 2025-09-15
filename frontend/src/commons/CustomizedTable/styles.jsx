@@ -4,14 +4,10 @@ import { FONT_CONST } from '@constants/fontSize';
 
 export default makeStyles((theme) => ({
     rootTable: {
-        borderRadius: 10,
         '& .MuiPaper-root': {
-            boxShadow:
-                '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32);',
-            borderRadius: 10,
+            boxShadow: 'none',
         },
         '& .MuiTableContainer-root': {
-            borderRadius: 10,
             overflowX: 'auto',
             overflowY: 'auto',
         },
@@ -28,7 +24,7 @@ export default makeStyles((theme) => ({
             fontSize: '14px',
             lineHeight: '14px',
             color: '#151515',
-            height: 40,
+            height: 56,
             padding: '0 16px',
             borderRight: ' 1px solid #FFFFFF',
             // "&:last-child": {

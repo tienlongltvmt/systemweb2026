@@ -36,7 +36,7 @@ function SelectFieldSearch(props) {
         onScroll,
 
         titleClassName,
-        labelMarginBottom = 0
+        labelMarginBottom = 0,
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -178,12 +178,19 @@ function SelectFieldSearch(props) {
                             })}
                             style={{ marginBottom: labelMarginBottom }}
                         >
-                            <Typography className={clsx(classes.title, titleClassName)}>{label}</Typography>
+                            <Typography className={clsx(classes.title, titleClassName)}>
+                                {label}
+                            </Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={classes.title} style={{ marginBottom: labelMarginBottom }}>{label}</Typography>
+                        <Typography
+                            className={classes.title}
+                            style={{ marginBottom: labelMarginBottom }}
+                        >
+                            {label}
+                        </Typography>
                     )
                 ) : null}
 

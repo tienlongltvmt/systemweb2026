@@ -40,6 +40,8 @@ const TextFieldCustom = (props) => {
         isTel,
         InputProps,
         appendStyle,
+        textFieldStyle,
+        customTitleStyle,
     } = props;
     const classes = useStyles();
     const {
@@ -84,7 +86,12 @@ const TextFieldCustom = (props) => {
                 require ? (
                     <Box display='flex' style={{ justifyContent: 'space-between' }}>
                         <div style={styleDivTitle}>
-                            <Typography className={clsx(classes.titleVertical, 'custom-title-style')}>{title}</Typography>
+                            <Typography
+                                className={clsx(classes.titleVertical, 'custom-title-style')}
+                                style={customTitleStyle}
+                            >
+                                {title}
+                            </Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             &nbsp;
                             {isSuggest && (
@@ -115,7 +122,12 @@ const TextFieldCustom = (props) => {
                         }}
                     >
                         <div style={styleDivTitle}>
-                            <Typography className={clsx(classes.titleVertical, 'custom-title-style')}>{title}</Typography>
+                            <Typography
+                                className={clsx(classes.titleVertical, 'custom-title-style')}
+                                style={customTitleStyle}
+                            >
+                                {title}
+                            </Typography>
                             &nbsp;
                             {isSuggest && (
                                 <Tooltip title={titleSuggest} arrow placement='top'>
@@ -148,7 +160,8 @@ const TextFieldCustom = (props) => {
                 // required={require}  error please fill out this field
                 disabled={disabled}
                 className={clsx(
-                    classes.contentInput, 'custom-textfield-style',
+                    classes.contentInput,
+                    'custom-textfield-style',
                     { [classes.contentInputError]: !disabled && isError },
                     { [classes.contentInputDisable]: disabled },
                     { [classes.clearBorder]: noBorder },
@@ -166,7 +179,7 @@ const TextFieldCustom = (props) => {
                     ...InputProps,
                 }}
                 {...inputProps}
-                style={{ resize: 'both' }}
+                style={{ resize: 'both', ...textFieldStyle }}
                 onChange={(val) => inputProps.onChange(handleOnChange ? handleChange(val) : val)}
                 onBlur={(val) => inputProps.onBlur(handleOnBlur ? handleBlur(val) : val)}
                 onInput={(e) => {

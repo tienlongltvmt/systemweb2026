@@ -40,8 +40,8 @@ const NewsDetailComponent = () => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/' },
-            { label: 'Bản tin', path: `${PATH_ROUTE.newsDetail}/${id}` }
+            { label: 'EWH', path: PATH_ROUTE.homePage },
+            { label: 'Tin tức', path: `${PATH_ROUTE.newsDetail}/${id}` }
         ]));
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());

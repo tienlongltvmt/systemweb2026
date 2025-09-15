@@ -21,6 +21,7 @@ export default makeStyles((theme) => ({
         paddingLeft:'25px',
         paddingRight:'25px',
         backgroundColor: '#fff',
+        overflow:'visible',
     },
     componentPage: {
         width: '100%',

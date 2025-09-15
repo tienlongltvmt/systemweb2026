@@ -210,7 +210,7 @@ class InsiderNews(models.Model):
     content = fields.Text(required=True, tracking=True)
     text_content = fields.Text(compute='_compute_text_content', store=True)
     summary = fields.Text(string='Summary', tracking=True)
-    hot_news = fields.Boolean(string='Hot News', default=False, tracking=True)
+    hot_news = fields.Boolean(string='Hot News', default=False, tracking=False)
     video_news = fields.Boolean(string='Video News', default=False, tracking=False)
     video_link = fields.Char(string='Video Link', tracking=True)
     avatar = fields.Image(string='Avatar', tracking=True)
@@ -1010,7 +1010,8 @@ class InsiderNews(models.Model):
             },
             'author_approve': {
                 'id': self.author_approve_id.id,
-                'email': self.author_approve_id.login,
+                'name': self.author_approve_id.name or '',
+                'email': self.author_approve_id.login or '',
                 'avatar': self.author_approve_id.get_avatar_url() or '',
             }
         }

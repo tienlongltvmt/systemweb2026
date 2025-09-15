@@ -29,8 +29,6 @@ import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
 import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
-import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import Checkbox from '@newCommon/Checkbox';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -42,6 +40,7 @@ const Submit = (props) => {
         getValues,
         watch,
         isTrueWL,
+        setIsTrueWL,
         onChangeSearch,
         handleSearchListFundCode,
         isSearching,
@@ -54,6 +53,13 @@ const Submit = (props) => {
         setParamsSearchUser,
         isSearchingUser,
         setIsSearchingUser,
+        typeId,
+        setTypeId,
+        serviceId,
+        setServiceId,
+        categoryId,
+        setCategoryId,
+        checkTypeNotWF,
     } = props;
 
     const { t } = useTranslation();
@@ -71,9 +77,7 @@ const Submit = (props) => {
 
     //x
     const login = getUserInfoAruze()?.login;
-    const [typeId, setTypeId] = useState(null);
-    const [serviceId, setServiceId] = useState(null);
-    const [categoryId, setCategoryId] = useState(null);
+
     const [valueSearch, setValueSearch] = React.useState('');
     const isShowFieldNotWorkflow = watch('isNotWorkflow');
     const [dataListSearchUser, setDataListSearchUser] = useState();
@@ -85,8 +89,6 @@ const Submit = (props) => {
     const selectedTopic = watch('type_id');
     const statusPerson = useSelector((state) => state.personnel.status);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
-
-    // const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
 
     const { fields } = useFieldArray({
         control,
@@ -105,7 +107,8 @@ const Submit = (props) => {
 
     const [activeImpact, setActiveImpact] = useState('1');
     const [activeUrgency, setActiveUrgency] = useState('1');
-    const detailWork = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+    const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+
     // const detailWorkStatus = useSelector((state) => state?.work.dataWorkDetail?.user_id_status);
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
@@ -141,8 +144,8 @@ const Submit = (props) => {
     const isReadOnly = id ? true : false;
 
     useEffect(() => {
-        if (detailWork?.DATA?.DATA) return handleSetValueDetail(detailWork?.DATA?.DATA);
-    }, [detailWork]);
+        if (detailWorkV2?.DATA?.DATA) return handleSetValueDetail(detailWorkV2?.DATA?.DATA);
+    }, []);
 
     useEffect(() => {
         if (listUserAssign?.length > 0) {
@@ -181,12 +184,15 @@ const Submit = (props) => {
         const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
         const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
 
+        const author_department_id = dataSource?.author_department_id.id;
+
         setActiveImpact(impactId ? impactId : '1');
         setActiveUrgency(urgencyId ? urgencyId : '1');
         if (Number(urgencyId) === 2) {
             setValue('isShowReasonUrgency', true);
             setValue('urgency_reason', dataSource?.urgency_reason);
         }
+        setValue('department_id', author_department_id);
     };
 
     const fetchTopicsWithPOCode = async () => {
@@ -271,7 +277,7 @@ const Submit = (props) => {
                 const { result = {} } = data;
                 const { DATA } = result;
                 if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                    // setIsTrueWL(DATA);
+                    setIsTrueWL(DATA);
                     setValue('isNotWorkflow', !DATA);
                     if (DATA) {
                         setValue('user_id', null);
@@ -281,12 +287,14 @@ const Submit = (props) => {
                 }
             });
         } else {
-            // setIsTrueWL(true);
-            // !checkTypeNotWF && setValue('isNotWorkflow', false);
+            setIsTrueWL(true);
+            !checkTypeNotWF && setValue('isNotWorkflow', false);
+
             setValue('isNotWorkflow', false);
             setValue('user_id', null);
-            setValue('department_id', null);
-            setValue('deadline_date', '');
+            // load data department_id
+            // setValue('department_id', null);
+            // setValue('deadline_date', '');
         }
     };
 
@@ -402,6 +410,10 @@ const Submit = (props) => {
             ? dataListSearchUser
             : listConvertUserAssign;
 
+    const onChangePassword = (name, val) => {
+        setValue(name, val);
+    };
+
     return (
         <Box className={classes.root}>
             <Typography
@@ -505,7 +517,7 @@ const Submit = (props) => {
                         <TextFieldUrgencyReason
                             style={{ marginTop: '12px' }}
                             control={control}
-                            handleOnChange={() => {}}
+                            handleOnChange={onChangePassword}
                             textDefault={getValues().password_document}
                             error={errors}
                             title={t('mat_khau_mo_tai_lieu')}
@@ -569,6 +581,9 @@ const Submit = (props) => {
                                 handleOnBlur={handleOnBlur}
                                 requireSignal
                                 error={_.get(errors, 'fund_info', '')}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </>
@@ -590,6 +605,9 @@ const Submit = (props) => {
                                 titleSuggest={t(
                                     'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
                                 )}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
                             />
                         </Grid>
                     </>
@@ -619,7 +637,7 @@ const Submit = (props) => {
                                     filter_conditions={{
                                         approval_permission: true,
                                     }}
-                                    value={getValues()?.department_id}
+                                    value={getValues('department_id')}
                                 />
                             </Box>
                         </Grid>
@@ -639,6 +657,14 @@ const Submit = (props) => {
                                     error={_.get(errors, 'user_id', '')}
                                     isDisable={true}
                                     id='user_id'
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40,
+                                        }),
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -659,6 +685,9 @@ const Submit = (props) => {
                                     selectTimeStamp
                                     defaultValue={getValues().deadline_date}
                                     minDate={new Date()}
+                                    textFieldStyle={{
+                                        minHeight: 40,
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -681,6 +710,9 @@ const Submit = (props) => {
                                     inputProps={{
                                         pattern: '[a-zA-Z0-9]*',
                                         maxLength: 150,
+                                    }}
+                                    textFieldStyle={{
+                                        minHeight: 40,
                                     }}
                                 />
                             </Box>

@@ -1,7 +1,7 @@
 .sidebar {
     position: sticky;
     top: 0px;
-    width: 30%;
+    width: 416px;
     @media (max-width: 1024px) {
         width: 100%;
     }
@@ -45,7 +45,7 @@
 
 .sidebar-title {
     color: var(--System-Black, #151515);
-    font-family: Inter;
+    // font-family: Inter;
     font-size: 20px;
     font-style: normal;
     font-weight: 600;

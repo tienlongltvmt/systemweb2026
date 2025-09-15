@@ -28,6 +28,7 @@ import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Additional from '../Additional';
+import { useGetSUser } from '@hook/useGetSUser';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -65,17 +66,17 @@ const ProfileInfomation = (props) => {
         paramsSearchUser,
         setParamsSearchUser,
         setIsSearchingUser,
+        setServiceId,
+        setTypeId,
+        setCategoryId,
+        setCheckTypeNotWF,
     } = props;
     const [listAttribute, setListAttribute] = useState([]);
 
     //
-    const [serviceId, setServiceId] = useState(null);
-    const [typeId, setTypeId] = useState(null);
-    const [categoryId, setCategoryId] = useState(null);
-    const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
+
     const [checkDuplicateType, setCheckDuplicateType] = useState(null);
     // params search user
-
     //
     const dataDeadline = useSelector((state) => state.config.dataDeadline);
     const statusConfig = useSelector((state) => state.config.status);
@@ -89,18 +90,11 @@ const ProfileInfomation = (props) => {
     const detailWork = useSelector((state) => state?.work?.dataWorkDetailContent);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     const dataDetail = useSelector((state) => state?.scheduleRequest.detailSchedule);
-    const dataSearchCommon = useSelector((state) => state.common.dataSearch);
     //loai ho so
     const listDocumentType = useSelector((state) => state.department.listDocumentType);
     const listDocumentTypeConfig =
         Array.isArray(listDocumentType) && convertDataList(listDocumentType, false);
-    const listDocumentTypeSearchService =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchService
-            ? convertDataList(dataSearch, false)
-            : listDocumentTypeConfig;
 
-    const statusCommon = useSelector((state) => state.common.status);
-    const statusTheme = useSelector((state) => state.theme.status);
     // nhóm chức năng options
     const listService = useSelector((state) => state.config.dataConfigInfo?.list_service);
     const listConvertConfig = Array.isArray(listService) && convertDataList(listService, false);
@@ -110,8 +104,6 @@ const ProfileInfomation = (props) => {
             : listConvertConfig;
     // nhóm chủ đề options
     const listTheme = useSelector((state) => state.theme.dataListTheme);
-    const dataSearchTheme = useSelector((state) => state.theme.dataSearch) || [];
-    const listConvertDataSearchTheme = statusTheme.isGetSearch ? dataSearchTheme : listTheme;
     // nhóm loại công việc
     const listServices = useSelector((state) => state?.config?.dataServiceConfig);
     const listServiceOption = convertDataList(listServices, true);
@@ -125,9 +117,7 @@ const ProfileInfomation = (props) => {
             : listConvertCategory;
     //  nhóm thuộc tính
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
-    const isGetListAttribute = useSelector(
-        (state) => state?.configTopic?.status?.isGetListAttribute
-    );
+
     const listNewAttribute =
         Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
             ? attributesList.attribute
@@ -247,16 +237,83 @@ const ProfileInfomation = (props) => {
         if (processWork) {
             const {
                 assign_department_id = {},
+                document_type_id = {},
                 user_id = {},
                 request_type = {},
                 deadline_date = '',
+                //trinh ho
+                author_department_id = {},
+                personal_responsible_id = {},
+                //ngan sach
+                after_tax_value = '',
+                pre_tax_value = '',
+                //bo sung ngan sach
+                fund_reason_id,
+                short_name,
+                fund_lines,
             } = processWork;
 
             const detailUser = convertObjectValue(user_id, true);
             const detailDepartment = convertObjectValue(assign_department_id, true);
+            const documentType = convertObjectValue(document_type_id, true);
+
+            setValue('department_id', detailDepartment);
+            setValue('document_type_id', documentType);
+
+            //trinh ho
+            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0) {
+                setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
+                setValue('collapseTrinhHo', true);
+            }
+            if (
+                Object.keys(personal_responsible_id)?.length > 0 &&
+                personal_responsible_id.id !== 0
+            ) {
+                setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
+            }
+            if (!after_tax_value || !pre_tax_value) {
+                setValue('collapseGiaTri', true);
+                setValue('after_tax_value', after_tax_value);
+                setValue('pre_tax_value', pre_tax_value);
+            }
+
+            //xu ly bo sung ngan sach
+            if (fund_lines?.length > 0) {
+                setValue('collapseNganSach', true);
+                setValue('fund_reason_id1', convertObjectValue(fund_reason_id, true));
+                setValue('short_name', short_name);
+                //excluded = true => trong ngan sach
+
+                const budget_lines = fund_lines.map((item, index) => {
+                    const {
+                        fund_center_id,
+                        commitment_group_id,
+                        excluded,
+                        amount_fund,
+                        amount_advance,
+                        amount_related_fund,
+                        amount_related_advance,
+                    } = item;
+                    const listSourcePaid = [
+                        { id: 1, value: 1, label: 'Trong ngân sách' },
+                        { id: 2, value: 2, label: 'Ngoài ngân sách' },
+                    ];
+                    return {
+                        fund_center_id: convertObjectValue(fund_center_id, true),
+                        commitment_group_id: convertObjectValue(commitment_group_id, true),
+                        cost_department_id: listSourcePaid[excluded ? 0 : 1],
+                        amount_fund: `${amount_fund}`,
+                        advance_amount: String(amount_advance),
+                        residual_amount: String(amount_related_fund),
+                        sidual_amount: String(amount_related_advance),
+                    };
+                });
+
+                setValue('budget_lines', budget_lines);
+            }
+
             const deadline = convertDateStringToLocal(deadline_date);
             setValue('user_id', detailUser);
-            setValue('department_id', detailDepartment);
             setValue('deadline_date', deadline);
             if (request_type?.undefined) {
                 setValue('isNotWorkflow', true);
@@ -341,9 +398,11 @@ const ProfileInfomation = (props) => {
         }
         if (workStatus.isRequestInfo) {
             const item = convertObjectValue(detailWorkV2?.DATA?.DATA?.project_id);
+
             setValue('project_id', item);
         }
     }, [workStatus]);
+
     const handleChangeService = (event) => {
         handleChangeFilterProfile('service_id', event);
         setValue('type_id', '');
@@ -457,24 +516,6 @@ const ProfileInfomation = (props) => {
         );
     };
 
-    const listViewDepartments =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
-            ? convertDataListDescription(dataSearch)
-            : listDepartment;
-
-    const handleChangeUser = (event) => {
-        if (event?.detail) {
-            if (event?.detail?.department_id) {
-                const newDetail = {
-                    id: event?.detail?.department_id,
-                    name: event?.detail?.department_name,
-                    code: event?.detail?.department_code,
-                };
-                const departmentUser = convertObjectValue(newDetail);
-                setValue('department_id', departmentUser);
-            } else setValue('department_id', '');
-        }
-    };
     useEffect(() => {
         if (statusCategory.isGetListCategory) {
             if (listCategory?.length === 1) {
@@ -484,11 +525,6 @@ const ProfileInfomation = (props) => {
             }
         }
     }, [statusCategory]);
-
-    const { fields } = useFieldArray({
-        control,
-        name: 'attributes',
-    });
 
     useEffect(() => {
         const { isGetDefaultAssign } = statusPerson;
@@ -510,7 +546,6 @@ const ProfileInfomation = (props) => {
                 const { RESULT, MESSAGE, list_user = [] } = result;
                 if (RESULT === 'SUCCESS') {
                     const newData = convertDataList(list_user, true);
-                    setDataListSearchUser(newData);
                 } else {
                     toastFail(
                         MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_lay_danh_sach_nhan_vien')
@@ -521,37 +556,10 @@ const ProfileInfomation = (props) => {
                 toastFail(t('da_co_loi_xay_ra_khi_lay_danh_sach_nhan_vien'));
             })
             .finally(() => {
-                setIsGetSearchUser(true);
                 setIsSearchingUser(false);
             });
     };
 
-    const onChangeSearchUser = (data) => {
-        const { inputValue = '' } = data;
-        if (inputValue) {
-            setIsSearchingUser(true);
-            const payload = {
-                login: login,
-                assign_department_id: Number(getValues()?.department_id?.id),
-                project_management_id: false,
-                limit: 20,
-                page: 1,
-                get_admin: true,
-                default_urgency: '1',
-                date_created: convertDateStringLocalToISOUTC(
-                    moment(Date().now).format('DD-MM-YYYY HH:mm:ss')
-                ),
-                name: inputValue,
-            };
-            setParamsSearchUser(payload);
-        }
-        if (_.isEmpty(inputValue)) {
-            setIsGetSearchUser(false);
-            setIsSearchingUser(false);
-            setParamsSearchUser(null);
-            setDataListSearchUser([]);
-        }
-    };
     useEffect(() => {
         if (paramsSearchUser) {
             const timeOutId = setTimeout(() => {
@@ -574,22 +582,6 @@ const ProfileInfomation = (props) => {
         }
     }, [statusConfig]);
 
-    const handleChangeAttribute = async (index, event, item) => {
-        handleChangeFilterProfile('attributes', {
-            position: index,
-            value_id: event,
-            attribute: item,
-        });
-        const currentData = { ...dataCreateProfile };
-        currentData.list_attribute_value_id[index] = event && event?.id ? +event?.id : null;
-
-        getDeadLineRequest({
-            department_id: getValues()?.department_id?.id,
-            default_urgency: dataCreateProfile.default_urgency || '1',
-            attribute_value_ids: currentData.list_attribute_value_id,
-        });
-        checkHaveWL();
-    };
     useEffect(() => {
         if (dataCreateProfile) {
             setTypeId(dataCreateProfile?.type_id);
@@ -597,54 +589,6 @@ const ProfileInfomation = (props) => {
             setServiceId(dataCreateProfile?.service_id);
         }
     }, [dataCreateProfile]);
-    const checkHaveWL = () => {
-        if (
-            typeId &&
-            serviceId &&
-            categoryId &&
-            dataCreateProfile?.list_attribute_value_id.filter((item) => item)?.length ===
-                fields?.length &&
-            isGetListAttribute
-        ) {
-            const payload = {
-                data: {
-                    login: login,
-                    params: {
-                        type_id: dataCreateProfile?.type_id,
-                        category_id: dataCreateProfile?.category_id,
-                        attribute_ids: fields.map((val) => val?.value),
-                        attribute_value_ids: dataCreateProfile?.list_attribute_value_id,
-                        department_id: null,
-                    },
-                },
-                key: 'request.request',
-                method: 'has_workflow',
-            };
-            commonApi(payload).then((res) => {
-                const { data = {} } = res;
-                const { result = {} } = data;
-                const { DATA } = result;
-                if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                    setIsTrueWL(DATA);
-                    setValue('isNotWorkflow', !DATA);
-                    if (DATA) {
-                        setValue('user_id', null);
-                        setValue('department_id', null);
-                        setValue('deadline_date', '');
-                    }
-                }
-            });
-        } else {
-            setIsTrueWL(true);
-            !checkTypeNotWF && setValue('isNotWorkflow', false);
-            setValue('user_id', null);
-            setValue('department_id', null);
-            setValue('deadline_date', '');
-        }
-    };
-    useEffect(() => {
-        checkHaveWL();
-    }, [typeId, serviceId, categoryId, fields]);
 
     const handleChangeProject = (event) => {
         setValue('project_id', event);
@@ -720,6 +664,14 @@ const ProfileInfomation = (props) => {
                             error={_.get(errors, 'service_id', '')}
                             isDisable={isReadOnly}
                             id='service_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -736,6 +688,12 @@ const ProfileInfomation = (props) => {
                             typeMenu={'cms'}
                             error={_.get(errors, 'type_id', '')}
                             isDisable={isReadOnly}
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 0px 7px 15px',
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -757,6 +715,14 @@ const ProfileInfomation = (props) => {
                             error={_.get(errors, 'category_id', '')}
                             isDisable={isReadOnly}
                             id='category_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
+                                }),
+                            }}
                         />
                     </Box>
                 </Grid>
@@ -774,10 +740,19 @@ const ProfileInfomation = (props) => {
                             readOnly={false}
                             handleChange={handleChangeDocument}
                             onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            dataOption={listDocumentTypeSearchService}
+                            dataOption={listDocumentTypeConfig}
                             name='document_type_id'
                             error={_.get(errors, 'document_type_id', '')}
                             id='document_type_id'
+                            styles={{
+                                control: (base, state) => ({
+                                    ...base,
+                                    marginTop: 12,
+                                    borderRadius: 8,
+                                    minHeight: 40,
+                                }),
+                            }}
+                            value={getValues('document_type_id')}
                         />
                     </Box>
                 </Grid>
@@ -800,6 +775,12 @@ const ProfileInfomation = (props) => {
                             handleChange={handleChangeProject}
                             is_check_cms={true}
                             active={true}
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 0px 7px 15px',
+                            }}
                         />
                     </Box>
                 </Grid>
