@@ -775,7 +775,7 @@ export const showTargetStatus = (key) => {
                 value: '2'
             };
 
-         case '3':
+        case '3':
             return {
                 label: 'Hết hiệu lực',
                 bgr: '#FFEDED',

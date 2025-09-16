@@ -332,7 +332,7 @@ export default function MainCreate(props) {
                     )}
                 </Box>
                     {/* Trường hợp bản nháp */}
-                    <Box className='footer-right'>
+                    <Box className='footer-right' style={{display: 'none'}}>
                         <Button
                             style={{
                                 padding: '0',
