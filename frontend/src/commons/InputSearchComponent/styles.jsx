@@ -14,7 +14,7 @@ export default makeStyles((theme) => ({
         color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            // minHeight: 32,
             color: 'inherit',
             '& input': {
                 height:'unset',

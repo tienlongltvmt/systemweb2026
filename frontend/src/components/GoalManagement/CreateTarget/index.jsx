@@ -40,8 +40,9 @@ export default function CreateTarget() {
     };
 
     // Hàm xử lý các sự kiện từ MainCreate
-    const handleAddNewTarget = (newTarget) => {
-        console.log('CreateTarget - Add new target:', newTarget);
+    const handleAddNewTarget = (targetCode, nameTarget) => {
+        console.log('CreateTarget - Add new target - targetCode:', targetCode);
+        console.log('CreateTarget - Add new target - nameTarget:', nameTarget);
     };
 
     const handleEditTarget = (targetId) => {
