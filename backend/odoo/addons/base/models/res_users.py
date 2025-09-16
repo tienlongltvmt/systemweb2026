@@ -270,6 +270,10 @@ class Users(models.Model):
         default_user_id = self.env['ir.model.data'].xmlid_to_res_id('base.default_user', raise_if_not_found=False)
         return self.env['res.users'].browse(default_user_id).sudo().groups_id if default_user_id else []
 
+    def _mfa_type(self):
+        """ If an MFA method is enabled, returns its type as a string. """
+        return
+
     @api.model
     def _get_default_image(self):
         """ Get a default image when the user is created without image
