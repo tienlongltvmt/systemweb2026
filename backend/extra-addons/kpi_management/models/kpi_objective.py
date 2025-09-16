@@ -242,7 +242,7 @@ class KpiObjective(models.Model):
             objective_month_detail = self.env['kpi.objective.request.type.month.detail'].create(data)
         return objective_month_detail.id
 
-    # Xóa Mục tiêu, Mục tiêu năm, Mục tiêu tháng
+    # Xóa Mục tiêu
     def delete_objective(self, ids):
         records = self.env['kpi.objective'].search([('id', 'in', ids)])
         if not isinstance(ids, list) or len(ids) == 0:
