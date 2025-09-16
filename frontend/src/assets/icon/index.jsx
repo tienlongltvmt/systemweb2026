@@ -347,7 +347,7 @@ import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
 import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
 import iconTrash2 from '@assets/icon/trash.svg';
-import iconPen2 from '@assets/icon/pen2.svg';
+import iconPen2 from '@assets/icon/Pen2.svg';
 import magniferBlack from '@assets/icon/MagniferBlack.svg';
 import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
 import iconMenuDots from '@assets/icon/menu-dots.svg';
