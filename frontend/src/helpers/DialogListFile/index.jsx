@@ -8,7 +8,6 @@ const DiaLogListFile = (props) => {
   const { files, handleClickFile, isLoading, onCloseDialog, openDialog } = props;
 
   return (
-
     <DialogComponent
       openDialog={openDialog}
       onCloseDialog={onCloseDialog}

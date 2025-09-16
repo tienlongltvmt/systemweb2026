@@ -10,13 +10,13 @@ export default makeStyles((theme) => ({
             overflow: 'unset',
         },
         '& .MuiDialogContent-root': {
-            padding: 30,
+            padding: '30px 30px 16px 30px',
             width: '100%',
             maxHeight: window.innerHeight < 700 ? 400 : 550,
             overflowY: 'hidden',
         },
         '& .MuiDialogActions-root': {
-            padding: '0 30px 30px 30px',
+            padding: '0 30px 16px 30px',
             gap: 8,
         },
         '& .MuiButton-contained:hover': {
@@ -83,8 +83,9 @@ export default makeStyles((theme) => ({
         color: '#292D32',
     },
     rootUpload: {
-        maxHeight: '200px',
+        maxHeight: '300px',
         overflowY: 'scroll',
+        marginBottom: 12
     },
     reAssignment: {
         display: 'flex',
@@ -107,6 +108,11 @@ export default makeStyles((theme) => ({
     },
     overFlowUnset: {
         overflow: 'unset',
+    },
+    containerImportFile: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12
     },
     '@media(max-width:950px)': {
         rootDialogAction: {

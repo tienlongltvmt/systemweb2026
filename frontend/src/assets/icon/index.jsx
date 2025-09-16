@@ -358,6 +358,8 @@ import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
 import iconClose2 from '@assets/icon/close2.svg'
+import iconQuote from '@assets/icon/raphael_quote.svg';
+import iconAddFile from '@assets/icon/iconAddFile.svg';
 
 const icons = {
     DownloadMinimalistic,
@@ -380,6 +382,8 @@ const icons = {
     iconPlusBlue,
     iconClose2,
     
+    iconQuote,
+    iconAddFile,
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,

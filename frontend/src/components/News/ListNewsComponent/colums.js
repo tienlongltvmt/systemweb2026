@@ -322,7 +322,7 @@ export const columsProject = [
         <TableCell>
           <TableCellIcon
             isAvatarCell={Boolean(item?.author.avatar)}
-            contentCell={item?.author?.email}
+            contentCell={item?.author?.name}
             iconCell={item?.author?.avatar ? getAvatarUrl(item?.author) : null}
           />
         </TableCell>
@@ -413,7 +413,7 @@ export const columsProject = [
         <TableCell>
           <TableCellIcon
             isAvatarCell={Boolean(item?.author_approve?.avatar)}
-            contentCell={item?.author_approve?.email}
+            contentCell={item?.author_approve?.name}
             iconCell={
               item?.author_approve?.avatar ? getAvatarUrl(item?.author_approve) : null
             }
