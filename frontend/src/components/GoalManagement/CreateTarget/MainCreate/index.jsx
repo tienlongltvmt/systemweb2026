@@ -63,9 +63,10 @@ export default function MainCreate(props) {
         onSearchTargetYearly?.(targetYearly);
     }
 
-    const handleAddNewTarget = (newTarget) => {
-        console.log('handleAddNewTarget - newTarget:', newTarget);
-        onAddNewTarget?.(newTarget);
+    const handleAddNewTarget = (targetCode, nameTarget) => {
+        console.log('handleAddNewTarget - targetCode:', targetCode);
+        console.log('handleAddNewTarget - nameTarget:', nameTarget);
+        onAddNewTarget?.(targetCode, nameTarget);
     }
 
     const handleEditTarget = (targetId) => {
