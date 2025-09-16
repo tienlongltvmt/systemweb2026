@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { DatePickerHelper } from '@helpers/';
 
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
@@ -18,23 +19,12 @@ export default function FilterVersions(props) {
     });
 
     const currentYear = new Date().getFullYear();
-    const [planningYear, setPlanningYear] = useState({
-        value: currentYear.toString(),
-        label: currentYear.toString(),
-    });
     const [oldVersion, setOldVersion] = useState([]);
     const [codeVersion, setCodeVersion] = useState([]);
-
-    // Fake danh sách năm từ 2020 đến năm hiện tại + 5
-    const yearsOptions = Array.from({ length: currentYear - 2020 + 6 }, (_, i) => ({
-        value: (2020 + i).toString(),
-        label: (2020 + i).toString(),
-    }));
 
     // Hàm xử lý search khi có thay đổi
     const handleSearch = () => {
         const searchParams = {
-            planningYear: planningYear,
             oldVersion: oldVersion,
             codeVersion: codeVersion
         };
@@ -43,9 +33,9 @@ export default function FilterVersions(props) {
         onSearch && onSearch(searchParams);
     };
 
-    // Hàm xử lý khi thay đổi planningYear
-    const handleYearsExperienceChange = (selectedOption) => {
-        setPlanningYear(selectedOption);
+    const handlePlanningYearChange = (date) => {
+        const year = date instanceof Date ? date.getFullYear() : undefined;
+        console.log('Selected planningYear:', year, date);
         handleSearch();
     };
 
@@ -80,15 +70,27 @@ export default function FilterVersions(props) {
                     </Box>
                 ) : (
                     <Box className='wrapper-filter'>
-                        <SelectFieldSearch
+                        <DatePickerHelper
+                            title='Năm kế hoạch'
+                            control={control}
                             name='planningYear'
                             error=''
-                            control={control}
-                            label='Năm kế hoạch'
-                            value={planningYear}
-                            setValue={handleYearsExperienceChange}
-                            dataOption={yearsOptions}
-                            labelMarginBottom={12}
+                            FormatDateConfig="YYYY"
+                            labelMarginBottom={8}
+                            defaultValue={new Date(currentYear, 0, 1)}
+                            onlyYearPicker
+                            handleChangeDate={handlePlanningYearChange}
+                            isShowIcon={true}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: '8px',
+                                paddingLeft: '12px'
+                            }}
+                            styleTitle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                lineHeight: 1.5
+                            }}
                         />
 
                         <SelectFieldSearch
@@ -100,7 +102,7 @@ export default function FilterVersions(props) {
                             value={oldVersion}
                             setValue={handleOldVersionChange}
                             dataOption={[]}
-                            labelMarginBottom={12}
+                            labelMarginBottom={8}
                         />
 
                         <InputSearchComponent
@@ -111,7 +113,7 @@ export default function FilterVersions(props) {
                             value={codeVersion}
                             setValue={setCodeVersion}
                             dataOption={[]}
-                            labelMarginBottom={12}
+                            labelMarginBottom={8}
                             disabled
                             require
                             showSearchIcon={false}
