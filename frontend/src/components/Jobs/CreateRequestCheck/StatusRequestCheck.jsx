@@ -55,7 +55,7 @@ export const BoxStatus = (props) => {
                     fontWeight: '500',
                     lineHeight:'20px',
                     fontSize: 14,
-                    fontFamily: 'Roboto',
+                    fontFamily: 'Inter',
                     color: color(status?.code),
                     minWidth:84,
                     maxWidth:130,

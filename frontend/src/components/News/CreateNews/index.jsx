@@ -1038,7 +1038,7 @@ const CreateNewsComponent = (props) => {
                                                 font_formats:
                                                     'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
                                                 content_style:
-                                                    `@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
+                                                    `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap'); body { font-family: Inter; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
                                                 fontsize_formats:
                                                     '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
                                                 file_picker_callback: function (cb, value, meta) {

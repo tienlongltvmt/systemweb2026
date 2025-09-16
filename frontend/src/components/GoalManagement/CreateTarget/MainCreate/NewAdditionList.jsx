@@ -2,11 +2,14 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
+import ReactDOM from 'react-dom';
 
 export default function NewAdditionList(props) {
-    const { onEditTarget, onDeleteTarget, onApplicableMonth, shouldTruncateText } = props;
+    const { onEditTarget, onDeleteTarget, onApplicableMonth, shouldTruncateText, listTarget = [], onTargetClick } = props;
     const [openDropdown, setOpenDropdown] = useState(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
+    const triggerRefs = useRef({});
 
     // Hàm truncate text với tối đa 50 ký tự
     const truncateText = (text, maxLength = 32) => {
@@ -14,25 +17,35 @@ export default function NewAdditionList(props) {
         if (text.length <= maxLength) return text;
         return text.substring(0, maxLength) + '...';
     };
-    
-    const listTarget = [
-        {
-            id: '01',
-            title: 'MT991 - Đảm bảo vận hành hệ thống CNNT',
-        },
-
-        {
-            id: '02',
-            title: 'MT992 - Golive hệ sinh thái SUPPER APP EWH',
-        },
-    ];
 
     const handApplicableMonth = (itemId) => {
         onApplicableMonth?.(itemId);
     }
 
+    const handleTargetClick = (target) => {
+        console.log('Target clicked:', target);
+        // Thêm thông tin để phân biệt target mới/cũ
+        const targetWithInfo = {
+            ...target,
+            isExistingTarget: true // Đánh dấu đây là target đã tồn tại
+        };
+        onTargetClick?.(targetWithInfo);
+    }
+
     const toggleActions = (itemId) => {
-        setOpenDropdown(openDropdown === itemId ? null : itemId);
+        if (openDropdown === itemId) {
+            setOpenDropdown(null);
+        } else {
+            const triggerElement = triggerRefs.current[itemId];
+            if (triggerElement) {
+                const rect = triggerElement.getBoundingClientRect();
+                setDropdownPosition({
+                    top: rect.bottom + window.scrollY,
+                    left: rect.right - 160 + window.scrollX // 160px là minWidth của dropdown
+                });
+            }
+            setOpenDropdown(itemId);
+        }
     }
 
     const handleEditTarget = (itemId) => {
@@ -59,6 +72,26 @@ export default function NewAdditionList(props) {
         };
     }, []);
 
+    // Component DropdownPortal để render dropdown ra ngoài DOM tree
+    const DropdownPortal = ({ isOpen, position, children }) => {
+        if (!isOpen) return null;
+
+        return ReactDOM.createPortal(
+            <Box
+                ref={dropdownRef}
+                style={{
+                    position: 'absolute',
+                    top: position.top,
+                    left: position.left,
+                    zIndex: 1000,
+                }}
+            >
+                {children}
+            </Box>,
+            document.body
+        );
+    };
+
     return (
         <>
             {listTarget?.length > 0 && (
@@ -82,6 +115,8 @@ export default function NewAdditionList(props) {
                             <Box
                                 key={item.id}
                                 className={`target-item`}
+                                onClick={() => handleTargetClick(item)}
+                                style={{ cursor: 'pointer' }}
                             >   
                                 <Typography style={{
                                     color: '#000'
@@ -89,7 +124,9 @@ export default function NewAdditionList(props) {
                                     {shouldTruncateText ? truncateText(item.title) : item.title}
                                 </Typography>
 
-                                <Box className='g-action' style={{ position: 'relative' }} ref={dropdownRef}>
+                                {/* Nẩn nếu là bản nháp */}
+                                <Box className='g-action' onClick={(e) => e.stopPropagation()}>
+                                    {/* todo btn này chỉ hiện nếu là target mới tạo */}
                                     <ButtonIconText
                                         onClick={() => handApplicableMonth(item.id)}
                                         style={{
@@ -110,72 +147,74 @@ export default function NewAdditionList(props) {
                                         className='btn-applicable-month'
                                     />
                                     <img
+                                        ref={(el) => triggerRefs.current[item.id] = el}
                                         onClick={() => toggleActions(item.id)}
                                         src={icons?.iconMenuDots} alt="#"
                                         style={{cursor: 'pointer'}}
                                     />
-                                    
-                                    {/* Dropdown Menu */}
-                                    {openDropdown === item.id && (
-                                        <Box
-                                            style={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                gap: '16px',
-                                                position: 'absolute',
-                                                top: '100%',
-                                                right: 0,
-                                                backgroundColor: '#fff',
-                                                borderRadius: '8px',
-                                                boxShadow: '0px 12px 40px 0px #0000001A',
-                                                padding: '16px',
-                                                minWidth: '160px',
-                                                zIndex: 1000,
-                                            }}
-                                        >
-                                            <ButtonIconText
-                                                onClick={() => handleEditTarget(item.id)}
-                                                iconSvg={icons?.pen2}
-                                                style={{
-                                                    width: 'unset',
-                                                    height: 'unset',
-                                                    padding: '0',
-                                                    background: 'transparent'
-                                                }}
-                                                styleTitle={{
-                                                    color: '#151515',
-                                                    fontSize: '12px',
-                                                    fontWeight: '400',
-                                                }}
-                                                title='Sửa mục tiêu'
-                                                className='btn-dropdown'
-                                            />
-
-                                            <ButtonIconText
-                                                onClick={() => handleDeleteTarget(item.id)}
-                                                iconSvg={icons?.trashBinMini}
-                                                style={{
-                                                    width: 'unset',
-                                                    height: 'unset',
-                                                    padding: '0',
-                                                    background: 'transparent'
-                                                }}
-                                                styleTitle={{
-                                                    color: '#151515',
-                                                    fontSize: '12px',
-                                                    fontWeight: '400',
-                                                }}
-                                                title='Xoá'
-                                                className='btn-dropdown'
-                                            />
-                                        </Box>
-                                    )}
                                 </Box>
                             </Box>
                         ))}
                     </Box>
                 </Box>
             )}
+
+            {/* Dropdown Portal - render ra ngoài DOM tree */}
+            <DropdownPortal 
+                isOpen={!!openDropdown} 
+                position={dropdownPosition}
+            >
+                {openDropdown && (
+                    <Box
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '16px',
+                            backgroundColor: '#fff',
+                            borderRadius: '8px',
+                            boxShadow: '0px 12px 40px 0px #0000001A',
+                            padding: '16px',
+                            minWidth: '160px',
+                        }}
+                    >
+                        <ButtonIconText
+                            onClick={() => handleEditTarget(openDropdown)}
+                            iconSvg={icons?.pen2}
+                            style={{
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '0',
+                                background: 'transparent'
+                            }}
+                            styleTitle={{
+                                color: '#151515',
+                                fontSize: '12px',
+                                fontWeight: '400',
+                            }}
+                            title='Sửa mục tiêu'
+                            className='btn-in-dropdown'
+                        />
+
+                        <ButtonIconText
+                            onClick={() => handleDeleteTarget(openDropdown)}
+                            iconSvg={icons?.trashBinMini}
+                            style={{
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '0',
+                                background: 'transparent'
+                            }}
+                            styleTitle={{
+                                color: '#151515',
+                                fontSize: '12px',
+                                fontWeight: '400',
+                            }}
+                            title='Xoá'
+                            className='btn-in-dropdown'
+                        />
+                    </Box>
+                )}
+            </DropdownPortal>
         </>
     );
 }

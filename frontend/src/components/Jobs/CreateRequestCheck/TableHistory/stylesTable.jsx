@@ -132,7 +132,6 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         color: '#343434',
         fontWeight: 500,
-        fontFamily: 'Roboto',
         borderRadius: 8,
         width: 74,
         height: 36,

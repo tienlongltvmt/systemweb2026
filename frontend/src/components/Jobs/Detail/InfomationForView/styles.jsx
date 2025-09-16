@@ -140,7 +140,6 @@ export default makeStyles((theme) => ({
     gap: 4
   },
   tooltipsTitle: {
-    fontFamily: 'Roboto',
     fontStyle: "normal",
     fontWeight: 500,
     fontSize: 14,

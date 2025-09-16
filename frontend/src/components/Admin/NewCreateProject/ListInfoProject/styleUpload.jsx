@@ -31,7 +31,6 @@ export default makeStyles((theme) => ({
         fontSize: 16,
         lineHeight: '24px',
         color: '#343434',
-        fontFamily: 'Roboto',
         fontWeight:500,
         display: '-webkit-box',
         boxOrient: 'vertical',
@@ -43,7 +42,6 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         lineHeight: '14px',
         color: ' #343434',
-        fontFamily: 'Roboto',
         position: 'relative',
         '&::before': {
             content: '""',
@@ -68,7 +66,6 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         lineHeight: '14px',
         color: ' #343434',
-        fontFamily: 'Roboto',
     },
     GroupAction: {
         display: 'flex',
@@ -81,7 +78,6 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         color: '#343434',
         fontWeight: 500,
-        fontFamily: 'Roboto',
         background: "#007FFF",
         borderRadius: 8,
         width: 74,
@@ -166,13 +162,11 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         lineHeight: '20px',
         color: '#FF0000',
-        fontFamily: 'Roboto',
     },
     textErr:{
         fontSize: 12,
         lineHeight: '20px',
         color: '#FF0000',
-        fontFamily: 'Roboto',
         marginTop:8,
     },
     rootError:{
@@ -209,14 +203,12 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         fontWeight: 500,
         color: '#343434',
-        fontFamily: 'Roboto',
         padding:'8px 16px',
         '&:hover':{
             background: '#D8D8D8',
         }
     },
     titleListFile:{
-        fontFamily: 'Roboto',
         fontWeight: 700,
         fontSize: 14,
         lineHeight:"20px",

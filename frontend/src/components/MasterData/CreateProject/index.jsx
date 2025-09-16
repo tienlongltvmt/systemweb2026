@@ -799,7 +799,7 @@ const CreateProject = () => {
                                         }
                                         name="check_cms"
                                         label="Trình hồ sơ"
-                                        style={{ fontFamily: 'Roboto', color: '#343434' }}
+                                        style={{ color: '#343434' }}
                                     />
                                 </FormGroup>
                             </Box>

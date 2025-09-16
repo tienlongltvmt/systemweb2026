@@ -31,7 +31,7 @@
 .collapse-item {
     position: relative;
     padding-left: 22px;
-    margin-top: 12px;
+    // margin-top: 12px;
 }
 
 .sub-item {
@@ -138,25 +138,25 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        width: 142px;
+        width: 145px;
 
         .btn-applicable-month {
             opacity: 0;
             user-select: none;
         }
-
-        .btn-dropdown {
-            > span {
-                justify-content: start;
-                gap: 8px;
-            }
-            &:hover p{
-                color: #1976D2 !important;
-            }
-        }
     }
 }
 
+
+.btn-in-dropdown {
+    > span {
+        justify-content: start;
+        gap: 8px;
+    }
+    &:hover p{
+        color: #1976D2 !important;
+    }
+}
 
 .zone-bottom {
     display: flex;
@@ -177,5 +177,20 @@
         display: flex;
         align-items: center;
         gap: 18px;
+    }
+}
+
+// Responsive layout for wrap-goal and yearly-goal
+.wrap-goal {
+    display: flex;
+    gap: 20px;
+    overflow-x: hidden;
+
+    @media (max-width: 1280px) {
+        flex-direction: column;
+
+        .yearly-goal {
+            width: 100% !important;
+        }
     }
 }

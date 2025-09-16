@@ -3,8 +3,8 @@ import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import './index.scss';
 
-const TaskList = () => {
-    const [expandedCategories, setExpandedCategories] = useState(['01']);
+const TaskList = ({ onSubItemClick }) => {
+    const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null);
 
     const toggleCategory = (categoryId) => {
@@ -15,8 +15,10 @@ const TaskList = () => {
         );
     };
 
-    const handleSubItemClick = (subItemId) => {
+    const handleSubItemClick = (subItemId, subItemData) => {
         setActiveSubItem(activeSubItem === subItemId ? null : subItemId);
+        // Gọi callback để truyền dữ liệu lên component cha
+        onSubItemClick?.(subItemId, subItemData);
     };
 
     const taskData = [
@@ -132,7 +134,7 @@ const TaskList = () => {
                                     <Box
                                         key={subItem.id}
                                         className={`sub-item ${activeSubItem === subItem.id ? 'active' : ''}`}
-                                        onClick={() => handleSubItemClick(subItem.id)}
+                                        onClick={() => handleSubItemClick(subItem.id, subItem)}
                                     >
                                         <Typography className='sub-item-title'>
                                             {subItem.title}

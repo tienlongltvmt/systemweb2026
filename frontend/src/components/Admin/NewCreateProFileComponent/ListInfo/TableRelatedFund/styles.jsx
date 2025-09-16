@@ -58,7 +58,6 @@ export default makeStyles((theme) => ({
             height:36,
             minHeight:36,
                 "&::placeholder":{
-                    fontFamily: 'Roboto',
                     fontStyle: "normal",
                     fontWeight: 400,
                     fontSize: 14,
@@ -84,7 +83,6 @@ export default makeStyles((theme) => ({
         height: 36,
         background: "#D8D8D8;",
         borderRadius: 10,
-        fontFamily: 'Roboto',
         fontStyle: "normal",
         fontWeight: 500,
         fontSize: 14,

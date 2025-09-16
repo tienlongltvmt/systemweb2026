@@ -14,7 +14,7 @@ const ButtonIcon = (props) => {
                 onClick={onClick}
                 style={buttonStyles}>
                 <img style={iconStyles} src={iconSvg} />
-                {total && <span className={classes.subElm}>{total}</span>}
+                {total !== undefined && <span className={classes.subElm}>{total}</span>}
             </Button>
         </Tooltip>
     );

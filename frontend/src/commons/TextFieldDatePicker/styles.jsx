@@ -50,7 +50,7 @@ export default makeStyles((theme) => ({
             '& input': {
                 '&::placeholder': {
                     fontSize: 14,
-                    color: '#BEBEBE', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#BEBEBE', fontStyle: 'normal'
                 }
             }
         },

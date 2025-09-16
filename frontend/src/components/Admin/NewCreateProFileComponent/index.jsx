@@ -8,7 +8,9 @@ import Additional from './Additional';
 import ProfileInfomation from './ProfileInfomation';
 import ListInfo from './ListInfo';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, Button, Checkbox, FormControlLabel, Typography } from '@material-ui/core';
+import { Box, Button, Checkbox, FormControlLabel, Typography, Grid } from '@material-ui/core';
+import ButtonCommon from '@newCommon/Button';
+
 import useStyles from './styles';
 import Submit from './Submit';
 import GroupButton from '@helpers/GroupButton';
@@ -24,6 +26,8 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     actionSaveTemplate,
     convertDateStringLocalToISOUTC,
+    convertTimeStampLocalToUTC,
+    formatDateTimeToUTCCustomFormat,
     getModelName,
 } from '@constants/shared';
 import * as workActions from '@actions/work';
@@ -48,13 +52,16 @@ import { toastSuccess, toastFail } from '@commons/utils';
 import { getDeadline } from '@services/actions/config';
 import moment from 'moment';
 import { commonApi } from '@services/apis/common';
-import TextFieldUrgencyReason from './TextFieldUrgencyReason';
-import ButtonContainer from '@commons/Button/ButtonContainer';
 import { uploadFileApi } from '@services/apis/uploadFile';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import OtherInformation from './OtherInformation';
 import * as settingCommonAction from '@actions/settingCommon';
+import TypographyCustom from './TypographyCustom';
+import { listTimeDuration } from './constant';
+import Divider from '@newCommon/Divider';
+import icons from '@assets/icon';
+import SideBarSchedule from './SideBarSchedule';
 
 function NewCreateProFile(props) {
     const {
@@ -1000,6 +1007,9 @@ function NewCreateProFile(props) {
     );
 
     const renderTitleCollapse = () => {
+        if (typePage === 'schedule') {
+            return t('thong_tin_chung');
+        }
         if (!id) {
             return t('thong_tin_chung');
         }
@@ -1009,6 +1019,7 @@ function NewCreateProFile(props) {
         if (processWork.type === 'task') {
             return t('thong_tin_cong_viec');
         }
+
         return t('thong_tin_cong_viec');
     };
 
@@ -1115,28 +1126,29 @@ function NewCreateProFile(props) {
             />
             {isCheckRole ? (
                 <>
-                    <Box display='flex' flexDirection={{ xs: 'column', md: 'row' }} gap={2}>
-                        <Box flex={{ xs: '1 1 100%', md: '0 0 68%' }} className={classes.root}>
-                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
-                                <Box className={classes.rootHeader}>
-                                    <Box className={classes.rootTitle}>
-                                        {typePage === 'schedule' ? (
-                                            <Typography className={classes.heading}>
-                                                {id
-                                                    ? dataDetail && dataDetail?.request_name
-                                                        ? `${dataDetail.request_name} `
-                                                        : ''
-                                                    : t('giao_viec')}
-                                            </Typography>
-                                        ) : (
-                                            <Typography className={classes.heading}>
-                                                {id
-                                                    ? processWork && processWork?.name_request
-                                                        ? `${processWork.name_request} `
-                                                        : ''
-                                                    : t('trinh_ho_so')}
-                                            </Typography>
-                                        )}
+                    <Box className={`${classes.wrapElm} wrap-elm`}>
+                        <Box className={`${classes.wLeft} w-left`}>
+                            <Box className='r-header'>
+                                <Box className={classes.rootTitle}>
+                                    {typePage === 'schedule' ? (
+                                        <Typography className={classes.heading}>
+                                            {id
+                                                ? dataDetail && dataDetail?.request_name
+                                                    ? `${dataDetail.request_name}`
+                                                    : ''
+                                                : t('giao_viec')}
+                                        </Typography>
+                                    ) : (
+                                        <Typography className={classes.heading}>
+                                            {id
+                                                ? processWork && processWork?.name_request
+                                                    ? `${processWork.name_request}`
+                                                    : ''
+                                                : t('trinh_ho_so')}
+                                        </Typography>
+                                    )}
+
+                                    {typePage !== 'schedule' && (
                                         <Box
                                             // display={'flex'}
                                             width='200px'
@@ -1157,68 +1169,138 @@ function NewCreateProFile(props) {
                                                 />
                                             )}
                                             {/* {!id && (
-                                                <Box marginLeft={2}>
-                                                    <ButtonAccept
-                                                        title={t('luong_xu_ly')}
-                                                        styleCustom={styleCustom}
-                                                        type='submit'
-                                                        onClick={() =>
-                                                            setCheckProcessWorkFlow(true)
-                                                        }
-                                                    />
-                                                </Box>
-                                            )} */}
+                                        <Box marginLeft={2}>
+                                            <ButtonAccept
+                                                title={t('luong_xu_ly')}
+                                                styleCustom={styleCustom}
+                                                type='submit'
+                                                onClick={() =>
+                                                    setCheckProcessWorkFlow(true)
+                                                }
+                                            />
                                         </Box>
-                                        {id && (
-                                            <Box>
-                                                {typePage === 'schedule' && dataDetail ? (
-                                                    <Box className={classes.rootStatus}>
-                                                        <Typography
-                                                            className={classes.headingStatus}
-                                                            style={{
-                                                                background: dataDetail?.active
-                                                                    ? '#4fd53f'
-                                                                    : '#C4C4C4',
-                                                            }}
-                                                        >
-                                                            {dataDetail?.active
-                                                                ? 'Hoạt động'
-                                                                : 'Đã đóng'}
-                                                        </Typography>
-                                                        <Typography
-                                                            className={classes.headingNameRequest}
-                                                        >
-                                                            {dataDetail && dataDetail?.code
-                                                                ? `Mã CV: ${dataDetail.code} `
-                                                                : ''}
-                                                        </Typography>
-                                                    </Box>
-                                                ) : (
-                                                    <Box className={classes.rootStatus}>
-                                                        <Typography
-                                                            className={classes.headingStatus}
-                                                            style={{
-                                                                backgroundColor: bgColorStatus,
-                                                                color: colorTextStatus,
-                                                                border: borderStatus,
-                                                            }}
-                                                        >
-                                                            {dataView?.state_style?.name || ''}
-                                                        </Typography>
-                                                        <Typography
-                                                            className={classes.headingNameRequest}
-                                                        >
-                                                            {processWork && processWork?.name
-                                                                ? `Mã CV: ${processWork.name} `
-                                                                : ''}
-                                                        </Typography>
-                                                    </Box>
-                                                )}
-                                            </Box>
-                                        )}
-                                    </Box>
-                                </Box>
+                                    )} */}
+                                        </Box>
+                                    )}
 
+                                    {id && (
+                                        <Box>
+                                            {typePage === 'schedule' && dataDetail ? (
+                                                <Box className={`${classes.rootStatus} r-status`}>
+                                                    <Typography
+                                                        className={classes.headingStatus}
+                                                        style={{
+                                                            background: dataDetail?.active
+                                                                ? '#4fd53f'
+                                                                : '#C4C4C4',
+                                                            color: dataDetail?.active
+                                                                ? '#fff'
+                                                                : '#3B4B5F',
+                                                        }}
+                                                    >
+                                                        {dataDetail?.active
+                                                            ? 'Hoạt động'
+                                                            : 'Đã đóng'}
+                                                    </Typography>
+                                                    <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
+                                                    <Typography
+                                                        className={classes.headingNameRequest}
+                                                    >
+                                                        {dataDetail?.code && (
+                                                            <>
+                                                                Mã công việc:{' '}
+                                                                <span style={{ fontWeight: '600' }}>
+                                                                    {dataDetail.code}
+                                                                </span>
+                                                            </>
+                                                        )}
+                                                    </Typography>
+                                                    {/* <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
+                                                    <Box
+                                                        className={`${classes.wrapLollower} wrap-follower`}
+                                                    >
+                                                        <Box
+                                                            className={`${classes.wrapAvatar} wrap-avatar`}
+                                                        > coding</Box>
+                                                        <Typography
+                                                            className={classes.textFollower}
+                                                        >
+                                                            5 người theo dõi
+                                                        </Typography>
+                                                    </Box> */}
+                                                </Box>
+                                            ) : (
+                                                <Box className={classes.rootStatus}>
+                                                    <Typography
+                                                        className={classes.headingStatus}
+                                                        style={{
+                                                            backgroundColor: bgColorStatus,
+                                                            color: colorTextStatus,
+                                                            border: borderStatus,
+                                                        }}
+                                                    >
+                                                        {dataView?.state_style?.name || ''}
+                                                    </Typography>
+                                                    <Typography
+                                                        className={classes.headingNameRequest}
+                                                    >
+                                                        {processWork && processWork?.name
+                                                            ? `Mã CV: ${processWork.name} `
+                                                            : ''}
+                                                    </Typography>
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    )}
+                                </Box>
+                            </Box>
+                        </Box>
+                        {/* đẻ tạm đây có khả năng lại phải dùng */}
+                        {/* <Box
+                            className={`${classes.wRight} w-righteft`}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                            }}
+                        >
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#ffff',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#005FAF'
+                                icon={icons.iconPrinter}
+                                children='In tờ trình'
+                            />
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#005FAF',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#ffff'
+                                children='Luồng xử lý'
+                            />
+                        </Box> */}
+                    </Box>
+
+                    <Box
+                        className='wrap-content'
+                        display='flex'
+                        flexDirection={{ xs: 'column', md: 'row' }}
+                        gap={2}
+                    >
+                        <Box
+                            flex={{ xs: '1 1 100%', md: '0 0 68%' }}
+                            className={`${classes.root} zone-content`}
+                        >
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
                                 <CollapseTaskComponent
                                     title={renderTitleCollapse()}
                                     defaultShow={true}
@@ -1267,7 +1349,7 @@ function NewCreateProFile(props) {
                                     /> */}
                                     {/* max */}
 
-                                    {typePage === 'schedule' && (
+                                    {/* {typePage === 'schedule' && (
                                         <WorkRepeat
                                             isCreateFrequence={true}
                                             control={control}
@@ -1279,22 +1361,70 @@ function NewCreateProFile(props) {
                                             dataInit={dataDetail}
                                             isDisable={isDisabled}
                                         />
-                                    )}
+                                    )} */}
                                 </CollapseTaskComponent>
 
-                                {/* thông tin khác */}
+                                {typePage === 'schedule' && (
+                                    <>
+                                        <Divider
+                                            style={{ marginTop: '20px', marginBottom: '10px' }}
+                                        />
 
-                                <OtherInformation
-                                    id={id}
-                                    isDisabled={isDisabled}
-                                    control={control}
-                                    errors={errors}
-                                    setValue={setValue}
-                                    getValues={getValues}
-                                    watch={watch}
-                                    register={register}
-                                    handleChangeFilterProfile={handleChangeFilterProfile}
-                                />
+                                        <CollapseTaskComponent
+                                            title={t('cong_viec_dinh_ky')}
+                                            defaultShow={true}
+                                            newCmsFunc={true}
+                                            style={{ marginTop: '35px' }}
+                                        >
+                                            <Grid item container style={{ marginTop: '16px' }}>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('tan_suat')}
+                                                            content={t(
+                                                                listTimeDuration[
+                                                                    getValues('frequency')
+                                                                ]
+                                                            )}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('hieu_luc')}
+                                                            content={`${convertTimeStampLocalToUTC(
+                                                                getValues('start_date'),
+                                                                'DD/MM/YYYY'
+                                                            )} - ${convertTimeStampLocalToUTC(
+                                                                getValues('end_date'),
+                                                                'DD/MM/YYYY'
+                                                            )}`}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                            </Grid>
+                                        </CollapseTaskComponent>
+
+                                        <Divider
+                                            style={{ marginTop: '25px', marginBottom: '20px' }}
+                                        />
+                                    </>
+                                )}
+                                {/* thông tin khác */}
+                                {typePage !== 'schedule' && (
+                                    <OtherInformation
+                                        id={id}
+                                        isDisabled={isDisabled}
+                                        control={control}
+                                        errors={errors}
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        watch={watch}
+                                        register={register}
+                                        handleChangeFilterProfile={handleChangeFilterProfile}
+                                    />
+                                )}
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>
@@ -1352,46 +1482,55 @@ function NewCreateProFile(props) {
                                     onClickSearchStaff={onClickSearchStaff}
                                     createGroupChat={createGroupChat}
                                     watch={watch}
+                                    dataDetail={dataDetail}
                                 />
                             </Box>
                         </Box>
 
                         <Box
+                            className='zone-sidebar'
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
-                            style={{ marginTop: '60px', marginLeft: '10px' }}
+                            style={{
+                                marginTop: '20px',
+                                marginLeft: '20px',
+                            }}
                         >
                             {/* sidebar */}
-                            <Submit
-                                control={control}
-                                isTrueWL={isTrueWL}
-                                setIsTrueWL={setIsTrueWL}
-                                errors={errors}
-                                handleChangeFilterProfile={handleChangeFilterProfile}
-                                onChangeSearch={onChangeSearch}
-                                getValues={getValues}
-                                setValue={setValue}
-                                watch={watch}
-                                clearErrors={clearErrors}
-                                handleSearchListFundCode={handleSearchListFundCode}
-                                state={state}
-                                isDisabled={isDisabled}
-                                id={id}
-                                dataCreateProfile={
-                                    typePage === 'schedule' ? dataDetail : dataCreateProfile
-                                }
-                                typePage={typePage}
-                                getDeadLineRequest={getDeadLineRequest}
-                                setParamsSearchUser={setParamsSearchUser}
-                                isSearchingUser={isSearchingUser}
-                                setIsSearchingUser={setIsSearchingUser}
-                                setServiceId={setServiceId}
-                                setTypeId={setTypeId}
-                                setCategoryId={setCategoryId}
-                                serviceId={serviceId}
-                                typeId={typeId}
-                                categoryId={categoryId}
-                                checkTypeNotWF={checkTypeNotWF}
-                            />
+                            {typePage === 'schedule' ? (
+                                <SideBarSchedule dataDetail={dataDetail} />
+                            ) : (
+                                <Submit
+                                    control={control}
+                                    isTrueWL={isTrueWL}
+                                    setIsTrueWL={setIsTrueWL}
+                                    errors={errors}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
+                                    onChangeSearch={onChangeSearch}
+                                    getValues={getValues}
+                                    setValue={setValue}
+                                    watch={watch}
+                                    clearErrors={clearErrors}
+                                    handleSearchListFundCode={handleSearchListFundCode}
+                                    state={state}
+                                    isDisabled={isDisabled}
+                                    id={id}
+                                    dataCreateProfile={
+                                        typePage === 'schedule' ? dataDetail : dataCreateProfile
+                                    }
+                                    typePage={typePage}
+                                    getDeadLineRequest={getDeadLineRequest}
+                                    setParamsSearchUser={setParamsSearchUser}
+                                    isSearchingUser={isSearchingUser}
+                                    setIsSearchingUser={setIsSearchingUser}
+                                    setServiceId={setServiceId}
+                                    setTypeId={setTypeId}
+                                    setCategoryId={setCategoryId}
+                                    serviceId={serviceId}
+                                    typeId={typeId}
+                                    categoryId={categoryId}
+                                    checkTypeNotWF={checkTypeNotWF}
+                                />
+                            )}
                         </Box>
                     </Box>
 

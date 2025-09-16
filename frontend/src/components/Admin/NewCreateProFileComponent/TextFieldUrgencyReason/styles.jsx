@@ -9,7 +9,6 @@ export default makeStyles((theme) => ({
             "& input":{
                 "&::placeholder":{
                     fontStyle:'normal',
-                    fontFamily: 'Roboto',
                     fontWeight: 400,
                     fontSize: 14,
                     lineHeight: "20px",

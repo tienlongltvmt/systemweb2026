@@ -100,7 +100,7 @@ const EditorCustom = (props) => {
                         'alignright alignjustify | bullist numlist outdent indent | ' +
                         'removeformat | help',
                     content_style:
-                        'body { font-family:timeNewRoman-regular,Roboto; font-size:14px }',
+                        'body { font-family:timeNewRoman-regular,Inter; font-size:14px }',
                 }}
             />
             <FormHelperText className={classes.textErrorForm}>

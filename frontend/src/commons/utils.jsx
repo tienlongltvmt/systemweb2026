@@ -719,7 +719,7 @@ export const showDefaultImpact = (key) => {
             return {
                 label: 'Mức độ quan trọng - Rất quan trọng',
                 shortLabel: 'Rất quan trọng',
-                icon: '',
+                icon: 'iconImportant',
                 value: '3'
             };
         default:
@@ -753,7 +753,7 @@ export const showTargetStatus = (key) => {
     switch (key) {
         case '0':
             return {
-                label: 'Lưu nháp',
+                label: 'Đang soạn thảo',
                 bgr: '#F6F6F6',
                 color: '#758598',
                 value: '0'
@@ -775,7 +775,7 @@ export const showTargetStatus = (key) => {
                 value: '2'
             };
 
-         case '3':
+        case '3':
             return {
                 label: 'Hết hiệu lực',
                 bgr: '#FFEDED',

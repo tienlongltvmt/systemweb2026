@@ -27,7 +27,7 @@ const ActionJobLookup = props => {
                     height={44}
                     backgroundColor={'#337FBF'}
                     textColor={'#fff'}
-                    icon={<img src={icons.arrowRefresh} alt="arrowRefresh" style={{ width: 24, height: 24}}/>}
+                    icon={icons.arrowRefresh}
                     onClick={handReassign}>
                     <p className={classes.textSearchButton}>{t('phan_cong_lai')}</p>
                 </Button>
