@@ -7,9 +7,11 @@ import useStyles from './styles';
 
 const InputSearchComponent = (props) => {
     const {
-        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch,handleOnChange, isLoading,
+        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch, handleOnChange, isLoading,
+        showSearchIcon = true, // Mặc định hiển thị icon search
         // custom styles
         labelMarginBottom = 0,
+        style = {},
     } = props;
     const classes = useStyles();
 
@@ -74,11 +76,12 @@ const InputSearchComponent = (props) => {
                                 { [classes.contentInputDisable]: disabled }
                             )
                         }
+                        style={style}
                         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                         InputProps={{
                             disableUnderline: true,
                             className: classes.search,
-                            startAdornment: (
+                            startAdornment: showSearchIcon ?(
                                 <InputAdornment InputAdornment position="start"
                                     className={classes.iconLeft}
                                 >
@@ -87,7 +90,7 @@ const InputSearchComponent = (props) => {
                                         onClick={() => handleSearch()}
                                     />
                                 </InputAdornment>
-                            ),
+                            ) : null,
                         }}
                         onChange={(val) => {
                             handleChange(val);

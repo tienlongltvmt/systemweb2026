@@ -345,9 +345,19 @@ import iconImportant from '@assets/icon/important.svg';
 import iconEye from '@assets/icon/eye.svg';
 import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
+import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
+import iconTrash2 from '@assets/icon/trash.svg';
+import iconPen2 from '@assets/icon/pen2.svg';
+import magniferBlack from '@assets/icon/MagniferBlack.svg';
+import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
+import iconMenuDots from '@assets/icon/menu-dots.svg';
+import trashBinMini from '@assets/icon/trash-bin-mini.svg'
+import pen2 from '@assets/icon/pen-2.svg'
+import iconPlusBlue from '@assets/icon/plus-blue.svg'
 import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
+import iconClose2 from '@assets/icon/close2.svg'
 
 const icons = {
     DownloadMinimalistic,
@@ -359,6 +369,17 @@ const icons = {
     iconEye,
     iconArrowRight,
     iconShare,
+    iconUploadMinimalistic,
+    iconTrash2,
+    iconPen2,
+    magniferBlack,
+    ArrowDownBlack,
+    iconMenuDots,
+    trashBinMini,
+    pen2,
+    iconPlusBlue,
+    iconClose2,
+    
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,
