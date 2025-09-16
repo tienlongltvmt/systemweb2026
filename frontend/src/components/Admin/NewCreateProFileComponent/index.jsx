@@ -1224,7 +1224,7 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
-                                    style={{ marginTop: '50px' }}
+                                    style={{ marginTop: '10px' }}
                                     // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
