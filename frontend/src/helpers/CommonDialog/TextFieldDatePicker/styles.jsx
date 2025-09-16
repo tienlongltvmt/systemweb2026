@@ -29,7 +29,7 @@ export default makeStyles((theme) => ({
     },
     rootInput: {
         width: '100%',
-        height: 36,
+        height: 40,
         border: `1px solid ${colors.borderColorInput}`,
         borderRadius: 10,
         textAlign: 'justify',
@@ -50,7 +50,7 @@ export default makeStyles((theme) => ({
     },
     rootInputError: {
         width: '100%',
-        height: 36,
+        height: 40,
         border: `1.5px solid ${colors.pink}`,
         borderRadius: 10,
         textAlign: 'justify',
@@ -67,7 +67,7 @@ export default makeStyles((theme) => ({
     },
     inputStyle: {
         width: '100%',
-        height: 36,
+        height: 40,
         border: `1px solid ${colors.borderColorInput}`,
         borderRadius: 10,
         textAlign: 'justify',
