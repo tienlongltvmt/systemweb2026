@@ -38,6 +38,7 @@ import settingCommonReducer from './settingCommon';
 import newsReducer from './news';
 import newsDetailReducer from './newsDetail';
 import videosReducer from './videos';
+import targetListReducer from './targetList';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -77,6 +78,7 @@ const reducer = combineReducers({
     news: newsReducer,
     newsDetail: newsDetailReducer,
     videos: videosReducer,
+    targetList: targetListReducer,
 });
 
 const rootReducer = (state, action) => {

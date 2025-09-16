@@ -6,7 +6,7 @@ export default makeStyles((theme) => ({
     root: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '24px',
+        gap: '16px',
         borderRadius: '6px',
         marginTop: 8,
     },
