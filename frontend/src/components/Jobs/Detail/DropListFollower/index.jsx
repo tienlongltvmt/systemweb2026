@@ -144,6 +144,7 @@ const DropListFollower = (props, ref) => {
           closeDialog={closeDialog}
           setReload={setReload}
           dataSource={dataSource}
+          setTypeDialog={setTypeDialog}
         />
       )}
     </div>

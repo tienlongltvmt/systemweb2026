@@ -248,6 +248,7 @@ class DialogClassCommon {
                     type={typeDialog}
                     require={isRequire}
                     requireSignal={isRequire}
+                    isTextArea
                     {...{
                         control,
                         register,

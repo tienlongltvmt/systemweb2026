@@ -301,22 +301,7 @@ const UploadFileRequestComponent = (props) => {
                                                 )}
                                             </div>
                                             <Box className={classes.groupInfo}>
-                                                <Typography
-                                                    style={{
-                                                        display: 'flex',
-                                                        gap: '4px',
-                                                    }}
-                                                >
-                                                    <Typography className={classes.requestType}>
-                                                        Nguồn:
-                                                    </Typography>
-                                                    <Typography className={classes.requestName}>
-                                                        {item?.source}
-                                                    </Typography>
-                                                </Typography>
-                                            </Box>
-                                            <Box className={classes.groupInfo}>
-                                                <Typography
+                                                {/* <Typography
                                                     className={classes.name}
                                                     style={{
                                                         display: 'flex',
@@ -342,7 +327,7 @@ const UploadFileRequestComponent = (props) => {
                                                 </Typography>
                                                 <Typography className={classes.name}>
                                                     {item?.department?.name ?? ''}
-                                                </Typography>
+                                                </Typography> */}
                                                 <Typography className={classes.time}>
                                                     {item?.create_date
                                                         ? convertDateStringToLocal(
@@ -355,20 +340,36 @@ const UploadFileRequestComponent = (props) => {
                                             </Box>
                                         </Box>
                                         <Box className={classes.GroupAction}>
+                                            {id && isExistUploaded && (
+                                                <img
+                                                    src={icons.DownloadGrayFile}
+                                                    alt=""
+                                                    onClick={() => handleDownloadFile(item?.id)}
+                                                    style={{ cursor: 'pointer' }}
+                                                />
+                                            )}
                                             {id && isExistUploaded && isAccpetPreView && (
-                                                <Typography
-                                                    className={classes.titleDowndload}
+                                                <Button
+                                                    size='medium'
+                                                    variant='outline'
                                                     onClick={() =>
                                                         handlePreviewFile(item?.id, typeFile, id)
-                                                    }
-                                                    style={{
-                                                        cursor: 'pointer',
-                                                        background: '#D8D8D8',
-                                                        color: item?.protected ? '#b7b795' : '',
-                                                    }}
-                                                >
-                                                    {t('preview')}
-                                                </Typography>
+                                                    }>
+                                                    Xem file
+                                                </Button>
+                                                // <Typography
+                                                //     className={classes.titleDowndload}
+                                                //     onClick={() =>
+                                                //         handlePreviewFile(item?.id, typeFile, id)
+                                                //     }
+                                                //     style={{
+                                                //         cursor: 'pointer',
+                                                //         background: '#D8D8D8',
+                                                //         color: item?.protected ? '#b7b795' : '',
+                                                //     }}
+                                                // >
+                                                //     {t('preview')}
+                                                // </Typography>
                                             )}
                                             {disabled && (
                                                 <Typography
@@ -377,21 +378,6 @@ const UploadFileRequestComponent = (props) => {
                                                     style={{ cursor: 'pointer' }}
                                                 >
                                                     {t('xoa_file')}
-                                                </Typography>
-                                            )}
-                                            {id && isExistUploaded && (
-                                                <Typography
-                                                    className={classes.titleDowndload}
-                                                    onClick={() => handleDownloadFile(item?.id)}
-                                                    style={{
-                                                        cursor: 'pointer',
-                                                        background: item?.protected
-                                                            ? '#d8d8d8'
-                                                            : '',
-                                                        color: item?.protected ? '#b7b795' : '',
-                                                    }}
-                                                >
-                                                    {t('tai_file_xuong')}
                                                 </Typography>
                                             )}
                                         </Box>
