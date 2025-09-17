@@ -146,6 +146,8 @@ class AccessMenu(models.Model):
                         default = True
                         external = False
                         default_menu_key = app.default_menu_key
+                if app.code == 'homePage':
+                    default_menu_key = 'HOME_PAGE'
                 app_arr.append({
                     'name': app.name,
                     'code': app.code,
