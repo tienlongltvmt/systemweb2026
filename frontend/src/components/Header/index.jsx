@@ -94,7 +94,7 @@ function Header(props) {
     const breadcrumbItems = useSelector((state) => state.settingCommon.breadcrumb.items);
     const isShowIconBack = useSelector((state) => state.settingCommon.isShowIconBack);
     let location = useLocation();
-    console.log('location', location);
+    // console.log('location', location);
     let history = useHistory();
     let params = queryString.parse(location.search);
     useEffect(() => {
