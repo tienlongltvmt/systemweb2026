@@ -16,6 +16,7 @@ import { PATH_ROUTE } from "@constants/pathRoute";
 import { getPropertyByPath, handleSetListColumnChecked } from "@constants/shared";
 import { useTranslation } from "react-i18next";
 import Footer from '@components/Footer';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 
 const JobRecurrent = props => {
@@ -104,6 +105,19 @@ const JobRecurrent = props => {
             pathname: `${PATH_ROUTE.listScheduleRequest}/${id}`
         });
     }
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Công việc định kỳ', path: PATH_ROUTE.listScheduleRequest }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     ///////////////////////////////////////////////////////////////
 

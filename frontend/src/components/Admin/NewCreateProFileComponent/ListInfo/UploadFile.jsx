@@ -24,6 +24,7 @@ const UploadFileCustom = (props) => {
         setValue,
         errors,
         errorElementId,
+        appendStyle,
     } = props;
     const { t } = useTranslation();
     // const classes = useStyles();
@@ -485,7 +486,7 @@ const UploadFileCustom = (props) => {
     }
 
     return (
-        <Box style={{ width: '100%' }}>
+        <Box style={{ width: '100%', ...appendStyle }}>
             {/* <UploadFileHelper
                 styleInputUploadFile={{ display: 'none' }}
                 buttonCustomElement={renderButtonUploadFile()}
@@ -519,8 +520,12 @@ const UploadFileCustom = (props) => {
                                 <p className={classes.labelText2}>Tải lên</p>
                             </div>
                             <div className={classes.labelInfoImg}>
-                                <p className={classes.labelTypeImg}>Hỗ trợ: JPG, PNG</p>
-                                <p className={classes.labelCapaImg}>Dung lượng tối đa: 100MB</p>
+                                <p className={classes.labelTypeImg}>
+                                    Hỗ trợ: JPG, PNG, PDF, XLS, DOC, PPT{'  '}
+                                </p>
+                                <p className={classes.labelCapaImg}>
+                                    {'  '}| Dung lượng tối đa: 100MB
+                                </p>
                             </div>
                         </label>
                     </div>

@@ -372,6 +372,13 @@ const HeaderSearch = (props) => {
                                             isLoading={isLoading}
                                             isSearching={isSearching}
                                             isDisable={false}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                }),
+                                            }}
                                         />
                                     )}
                                 </Grid>

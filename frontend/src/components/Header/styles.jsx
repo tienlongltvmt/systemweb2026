@@ -646,10 +646,6 @@ export default makeStyles((theme) => ({
         lineHeight: '150%',
     },
     '@media (max-width: 1400px)': {
-      toolbarContainer: {
-        paddingLeft: '0',
-        paddingRight: '12px',
-      },
       boxHeader: {
         gap: 8
       },
@@ -663,6 +659,12 @@ export default makeStyles((theme) => ({
       },
       boxProfileHeader: {
         gap: 0,
+      },
+    },
+    '@media (max-width: 1200px)': {
+      toolbarContainer: {
+        paddingLeft: '0',
+        paddingRight: '12px',
       },
     },
     '@media (max-width: 1024px)': {

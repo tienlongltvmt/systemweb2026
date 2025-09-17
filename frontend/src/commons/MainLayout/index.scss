@@ -1,0 +1,33 @@
+.main-layout {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 100%;
+    min-height: calc(100vh - 100px);
+    background: #25364D;
+    margin-top: 100px;
+    overflow-y: auto;
+    
+    .wrap-content {
+        padding: 0 60px;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        
+        @media (max-width: 1199px) {
+            padding: 0 24px;
+        }
+    }
+}
+
+// Footer
+.wrap-footer {
+    background: #fff;
+    border-bottom-left-radius: 24px;
+    padding: 0 60px;
+    
+    @media (max-width: 1199px) {
+        padding: 0 24px;
+    }
+}

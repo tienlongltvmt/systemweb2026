@@ -1,4 +1,6 @@
 export const PATH_ROUTE = {
+    targetList: '/target-list',    
+    createTarget: '/create-target',
     reportCorporation: '/request/general-corporation',
     reportDepartment: '/request/general-department',
     reportSumaryDepartment: '/request/sumary-by-department',
@@ -103,6 +105,7 @@ export const PATH_ROUTE = {
     workflowChart: '/configmasterdata/workflow-chart',
     orgChart: '/org-chart',
     wfCondition: '/configmasterdata/workflow-condition',
+    configurationKPI: '/configmasterdata/config-request-kpi',
     homePage: '/home-page',
     /*Product detail page */
 };

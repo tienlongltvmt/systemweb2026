@@ -84,7 +84,8 @@ export const MAP_MENU_KEY = {
     VOC_SUMARY_REPORT_VOC: 'VOC_SUMARY_REPORT_VOC',
     REQUEST_BUSINESS_OWNER: 'REQUEST_BUSINESS_OWNER',
     MAGAZINE_HUB: 'MAGAZINE_HUB',
-    HOMEPAGE: 'HOME',
+    HOME_PAGE: 'HOME_PAGE',
+    CONFIGURATION_KPI: 'CONFIGURATION_KPI', // danh mục KPI
 };
 
 export const MAP_MENU_OBJECT = {
@@ -208,6 +209,11 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_CONFIG_TOPIC,
         iconDark: iconMenu.ICON_CONFIG_TOPIC,
     },
+    [MAP_MENU_KEY.CONFIGURATION_KPI]: {
+        pathRoute: PATH_ROUTE.configurationKPI,
+        label: 'Danh mục KPI',
+        key: MAP_MENU_KEY.CONFIGURATION_KPI,
+    },
     [MAP_MENU_KEY.CONFIGURATION_ASSIGNMENT_RULE]: {
         pathRoute: PATH_ROUTE.mapping,
         label: 'Quy tắc giao việc và SLA',
@@ -314,12 +320,12 @@ export const MAP_MENU_OBJECT = {
         iconDark: iconMenu.ICON_NEWS,
         key: MAP_MENU_KEY.NEWS,
     },
-    [MAP_MENU_KEY.HOMEPAGE]: {
+    [MAP_MENU_KEY.HOME_PAGE]: {
         pathRoute: PATH_ROUTE.homePage,
         label: 'Trang chủ',
         iconLight: iconMenuChecked.ICON_HOME_PAGE,
         iconDark: iconMenu.ICON_HOME_PAGE,
-        key: MAP_MENU_KEY.HOMEPAGE,
+        key: MAP_MENU_KEY.HOME_PAGE,
     },
     [MAP_MENU_KEY.NEWS_POST]: {
         pathRoute: PATH_ROUTE.newsPost,

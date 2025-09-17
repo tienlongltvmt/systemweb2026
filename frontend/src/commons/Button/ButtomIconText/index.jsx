@@ -6,12 +6,12 @@ import { Typography } from '@material-ui/core';
 const ButtonIconText = (props) => {
     const {
         type, title, onClick, iconSvg,
-        iconStyle, style, styleTitle // style lại nếu cần
+        iconStyle, style, styleTitle, className // style lại nếu cần
     } = props;
     const classes = useStyles();
     return (
         <Button
-            className={classes.container}
+            className={`${classes.container} ${className || ''}`}
             style={style}
             onClick={onClick}
         >

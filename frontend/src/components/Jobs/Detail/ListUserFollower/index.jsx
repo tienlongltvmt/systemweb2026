@@ -2,18 +2,20 @@ import React, { useEffect, useRef, useState } from 'react';
 import DialogActionComponent from '@helpers/DialogActionComponent';
 import useStyles from './styles';
 import { getUserInfoAruze } from '@commons/storage';
-import { Box, FormHelperText, Button } from '@material-ui/core';
+import { Box, FormHelperText } from '@material-ui/core';
 import * as _ from 'lodash';
 import StaffForm from './StaffForm';
 import { commonApi } from '@services/apis/common';
 import { toastFail, toastSuccess } from '@commons/utils';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { useTranslation } from 'react-i18next';
+import { colors } from '@constants/colors';
+import Button from '@newCommon/Button';
 
 const ListUserFollower = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
-    const { typeDialog, openDialog, closeDialog, id, setReload } = props;
+    const { typeDialog, openDialog, closeDialog, id, setReload, setTypeDialog } = props;
     const userInfoAruze = getUserInfoAruze();
     const [selectUser, setSelectUser] = useState([]);
     const [userList, setUserList] = useState([]);
@@ -52,7 +54,6 @@ const ListUserFollower = (props) => {
                 user_ids: selectUser.map((i) => parseInt(i.id)),
             },
         };
-        closeDialog();
         setIsLoading(true);
         commonApi({ data: payload, key: 'request.request', method: 'action_remove_followers' })
             .then((response) => {
@@ -133,31 +134,28 @@ const ListUserFollower = (props) => {
             showUpload={false}
             handleAction={handleAddFollower}
             isNotSubmit={true}
-            titleButtonLeft={t('huy_bo')}
+            titleButtonLeft={'Đóng'}
             titleButtonRight={t('luu')}
-            title={t('danh_sach_nguoi_theo_doi')}
+            title={`${t('danh_sach_nguoi_theo_doi')} (${dataShow?.length})`}
             ref={ref}
             btnLeft={true}
             defaultWidthHeight={defaultWidthHeight}
             showIconClose={false}
             headRight={
                 isHasAccess && (
-                    <Button
+                    <p
                         className={classes.btnUnfollowAll}
                         style={{
-                            fontFamily: 'Roboto',
-                            fontWeight: '500',
-                            fontSize: '14px',
-                            lineHeight: '20px',
-                            color: '#711500',
-                            background: '#F9D4CC',
-                            borderRadius: '8px',
-                            padding: '8px 16px',
+                            fontWeight: '400',
+                            fontSize: '16px',
+                            lineHeight: '150%',
+                            color: colors.brandSecondC1000,
+                            cursor: 'pointer'
                         }}
                         onClick={handleUnfollowAll}
                     >
                         {t('bo_theo_doi_tat_ca')}
-                    </Button>
+                    </p>
                 )
             }
         >
@@ -168,6 +166,9 @@ const ListUserFollower = (props) => {
                     </div>
                 ) : (
                     <Box className={classes.listStaff}>
+                      <Button variant='outline' width={'100%'} onClick={() => setTypeDialog('add-follower')}>
+                        + Thêm người
+                      </Button>
                         {error && (
                             <Box style={{ textAlign: 'center' }}>
                                 <FormHelperText className={classes.textErrorForm}>

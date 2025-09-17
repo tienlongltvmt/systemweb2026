@@ -19,7 +19,7 @@ export default makeStyles((theme) => ({
             '& input': {
                 '&::placeholder': {
                     fontSize: 14,
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#646464', fontStyle: 'normal'
                 }
             }
         },

@@ -19,7 +19,7 @@ export default makeStyles((theme) => ({
     listInfomation: {
         display: 'flex',
         flexWrap: 'nowrap',
-        marginTop: 8,
+        marginTop: 16,
         '& .MuiGrid-root': {
             paddingRight: 16,
             marginBottom: 8,

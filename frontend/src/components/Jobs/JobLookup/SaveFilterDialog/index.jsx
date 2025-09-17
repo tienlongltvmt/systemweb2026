@@ -96,7 +96,6 @@ const SaveFilterDialog = (props) => {
                             control={<Checkbox />}
                             name="is_default"
                             label={t('bo_loc_mac_dinh')}
-                            style={{ fontFamily: 'Roboto' }}
                             checked={isDefault}
                         />
                     </FormGroup>

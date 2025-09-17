@@ -14,16 +14,18 @@ export default makeStyles((theme) => ({
         color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            // minHeight: 32,
             color: 'inherit',
             '& input': {
                 height:'unset',
                 '&::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#646464', fontStyle: 'normal'
                 }
             }
         },
-        
+        '&:focus-within': {
+            borderColor: '#B3CFE7',
+        },
     },
     contentInputError: {
         borderColor: colors.pink,

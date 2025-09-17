@@ -31,7 +31,7 @@ function PageComponent(props) {
         noScroll,
         classContent
     } = props;
-    const heightPageDefault = window.innerHeight - 100;
+    const heightPageDefault = 'calc(100vh - 100px)';
     const mt = defaultMarginTop ? '100px' : '0px';
     const classes = useStyles();
     const headerRef = useRef(null);
@@ -47,7 +47,7 @@ function PageComponent(props) {
     if (showSearchCondition) searchHeight = searchRef?.current?.offsetHeight || 0;
     if (showGroupButtonAction) actionHeight = actionRef?.current?.offsetHeight || 0;
     const totalComponentHeight = headerHeight + filterHeight + searchHeight + actionHeight;
-    const heightPageContentCal = window.innerHeight - 220 - totalComponentHeight;
+    const heightPageContentCal = 'calc(100vh - 155px ' + `- ${totalComponentHeight}px) `;
 
     return (
         <Paper elevation={0} className={classes.root}>
@@ -100,7 +100,6 @@ function PageComponent(props) {
                                     ref={filterRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
-                                    style={{marginBottom: '28px'}}
                                 >
                                     {filter}
                                 </Box>

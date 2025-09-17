@@ -767,17 +767,17 @@ const EditTopicComponent = (props) => {
               </Box>
               <Grid md={12} xs={12}>
                   <FormGroup>
-                    <FormControlLabel  onChange={(e) => onChangeFund(e)} control={<Checkbox/>} name="is_fund" label="Có ngân sách" style={{fontFamily: "Roboto"}} checked={isFund}/>
+                    <FormControlLabel  onChange={(e) => onChangeFund(e)} control={<Checkbox/>} name="is_fund" label="Có ngân sách" checked={isFund}/>
                   </FormGroup>
               </Grid>
               <Grid md={12} xs={12}>
                   <FormGroup>
-                    <FormControlLabel  onChange={(e) => onChangeRootType(e)} control={<Checkbox/>} name="key_topic" label="Chủ đề trọng tâm" style={{fontFamily:"Roboto"}} checked={isRootType}/>
+                    <FormControlLabel  onChange={(e) => onChangeRootType(e)} control={<Checkbox/>} name="key_topic" label="Chủ đề trọng tâm" checked={isRootType}/>
                   </FormGroup>
               </Grid>
               <Grid md={12} xs={12}>
                   <FormGroup>
-                    <FormControlLabel  onChange={(e) => onChangeSecurity(e)} control={<Checkbox/>} name="is_security" label="Dành cho hồ sơ mật" style={{fontFamily:"Roboto"}} checked={isSecurity}/>
+                    <FormControlLabel  onChange={(e) => onChangeSecurity(e)} control={<Checkbox/>} name="is_security" label="Dành cho hồ sơ mật" checked={isSecurity}/>
                   </FormGroup>
               </Grid>
             </Grid>

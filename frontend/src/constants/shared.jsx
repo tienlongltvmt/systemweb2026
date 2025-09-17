@@ -637,6 +637,12 @@ export const convertDateToSubmit = (date, format = 'DD/MM/YYYY') => {
     return dateformat;
 };
 
+export const convertDateToFormat = (date, outputFormat = 'DD/MM/YYYY') => {
+  const parsedDate = moment(date); // tự đoán định dạng
+  if (!parsedDate.isValid()) return false;
+  return parsedDate.format(outputFormat);
+};
+
 export const checkDateOver = (date1, date2) => {
     const dateTimeLocal1 = moment.utc(date1).local();
     const overDate = moment(dateTimeLocal1);

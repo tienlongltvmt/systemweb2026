@@ -21,6 +21,7 @@ import GroupChannelRocketComponent from './GroupChannelRocket';
 import DialogListFile from '@helpers/DialogListFile';
 import TableRelatedFund from './TableRelatedFund';
 import { useTranslation } from 'react-i18next';
+import PreviewUploadFile from '@newCommon/PreviewUploadFile';
 
 const ListInfo = (props) => {
     const {
@@ -54,6 +55,7 @@ const ListInfo = (props) => {
         errorElementId,
         setErrorElementId,
         watch,
+        dataDetail,
     } = props;
     const { t } = useTranslation();
     const { id } = useParams();
@@ -64,6 +66,7 @@ const ListInfo = (props) => {
     const handleChange = (event, newValue) => {
         setTab(newValue);
     };
+
     const processWorkResponse = useSelector((state) => state?.work?.dataWorkDetailNewV2);
     const processWork = processWorkResponse?.DATA?.DATA;
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
@@ -418,12 +421,12 @@ const ListInfo = (props) => {
             switch (tab) {
                 case 0:
                     return 'isShowContent';
-                case 1:
-                    return 'isShowFileUpload';
-                case 2:
-                    return 'isShowComment';
-                case 3:
-                    return 'isShowChat';
+                // case 1:
+                //     return 'isShowFileUpload';
+                // case 2:
+                //     return 'isShowComment';
+                // case 3:
+                //     return 'isShowChat';
                 default:
                     return '';
             }
@@ -585,7 +588,7 @@ const ListInfo = (props) => {
                         );
                     })}
             </nav>
-            <div style={{ display: isShowContent }}>
+            <div style={{ display: isShowContent, marginBottom: '150px' }}>
                 <Content
                     typePage={typePage}
                     control={control}
@@ -639,16 +642,20 @@ const ListInfo = (props) => {
             </div>
 
             <div style={{ display: isShowFileUpload }}>
-                {' '}
-                <UploadFileCustom
-                    isDisabled={isDisabled}
-                    handleChangeFilterProfile={handleChangeFilterProfile}
-                    dataCreateProfile={dataCreateProfile}
-                    typePage={typePage}
-                    errors={errors}
-                    control={control}
-                    setValue={setValue}
-                />{' '}
+                {typePage === 'schedule' ? (
+                    <PreviewUploadFile title='Hồ sơ gốc' files={dataDetail.attachments} />
+                ) : (
+                    <UploadFileCustom
+                        isDisabled={isDisabled}
+                        handleChangeFilterProfile={handleChangeFilterProfile}
+                        dataCreateProfile={dataCreateProfile}
+                        typePage={typePage}
+                        errors={errors}
+                        control={control}
+                        setValue={setValue}
+                        appendStyle={{ marginBottom: '150px' }}
+                    />
+                )}
             </div>
             {id && (
                 <div
@@ -706,7 +713,11 @@ const ListInfo = (props) => {
                     display: isShowRelatedFund,
                 }}
             >
-                <TableRelatedFund control={control} handleGetData={getListIdsReturn} />
+                <TableRelatedFund
+                    control={control}
+                    handleGetData={getListIdsReturn}
+                    style={{ marginBottom: '150px' }}
+                />
             </div>
         </Box>
     );
@@ -724,7 +735,7 @@ const listDefault = [
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'ho_so_lien_quan'];
 
-const listTabShowPageSchedule = ['noi_dung', 'file_dinh_kem', 'noi_dung_trao_doi', 'nhom_trao_doi'];
+const listTabShowPageSchedule = ['noi_dung']; // 'file_dinh_kem', 'noi_dung_trao_doi'
 const listNotFundDetail = [
     'noi_dung',
     'ket_qua_xu_ly',

@@ -123,7 +123,7 @@ function Detail(props) {
     const params = queryString.parse(location?.search);
 
     dispatch(settingCommonAction.setBreadcrumb([
-        { label: 'EWH', path: '/' },
+        { label: 'EWH', path: PATH_ROUTE.homePage },
         { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
         { label: 'Tra cứu công việc', path: PATH_ROUTE.detailRequestNew }
     ]));

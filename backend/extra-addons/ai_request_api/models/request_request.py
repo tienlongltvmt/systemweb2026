@@ -41,7 +41,7 @@ class RequestRequest(models.Model):
         allow_fields_update = ['type_id', 'category_id', 'attribute_ids', 'attribute_value_ids', 'default_impact',
                                'default_urgency', 'short_name', 'name_request', 'request_text', 'partner_name',
                                'contract_department_sign', 'fund_reason', 'fund_reason_id', 'note', 'type_undefined',
-                               'user_id', 'deadline_date', 'assign_department']
+                               'user_id', 'deadline_date', 'assign_department', 'request_password']
         res.extend(allow_fields_update)
         return res
 
@@ -2634,6 +2634,8 @@ class RequestRequest(models.Model):
                 fn = 'attribute_ids'
             if fn == 'list_attribute_value_id':
                 fn = 'attribute_value_ids'
+            if fn == 'request_password':
+                value = self.get_request_encrypted_password(data[fn])
             if fn not in self._allow_fields_update():
                 continue
             if self._fields[fn].type in ('one2many', 'many2many'):
@@ -2669,6 +2671,10 @@ class RequestRequest(models.Model):
 
         if request.status != 'started':
             raise ValidationError(f'Không thể chỉnh sửa hồ sơ {request.name} do đã/đang được xử lý')
+        if 'default_impact' in data and data.get('default_impact', False) == '3':
+            request_password = data.get('request_password', False)
+            if not request_password or request_password is None:
+                raise ValidationError('Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
         vals = request._prepare_vals_for_update(data)
         res = request.write(vals)
         self.env['request.fund'].action_update(request_id, data.get('fund_lines', []))

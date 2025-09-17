@@ -34,6 +34,8 @@ import useStyles from './styles';
  * @param {boolean} props.disableEscapeKeyDown - Vô hiệu hóa phím ESC để đóng
  * @param {React.ReactNode} props.children - Nội dung tùy chỉnh thay thế message
  * @param {string} props.appendStyle - CSS class bổ sung
+ * @param {string} props.appendDialogContentStyle - CSS class bổ sung cho dialogContent
+ * @param {string} props.appendPaperStyle - CSS class bổ sung cho paper
  * @param {string} props.nameDialog - Tên dialog
  * @param {string} props.paddingTitle - Padding của title
  */
@@ -49,23 +51,15 @@ const CommonDialog = ({
   actionsPadding = '0',
   nameDialog = '',
   paddingTitle = '',
-  primaryButton = {
-    text: 'Đồng ý',
-    variant: 'fill',
-    onClick: () => { },
-    disabled: false
-  },
-  secondaryButton = {
-    text: 'Huỷ',
-    variant: 'outline',
-    onClick: () => { },
-    disabled: false
-  },
+  primaryButton,
+  secondaryButton,
   showCloseButton = true,
   disableBackdropClick = false,
   disableEscapeKeyDown = false,
   children,
-  appendStyle
+  appendStyle,
+  appendDialogContentStyle,
+  appendPaperStyle,
 }) => {
   const classes = useStyles();
 
@@ -89,6 +83,22 @@ const CommonDialog = ({
     // onClose?.();
   };
 
+  // Mapping variant từ Material-UI sang Button component
+  const mapVariant = (variant) => {
+    switch (variant) {
+      case 'contained':
+        return 'fill';
+      case 'outlined':
+        return 'outline';
+      case 'outline':
+        return 'outline';
+      case 'text':
+        return 'text';
+      default:
+        return 'fill';
+    }
+  };
+
   return (
     <Dialog
       open={open}
@@ -98,7 +108,7 @@ const CommonDialog = ({
       disableEscapeKeyDown={disableEscapeKeyDown}
       className={`${classes.dialogRoot} ${appendStyle || ''}`}
       classes={{
-        paper: `${classes.dialogPaper} ${maxWidth === 'xs' ? classes.dialogPaperXs :
+        paper: `${classes.dialogPaper} ${appendPaperStyle || ''} ${maxWidth === 'xs' ? classes.dialogPaperXs :
           maxWidth === 'sm' ? classes.dialogPaperSm :
             maxWidth === 'md' ? classes.dialogPaperMd :
               maxWidth === 'lg' ? classes.dialogPaperLg :
@@ -122,7 +132,7 @@ const CommonDialog = ({
       </DialogTitle>
 
       <DialogContent
-        className={classes.dialogContent}
+        className={`${classes.dialogContent} ${appendDialogContentStyle || ''}`}
         style={{ padding: contentPadding }}
       >
         <Box
@@ -158,8 +168,8 @@ const CommonDialog = ({
           {secondaryButton && (
             <Button
               width={secondaryButton.width || '120px'}
-              size={primaryButton.size || 'xlarge'}
-              variant={secondaryButton.variant}
+              size={secondaryButton.size || 'xlarge'}
+              variant={mapVariant(secondaryButton.variant)}
               onClick={handleSecondaryClick}
               disabled={secondaryButton.disabled}
             >
@@ -170,7 +180,7 @@ const CommonDialog = ({
             <Button
               width={primaryButton.width || '120px'}
               size={primaryButton.size || 'xlarge'}
-              variant={primaryButton.variant}
+              variant={mapVariant(primaryButton.variant)}
               onClick={handlePrimaryClick}
               disabled={primaryButton.disabled}
             >

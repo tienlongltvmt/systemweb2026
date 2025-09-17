@@ -311,6 +311,8 @@ function Header(props) {
                 return 'news';
             case 'chat':
                 return 'news';
+            case 'home-page':
+                return 'homePage';
             default:
                 return p;
         }
@@ -336,6 +338,8 @@ function Header(props) {
             if (newCode?.code !== currentCode) {
                 fetchGetMenu(newCode?.code);
             }
+            console.log(newCode, 'newCode');
+            
             setMenuActive(newCode);
             setListApplication(newCode);
         }
