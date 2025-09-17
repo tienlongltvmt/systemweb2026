@@ -9,3 +9,4 @@ from . import kpi_objective_request_type_month
 from . import kpi_objective_request_type_month_detail
 from . import kpi_objective_request_type_year
 from . import request_request
+from . import request_type

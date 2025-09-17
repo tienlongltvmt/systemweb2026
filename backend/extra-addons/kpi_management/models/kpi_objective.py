@@ -46,6 +46,7 @@ class KpiObjective(models.Model):
             'get_objective_year_by_request_type',
             'get_objective_year_list',
             'get_objective_month_by_objective_year',
+            'get_request_types_for_objective',
         ])
         return published_model_action
 
@@ -59,14 +60,17 @@ class KpiObjective(models.Model):
                            'kpi_management.res_permissions_objective_user',
                            'kpi_management.res_permissions_objective_admin'],
             'get_objective_year_by_request_type': ['kpi_management.res_permissions_objective_setting',
-                           'kpi_management.res_permissions_objective_user',
-                           'kpi_management.res_permissions_objective_admin'],
+                                                   'kpi_management.res_permissions_objective_user',
+                                                   'kpi_management.res_permissions_objective_admin'],
             'get_objective_year_list': ['kpi_management.res_permissions_objective_setting',
-                           'kpi_management.res_permissions_objective_user',
-                           'kpi_management.res_permissions_objective_admin'],
+                                        'kpi_management.res_permissions_objective_user',
+                                        'kpi_management.res_permissions_objective_admin'],
             'get_objective_month_by_objective_year': ['kpi_management.res_permissions_objective_setting',
-                           'kpi_management.res_permissions_objective_user',
-                           'kpi_management.res_permissions_objective_admin'],
+                                                      'kpi_management.res_permissions_objective_user',
+                                                      'kpi_management.res_permissions_objective_admin'],
+            'get_request_types_for_objective': ['kpi_management.res_permissions_objective_setting',
+                                                'kpi_management.res_permissions_objective_user',
+                                                'kpi_management.res_permissions_objective_admin'],
             'create_objective': ['kpi_management.res_permissions_objective_setting',
                                  'kpi_management.res_permissions_objective_admin'],
             'delete_objective': ['kpi_management.res_permissions_objective_setting',
@@ -191,6 +195,16 @@ class KpiObjective(models.Model):
         return {
             'objective_month_ids': data,
         }
+
+    # danh sách CNNV
+    def get_request_types_for_objective(self, filter_conditions, order='code asc'):
+        domain = [('active', '=', True)]
+        keyword = filter_conditions.get('keyword', False)
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)])
+        request_types = self.env['request.type'].search(domain, order=order)
+        data = self.env['request.type'].build_request_type_tree_for_objective(request_types)
+        return data
 
     def get_objective_data(self):
         return {
