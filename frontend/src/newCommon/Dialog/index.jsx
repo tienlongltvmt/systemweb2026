@@ -90,6 +90,8 @@ const CommonDialog = ({
         return 'fill';
       case 'outlined':
         return 'outline';
+      case 'outline':
+        return 'outline';
       case 'text':
         return 'text';
       default:

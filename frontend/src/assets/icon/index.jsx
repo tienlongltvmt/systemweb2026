@@ -347,7 +347,7 @@ import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
 import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
 import iconTrash2 from '@assets/icon/trash.svg';
-import iconPen2 from '@assets/icon/pen2.svg';
+import iconPen2 from '@assets/icon/Pen2.svg';
 import magniferBlack from '@assets/icon/MagniferBlack.svg';
 import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
 import iconMenuDots from '@assets/icon/menu-dots.svg';
@@ -358,6 +358,9 @@ import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
 import iconClose2 from '@assets/icon/close2.svg';
+import CalendarMinimalistic from '@assets/icon/CalendarMinimalistic.svg';
+import iconQuote from '@assets/icon/raphael_quote.svg';
+import iconAddFile from '@assets/icon/iconAddFile.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
 
@@ -383,7 +386,10 @@ const icons = {
     pen2,
     iconPlusBlue,
     iconClose2,
+    CalendarMinimalistic,
 
+    iconQuote,
+    iconAddFile,
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,

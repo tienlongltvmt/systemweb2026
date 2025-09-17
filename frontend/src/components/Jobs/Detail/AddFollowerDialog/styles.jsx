@@ -123,6 +123,5 @@ export default makeStyles((theme) => ({
         alignItems:'flex-end',
         justifyContent:'center',
         width:'100%',
-
     }
 }));

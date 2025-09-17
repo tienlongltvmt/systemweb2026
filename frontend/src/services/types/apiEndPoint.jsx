@@ -329,9 +329,10 @@ export const API_GET_SEARCH_NEWS = `${API_END_POINT}/v2/common/insider.news/sear
 export const API_GET_NEWS_LIST_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;
 
 //target list
-export const API_GET_UNIT_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+export const API_GET_UNIT_LIST = `${API_END_POINT}/v2/common/hr.department/get_contact_department_list`;
+export const API_GET_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective/get_list`;
+
 export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
-export const API_GET_TARGET_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_ADD_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;

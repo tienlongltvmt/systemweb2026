@@ -10,6 +10,8 @@ import {
     getPossitionListSuccess,
     getSearchTreeListActionFailed,
     getSearchTreeListActionSuccess,
+    getTargetListFailed,
+    getTargetListSuccess,
     getUnitListFailed,
     getUnitListSuccess,
     submitTargetActionFailed,
@@ -41,6 +43,8 @@ import { call, put, takeLatest } from 'redux-saga/effects';
 function* actionGetUnitList(action) {
     try {
         const { params } = action.payload;
+        console.log('saga, ', params);
+
         const response = yield call(getListUnitApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -83,9 +87,9 @@ function* actionGetTargetList(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getPossitionListSuccess(data.result));
+                yield put(getTargetListSuccess(data.result));
             } else {
-                yield put(getPossitionListFailed(data.result));
+                yield put(getTargetListFailed(data.result));
                 yield put(fetchError(data.result));
             }
         }

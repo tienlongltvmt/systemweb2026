@@ -27,9 +27,7 @@ export const columns = (t, options) => [
                 // Coding
             };
 
-            console.log('row, ', row);
-            // status === '0'
-            const isDisabled = row.status === '0' ? false : true;
+            const isDisabled = row.state === 'draft' ? false : true;
 
             return (
                 <>
@@ -38,7 +36,7 @@ export const columns = (t, options) => [
                             iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
                             titleTooltip='Sửa bản ghi'
                             onClick={() => handleEditTarget(row)}
-                            // isDisabled={isDisabled}
+                            isDisabled={isDisabled}
                         />
 
                         <ButtonIcon
@@ -62,7 +60,7 @@ export const columns = (t, options) => [
     {
         id: 2,
         title: 'Mã version',
-        key: 'code_version',
+        key: 'version',
         minWidth: 225,
         isSortable: false,
         render: (row) => {
@@ -71,37 +69,43 @@ export const columns = (t, options) => [
             };
             return (
                 <Box onClick={() => handleChange(row.id)} style={{ color: '#005FAF' }}>
-                    {row?.code_version ? row.code_version : ''}
+                    {row?.version ? row.version : ''}
                 </Box>
             );
         },
     },
 
-    {
-        id: 3,
-        title: 'Tên version',
-        key: 'name_version',
-        minWidth: 193,
-        align: 'center',
-        isSortable: false,
-    },
+    // {
+    //     id: 3,
+    //     title: 'Tên version',
+    //     key: 'name_version',
+    //     minWidth: 193,
+    //     align: 'center',
+    //     isSortable: false,
+    // },
 
     {
-        id: 4,
+        id: 3,
         title: 'Trạng thái',
-        key: 'status',
+        key: 'state',
         minWidth: 180,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.status} />;
+            const codeStatusToNum = {
+                draft: '0',
+                pending: '1',
+                active: '2',
+                expire: '3',
+            };
+            return <BoxStatus status={codeStatusToNum[row?.state]} />;
         },
     },
 
     {
-        id: 5,
+        id: 4,
         title: 'Người tạo',
-        key: 'create_user',
+        key: 'create_uid',
         minWidth: 295,
         align: 'center',
         isSortable: false,
@@ -115,13 +119,13 @@ export const columns = (t, options) => [
                         style={{ gap: '12px' }}
                     >
                         <img
-                            src={row?.create_user?.avatar}
+                            src={row?.create_uid?.avatar}
                             width={30}
                             height={30}
                             style={{ borderRadius: '50%' }}
                             alt='#'
                         />
-                        <span>{row?.create_user?.name}</span>
+                        <span>{row?.create_uid?.name}</span>
                     </Box>
                 </>
             );
@@ -129,7 +133,7 @@ export const columns = (t, options) => [
     },
 
     {
-        id: 6,
+        id: 5,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 295,

@@ -209,6 +209,7 @@ const AddFollowerDialog = (props) => {
     }, [page]);
 
     const handleCallDataDefault = (page) => {
+        setIsLoading(true);
         const payload = {
             data: {
                 login: userInfoAruze.login,

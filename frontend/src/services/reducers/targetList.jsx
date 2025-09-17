@@ -85,12 +85,20 @@ const reducer = (state = initialState, action) => {
             };
         }
         case targetListTypes.FETCH_TARGET_LIST_SUCCESS: {
-            console.log('FETCH_TARGET_LIST_SUCCESS, ', action.payload.params.DATA);
-
             return {
                 ...state,
                 status: statusDefault,
-                targetList: convertDataList(action.payload.params.DATA.records),
+                targetList: action.payload.params.DATA?.records?.map((item) => ({
+                    ...item,
+                    children:
+                        item.objective_year.length > 0
+                            ? item.objective_year.map((child) => ({
+                                  ...child,
+                                  department_id: item.department_id.name,
+                              }))
+                            : [],
+                })),
+                totalData: action.payload.params.DATA.total_record,
             };
         }
         case targetListTypes.FETCH_TARGET_LIST_FAILED: {

@@ -15,8 +15,11 @@ import useToggle from '@newCommon/useToggle';
 
 export default function CreateTarget() {
     const location = useLocation();
-    const targetIdFromState = location?.state?.targetId;
-    const activeFromTargetCode = location?.state?.activeFromTargetCode;
+    const { targetIdFromState, activeFromTargetCode } = location?.state;
+
+    console.log('targetIdFromState, ', targetIdFromState);
+    console.log('activeFromTargetCode, ', activeFromTargetCode);
+
     // State quản lý modal
     // const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
@@ -53,8 +56,9 @@ export default function CreateTarget() {
     };
 
     // Hàm xử lý các sự kiện từ MainCreate
-    const handleAddNewTarget = (newTarget) => {
-        console.log('CreateTarget - Add new target:', newTarget);
+    const handleAddNewTarget = (targetCode, nameTarget) => {
+        console.log('CreateTarget - Add new target - targetCode:', targetCode);
+        console.log('CreateTarget - Add new target - nameTarget:', nameTarget);
     };
 
     const handleEditTarget = (targetId) => {

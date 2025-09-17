@@ -54,10 +54,10 @@ export default makeStyles((theme)=>({
         width:'100%'
     },
     txtDepartmentName:{
-        fontSize:14,fontWeight:'700',color:"black" 
+        fontSize:14,fontWeight:'700',color:'black' 
     },
     txtComment:{
-        fontSize:14,fontWeight:'400',color:"black" 
+        fontSize:14,fontWeight:'400',color:'black' 
     },
     buttonIcon:{
         width:148,height:32,
@@ -68,8 +68,8 @@ export default makeStyles((theme)=>({
     },
     footer:{display:'flex',alignItems:'center'},
     groupBox:{
-        display:'flex',gap:4,alignItems:'center',width: "36%",
-        "&:last-child":{
+        display:'flex',gap:4,alignItems:'center',width: '36%',
+        '&:last-child':{
         width:'28%'
         },
     },
@@ -78,42 +78,42 @@ export default makeStyles((theme)=>({
         width: 24,
     },
     textFile:{
-        color: "rgb(74, 144, 226) !important",
+        color: 'rgb(74, 144, 226) !important',
         textDecoration:'underline',
         cursor:'pointer'
     },
     listFileModal:{
-        display:"flex",
+        display:'flex',
         flexDirection:'column',
         gap:8,
         width:'100%',
 
     },
     textFileModal:{
-        fontFamily:"Noto Sans,sans-serif",
+        fontFamily:'Noto Sans,sans-serif',
         fontSize: 14,
         lineHeigh: '16px',
         color: '#292D32'
     },
     textDescription: {
-        fontFamily:"Noto Sans,sans-serif",
+        fontFamily:'Noto Sans,sans-serif',
         fontSize: 12,
         lineHeight: '14px',
         color: '#828282'
     },
     iconFile:{
-        width:20,
-        height:20,
+        width:28,
+        height:28,
     },
     downloadFIle : {
         color: '#2772FF',
         fontWeight: '500',
         fontSize: 14,
         lineHeight: '20px',
-        fontFamily:"Noto Sans,sans-serif"
+        fontFamily:'Noto Sans,sans-serif'
     },
     list:{
-        display:"flex",
+        display:'flex',
         justifyContent:'space-between',
         width:'100%',
         paddingTop: 8,
@@ -130,16 +130,16 @@ export default makeStyles((theme)=>({
         fontWeight: '500',
         fontSize: 14,
         lineHeight: '20px',
-        color:" #EB5757",
+        color:' #EB5757',
         
     },
     divNameFile:{
         width:'100%',
-        display: "-webkit-box",
-        boxOrient: "vertical",
+        display: '-webkit-box',
+        boxOrient: 'vertical',
         lineClamp: 1,
-        wordBreak: "break-all",
-        overflow: "hidden",
+        wordBreak: 'break-all',
+        overflow: 'hidden',
         textOverflow:'ellipsis',
     },
     actionFile:{

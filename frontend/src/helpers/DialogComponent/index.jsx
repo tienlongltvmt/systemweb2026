@@ -25,8 +25,6 @@ const stylePopListFile = {
     },
     wrapperTitle: {
         backgroundColor: '#F5F5F5',
-        cursor: 'move'
-
     },
     wrapperContent: {
       paddingTop: 12
