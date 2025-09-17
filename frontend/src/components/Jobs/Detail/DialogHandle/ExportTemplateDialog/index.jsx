@@ -5,6 +5,7 @@ import icons from '@assets/icon';
 import CustomizedDialogs from '@commons/CustomizedDialogs';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
 const listChoose = [
     { id: 'true', label: 'bao_gom_ca_y_kien_cua_cac_ben_lien_quan_&_nhat_ky_ho_so' },
     { id: 'false', label: 'khong_bao_gom_ca_y_kien_cua_cac_ben_lien_quan_&_nhat_ky_ho_so' },
@@ -123,13 +124,35 @@ const ExportTemplateDialog = (props) => {
         );
     };
     return (
-        <CustomizedDialogs
+        <CommonDialog
             open={openDialog}
-            closeDialog={closeDialog}
-            title={t('tai_to_trinh')}
-            content={<Content />}
-            action={<Action />}
-        />
+            onClose={closeDialog}
+            nameDialog={'Tải tờ Trình'}
+            title={''}
+            primaryButton={{
+                text: t('luu'),
+                variant: 'fill',
+                onClick: handleAction,
+            }}
+            secondaryButton={{
+                text: 'Đóng',
+                variant: 'outline',
+                onClick: closeDialog,
+            }}
+            paddingTitle={'24.5px 24px 16px 24px'}
+            contentPadding="16px 24px"
+        >
+            <>
+                <Content />
+            </>
+        </CommonDialog>
+        // <CustomizedDialogs
+        //     open={openDialog}
+        //     closeDialog={closeDialog}
+        //     title={'Tải tờ Trình'}
+        //     content={}
+        //     action={}
+        // />
     );
 };
 

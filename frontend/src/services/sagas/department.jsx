@@ -239,9 +239,7 @@ function* actionGetDocumentList(action) {
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getDocumentTypeListSuccess(data.result));
-                toastSuccess(data.result.MESSAGE);
             } else {
-                toastFail(data.result.MESSAGE);
                 yield put(getDocumentTypeListFailed(data.result));
                 yield put(fetchError(data.result));
             }

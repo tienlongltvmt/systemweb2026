@@ -476,7 +476,7 @@ const Submit = (props) => {
                         />
                     )}
                 </Grid> */}
-                <Grid xs={12} className={classes.gridGroup} style={{ marginTop: '24px' }}>
+                <Grid xs={12} className={classes.gridGroup}>
                     <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
                     <Box className={classes.group}>
                         {listImpactCovert?.length > 0 &&

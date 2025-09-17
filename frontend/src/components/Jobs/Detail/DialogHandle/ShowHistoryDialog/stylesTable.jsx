@@ -1,56 +1,7 @@
+import { colors } from '@constants/colors';
 import { makeStyles } from '@material-ui/core/styles';
 
 export default makeStyles((theme) => ({
-    rootTable: {
-        borderRadius: 10,
-        '& .MuiPaper-root': {
-            boxShadow: '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32);',
-            borderRadius: 10,
-        },
-        '& .MuiTableContainer-root': {
-            borderRadius: 10,
-            overflowX: 'auto',
-            overflowY: 'hidden',
-        },
-        '& .MuiTable-root': {
-            borderCollapse: 'collapse',
-            marginTop: 0,
-        },
-    },
-    TableHead: {
-        '& .MuiTableCell-root': {
-            textTransform: 'uppercase',
-            background: '#F9F1DA',
-            fontStyle: 'normal',
-            fontWeight: '600',
-            fontSize: '12px',
-            color: '#794F20',
-        },
-    },
-    TableBody: {
-        '& .MuiTableCell-root': {
-            borderBottom: '1px solid #DDDDDD !important',
-            fontStyle: 'normal',
-            fontWeight: 'normal',
-            fontSize: '14px',
-            lineHeight: '20px',
-            color: '#393A5C',
-        },
-    },
-    tableRow: {
-        '&:nth-of-type(odd)': {
-            backgroundColor: theme.palette.action.hover,
-        },
-        // hide last border
-        '&:last-child td, &:last-child th': {
-            border: 0,
-        },
-    },
-    bodyRow: {
-        '& .MuiTableCell-root': {
-            verticalAlign: 'top !important',
-        },
-    },
     groupCondition: {
         display: 'flex',
         alignItems: 'center',
@@ -70,11 +21,11 @@ export default makeStyles((theme) => ({
         minWidth: 24,
         width: 24,
         height: 24,
-        borderRadius: "50%",
-        background: "#DCDCDC",
+        borderRadius: '50%',
+        background: '#DCDCDC',
     },
     boxButtonAdd:{
-        "& .MuiButton-root":{
+        '& .MuiButton-root':{
             minWidth:'24px !important'
         }
     },
@@ -101,28 +52,28 @@ export default makeStyles((theme) => ({
     actionUnActive:{
         width: 120,
         height: 36,
-        display: "flex",
-        alignItems: "center",
+        display: 'flex',
+        alignItems: 'center',
         borderRadius: 10,
-        justifyContent:" center",
-        backgroundColor: "#D8D8D8",
-        color: "#343434",
+        justifyContent:' center',
+        backgroundColor: '#D8D8D8',
+        color: '#343434',
         cursor:'pointer',
     },
     actionActive:{
         width: 120,
         height: 36,
-        display: "flex",
-        alignItems: "center",
+        display: 'flex',
+        alignItems: 'center',
         borderRadius: 10,
-        justifyContent:" center",
-        backgroundColor: "#D8D8D8",
-        color: "#343434",
+        justifyContent:' center',
+        backgroundColor: '#D8D8D8',
+        color: '#343434',
         cursor:'pointer',
     },
     divDisable:{
-        width:"100%",
-        height:"100%",
+        width:'100%',
+        height:'100%',
         display:'flex',
         alignItems:'center',
         justifyContent:'center'
@@ -141,11 +92,9 @@ export default makeStyles((theme) => ({
         cursor:'pointer',
     },
     divFile:{
-        display:'flex',
         gap:12,
-        alignItems: "center",
         marginBottom:8,
-
+        color: colors.brandSecondC1000
     },
     divReason:{
         // fontSize: 14, 
@@ -164,5 +113,51 @@ export default makeStyles((theme) => ({
         justifyContent: 'flex-end',
         flex: 1,
         gap: 8,
+    },
+    rowHistory: {
+      background: '#F2F6FA',
+      padding: 20,
+      borderRadius: 16,
+      gap: 4,
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginBottom: 4
+    },
+    groupInfo: {
+      display: 'flex',
+      gap: 16
+    },
+    groupInfoAvatar: {
+      '& img': {
+        width: 24,
+        height: 24,
+        borderRadius: '50%',
+        objectFit: 'cover',
+      }
+    },
+    groupInfoContent: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 4
+    },
+    groupInfoContentContainer: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4
+    },
+    groupInfoContentName: {
+      fontSize: 14,
+      fontWeight: 600,
+      lineHeight: '150%',
+      color: colors.systemBlack,
+    },
+    groupInfoContentAttachments: {
+      padding: 0,
+      margin: 0
+    },
+    groupInfoContentDate: {
+      color: colors.brandMainC600,
+      fontSize: 14,
+      fontWeight: 400
     }
 }));
