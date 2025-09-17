@@ -19,6 +19,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import LockIcon from '@material-ui/icons/Lock';
 import CustomizedChecked from '@commons/Checked/CustomizedChecked';
 import { useTranslation } from 'react-i18next';
+import Button from '@newCommon/Button';
 const ItemFile = (props) => {
     const classes = useStyles();
     const {
@@ -139,10 +140,13 @@ const ItemFile = (props) => {
                                     )}
                                     {isDeleteFile && (
                                         <>
-                                            <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center' }}>
-                                                <span className={classes.deleteFile} onClick={() => handleDeleteFile(e, index)}>
+                                            <div style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', marginRight: 4 }}>
+                                              <Button
+                                                variant='outline'
+                                                size='small'
+                                                onClick={() => handleDeleteFile(e, index)}>
                                                 {t('xoa_file')}{' '}
-                                                </span>
+                                              </Button>
                                             </div>
                                             {isCheckBoxPublic && (
                                                 <CustomizedChecked

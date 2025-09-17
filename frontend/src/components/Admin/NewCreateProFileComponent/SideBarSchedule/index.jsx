@@ -19,7 +19,7 @@ const SideBarSchedule = ({ dataDetail }) => {
             >
                 {t('thong_tin_bo_sung_cms')}
             </Typography>
-            <Box style={{ marginTop: '23px' }}>
+            <Box style={{ marginTop: '20px' }}>
                 <Typography style={{ fontWeight: 400, fontSize: '14x', color: '#64768B' }}>
                     {t('phan_loai_thong_tin')}
                 </Typography>

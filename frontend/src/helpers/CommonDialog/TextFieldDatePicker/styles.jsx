@@ -43,6 +43,9 @@ export default makeStyles((theme) => ({
             border: `1px solid ${colors.grayDivider}`,
             borderRadius: 4,
         },
+        '&:focus-within': {
+            border: `1px solid ${colors.otherBorderC2} !important`,
+        },
         '&::placeholder': {
             color: '#C0C0C0',
             fontStyle: 'italic',

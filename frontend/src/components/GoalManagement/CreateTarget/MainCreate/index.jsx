@@ -174,7 +174,13 @@ export default function MainCreate(props) {
                     </Box>
                 </Box>
 
-                <Box className='wrap-goal'>
+                <Box className='wrap-goal'
+                    style={{
+                        background: shouldShowMonthly ? '#F6F6F6' : '#fff',
+                        borderTopLeftRadius: '16px',
+                        borderTopRightRadius: '16px',
+                    }}
+                    >
                     <Box 
                         className='yearly-goal'
                         style={{
@@ -193,13 +199,13 @@ export default function MainCreate(props) {
                         {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
                         <AddNewTarget
                             handleAddNewTarget={handleAddNewTarget}
+                            className={shouldShowMonthly ? 'with-monthly-goals' : ''}
                         />
 
                         <NewAdditionList
                             onEditTarget={handleEditTarget}
                             onDeleteTarget={handleDeleteTarget}
                             onApplicableMonth={handleApplicableMonth}
-                            shouldTruncateText={monthlyGoalsData?.length > 0}
                             listTarget={listTarget}
                             onTargetClick={handleTargetClick}
                         />
@@ -332,7 +338,7 @@ export default function MainCreate(props) {
                         />
                     )}
                 </Box>
-                    {/* Trường hợp bản nháp */}
+                    {/* Trường hợp chi tiết */}
                     <Box className='footer-right' style={{display: 'none'}}>
                         <Button
                             style={{
@@ -347,25 +353,6 @@ export default function MainCreate(props) {
                         >
                             Đóng
                         </Button>
-
-                        <ButtonIconText
-                            // onClick={handEditTarget}
-                            style={{
-                                alignTtems: 'center',
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '9px 24px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF'
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '16px',
-                                fontWeight: '600',
-                            }}
-                            title='Chỉnh sửa'
-                        />
                     </Box>
                     
                     {/* Tạo mới */}

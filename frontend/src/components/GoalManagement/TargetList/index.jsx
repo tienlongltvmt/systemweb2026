@@ -11,6 +11,9 @@ import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
 import './index.scss';
+import { getUnitListAction } from '@services/actions/targetList';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
 
 const dataSource = [
     {
@@ -180,13 +183,25 @@ const dataSource = [
 
 export default function TargetList() {
     const history = useHistory();
-    
+
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
     const [total, setTotal] = React.useState(0);
 
     const [selected, setSelected] = useState([]);
+    const [searchParams, setSearchParams] = useState({
+        searchText: '',
+        unit: '',
+        possition: '',
+        status: '',
+    });
+
+    const userInfoAruze = getUserInfoAruze();
+    const unitData = useSelector((state) => state?.targetList?.unitData);
+    // console.log(unitData);
+
+    const dispatch = useDispatch();
 
     const cols = React.useMemo(() => columns(), []);
 
@@ -202,6 +217,22 @@ export default function TargetList() {
     };
 
     const childrenColumns = React.useMemo(() => getChildrenColumns(renderMonthCell), []);
+
+    useEffect(() => {
+        getUnitList();
+    }, []);
+
+    const getUnitList = (searchText = '') => {
+        const payload = {
+            login: userInfoAruze?.login,
+            params: {
+                limit: 100,
+                keyword: searchText,
+                page: 1,
+            },
+        };
+        dispatch(getUnitListAction(payload));
+    };
 
     const handSearch = (searchParams) => {
         console.log('Search parameters:', searchParams);
@@ -226,13 +257,16 @@ export default function TargetList() {
             pathname: PATH_ROUTE.createTarget,
             state: { targetId: id },
         });
-    }
+    };
 
     return (
-        <MainLayout
-            showFooter={true}
-        >
-            <FilterTargetList handSearch={handSearch} />
+        <MainLayout showFooter={true}>
+            <FilterTargetList
+                handSearch={handSearch}
+                searchParams={searchParams}
+                setSearchParams={setSearchParams}
+                getUnitList={getUnitList}
+            />
 
             <ActionTargetList
                 title='Danh sách mục tiêu'

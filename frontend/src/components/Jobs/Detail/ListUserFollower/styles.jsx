@@ -32,17 +32,15 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexDirection: 'column',
         gap: 12,
-        marginBottom: 12,
         maxHeight: 500,
         overflow: 'auto',
     },
     staffInfo: {
         width: '100%',
-        height: 64,
+        padding: '12px 0 20px 0',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        borderBottom: '1px solid #DCDCDC;',
     },
     checkCircleIcon: {
         width: 20,

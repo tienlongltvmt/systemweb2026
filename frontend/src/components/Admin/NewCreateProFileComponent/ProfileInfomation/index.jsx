@@ -790,33 +790,28 @@ const ProfileInfomation = (props) => {
                                 borderBottom: 'none', // đảm bảo chỉ có top border
                                 opacity: 1,
                                 marginBottom: '20px',
+                                marginTop: '10px',
                             }}
                         />
                         <Grid md={4} xs={12}>
-                            <Box className={classes.boxSelect}>
-                                <TypographyCustom
-                                    title={t('loai_ho_so')}
-                                    content={getValues('document_type_id')?.label}
-                                />
-                            </Box>
+                            <TypographyCustom
+                                title={t('loai_ho_so')}
+                                content={getValues('document_type_id')?.label}
+                            />
                         </Grid>
 
                         <Grid md={4} xs={12}>
-                            <Box className={classes.boxSelect}>
-                                <TypographyCustom
-                                    title={t('phong_ban_trinh')}
-                                    content={getValues('partner_department_id1')?.label}
-                                />
-                            </Box>
+                            <TypographyCustom
+                                title={t('phong_ban_trinh')}
+                                content={getValues('partner_department_id1')?.label}
+                            />
                         </Grid>
 
                         <Grid md={4} xs={12}>
-                            <Box className={classes.boxSelect}>
-                                <TypographyCustom
-                                    title={t('du_an')}
-                                    content={getValues('project_id')?.label}
-                                />
-                            </Box>
+                            <TypographyCustom
+                                title={t('du_an')}
+                                content={getValues('project_id')?.label}
+                            />
                         </Grid>
                     </>
                 ) : (

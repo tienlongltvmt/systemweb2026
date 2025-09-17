@@ -338,7 +338,7 @@ const OtherInformation = ({
                     control={<Checkbox checked={collapseTrinhHo} />}
                     label={t('trinh_ho')}
                 />
-                <Collapse in={collapseTrinhHo} timeout={800} className={classes.columnItemChild}>
+                <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault
@@ -402,7 +402,7 @@ const OtherInformation = ({
                     control={<Checkbox checked={collapseVuotcap} />}
                     label={t('vuot_cap')}
                 />
-                <Collapse in={collapseVuotcap} timeout={800} className={classes.columnItemChild}>
+                <Collapse in={collapseVuotcap} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={12} item xs={12}>
                             <TextFieldDefault
@@ -441,7 +441,7 @@ const OtherInformation = ({
                         control={<Checkbox checked={collapseGiaTri} />}
                         label={t('gia_tri_truoc_sau_thue')}
                     />
-                    <Collapse in={collapseGiaTri} timeout={800} className={classes.columnItemChild}>
+                    <Collapse in={collapseGiaTri} timeout={200} className={classes.columnItemChild}>
                         <Grid container spacing={2}>
                             <Grid md={6} item xs={12}>
                                 <NumericInputField
@@ -496,7 +496,7 @@ const OtherInformation = ({
                     control={<Checkbox checked={collapseNganSach} />}
                     label={t('bo_sung_ngan_sach')}
                 />
-                <Collapse in={collapseNganSach} timeout={800} className={classes.columnItemChild}>
+                <Collapse in={collapseNganSach} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
                             <SelectFieldDefault

@@ -33,7 +33,7 @@ const PreviewUploadFile = ({ title, files = [] }) => {
     };
 
     return (
-        <Box>
+        <Box style={{ marginBottom: '150px' }}>
             <Typography style={{ fontSize: '18px', fontWeight: 600 }} mb={2}>
                 {title}
             </Typography>

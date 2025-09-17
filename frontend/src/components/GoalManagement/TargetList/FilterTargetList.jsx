@@ -3,14 +3,19 @@ import { Box, Grid, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
+import { DatePickerHelper } from '@helpers/';
+
 import { statusTarget } from '@constants/options'
 
-import InputSearchComponent from "@commons/InputSearchComponent";
-import SelectFieldSearch from "@commons/SelectFieldSearch";
-import ButtonContainer from "@commons/Button/ButtonContainer";
+import InputSearchComponent from '@commons/InputSearchComponent';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+import ButtonContainer from '@commons/Button/ButtonContainer';
+import { useSelector } from 'react-redux';
 
 export default function FilterTargetList(props) {
-    const { handSearch } = props;
+    const { handSearch, searchParams, setSearchParams, getUnitList } = props;
+
+    const unitData = useSelector((state) => state?.targetList?.unitData);
 
     const {
         formState: { errors },
@@ -22,7 +27,7 @@ export default function FilterTargetList(props) {
 
     const [contentSearch, setContentSearch] = useState('');
     const [unit, setUnit] = useState([]);
-    const [location, setLocation] = useState([]);
+    const [planningYear, setPlanningYear] = useState(new Date().getFullYear());
     const [status, setStatus] = useState([]);
 
     // Hàm xử lý search với tất cả parameters
@@ -30,11 +35,19 @@ export default function FilterTargetList(props) {
         const searchParams = {
             keyword: contentSearch,
             unit: unit,
-            location: location,
+            planningYear: planningYear,
             status: status
         };
-        
+
         handSearch(searchParams);
+    };
+
+    const onChangeUnit = (val) => {
+        console.log('val, ', val);
+        setSearchParams({
+            ...searchParams,
+            unit: val,
+        });
     };
 
     return (
@@ -63,24 +76,39 @@ export default function FilterTargetList(props) {
                             control={control}
                             label='Đơn vị'
                             placeholder='Tất cả'
-                            value={unit}
+                            value={searchParams.unit}
                             setValue={setUnit}
-                            dataOption={[]}
+                            dataOption={unitData}
                             labelMarginBottom={12}
+                            handleChange={onChangeUnit}
                         />
                     </Box>
-                    
+
                     <Box>
-                        <SelectFieldSearch
-                            name='location'
-                            error=''
+                        <DatePickerHelper
+                            title='Năm'
                             control={control}
-                            label='Vị trí'
-                            placeholder='Tất cả'
-                            value={location}
-                            setValue={setLocation}
-                            dataOption={[]}
+                            name='planningYear'
+                            error=''
+                            FormatDateConfig="YYYY"
                             labelMarginBottom={12}
+                            defaultValue={new Date(new Date().getFullYear(), 0, 1)}
+                            onlyYearPicker
+                            isShowIcon={true}
+                            handleChangeDate={(date) => {
+                                const year = date instanceof Date ? date.getFullYear() : undefined;
+                                setPlanningYear(year);
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: '8px',
+                                paddingLeft: '12px'
+                            }}
+                            styleTitle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                lineHeight: 1.5
+                            }}
                         />
                     </Box>
 
@@ -102,12 +130,18 @@ export default function FilterTargetList(props) {
                 <Box className='group-action'>
                     <ButtonContainer
                         onClick={handleSearch}
-                        styleTitle={{fontWeight: 500, fontSize: '14px', color: '#fff'}}
-                        style={{ backgroundColor: '#669FCF',  borderRadius: '50px', padding: '9.5px 0', height: 'auto', width: '100%' }}
+                        styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                        style={{
+                            backgroundColor: '#669FCF',
+                            borderRadius: '50px',
+                            padding: '9.5px 0',
+                            height: 'auto',
+                            width: '100%',
+                        }}
                         title='Tìm kiếm'
                     />
                 </Box>
             </Box>
         </Box>
-    )
+    );
 }

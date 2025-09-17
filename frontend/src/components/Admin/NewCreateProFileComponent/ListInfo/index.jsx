@@ -421,10 +421,10 @@ const ListInfo = (props) => {
             switch (tab) {
                 case 0:
                     return 'isShowContent';
-                case 1:
-                    return 'isShowFileUpload';
-                case 2:
-                    return 'isShowComment';
+                // case 1:
+                //     return 'isShowFileUpload';
+                // case 2:
+                //     return 'isShowComment';
                 // case 3:
                 //     return 'isShowChat';
                 default:
@@ -588,7 +588,7 @@ const ListInfo = (props) => {
                         );
                     })}
             </nav>
-            <div style={{ display: isShowContent }}>
+            <div style={{ display: isShowContent, marginBottom: '150px' }}>
                 <Content
                     typePage={typePage}
                     control={control}
@@ -653,6 +653,7 @@ const ListInfo = (props) => {
                         errors={errors}
                         control={control}
                         setValue={setValue}
+                        appendStyle={{ marginBottom: '150px' }}
                     />
                 )}
             </div>
@@ -712,7 +713,11 @@ const ListInfo = (props) => {
                     display: isShowRelatedFund,
                 }}
             >
-                <TableRelatedFund control={control} handleGetData={getListIdsReturn} />
+                <TableRelatedFund
+                    control={control}
+                    handleGetData={getListIdsReturn}
+                    style={{ marginBottom: '150px' }}
+                />
             </div>
         </Box>
     );
@@ -730,7 +735,7 @@ const listDefault = [
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'ho_so_lien_quan'];
 
-const listTabShowPageSchedule = ['noi_dung', 'file_dinh_kem', 'noi_dung_trao_doi'];
+const listTabShowPageSchedule = ['noi_dung']; // 'file_dinh_kem', 'noi_dung_trao_doi'
 const listNotFundDetail = [
     'noi_dung',
     'ket_qua_xu_ly',
