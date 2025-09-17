@@ -12,6 +12,7 @@ class KpiObjectiveRequestTypeYear(models.Model):
     kpi_objective_request_type_id = fields.Many2one('kpi.objective.request.type', 'Mục tiêu theo chức năng nhiệm vụ')
     year_objective_code = fields.Char('Mã', required=True)
     year_objective_name = fields.Char('Tên', required=True)
+    year = fields.Integer(string='Year', required=True)
     objective_month_ids = fields.One2many('kpi.objective.request.type.month', 'kpi_objective_request_type_year_id', string="Danh sách mục tiêu tháng")
 
     def get_detail(self):
@@ -22,5 +23,16 @@ class KpiObjectiveRequestTypeYear(models.Model):
             'id': self.id or 0,
             'year_objective_code': self.year_objective_code or '',
             'year_objective_name': self.year_objective_name or '',
+            'year': self.year,
             'objective_month_ids': objective_months,
         }
+
+    #Sửa tên, mã: chỉ cho phép khi Mục tiêu ở trạng thái Đang soạn thảo
+    def check_editable(self):
+        return self.kpi_objective_request_type_id.kpi_objective_id.state == 'draft'
+
+    def check_can_delete(self):
+        can_delete = self.check_editable()
+        if len(self.objective_month_ids.detail_ids.filtered(lambda d: not d.check_editable())) > 0:
+            can_delete = False
+        return can_delete

@@ -24,6 +24,7 @@ class KpiObjectiveRequestTypeMonthDetail(models.Model):
                                         ('10', _('Tháng 10')),
                                         ('11', _('Tháng 11')),
                                         ('12', _('Tháng 12')), ], string=_('Tháng'), required=True)
+    year = fields.Integer(string='Year', required=True)
 
     def get_detail(self):
         return {
@@ -31,4 +32,22 @@ class KpiObjectiveRequestTypeMonthDetail(models.Model):
             'month_objective_code': self.month_objective_code or '',
             'month_objective_name': self.month_objective_name or '',
             'month': self.month or '',
+            'year': self.year,
         }
+
+    def _get_kpi_objective_id(self):
+        return self.kpi_objective_request_type_month_id.kpi_objective_request_type_year_id.kpi_objective_request_type_id.kpi_objective_id
+
+    # dùng để check quyền sửa xóa (điều kiện: Mục tiêu ở trạng thái nháp + ko phải ở quá khứ)
+    def check_editable(self):
+        editable = True
+        current_month = fields.Date.today().month
+        current_year = fields.Date.today().year
+        kpi_objective_id = self._get_kpi_objective_id()
+        if self.year < current_year or (current_year == current_year and int(self.month) < current_month) or kpi_objective_id.state != 'draft':
+            editable = False
+        return editable
+
+    def check_can_delete(self):
+        can_delete = self.check_editable()
+        return can_delete
