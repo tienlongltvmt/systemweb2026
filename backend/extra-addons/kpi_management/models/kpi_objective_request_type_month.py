@@ -23,7 +23,7 @@ class KpiObjectiveRequestTypeMonth(models.Model):
                                         ('10', _('Tháng 10')),
                                         ('11', _('Tháng 11')),
                                         ('12', _('Tháng 12')), ], string=_('Tháng'), required=True)
-    year = fields.Integer(string='Year', required=True)
+    year = fields.Integer(string='Năm', related='kpi_objective_request_type_year_id.year', store=True)
     detail_ids = fields.One2many('kpi.objective.request.type.month.detail', 'kpi_objective_request_type_month_id',
                                  string="Danh sách chi tiết mục tiêu tháng")
 

@@ -12,7 +12,7 @@ class KpiObjectiveRequestType(models.Model):
     kpi_objective_id = fields.Many2one('kpi.objective', 'Mục tiêu')
     type_id = fields.Many2one('request.type', 'Chức năng nhiệm vụ', required=True)
     parent_type_id = fields.Many2one('request.type', 'Chức năng nhiệm vụ cha', required=True)
-    year = fields.Integer(string='Year', required=True)
+    year = fields.Integer(string='Năm', related='kpi_objective_id.year', store=True)
     objective_year_ids = fields.One2many('kpi.objective.request.type.year', 'kpi_objective_request_type_id',
                                          string="Danh sách mục tiêu năm")
 
