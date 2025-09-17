@@ -42,6 +42,7 @@ const TextFieldCustom = (props) => {
         appendStyle,
         textFieldStyle,
         customTitleStyle,
+        titleWrapperStyle,
     } = props;
     const classes = useStyles();
     const {
@@ -85,7 +86,7 @@ const TextFieldCustom = (props) => {
             {!isNoLabel ? (
                 require ? (
                     <Box display='flex' style={{ justifyContent: 'space-between' }}>
-                        <div style={styleDivTitle}>
+                        <div style={{ ...styleDivTitle, ...titleWrapperStyle }}>
                             <Typography
                                 className={clsx(classes.titleVertical, 'custom-title-style')}
                                 style={customTitleStyle}
@@ -93,7 +94,7 @@ const TextFieldCustom = (props) => {
                                 {title}
                             </Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
-                            &nbsp;
+                            &nbsp;&nbsp;
                             {isSuggest && (
                                 <Tooltip title={titleSuggest} arrow placement='top'>
                                     <img src={icons.iconSuggest} style={styleImg} />
@@ -121,7 +122,7 @@ const TextFieldCustom = (props) => {
                             position: 'relative',
                         }}
                     >
-                        <div style={styleDivTitle}>
+                        <div style={{ ...styleDivTitle, ...titleWrapperStyle }}>
                             <Typography
                                 className={clsx(classes.titleVertical, 'custom-title-style')}
                                 style={customTitleStyle}
@@ -205,5 +206,5 @@ const styleTextError = {
     ...styleTextLength,
     color: '#F64E60',
 };
-const styleImg = { width: 16, height: 16, marginBottom: 2 };
+const styleImg = { width: 16, height: 16 };
 const styleDivTitle = { display: 'flex', alignItems: 'center', marginBottom: 12 };

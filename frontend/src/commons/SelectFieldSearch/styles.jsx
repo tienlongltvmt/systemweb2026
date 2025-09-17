@@ -22,7 +22,6 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         color: '#BEBEBE',
         fontStyle: 'normal',
-        fontFamily: 'Roboto',
     },
     required: {
         color: colors.pink,

@@ -6,7 +6,10 @@
     'description': """
         Quản lý KPI""",
     'depends': [
-        'base', 'mail', 'sz_user_roles'
+        'base',
+        'mail',
+        'sz_user_roles',
+        'ai_request_security',
     ],
     'data': [
         'security/groups.xml',
@@ -14,7 +17,9 @@
         'data/res_permissions.xml',
         'data/res_roles.xml',
         'data/ir_cron.xml',
+        'data/menus.xml',
         'views/master_data_kpi.xml',
+        'views/kpi_objective.xml',
     ],
     'installable': True,
     'auto_install': False,

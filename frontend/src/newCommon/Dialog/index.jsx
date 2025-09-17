@@ -83,6 +83,22 @@ const CommonDialog = ({
     // onClose?.();
   };
 
+  // Mapping variant từ Material-UI sang Button component
+  const mapVariant = (variant) => {
+    switch (variant) {
+      case 'contained':
+        return 'fill';
+      case 'outlined':
+        return 'outline';
+      case 'outline':
+        return 'outline';
+      case 'text':
+        return 'text';
+      default:
+        return 'fill';
+    }
+  };
+
   return (
     <Dialog
       open={open}
@@ -152,8 +168,8 @@ const CommonDialog = ({
           {secondaryButton && (
             <Button
               width={secondaryButton.width || '120px'}
-              size={primaryButton.size || 'xlarge'}
-              variant={secondaryButton.variant}
+              size={secondaryButton.size || 'xlarge'}
+              variant={mapVariant(secondaryButton.variant)}
               onClick={handleSecondaryClick}
               disabled={secondaryButton.disabled}
             >
@@ -164,7 +180,7 @@ const CommonDialog = ({
             <Button
               width={primaryButton.width || '120px'}
               size={primaryButton.size || 'xlarge'}
-              variant={primaryButton.variant}
+              variant={mapVariant(primaryButton.variant)}
               onClick={handlePrimaryClick}
               disabled={primaryButton.disabled}
             >

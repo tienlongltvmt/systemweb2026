@@ -24,7 +24,6 @@ export default makeStyles((theme) => ({
         },
         '& .MuiSelect-select': {
             fontSize: '0.875rem !important',
-            fontFamily: 'Roboto !important',
             fontWeight: '400 !important',
         }
     },

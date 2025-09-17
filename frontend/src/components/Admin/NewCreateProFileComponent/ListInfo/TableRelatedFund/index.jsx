@@ -18,7 +18,7 @@ import iconPlus from '@assets/icon/newIconPlus.svg';
 
 const defaultValue = [{ id: false, name: '', name_request: '', is_add: true, state: {} }];
 const TableRelatedFund = (props) => {
-    const { control, isDisabled, handleGetData, dataDefault } = props;
+    const { control, isDisabled, handleGetData, dataDefault, style } = props;
     const classes = useStyles();
     const { id } = useParams();
     const userInfo = getUserInfoAruze();
@@ -337,7 +337,7 @@ const TableRelatedFund = (props) => {
         }
     }, [state, workStatus.isCloneWork]);
     return (
-        <Box className={clsx(classes.root, { [classes.rootCreate]: !id })}>
+        <Box className={clsx(classes.root, { [classes.rootCreate]: !id })} style={style}>
             <CustomizedTable
                 dataSource={dataTable}
                 columns={columns}
@@ -363,7 +363,7 @@ const TableRelatedFund = (props) => {
                         marginLeft: '12px',
                     }}
                 >
-                    {t('them_don_vi_nhan_ngan_sach')}
+                    {t('them_ho_so')}
                 </span>
             </div>
         </Box>

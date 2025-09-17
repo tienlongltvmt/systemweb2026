@@ -116,7 +116,7 @@ class AccessMenu(models.Model):
         })
         return published_action_permissions
 
-    def get_menu_applications(self):
+    def get_menu_applications(self, from_app=None):
         """
 
         @return:
@@ -124,24 +124,39 @@ class AccessMenu(models.Model):
         user = self.env.user
         user_permissions = user.get_user_permissions()
 
-        return self._get_applications_by_permissions(user_permissions)
+        return self._get_applications_by_permissions(user_permissions, from_app)
 
-    def _get_applications_by_permissions(self, permissions=None):
+    def _get_applications_by_permissions(self, permissions=None, from_app=None):
         if permissions is None:
             permissions = []
         applications = self.env['systemz.application'].search([('is_active', '=', True)], order='sequence')
         app_arr = []
         for app in applications:
             if any([pid in app.permission_ids.ids for pid in permissions]) or not app.permission_ids.ids:
+                default_menu_key = app.default_menu_key
+                default = app.default
+                external = app.external
+                newtab = app.target == 'new'
+                if from_app == 'employeeInfo':
+                    default_menu_key = False
+                    default = False
+                    external = True
+                    newtab = False
+                    if app.code == 'employeeInfo':
+                        default = True
+                        external = False
+                        default_menu_key = app.default_menu_key
+                if app.code == 'homePage':
+                    default_menu_key = 'HOME_PAGE'
                 app_arr.append({
                     'name': app.name,
                     'code': app.code,
                     'application_path': app.path,
                     'default_menu_path': app.default_menu_path,
-                    'default_menu_key': app.default_menu_key,
-                    'default': app.default,
-                    'external': app.external,
-                    'newtab': app.target == 'new'
+                    'default_menu_key': default_menu_key,
+                    'default': default,
+                    'external': external,
+                    'newtab': newtab
                 })
         return app_arr
 

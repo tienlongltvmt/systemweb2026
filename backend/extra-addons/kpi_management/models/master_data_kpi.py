@@ -148,6 +148,11 @@ class MasterDataKpi(models.Model):
         record.write(vals)
         return id
 
+    def _validate_inactive_records(self):
+        for record in self:
+            if len(record.kpi_objective_ids) > 0:
+                raise ValidationError(f'Không thể inactive KPI {record.kpi_code} do vẫn đang được sử dụng ở mục tiêu KPI!')
+
     def delete_kpi(self, ids):
         records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:

@@ -108,8 +108,27 @@ import HomePage from '@components/Admin/HomePage';
 import VideosList from '@components/News/Videos/VideosList';
 import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
+import TargetList from '@components/GoalManagement/TargetList';
+import CreateTarget from '@components/GoalManagement/CreateTarget';
+
 
 export const ADMIN_ROUTES = [
+    {
+        id: 1000,
+        pathRoute: PATH_ROUTE.targetList,
+        name: 'Danh sách mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: TargetList,
+    },
+    {
+        id: 1001,
+        pathRoute: PATH_ROUTE.createTarget,
+        name: 'Khai báo mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: CreateTarget,
+    },
     {
         id: 998,
         pathRoute: `${PATH_ROUTE.newsBlock}/:id`,

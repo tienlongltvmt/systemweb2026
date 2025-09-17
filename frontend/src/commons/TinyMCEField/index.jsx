@@ -110,7 +110,7 @@ const TinyMCEFieldCustom = (props) => {
                         'bold italic backcolor | alignleft aligncenter ' +
                         'alignright alignjustify | bullist numlist outdent indent | ' +
                         'removeformat | help ',
-                    content_style: 'body { font-family:Roboto; font-size:14px }',
+                    content_style: 'body { font-family:Inter; font-size:14px }',
                     selector: 'textarea',
                 }}
                 onEditorChange={(newValue, editor) => {

@@ -71,3 +71,11 @@ export const jobOptions = [
     { id: 2, value: 2, label: 'dich_vu_ho_tro', key: 'service_desk' },
     { id: 3, value: 3, label: 'ho_so', key: 'cms' },
 ];
+
+// ====== status target list ======
+export const statusTarget = [
+    { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
+    { id: 2, value: 1, label: 'Chờ phê duyệt', key: 'pending', code: 'wait' },
+    { id: 3, value: 2, label: 'Hiệu lực', key: 'active', code: 'active' },
+    { id: 4, value: 3, label: 'Hết hiệu lực', key: 'expire', code: 'inactive' },
+];

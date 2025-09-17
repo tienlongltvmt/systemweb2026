@@ -19,7 +19,7 @@ export default makeStyles((theme) => ({
         fontWeight: 400
     },
     titleVertical: {
-        color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+        color: '#646464', fontStyle: 'normal'
     },
     required: {
         color: colors.pink

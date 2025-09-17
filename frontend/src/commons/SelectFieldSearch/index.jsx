@@ -126,6 +126,9 @@ function SelectFieldSearch(props) {
             '&:hover': {
                 border: '1px solid #B3CFE7',
             },
+            '&:focus-within': {
+                borderColor: '#B3CFE7 !important',
+            },
         }),
         valueContainer: (provided) => ({
             ...provided,

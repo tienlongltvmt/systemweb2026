@@ -4,7 +4,6 @@ import { Box } from '@material-ui/core';
 import { useTranslation } from 'react-i18next';
 
 const style = {
-    fontDamily: 'Roboto',
     fontWeight: 600,
     fontSize: 14,
     lineHeight: '20px',

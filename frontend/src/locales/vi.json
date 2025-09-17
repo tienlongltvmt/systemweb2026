@@ -392,7 +392,7 @@
     "vui_long_chon_nguoi_bo_theo_doi": "Vui lòng chọn người bỏ theo dõi",
     "bo_theo_doi_thanh_cong": "Bỏ theo dõi thành công",
     "da_co_loi_xay_ra_khi_bo_theo_doi": "Đã có lỗi xảy ra khi bỏ theo dõi",
-    "danh_sach_nguoi_theo_doi": "Danh sách người theo dõi",
+    "danh_sach_nguoi_theo_doi": "Danh sách theo dõi",
     "bo_theo_doi_tat_ca": "Bỏ theo dõi tất cả",
     "theo_doi": "Theo dõi",
     "bo_theo_doi": "Bỏ theo dõi",
@@ -742,5 +742,9 @@
     "lam_moi": "Làm mới",
     "ap_dung": "Áp dụng",
     "thong_tin_khac": "Thông tin khác",
-    "mat_khau_mo_file": "Mật khẩu mở file"
+    "mat_khau_mo_file": "Mật khẩu mở file",
+    "nhom_chuc_nang1": "Nhóm chức năng",
+    "hieu_luc": "Hiệu lực",
+    "them_ho_so": "Thêm hồ sơ",
+    "chuc_nang_nhiem_vu1": "Chức năng/Nhiệm vụ"
 }
