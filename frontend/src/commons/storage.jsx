@@ -124,6 +124,8 @@ const handleCheckPath = (p) => {
             return 'news';
         case 'chat':
             return 'news';
+        case 'home-page':
+            return 'homePage';
         default:
             return p;
     }
