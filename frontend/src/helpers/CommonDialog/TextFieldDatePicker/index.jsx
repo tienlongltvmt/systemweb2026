@@ -198,13 +198,11 @@ function DatePickerHelper(props) {
                 />
                 {isShowIcon && 
                     <img
-                        src={icons?.dateIcon}
+                        src={icons?.CalendarMinimalistic}
                         style={{
                             position: 'absolute',
-                            width: '15px',
-                            height: '15px',
                             right: '12px',
-                            top: '12px',
+                            top: '8px',
                             cursor: 'pointer',
                         }}
                         onClick={() => {

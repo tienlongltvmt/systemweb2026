@@ -5,18 +5,12 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ReactDOM from 'react-dom';
 
 export default function NewAdditionList(props) {
-    const { onEditTarget, onDeleteTarget, onApplicableMonth, shouldTruncateText, listTarget = [], onTargetClick } = props;
+    const { onEditTarget, onDeleteTarget, onApplicableMonth, listTarget = [], onTargetClick } = props;
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
 
-    // Hàm truncate text với tối đa 50 ký tự
-    const truncateText = (text, maxLength = 32) => {
-        if (!text) return '';
-        if (text.length <= maxLength) return text;
-        return text.substring(0, maxLength) + '...';
-    };
 
     const handApplicableMonth = (itemId) => {
         onApplicableMonth?.(itemId);
@@ -121,7 +115,7 @@ export default function NewAdditionList(props) {
                                 <Typography style={{
                                     color: '#000'
                                 }}>
-                                    {shouldTruncateText ? truncateText(item.title) : item.title}
+                                    {item.title}
                                 </Typography>
 
                                 {/* Nẩn nếu là bản nháp */}
@@ -131,7 +125,7 @@ export default function NewAdditionList(props) {
                                         onClick={() => handApplicableMonth(item.id)}
                                         style={{
                                             alignTtems: 'center',
-                                            width: 'unset',
+                                            width: '115px',
                                             height: 'unset',
                                             padding: '5px 14px',
                                             background: 'transparent',

@@ -358,6 +358,7 @@ import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
 import iconClose2 from '@assets/icon/close2.svg'
+import CalendarMinimalistic from '@assets/icon/CalendarMinimalistic.svg';
 
 const icons = {
     DownloadMinimalistic,
@@ -379,6 +380,7 @@ const icons = {
     pen2,
     iconPlusBlue,
     iconClose2,
+    CalendarMinimalistic,
     
     bgDetailVideo,
     newCloseBtn,
