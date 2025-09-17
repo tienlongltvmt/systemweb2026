@@ -13,7 +13,7 @@ class Application(models.Model):
     path = fields.Char(string=_('Application Path'), required=True)
     default_menu_id = fields.Many2one(comodel_name='access.menu', string='Default Menu for Application')
     default_menu_path = fields.Char(string=_('Default Menu Path'), compute='_compute_default_menu_path')
-    default_menu_key = fields.Char(string=_('Default Menu Key'), compute='_compute_default_menu_path')
+    default_menu_key = fields.Char(string=_('Default Menu Key'))
     default = fields.Boolean(string=_('Default Application'))
     external = fields.Boolean(string=_('External Application'))
     target = fields.Selection(selection=[('new', 'New'), ('current', 'Current')],
@@ -33,7 +33,7 @@ class Application(models.Model):
                 r.default_menu_path = f'/{r.path}/{r.default_menu_id.path}'.replace('//', '/')
             else:
                 r.default_menu_path = f'/{r.path}'.replace('//', '/')
-            r.default_menu_key = r.default_menu_id.url
+            # r.default_menu_key = r.default_menu_id.url
 
     @api.model
     def create(self, vals):
