@@ -22,6 +22,11 @@ class RequestType(models.Model):
                     "id": rec.id,
                     "code": rec.code,
                     "name": rec.name,
+                    "parent_id": {
+                        'id': rec.parent_id.id or 0,
+                        'code': rec.parent_id.code or '',
+                        'name': rec.parent_id.name or '',
+                    },
                     "children": build_nodes(rec.id)
                 }
                 children.append(node)
