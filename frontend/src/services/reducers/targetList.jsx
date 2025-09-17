@@ -18,6 +18,7 @@ const reducer = (state = initialState, action) => {
     console.log('reducer, ', action.type);
 
     switch (action.type) {
+        // unit
         case targetListTypes.FETCH_UNIT_LIST: {
             return {
                 ...state,
@@ -32,7 +33,6 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: statusDefault,
                 unitData: convertDataList(action.payload.params.DATA.records),
-                totalData: action.payload.params.DATA.total_record,
             };
         }
         case targetListTypes.FETCH_UNIT_LIST_FAILED: {
@@ -42,10 +42,10 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 unitData: [],
-                totalData: 0,
             };
         }
 
+        //possition
         case targetListTypes.FETCH_POSSITION_LIST: {
             return {
                 ...state,
@@ -85,12 +85,20 @@ const reducer = (state = initialState, action) => {
             };
         }
         case targetListTypes.FETCH_TARGET_LIST_SUCCESS: {
-            console.log('FETCH_TARGET_LIST_SUCCESS, ', action.payload.params.DATA);
-
             return {
                 ...state,
                 status: statusDefault,
-                targetList: convertDataList(action.payload.params.DATA.records),
+                targetList: action.payload.params.DATA?.records?.map((item) => ({
+                    ...item,
+                    children:
+                        item.objective_year.length > 0
+                            ? item.objective_year.map((child) => ({
+                                  ...child,
+                                  department_id: item.department_id.name,
+                              }))
+                            : [],
+                })),
+                totalData: action.payload.params.DATA.total_record,
             };
         }
         case targetListTypes.FETCH_TARGET_LIST_FAILED: {

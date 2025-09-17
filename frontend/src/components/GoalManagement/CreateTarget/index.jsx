@@ -3,34 +3,50 @@ import { useLocation } from 'react-router-dom';
 import { Box, Typography, Button } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import FilterVersions from './FilterVersions/index.';
-import MainCreate from './MainCreate'
+import MainCreate from './MainCreate';
 import CommonDialog from '@newCommon/Dialog';
 import Checkbox from '@newCommon/Checkbox';
 import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
-import BoxStatus from '@helpers/BoxStatus'
+import BoxStatus from '@helpers/BoxStatus';
 
 import './index.scss';
+import useToggle from '@newCommon/useToggle';
 
 export default function CreateTarget() {
     const location = useLocation();
-    const targetIdFromState = location?.state?.targetId;
-    const activeFromTargetCode = location?.state?.activeFromTargetCode;
+    const { targetIdFromState, activeFromTargetCode } = location?.state;
+
+    console.log('targetIdFromState, ', targetIdFromState);
+    console.log('activeFromTargetCode, ', activeFromTargetCode);
+
     // State quản lý modal
-    const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
+    // const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
+    const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
+
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthId, setSelectedMonthId] = useState(null);
     // Inputs for "Thêm mới mục tiêu tháng"
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
-    
+
     // State quản lý các tháng
     const [selectAll, setSelectAll] = useState(true);
     const [selectedMonths, setSelectedMonths] = useState({
-        1: true, 2: true, 3: true, 4: true, 5: true, 6: true,
-        7: true, 8: true, 9: true, 10: true, 11: true, 12: true
+        1: true,
+        2: true,
+        3: true,
+        4: true,
+        5: true,
+        6: true,
+        7: true,
+        8: true,
+        9: true,
+        10: true,
+        11: true,
+        12: true,
     });
-    
+
     // State lưu dữ liệu tháng được chọn
     const [monthlyGoalsData, setMonthlyGoalsData] = useState([]);
 
@@ -57,7 +73,7 @@ export default function CreateTarget() {
     const handleApplicableMonth = (targetId) => {
         console.log('CreateTarget - Apply month:', targetId);
         setSelectedTargetId(targetId);
-        setOpenApplicableMonthModal(true);
+        setOpenApplicableMonthModal(!openApplicableMonthModal);
     };
 
     // Handler để clear monthly data khi chọn task mới
@@ -68,31 +84,31 @@ export default function CreateTarget() {
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
         console.log('CreateTarget - Load monthly data for target:', target);
-        
+
         if (target.isExistingTarget) {
             // Target đã tồn tại - load monthly data từ API
             console.log('Loading existing target monthly data for:', target.id);
-            
+
             // TODO: Gọi API để lấy monthly data của target này
             // Tạm thời tạo fake data để test
             const existingMonthlyData = [
-                { 
-                    id: 1, 
+                {
+                    id: 1,
                     title: 'Tháng 1',
-                    tasks: [{ id: target.id, title: target.title, count: 0 }]
+                    tasks: [{ id: target.id, title: target.title, count: 0 }],
                 },
-                { 
-                    id: 2, 
+                {
+                    id: 2,
                     title: 'Tháng 2',
-                    tasks: [{ id: target.id, title: target.title, count: 0 }]
+                    tasks: [{ id: target.id, title: target.title, count: 0 }],
                 },
-                { 
-                    id: 3, 
+                {
+                    id: 3,
                     title: 'Tháng 3',
-                    tasks: [{ id: target.id, title: target.title, count: 0 }]
+                    tasks: [{ id: target.id, title: target.title, count: 0 }],
                 },
             ];
-            
+
             setMonthlyGoalsData(existingMonthlyData);
         } else {
             // Target mới - clear monthly data
@@ -155,7 +171,7 @@ export default function CreateTarget() {
 
     // Handlers cho modal
     const handleCloseApplicableMonthModal = () => {
-        setOpenApplicableMonthModal(false);
+        setOpenApplicableMonthModal(!openApplicableMonthModal);
         setSelectedTargetId(null);
     };
 
@@ -172,57 +188,49 @@ export default function CreateTarget() {
     const handleSelectMonth = (month, checked) => {
         const newSelectedMonths = { ...selectedMonths, [month]: checked };
         setSelectedMonths(newSelectedMonths);
-        
+
         // Kiểm tra xem có phải tất cả tháng đều được chọn không
-        const allSelected = Object.values(newSelectedMonths).every(value => value === true);
+        const allSelected = Object.values(newSelectedMonths).every((value) => value === true);
         setSelectAll(allSelected);
     };
 
     const handleConfirmApplicableMonth = () => {
         // Lấy danh sách các tháng đã được chọn
         const checkedMonths = Object.keys(selectedMonths)
-            .filter(month => selectedMonths[month])
-            .map(month => parseInt(month));
-        
+            .filter((month) => selectedMonths[month])
+            .map((month) => parseInt(month));
+
         console.log('CreateTarget - Confirm apply month for target:', selectedTargetId);
         console.log('CreateTarget - Selected months:', checkedMonths);
-        
+
         // Tạo dữ liệu tháng từ danh sách tháng được chọn
-        const newMonthlyGoalsData = checkedMonths.map(month => ({
+        const newMonthlyGoalsData = checkedMonths.map((month) => ({
             id: month,
             title: `Tháng ${month}`,
-            tasks: [] // Có thể thêm tasks sau này
+            tasks: [], // Có thể thêm tasks sau này
         }));
-        
+
         // Cập nhật state với dữ liệu tháng mới
         setMonthlyGoalsData(newMonthlyGoalsData);
-        
+
         // Không cần gọi onAddMonthsToFakeData vì đã cập nhật monthlyGoalsData
-        
-        
+
         // Đóng modal sau khi xử lý
         handleCloseApplicableMonthModal();
     };
 
     return (
         <MainLayout>
-            <Box style={{marginBottom: '22px'}}>
-                <h1 
-                    className='page-title'
-                >
+            <Box style={{ marginBottom: '22px' }}>
+                <h1 className='page-title'>
                     {targetIdFromState ? `Mục tiêu năm 2025` : 'Khai báo mục tiêu'}
                 </h1>
 
-                {targetIdFromState && (
-                    <BoxStatus status={'0'} />
-                )}
+                {targetIdFromState && <BoxStatus status={'0'} />}
             </Box>
-            
+
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions
-                isDetail={targetIdFromState}
-                onSearch={handleFilterSearch}
-            />
+            <FilterVersions isDetail={targetIdFromState} onSearch={handleFilterSearch} />
 
             <MainCreate
                 onAddNewTarget={handleAddNewTarget}
@@ -242,61 +250,65 @@ export default function CreateTarget() {
             <CommonDialog
                 open={openApplicableMonthModal}
                 onClose={handleCloseApplicableMonthModal}
-                nameDialog="Áp dụng tháng"
+                nameDialog='Áp dụng tháng'
                 title=''
-                maxWidth="md"
-                paddingTitle="24px 24px 16px 24px"
-                contentPadding="16px 28px"
-                actionsPadding="0 24px 20px 24px"
+                maxWidth='md'
+                paddingTitle='24px 24px 16px 24px'
+                contentPadding='16px 28px'
+                actionsPadding='0 24px 20px 24px'
                 primaryButton={{
-                    text: "Áp dụng",
-                    variant: "contained",
+                    text: 'Áp dụng',
+                    variant: 'contained',
                     onClick: handleConfirmApplicableMonth,
-                    width: "128px"
+                    width: '128px',
                 }}
                 secondaryButton={{
-                    text: "Hủy",
-                    variant: "outlined",
+                    text: 'Hủy',
+                    variant: 'outlined',
                     onClick: handleCloseApplicableMonthModal,
-                    width: "128px"
+                    width: '128px',
                 }}
             >
                 <Box>
-                    <Typography style={{
-                        color: '#151515',
-                        fontSize: '16px',
-                        fontWeight: 500,
-                        marginBottom: '16px'
-                    }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 500,
+                            marginBottom: '16px',
+                        }}
+                    >
                         Vui lòng chọn các tháng để áp dụng mục tiêu
                     </Typography>
 
-                    <Box className='wrap-checkbox-month' 
+                    <Box
+                        className='wrap-checkbox-month'
                         style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
                     >
-                        <Checkbox 
+                        <Checkbox
                             checked={selectAll}
                             onChange={(e) => handleSelectAll(e.target.checked)}
                             showLabel={true}
-                            label="Chọn tất cả"
+                            label='Chọn tất cả'
                             labelStyle={{
                                 fontSize: '16px',
                                 color: '#151515',
-                                fontWeight: 500
+                                fontWeight: 500,
                             }}
                         />
 
-                        <Box className='wrap-checkbox-month-item' 
-                            style={{ 
-                                display: 'grid', 
-                                gridTemplateColumns: 'repeat(3, 1fr)', 
+                        <Box
+                            className='wrap-checkbox-month-item'
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(3, 1fr)',
                                 gap: '7px',
                             }}
                         >
                             {Array.from({ length: 12 }, (_, index) => {
                                 const month = index + 1;
                                 return (
-                                    <Checkbox 
+                                    <Checkbox
                                         key={month}
                                         checked={selectedMonths[month]}
                                         onChange={(e) => handleSelectMonth(month, e.target.checked)}
@@ -305,7 +317,7 @@ export default function CreateTarget() {
                                         labelStyle={{
                                             fontSize: '16px',
                                             color: '#151515',
-                                            fontWeight: 500
+                                            fontWeight: 500,
                                         }}
                                     />
                                 );
@@ -321,36 +333,43 @@ export default function CreateTarget() {
                 onClose={handleCloseCreateNewTaskModal}
                 nameDialog={`Thêm mới mục tiêu tháng ${selectedMonthId}`}
                 title=''
-                maxWidth="sm"
-                paddingTitle="24px 24px 16px 24px"
-                contentPadding="16px 28px"
-                actionsPadding="0 24px 20px 24px"
+                maxWidth='sm'
+                paddingTitle='24px 24px 16px 24px'
+                contentPadding='16px 28px'
+                actionsPadding='0 24px 20px 24px'
                 primaryButton={{
-                    text: "Lưu",
-                    variant: "contained",
+                    text: 'Lưu',
+                    variant: 'contained',
                     onClick: handleConfirmCreateNewTask,
-                    width: "128px"
+                    width: '128px',
                 }}
                 secondaryButton={{
-                    text: "Hủy",
-                    variant: "outlined",
+                    text: 'Hủy',
+                    variant: 'outlined',
                     onClick: handleCloseCreateNewTaskModal,
-                    width: "128px"
+                    width: '128px',
                 }}
             >
                 <Box>
-                    <Typography style={{
-                        color: '#151515',
-                        fontSize: '16px',
-                        fontWeight: 500,
-                        marginBottom: '16px'
-                    }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 500,
+                            marginBottom: '16px',
+                        }}
+                    >
                         Mục tiêu
                     </Typography>
 
                     <Box>
                         {newMonthGoals.map((goal, index) => (
-                            <Box key={index} display="flex" alignItems="center" style={{ gap: 8, marginBottom: 12 }}>
+                            <Box
+                                key={index}
+                                display='flex'
+                                alignItems='center'
+                                style={{ gap: 8, marginBottom: 12 }}
+                            >
                                 <Box style={{ flex: 1 }}>
                                     <InputSearchComponent
                                         value={goal}
@@ -364,7 +383,7 @@ export default function CreateTarget() {
                                 {index > 0 && (
                                     <img
                                         src={icons?.iconClose2}
-                                        alt="remove"
+                                        alt='remove'
                                         style={{ cursor: 'pointer' }}
                                         onClick={() => handleRemoveGoalInput(index)}
                                     />
@@ -372,7 +391,7 @@ export default function CreateTarget() {
                             </Box>
                         ))}
 
-                        <Button 
+                        <Button
                             onClick={handleAddGoalInput}
                             style={{
                                 display: 'flex',
@@ -382,15 +401,15 @@ export default function CreateTarget() {
                                 color: '#005FAF',
                                 fontSize: '14px',
                                 fontWeight: '500',
-                                textTransform: 'math-auto'
+                                textTransform: 'math-auto',
                             }}
                         >
-                            <img src={icons?.iconPlusBlue} alt="#" style={{marginRight: '8px'}}/>
+                            <img src={icons?.iconPlusBlue} alt='#' style={{ marginRight: '8px' }} />
                             Thêm mục tiêu
                         </Button>
                     </Box>
                 </Box>
             </CommonDialog>
         </MainLayout>
-    )
+    );
 }

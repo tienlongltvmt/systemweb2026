@@ -24,7 +24,7 @@ import {
     convertObjectValue,
 } from '@constants/shared';
 import DepartmentSelectComponent from '@commons/share/DepartmentSelectComponent';
-import { DatePickerHelper } from '@helpers/index';
+import { CollapseTaskComponent, DatePickerHelper } from '@helpers/index';
 import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
@@ -416,19 +416,13 @@ const Submit = (props) => {
 
     return (
         <Box className={classes.root}>
-            <Typography
-                style={{
-                    fontWeight: 600,
-                    fontSize: '20px',
-                    lineHeight: '140%',
-                    letterSpacing: '0px',
-                    color: '#151515',
-                }}
+            <CollapseTaskComponent
+                title={t('thong_tin_bo_sung_cms')}
+                defaultShow={true}
+                newCmsFunc={true}
             >
-                {t('thong_tin_bo_sung_cms')}
-            </Typography>
-            <Grid className={classes.listGroup}>
-                {/* <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
+                <Grid className={classes.listGroup}>
+                    {/* <Typography className={classes.title}>{t('muc_do_uu_tien')}</Typography>
                 <Grid xs={12} className={classes.gridGroup}>
                     <Box className={classes.group}>
                         {listUrgencyConvert?.length > 0 &&
@@ -476,250 +470,251 @@ const Submit = (props) => {
                         />
                     )}
                 </Grid> */}
-                <Grid xs={12} className={classes.gridGroup}>
-                    <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
-                    <Box className={classes.group}>
-                        {listImpactCovert?.length > 0 &&
-                            listImpactCovert.map((item, index) => {
-                                const active = item?.value === activeImpact;
-                                const styleActive = {
-                                    background: '#ffffff',
-                                    color: '#005FAF',
-                                    border: '1px solid #005FAF',
-                                };
+                    <Grid xs={12} className={classes.gridGroup}>
+                        <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
+                        <Box className={classes.group}>
+                            {listImpactCovert?.length > 0 &&
+                                listImpactCovert.map((item, index) => {
+                                    const active = item?.value === activeImpact;
+                                    const styleActive = {
+                                        background: '#ffffff',
+                                        color: '#005FAF',
+                                        border: '1px solid #005FAF',
+                                    };
 
-                                return (
-                                    <Button
-                                        disabled={isNotReadyEdit}
-                                        key={`impact-${index}`}
-                                        variant='contained'
-                                        className={classes.Button}
-                                        style={
-                                            active
-                                                ? styleActive
-                                                : {
-                                                      background: '#ffffff',
-                                                      border: '1px solid #E3E3E3',
-                                                  }
-                                        }
-                                        onClick={() => handleImpact(index, item)}
+                                    return (
+                                        <Button
+                                            disabled={isNotReadyEdit}
+                                            key={`impact-${index}`}
+                                            variant='contained'
+                                            className={classes.Button}
+                                            style={
+                                                active
+                                                    ? styleActive
+                                                    : {
+                                                          background: '#ffffff',
+                                                          border: '1px solid #E3E3E3',
+                                                      }
+                                            }
+                                            onClick={() => handleImpact(index, item)}
+                                        >
+                                            {active && <img src={icons.iconAccept} alt='' />}
+                                            {item?.label && item.label.split('-')?.length > 1
+                                                ? item.label.split('-')[1]
+                                                : ''}
+                                        </Button>
+                                    );
+                                })}
+                        </Box>
+
+                        {getValues().isShowPasswordDocument && (
+                            <TextFieldUrgencyReason
+                                style={{ marginTop: '12px' }}
+                                control={control}
+                                handleOnChange={onChangePassword}
+                                textDefault={getValues().password_document}
+                                error={errors}
+                                title={t('mat_khau_mo_tai_lieu')}
+                                isRequire={false}
+                                isShowMaxLength={false}
+                                name='password_document'
+                                placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                                type='password'
+                            />
+                        )}
+                    </Grid>
+
+                    {(getValues()?.type_id || getValues()?.request_type?.id) &&
+                        categoryId &&
+                        fields?.length > 0 && (
+                            <>
+                                <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                                {fields.map((item, index) => (
+                                    <Grid
+                                        md={12}
+                                        xs={12}
+                                        style={{ marginTop: index === 0 ? '0px' : '25px' }}
+                                        key={index}
                                     >
-                                        {active && <img src={icons.iconAccept} alt='' />}
-                                        {item?.label && item.label.split('-')?.length > 1
-                                            ? item.label.split('-')[1]
-                                            : ''}
-                                    </Button>
-                                );
-                            })}
-                    </Box>
+                                        <Box className={classes.boxSelect}>
+                                            <AttributeValueSelect
+                                                require={!item?.isFund}
+                                                label={item?.label}
+                                                placeholder={`Chọn ${item?.label}`}
+                                                handleChange={(event) =>
+                                                    handleChangeAttribute(index, event, item)
+                                                }
+                                                control={control}
+                                                dataOption={item?.value_ids ?? []}
+                                                name={`attributes.${index}.attribute`}
+                                                isDisable={isReadOnly}
+                                                error={_.get(
+                                                    errors,
+                                                    `attributes.${index}.attribute`,
+                                                    ''
+                                                )}
+                                                value={getValues(`attributes.${index}.attribute`)}
+                                            />
+                                        </Box>
+                                    </Grid>
+                                ))}
+                            </>
+                        )}
 
-                    {getValues().isShowPasswordDocument && (
-                        <TextFieldUrgencyReason
-                            style={{ marginTop: '12px' }}
-                            control={control}
-                            handleOnChange={onChangePassword}
-                            textDefault={getValues().password_document}
-                            error={errors}
-                            title={t('mat_khau_mo_tai_lieu')}
-                            isRequire={false}
-                            isShowMaxLength={false}
-                            name='password_document'
-                            placeholder={t('nhap_mat_khau_mo_tai_lieu')}
-                            type='password'
-                        />
-                    )}
-                </Grid>
-
-                {(getValues()?.type_id || getValues()?.request_type?.id) &&
-                    categoryId &&
-                    fields?.length > 0 && (
+                    {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
                         <>
                             <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                            {fields.map((item, index) => (
-                                <Grid
-                                    md={12}
-                                    xs={12}
-                                    style={{ marginTop: index === 0 ? '0px' : '25px' }}
-                                    key={index}
-                                >
-                                    <Box className={classes.boxSelect}>
-                                        <AttributeValueSelect
-                                            require={!item?.isFund}
-                                            label={item?.label}
-                                            placeholder={`Chọn ${item?.label}`}
-                                            handleChange={(event) =>
-                                                handleChangeAttribute(index, event, item)
-                                            }
-                                            control={control}
-                                            dataOption={item?.value_ids ?? []}
-                                            name={`attributes.${index}.attribute`}
-                                            isDisable={isReadOnly}
-                                            error={_.get(
-                                                errors,
-                                                `attributes.${index}.attribute`,
-                                                ''
-                                            )}
-                                            value={getValues(`attributes.${index}.attribute`)}
-                                        />
-                                    </Box>
-                                </Grid>
-                            ))}
-                        </>
-                    )}
-
-                {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
-                    <>
-                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        <Grid md={12} xs={12} className={classes.GridFiled}>
-                            <TextFieldDefault
-                                isNoLabel={false}
-                                title={t('ho_so_ngan_sach_lien_quan')}
-                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                                control={control}
-                                name='fund_info'
-                                disabled={isReadOnly}
-                                handleOnBlur={handleOnBlur}
-                                requireSignal
-                                error={_.get(errors, 'fund_info', '')}
-                                textFieldStyle={{
-                                    minHeight: 40,
-                                }}
-                            />
-                        </Grid>
-                    </>
-                ) : !id && isFund ? (
-                    <>
-                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        <Grid md={12} xs={12} className={classes.GridFiled}>
-                            <TextFieldDefault
-                                isNoLabel={false}
-                                title={t('ho_so_ngan_sach_lien_quan')}
-                                placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
-                                control={control}
-                                name='fund_info'
-                                disabled={isReadOnly}
-                                handleOnBlur={handleOnBlur}
-                                requireSignal
-                                error={_.get(errors, 'fund_info', '')}
-                                isSuggest={true}
-                                titleSuggest={t(
-                                    'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
-                                )}
-                                textFieldStyle={{
-                                    minHeight: 40,
-                                }}
-                            />
-                        </Grid>
-                    </>
-                ) : null}
-
-                {(isShowFieldNotWorkflow || !isTrueWL) && (
-                    <>
-                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        <Grid md={12} xs={12}>
-                            <Box className={classes.boxSelect}>
-                                <DepartmentSelectComponent
-                                    require
-                                    placeholder={t('chon_don_vi_phe_duyet')}
-                                    label={t('don_vi_phe_duyet')}
-                                    handleChange={handleChangeDepartment}
-                                    control={control}
-                                    name='department_id'
-                                    error={_.get(errors, 'department_id', '')}
-                                    isDisable={isReadOnly}
-                                    id='department_id'
-                                    readOnly={
-                                        getValues('type_id')?.value &&
-                                        getValues('category_id')?.value
-                                            ? false
-                                            : true
-                                    }
-                                    filter_conditions={{
-                                        approval_permission: true,
-                                    }}
-                                    value={getValues('department_id')}
-                                />
-                            </Box>
-                        </Grid>
-                        <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
-                            <Box className={classes.boxSelect}>
-                                <SelectFieldDefault
-                                    require
-                                    // placeholder="Chọn người phê duyệt"
-                                    label={t('nguoi_phe_duyet')}
-                                    control={control}
-                                    handleChange={handleChangeUser}
-                                    readOnly={true}
-                                    dataOption={isSearchingUser ? [] : listOptionsUserAssign}
-                                    onChangeSearch={_.debounce(onChangeSearchUser, 100)}
-                                    isSearching={isSearchingUser}
-                                    name='user_id'
-                                    error={_.get(errors, 'user_id', '')}
-                                    isDisable={true}
-                                    id='user_id'
-                                    styles={{
-                                        control: (base, state) => ({
-                                            ...base,
-                                            marginTop: 12,
-                                            borderRadius: 8,
-                                            minHeight: 40,
-                                        }),
-                                    }}
-                                />
-                            </Box>
-                        </Grid>
-                        <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
-                            <Box className={classes.boxSelectDateLine}>
-                                <DatePickerHelper
-                                    id='deadline_date'
-                                    require
-                                    requireSignal
-                                    isNoLabel={false}
-                                    placeholder={t('chon_dead_line_yeu_cau')}
-                                    isTitleNotMarginBot={true}
-                                    title={t('dead_line_yeu_cau')}
-                                    control={control}
-                                    // handleChangeDate={(e) =>handleChangeDeadline(e)}
-                                    name='deadline_date'
-                                    error={_.get(errors, 'deadline_date', '')}
-                                    selectTimeStamp
-                                    defaultValue={getValues().deadline_date}
-                                    minDate={new Date()}
-                                    textFieldStyle={{
-                                        minHeight: 40,
-                                    }}
-                                />
-                            </Box>
-                        </Grid>
-                    </>
-                )}
-                {isRequirePOCode && (
-                    <>
-                        <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
-                        <Grid md={12} xs={12}>
-                            <Box className={classes.boxSelect}>
+                            <Grid md={12} xs={12} className={classes.GridFiled}>
                                 <TextFieldDefault
                                     isNoLabel={false}
-                                    title={t('PO Code')}
-                                    placeholder={t('Nhập mã PO')}
+                                    title={t('ho_so_ngan_sach_lien_quan')}
+                                    placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
                                     control={control}
-                                    name='po_code'
-                                    require={isRequirePOCode}
-                                    error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
-                                    isDisable={isLoadingPOCode || isReadOnly}
-                                    inputProps={{
-                                        pattern: '[a-zA-Z0-9]*',
-                                        maxLength: 150,
-                                    }}
+                                    name='fund_info'
+                                    disabled={isReadOnly}
+                                    handleOnBlur={handleOnBlur}
+                                    requireSignal
+                                    error={_.get(errors, 'fund_info', '')}
                                     textFieldStyle={{
                                         minHeight: 40,
                                     }}
                                 />
-                            </Box>
-                        </Grid>
-                    </>
-                )}
-            </Grid>
+                            </Grid>
+                        </>
+                    ) : !id && isFund ? (
+                        <>
+                            <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                            <Grid md={12} xs={12} className={classes.GridFiled}>
+                                <TextFieldDefault
+                                    isNoLabel={false}
+                                    title={t('ho_so_ngan_sach_lien_quan')}
+                                    placeholder={t('nhap_ma_ho_so_ngan_sach_lien_quan')}
+                                    control={control}
+                                    name='fund_info'
+                                    disabled={isReadOnly}
+                                    handleOnBlur={handleOnBlur}
+                                    requireSignal
+                                    error={_.get(errors, 'fund_info', '')}
+                                    isSuggest={true}
+                                    titleSuggest={t(
+                                        'chi_ap_dung_khi_trinh_ho_so_thay_doi_noi_dung_so_voi_ho_so_da_duoc_phe_duyet'
+                                    )}
+                                    textFieldStyle={{
+                                        minHeight: 40,
+                                    }}
+                                />
+                            </Grid>
+                        </>
+                    ) : null}
+
+                    {(isShowFieldNotWorkflow || !isTrueWL) && (
+                        <>
+                            <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                            <Grid md={12} xs={12}>
+                                <Box className={classes.boxSelect}>
+                                    <DepartmentSelectComponent
+                                        require
+                                        placeholder={t('chon_don_vi_phe_duyet')}
+                                        label={t('don_vi_phe_duyet')}
+                                        handleChange={handleChangeDepartment}
+                                        control={control}
+                                        name='department_id'
+                                        error={_.get(errors, 'department_id', '')}
+                                        isDisable={isReadOnly}
+                                        id='department_id'
+                                        readOnly={
+                                            getValues('type_id')?.value &&
+                                            getValues('category_id')?.value
+                                                ? false
+                                                : true
+                                        }
+                                        filter_conditions={{
+                                            approval_permission: true,
+                                        }}
+                                        value={getValues('department_id')}
+                                    />
+                                </Box>
+                            </Grid>
+                            <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
+                                <Box className={classes.boxSelect}>
+                                    <SelectFieldDefault
+                                        require
+                                        // placeholder="Chọn người phê duyệt"
+                                        label={t('nguoi_phe_duyet')}
+                                        control={control}
+                                        handleChange={handleChangeUser}
+                                        readOnly={true}
+                                        dataOption={isSearchingUser ? [] : listOptionsUserAssign}
+                                        onChangeSearch={_.debounce(onChangeSearchUser, 100)}
+                                        isSearching={isSearchingUser}
+                                        name='user_id'
+                                        error={_.get(errors, 'user_id', '')}
+                                        isDisable={true}
+                                        id='user_id'
+                                        styles={{
+                                            control: (base, state) => ({
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40,
+                                            }),
+                                        }}
+                                    />
+                                </Box>
+                            </Grid>
+                            <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
+                                <Box className={classes.boxSelectDateLine}>
+                                    <DatePickerHelper
+                                        id='deadline_date'
+                                        require
+                                        requireSignal
+                                        isNoLabel={false}
+                                        placeholder={t('chon_dead_line_yeu_cau')}
+                                        isTitleNotMarginBot={true}
+                                        title={t('dead_line_yeu_cau')}
+                                        control={control}
+                                        // handleChangeDate={(e) =>handleChangeDeadline(e)}
+                                        name='deadline_date'
+                                        error={_.get(errors, 'deadline_date', '')}
+                                        selectTimeStamp
+                                        defaultValue={getValues().deadline_date}
+                                        minDate={new Date()}
+                                        textFieldStyle={{
+                                            minHeight: 40,
+                                        }}
+                                    />
+                                </Box>
+                            </Grid>
+                        </>
+                    )}
+                    {isRequirePOCode && (
+                        <>
+                            <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
+                            <Grid md={12} xs={12}>
+                                <Box className={classes.boxSelect}>
+                                    <TextFieldDefault
+                                        isNoLabel={false}
+                                        title={t('PO Code')}
+                                        placeholder={t('Nhập mã PO')}
+                                        control={control}
+                                        name='po_code'
+                                        require={isRequirePOCode}
+                                        error={isRequirePOCode ? _.get(errors, 'po_code', '') : ''}
+                                        isDisable={isLoadingPOCode || isReadOnly}
+                                        inputProps={{
+                                            pattern: '[a-zA-Z0-9]*',
+                                            maxLength: 150,
+                                        }}
+                                        textFieldStyle={{
+                                            minHeight: 40,
+                                        }}
+                                    />
+                                </Box>
+                            </Grid>
+                        </>
+                    )}
+                </Grid>
+            </CollapseTaskComponent>
         </Box>
     );
 };

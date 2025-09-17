@@ -11,9 +11,11 @@ import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
 import './index.scss';
-import { getUnitListAction } from '@services/actions/targetList';
+import { getTargetListAction, getUnitListAction } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
+import { COMPONENT_TYPE } from '../constant';
+import { LoadingHelper } from '@helpers/index';
 
 const dataSource = [
     {
@@ -183,27 +185,33 @@ const dataSource = [
 
 export default function TargetList() {
     const history = useHistory();
+    const userInfo = getUserInfoAruze();
 
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
-    const [total, setTotal] = React.useState(0);
 
     const [selected, setSelected] = useState([]);
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        possition: '',
+        planningYear: new Date().getFullYear(),
         status: '',
     });
 
-    const userInfoAruze = getUserInfoAruze();
-    const unitData = useSelector((state) => state?.targetList?.unitData);
-    // console.log(unitData);
+    const totalDataTable = useSelector((state) => state?.targetList?.totalData);
+    const targetList = useSelector((state) => state?.targetList?.targetList);
+    const loading = useSelector((state) => state?.targetList?.status?.loading);
+
+    console.log('totalDataTable, ', targetList);
 
     const dispatch = useDispatch();
 
     const cols = React.useMemo(() => columns(), []);
+
+    useEffect(() => {
+        handleSearch();
+    }, []);
 
     const renderMonthCell = (items = []) => {
         if (!Array.isArray(items) || items.length === 0) return <></>;
@@ -218,29 +226,14 @@ export default function TargetList() {
 
     const childrenColumns = React.useMemo(() => getChildrenColumns(renderMonthCell), []);
 
-    useEffect(() => {
-        getUnitList();
-    }, []);
-
-    const getUnitList = (searchText = '') => {
-        const payload = {
-            login: userInfoAruze?.login,
-            params: {
-                limit: 100,
-                keyword: searchText,
-                page: 1,
-            },
-        };
-        dispatch(getUnitListAction(payload));
-    };
-
-    const handSearch = (searchParams) => {
-        console.log('Search parameters:', searchParams);
-    };
-
     const handAddNew = () => {
         history.push({
             pathname: PATH_ROUTE.createTarget,
+            state: {
+                targetIdFromState: '',
+                activeFromTargetCode: '',
+                componentType: COMPONENT_TYPE.CREATE,
+            },
         });
     };
 
@@ -255,17 +248,38 @@ export default function TargetList() {
     const handleClickRow = (id) => {
         history.push({
             pathname: PATH_ROUTE.createTarget,
-            state: { targetId: id },
+            state: {
+                targetIdFromState: id,
+                activeFromTargetCode: '',
+                componentType: COMPONENT_TYPE.DETAIL,
+            },
         });
+    };
+
+    const handleSearch = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: searchParams.searchText,
+                    year: searchParams.planningYear,
+                    department_id: searchParams.unit?.id || '',
+                    state: searchParams.status?.code || '',
+                },
+                page,
+                limit,
+            },
+        };
+        dispatch(getTargetListAction(params));
     };
 
     return (
         <MainLayout showFooter={true}>
+            <LoadingHelper openDialog={loading} />
             <FilterTargetList
-                handSearch={handSearch}
+                handleSearch={handleSearch}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
-                getUnitList={getUnitList}
             />
 
             <ActionTargetList
@@ -283,7 +297,7 @@ export default function TargetList() {
                 setSelected={setSelected}
                 columns={cols}
                 childrenColumns={childrenColumns}
-                dataSource={dataSource}
+                dataSource={targetList}
                 checkboxHeaderAlign={'center'}
                 checkboxCellAlign={'center'}
                 checkboxHeaderWidth={'56px'}
@@ -298,7 +312,7 @@ export default function TargetList() {
                 setLimit={setLimit}
                 setPage={setPage}
                 page={page}
-                total={total}
+                total={totalDataTable}
             />
         </MainLayout>
     );
