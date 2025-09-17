@@ -7,7 +7,7 @@ import {TextFieldDefault} from '@helpers/index';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 
 export default function AddNewTarget(props) {
-    const { handleAddNewTarget } = props;
+    const { handleAddNewTarget, className } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -18,14 +18,10 @@ export default function AddNewTarget(props) {
         defaultValues: { targetCode: '', nameTarget: '' }
     });
     return (
-        <Box className='wrap-add'>
-            <Box display={'flex'} alignItems={'start'} flex={1} style={{ gap: '16px' }}>
+        <Box className={`wrap-add ${className || ''}`}>
+            <Box flex={1} className='g-input'>
                 <Box
-                    flex={1}
-                    style={{
-                        maxWidth: '247px',
-                        gap: '12px'
-                    }}
+                    className='f-elm'
                 >
                     <TextFieldDefault 
                         title='Mã mục tiêu'
@@ -45,7 +41,7 @@ export default function AddNewTarget(props) {
                     />
                 </Box>
 
-                <Box flex={1}>
+                <Box className='l-elm' flex={1}>
                     <TextFieldDefault 
                         title='Tên mục tiêu'
                         placeholder='Tên mục tiêu'
@@ -61,22 +57,23 @@ export default function AddNewTarget(props) {
                 </Box>
             </Box>
 
-            <ButtonContainer
-                onClick={() => {
-                    const { targetCode, nameTarget } = getValues();
-                    handleAddNewTarget(targetCode, nameTarget);
-                }}
-                styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
-                style={{
-                    backgroundColor: '#005FAF',
-                    borderRadius: '50px',
-                    padding: '0',
-                    width: '86px',
-                    height: '40px',
-                    alignSelf: 'end',
-                }}
-                title='Thêm'
-            />
+            <Box style={{textAlign: 'right',alignSelf: 'end', }}>
+                <ButtonContainer
+                    onClick={() => {
+                        const { targetCode, nameTarget } = getValues();
+                        handleAddNewTarget(targetCode, nameTarget);
+                    }}
+                    styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                    style={{
+                        backgroundColor: '#005FAF',
+                        borderRadius: '50px',
+                        padding: '0',
+                        width: '86px',
+                        height: '40px',
+                    }}
+                    title='Thêm'
+                />
+            </Box>
         </Box>
     );
 }

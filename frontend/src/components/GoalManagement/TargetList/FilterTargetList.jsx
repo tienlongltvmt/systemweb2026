@@ -3,7 +3,9 @@ import { Box, Grid, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
-import { statusTarget } from '@constants/options';
+import { DatePickerHelper } from '@helpers/';
+
+import { statusTarget } from '@constants/options'
 
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
@@ -25,7 +27,7 @@ export default function FilterTargetList(props) {
 
     const [contentSearch, setContentSearch] = useState('');
     const [unit, setUnit] = useState([]);
-    const [location, setLocation] = useState([]);
+    const [planningYear, setPlanningYear] = useState(new Date().getFullYear());
     const [status, setStatus] = useState([]);
 
     // Hàm xử lý search với tất cả parameters
@@ -33,8 +35,8 @@ export default function FilterTargetList(props) {
         const searchParams = {
             keyword: contentSearch,
             unit: unit,
-            location: location,
-            status: status,
+            planningYear: planningYear,
+            status: status
         };
 
         handSearch(searchParams);
@@ -83,16 +85,30 @@ export default function FilterTargetList(props) {
                     </Box>
 
                     <Box>
-                        <SelectFieldSearch
-                            name='location'
-                            error=''
+                        <DatePickerHelper
+                            title='Năm'
                             control={control}
-                            label='Vị trí'
-                            placeholder='Tất cả'
-                            value={location}
-                            setValue={setLocation}
-                            dataOption={[]}
+                            name='planningYear'
+                            error=''
+                            FormatDateConfig="YYYY"
                             labelMarginBottom={12}
+                            defaultValue={new Date(new Date().getFullYear(), 0, 1)}
+                            onlyYearPicker
+                            isShowIcon={true}
+                            handleChangeDate={(date) => {
+                                const year = date instanceof Date ? date.getFullYear() : undefined;
+                                setPlanningYear(year);
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: '8px',
+                                paddingLeft: '12px'
+                            }}
+                            styleTitle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                lineHeight: 1.5
+                            }}
                         />
                     </Box>
 
