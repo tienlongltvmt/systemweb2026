@@ -1,20 +1,19 @@
-import React from "react";
+import React from 'react';
 
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
-import BoxStatus from '@helpers/BoxStatus'
+import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 
-export const columns = (t, options) =>
-[
+export const columns = (t, options) => [
     {
         id: 1,
         title: '',
         key: 'action',
         minWidth: 179,
-        isClickRow:false,
+        isClickRow: false,
         render: (row) => {
             const handleCloneTarget = (event) => {
                 // Coding
@@ -28,29 +27,31 @@ export const columns = (t, options) =>
                 // Coding
             };
 
+            console.log('row, ', row);
+            // status === '0'
+            const isDisabled = row.status === '0' ? false : true;
+
             return (
                 <>
-                    <Box 
-                        display={'flex'} 
-                        alignItems={'center'} 
-                        style={{gap: '7px'}}
-                    >
-                        <ButtonIcon 
-                            iconSvg={icons?.iconPen2} 
-                            titleTooltip="Sửa bản ghi" 
-                            onClick={() => handleEditTarget(row)} 
+                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                        <ButtonIcon
+                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                            titleTooltip='Sửa bản ghi'
+                            onClick={() => handleEditTarget(row)}
+                            // isDisabled={isDisabled}
                         />
 
-                        <ButtonIcon 
-                            iconSvg={icons?.iconTrash2} 
-                            titleTooltip="Xóa bản ghi" 
-                            onClick={() => handleDeleteTarget(row)} 
+                        <ButtonIcon
+                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                            titleTooltip='Xóa bản ghi'
+                            onClick={() => handleDeleteTarget(row)}
+                            isDisabled={isDisabled}
                         />
 
-                        <ButtonIcon 
-                            iconSvg={icons?.iconDuplicate} 
-                            titleTooltip="Sao chép" 
-                            onClick={() => handleCloneTarget(row)} 
+                        <ButtonIcon
+                            iconSvg={icons?.iconDuplicate}
+                            titleTooltip='Sao chép'
+                            onClick={() => handleCloneTarget(row)}
                         />
                     </Box>
                 </>
@@ -93,10 +94,8 @@ export const columns = (t, options) =>
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return (
-                <BoxStatus status={row?.status} />
-            )
-        }
+            return <BoxStatus status={row?.status} />;
+        },
     },
 
     {
@@ -109,8 +108,19 @@ export const columns = (t, options) =>
         render: (row) => {
             return (
                 <>
-                    <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{gap: '12px'}}>
-                        <img src={row?.create_user?.avatar} width={30} height={30} style={{ borderRadius: '50%' }} alt="#" />
+                    <Box
+                        display={'flex'}
+                        alignItems={'center'}
+                        justifyContent={'center'}
+                        style={{ gap: '12px' }}
+                    >
+                        <img
+                            src={row?.create_user?.avatar}
+                            width={30}
+                            height={30}
+                            style={{ borderRadius: '50%' }}
+                            alt='#'
+                        />
                         <span>{row?.create_user?.name}</span>
                     </Box>
                 </>

@@ -351,15 +351,19 @@ import iconPen2 from '@assets/icon/pen2.svg';
 import magniferBlack from '@assets/icon/MagniferBlack.svg';
 import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
 import iconMenuDots from '@assets/icon/menu-dots.svg';
-import trashBinMini from '@assets/icon/trash-bin-mini.svg'
-import pen2 from '@assets/icon/pen-2.svg'
-import iconPlusBlue from '@assets/icon/plus-blue.svg'
+import trashBinMini from '@assets/icon/trash-bin-mini.svg';
+import pen2 from '@assets/icon/pen-2.svg';
+import iconPlusBlue from '@assets/icon/plus-blue.svg';
 import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
-import iconClose2 from '@assets/icon/close2.svg'
+import iconClose2 from '@assets/icon/close2.svg';
+import deleteDisable from '@assets/icon/deleteDisable.svg';
+import editDisable from '@assets/icon/editDisable.svg';
 
 const icons = {
+    deleteDisable,
+    editDisable,
     DownloadMinimalistic,
     shieldKeyhole,
     iconPrinter,
@@ -379,7 +383,7 @@ const icons = {
     pen2,
     iconPlusBlue,
     iconClose2,
-    
+
     bgDetailVideo,
     newCloseBtn,
     newIconHeart,

@@ -199,7 +199,8 @@ export default function TargetList() {
 
     const userInfoAruze = getUserInfoAruze();
     const unitData = useSelector((state) => state?.targetList?.unitData);
-    // console.log(unitData);
+    const totalDataTable = useSelector((state) => state?.targetList?.totalData);
+    // console.log(unitData);totalData: 0,
 
     const dispatch = useDispatch();
 
@@ -257,6 +258,7 @@ export default function TargetList() {
             pathname: PATH_ROUTE.createTarget,
             state: { targetId: id },
         });
+        // get new state: const { targetId } = location.state || {};
     };
 
     return (
@@ -298,7 +300,7 @@ export default function TargetList() {
                 setLimit={setLimit}
                 setPage={setPage}
                 page={page}
-                total={total}
+                total={totalDataTable}
             />
         </MainLayout>
     );

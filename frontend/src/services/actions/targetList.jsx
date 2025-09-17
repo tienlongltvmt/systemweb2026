@@ -99,3 +99,63 @@ export const addTargetTreeListActionFailed = (error) => ({
         error,
     },
 });
+
+//APPLY_WITH_MONTH
+export const applyWithMonthAction = (error) => ({
+    type: targetListTypes.APPLY_WITH_MONTH,
+    payload: {
+        error,
+    },
+});
+export const applyWithMonthActionSuccess = (params) => ({
+    type: targetListTypes.APPLY_WITH_MONTH_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const applyWithMonthActionFailed = (error) => ({
+    type: targetListTypes.APPLY_WITH_MONTH_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//ADD_TARGET_FOR_MONTH
+export const addTargetForMonthAction = (error) => ({
+    type: targetListTypes.ADD_TARGET_FOR_MONTH,
+    payload: {
+        error,
+    },
+});
+export const addTargetForMonthActionSuccess = (params) => ({
+    type: targetListTypes.ADD_TARGET_FOR_MONTH_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const addTargetForMonthActionFailed = (error) => ({
+    type: targetListTypes.ADD_TARGET_FOR_MONTH_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//SUBMIT_TARGET
+export const submitTargetAction = (error) => ({
+    type: targetListTypes.SUBMIT_TARGET,
+    payload: {
+        error,
+    },
+});
+export const submitTargetActionSuccess = (params) => ({
+    type: targetListTypes.SUBMIT_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const submitTargetActionFailed = (error) => ({
+    type: targetListTypes.SUBMIT_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});

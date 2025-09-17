@@ -1,8 +1,13 @@
 import { axiosBodyToAPI } from '@services/axiosServices';
 import {
+    API_ADD_TARGET_FOR_MONTH,
+    API_ADD_TARGET_TREE,
+    API_APPLY_WITH_MONTH,
     API_GET_POSSITION_LIST,
     API_GET_TARGET_LIST,
     API_GET_UNIT_LIST,
+    API_SEARCH_TARGET_TREE,
+    API_SUBMIT_TARGET,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -15,4 +20,21 @@ export const getListPossitionApi = (data) => {
 
 export const getTargetListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_TARGET_LIST, data);
+};
+
+export const getSearchTargetTreeApi = (data) => {
+    return axiosBodyToAPI('POST', API_SEARCH_TARGET_TREE, data);
+};
+
+export const getAddTargetTreeApi = (data) => {
+    return axiosBodyToAPI('POST', API_ADD_TARGET_TREE, data);
+};
+export const applyWithMonthApi = (data) => {
+    return axiosBodyToAPI('POST', API_APPLY_WITH_MONTH, data);
+};
+export const addTargetForMonthApi = (data) => {
+    return axiosBodyToAPI('POST', API_ADD_TARGET_FOR_MONTH, data);
+};
+export const submitTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_TARGET, data);
 };

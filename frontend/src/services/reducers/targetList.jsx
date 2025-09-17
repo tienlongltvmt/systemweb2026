@@ -18,6 +18,7 @@ const reducer = (state = initialState, action) => {
     console.log('reducer, ', action.type);
 
     switch (action.type) {
+        // unit
         case targetListTypes.FETCH_UNIT_LIST: {
             return {
                 ...state,
@@ -32,7 +33,6 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: statusDefault,
                 unitData: convertDataList(action.payload.params.DATA.records),
-                totalData: action.payload.params.DATA.total_record,
             };
         }
         case targetListTypes.FETCH_UNIT_LIST_FAILED: {
@@ -42,10 +42,10 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 unitData: [],
-                totalData: 0,
             };
         }
 
+        //possition
         case targetListTypes.FETCH_POSSITION_LIST: {
             return {
                 ...state,
