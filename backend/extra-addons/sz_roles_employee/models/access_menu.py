@@ -13,7 +13,7 @@ class Application(models.Model):
     path = fields.Char(string=_('Application Path'), required=True)
     default_menu_id = fields.Many2one(comodel_name='access.menu', string='Default Menu for Application')
     default_menu_path = fields.Char(string=_('Default Menu Path'), compute='_compute_default_menu_path')
-    default_menu_key = fields.Char(string=_('Default Menu Key'))
+    default_menu_key = fields.Char(string=_('Default Menu Key'), compute='_compute_default_menu_path')
     default = fields.Boolean(string=_('Default Application'))
     external = fields.Boolean(string=_('External Application'))
     target = fields.Selection(selection=[('new', 'New'), ('current', 'Current')],
@@ -33,7 +33,7 @@ class Application(models.Model):
                 r.default_menu_path = f'/{r.path}/{r.default_menu_id.path}'.replace('//', '/')
             else:
                 r.default_menu_path = f'/{r.path}'.replace('//', '/')
-            # r.default_menu_key = r.default_menu_id.url
+            r.default_menu_key = r.default_menu_id.url
 
     @api.model
     def create(self, vals):
@@ -116,7 +116,7 @@ class AccessMenu(models.Model):
         })
         return published_action_permissions
 
-    def get_menu_applications(self):
+    def get_menu_applications(self, from_app=None):
         """
 
         @return:
@@ -124,24 +124,37 @@ class AccessMenu(models.Model):
         user = self.env.user
         user_permissions = user.get_user_permissions()
 
-        return self._get_applications_by_permissions(user_permissions)
+        return self._get_applications_by_permissions(user_permissions, from_app)
 
-    def _get_applications_by_permissions(self, permissions=None):
+    def _get_applications_by_permissions(self, permissions=None, from_app=None):
         if permissions is None:
             permissions = []
         applications = self.env['systemz.application'].search([('is_active', '=', True)], order='sequence')
         app_arr = []
         for app in applications:
             if any([pid in app.permission_ids.ids for pid in permissions]) or not app.permission_ids.ids:
+                default_menu_key = app.default_menu_key
+                default = app.default
+                external = app.external
+                newtab = app.target == 'new'
+                if from_app == 'employeeInfo':
+                    default_menu_key = False
+                    default = False
+                    external = True
+                    newtab = False
+                    if app.code == 'employeeInfo':
+                        default = True
+                        external = False
+                        default_menu_key = app.default_menu_key
                 app_arr.append({
                     'name': app.name,
                     'code': app.code,
                     'application_path': app.path,
                     'default_menu_path': app.default_menu_path,
-                    'default_menu_key': app.default_menu_key,
-                    'default': app.default,
-                    'external': app.external,
-                    'newtab': app.target == 'new'
+                    'default_menu_key': default_menu_key,
+                    'default': default,
+                    'external': external,
+                    'newtab': newtab
                 })
         return app_arr
 
