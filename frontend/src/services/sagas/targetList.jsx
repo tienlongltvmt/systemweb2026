@@ -23,6 +23,8 @@ import {
     submitTargetActionSuccess,
     getRequestTypesForObjectiveFalse,
     getRequestTypesForObjectiveSuccess,
+    getChildTargetActionSuccess,
+    getChildTargetActionFailed,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -36,6 +38,7 @@ import {
     getTargetListApi,
     submitTargetApi,
     getObjectiveYearByRequestType,
+    getChildTargetApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -49,6 +52,7 @@ import {
     SEARCH_TARGET_TREE,
     SUBMIT_TARGET,
     GET_REQUEST_TYPES_FOR_OBJECTTIVE,
+    GET_CHILD_TARGET,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -150,11 +154,15 @@ function* actionSearchTargetTree(action) {
 //ADD_TARGET_TREE
 function* actionAddTargetTree(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
+        console.log('params, ', params);
+        console.log('callback, ', callback);
+
         const response = yield call(getAddTargetTreeApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(addTargetTreeListActionSuccess(data.result));
             } else {
                 yield put(addTargetTreeListActionFailed(data.result));
@@ -245,18 +253,37 @@ function* actionGetDetailTarget(action) {
 //delete
 function* actionDeleteTarget(action) {
     try {
-        const { params, callback } = action.payload;
+        const { params, callback } = action.payload.params;
+
         const response = yield call(deleteTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 toastSuccess('Xóa mục tiêu thành công!');
-                //call targetlist để refresh data
-                callback();
+                callback && callback();
                 // yield put(deleteTargetActionSuccess(data.result));
             } else {
                 toastFail('Xóa mục tiêu thất bại!');
                 // yield put(deleteTargetActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//get child target
+function* actionGetChildTarget(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getChildTargetApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getChildTargetActionSuccess(data.result));
+            } else {
+                yield put(getChildTargetActionFailed(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -277,4 +304,5 @@ export function* watchTargetList() {
     yield takeLatest(GET_DETAIL_TARGET, actionGetDetailTarget);
     yield takeLatest(DELETE_TARGET, actionDeleteTarget);
     yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
+    yield takeLatest(GET_CHILD_TARGET, actionGetChildTarget);
 }

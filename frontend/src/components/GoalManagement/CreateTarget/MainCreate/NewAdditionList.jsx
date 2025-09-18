@@ -3,29 +3,65 @@ import { Box, Typography } from '@material-ui/core';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ReactDOM from 'react-dom';
+import CommonDialog from '@newCommon/Dialog';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as Yup from 'yup';
+import useToggle from '@newCommon/useToggle';
+import * as _ from 'lodash';
+import { TextFieldDefault } from '@helpers/index';
+import { addTargetTreeListAction } from '@services/actions/targetList';
+import { useDispatch, useSelector } from 'react-redux';
 
 export default function NewAdditionList(props) {
-    const { onEditTarget, onDeleteTarget, onApplicableMonth, listTarget = [], onTargetClick } = props;
-    console.log('listTarget', listTarget);
+    const {
+        onDeleteTarget,
+        onApplicableMonth,
+        listTarget = [],
+        onTargetClick,
+        selectedTarget,
+        getChildTarget,
+    } = props;
+
+    const schema = Yup.object().shape({
+        targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
+        targetName: Yup.string().required('Tên mục tiêu là bắt buộc'),
+    });
+
+    const {
+        formState: { errors },
+        handleSubmit,
+        control,
+        getValues,
+        setValue,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: { targetCode: '', targetName: '' },
+    });
+    const dispatch = useDispatch();
+
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
 
+    const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
+    const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handApplicableMonth = (itemId) => {
         onApplicableMonth?.(itemId);
-    }
+    };
 
     const handleTargetClick = (target) => {
         console.log('Target clicked:', target);
         // Thêm thông tin để phân biệt target mới/cũ
         const targetWithInfo = {
             ...target,
-            isExistingTarget: true // Đánh dấu đây là target đã tồn tại
+            isExistingTarget: true, // Đánh dấu đây là target đã tồn tại
         };
         onTargetClick?.(targetWithInfo);
-    }
+    };
 
     const toggleActions = (itemId) => {
         if (openDropdown === itemId) {
@@ -36,22 +72,33 @@ export default function NewAdditionList(props) {
                 const rect = triggerElement.getBoundingClientRect();
                 setDropdownPosition({
                     top: rect.bottom + window.scrollY,
-                    left: rect.right - 160 + window.scrollX // 160px là minWidth của dropdown
+                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
                 });
             }
             setOpenDropdown(itemId);
         }
-    }
+    };
 
     const handleEditTarget = (itemId) => {
-        onEditTarget?.(itemId);
+        const dataEdit = listTarget.find((item) => item.id === itemId);
+
+        const { year_objective_code, year_objective_name } = dataEdit;
+        setValue('targetCode', year_objective_code);
+        setValue('targetName', year_objective_name);
+        setValue('targetId', itemId);
+
+        console.log('dataEdit, ', dataEdit);
+
+        //show popup
+        setOpenEditTargetPopup();
+
         setOpenDropdown(null);
-    }
+    };
 
     const handleDeleteTarget = (itemId) => {
         onDeleteTarget?.(itemId);
         setOpenDropdown(null);
-    }
+    };
 
     // Close dropdown when clicking outside
     useEffect(() => {
@@ -87,6 +134,25 @@ export default function NewAdditionList(props) {
         );
     };
 
+    const onSubmitEdit = (values) => {
+        const { targetCode, targetName, targetId } = values;
+        const params = {
+            params: {
+                objective_year_id: targetId,
+                data: {
+                    year_objective_code: targetCode,
+                    year_objective_name: targetName,
+                },
+            },
+        };
+
+        const callback = () => {
+            getChildTarget(selectedTarget.id);
+            setOpenEditTargetPopup();
+        };
+        dispatch(addTargetTreeListAction({ params, callback }));
+    };
+
     return (
         <>
             {listTarget?.length > 0 && (
@@ -102,50 +168,57 @@ export default function NewAdditionList(props) {
                         Danh sách
                     </Typography>
 
-                    <Box style={{
-                        maxHeight: '350px',
-                        overflowY: 'auto',
-                    }}>
+                    <Box
+                        style={{
+                            maxHeight: '350px',
+                            overflowY: 'auto',
+                        }}
+                    >
                         {listTarget.map((item) => (
                             <Box
                                 key={item.id}
                                 className={`target-item`}
                                 onClick={() => handleTargetClick(item)}
                                 style={{ cursor: 'pointer' }}
-                            >   
-                                <Typography style={{
-                                    color: '#000'
-                                }}>
-                                    {item.title}
+                            >
+                                <Typography
+                                    style={{
+                                        color: '#000',
+                                    }}
+                                >
+                                    {item.year_objective_name}
                                 </Typography>
 
                                 {/* Nẩn nếu là bản nháp */}
                                 <Box className='g-action' onClick={(e) => e.stopPropagation()}>
                                     {/* todo btn này chỉ hiện nếu là target mới tạo */}
-                                    <ButtonIconText
-                                        onClick={() => handApplicableMonth(item.id)}
-                                        style={{
-                                            alignTtems: 'center',
-                                            width: '115px',
-                                            height: 'unset',
-                                            padding: '5px 14px',
-                                            background: 'transparent',
-                                            borderRadius: '50px',
-                                            border: '1px solid #005FAF'
-                                        }}
-                                        styleTitle={{
-                                            color: '#005FAF',
-                                            fontSize: '12px',
-                                            fontWeight: '500',
-                                        }}
-                                        title='Áp dụng tháng'
-                                        className='btn-applicable-month'
-                                    />
+                                    {!item.applied_for_months && (
+                                        <ButtonIconText
+                                            onClick={() => handApplicableMonth(item.id)}
+                                            style={{
+                                                alignTtems: 'center',
+                                                width: '115px',
+                                                height: 'unset',
+                                                padding: '5px 14px',
+                                                background: 'transparent',
+                                                borderRadius: '50px',
+                                                border: '1px solid #005FAF',
+                                            }}
+                                            styleTitle={{
+                                                color: '#005FAF',
+                                                fontSize: '12px',
+                                                fontWeight: '500',
+                                            }}
+                                            title='Áp dụng tháng'
+                                            className='btn-applicable-month'
+                                        />
+                                    )}
                                     <img
-                                        ref={(el) => triggerRefs.current[item.id] = el}
+                                        ref={(el) => (triggerRefs.current[item.id] = el)}
                                         onClick={() => toggleActions(item.id)}
-                                        src={icons?.iconMenuDots} alt="#"
-                                        style={{cursor: 'pointer'}}
+                                        src={icons?.iconMenuDots}
+                                        alt='#'
+                                        style={{ cursor: 'pointer' }}
                                     />
                                 </Box>
                             </Box>
@@ -155,10 +228,7 @@ export default function NewAdditionList(props) {
             )}
 
             {/* Dropdown Portal - render ra ngoài DOM tree */}
-            <DropdownPortal 
-                isOpen={!!openDropdown} 
-                position={dropdownPosition}
-            >
+            <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
                 {openDropdown && (
                     <Box
                         style={{
@@ -179,7 +249,7 @@ export default function NewAdditionList(props) {
                                 width: 'unset',
                                 height: 'unset',
                                 padding: '0',
-                                background: 'transparent'
+                                background: 'transparent',
                             }}
                             styleTitle={{
                                 color: '#151515',
@@ -197,7 +267,7 @@ export default function NewAdditionList(props) {
                                 width: 'unset',
                                 height: 'unset',
                                 padding: '0',
-                                background: 'transparent'
+                                background: 'transparent',
                             }}
                             styleTitle={{
                                 color: '#151515',
@@ -211,7 +281,85 @@ export default function NewAdditionList(props) {
                 )}
             </DropdownPortal>
 
-            
+            {/* Popup sửa mục tiêu năm */}
+            <CommonDialog
+                open={isOpenEditTargetPopup}
+                onClose={setOpenEditTargetPopup}
+                nameDialog='Sửa mục tiêu năm'
+                title=''
+                maxWidth='sm'
+                paddingTitle='24px 24px 16px 24px'
+                contentPadding='16px 28px'
+                actionsPadding='0 24px 20px 24px'
+                primaryButton={{
+                    text: 'Lưu',
+                    variant: 'contained',
+                    onClick: handleSubmit(onSubmitEdit),
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Hủy',
+                    variant: 'outlined',
+                    onClick: setOpenEditTargetPopup,
+                    width: '128px',
+                }}
+            >
+                <Box>
+                    <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
+                        <Box
+                            style={{
+                                maxWidth: '172px',
+                                gap: '12px',
+                            }}
+                        >
+                            <TextFieldDefault
+                                title='Mã mục tiêu'
+                                placeholder='Mã mục tiêu'
+                                control={control}
+                                name='targetCode'
+                                labelMarginBottom={8}
+                                error=''
+                                disabled
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                                textFieldStyle={{
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: 8,
+                                    padding: '1px 12px',
+                                }}
+                                titleWrapperStyle={{ marginBottom: 8 }}
+                                value={getValues('targetCode')}
+                            />
+                        </Box>
+
+                        <Box flex={1}>
+                            <TextFieldDefault
+                                title='Tên mục tiêu'
+                                placeholder='Tên mục tiêu'
+                                control={control}
+                                name='targetName'
+                                labelMarginBottom={8}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                                textFieldStyle={{
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: 8,
+                                    padding: '1px 12px',
+                                }}
+                                titleWrapperStyle={{ marginBottom: 8 }}
+                                error={_.get(errors, 'targetName', '')}
+                                value={getValues('targetName')}
+                            />
+                        </Box>
+                    </Box>
+                </Box>
+            </CommonDialog>
         </>
     );
 }

@@ -6,12 +6,11 @@ import * as Yup from 'yup';
 import { TextFieldDefault } from '@helpers/index';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useDispatch, useSelector } from 'react-redux';
-import { getUserInfoAruze } from '@commons/storage';
 import { addTargetTreeListAction } from '@services/actions/targetList';
 import * as _ from 'lodash';
 
 export default function AddNewTarget(props) {
-    const { className, disabled = false, listTarget } = props;
+    const { className, disabled = false, selectedTarget, getChildTarget } = props;
 
     const schema = Yup.object().shape({
         targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
@@ -23,33 +22,40 @@ export default function AddNewTarget(props) {
         handleSubmit,
         control,
         getValues,
+        setValue,
+        clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: { targetCode: '', targetName: '' },
     });
 
     const dispatch = useDispatch();
-    const userInfo = getUserInfoAruze();
 
     const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handleAddNewTarget = (values) => {
-        if (disabled) return;
         const { targetCode, targetName } = values;
         const params = {
-            login: userInfo.login,
             params: {
-                objective_year_id: false, // case click thêm mới ngoài màn target/list thì là false
+                objective_year_id: false,
                 data: {
                     year_objective_code: targetCode,
                     year_objective_name: targetName,
-                    type_id: 2784, //đây là id của node
-                    parent_type_id: 2786, //đây là id của node cha
+                    type_id: selectedTarget?.id,
+                    parent_type_id: selectedTarget?.parent_id?.id,
                     objective_id: detailData?.id,
                 },
             },
         };
-        dispatch(addTargetTreeListAction(params));
+
+        const callback = () => {
+            setValue('targetCode', '');
+            setValue('targetName', '');
+            clearErrors();
+            getChildTarget(selectedTarget?.id);
+        };
+
+        dispatch(addTargetTreeListAction({ params, callback }));
     };
 
     return (

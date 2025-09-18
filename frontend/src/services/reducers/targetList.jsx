@@ -12,10 +12,12 @@ const initialState = {
     targetList: [],
     detailData: [],
     listMissionFunction: [],
+    childData: [],
 };
 const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
+    isLoadingChild: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -167,6 +169,34 @@ const reducer = (state = initialState, action) => {
                     isLoading: false,
                 },
                 listMissionFunction: [],
+            };
+        }
+
+        //get child target
+        case targetListTypes.GET_CHILD_TARGET: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingChild: true,
+                },
+            };
+        }
+
+        case targetListTypes.GET_CHILD_TARGET_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                childData: action.payload.params.DATA.records,
+            };
+        }
+
+        case targetListTypes.GET_CHILD_TARGET_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
 
