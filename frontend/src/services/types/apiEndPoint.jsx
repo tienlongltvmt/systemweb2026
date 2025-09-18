@@ -336,6 +336,7 @@ export const API_GET_DETAIL_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.object
 export const API_DELETE_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective/delete_objective`;
 export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective/get_request_types_for_objective`;
+export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective/get_objective_year_by_request_type`;
 
 export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;

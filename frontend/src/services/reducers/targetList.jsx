@@ -12,11 +12,13 @@ const initialState = {
     targetList: [],
     detailData: [],
     listMissionFunction: [],
+    childData: [],
     targetId: null,
 };
 const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
+    isLoadingChild: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -24,10 +26,7 @@ const reducer = (state = initialState, action) => {
         case targetListTypes.FETCH_UNIT_LIST: {
             return {
                 ...state,
-                status: {
-                    ...statusDefault,
-                    isLoading: true,
-                },
+                status: statusDefault,
             };
         }
         case targetListTypes.FETCH_UNIT_LIST_SUCCESS: {
@@ -51,10 +50,7 @@ const reducer = (state = initialState, action) => {
         case targetListTypes.FETCH_POSSITION_LIST: {
             return {
                 ...state,
-                status: {
-                    ...statusDefault,
-                    isLoading: true,
-                },
+                status: statusDefault,
             };
         }
         case targetListTypes.FETCH_POSSITION_LIST_SUCCESS: {
@@ -117,7 +113,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: true,
+                    isLoadingDetail: true,
                 },
             };
         }
@@ -168,6 +164,34 @@ const reducer = (state = initialState, action) => {
                     isLoading: false,
                 },
                 listMissionFunction: [],
+            };
+        }
+
+        //get child target
+        case targetListTypes.GET_CHILD_TARGET: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingChild: true,
+                },
+            };
+        }
+
+        case targetListTypes.GET_CHILD_TARGET_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                childData: action.payload.params.DATA.records,
+            };
+        }
+
+        case targetListTypes.GET_CHILD_TARGET_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
 
