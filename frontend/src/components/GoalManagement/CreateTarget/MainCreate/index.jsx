@@ -13,8 +13,7 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
 import Checkbox from '@newCommon/Checkbox';
-import { useSelector } from 'react-redux';
-import { LoadingHelper } from '@helpers/index';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function MainCreate(props) {
     const {
@@ -28,6 +27,10 @@ export default function MainCreate(props) {
         onLoadTargetMonthlyData,
         onCreateNewTask,
         activeFromTargetCode,
+        listMissionFunction,
+        onTaskItemSelect,
+        selectedTaskItem,
+        componentType,
     } = props;
 
     const {
@@ -46,8 +49,6 @@ export default function MainCreate(props) {
     const [fakeDataMonthly, setFakeDataMonthly] = useState([]);
     const [listTarget, setListTarget] = useState([]);
 
-    const loading = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
-
     // Clear data khi component mount
     React.useEffect(() => {
         setSelectedTasks([]);
@@ -56,7 +57,6 @@ export default function MainCreate(props) {
     }, []);
 
     const handleSearch = () => {
-        console.log('Searching for:', searchValue);
         onSearchFunction?.(searchValue);
     };
 
@@ -125,16 +125,19 @@ export default function MainCreate(props) {
         // Replace selectedTasks với task mới (không push)
         setSelectedTasks([newTask]);
 
-        // Replace listTarget với target mới (không push)
-        const newTarget = {
-            id: subItemId,
-            title: subItemData.title,
-            isExistingTarget: false, // Đánh dấu đây là target mới
-        };
-        setListTarget([newTarget]);
+        // Truyền children của subItemData vào listTarget
+        const childrenTargets =
+            subItemData.children?.map((child) => ({
+                ...child,
+            })) || [];
+
+        setListTarget(childrenTargets);
 
         // Clear monthly data khi chọn task mới
         onClearMonthlyData?.();
+
+        // Gọi callback để notify parent component
+        onTaskItemSelect?.(subItemId, subItemData);
     };
 
     const handCancel = () => {
@@ -156,180 +159,181 @@ export default function MainCreate(props) {
     const yearlyGoalWidth = shouldShowMonthly ? '469px' : '100%';
 
     return (
-        <>
-            <LoadingHelper openDialog={loading} />
-
-            <Box className='main-create'>
-                <Box className='zone-content'>
-                    <Box className='func-task'>
-                        <Box className='search-crtl'>
-                            <InputSearchOutline
-                                value={searchValue}
-                                setValue={setSearchValue}
-                                placeholder='Chức năng - Nhiệm vụ'
-                                handleSearch={handleSearch}
-                            />
-                        </Box>
-                        <Box className='list-func'>
-                            <TaskList onSubItemClick={handleSubItemClick} />
-                        </Box>
+        <Box className='main-create'>
+            <Box className='zone-content'>
+                <Box className='func-task'>
+                    <Box className='search-crtl'>
+                        <InputSearchOutline
+                            value={searchValue}
+                            setValue={setSearchValue}
+                            placeholder='Chức năng - Nhiệm vụ'
+                            handleSearch={handleSearch}
+                        />
                     </Box>
-
-                    <Box
-                        className='wrap-goal'
-                        style={{
-                            background: shouldShowMonthly ? '#F6F6F6' : '#fff',
-                            borderTopLeftRadius: '16px',
-                            borderTopRightRadius: '16px',
-                        }}
-                    >
-                        <Box
-                            className='yearly-goal'
-                            style={{
-                                width: yearlyGoalWidth,
-                            }}
-                        >
-                            <Box className='search-crtl'>
-                                <InputSearchOutline
-                                    value={targetYearly}
-                                    setValue={setTargetYearly}
-                                    placeholder='Mục tiêu năm'
-                                    handleSearch={handleSearchTargetYearly}
-                                />
-                            </Box>
-
-                            {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            <AddNewTarget
-                                className={shouldShowMonthly ? 'with-monthly-goals' : ''}
-                            />
-
-                            <NewAdditionList
-                                onEditTarget={handleEditTarget}
-                                onDeleteTarget={handleDeleteTarget}
-                                onApplicableMonth={handleApplicableMonth}
-                                listTarget={listTarget}
-                                onTargetClick={handleTargetClick}
-                            />
-                        </Box>
-
-                        {monthlyGoalsData?.length > 0 && (
-                            <Box className='monthly-goals'>
-                                <Box className='wrap-month'>
-                                    {monthlyGoalsData.map((item) => (
-                                        <Box className='month-item' key={item.id}>
-                                            <Box
-                                                display={'flex'}
-                                                alignItems={'center'}
-                                                justifyContent={'space-between'}
-                                                mb={3}
-                                            >
-                                                <Typography
-                                                    className='month-title'
-                                                    style={{
-                                                        fontWeight: '500',
-                                                        color: '#151515',
-                                                    }}
-                                                >
-                                                    {item.title}
-                                                </Typography>
-                                                <Button
-                                                    onClick={() => handleCreateNewTask(item.id)}
-                                                    style={{
-                                                        padding: '0',
-                                                        background: 'transparent',
-                                                        color: '#005FAF',
-                                                        fontSize: '14px',
-                                                        fontWeight: '500',
-                                                        minWidth: 'unset',
-                                                        textTransform: 'capitalize',
-                                                    }}
-                                                >
-                                                    <img src={icons?.iconPlusBlue} alt='#' />
-                                                </Button>
-                                            </Box>
-
-                                            {item?.tasks?.length ? (
-                                                <Box
-                                                    className='tasks'
-                                                    display={'flex'}
-                                                    flexDirection={'column'}
-                                                    style={{
-                                                        gap: '16px',
-                                                        maxHeight: '400px',
-                                                        overflowY: 'auto',
-                                                    }}
-                                                >
-                                                    {item?.tasks?.map((task) => (
-                                                        <Box className='task-item' key={task.id}>
-                                                            <Typography
-                                                                className='task-title'
-                                                                style={{
-                                                                    color: '#000000',
-                                                                }}
-                                                            >
-                                                                {task.title}
-                                                            </Typography>
-                                                        </Box>
-                                                    ))}
-                                                </Box>
-                                            ) : (
-                                                <Box>
-                                                    <Typography
-                                                        className='task-title'
-                                                        style={{
-                                                            color: '#677383',
-                                                            fontSize: '12px',
-                                                        }}
-                                                    >
-                                                        Bạn chưa tạo mục tiêu tháng.
-                                                        <Button
-                                                            style={{
-                                                                padding: '0',
-                                                                background: 'transparent',
-                                                                color: '#005FAF',
-                                                                fontSize: '12px',
-                                                                fontWeight: '400',
-                                                                minWidth: 'unset',
-                                                                textTransform: 'capitalize',
-                                                            }}
-                                                            onClick={() =>
-                                                                handleCreateNewTask(item.id)
-                                                            }
-                                                        >
-                                                            Tạo ngay
-                                                        </Button>
-                                                    </Typography>
-                                                </Box>
-                                            )}
-                                        </Box>
-                                    ))}
-                                </Box>
-                            </Box>
-                        )}
+                    <Box className='list-func'>
+                        <TaskList
+                            dataSrc={listMissionFunction}
+                            onSubItemClick={handleSubItemClick}
+                        />
                     </Box>
                 </Box>
 
-                <Box className='zone-bottom'>
-                    <Box className='footer-left'>
-                        <Checkbox checked={showFormName} onChange={handleCheckboxChange} />
-                        {showFormName && (
-                            <InputSearchComponent
-                                name='formName'
-                                error=''
-                                control={control}
-                                placeholder='Tên biểu mẫu'
-                                value={formName}
-                                setValue={setFormName}
-                                showSearchIcon={false}
-                                isNoLabel
-                                style={{
-                                    paddingLeft: '20px',
-                                }}
+                <Box
+                    className='wrap-goal'
+                    style={{
+                        background: shouldShowMonthly ? '#F6F6F6' : '#fff',
+                        borderTopLeftRadius: '16px',
+                        borderTopRightRadius: '16px',
+                    }}
+                >
+                    <Box
+                        className='yearly-goal'
+                        style={{
+                            width: yearlyGoalWidth,
+                        }}
+                    >
+                        <Box className='search-crtl'>
+                            <InputSearchOutline
+                                value={targetYearly}
+                                setValue={setTargetYearly}
+                                placeholder='Mục tiêu năm'
+                                handleSearch={handleSearchTargetYearly}
+                                disabled={!selectedTaskItem}
                             />
-                        )}
+                        </Box>
+
+                        {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
+                        <AddNewTarget
+                            className={shouldShowMonthly ? 'with-monthly-goals' : ''}
+                            disabled={!selectedTaskItem}
+                        />
+
+                        <NewAdditionList
+                            onEditTarget={handleEditTarget}
+                            onDeleteTarget={handleDeleteTarget}
+                            onApplicableMonth={handleApplicableMonth}
+                            listTarget={listTarget}
+                            onTargetClick={handleTargetClick}
+                        />
                     </Box>
-                    {/* Trường hợp chi tiết */}
-                    <Box className='footer-right' style={{ display: 'none' }}>
+
+                    {monthlyGoalsData?.length > 0 && (
+                        <Box className='monthly-goals'>
+                            <Box className='wrap-month'>
+                                {monthlyGoalsData.map((item) => (
+                                    <Box className='month-item' key={item.id}>
+                                        <Box
+                                            display={'flex'}
+                                            alignItems={'center'}
+                                            justifyContent={'space-between'}
+                                            mb={3}
+                                        >
+                                            <Typography
+                                                className='month-title'
+                                                style={{
+                                                    fontWeight: '500',
+                                                    color: '#151515',
+                                                }}
+                                            >
+                                                {item.title}
+                                            </Typography>
+                                            <Button
+                                                onClick={() => handleCreateNewTask(item.id)}
+                                                style={{
+                                                    padding: '0',
+                                                    background: 'transparent',
+                                                    color: '#005FAF',
+                                                    fontSize: '14px',
+                                                    fontWeight: '500',
+                                                    minWidth: 'unset',
+                                                    textTransform: 'capitalize',
+                                                }}
+                                            >
+                                                <img src={icons?.iconPlusBlue} alt='#' />
+                                            </Button>
+                                        </Box>
+
+                                        {item?.tasks?.length ? (
+                                            <Box
+                                                className='tasks'
+                                                display={'flex'}
+                                                flexDirection={'column'}
+                                                style={{
+                                                    gap: '16px',
+                                                    maxHeight: '400px',
+                                                    overflowY: 'auto',
+                                                }}
+                                            >
+                                                {item?.tasks?.map((task) => (
+                                                    <Box className='task-item' key={task.id}>
+                                                        <Typography
+                                                            className='task-title'
+                                                            style={{
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            {task.title}
+                                                        </Typography>
+                                                    </Box>
+                                                ))}
+                                            </Box>
+                                        ) : (
+                                            <Box>
+                                                <Typography
+                                                    className='task-title'
+                                                    style={{
+                                                        color: '#677383',
+                                                        fontSize: '12px',
+                                                    }}
+                                                >
+                                                    Bạn chưa tạo mục tiêu tháng.
+                                                    <Button
+                                                        style={{
+                                                            padding: '0',
+                                                            background: 'transparent',
+                                                            color: '#005FAF',
+                                                            fontSize: '12px',
+                                                            fontWeight: '400',
+                                                            minWidth: 'unset',
+                                                            textTransform: 'capitalize',
+                                                        }}
+                                                        onClick={() => handleCreateNewTask(item.id)}
+                                                    >
+                                                        Tạo ngay
+                                                    </Button>
+                                                </Typography>
+                                            </Box>
+                                        )}
+                                    </Box>
+                                ))}
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+            </Box>
+
+            <Box className='zone-bottom'>
+                <Box className='footer-left'>
+                    <Checkbox checked={showFormName} onChange={handleCheckboxChange} />
+                    {showFormName && (
+                        <InputSearchComponent
+                            name='formName'
+                            error=''
+                            control={control}
+                            placeholder='Tên biểu mẫu'
+                            value={formName}
+                            setValue={setFormName}
+                            showSearchIcon={false}
+                            isNoLabel
+                            style={{
+                                paddingLeft: '20px',
+                            }}
+                        />
+                    )}
+                </Box>
+                {/* Trường hợp chi tiết */}
+                {componentType === COMPONENT_TYPE.DETAIL && (
+                    <Box className='footer-right'>
                         <Button
                             style={{
                                 padding: '0',
@@ -344,8 +348,10 @@ export default function MainCreate(props) {
                             Đóng
                         </Button>
                     </Box>
+                )}
 
-                    {/* Tạo mới */}
+                {/* Tạo mới */}
+                {['CREATE', 'EDIT', 'COPPY'].includes(componentType) && (
                     <Box className='footer-right'>
                         <Button
                             onClick={handCancel}
@@ -393,8 +399,8 @@ export default function MainCreate(props) {
                             title='Trình hiệu lực'
                         />
                     </Box>
-                </Box>
+                )}
             </Box>
-        </>
+        </Box>
     );
 }

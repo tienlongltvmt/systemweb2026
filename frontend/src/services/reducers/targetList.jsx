@@ -11,14 +11,13 @@ const initialState = {
     possitionData: [],
     targetList: [],
     detailData: [],
+    listMissionFunction: [],
 };
 const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
 };
 const reducer = (state = initialState, action) => {
-    console.log('reducer, ', action.type);
-
     switch (action.type) {
         // unit
         case targetListTypes.FETCH_UNIT_LIST: {
@@ -58,8 +57,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case targetListTypes.FETCH_POSSITION_LIST_SUCCESS: {
-            console.log('FETCH_POSSITION_LIST_SUCCESS, ', action.payload.params.DATA);
-
             return {
                 ...state,
                 status: statusDefault,
@@ -119,10 +116,11 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
+                    isLoading: true,
                 },
             };
         }
+
         case targetListTypes.GET_DETAIL_TARGET_SUCCESS: {
             return {
                 ...state,
@@ -130,13 +128,45 @@ const reducer = (state = initialState, action) => {
                 detailData: action.payload.params.DATA.records,
             };
         }
+
         case targetListTypes.GET_DETAIL_TARGET_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,
                 errors: error,
                 status: statusDefault,
-                possitionData: [],
+            };
+        }
+
+        case targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+
+        case targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE_SUCCESS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                listMissionFunction: action.payload.params.DATA || [],
+            };
+        }
+
+        case targetListTypes.FETCH_REQUEST_TYPES_FOR_OBJECTTIVE_FALSE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                listMissionFunction: [],
             };
         }
 

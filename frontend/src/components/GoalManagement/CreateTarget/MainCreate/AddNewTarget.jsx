@@ -11,7 +11,7 @@ import { addTargetTreeListAction } from '@services/actions/targetList';
 import * as _ from 'lodash';
 
 export default function AddNewTarget(props) {
-    const { className } = props;
+    const { className, disabled = false, listTarget } = props;
 
     const schema = Yup.object().shape({
         targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
@@ -34,6 +34,7 @@ export default function AddNewTarget(props) {
     const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handleAddNewTarget = (values) => {
+        if (disabled) return;
         const { targetCode, targetName } = values;
         const params = {
             login: userInfo.login,
@@ -67,6 +68,7 @@ export default function AddNewTarget(props) {
                         require
                         isSuggest
                         error={_.get(errors, 'targetCode', '')}
+                        disabled={disabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
@@ -86,6 +88,7 @@ export default function AddNewTarget(props) {
                         labelMarginBottom={8}
                         require
                         error={_.get(errors, 'targetName', '')}
+                        disabled={disabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
@@ -100,14 +103,16 @@ export default function AddNewTarget(props) {
             <Box style={{ textAlign: 'right', alignSelf: 'end' }}>
                 <ButtonContainer
                     onClick={handleSubmit(handleAddNewTarget)}
+                    disabled={disabled}
                     styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
                     type='button'
                     style={{
-                        backgroundColor: '#005FAF',
+                        backgroundColor: disabled ? '#ccc' : '#005FAF',
                         borderRadius: '50px',
                         padding: '0',
                         width: '86px',
                         height: '40px',
+                        cursor: disabled ? 'not-allowed' : 'pointer',
                     }}
                     title='Thêm'
                 />

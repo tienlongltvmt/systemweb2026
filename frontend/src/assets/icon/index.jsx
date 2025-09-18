@@ -363,6 +363,7 @@ import iconQuote from '@assets/icon/raphael_quote.svg';
 import iconAddFile from '@assets/icon/iconAddFile.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
+import bigNoti from '@assets/icon/big-noti.svg';
 
 const icons = {
     deleteDisable,
@@ -387,7 +388,8 @@ const icons = {
     iconPlusBlue,
     iconClose2,
     CalendarMinimalistic,
-
+    bigNoti,
+    
     iconQuote,
     iconAddFile,
     bgDetailVideo,

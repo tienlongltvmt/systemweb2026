@@ -47,7 +47,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeUnit = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             unit: val,
@@ -55,7 +54,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeStatus = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             status: val,
@@ -63,7 +61,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeTextSearch = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             searchText: val,
@@ -102,7 +99,6 @@ export default function FilterTargetList(props) {
                             handleChange={onChangeUnit}
                         />
                     </Box>
-                    {console.log('searchParams, ', searchParams)}
                     <Box>
                         <DatePickerHelper
                             title='Năm'

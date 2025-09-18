@@ -21,6 +21,8 @@ import {
     getUnitListSuccess,
     submitTargetActionFailed,
     submitTargetActionSuccess,
+    getRequestTypesForObjectiveFalse,
+    getRequestTypesForObjectiveSuccess,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -33,6 +35,7 @@ import {
     getSearchTargetTreeApi,
     getTargetListApi,
     submitTargetApi,
+    getObjectiveYearByRequestType,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -45,6 +48,7 @@ import {
     GET_DETAIL_TARGET,
     SEARCH_TARGET_TREE,
     SUBMIT_TARGET,
+    GET_REQUEST_TYPES_FOR_OBJECTTIVE,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -52,7 +56,6 @@ import { call, put, takeLatest } from 'redux-saga/effects';
 function* actionGetUnitList(action) {
     try {
         const { params } = action.payload;
-        console.log('saga, ', params);
 
         const response = yield call(getListUnitApi, params);
         const { status, data } = response;
@@ -99,6 +102,24 @@ function* actionGetTargetList(action) {
                 yield put(getTargetListSuccess(data.result));
             } else {
                 yield put(getTargetListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetListMissionFunction(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getObjectiveYearByRequestType, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestTypesForObjectiveSuccess(data.result));
+            } else {
+                yield put(getRequestTypesForObjectiveFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -206,8 +227,6 @@ function* actionSubmitTarget(action) {
 function* actionGetDetailTarget(action) {
     try {
         const { params } = action.payload;
-        console.log('action.payload, ', action.payload);
-
         const response = yield call(getDetailTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -257,4 +276,5 @@ export function* watchTargetList() {
     yield takeLatest(SUBMIT_TARGET, actionSubmitTarget);
     yield takeLatest(GET_DETAIL_TARGET, actionGetDetailTarget);
     yield takeLatest(DELETE_TARGET, actionDeleteTarget);
+    yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
 }

@@ -6,6 +6,7 @@ import ReactDOM from 'react-dom';
 
 export default function NewAdditionList(props) {
     const { onEditTarget, onDeleteTarget, onApplicableMonth, listTarget = [], onTargetClick } = props;
+    console.log('listTarget', listTarget);
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
@@ -209,6 +210,8 @@ export default function NewAdditionList(props) {
                     </Box>
                 )}
             </DropdownPortal>
+
+            
         </>
     );
 }
