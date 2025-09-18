@@ -12,6 +12,7 @@ const initialState = {
     targetList: [],
     detailData: [],
     listMissionFunction: [],
+    targetId: null,
 };
 const statusDefault = {
     isLoading: false,
@@ -167,6 +168,33 @@ const reducer = (state = initialState, action) => {
                     isLoading: false,
                 },
                 listMissionFunction: [],
+            };
+        }
+
+        // create objective
+        case targetListTypes.CREATE_OBJECTIVE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case targetListTypes.CREATE_OBJECTIVE_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                targetId: action.payload.params.DATA,
+            };
+        }
+        case targetListTypes.CREATE_OBJECTIVE_FALSE: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                targetId: null,
             };
         }
 
