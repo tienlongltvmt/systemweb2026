@@ -870,7 +870,7 @@ const Footer = (props) => {
 
     return (
         <div className={classes.footer} style={{ 
-            paddingLeft: isTablet ? 24 : !open ? 96 : '',
+            paddingLeft: isTablet ? 24 : !open ? 160 : '',
         }}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             

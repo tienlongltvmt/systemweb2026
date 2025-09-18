@@ -892,3 +892,12 @@ export const handleAssignNewTab = (path) => {
     const link = `${process.env.REDIRECT_URL}${path.slice(1)}`;
     return window.location.assign(link);
 };
+
+export function formatDotVN(value, fractionDigits) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '';
+  const opts = typeof fractionDigits === 'number'
+    ? { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }
+    : {};
+  return new Intl.NumberFormat('vi-VN', opts).format(num);
+}
