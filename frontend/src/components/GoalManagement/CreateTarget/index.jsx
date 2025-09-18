@@ -55,12 +55,6 @@ export default function CreateTarget() {
         console.log('CreateTarget received search params:', searchParams);
     };
 
-    // Hàm xử lý các sự kiện từ MainCreate
-    const handleAddNewTarget = (targetCode, nameTarget) => {
-        console.log('CreateTarget - Add new target - targetCode:', targetCode);
-        console.log('CreateTarget - Add new target - nameTarget:', nameTarget);
-    };
-
     const handleEditTarget = (targetId) => {
         console.log('CreateTarget - Edit target:', targetId);
     };
@@ -233,7 +227,6 @@ export default function CreateTarget() {
             <FilterVersions isDetail={targetIdFromState} onSearch={handleFilterSearch} />
 
             <MainCreate
-                onAddNewTarget={handleAddNewTarget}
                 onEditTarget={handleEditTarget}
                 onDeleteTarget={handleDeleteTarget}
                 onApplicableMonth={handleApplicableMonth}

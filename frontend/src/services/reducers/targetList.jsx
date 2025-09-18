@@ -10,9 +10,11 @@ const initialState = {
     totalData: 0,
     possitionData: [],
     targetList: [],
+    detailData: [],
 };
 const statusDefault = {
     isLoading: false,
+    isLoadingDetail: false,
 };
 const reducer = (state = initialState, action) => {
     console.log('reducer, ', action.type);
@@ -102,6 +104,33 @@ const reducer = (state = initialState, action) => {
             };
         }
         case targetListTypes.FETCH_TARGET_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                possitionData: [],
+            };
+        }
+
+        //get detail
+        case targetListTypes.GET_DETAIL_TARGET: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+        case targetListTypes.GET_DETAIL_TARGET_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                detailData: action.payload.params.DATA.records,
+            };
+        }
+        case targetListTypes.GET_DETAIL_TARGET_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,
