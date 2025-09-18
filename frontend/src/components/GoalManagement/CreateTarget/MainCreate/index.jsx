@@ -12,7 +12,6 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
-import Checkbox from '@newCommon/Checkbox';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function MainCreate(props) {
@@ -43,8 +42,6 @@ export default function MainCreate(props) {
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
-    const [formName, setFormName] = useState('');
-    const [showFormName, setShowFormName] = useState(true);
     const [selectedTasks, setSelectedTasks] = useState([]);
     const [fakeDataMonthly, setFakeDataMonthly] = useState([]);
     const [listTarget, setListTarget] = useState([]);
@@ -313,24 +310,6 @@ export default function MainCreate(props) {
             </Box>
 
             <Box className='zone-bottom'>
-                <Box className='footer-left'>
-                    <Checkbox checked={showFormName} onChange={handleCheckboxChange} />
-                    {showFormName && (
-                        <InputSearchComponent
-                            name='formName'
-                            error=''
-                            control={control}
-                            placeholder='Tên biểu mẫu'
-                            value={formName}
-                            setValue={setFormName}
-                            showSearchIcon={false}
-                            isNoLabel
-                            style={{
-                                paddingLeft: '20px',
-                            }}
-                        />
-                    )}
-                </Box>
                 {/* Trường hợp chi tiết */}
                 {componentType === COMPONENT_TYPE.DETAIL && (
                     <Box className='footer-right'>

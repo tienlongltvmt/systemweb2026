@@ -13,9 +13,12 @@ const TextFieldDefault = (props) => {
         value,
         setValue,
         title,
+        customTitleStyle,
         placeholder,
         require,
         isNoLabel,
+        titleWrapperStyle,
+        labelMarginBottom,
         isCountLength,
         maxLength,
         disabled,
@@ -25,6 +28,7 @@ const TextFieldDefault = (props) => {
         handleOnChange,
         isTel,
         suffixComponent,
+        textFieldStyle,
     } = props;
     const classes = useStyles();
     const {
@@ -56,9 +60,9 @@ const TextFieldDefault = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display='flex' style={{ justifyContent: 'space-between' }}>
+                    <Box display='flex' style={{ justifyContent: 'space-between', marginBottom: labelMarginBottom, ...(titleWrapperStyle || {}) }}>
                         <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={classes.titleVertical} style={customTitleStyle}>{title}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             &nbsp;
                         </div>
@@ -82,10 +86,12 @@ const TextFieldDefault = (props) => {
                             display: 'flex',
                             justifyContent: 'space-between',
                             position: 'relative',
+                            marginBottom: labelMarginBottom,
+                            ...(titleWrapperStyle || {}),
                         }}
                     >
                         <div style={{ display: 'flex', alignItems: 'center' }}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={classes.titleVertical} style={customTitleStyle}>{title}</Typography>
                             &nbsp;
                             {isCountLength && (
                                 <Typography style={{ position: 'absolute', right: 0 }}>
@@ -118,6 +124,7 @@ const TextFieldDefault = (props) => {
                     { [classes.contentInputDisable]: disabled },
                     { [classes.contentInputTel]: isTel }
                 )}
+                style={textFieldStyle}
                 placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                 control={control}
                 InputProps={{

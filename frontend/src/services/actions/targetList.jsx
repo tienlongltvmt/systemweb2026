@@ -222,3 +222,25 @@ export const deleteTargetActionFailed = (error) => ({
         error,
     },
 });
+
+// CREATE_OBJECTIVE
+export const createObjective = (params) => ({
+    type: targetListTypes.CREATE_OBJECTIVE,
+    payload: {
+        params,
+    },
+});
+
+export const createObjectiveSuccess = (params) => ({
+    type: targetListTypes.CREATE_OBJECTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const createObjectiveFalse = (error) => ({
+    type: targetListTypes.CREATE_OBJECTIVE_FALSE,
+    payload: {
+        error,
+    },
+});
