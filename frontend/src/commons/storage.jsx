@@ -154,7 +154,9 @@ export const getUserMenu = (getAll = false) => {
 export const setUserMenu = async (value, payload) => {
     let menu = {};
     const menuNow = getUserMenu(true);
-    if(payload?.params?.application && (payload?.params?.application !== 'employeeInfo' || payload?.params?.application !== 'timemanagement' || payload?.params?.application !== undefined || payload?.params?.application !== 'undefined')) {
+    console.log(payload?.params?.application, 'payload?.params?.application');
+    
+    if(payload?.params?.application != 'employeeInfo' || payload?.params?.application != 'timemanagement' || payload?.params?.application != undefined || payload?.params?.application != 'undefined') {
         menu = {
             ...menuNow,
             [payload?.params?.application]: value,
