@@ -209,6 +209,8 @@ export default function NewAdditionList(props) {
                     </Box>
                 )}
             </DropdownPortal>
+
+            
         </>
     );
 }
