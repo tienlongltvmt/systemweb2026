@@ -37,6 +37,9 @@ import './style.css';
 import useStyles from './styles';
 import { useTranslation } from 'react-i18next';
 import { fileExtensions } from '@helpers/CommonDialog/UploadFileHelper';
+import * as _ from 'lodash';
+import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
+import Button from '@newCommon/Button';
 
 const CommentAndAttachComponent = (props) => {
     const { isReload, messages, setIsReloadFiles, isCheckProfilePage, loadingRequestMessages } =
@@ -386,7 +389,31 @@ const CommentAndAttachComponent = (props) => {
                     )}
 
                     <Box style={{ position: 'relative' }}>
-                        <TinyMCEFieldCustom
+                        <div className={classes.divTag} style={{
+                            position: 'absolute',
+                            bottom: 20,
+                            right: 115,
+                        }}>
+                            <Box className={classes.boxTag}>
+                                <ShowListTag
+                                    handleShow={handleShowAddTag}
+                                    selectUserShow={selectUserShow}
+                                />
+                                <Box
+                                    onClick={handleShowAddTag}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    <img src={icons.addTag} width={36} height={36} alt='addTag' />
+                                </Box>
+                                <img src={icons.Paperclip} width={24} height={24} alt='addTag' />
+                            </Box>
+                        </div>
+                        {/* <TinyMCEFieldCustom
                             isHighLight={isDrag}
                             value={statusComment.isCreateComment ? '' : false}
                             title={t('binh_luan')}
@@ -398,48 +425,72 @@ const CommentAndAttachComponent = (props) => {
                             rows={4}
                             name='comment'
                             minHeight={200}
-                            titleNode={
-                                <div className={classes.divTag}>
-                                    <Box className={classes.boxTag}>
-                                        <ShowListTag
-                                            handleShow={handleShowAddTag}
-                                            selectUserShow={selectUserShow}
-                                        />
-                                        <Box
-                                            onClick={handleShowAddTag}
-                                            style={{
-                                                display: 'flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                gap: 4,
-                                                borderRadius: 8,
-                                                backgroundColor: 'rgb(247, 194, 69)',
-                                                border: '1px solid rgb(247, 194, 69)',
-                                                padding: '4px 8px',
-                                                marginBottom: 4,
-                                                cursor: 'pointer',
-                                                marginLeft: 8,
-                                            }}
-                                        >
-                                            <AddIcon style={{ cursor: 'pointer' }} />
-                                            {t('gan_the')}
-                                        </Box>
-                                    </Box>
-                                </div>
-                            }
+                        /> */}
+                        <TextareaAutosizeCustom
+                            isHighLight={isDrag}
+                            title={t('binh_luan')}
+                            placeholder={t('binh_luan')}
+                            control={control}
+                            name='comment'
+                            error={_.get(errors, 'comment', '')}
+                            handleOnChange={handleChange}
+                            disabled={isCheckProfilePage}
+                            rows={5}
+                            multiline
                         />
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                marginTop: 12,
+                                position: 'absolute',
+                                bottom: 20,
+                                right: -5,
+                            }}
+                        >
+                            {isReload || isReloadWork || loadingAddTag ? (
+                                <Box
+                                    style={{
+                                        display: 'flex',
+                                    }}
+                                >
+                                    <CircularProgress size={20} color='#949494' />
+                                    <Typography
+                                        style={{
+                                            marginLeft: 10,
+                                        }}
+                                    >
+                                        {t('dang_gui_binh_luan')}
+                                    </Typography>
+                                </Box>
+                            ) : (
+                                <Box
+                                    className={classes?.btnUpComment}
+                                    onClick={() =>
+                                        stateComment?.files?.length > 0
+                                            ? handleClickComment()
+                                            : false
+                                    }
+                                >
+                                    <Button size='small' disabled={!(disable ||
+                                        stateComment?.comment ||
+                                        stateComment?.files?.length > 0)}>
+                                        Bình luận
+                                    </Button>
+                                </Box>
+                            )}
+                        </Box>
                     </Box>
                     <Dropzone
                         onDrop={(acceptedFiles) => {
                             const newFiles =
                                 acceptedFiles?.length > 0
                                     ? acceptedFiles.filter((i) => {
-                                          const extension = i?.path?.split('.')?.at(-1);
-                                          const isAccept = fileExtensions.includes(extension);
+                                        const extension = i?.path?.split('.')?.at(-1);
+                                        const isAccept = fileExtensions.includes(extension);
 
-                                          console.log(isAccept, 'isAccept');
-                                          return isAccept;
-                                      })
+                                        return isAccept;
+                                    })
                                     : [];
                             //
                             if (newFiles?.length > 0) {
@@ -463,9 +514,8 @@ const CommentAndAttachComponent = (props) => {
                                         >
                                             <div
                                                 {...getRootProps()}
-                                                className={`${
-                                                    isDragActive ? 'files-placeholder' : ''
-                                                } upload-incidents`}
+                                                className={`${isDragActive ? 'files-placeholder' : ''
+                                                    } upload-incidents`}
                                             >
                                                 <input {...getInputProps()} />
                                                 <Typography className='txt-drop'>
@@ -534,55 +584,7 @@ const CommentAndAttachComponent = (props) => {
                     <FormHelperText className={classes.textErrorForm}>
                         {errorMessage ? errorMessage : ''}
                     </FormHelperText>
-                    <Box
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginTop: 12,
-                        }}
-                    >
-                        {isReload || isReloadWork || loadingAddTag ? (
-                            <Box
-                                style={{
-                                    display: 'flex',
-                                }}
-                            >
-                                <CircularProgress size={20} color='#949494' />
-                                <Typography
-                                    style={{
-                                        marginLeft: 10,
-                                    }}
-                                >
-                                    {t('dang_gui_binh_luan')}
-                                </Typography>
-                            </Box>
-                        ) : (
-                            <Box
-                                className={classes?.btnUpComment}
-                                style={{
-                                    cursor:
-                                        stateComment?.files?.length > 0 || disable
-                                            ? 'pointer'
-                                            : 'unset',
-                                    backgroundColor:
-                                        disable ||
-                                        stateComment?.comment ||
-                                        stateComment?.files?.length > 0
-                                            ? colors?.lightYellow
-                                            : '#949494',
-                                }}
-                                onClick={() =>
-                                    stateComment?.files?.length > 0 || disable
-                                        ? handleClickComment()
-                                        : false
-                                }
-                            >
-                                <Typography className={classes?.txtUpComment}>
-                                    {t('dang_binh_luan')}
-                                </Typography>
-                            </Box>
-                        )}
-                    </Box>
+
                     <Box className={classes?.boxComment}>
                         <Box className={classes.tabStyles}>
                             <Tabs
@@ -744,8 +746,8 @@ const ShowListTag = (props) => {
                                 >
                                     <img
                                         src={i?.avatar ? i?.avatar : images?.avatarDefault}
-                                        width={24}
-                                        height={24}
+                                        width={36}
+                                        height={36}
                                         className={classes.avatarFollower}
                                     />
                                 </div>
