@@ -27,6 +27,9 @@ export default function MainCreate(props) {
         onLoadTargetMonthlyData,
         onCreateNewTask,
         activeFromTargetCode,
+        listMissionFunction,
+        onTaskItemSelect,
+        selectedTaskItem
     } = props;
 
     const {
@@ -53,7 +56,6 @@ export default function MainCreate(props) {
     }, []);
 
     const handleSearch = () => {
-        console.log('Searching for:', searchValue);
         onSearchFunction?.(searchValue);
     };
 
@@ -128,16 +130,18 @@ export default function MainCreate(props) {
         // Replace selectedTasks với task mới (không push)
         setSelectedTasks([newTask]);
 
-        // Replace listTarget với target mới (không push)
-        const newTarget = {
-            id: subItemId,
-            title: subItemData.title,
-            isExistingTarget: false, // Đánh dấu đây là target mới
-        };
-        setListTarget([newTarget]);
+        // Truyền children của subItemData vào listTarget
+        const childrenTargets = subItemData.children?.map(child => ({
+            ...child
+        })) || [];
+
+        setListTarget(childrenTargets);
 
         // Clear monthly data khi chọn task mới
         onClearMonthlyData?.();
+        
+        // Gọi callback để notify parent component
+        onTaskItemSelect?.(subItemId, subItemData);
     };
 
     const handCancel = () => {
@@ -171,7 +175,7 @@ export default function MainCreate(props) {
                         />
                     </Box>
                     <Box className='list-func'>
-                        <TaskList onSubItemClick={handleSubItemClick} />
+                        <TaskList dataSrc={listMissionFunction} onSubItemClick={handleSubItemClick} />
                     </Box>
                 </Box>
 
@@ -195,6 +199,7 @@ export default function MainCreate(props) {
                                 setValue={setTargetYearly}
                                 placeholder='Mục tiêu năm'
                                 handleSearch={handleSearchTargetYearly}
+                                disabled={!selectedTaskItem}
                             />
                         </Box>
 
@@ -202,6 +207,7 @@ export default function MainCreate(props) {
                         <AddNewTarget
                             handleAddNewTarget={handleAddNewTarget}
                             className={shouldShowMonthly ? 'with-monthly-goals' : ''}
+                            disabled={!selectedTaskItem}
                         />
 
                         <NewAdditionList

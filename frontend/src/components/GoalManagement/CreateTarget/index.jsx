@@ -16,12 +16,19 @@ import {TextFieldDefault} from '@helpers/index';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 
+import { getRequestTypesForObjective } from '@services/actions/targetList';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+
 export default function CreateTarget() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
     const location = useLocation();
-    const { targetIdFromState, activeFromTargetCode } = location?.state;
+    const { targetIdFromState, activeFromTargetCode, componentType } = location?.state;
 
     console.log('targetIdFromState, ', targetIdFromState);
     console.log('activeFromTargetCode, ', activeFromTargetCode);
+    console.log('componentType, ', componentType);
 
     // State quản lý modal
     // const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
@@ -36,6 +43,8 @@ export default function CreateTarget() {
     const [deletingTarget, setDeletingTarget] = useState(null);
     // Inputs for "Thêm mới mục tiêu tháng"
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
+
+    const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
 
     // Form for edit target modal
     const {
@@ -67,8 +76,38 @@ export default function CreateTarget() {
         12: true,
     });
 
+    // Get list chức năng nhiệm vụ
+    useEffect(() => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: ''
+                }
+            }
+        };
+        dispatch(getRequestTypesForObjective(params));
+    }, [dispatch]);
+
+
+    // Search chức năng nhiệm vụ
+    const handleSearchFunction = (searchValue) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: (searchValue || '').trim(),
+                },
+            },
+        };
+        dispatch(getRequestTypesForObjective(params));
+    };
+
     // State lưu dữ liệu tháng được chọn
     const [monthlyGoalsData, setMonthlyGoalsData] = useState([]);
+    
+    // State để track item được chọn từ TaskList
+    const [selectedTaskItem, setSelectedTaskItem] = useState(null);
 
     // Hàm xử lý search từ FilterVersions
     const handleFilterSearch = (searchParams) => {
@@ -79,6 +118,12 @@ export default function CreateTarget() {
     const handleAddNewTarget = (targetCode, nameTarget) => {
         console.log('CreateTarget - Add new target - targetCode:', targetCode);
         console.log('CreateTarget - Add new target - nameTarget:', nameTarget);
+    };
+
+    // Handler để xử lý khi chọn item từ TaskList
+    const handleTaskItemSelect = (itemId, itemData) => {
+        console.log('CreateTarget - Task item selected:', itemId, itemData);
+        setSelectedTaskItem(itemData);
     };
 
     const handleEditTarget = (targetId) => {
@@ -146,9 +191,7 @@ export default function CreateTarget() {
         }
     };
 
-    const handleSearchFunction = (searchValue) => {
-        console.log('CreateTarget - Search function:', searchValue);
-    };
+    
 
     // Handler để mở modal thêm mới mục tiêu tháng
     const handleCreateNewTask = (monthId) => {
@@ -297,6 +340,9 @@ export default function CreateTarget() {
                 onLoadTargetMonthlyData={handleLoadTargetMonthlyData}
                 onCreateNewTask={handleCreateNewTask}
                 activeFromTargetCode={activeFromTargetCode}
+                listMissionFunction={listMissionFunction}
+                onTaskItemSelect={handleTaskItemSelect}
+                selectedTaskItem={selectedTaskItem}
             />
 
             {/* Popup áp dụng tháng */}

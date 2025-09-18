@@ -4,11 +4,14 @@
     gap: 16px;
     max-height: 470px;
     overflow-y: auto;
+    @media (max-width: 1199px) {
+        max-height: 650px;
+    }
 }
 
 .category-item {
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: space-between;
     border-radius: 8px;
     cursor: pointer;
@@ -35,11 +38,7 @@
 }
 
 .sub-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding: 8px 12px;
-    gap: 16px;
     cursor: pointer;
     position: relative;
     border-radius: 8px;
@@ -80,19 +79,6 @@
         .sub-item-title {
             color: #1976D2;
         }
-    }
-
-    .sub-item-number {
-        font-size: 12px;
-        font-weight: 500;
-        color: #3B4B5F;
-        background-color: #EAEBEE;
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 999px;
     }
 }
 

@@ -10,6 +10,7 @@ const initialState = {
     totalData: 0,
     possitionData: [],
     targetList: [],
+    listMissionFunction: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -108,6 +109,38 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 possitionData: [],
+            };
+        }
+
+        case targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+
+        case targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE_SUCCESS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                listMissionFunction: action.payload.params.DATA || [],
+            };
+        }
+
+        case targetListTypes.FETCH_REQUEST_TYPES_FOR_OBJECTTIVE_FALSE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                listMissionFunction: [],
             };
         }
 

@@ -338,3 +338,5 @@ export const API_ADD_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type
 export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+
+export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective/get_request_types_for_objective`;
