@@ -4,18 +4,20 @@ import { getUserInfoAruze } from '@commons/storage';
 import React, { useEffect, useState } from 'react';
 import { toastFail } from '@commons/utils';
 import { commonApi } from '@services/apis/common';
-import { Typography } from '@material-ui/core';
+import { CircularProgress, Typography } from '@material-ui/core';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
 import { useParams } from 'react-router';
+import useStyles from './styles';
 
 const HistoryComponent = (props) => {
     const userInfo = getUserInfoAruze();
+    const classes = useStyles();
     const [loading, setLoading] = useState(false);
     //Table
     const [dataSource, setDataSource] = useState([]);
     //Paging
-    const [limit, setLimit] = React.useState(20);
+    const [limit, setLimit] = React.useState(4);
     const [page, setPage] = React.useState(1);
     const [total, setTotal] = React.useState(0);
     //Sort
@@ -135,9 +137,40 @@ const HistoryComponent = (props) => {
     }, [order, orderBy]);
     /////////////////////////////////////////////////////////////////////
 
+    const handleViewMore = () => {
+        setLimit(limit + 10);
+    };
+
     return (
         <>
-            <CustomizedTable
+            {
+                dataSource.map(item => {
+                    return (
+                        <div className={classes.historyContainer}>
+                            <div className={classes.historyContainerTime}>
+                                <div className={classes.pointName}></div>
+                                <div>{item?.create_date ? convertDateStringToLocal(item?.create_date) : ''}</div>
+                                </div>
+                            <div className={classes.historyContainerInfo}>
+                                <img src={item?.user?.avatar} alt="" />
+                                <div className={classes.historyContainerInfoName}>
+                                    <p className={classes.historyContainerInfoNameTitle}>{item?.user?.name}</p>
+                                    <p className={classes.historyContainerInfoNameNote}>{item?.note}</p>
+                                </div>
+                            </div>
+                        </div>
+                    )
+                })
+            }
+            {
+                dataSource.length >= total ? null :
+                    loading ?
+                        <div className={classes.historyContainerMore}>
+                            <CircularProgress /></div>
+                        :
+                        <p className={classes.historyContainerMore} onClick={handleViewMore}>xem thêm</p>
+            }
+            {/* <CustomizedTable
                 columns={columns}
                 dataSource={dataSource}
                 setOrder={setOrder}
@@ -145,14 +178,14 @@ const HistoryComponent = (props) => {
                 setOrderBy={setOrderBy}
                 orderBy={orderBy}
                 isLoading={loading}
-            />
-            <CustomizePagination
+            /> */}
+            {/* <CustomizePagination
                 limit={limit}
                 setLimit={setLimit}
                 setPage={setPage}
                 page={page}
                 total={total}
-            />
+            /> */}
         </>
     );
 };

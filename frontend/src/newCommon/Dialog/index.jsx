@@ -72,7 +72,7 @@ const CommonDialog = ({
     if (reason === 'escapeKeyDown' && disableEscapeKeyDown) {
       return;
     }
-    onClose?.(event, reason);
+    onClose?.();
   };
 
   const handlePrimaryClick = () => {

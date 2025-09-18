@@ -98,7 +98,7 @@ export default makeStyles((theme) => ({
     btnUpComment:{
         width:126,height:32,
         display:'flex',alignItems:'center',justifyContent:'center'
-        , backgroundColor: '#949494', borderRadius: 4,
+        , borderRadius: 4,
         marginRight: 6,
     },
     txtMaxFile: {
@@ -273,7 +273,8 @@ export default makeStyles((theme) => ({
     },
     boxTag:{
         display:'flex',
-        alignItems:'center'
+        alignItems:'center',
+        gap: 12
     },
     groupAvatarFollower:{
         display:'flex',
@@ -290,11 +291,11 @@ export default makeStyles((theme) => ({
     },
     userFollowerFisrt:{
         position:'relative',
-        border: "1px solid #FFFFFF",
+        border: "1px solid black",
         borderRadius:'50%',
-        width:24,
-        height:24,
-        background: "#222222",
+        width:36,
+        height:36,
+        background: "white",
         bottom:0,
         display:'flex',
         alignItems:'center',
@@ -305,7 +306,7 @@ export default makeStyles((theme) => ({
         fontWeight: "600",
         fontSize: "10px",
         lineHeight: "14px",
-        color: "#007FFF",
+        color: "black",
     },
     TextDropList:{
         fontStyle: "normal;",

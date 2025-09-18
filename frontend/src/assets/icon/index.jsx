@@ -361,6 +361,9 @@ import iconClose2 from '@assets/icon/close2.svg';
 import CalendarMinimalistic from '@assets/icon/CalendarMinimalistic.svg';
 import iconQuote from '@assets/icon/raphael_quote.svg';
 import iconAddFile from '@assets/icon/iconAddFile.svg';
+import iconQuoteRed from '@assets/icon/raphael_quote_red.svg';
+import Paperclip from '@assets/icon/Paperclip.svg';
+import addTag from '@assets/icon/addTag.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
 import bigNoti from '@assets/icon/big-noti.svg';
@@ -387,9 +390,11 @@ const icons = {
     pen2,
     iconPlusBlue,
     iconClose2,
+    iconQuoteRed,
     CalendarMinimalistic,
     bigNoti,
-    
+    Paperclip,
+    addTag,
     iconQuote,
     iconAddFile,
     bgDetailVideo,
