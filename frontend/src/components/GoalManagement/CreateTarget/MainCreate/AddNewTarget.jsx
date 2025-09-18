@@ -7,7 +7,7 @@ import {TextFieldDefault} from '@helpers/index';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 
 export default function AddNewTarget(props) {
-    const { handleAddNewTarget, className } = props;
+    const { handleAddNewTarget, className, disabled = false } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -35,6 +35,7 @@ export default function AddNewTarget(props) {
                         require
                         isSuggest
                         error=''
+                        disabled={disabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
                         textFieldStyle={{ border: '1px solid #E3E3E3', borderRadius: 8, padding: '1px 12px' }}
                         titleWrapperStyle={{ marginBottom: 8 }}
@@ -50,6 +51,7 @@ export default function AddNewTarget(props) {
                         labelMarginBottom={8}
                         require
                         error=''
+                        disabled={disabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
                         textFieldStyle={{ border: '1px solid #E3E3E3', borderRadius: 8, padding: '1px 12px' }}
                         titleWrapperStyle={{ marginBottom: 8 }}
@@ -60,16 +62,20 @@ export default function AddNewTarget(props) {
             <Box style={{textAlign: 'right',alignSelf: 'end', }}>
                 <ButtonContainer
                     onClick={() => {
-                        const { targetCode, nameTarget } = getValues();
-                        handleAddNewTarget(targetCode, nameTarget);
+                        if (!disabled) {
+                            const { targetCode, nameTarget } = getValues();
+                            handleAddNewTarget(targetCode, nameTarget);
+                        }
                     }}
+                    disabled={disabled}
                     styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
                     style={{
-                        backgroundColor: '#005FAF',
+                        backgroundColor: disabled ? '#ccc' : '#005FAF',
                         borderRadius: '50px',
                         padding: '0',
                         width: '86px',
                         height: '40px',
+                        cursor: disabled ? 'not-allowed' : 'pointer',
                     }}
                     title='Thêm'
                 />

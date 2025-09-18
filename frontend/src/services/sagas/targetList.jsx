@@ -16,6 +16,8 @@ import {
     getUnitListSuccess,
     submitTargetActionFailed,
     submitTargetActionSuccess,
+    getRequestTypesForObjectiveFalse,
+    getRequestTypesForObjectiveSuccess
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -26,6 +28,7 @@ import {
     getSearchTargetTreeApi,
     getTargetListApi,
     submitTargetApi,
+    getObjectiveYearByRequestType
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -36,6 +39,7 @@ import {
     FETCH_UNIT_LIST,
     SEARCH_TARGET_TREE,
     SUBMIT_TARGET,
+    GET_REQUEST_TYPES_FOR_OBJECTTIVE
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -90,6 +94,24 @@ function* actionGetTargetList(action) {
                 yield put(getTargetListSuccess(data.result));
             } else {
                 yield put(getTargetListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetListMissionFunction(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getObjectiveYearByRequestType, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestTypesForObjectiveSuccess(data.result));
+            } else {
+                yield put(getRequestTypesForObjectiveFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -202,4 +224,5 @@ export function* watchTargetList() {
     yield takeLatest(APPLY_WITH_MONTH, actionApplyWithMonth);
     yield takeLatest(ADD_TARGET_FOR_MONTH, actionAddTargetForMonth);
     yield takeLatest(SUBMIT_TARGET, actionSubmitTarget);
+    yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
 }

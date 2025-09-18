@@ -8,6 +8,7 @@ import {
     API_GET_UNIT_LIST,
     API_SEARCH_TARGET_TREE,
     API_SUBMIT_TARGET,
+    API_GET_TARGET_YEAR_BY_REQUEST_TYPE
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -37,4 +38,8 @@ export const addTargetForMonthApi = (data) => {
 };
 export const submitTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_TARGET, data);
+};
+//
+export const getObjectiveYearByRequestType = (data) => {
+    return axiosBodyToAPI('POST', API_GET_TARGET_YEAR_BY_REQUEST_TYPE, data);
 };
