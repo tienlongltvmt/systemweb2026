@@ -21,10 +21,9 @@ export default makeStyles((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: 6,
-    width: '33%',
+    width: '100%',
   },
   titleItem: {
-    flexBasis: '45%',
     fontWeight: 400,
     fontSize: '14px',
     lineHeight: '150%',
@@ -37,7 +36,7 @@ export default makeStyles((theme) => ({
     fontSize: '16px',
     lineHeight: '150%',
     letterSpacing: '0px',
-    color: colors.systemBlack,
+    color: `${colors.systemBlack} !important`,
   },
   heading: {
     fontWeight: 500,

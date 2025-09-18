@@ -46,6 +46,7 @@ export default makeStyles((theme) => ({
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
+    margin: '8px 0'
   },
   totalBudgetTitle: {
     fontWeight: 500,
@@ -60,5 +61,11 @@ export default makeStyles((theme) => ({
     lineHeight: '120%',
     letterSpacing: '0px',
     color: colors.systemBlack,
+  },
+  totalBudgetFinalValue: {
+    fontWeight: 600,
+    fontSize: 24,
+    lineHeight: '120%',
+    color: colors.systemBlack
   }
 }));
