@@ -14,6 +14,7 @@ class KpiObjectiveRequestTypeYear(models.Model):
     year_objective_name = fields.Char('Tên', required=True)
     year = fields.Integer(string='Năm', related='kpi_objective_request_type_id.year', store=True)
     objective_month_ids = fields.One2many('kpi.objective.request.type.month', 'kpi_objective_request_type_year_id', string="Danh sách mục tiêu tháng")
+    applied_for_months = fields.Boolean(string='Đã áp dụng cho mục tiêu tháng', default=False)
 
     def get_detail(self):
         objective_months = []
@@ -24,6 +25,7 @@ class KpiObjectiveRequestTypeYear(models.Model):
             'year_objective_code': self.year_objective_code or '',
             'year_objective_name': self.year_objective_name or '',
             'year': self.year,
+            'applied_for_months': self.applied_for_months,
             'objective_month_ids': objective_months,
         }
 

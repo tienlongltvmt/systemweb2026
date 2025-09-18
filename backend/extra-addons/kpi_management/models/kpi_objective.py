@@ -47,6 +47,7 @@ class KpiObjective(models.Model):
             'get_objective_year_list',
             'get_objective_month_by_objective_year',
             'get_request_types_for_objective',
+            'apply_objective_year_for_month',
         ])
         return published_model_action
 
@@ -78,6 +79,8 @@ class KpiObjective(models.Model):
             'create_update_objective_year': ['kpi_management.res_permissions_objective_setting',
                                              'kpi_management.res_permissions_objective_admin'],
             'create_update_objective_month_detail': ['kpi_management.res_permissions_objective_setting',
+                                                     'kpi_management.res_permissions_objective_admin'],
+            'apply_objective_year_for_month': ['kpi_management.res_permissions_objective_setting',
                                                      'kpi_management.res_permissions_objective_admin'],
         })
         return published_action_permissions
@@ -302,6 +305,43 @@ class KpiObjective(models.Model):
         objective = self.create(objective_vals)
         return objective.id
 
+    def apply_objective_year_for_month(self, objective_year_id, months):
+        if not objective_year_id or not months:
+            raise ValidationError('Dữ liệu không hợp lệ!')
+        valid_months = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12']
+        objective_year = self.env['kpi.objective.request.type.year'].search([('id', '=', objective_year_id)])
+        if not objective_year:
+            raise ValidationError('Không tìm thấy bản ghi mục tiêu năm!')
+        if objective_year.kpi_objective_request_type_id.kpi_objective_id.state != 'draft':
+            raise ValidationError('Không thể chỉnh sửa mục tiêu khác Đang soạn thảo!')
+        objective_month_detail_vals = []
+        for month in months:
+            if month not in valid_months:
+                raise ValidationError('Dữ liệu tháng không hợp lệ!')
+            else:
+                self._validate_record_by_time(objective_year.year, month)
+                # tìm xem đã có mục tiêu tháng chưa, nếu chưa thì tạo mới
+                objective_month = objective_year.objective_month_ids.filtered(lambda o: o.month == month)
+                if not objective_month:
+                    objective_month = self.env['kpi.objective.request.type.month'].create({
+                        'kpi_objective_request_type_year_id': objective_year.id,
+                        'month': month,
+                    })
+                current_objective_month_detail_count = len(objective_month.detail_ids)
+                # tạo chi tiết cho mục tiêu tháng
+                objective_month_detail_vals.append({
+                    'month_objective_code': f"{objective_year.year_objective_code}.{month}.{current_objective_month_detail_count + 1}",
+                    'month_objective_name': objective_year.year_objective_name,
+                    'month': month,
+                    'kpi_objective_request_type_month_id': objective_month.id,
+                })
+        if len(objective_month_detail_vals):
+            self.env['kpi.objective.request.type.month.detail'].create(objective_month_detail_vals)
+            objective_year.write({'applied_for_months': True})
+        return {
+            'record': objective_year.get_detail(),
+        }
+
     # Tạo/ cập nhật Mục tiêu năm
     def create_update_objective_year(self, objective_year_id, data):
         if objective_year_id:
@@ -335,6 +375,8 @@ class KpiObjective(models.Model):
     # Tạo/ cập nhật Mục tiêu tháng
     def create_update_objective_month_detail(self, detail_id, data):
         if detail_id:
+            if not isinstance(data, dict):
+                raise ValidationError('Dữ liệu ko hợp lệ!')
             objective_month_detail = self.env['kpi.objective.request.type.month.detail'].search([('id', '=', detail_id)])
             if not objective_month_detail:
                 raise ValidationError('Bản ghi không tồn tại!')
@@ -342,10 +384,14 @@ class KpiObjective(models.Model):
                 raise ValidationError('Không thể chỉnh sửa bản ghi này!')
             self._validate_objective_request_type_month_detail_record(data)
             objective_month_detail.write(data)
+            return objective_month_detail.id
         else:
-            self._validate_objective_request_type_month_detail_record(data, True)
+            if isinstance(data, dict):
+                data = [data]
+            for vals in data:
+                self._validate_objective_request_type_month_detail_record(vals, True)
             objective_month_detail = self.env['kpi.objective.request.type.month.detail'].create(data)
-        return objective_month_detail.id
+            return objective_month_detail.ids
 
     # Xóa Mục tiêu
     def delete_objective(self, ids, model_env):
