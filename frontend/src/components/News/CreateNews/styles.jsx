@@ -148,6 +148,7 @@ export default makeStyles((theme) => ({
         width: '100%',
         height: 'auto',
         objectFit: 'cover',
+        borderRadius: 16,
     },
     videoPreview: {
         position: 'relative',

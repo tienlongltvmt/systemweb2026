@@ -342,3 +342,6 @@ export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.t
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+
+
+export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective/create_objective`;

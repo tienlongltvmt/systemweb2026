@@ -12,7 +12,6 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
-import Checkbox from '@newCommon/Checkbox';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
@@ -21,8 +20,6 @@ import { getChildTargetAction } from '@services/actions/targetList';
 
 export default function MainCreate(props) {
     const {
-        onEditTarget,
-        onDeleteTarget,
         onApplicableMonth,
         onSearchFunction,
         onSearchTargetYearly,
@@ -49,22 +46,12 @@ export default function MainCreate(props) {
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
-    const [formName, setFormName] = useState('');
-    const [showFormName, setShowFormName] = useState(true);
-    const [selectedTasks, setSelectedTasks] = useState([]);
-    const [fakeDataMonthly, setFakeDataMonthly] = useState([]);
 
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
-
-    // Clear data khi component mount
-    React.useEffect(() => {
-        setSelectedTasks([]);
-        setFakeDataMonthly([]);
-    }, []);
 
     const handleSearch = () => {
         onSearchFunction?.(searchValue);
@@ -73,16 +60,6 @@ export default function MainCreate(props) {
     const handleSearchTargetYearly = () => {
         console.log('Searching for targetYearly:', targetYearly);
         onSearchTargetYearly?.(targetYearly);
-    };
-
-    const handleEditTarget = (targetId) => {
-        console.log('handleEditTarget - targetId:', targetId);
-        onEditTarget?.(targetId);
-    };
-
-    const handleDeleteTarget = (targetId) => {
-        console.log('handleDeleteTarget - targetId:', targetId);
-        onDeleteTarget?.(targetId);
     };
 
     const handleApplicableMonth = (targetId) => {
@@ -104,10 +81,6 @@ export default function MainCreate(props) {
 
     // Không cần handler này nữa vì monthlyGoalsData được truyền từ props
 
-    const handleCheckboxChange = (event) => {
-        setShowFormName(event.target.checked);
-    };
-
     const getChildTarget = (subItemId) => {
         const params = {
             login: userInfo.login,
@@ -121,20 +94,10 @@ export default function MainCreate(props) {
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
-        console.log('TaskList - Sub item clicked:', subItemId, subItemData);
         setSelectedTarget(subItemData);
 
         //call api o day detailData
         getChildTarget(subItemId);
-        // Tạo task mới
-        const newTask = {
-            id: subItemId,
-            title: subItemData.title,
-            count: subItemData.count,
-        };
-
-        // Replace selectedTasks với task mới (không push)
-        setSelectedTasks([newTask]);
 
         // Clear monthly data khi chọn task mới
         onClearMonthlyData?.();
@@ -216,8 +179,6 @@ export default function MainCreate(props) {
                             />
 
                             <NewAdditionList
-                                onEditTarget={handleEditTarget}
-                                onDeleteTarget={handleDeleteTarget}
                                 onApplicableMonth={handleApplicableMonth}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
@@ -324,24 +285,6 @@ export default function MainCreate(props) {
                 </Box>
 
                 <Box className='zone-bottom'>
-                    <Box className='footer-left'>
-                        <Checkbox checked={showFormName} onChange={handleCheckboxChange} />
-                        {showFormName && (
-                            <InputSearchComponent
-                                name='formName'
-                                error=''
-                                control={control}
-                                placeholder='Tên biểu mẫu'
-                                value={formName}
-                                setValue={setFormName}
-                                showSearchIcon={false}
-                                isNoLabel
-                                style={{
-                                    paddingLeft: '20px',
-                                }}
-                            />
-                        )}
-                    </Box>
                     {/* Trường hợp chi tiết */}
                     {componentType === COMPONENT_TYPE.DETAIL && (
                         <Box className='footer-right'>

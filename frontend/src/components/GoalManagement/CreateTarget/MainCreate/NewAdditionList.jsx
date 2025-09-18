@@ -10,12 +10,13 @@ import * as Yup from 'yup';
 import useToggle from '@newCommon/useToggle';
 import * as _ from 'lodash';
 import { TextFieldDefault } from '@helpers/index';
-import { addTargetTreeListAction } from '@services/actions/targetList';
+import { addTargetTreeListAction, deleteTargetAction } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+import { DELETE_TYPE } from '@components/GoalManagement/constant';
 
 export default function NewAdditionList(props) {
     const {
-        onDeleteTarget,
         onApplicableMonth,
         listTarget = [],
         onTargetClick,
@@ -40,6 +41,7 @@ export default function NewAdditionList(props) {
         defaultValues: { targetCode: '', targetName: '' },
     });
     const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
 
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
@@ -47,6 +49,7 @@ export default function NewAdditionList(props) {
     const triggerRefs = useRef({});
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
+    const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
     const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handApplicableMonth = (itemId) => {
@@ -87,8 +90,6 @@ export default function NewAdditionList(props) {
         setValue('targetName', year_objective_name);
         setValue('targetId', itemId);
 
-        console.log('dataEdit, ', dataEdit);
-
         //show popup
         setOpenEditTargetPopup();
 
@@ -96,7 +97,9 @@ export default function NewAdditionList(props) {
     };
 
     const handleDeleteTarget = (itemId) => {
-        onDeleteTarget?.(itemId);
+        setValue('deleteId', itemId);
+        // onDeleteTarget?.(itemId);
+        setOpenDeleteTargetPopup();
         setOpenDropdown(null);
     };
 
@@ -151,6 +154,21 @@ export default function NewAdditionList(props) {
             setOpenEditTargetPopup();
         };
         dispatch(addTargetTreeListAction({ params, callback }));
+    };
+
+    const handleConfirmDeleteTarget = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                ids: [Number(getValues('deleteId'))],
+                model_env: DELETE_TYPE.TARGET_YEAR,
+            },
+        };
+        const callback = () => {
+            getChildTarget(selectedTarget.id);
+            setOpenDeleteTargetPopup();
+        };
+        dispatch(deleteTargetAction({ params, callback }));
     };
 
     return (
@@ -358,6 +376,47 @@ export default function NewAdditionList(props) {
                             />
                         </Box>
                     </Box>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận xóa mục tiêu */}
+            <CommonDialog
+                open={isOpenDeleteTargetPopup}
+                onClose={setOpenDeleteTargetPopup}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeleteTarget,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteTargetPopup,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
                 </Box>
             </CommonDialog>
         </>

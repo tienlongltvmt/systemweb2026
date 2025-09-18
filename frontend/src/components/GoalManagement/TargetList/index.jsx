@@ -9,6 +9,13 @@ import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import CommonDialog from '@newCommon/Dialog';
+import TextFieldDefault from '@commons/TextFieldDefault';
+
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import _ from 'lodash';
+import * as yup from 'yup';
 
 import './index.scss';
 import {
@@ -25,11 +32,41 @@ export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
 
+    const currentYear = new Date().getFullYear();
+
+    const schema = yup.object().shape({
+        yearlyGoal: yup
+            .string()
+            .required('Vui lòng nhập năm')
+            .matches(/^\d{4}$/, 'Năm phải có 4 chữ số')
+            .test('year-not-past', 'Năm phải từ hiện tại trở đi', (val) => {
+                const n = Number(val);
+                if (Number.isNaN(n)) return false;
+                return n >= currentYear;
+            }),
+    });
+
+    const {
+        formState: { errors },
+        handleSubmit,
+        control,
+        setValue: setFormValue,
+        getValues,
+        watch,
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: {
+            yearlyGoal: String(currentYear),
+        },
+    });
+
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
 
     const [selected, setSelected] = useState([]);
+
+    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -85,14 +122,22 @@ export default function TargetList() {
     const childrenColumns = React.useMemo(() => getChildrenColumns(renderMonthCell), []);
 
     const handAddNew = () => {
+        setOpenDeleteTargetModal(true);
+    };
+
+    const handleContinue = (data) => {
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
-                targetIdFromState: '',
-                activeFromTargetCode: '',
                 componentType: COMPONENT_TYPE.CREATE,
+                yearlyGoal: data?.yearlyGoal,
             },
         });
+        setOpenDeleteTargetModal(false);
+    };
+
+    const handleCloseModal = () => {
+        setOpenDeleteTargetModal(false);
     };
 
     const handExportExcell = () => {
@@ -161,6 +206,55 @@ export default function TargetList() {
                 page={page}
                 total={totalDataTable}
             />
+
+             {/* Modal xác nhận xóa mục tiêu */}
+            <CommonDialog
+                open={openDeleteTargetModal}
+                onClose={handleCloseModal}
+                nameDialog='Năm lập kế hoạch'
+                title=''
+                maxWidth='sm'
+                paddingTitle='40px 44px 0 44px'
+                contentPadding='16px 44px'
+                actionsPadding='0 24px 40px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Tiếp tục',
+                    variant: 'contained',
+                    onClick: handleSubmit(handleContinue),
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Đóng',
+                    variant: 'outlined',
+                    onClick: handleCloseModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <TextFieldDefault
+                        title='Nhập năm'
+                        control={control}
+                        name='yearlyGoal'
+                        value={watch('yearlyGoal')}
+                        setValue={(val, fieldName) => setFormValue(fieldName, val)}
+                        type='number'
+                        labelMarginBottom={8}
+                        error={_.get(errors, 'yearlyGoal', '')}
+                        customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '3px 16px',
+                            height: 40,
+                            minHeight: 40,
+                        }}
+                        titleWrapperStyle={{ marginBottom: 12 }}
+                    />
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

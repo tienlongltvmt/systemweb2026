@@ -16,23 +16,22 @@ import { TextFieldDefault } from '@helpers/index';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 
-import { getRequestTypesForObjective } from '@services/actions/targetList';
+import { getRequestTypesForObjective, createObjective } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function CreateTarget() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const location = useLocation();
-    const { targetIdFromState, activeFromTargetCode, componentType } = location?.state;
+    const { targetIdFromState, activeFromTargetCode, componentType, yearlyGoal } = location?.state;
 
     // State quản lý modal
     // const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
 
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
-    const [openEditTargetModal, setOpenEditTargetModal] = useState(false);
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthId, setSelectedMonthId] = useState(null);
     const [editingTarget, setEditingTarget] = useState(null);
@@ -41,6 +40,8 @@ export default function CreateTarget() {
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
+    const targetId = useSelector((state) => state.targetList?.targetId);
+    console.log('targetId', targetId);
 
     // Form for edit target modal
     const {
@@ -85,6 +86,22 @@ export default function CreateTarget() {
         dispatch(getRequestTypesForObjective(params));
     }, [dispatch]);
 
+    // Auto create objective when arriving from CREATE flow
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.CREATE && yearlyGoal) {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    data: {
+                        year: Number(yearlyGoal),
+                        department_id: userInfo.department_id,
+                    },
+                },
+            };
+            dispatch(createObjective(params));
+        }
+    }, [componentType, yearlyGoal, dispatch]);
+
     // Search chức năng nhiệm vụ
     const handleSearchFunction = (searchValue) => {
         const params = {
@@ -119,23 +136,6 @@ export default function CreateTarget() {
     const handleTaskItemSelect = (itemId, itemData) => {
         console.log('CreateTarget - Task item selected:', itemId, itemData);
         setSelectedTaskItem(itemData);
-    };
-
-    const handleEditTarget = (targetId) => {
-        console.log('CreateTarget - Edit target:', targetId);
-        const targetData = { id: targetId, targetCode: 'MT.2025.001', nameTarget: 'Mục tiêu mẫu' }; // Fake data
-        setEditingTarget(targetData);
-        resetEditForm({
-            targetCode: targetData.targetCode,
-            nameTarget: targetData.nameTarget,
-        });
-        setOpenEditTargetModal(true);
-    };
-
-    const handleDeleteTarget = (targetId) => {
-        console.log('CreateTarget - Delete target:', targetId);
-        setDeletingTarget({ id: targetId, name: 'Mục tiêu mẫu' }); // Fake data
-        setOpenDeleteTargetModal(true);
     };
 
     // Áp dụng tháng
@@ -198,34 +198,6 @@ export default function CreateTarget() {
         setOpenCreateNewTaskModal(false);
         setSelectedMonthId(null);
         setNewMonthGoals(['']);
-    };
-
-    // Handler để đóng modal sửa mục tiêu
-    const handleCloseEditTargetModal = () => {
-        setOpenEditTargetModal(false);
-        setEditingTarget(null);
-    };
-
-    // Handler để đóng modal xóa mục tiêu
-    const handleCloseDeleteTargetModal = () => {
-        setOpenDeleteTargetModal(false);
-        setDeletingTarget(null);
-    };
-
-    // Handler để xác nhận xóa mục tiêu
-    const handleConfirmDeleteTarget = () => {
-        console.log('CreateTarget - Confirm delete target:', deletingTarget?.id);
-        handleCloseDeleteTargetModal();
-    };
-
-    // Handler để lưu mục tiêu đã sửa
-    const handleSaveEditTarget = (targetCode, nameTarget) => {
-        console.log('CreateTarget - Save edited target:', {
-            targetCode,
-            nameTarget,
-            id: editingTarget?.id,
-        });
-        handleCloseEditTargetModal();
     };
 
     // Xác nhận lưu mục tiêu mới cho tháng đã chọn
@@ -323,11 +295,14 @@ export default function CreateTarget() {
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions isDetail={targetIdFromState} onSearch={handleFilterSearch} />
+            <FilterVersions
+                isDetail={targetIdFromState}
+                yearlyGoal={yearlyGoal}
+                onSearch={handleFilterSearch}
+                disabled={componentType === COMPONENT_TYPE.CREATE}
+            />
 
             <MainCreate
-                onEditTarget={handleEditTarget}
-                onDeleteTarget={handleDeleteTarget}
                 onApplicableMonth={handleApplicableMonth}
                 onSearchFunction={handleSearchFunction}
                 onSearchTargetYearly={handleSearchTargetYearly}
@@ -504,47 +479,6 @@ export default function CreateTarget() {
                             Thêm mục tiêu
                         </Button>
                     </Box>
-                </Box>
-            </CommonDialog>
-
-            {/* Modal xác nhận xóa mục tiêu */}
-            <CommonDialog
-                open={openDeleteTargetModal}
-                onClose={handleCloseDeleteTargetModal}
-                nameDialog=''
-                title='Thông báo'
-                icon={icons?.bigNoti}
-                maxWidth='xs'
-                paddingTitle='16px 16px 0 16px'
-                contentPadding='0'
-                actionsPadding='0 24px 20px 24px'
-                titleStyle={{
-                    margin: '20px 0 10px 0',
-                }}
-                primaryButton={{
-                    text: 'Xoá',
-                    variant: 'contained',
-                    onClick: handleConfirmDeleteTarget,
-                    width: '128px',
-                }}
-                secondaryButton={{
-                    text: 'Không',
-                    variant: 'outlined',
-                    onClick: handleCloseDeleteTargetModal,
-                    width: '128px',
-                }}
-            >
-                <Box style={{ textAlign: 'center' }}>
-                    <Typography
-                        style={{
-                            color: '#151515',
-                            fontSize: '16px',
-                            fontWeight: 400,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        Bạn có muốn xóa mục tiêu này không?
-                    </Typography>
                 </Box>
             </CommonDialog>
         </MainLayout>

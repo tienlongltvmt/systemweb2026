@@ -773,6 +773,8 @@ const Footer = (props) => {
                                 })
                                 .map((item, index) => {
                                     const styleButtonApi = {
+                                      borderRadius: 50,
+                                      height: 48,
                                         color: item?.light_mode?.label_color,
                                         backgroundColor: item?.light_mode?.bg_color,
                                         border:
