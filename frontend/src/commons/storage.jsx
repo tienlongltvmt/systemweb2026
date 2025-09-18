@@ -124,6 +124,8 @@ const handleCheckPath = (p) => {
             return 'news';
         case 'chat':
             return 'news';
+        case 'home-page':
+            return 'homePage';
         default:
             return p;
     }
@@ -152,11 +154,15 @@ export const getUserMenu = (getAll = false) => {
 export const setUserMenu = async (value, payload) => {
     let menu = {};
     const menuNow = getUserMenu(true);
-    menu = {
-        ...menuNow,
-        [payload?.params?.application]: value,
-    };
-    return localStorage.setItem('USER_MENU', JSON.stringify(menu));
+    console.log(payload?.params?.application, 'payload?.params?.application');
+    
+    if(payload?.params?.application != 'employeeInfo' || payload?.params?.application != 'timemanagement' || payload?.params?.application != undefined || payload?.params?.application != 'undefined') {
+        menu = {
+            ...menuNow,
+            [payload?.params?.application]: value,
+        };
+        return localStorage.setItem('USER_MENU', JSON.stringify(menu));
+    }
 };
 
 export const deleteUserMenu = () => {

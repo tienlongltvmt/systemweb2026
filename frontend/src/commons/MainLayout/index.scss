@@ -11,6 +11,8 @@
     .wrap-content {
         padding: 0 60px;
         background: #fff;
+        display: flex;
+        flex-direction: column;
         flex: 1;
         
         @media (max-width: 1199px) {

@@ -1,20 +1,19 @@
-import React from "react";
+import React from 'react';
 
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
-import BoxStatus from '@helpers/BoxStatus'
+import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 
-export const columns = (t, options) =>
-[
+export const columns = (t, options) => [
     {
         id: 1,
         title: '',
         key: 'action',
         minWidth: 179,
-        isClickRow:false,
+        isClickRow: false,
         render: (row) => {
             const handleCloneTarget = (event) => {
                 // Coding
@@ -28,29 +27,29 @@ export const columns = (t, options) =>
                 // Coding
             };
 
+            const isDisabled = row.state === 'draft' ? false : true;
+
             return (
                 <>
-                    <Box 
-                        display={'flex'} 
-                        alignItems={'center'} 
-                        style={{gap: '7px'}}
-                    >
-                        <ButtonIcon 
-                            iconSvg={icons?.iconPen2} 
-                            titleTooltip="Sửa bản ghi" 
-                            onClick={() => handleEditTarget(row)} 
+                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                        <ButtonIcon
+                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                            titleTooltip='Sửa bản ghi'
+                            onClick={() => handleEditTarget(row)}
+                            isDisabled={isDisabled}
                         />
 
-                        <ButtonIcon 
-                            iconSvg={icons?.iconTrash2} 
-                            titleTooltip="Xóa bản ghi" 
-                            onClick={() => handleDeleteTarget(row)} 
+                        <ButtonIcon
+                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                            titleTooltip='Xóa bản ghi'
+                            onClick={() => handleDeleteTarget(row)}
+                            isDisabled={isDisabled}
                         />
 
-                        <ButtonIcon 
-                            iconSvg={icons?.iconDuplicate} 
-                            titleTooltip="Sao chép" 
-                            onClick={() => handleCloneTarget(row)} 
+                        <ButtonIcon
+                            iconSvg={icons?.iconDuplicate}
+                            titleTooltip='Sao chép'
+                            onClick={() => handleCloneTarget(row)}
                         />
                     </Box>
                 </>
@@ -61,7 +60,7 @@ export const columns = (t, options) =>
     {
         id: 2,
         title: 'Mã version',
-        key: 'code_version',
+        key: 'version',
         minWidth: 225,
         isSortable: false,
         render: (row) => {
@@ -70,48 +69,63 @@ export const columns = (t, options) =>
             };
             return (
                 <Box onClick={() => handleChange(row.id)} style={{ color: '#005FAF' }}>
-                    {row?.code_version ? row.code_version : ''}
+                    {row?.version ? row.version : ''}
                 </Box>
             );
         },
     },
 
-    {
-        id: 3,
-        title: 'Tên version',
-        key: 'name_version',
-        minWidth: 193,
-        align: 'center',
-        isSortable: false,
-    },
+    // {
+    //     id: 3,
+    //     title: 'Tên version',
+    //     key: 'name_version',
+    //     minWidth: 193,
+    //     align: 'center',
+    //     isSortable: false,
+    // },
 
     {
-        id: 4,
+        id: 3,
         title: 'Trạng thái',
-        key: 'status',
+        key: 'state',
         minWidth: 180,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return (
-                <BoxStatus status={row?.status} />
-            )
-        }
+            const codeStatusToNum = {
+                draft: '0',
+                pending: '1',
+                active: '2',
+                expire: '3',
+            };
+            return <BoxStatus status={codeStatusToNum[row?.state]} />;
+        },
     },
 
     {
-        id: 5,
+        id: 4,
         title: 'Người tạo',
-        key: 'create_user',
+        key: 'create_uid',
         minWidth: 295,
         align: 'center',
         isSortable: false,
         render: (row) => {
             return (
                 <>
-                    <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{gap: '12px'}}>
-                        <img src={row?.create_user?.avatar} width={30} height={30} style={{ borderRadius: '50%' }} alt="#" />
-                        <span>{row?.create_user?.name}</span>
+                    <Box
+                        display={'flex'}
+                        alignItems={'center'}
+                        justifyContent={'center'}
+                        style={{ gap: '12px' }}
+                    >
+                        <img
+                            src={row?.create_uid?.avatar}
+                            width={30}
+                            height={30}
+                            style={{ borderRadius: '50%' }}
+                            alt='#'
+                        />
+                        <span>{row?.create_uid?.name}</span>
                     </Box>
                 </>
             );
@@ -119,7 +133,7 @@ export const columns = (t, options) =>
     },
 
     {
-        id: 6,
+        id: 5,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 295,

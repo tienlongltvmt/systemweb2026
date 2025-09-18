@@ -1148,39 +1148,40 @@ function NewCreateProFile(props) {
                                         </Typography>
                                     )}
 
-                                    {/* <Box
-                                        // display={'flex'}
-                                        width='200px'
-                                        // justifyContent={'flex-start'}
-                                        // alignItems={'center'}
-                                    >
-
-                                        {!id && (
-                                            <BoxHeader
-                                                styleBox={{
-                                                    width: '100%',
-                                                    marginLeft: '10px',
-                                                }}
-                                                eleType='linkPopOver'
-                                                eleLeft={t('su_dung_bieu_mau')}
-                                                noPaddingHorizontal
-                                                dataOptions={dataOptions}
-                                                onCLickLink={handleCloneWork} // todo clone
-                                            />
-                                        )}
-                                        {!id && (
-                                            <Box marginLeft={2}>
-                                                <ButtonAccept
-                                                    title={t('luong_xu_ly')}
-                                                    styleCustom={styleCustom}
-                                                    type='submit'
-                                                    onClick={() =>
-                                                        setCheckProcessWorkFlow(true)
-                                                    }
+                                    {typePage !== 'schedule' && (
+                                        <Box
+                                            // display={'flex'}
+                                            width='200px'
+                                            // justifyContent={'flex-start'}
+                                            // alignItems={'center'}
+                                        >
+                                            {!id && (
+                                                <BoxHeader
+                                                    styleBox={{
+                                                        width: '100%',
+                                                        marginLeft: '10px',
+                                                    }}
+                                                    eleType='linkPopOver'
+                                                    eleLeft={t('su_dung_bieu_mau')}
+                                                    noPaddingHorizontal
+                                                    dataOptions={dataOptions}
+                                                    onCLickLink={handleCloneWork} // todo clone
                                                 />
-                                            </Box>
-                                        )}
-                                    </Box> */}
+                                            )}
+                                            {/* {!id && (
+                                        <Box marginLeft={2}>
+                                            <ButtonAccept
+                                                title={t('luong_xu_ly')}
+                                                styleCustom={styleCustom}
+                                                type='submit'
+                                                onClick={() =>
+                                                    setCheckProcessWorkFlow(true)
+                                                }
+                                            />
+                                        </Box>
+                                    )} */}
+                                        </Box>
+                                    )}
 
                                     {id && (
                                         <Box>
@@ -1305,7 +1306,7 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
-                                    style={{ marginTop: '50px' }}
+                                    style={{ marginTop: '10px' }}
                                     // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
@@ -1366,14 +1367,14 @@ function NewCreateProFile(props) {
                                 {typePage === 'schedule' && (
                                     <>
                                         <Divider
-                                            style={{ marginTop: '40px', marginBottom: '40px' }}
+                                            style={{ marginTop: '20px', marginBottom: '10px' }}
                                         />
 
                                         <CollapseTaskComponent
                                             title={t('cong_viec_dinh_ky')}
                                             defaultShow={true}
                                             newCmsFunc={true}
-                                            style={{ marginTop: '50px' }}
+                                            style={{ marginTop: '35px' }}
                                         >
                                             <Grid item container style={{ marginTop: '16px' }}>
                                                 <Grid md={4} xs={12}>
@@ -1406,7 +1407,7 @@ function NewCreateProFile(props) {
                                         </CollapseTaskComponent>
 
                                         <Divider
-                                            style={{ marginTop: '40px', marginBottom: '40px' }}
+                                            style={{ marginTop: '25px', marginBottom: '20px' }}
                                         />
                                     </>
                                 )}
@@ -1489,7 +1490,10 @@ function NewCreateProFile(props) {
                         <Box
                             className='zone-sidebar'
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
-                            style={{ marginTop: '60px', marginLeft: '10px' }}
+                            style={{
+                                marginTop: '20px',
+                                marginLeft: '20px',
+                            }}
                         >
                             {/* sidebar */}
                             {typePage === 'schedule' ? (

@@ -94,7 +94,7 @@ function Header(props) {
     const breadcrumbItems = useSelector((state) => state.settingCommon.breadcrumb.items);
     const isShowIconBack = useSelector((state) => state.settingCommon.isShowIconBack);
     let location = useLocation();
-    console.log('location', location);
+    // console.log('location', location);
     let history = useHistory();
     let params = queryString.parse(location.search);
     useEffect(() => {
@@ -311,6 +311,8 @@ function Header(props) {
                 return 'news';
             case 'chat':
                 return 'news';
+            case 'home-page':
+                return 'homePage';
             default:
                 return p;
         }
@@ -336,6 +338,8 @@ function Header(props) {
             if (newCode?.code !== currentCode) {
                 fetchGetMenu(newCode?.code);
             }
+            console.log(newCode, 'newCode');
+            
             setMenuActive(newCode);
             setListApplication(newCode);
         }

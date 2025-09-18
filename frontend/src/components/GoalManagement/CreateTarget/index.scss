@@ -39,7 +39,9 @@
 .main-create {
     display: flex;
     flex-direction: column;
+    flex: 1;
     padding: 14px 12px;
+    padding-bottom: 0;
     background: #F6F6F6;
     border-top-left-radius: 16px;
     border-top-right-radius: 16px;
@@ -49,6 +51,7 @@
         display: grid;
         grid-template-columns: 340px 1fr;
         gap: 12px;
+        flex: 1;
     }
 
     .func-task {
@@ -71,6 +74,7 @@
         overflow-x: hidden;
         @media (max-width: 1280px) {
             flex-direction: column;
+            background: #fff;
             .yearly-goal {
                 width: 100% !important;
             }

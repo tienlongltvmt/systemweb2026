@@ -4,11 +4,14 @@
     gap: 16px;
     max-height: 470px;
     overflow-y: auto;
+    @media (max-width: 1199px) {
+        max-height: 650px;
+    }
 }
 
 .category-item {
     display: flex;
-    align-items: center;
+    align-items: start;
     justify-content: space-between;
     border-radius: 8px;
     cursor: pointer;
@@ -35,11 +38,7 @@
 }
 
 .sub-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding: 8px 12px;
-    gap: 16px;
     cursor: pointer;
     position: relative;
     border-radius: 8px;
@@ -81,19 +80,6 @@
             color: #1976D2;
         }
     }
-
-    .sub-item-number {
-        font-size: 12px;
-        font-weight: 500;
-        color: #3B4B5F;
-        background-color: #EAEBEE;
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 999px;
-    }
 }
 
 .sub-item-title {
@@ -111,8 +97,43 @@
 .wrap-add {
     display: flex;
     gap: 16px;
-    justify-content: space-between;
     margin-bottom: 29px;
+    &.with-monthly-goals {
+        flex-direction: column;
+        .g-input {
+            .f-elm {
+                width: 172px;
+            }
+        }
+
+       @media (max-width: 1199px) {
+            flex-direction: column;
+            .g-input {
+                .f-elm {
+                    width: 100%;
+                }
+            }
+        }
+    }
+
+    @media (max-width: 1199px) {
+        flex-direction: column;
+    }
+
+    .g-input {
+        display: flex;
+        gap: 16px;
+        .f-elm {
+            width: 247px;
+        }
+        
+        @media (max-width: 1199px) {
+            flex-direction: column;
+            .f-elm {
+                width: 100%;
+            }
+        }
+    }
 }
 
 // Danh sách mục tiêu được thêm mới
@@ -122,14 +143,20 @@
         align-items: center;
         gap: 20px;
         justify-content: space-between;
-        padding: 11px 8px 11px;
+        padding: 11px 8px 11px 0;
         border-radius: 12px;
+        transition: ease-in-out 0.2s;
         &:hover {
             background: #F2F6FA;
+            padding-left: 11px;
             .g-action .btn-applicable-month {
                 opacity: 1;
                 user-select: auto;
             }
+        }
+        @media (max-width: 1023px) {
+            flex-direction: column;
+            align-items: end;
         }
     }
 
@@ -139,10 +166,15 @@
         justify-content: space-between;
         gap: 8px;
         width: 145px;
+        
 
         .btn-applicable-month {
             opacity: 0;
             user-select: none;
+            @media (max-width: 1023px) {
+                opacity: 1;
+                user-select: auto;
+            }
         }
     }
 }
@@ -162,6 +194,8 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap:16px;
+    flex-wrap: wrap;
     background: #fff;
     padding:  28px 20px;
     border-top: 1px solid #E3E3E3;
@@ -185,6 +219,7 @@
     display: flex;
     gap: 20px;
     overflow-x: hidden;
+    // background: #fff;
 
     @media (max-width: 1280px) {
         flex-direction: column;

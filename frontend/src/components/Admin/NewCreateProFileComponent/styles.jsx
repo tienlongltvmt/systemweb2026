@@ -17,9 +17,9 @@ export default makeStyles((theme) => ({
     },
     rootTitle: {
         display: 'flex',
-        alignItems: 'start',
-        flexDirection: 'column',
-        gap: '12px'
+        alignItems: 'center',
+        // flexDirection: 'column',
+        gap: '12px',
     },
     rootStatus: {
         display: 'flex',
@@ -40,7 +40,7 @@ export default makeStyles((theme) => ({
         fontWeight: 600,
         color: '#000000',
         fontSize: 24,
-        width: '100%',
+        width: 'fit-content',
         maxWidth: '751px',
     },
     footer: {
@@ -138,25 +138,23 @@ export default makeStyles((theme) => ({
     },
     wRight: {
         width: '325px',
-        alignSelf: 'end'
+        alignSelf: 'end',
     },
     eLine: {
         display: 'block',
         width: '1px',
         height: '16px',
-        background: '#E3E3E3'
+        background: '#E3E3E3',
     },
     wrapLollower: {
         display: 'flex',
         alignItems: 'center',
-        gap: '11px'
+        gap: '11px',
     },
-    wrapAvatar: {
-
-    },
+    wrapAvatar: {},
     textFollower: {
         fontSize: '14px',
         lineHeight: '1.5',
         color: '#151515',
-    }
+    },
 }));

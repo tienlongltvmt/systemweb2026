@@ -3,3 +3,10 @@ from . import master_data_kpi
 from . import master_data_kpi_category
 from . import master_data_kpi_uom
 from . import master_data_kpi_objective
+from . import kpi_objective
+from . import kpi_objective_request_type
+from . import kpi_objective_request_type_month
+from . import kpi_objective_request_type_month_detail
+from . import kpi_objective_request_type_year
+from . import request_request
+from . import request_type

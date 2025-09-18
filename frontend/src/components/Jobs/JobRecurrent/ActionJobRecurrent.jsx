@@ -19,7 +19,8 @@ import { handleSetListColumnChecked } from '@constants/shared';
 import { useTranslation } from 'react-i18next';
 
 const ActionJobRecurrent = (props) => {
-    const { handExportExcell, checkedColumns, setCheckedColumns, loadingExportExcell, total } = props;
+    const { handExportExcell, checkedColumns, setCheckedColumns, loadingExportExcell, total } =
+        props;
     const classes = useStyles();
 
     const { t } = useTranslation();
@@ -65,7 +66,7 @@ const ActionJobRecurrent = (props) => {
                                 >
                                     <ListItemIcon>
                                         <Checkbox
-                                            edge="start"
+                                            edge='start'
                                             checked={checked.indexOf(value.id) !== -1}
                                             tabIndex={-1}
                                             disableRipple
@@ -94,7 +95,14 @@ const ActionJobRecurrent = (props) => {
     ////////////////////////////////////////
 
     return (
-        <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '28px 0 16px 0' }}>
+        <Box
+            style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                margin: '28px 0 16px 0',
+            }}
+        >
             <Box>
                 <h4 className={classes.heading4}>
                     {t('danh_sach_cong_viec')} {total > 0 ? `(${total})` : ''}
@@ -111,7 +119,7 @@ const ActionJobRecurrent = (props) => {
                             backgroundColor: '#fff',
                             border: '1px solid #005FAF',
                             borderRadius: '50px',
-                            width: '190px',
+                            width: '191px',
                             height: 'auto',
                             gap: 1,
                             padding: '11px 24px',

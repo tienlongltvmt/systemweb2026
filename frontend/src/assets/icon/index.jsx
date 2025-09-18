@@ -347,26 +347,30 @@ import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
 import iconShare from '@assets/icon/share.svg';
 import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
 import iconTrash2 from '@assets/icon/trash.svg';
-import iconPen2 from '@assets/icon/pen2.svg';
+import iconPen2 from '@assets/icon/Pen2.svg';
 import magniferBlack from '@assets/icon/MagniferBlack.svg';
 import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
 import iconMenuDots from '@assets/icon/menu-dots.svg';
-import trashBinMini from '@assets/icon/trash-bin-mini.svg'
-import pen2 from '@assets/icon/pen-2.svg'
-import iconPlusBlue from '@assets/icon/plus-blue.svg'
+import trashBinMini from '@assets/icon/trash-bin-mini.svg';
+import pen2 from '@assets/icon/pen-2.svg';
+import iconPlusBlue from '@assets/icon/plus-blue.svg';
 import iconPrinter from '@assets/icon/iconPrinters.svg';
 import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
 import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
-import iconClose2 from '@assets/icon/close2.svg'
+import iconClose2 from '@assets/icon/close2.svg';
+import CalendarMinimalistic from '@assets/icon/CalendarMinimalistic.svg';
 import iconQuote from '@assets/icon/raphael_quote.svg';
 import iconAddFile from '@assets/icon/iconAddFile.svg';
 import iconQuoteRed from '@assets/icon/raphael_quote_red.svg';
 import Paperclip from '@assets/icon/Paperclip.svg';
 import addTag from '@assets/icon/addTag.svg';
+import deleteDisable from '@assets/icon/deleteDisable.svg';
+import editDisable from '@assets/icon/editDisable.svg';
+import bigNoti from '@assets/icon/big-noti.svg';
 
 const icons = {
-    Paperclip,
-    addTag,
+    deleteDisable,
+    editDisable,
     DownloadMinimalistic,
     shieldKeyhole,
     iconPrinter,
@@ -387,6 +391,9 @@ const icons = {
     iconPlusBlue,
     iconClose2,
     iconQuoteRed,
+    CalendarMinimalistic,
+    bigNoti,
+    
     iconQuote,
     iconAddFile,
     bgDetailVideo,

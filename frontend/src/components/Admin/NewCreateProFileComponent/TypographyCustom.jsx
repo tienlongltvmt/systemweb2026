@@ -18,7 +18,7 @@ const TypographyCustom = ({ title = '', content = '' }) => {
                 sx={{
                     fontSize: '14px',
                     color: '#64768B',
-                    height: '21px',
+                    maxHeight: '21px',
                     fontWeight: 400,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -35,7 +35,7 @@ const TypographyCustom = ({ title = '', content = '' }) => {
                     fontSize: '16px',
                     fontWeight: 400,
                     color: '#151515',
-                    height: '48px',
+                    maxHeight: '48px',
                     overflow: 'hidden',
                     display: '-webkit-box',
                     WebkitLineClamp: 2,

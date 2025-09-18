@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_objective_tree">
+        <field name="name">kpi_objective_tree</field>
+        <field name="model">kpi.objective</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="version"/>
+                <field name="year"/>
+                <field name="department_id"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_objective_form" model="ir.ui.view">
+        <field name="name">kpi_objective_form</field>
+        <field name="model">kpi.objective</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="version"/>
+                        <field name="year"/>
+                        <field name="department_id"/>
+                        <field name="objective_request_type_ids">
+                            <tree editable="bottom">
+                                <field name="type_id"/>
+                                <field name="parent_type_id"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="kpi_objective_request_type_tree">
+        <field name="name">kpi_objective_request_type_tree</field>
+        <field name="model">kpi.objective.request.type</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="kpi_objective_id"/>
+                <field name="type_id"/>
+                <field name="parent_type_id"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_objective_request_type_form" model="ir.ui.view">
+        <field name="name">kpi_objective_request_type_form</field>
+        <field name="model">kpi.objective.request.type</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="kpi_objective_id"/>
+                        <field name="year"/>
+                        <field name="type_id"/>
+                        <field name="parent_type_id"/>
+                        <field name="objective_year_ids">
+                            <tree editable="bottom">
+                                <field name="year_objective_code"/>
+                                <field name="year_objective_name"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="kpi_objective_request_type_year_tree">
+        <field name="name">kpi_objective_request_type_year_tree</field>
+        <field name="model">kpi.objective.request.type.year</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="kpi_objective_request_type_id"/>
+                <field name="year_objective_code"/>
+                <field name="year_objective_name"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_objective_request_type_year_form" model="ir.ui.view">
+        <field name="name">kpi_objective_request_type_year_form</field>
+        <field name="model">kpi.objective.request.type.year</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="kpi_objective_request_type_id"/>
+                        <field name="year"/>
+                        <field name="year_objective_code"/>
+                        <field name="year_objective_name"/>
+                        <field name="objective_month_ids">
+                            <tree editable="bottom">
+                                <field name="month"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="kpi_objective_request_type_month_tree">
+        <field name="name">kpi_objective_request_type_month_tree</field>
+        <field name="model">kpi.objective.request.type.month</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="kpi_objective_request_type_year_id"/>
+                <field name="month"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_objective_request_type_month_form" model="ir.ui.view">
+        <field name="name">kpi_objective_request_type_month_form</field>
+        <field name="model">kpi.objective.request.type.month</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="kpi_objective_request_type_year_id"/>
+                        <field name="month"/>
+                        <field name="year"/>
+                        <field name="detail_ids">
+                            <tree editable="bottom">
+                                <field name="month_objective_code"/>
+                                <field name="month_objective_name"/>
+                            </tree>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="kpi_objective_request_type_month_detail_tree">
+        <field name="name">kpi_objective_request_type_month_detail_tree</field>
+        <field name="model">kpi.objective.request.type.month.detail</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="kpi_objective_request_type_month_id"/>
+                <field name="month_objective_code"/>
+                <field name="month_objective_name"/>
+                <field name="month"/>
+                <field name="year"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_objective">
+        <field name="name">Mục tiêu</field>
+        <field name="res_model">kpi.objective</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_objective_request_type">
+        <field name="name">Mục tiêu theo chức năng nhiệm vụ</field>
+        <field name="res_model">kpi.objective.request.type</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_objective_request_type_year">
+        <field name="name">Mục tiêu năm theo Chức năng nhiệm vụ</field>
+        <field name="res_model">kpi.objective.request.type.year</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_objective_request_type_month">
+        <field name="name">Mục tiêu tháng của mục tiêu năm</field>
+        <field name="res_model">kpi.objective.request.type.month</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_objective_request_type_month_detail">
+        <field name="name">Mục tiêu của Mục tiêu tháng</field>
+        <field name="res_model">kpi.objective.request.type.month.detail</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_kpi_objective_root"
+              parent="kpi_management.menu_master_data_kpi_root"
+              sequence="20"
+              name="Mục tiêu"/>
+    <menuitem id="menu_kpi_objective"
+              action="action_kpi_objective"
+              parent="menu_kpi_objective_root"
+              sequence="1"
+              name="Mục tiêu"/>
+    <menuitem id="menu_kpi_objective_request_type"
+              action="action_kpi_objective_request_type"
+              parent="menu_kpi_objective_root"
+              sequence="3"
+              name="Mục tiêu theo chức năng nhiệm vụ"/>
+    <menuitem id="menu_kpi_objective_request_type_year"
+              action="action_kpi_objective_request_type_year"
+              parent="menu_kpi_objective_root"
+              sequence="5"
+              name="Mục tiêu năm theo Chức năng nhiệm vụ"/>
+    <menuitem id="menu_kpi_objective_request_type_month"
+              action="action_kpi_objective_request_type_month"
+              parent="menu_kpi_objective_root"
+              sequence="7"
+              name="Mục tiêu tháng của mục tiêu năm"/>
+    <menuitem id="menu_kpi_objective_request_type_month_detail"
+              action="action_kpi_objective_request_type_month_detail"
+              parent="menu_kpi_objective_root"
+              sequence="10"
+              name="Mục tiêu của Mục tiêu tháng"/>
+</odoo>
