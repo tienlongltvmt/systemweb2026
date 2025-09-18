@@ -13,10 +13,10 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
 import Checkbox from '@newCommon/Checkbox';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function MainCreate(props) {
     const {
-        onAddNewTarget,
         onEditTarget,
         onDeleteTarget,
         onApplicableMonth,
@@ -29,7 +29,8 @@ export default function MainCreate(props) {
         activeFromTargetCode,
         listMissionFunction,
         onTaskItemSelect,
-        selectedTaskItem
+        selectedTaskItem,
+        componentType,
     } = props;
 
     const {
@@ -62,12 +63,6 @@ export default function MainCreate(props) {
     const handleSearchTargetYearly = () => {
         console.log('Searching for targetYearly:', targetYearly);
         onSearchTargetYearly?.(targetYearly);
-    };
-
-    const handleAddNewTarget = (targetCode, nameTarget) => {
-        console.log('handleAddNewTarget - targetCode:', targetCode);
-        console.log('handleAddNewTarget - nameTarget:', nameTarget);
-        onAddNewTarget?.(targetCode, nameTarget);
     };
 
     const handleEditTarget = (targetId) => {
@@ -131,15 +126,16 @@ export default function MainCreate(props) {
         setSelectedTasks([newTask]);
 
         // Truyền children của subItemData vào listTarget
-        const childrenTargets = subItemData.children?.map(child => ({
-            ...child
-        })) || [];
+        const childrenTargets =
+            subItemData.children?.map((child) => ({
+                ...child,
+            })) || [];
 
         setListTarget(childrenTargets);
 
         // Clear monthly data khi chọn task mới
         onClearMonthlyData?.();
-        
+
         // Gọi callback để notify parent component
         onTaskItemSelect?.(subItemId, subItemData);
     };
@@ -175,7 +171,10 @@ export default function MainCreate(props) {
                         />
                     </Box>
                     <Box className='list-func'>
-                        <TaskList dataSrc={listMissionFunction} onSubItemClick={handleSubItemClick} />
+                        <TaskList
+                            dataSrc={listMissionFunction}
+                            onSubItemClick={handleSubItemClick}
+                        />
                     </Box>
                 </Box>
 
@@ -205,7 +204,6 @@ export default function MainCreate(props) {
 
                         {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
                         <AddNewTarget
-                            handleAddNewTarget={handleAddNewTarget}
                             className={shouldShowMonthly ? 'with-monthly-goals' : ''}
                             disabled={!selectedTaskItem}
                         />
@@ -334,70 +332,74 @@ export default function MainCreate(props) {
                     )}
                 </Box>
                 {/* Trường hợp chi tiết */}
-                <Box className='footer-right' style={{ display: 'none' }}>
-                    <Button
-                        style={{
-                            padding: '0',
-                            background: 'transparent',
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                            minWidth: 'unset',
-                            textTransform: 'capitalize',
-                        }}
-                    >
-                        Đóng
-                    </Button>
-                </Box>
+                {componentType === COMPONENT_TYPE.DETAIL && (
+                    <Box className='footer-right'>
+                        <Button
+                            style={{
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize',
+                            }}
+                        >
+                            Đóng
+                        </Button>
+                    </Box>
+                )}
 
                 {/* Tạo mới */}
-                <Box className='footer-right'>
-                    <Button
-                        onClick={handCancel}
-                        style={{
-                            padding: '0',
-                            background: 'transparent',
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                            minWidth: 'unset',
-                            textTransform: 'capitalize',
-                        }}
-                    >
-                        Huỷ
-                    </Button>
+                {['CREATE', 'EDIT', 'COPPY'].includes(componentType) && (
+                    <Box className='footer-right'>
+                        <Button
+                            onClick={handCancel}
+                            style={{
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize',
+                            }}
+                        >
+                            Huỷ
+                        </Button>
 
-                    <ButtonIconText
-                        onClick={handSaveDraft}
-                        style={{
-                            alignTtems: 'center',
-                            width: 'unset',
-                            height: 'unset',
-                            padding: '9px 24px',
-                            background: 'transparent',
-                            borderRadius: '50px',
-                            border: '1px solid #005FAF',
-                        }}
-                        styleTitle={{
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                        }}
-                        title='Lưu nháp'
-                    />
+                        <ButtonIconText
+                            onClick={handSaveDraft}
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 24px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Lưu nháp'
+                        />
 
-                    <ButtonContainer
-                        onClick={handSave}
-                        styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                        style={{
-                            backgroundColor: '#005FAF',
-                            borderRadius: '50px',
-                            padding: '10px 24px',
-                            height: 'auto',
-                        }}
-                        title='Trình hiệu lực'
-                    />
-                </Box>
+                        <ButtonContainer
+                            onClick={handSave}
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 24px',
+                                height: 'auto',
+                            }}
+                            title='Trình hiệu lực'
+                        />
+                    </Box>
+                )}
             </Box>
         </Box>
     );

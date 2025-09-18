@@ -47,7 +47,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeUnit = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             unit: val,
@@ -55,7 +54,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeStatus = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             status: val,
@@ -63,7 +61,6 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeTextSearch = (val) => {
-        console.log('val, ', val);
         setSearchParams({
             ...searchParams,
             searchText: val,
@@ -102,7 +99,6 @@ export default function FilterTargetList(props) {
                             handleChange={onChangeUnit}
                         />
                     </Box>
-
                     <Box>
                         <DatePickerHelper
                             title='Năm'
@@ -111,14 +107,13 @@ export default function FilterTargetList(props) {
                             error=''
                             FormatDateConfig='YYYY'
                             labelMarginBottom={12}
-                            defaultValue={new Date(new Date().getFullYear(), 0, 1)}
+                            defaultValue={searchParams.planningYear}
                             onlyYearPicker
                             isShowIcon={true}
                             handleChangeDate={(date) => {
-                                const year = date instanceof Date ? date.getFullYear() : undefined;
                                 setSearchParams({
                                     ...searchParams,
-                                    planningYear: year,
+                                    planningYear: date,
                                 });
                             }}
                             textFieldStyle={{

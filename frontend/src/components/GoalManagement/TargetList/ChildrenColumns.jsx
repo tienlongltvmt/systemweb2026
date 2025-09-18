@@ -24,11 +24,23 @@ export const getChildrenColumns = (renderMonthCell) => {
             headerStyle: { textAlign: 'center' },
             render: (row) => (
                 <Typography style={{ color: '#005FAF' }}>
-                    {row?.parent_type_id.code ? row?.parent_type_id.code : ''}
+                    {row?.parent_type_id?.code ?? ''}
                 </Typography>
             ),
         },
-        { id: 'c3', title: 'Tên CNNV _ LV1', key: 'name_employee1', minWidth: 295 },
+        {
+            id: 'c3',
+            title: 'Tên CNNV _ LV1',
+            key: 'name_employee1',
+            minWidth: 295,
+            align: 'center',
+            headerStyle: { textAlign: 'center' },
+            render: (row) => (
+                <Typography style={{ color: '#005FAF' }}>
+                    {row?.parent_type_id?.name ?? ''}
+                </Typography>
+            ),
+        },
         {
             id: 'c4',
             title: 'Mã CNNV _ LV2',
@@ -37,12 +49,20 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>
-                    {row?.type_id.code ? row?.type_id.code : ''}
-                </Typography>
+                <Typography style={{ color: '#005FAF' }}>{row?.type_id?.code ?? ''}</Typography>
             ),
         },
-        { id: 'c5', title: 'Tên CNNV _ LV2', key: 'name_employee2', minWidth: 320 },
+        {
+            id: 'c5',
+            title: 'Tên CNNV _ LV2',
+            key: 'type_id',
+            minWidth: 320,
+            align: 'center',
+            headerStyle: { textAlign: 'center' },
+            render: (row) => (
+                <Typography style={{ color: '#005FAF' }}>{row?.type_id?.name ?? ''}</Typography>
+            ),
+        },
         {
             id: 'c6',
             title: 'Mã mục tiêu',

@@ -160,10 +160,31 @@ export const submitTargetActionFailed = (error) => ({
     },
 });
 
+//get detail
+export const getDetailTargetAction = (params) => ({
+    type: targetListTypes.GET_DETAIL_TARGET,
+    payload: {
+        params,
+    },
+});
+export const getDetailTargetActionSuccess = (params) => ({
+    type: targetListTypes.GET_DETAIL_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getDetailTargetActionFailed = (error) => ({
+    type: targetListTypes.GET_DETAIL_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//RequestTypesForObjective
 export const getRequestTypesForObjective = (params) => ({
     type: targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE,
     payload: {
-        params
+        params,
     },
 });
 
@@ -176,6 +197,27 @@ export const getRequestTypesForObjectiveSuccess = (params) => ({
 
 export const getRequestTypesForObjectiveFalse = (error) => ({
     type: targetListTypes.FETCH_REQUEST_TYPES_FOR_OBJECTTIVE_FALSE,
+    payload: {
+        error,
+    },
+});
+
+//get detail
+export const deleteTargetAction = (params) => ({
+    type: targetListTypes.DELETE_TARGET,
+    payload: {
+        params,
+    },
+});
+
+export const deleteTargetActionSuccess = (params) => ({
+    type: targetListTypes.DELETE_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deleteTargetActionFailed = (error) => ({
+    type: targetListTypes.DELETE_TARGET_FAILED,
     payload: {
         error,
     },

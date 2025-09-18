@@ -1,3 +1,4 @@
+import { toastSuccess, toastFail } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     addTargetForMonthActionFailed,
@@ -6,6 +7,10 @@ import {
     addTargetTreeListActionSuccess,
     applyWithMonthActionFailed,
     applyWithMonthActionSuccess,
+    deleteTargetActionFailed,
+    deleteTargetActionSuccess,
+    getDetailTargetActionFailed,
+    getDetailTargetActionSuccess,
     getPossitionListFailed,
     getPossitionListSuccess,
     getSearchTreeListActionFailed,
@@ -17,29 +22,33 @@ import {
     submitTargetActionFailed,
     submitTargetActionSuccess,
     getRequestTypesForObjectiveFalse,
-    getRequestTypesForObjectiveSuccess
+    getRequestTypesForObjectiveSuccess,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
     applyWithMonthApi,
+    deleteTargetApi,
     getAddTargetTreeApi,
+    getDetailTargetApi,
     getListPossitionApi,
     getListUnitApi,
     getSearchTargetTreeApi,
     getTargetListApi,
     submitTargetApi,
-    getObjectiveYearByRequestType
+    getObjectiveYearByRequestType,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
     ADD_TARGET_TREE,
     APPLY_WITH_MONTH,
+    DELETE_TARGET,
     FETCH_POSSITION_LIST,
     FETCH_TARGET_LIST,
     FETCH_UNIT_LIST,
+    GET_DETAIL_TARGET,
     SEARCH_TARGET_TREE,
     SUBMIT_TARGET,
-    GET_REQUEST_TYPES_FOR_OBJECTTIVE
+    GET_REQUEST_TYPES_FOR_OBJECTTIVE,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -47,7 +56,6 @@ import { call, put, takeLatest } from 'redux-saga/effects';
 function* actionGetUnitList(action) {
     try {
         const { params } = action.payload;
-        console.log('saga, ', params);
 
         const response = yield call(getListUnitApi, params);
         const { status, data } = response;
@@ -215,6 +223,48 @@ function* actionSubmitTarget(action) {
     }
 }
 
+//get detail
+function* actionGetDetailTarget(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getDetailTargetApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getDetailTargetActionSuccess(data.result));
+            } else {
+                yield put(getDetailTargetActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//delete
+function* actionDeleteTarget(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(deleteTargetApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa mục tiêu thành công!');
+                //call targetlist để refresh data
+                callback();
+                // yield put(deleteTargetActionSuccess(data.result));
+            } else {
+                toastFail('Xóa mục tiêu thất bại!');
+                // yield put(deleteTargetActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchTargetList() {
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
     yield takeLatest(FETCH_POSSITION_LIST, actionGetPossitionList);
@@ -224,5 +274,7 @@ export function* watchTargetList() {
     yield takeLatest(APPLY_WITH_MONTH, actionApplyWithMonth);
     yield takeLatest(ADD_TARGET_FOR_MONTH, actionAddTargetForMonth);
     yield takeLatest(SUBMIT_TARGET, actionSubmitTarget);
+    yield takeLatest(GET_DETAIL_TARGET, actionGetDetailTarget);
+    yield takeLatest(DELETE_TARGET, actionDeleteTarget);
     yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
 }
