@@ -393,7 +393,8 @@ const icons = {
     iconQuoteRed,
     CalendarMinimalistic,
     bigNoti,
-    
+    Paperclip,
+    addTag,
     iconQuote,
     iconAddFile,
     bgDetailVideo,
