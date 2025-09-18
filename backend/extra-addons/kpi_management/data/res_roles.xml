@@ -33,5 +33,18 @@
                    eval="[(4, ref('kpi_management.res_permissions_objective_setting')),
                    (4, ref('kpi_management.res_permissions_objective_admin'))]"/>
         </record>
+        <record id="res_roles_planning_user" model="res.roles">
+            <field name="name">Kế hoạch: Quyền xem dữ liệu</field>
+            <field name="code">PLANNING_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_planning_user'))]"/>
+        </record>
+        <record id="res_roles_planning_admin" model="res.roles">
+            <field name="name">Kế hoạch: Quyền cấu hình dữ liệu</field>
+            <field name="code">PLANNING_CONFIG</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_planning_user')),
+                   (4, ref('kpi_management.res_permissions_planning_setting'))]"/>
+        </record>
     </data>
 </odoo>

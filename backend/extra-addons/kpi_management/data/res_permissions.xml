@@ -21,5 +21,13 @@
             <field name="name">Mục tiêu: Quyền quản trị</field>
             <field name="code">OBJECTIVE_ADMIN</field>
         </record>
+        <record id="res_permissions_planning_user" model="res.permissions">
+            <field name="name">Kế hoạch: Quyền xem dữ liệu</field>
+            <field name="code">PLANNING_USER</field>
+        </record>
+        <record id="res_permissions_planning_setting" model="res.permissions">
+            <field name="name">Kế hoạch: Quyền cấu hình dữ liệu</field>
+            <field name="code">PLANNING_CONFIG</field>
+        </record>
     </data>
 </odoo>

@@ -11,6 +11,7 @@ class KpiObjective(models.Model):
     _inherit = ['mail.thread']
 
     department_id = fields.Many2one('hr.department', 'Đơn vị', tracking=True, required=True)
+    old_version_id = fields.Many2one('kpi.objective', 'Phiên bản cũ')
     version = fields.Char(string='Version')
     year = fields.Integer(string='Year', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
@@ -153,6 +154,7 @@ class KpiObjective(models.Model):
                     "id": rec.id,
                     "year_objective_code": rec.year_objective_code or '',
                     "year_objective_name": rec.year_objective_name or '',
+                    "applied_for_months": rec.applied_for_months,
                     "year": rec.year,
                 })
         return {
@@ -178,6 +180,7 @@ class KpiObjective(models.Model):
                 "id": rec.id,
                 "year_objective_code": rec.year_objective_code or '',
                 "year_objective_name": rec.year_objective_name or '',
+                "applied_for_months": rec.applied_for_months,
                 "year": rec.year,
             })
         return {
@@ -213,6 +216,10 @@ class KpiObjective(models.Model):
         return {
             'id': self.id or 0,
             'version': self.version or '',
+            'old_version_id': {
+                'id': self.old_version_id.id or 0,
+                'version': self.old_version_id.version or '',
+            },
             'year': self.year or '',
             'state': self.state or '',
             'create_date': self.create_date or '',
@@ -251,13 +258,19 @@ class KpiObjective(models.Model):
     def create_objective(self, data):
         year = data.get('year', False)
         department_id = data.get('department_id', False)
+        old_version_id = data.get('old_version_id', False)
         # Mục tiêu
         objective_vals = {
             'year': year,
             'department_id': department_id,
+            'old_version_id': old_version_id,
             'version': self._generate_objective_code(department_id, year),
         }
         self._validate_objective_record(objective_vals)
+        if not old_version_id:
+            exist_record = self.search_count([('department_id', '=', department_id), ('year', '=', year), ('state', '=', 'active')])
+            if exist_record > 0:
+                raise ValidationError('Đã tồn tại mục tiêu có hiệu lực cho đơn vị!')
         # Mục tiêu theo CNNV
         objective_request_type_vals = []
         for objective_request_type in data.get('objective_request_type_ids', []):

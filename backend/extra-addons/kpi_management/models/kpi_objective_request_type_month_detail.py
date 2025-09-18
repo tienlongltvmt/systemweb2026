@@ -9,7 +9,8 @@ class KpiObjectiveRequestTypeMonthDetail(models.Model):
     _rec_name = 'month_objective_code'
     _description = 'Mục tiêu của Mục tiêu tháng'
 
-    kpi_objective_request_type_month_id = fields.Many2one('kpi.objective.request.type.month', 'Mục tiêu tháng của mục tiêu năm')
+    kpi_objective_request_type_month_id = fields.Many2one(
+        'kpi.objective.request.type.month', 'Mục tiêu tháng của mục tiêu năm')
     month_objective_code = fields.Char('Mã', required=True)
     month_objective_name = fields.Char('Tên', required=True)
     month = fields.Selection(selection=[('1', _('Tháng 1')),
@@ -23,8 +24,25 @@ class KpiObjectiveRequestTypeMonthDetail(models.Model):
                                         ('9', _('Tháng 9')),
                                         ('10', _('Tháng 10')),
                                         ('11', _('Tháng 11')),
-                                        ('12', _('Tháng 12')), ], string=_('Tháng'), required=True)
-    year = fields.Integer(string='Năm', related='kpi_objective_request_type_month_id.year', store=True)
+                                        ('12', _('Tháng 12')), ],
+                             string=_('Tháng'), required=True)
+    year = fields.Integer(string='Năm',
+                          related='kpi_objective_request_type_month_id.year',
+                          store=True)
+    kpi_objective_id = fields.Many2one('kpi.objective', string='Mục tiêu',
+                                       related='kpi_objective_request_type_month_id.kpi_objective_request_type_year_id.kpi_objective_request_type_id.kpi_objective_id',
+                                       store=True)
+
+    @api.constrains('month_objective_code')
+    def _constrain_month_objective_code(self):
+        for record in self:
+            exist_record = self.search_count(
+                [('month_objective_code', '=', record.month_objective_code),
+                 ('year', '=', record.year), ('month', '=', record.month),
+                 ('kpi_objective_id', '=', record.kpi_objective_id.id),
+                 ('id', '!=', record.id)])
+            if exist_record > 0:
+                raise ValidationError('Trùng mã mục tiêu tháng!')
 
     def get_detail(self):
         return {
@@ -44,7 +62,8 @@ class KpiObjectiveRequestTypeMonthDetail(models.Model):
         current_month = fields.Date.today().month
         current_year = fields.Date.today().year
         kpi_objective_id = self._get_kpi_objective_id()
-        if self.year < current_year or (current_year == current_year and int(self.month) < current_month) or kpi_objective_id.state != 'draft':
+        if self.year < current_year or (current_year == current_year and int(
+                self.month) < current_month) or kpi_objective_id.state != 'draft':
             editable = False
         return editable
 

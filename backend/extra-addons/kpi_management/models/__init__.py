@@ -10,3 +10,7 @@ from . import kpi_objective_request_type_month_detail
 from . import kpi_objective_request_type_year
 from . import request_request
 from . import request_type
+from . import kpi_objective_request_type_month_plan
+from . import kpi_objective_request_type_month_plan_relation
+from . import kpi_objective_request_type_month_plan_task
+from . import kpi_objective_request_type_month_plan_task_kpi
