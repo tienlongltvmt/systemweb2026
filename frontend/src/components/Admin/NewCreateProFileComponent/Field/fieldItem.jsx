@@ -62,7 +62,12 @@ const ItemField = (props) => {
                 className='BudgetDetail'
             >
                 <Box display='flex' justifyContent='space-between' width='100%'>
-                    <span className='title-budget'>{t('chi_tiet_ngan_sach')}</span>
+                    <span
+                        className='title-budget'
+                        style={{ fontSize: 14, fontWeight: 600, color: '#151515' }}
+                    >
+                        {t('chi_tiet_ngan_sach')}
+                    </span>
                     {fields?.length > 1 && (
                         <img
                             src={iconTrash}
@@ -201,6 +206,11 @@ const ItemField = (props) => {
                                     minHeight: 40,
                                 }}
                                 defaultValue={getValues(`budget_lines.${index}.amount_fund`)}
+                                styleTitle={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -220,6 +230,11 @@ const ItemField = (props) => {
                                     minHeight: 40,
                                 }}
                                 defaultValue={getValues(`budget_lines.${index}.advance_amount`)}
+                                styleTitle={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -252,6 +267,11 @@ const ItemField = (props) => {
                                     defaultValue={getValues(
                                         `budget_lines.${index}.residual_amount`
                                     )}
+                                    styleTitle={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                    }}
                                 />
                             </Box>
                         </Box>
@@ -277,6 +297,11 @@ const ItemField = (props) => {
                                         minHeight: 40,
                                     }}
                                     defaultValue={getValues(`budget_lines.${index}.sidual_amount`)}
+                                    styleTitle={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                    }}
                                 />
                             </Box>
                         </Box>

@@ -580,6 +580,11 @@ const Submit = (props) => {
                                     textFieldStyle={{
                                         minHeight: 40,
                                     }}
+                                    customTitleStyle={{
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                        fontSize: 14,
+                                    }}
                                 />
                             </Grid>
                         </>
@@ -603,6 +608,11 @@ const Submit = (props) => {
                                     )}
                                     textFieldStyle={{
                                         minHeight: 40,
+                                    }}
+                                    customTitleStyle={{
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                        fontSize: 14,
                                     }}
                                 />
                             </Grid>
@@ -681,8 +691,11 @@ const Submit = (props) => {
                                         selectTimeStamp
                                         defaultValue={getValues().deadline_date}
                                         minDate={new Date()}
+                                        isShowIcon={true}
+                                        styleTitle={{ marginBottom: 12 }}
                                         textFieldStyle={{
                                             minHeight: 40,
+                                            padding: '7px 0 7px 15px',
                                         }}
                                     />
                                 </Box>
