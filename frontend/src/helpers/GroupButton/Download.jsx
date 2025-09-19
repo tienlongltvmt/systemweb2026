@@ -6,7 +6,7 @@ import ButtonActions from '@helpers/ButtonAction';
 import { useTranslation } from 'react-i18next';
 
 const DownloadButton = (props) => {
-    const { iconDowload, onClick, title } = props;
+    const { iconDowload, onClick, title, iconStyle } = props;
     const { t } = useTranslation();
     return (
         <Box>
@@ -16,6 +16,7 @@ const DownloadButton = (props) => {
                 icon={iconDowload ? iconDowload : downloadIcon}
                 title={title ? t(title) : t('Tải tệp mẫu')}
                 titleStyles={styles.titleDownload}
+                iconStyle={iconStyle}
             />
         </Box>
     );

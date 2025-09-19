@@ -744,6 +744,10 @@ const ProfileInfomation = (props) => {
                                         height: 40,
                                         padding: '4px 0px 7px 15px',
                                     }}
+                                    styleLabel={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -868,6 +872,10 @@ const ProfileInfomation = (props) => {
                                         minHeight: 40,
                                         height: 40,
                                         padding: '4px 0px 7px 15px',
+                                    }}
+                                    styleLabel={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
                                     }}
                                 />
                             </Box>

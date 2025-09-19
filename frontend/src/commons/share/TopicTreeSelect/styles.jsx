@@ -7,18 +7,21 @@ export default makeStyles((theme) => ({
         padding: '0px 8px',
         paddingRight: 24,
         border: '1px solid',
-        borderColor: colors.borderGray,
+        borderColor: colors.otherBorderC1, // default #E3E3E3
         backgroundColor: colors.white,
         borderRadius: 8,
         minHeight: 36,
         color: 'inherit',
         fontSize: 14,
+        '&:focus-within': {
+            borderColor: colors.otherBorderC2, // #B3CFE7 when input inside is focused
+        },
         '& .MuiInputBase-root': {
             minHeight: 32,
             color: 'inherit',
             '& input': {
                 '&::placeholder': {
-                    color: '#646464',
+                    color: colors.brandMainC600, // #7C8694
                     fontStyle: 'normal',
                 },
             },
@@ -42,7 +45,7 @@ export default makeStyles((theme) => ({
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
-        borderColor: colors.borderGray,
+        borderColor: colors.otherBorderC1, // default #E3E3E3
         backgroundColor: colors.smokeWhite,
         borderRadius: 10,
         minHeight: 36,
@@ -99,7 +102,7 @@ export default makeStyles((theme) => ({
     },
     title: {
         fontSize: 16,
-        color: '#000000',
+        color: '#151515',
     },
     titleVertical: {
         color: colors?.colorPlaceHolder,

@@ -540,14 +540,18 @@ const OtherInformation = ({
                                 error={_.get(errors, 'short_name', '')}
                                 disabled={isDisabled}
                                 isCountLength={false}
-                                maxLength={150}
+                                maxLength={500}
                                 textDefault={getValues().short_name}
                                 idError='short_name'
                                 appendStyle={{ width: '100%' }}
                                 textFieldStyle={{
                                     minHeight: 40,
                                 }}
-                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
                             />
                         </Grid>
                     </Grid>
