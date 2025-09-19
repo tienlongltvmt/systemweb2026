@@ -194,6 +194,11 @@ const ProfileComponent = (props) => {
         day = now.diff(afterMonth, "days");
     }
 
+    const getMeta = (item) => {
+        const unit = item?.department?.code || "";
+        return unit;
+    };
+
     // ================== RENDER ==================
 
     return (
@@ -468,15 +473,18 @@ const ProfileComponent = (props) => {
                                                             src={u.avatar || "Avatar.png"}
                                                             alt={u.name}
                                                             className={classes.birthdayAvatar}
-                                                            style={{
-                                                                borderRadius: "50%",
-                                                            }}
+                                                            style={{ borderRadius: "50%" }}
                                                         />
-                                                        <div className={classes.birthdayName}>
-                                                            {u.name}
-                                                            {isLogin ? <b> (Bạn)</b> : null}
+                                                        <div className={classes.birthdayNameWrapper}>
+                                                            <div className={classes.birthdayName}>
+                                                                {u.name}
+                                                                {isLogin ? <b> (Bạn)</b> : null}
+                                                            </div>
+                                                            {/* Thêm dòng code/mã nhân sự ở đây */}
+                                                            <div className={classes.birthdayCode}>{getMeta(u)}</div>
                                                         </div>
                                                     </div>
+
                                                     {isToday ? (
                                                         <button className={classes.birthdayBtn}>Gửi lời chúc</button>
                                                     ) : (

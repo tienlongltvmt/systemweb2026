@@ -222,7 +222,7 @@ const InfomationForView = (props) => {
                         </Tooltip>
                     </>
                 )}
-                {dataSource?.attribute_value_ids &&
+                {/* {dataSource?.attribute_value_ids &&
                     dataSource?.attribute_value_ids.map((item, index) => {
                         return (
                             <Grid item md={4} xs={12}>
@@ -238,7 +238,7 @@ const InfomationForView = (props) => {
                                 </Box>
                             </Grid>
                         );
-                    })}
+                    })} */}
                 {dataSource &&
                     dataSource.related_fund_id &&
                     dataSource?.related_fund_id.id !== 0 && (
