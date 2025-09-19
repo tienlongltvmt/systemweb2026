@@ -1129,7 +1129,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}>
+                                <Box className={classes.rootTitle} style={{gap: '40px'}}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1151,16 +1151,12 @@ function NewCreateProFile(props) {
                                     {typePage !== 'schedule' && (
                                         <Box
                                             // display={'flex'}
-                                            width='200px'
+                                            width='210px'
                                             // justifyContent={'flex-start'}
                                             // alignItems={'center'}
                                         >
                                             {!id && (
                                                 <BoxHeader
-                                                    styleBox={{
-                                                        width: '100%',
-                                                        marginLeft: '10px',
-                                                    }}
                                                     eleType='linkPopOver'
                                                     eleLeft={t('su_dung_bieu_mau')}
                                                     noPaddingHorizontal
