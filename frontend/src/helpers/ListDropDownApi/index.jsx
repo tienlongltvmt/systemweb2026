@@ -162,21 +162,25 @@ function AddWorkPopover(props) {
             if (_.isEmpty(getTokenFireBase())) {
                 // const token = await messaging.getToken({vapidKey: process.env.FIREBASE_KEY_PAIR});
                 if (!isIOS) {
-                    const messaging = firebase.messaging();
-                    const token = await messaging.getToken();
-                    if (token) {
-                        dispatch(
-                            userActions.getUserInfoAruze({
-                                db: process.env.DB_NAME,
-                                device_token: token,
-                            })
-                        );
-                        pushTokenRocketApi({
-                            type: 'gcm',
-                            value: token,
-                            appName: 'com.sz.systemz',
-                        });
-                        setTokenFireBase(token);
+                    try {
+                        const messaging = firebase.messaging();
+                        const token = await messaging.getToken();
+                        if (token) {
+                            dispatch(
+                                userActions.getUserInfoAruze({
+                                    db: process.env.DB_NAME,
+                                    device_token: token,
+                                })
+                            );
+                            pushTokenRocketApi({
+                                type: 'gcm',
+                                value: token,
+                                appName: 'com.sz.systemz',
+                            });
+                            setTokenFireBase(token);
+                        }
+                    } catch (error) {
+                        console.error(error);
                     }
                 }
             }
