@@ -266,3 +266,25 @@ export const createObjectiveFalse = (error) => ({
         error,
     },
 });
+
+// get target month
+export const getTargetMonth = (params) => ({
+    type: targetListTypes.GET_TARGET_MONTH,
+    payload: {
+        params,
+    },
+});
+
+export const getTargetMonthSuccess = (params) => ({
+    type: targetListTypes.GET_TARGET_MONTH_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getTargetMonthFalse = (error) => ({
+    type: targetListTypes.GET_TARGET_MONTH_FALSE,
+    payload: {
+        error,
+    },
+});

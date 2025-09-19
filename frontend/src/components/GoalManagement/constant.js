@@ -3,6 +3,7 @@ export const COMPONENT_TYPE = {
     EDIT: 'EDIT',
     COPPY: 'COPPY',
     DETAIL: 'DETAIL',
+    TARGET_SUBMENU: 'TARGET_SUBMENU',
 };
 
 export const DELETE_TYPE = {

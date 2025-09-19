@@ -14,6 +14,7 @@ const initialState = {
     listMissionFunction: [],
     childData: [],
     targetId: null,
+    targetMonthList: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -219,6 +220,34 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 targetId: null,
+            };
+        }
+
+        // get target month
+        case targetListTypes.GET_TARGET_MONTH: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTargetMonth: true,
+                },
+            };
+        }
+        case targetListTypes.GET_TARGET_MONTH_SUCCESS: {
+            console.log('GET_TARGET_MONTH_SUCCESS reducer, ', action.payload.params.DATA);
+
+            return {
+                ...state,
+                status: statusDefault,
+                targetMonthList: action.payload.params.DATA.objective_month_ids,
+            };
+        }
+        case targetListTypes.GET_TARGET_MONTH_FALSE: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
 

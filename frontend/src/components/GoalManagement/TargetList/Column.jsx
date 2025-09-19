@@ -6,12 +6,11 @@ import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { deleteTargetAction, getDetailTargetAction } from '@services/actions/targetList';
+import { getDetailTargetAction } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { DELETE_TYPE } from '../constant';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton) => [
     {
         id: 1,
         title: '',
@@ -39,14 +38,9 @@ export const columns = (handleSearch) => [
             };
 
             const handleDeleteTarget = (event) => {
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        ids: event.id,
-                        model_env: DELETE_TYPE.TARGET_NODE,
-                    },
-                };
-                dispatch(deleteTargetAction({ params, callback: handleSearch }));
+                console.log('event, ', clickDeleteButton);
+
+                clickDeleteButton(event.id);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;

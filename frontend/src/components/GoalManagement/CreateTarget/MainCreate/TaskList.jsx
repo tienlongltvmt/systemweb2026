@@ -33,20 +33,26 @@ const TaskList = ({ onSubItemClick, dataSrc }) => {
                             }`}
                         >
                             {expandedCategories.includes(category.id) ? (
-                                <img src={icons?.ArrowDownBlack} alt="arrow down" />
+                                <img src={icons?.ArrowDownBlack} alt='arrow down' />
                             ) : (
-                                <img src={icons?.altArrowRight} alt="arrow right" />
+                                <img src={icons?.altArrowRight} alt='arrow right' />
                             )}
                         </Typography>
                     </Box>
 
-                    {   /* Sub Items */
+                    {
+                        /* Sub Items */
                         category?.children?.length > 0 && (
-                            <Collapse className='collapse-item' in={expandedCategories.includes(category.id)}>
+                            <Collapse
+                                className='collapse-item'
+                                in={expandedCategories.includes(category.id)}
+                            >
                                 {category.children.map((subItem) => (
                                     <Box
                                         key={subItem.id}
-                                        className={`sub-item ${activeSubItem === subItem.id ? 'active' : ''}`}
+                                        className={`sub-item ${
+                                            activeSubItem === subItem.id ? 'active' : ''
+                                        }`}
                                         onClick={() => handleSubItemClick(subItem.id, subItem)}
                                     >
                                         <Typography className='sub-item-title'>

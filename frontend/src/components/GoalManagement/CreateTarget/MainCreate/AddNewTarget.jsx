@@ -8,9 +8,10 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useDispatch, useSelector } from 'react-redux';
 import { addTargetTreeListAction } from '@services/actions/targetList';
 import * as _ from 'lodash';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function AddNewTarget(props) {
-    const { className, disabled = false, selectedTarget, getChildTarget } = props;
+    const { className, disabled = false, selectedTarget, getChildTarget, componentType } = props;
 
     const schema = Yup.object().shape({
         targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
@@ -32,6 +33,7 @@ export default function AddNewTarget(props) {
     const dispatch = useDispatch();
 
     const detailData = useSelector((state) => state?.targetList?.detailData);
+    const targetId = useSelector((state) => state.targetList?.targetId);
 
     const handleAddNewTarget = (values) => {
         const { targetCode, targetName } = values;
@@ -43,7 +45,8 @@ export default function AddNewTarget(props) {
                     year_objective_name: targetName,
                     type_id: selectedTarget?.id,
                     parent_type_id: selectedTarget?.parent_id?.id,
-                    objective_id: detailData?.id,
+                    objective_id:
+                        componentType === COMPONENT_TYPE.CREATE ? targetId : detailData?.id,
                 },
             },
         };

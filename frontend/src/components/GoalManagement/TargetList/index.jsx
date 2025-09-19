@@ -11,6 +11,7 @@ import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
 import TextFieldDefault from '@commons/TextFieldDefault';
+import { icons } from '@assets/index';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -19,14 +20,16 @@ import * as yup from 'yup';
 
 import './index.scss';
 import {
+    deleteTargetAction,
     getDetailTargetAction,
     getTargetListAction,
     getUnitListAction,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE } from '../constant';
+import { COMPONENT_TYPE, DELETE_TYPE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
+import useToggle from '@newCommon/useToggle';
 
 export default function TargetList() {
     const history = useHistory();
@@ -66,7 +69,9 @@ export default function TargetList() {
 
     const [selected, setSelected] = useState([]);
 
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false);
+    const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -102,7 +107,12 @@ export default function TargetList() {
         dispatch(getTargetListAction(params));
     };
 
-    const cols = React.useMemo(() => columns(handleSearch), []);
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeleteTargetModal();
+    };
+
+    const cols = React.useMemo(() => columns(clickDeleteButton), []);
 
     useEffect(() => {
         handleSearch();
@@ -119,11 +129,22 @@ export default function TargetList() {
         );
     };
 
-    const childrenColumns = React.useMemo(() => getChildrenColumns(renderMonthCell), []);
-
-    const handAddNew = () => {
-        setOpenDeleteTargetModal(true);
+    const handleTargetSubmenu = (item) => {
+        history.push({
+            pathname: PATH_ROUTE.createTarget,
+            state: {
+                targetIdFromState: item.parent_type_id.id,
+                activeFromTargetCode: '',
+                componentType: COMPONENT_TYPE.TARGET_SUBMENU,
+                dataTargetSubmenu: item,
+            },
+        });
     };
+
+    const childrenColumns = React.useMemo(
+        () => getChildrenColumns(renderMonthCell, handleTargetSubmenu),
+        []
+    );
 
     const handleContinue = (data) => {
         history.push({
@@ -133,11 +154,7 @@ export default function TargetList() {
                 yearlyGoal: data?.yearlyGoal,
             },
         });
-        setOpenDeleteTargetModal(false);
-    };
-
-    const handleCloseModal = () => {
-        setOpenDeleteTargetModal(false);
+        setOpenNewTargetModal(false);
     };
 
     const handExportExcell = () => {
@@ -165,6 +182,22 @@ export default function TargetList() {
         });
     };
 
+    const handleConfirmDeleteTarget = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                ids: [Number(itemIdToDelete)],
+                model_env: DELETE_TYPE.TARGET_NODE,
+            },
+        };
+
+        const callback = () => {
+            handleSearch();
+            setOpenDeleteTargetModal();
+        };
+        dispatch(deleteTargetAction({ params, callback }));
+    };
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
@@ -176,7 +209,7 @@ export default function TargetList() {
 
             <ActionTargetList
                 title='Danh sách mục tiêu'
-                handAddNew={handAddNew}
+                handAddNew={setOpenNewTargetModal}
                 handExportExcell={handExportExcell}
                 handImportExcel={handImportExcel}
             />
@@ -207,10 +240,10 @@ export default function TargetList() {
                 total={totalDataTable}
             />
 
-             {/* Modal xác nhận xóa mục tiêu */}
+            {/* Modal theem mục tiêu */}
             <CommonDialog
-                open={openDeleteTargetModal}
-                onClose={handleCloseModal}
+                open={openNewTargetModal}
+                onClose={setOpenNewTargetModal}
                 nameDialog='Năm lập kế hoạch'
                 title=''
                 maxWidth='sm'
@@ -229,7 +262,7 @@ export default function TargetList() {
                 secondaryButton={{
                     text: 'Đóng',
                     variant: 'outlined',
-                    onClick: handleCloseModal,
+                    onClick: setOpenNewTargetModal,
                     width: '128px',
                 }}
             >
@@ -253,6 +286,47 @@ export default function TargetList() {
                         }}
                         titleWrapperStyle={{ marginBottom: 12 }}
                     />
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận xóa mục tiêu */}
+            <CommonDialog
+                open={openDeleteTargetModal}
+                onClose={setOpenDeleteTargetModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeleteTarget,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteTargetModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
                 </Box>
             </CommonDialog>
         </MainLayout>

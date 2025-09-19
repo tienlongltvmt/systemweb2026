@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -20,18 +20,17 @@ import { getChildTargetAction } from '@services/actions/targetList';
 
 export default function MainCreate(props) {
     const {
-        onApplicableMonth,
+        handleClickTargetYear,
         onSearchFunction,
         onSearchTargetYearly,
-        monthlyGoalsData = [],
-        onClearMonthlyData,
         onLoadTargetMonthlyData,
         onCreateNewTask,
         activeFromTargetCode,
         listMissionFunction,
-        onTaskItemSelect,
-        selectedTaskItem,
+        // onTaskItemSelect,
+        // selectedTaskItem,
         componentType,
+        dataTargetSubmenu,
     } = props;
 
     const {
@@ -46,12 +45,15 @@ export default function MainCreate(props) {
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
+    const [selectedTaskItem, setSelectedTaskItem] = useState(null);
 
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
+    const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
+    const targetId = useSelector((state) => state.targetList?.targetId);
 
     const handleSearch = () => {
         onSearchFunction?.(searchValue);
@@ -62,48 +64,46 @@ export default function MainCreate(props) {
         onSearchTargetYearly?.(targetYearly);
     };
 
-    const handleApplicableMonth = (targetId) => {
-        console.log('handleApplicableMonth - targetId:', targetId);
-        onApplicableMonth?.(targetId);
-    };
-
     const handleTargetClick = (target) => {
         console.log('handleTargetClick - target:', target);
-        // Load monthly data của target này (nếu có)
         onLoadTargetMonthlyData?.(target);
     };
 
-    const handleCreateNewTask = (monthId) => {
-        console.log('handleCreateNewTask - monthId:', monthId);
-        // Gọi handler để mở modal thêm mới mục tiêu tháng
-        onCreateNewTask?.(monthId);
+    const handleCreateNewTask = (item) => {
+        onCreateNewTask?.(item);
     };
-
-    // Không cần handler này nữa vì monthlyGoalsData được truyền từ props
 
     const getChildTarget = (subItemId) => {
         const params = {
             login: userInfo.login,
             params: {
                 type_id: subItemId,
-                objective_id: detailData?.id,
+                objective_id: componentType === COMPONENT_TYPE.CREATE ? targetId : detailData?.id,
             },
         };
         dispatch(getChildTargetAction(params));
     };
 
+    console.log('dataTargetSubmenu:', dataTargetSubmenu);
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+            setSelectedTaskItem(dataTargetSubmenu);
+        }
+    }, [dataTargetSubmenu]);
+
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
+        console.log('xxxx');
+
         setSelectedTarget(subItemData);
 
         //call api o day detailData
         getChildTarget(subItemId);
 
-        // Clear monthly data khi chọn task mới
-        onClearMonthlyData?.();
-
         // Gọi callback để notify parent component
-        onTaskItemSelect?.(subItemId, subItemData);
+        // onTaskItemSelect?.(subItemId, subItemData);
+        setSelectedTaskItem(subItemData);
     };
 
     const handCancel = () => {
@@ -117,12 +117,6 @@ export default function MainCreate(props) {
     const handSave = () => {
         console.log('handSave');
     };
-
-    // Sử dụng fakeDataMonthly từ state (được tạo từ TaskList hoặc handApplicableMonth)
-
-    // Tính toán width của yearly-goal - chỉ hiển thị khi có tháng được chọn từ modal
-    const shouldShowMonthly = monthlyGoalsData?.length > 0;
-    const yearlyGoalWidth = shouldShowMonthly ? '469px' : '100%';
 
     return (
         <>
@@ -149,7 +143,7 @@ export default function MainCreate(props) {
                     <Box
                         className='wrap-goal'
                         style={{
-                            background: shouldShowMonthly ? '#F6F6F6' : '#fff',
+                            background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
                             borderTopLeftRadius: '16px',
                             borderTopRightRadius: '16px',
                         }}
@@ -157,7 +151,7 @@ export default function MainCreate(props) {
                         <Box
                             className='yearly-goal'
                             style={{
-                                width: yearlyGoalWidth,
+                                width: targetMonthList?.length > 0 ? '469px' : '100%',
                             }}
                         >
                             <Box className='search-crtl'>
@@ -172,14 +166,15 @@ export default function MainCreate(props) {
 
                             {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
                             <AddNewTarget
-                                className={shouldShowMonthly ? 'with-monthly-goals' : ''}
+                                className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
                                 selectedTarget={selectedTarget}
                                 disabled={!selectedTaskItem}
                                 getChildTarget={getChildTarget}
+                                componentType={componentType}
                             />
 
                             <NewAdditionList
-                                onApplicableMonth={handleApplicableMonth}
+                                handleClickTargetYear={handleClickTargetYear}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
                                 onTargetClick={handleTargetClick}
@@ -187,97 +182,118 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
-                        {monthlyGoalsData?.length > 0 && (
+                        {targetMonthList?.length > 0 && (
                             <Box className='monthly-goals'>
                                 <Box className='wrap-month'>
-                                    {monthlyGoalsData.map((item) => (
-                                        <Box className='month-item' key={item.id}>
-                                            <Box
-                                                display={'flex'}
-                                                alignItems={'center'}
-                                                justifyContent={'space-between'}
-                                                mb={3}
-                                            >
-                                                <Typography
-                                                    className='month-title'
-                                                    style={{
-                                                        fontWeight: '500',
-                                                        color: '#151515',
-                                                    }}
-                                                >
-                                                    {item.title}
-                                                </Typography>
-                                                <Button
-                                                    onClick={() => handleCreateNewTask(item.id)}
-                                                    style={{
-                                                        padding: '0',
-                                                        background: 'transparent',
-                                                        color: '#005FAF',
-                                                        fontSize: '14px',
-                                                        fontWeight: '500',
-                                                        minWidth: 'unset',
-                                                        textTransform: 'capitalize',
-                                                    }}
-                                                >
-                                                    <img src={icons?.iconPlusBlue} alt='#' />
-                                                </Button>
-                                            </Box>
+                                    {targetMonthList.map((item) => {
+                                        const { year, month } = item;
+                                        const now = new Date();
+                                        const currentMonth = now.getMonth(); // 0-based
+                                        const currentYear = now.getFullYear();
+                                        const isPast =
+                                            Number(year) < currentYear ||
+                                            (Number(year) === currentYear &&
+                                                Number(month) - 1 < currentMonth);
 
-                                            {item?.tasks?.length ? (
+                                        const disabled = isPast;
+                                        return (
+                                            <Box className='month-item' key={item.id}>
                                                 <Box
-                                                    className='tasks'
                                                     display={'flex'}
-                                                    flexDirection={'column'}
-                                                    style={{
-                                                        gap: '16px',
-                                                        maxHeight: '400px',
-                                                        overflowY: 'auto',
-                                                    }}
+                                                    alignItems={'center'}
+                                                    justifyContent={'space-between'}
+                                                    mb={3}
                                                 >
-                                                    {item?.tasks?.map((task) => (
-                                                        <Box className='task-item' key={task.id}>
-                                                            <Typography
-                                                                className='task-title'
-                                                                style={{
-                                                                    color: '#000000',
-                                                                }}
-                                                            >
-                                                                {task.title}
-                                                            </Typography>
-                                                        </Box>
-                                                    ))}
-                                                </Box>
-                                            ) : (
-                                                <Box>
                                                     <Typography
-                                                        className='task-title'
+                                                        className='month-title'
                                                         style={{
-                                                            color: '#677383',
-                                                            fontSize: '12px',
+                                                            fontWeight: '500',
+                                                            color: '#151515',
                                                         }}
                                                     >
-                                                        Bạn chưa tạo mục tiêu tháng.
-                                                        <Button
-                                                            style={{
-                                                                padding: '0',
-                                                                background: 'transparent',
-                                                                color: '#005FAF',
-                                                                fontSize: '12px',
-                                                                fontWeight: '400',
-                                                                minWidth: 'unset',
-                                                                textTransform: 'capitalize',
-                                                            }}
-                                                            onClick={() =>
-                                                                handleCreateNewTask(item.id)
-                                                            }
-                                                        >
-                                                            Tạo ngay
-                                                        </Button>
+                                                        {item.month}
                                                     </Typography>
+                                                    <Button
+                                                        onClick={() => handleCreateNewTask(item)}
+                                                        disabled={disabled}
+                                                        style={{
+                                                            padding: '0',
+                                                            background: 'transparent',
+                                                            color: '#005FAF',
+                                                            fontSize: '14px',
+                                                            fontWeight: '500',
+                                                            minWidth: 'unset',
+                                                            textTransform: 'capitalize',
+                                                            cursor: disabled ? 'none' : 'pointer',
+                                                        }}
+                                                    >
+                                                        <img src={icons?.iconPlusBlue} alt='#' />
+                                                    </Button>
                                                 </Box>
-                                            )}
-                                        </Box>
-                                    ))}
+
+                                                {item?.detail_ids?.length ? (
+                                                    <Box
+                                                        className='tasks'
+                                                        display={'flex'}
+                                                        flexDirection={'column'}
+                                                        style={{
+                                                            gap: '16px',
+                                                            maxHeight: '400px',
+                                                            overflowY: 'auto',
+                                                        }}
+                                                    >
+                                                        {item?.detail_ids?.map((task) => (
+                                                            <Box
+                                                                className='task-item'
+                                                                key={task.id}
+                                                            >
+                                                                <Typography
+                                                                    className='task-title'
+                                                                    style={{
+                                                                        color: '#000000',
+                                                                    }}
+                                                                >
+                                                                    {task.month_objective_name}
+                                                                </Typography>
+                                                            </Box>
+                                                        ))}
+                                                    </Box>
+                                                ) : (
+                                                    <Box>
+                                                        <Typography
+                                                            className='task-title'
+                                                            style={{
+                                                                color: '#677383',
+                                                                fontSize: '12px',
+                                                            }}
+                                                        >
+                                                            Bạn chưa tạo mục tiêu tháng.
+                                                            <Button
+                                                                disabled={disabled}
+                                                                style={{
+                                                                    padding: '0',
+                                                                    background: 'transparent',
+                                                                    color: '#005FAF',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: '400',
+                                                                    minWidth: 'unset',
+                                                                    textTransform: 'capitalize',
+                                                                    cursor: disabled
+                                                                        ? 'none'
+                                                                        : 'pointer',
+                                                                }}
+                                                                onClick={() =>
+                                                                    handleCreateNewTask(item)
+                                                                }
+                                                            >
+                                                                Tạo ngay
+                                                            </Button>
+                                                        </Typography>
+                                                    </Box>
+                                                )}
+                                            </Box>
+                                        );
+                                    })}
                                 </Box>
                             </Box>
                         )}

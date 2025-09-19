@@ -27,6 +27,8 @@ import {
     getChildTargetActionFailed,
     createObjectiveSuccess,
     createObjectiveFalse,
+    getTargetMonthFalse,
+    getTargetMonthSuccess,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -42,6 +44,7 @@ import {
     getObjectiveYearByRequestType,
     getChildTargetApi,
     createObjectiveApi,
+    getTargetMonthApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -57,6 +60,7 @@ import {
     GET_REQUEST_TYPES_FOR_OBJECTTIVE,
     GET_CHILD_TARGET,
     CREATE_OBJECTIVE,
+    GET_TARGET_MONTH,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -199,11 +203,12 @@ function* actionAddTargetTree(action) {
 //APPLY_WITH_MONTH
 function* actionApplyWithMonth(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(applyWithMonthApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(applyWithMonthActionSuccess(data.result));
             } else {
                 yield put(applyWithMonthActionFailed(data.result));
@@ -314,6 +319,27 @@ function* actionGetChildTarget(action) {
     }
 }
 
+//get target month
+function* actionGetTargetMonth(action) {
+    try {
+        const { params } = action.payload;
+        console.log('params, ', params);
+
+        const response = yield call(getTargetMonthApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getTargetMonthSuccess(data.result));
+            } else {
+                yield put(getTargetMonthFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchTargetList() {
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
     yield takeLatest(FETCH_POSSITION_LIST, actionGetPossitionList);
@@ -328,4 +354,5 @@ export function* watchTargetList() {
     yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
     yield takeLatest(GET_CHILD_TARGET, actionGetChildTarget);
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
+    yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
 }
