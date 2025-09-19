@@ -487,6 +487,19 @@ export default makeStyles((theme) => ({
   mainPostImageLink: { cursor: "pointer" },
   postImgItemLink: { cursor: "pointer" },
 
+  birthdayNameWrapper: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "2px", // khoảng cách nhỏ giữa tên và code
+  },
+
+  birthdayCode: {
+    fontSize: "12px",
+    fontWeight: 400,
+    color: "#97A3B2", // xám nhạt để phân cấp
+    lineHeight: "140%",
+  },
+
   /* ======= Breakpoints: Tablet (426–768) ======= */
   "@media ((max-width:768px) and (min-width: 426px))": {
     postList: { width: "auto", gap: "16px" },
