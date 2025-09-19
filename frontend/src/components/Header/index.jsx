@@ -155,8 +155,8 @@ function Header(props) {
 
     React.useEffect(() => {
         if (!isIOS) {
-            const messaging = firebase.messaging();
             try {
+                const messaging = firebase.messaging();
                 messaging.onMessage((payload) => {
                     payload && setPayloadMessage(payload);
                 });

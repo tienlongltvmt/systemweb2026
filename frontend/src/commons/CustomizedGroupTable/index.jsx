@@ -63,9 +63,10 @@ const CustomizedGroupTable = (props) => {
         checkboxCellWidth = '80px',
         checkboxCellAlign = '',
         checkboxCellStyle = {},
+        styleScrollX,
         ...rest
     } = props;
-    const classes = useStyles();
+    const classes = useStyles({ styleScrollX });
     const [listOpenDefault, setListOpenDefault] = React.useState([]);
     const [showActionId, setShowActionId] = useState(-1);
     const contentPage = useContext(PageContentContext);
@@ -106,6 +107,19 @@ const CustomizedGroupTable = (props) => {
             return sum + min;
         }, 0);
     }, [columns]);
+
+    // Include widths for optional expand and checkbox columns to ensure correct overflow behavior
+    const expandColWidth = useMemo(() => {
+        const hasChildren = Array.isArray(dataSource) && dataSource.some((item) => Array.isArray(item.children) && item.children.length > 0);
+        return showExpandCollapse && hasChildren ? 56 : 0; // default icon cell width
+    }, [dataSource, showExpandCollapse]);
+
+    const headerExtraWidth = useMemo(() => {
+        const checkboxWidthNumber = typeof effectiveCheckboxWidth === 'string'
+            ? parseInt(effectiveCheckboxWidth)
+            : Number(effectiveCheckboxWidth || 0);
+        return (isHasCheckbox ? checkboxWidthNumber : 0) + expandColWidth;
+    }, [effectiveCheckboxWidth, isHasCheckbox, expandColWidth]);
 
     // Có ít nhất một dòng đang mở và có children
     const anyOpenChildren = useMemo(() => {
@@ -218,7 +232,9 @@ const CustomizedGroupTable = (props) => {
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
             <TableContainer 
                 component={Paper} 
-                style={{ height: !isLoading && heightTabel }}
+                style={{ 
+                    height: !isLoading && heightTabel,
+                }}
             >
                 <Table
                     className={'table'}

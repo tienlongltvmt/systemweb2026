@@ -1,6 +1,8 @@
 export const PATH_ROUTE = {
-    targetList: '/target-list',    
-    createTarget: '/create-target',
+    planConfig: '/request/plan-config',
+    createPlanConfig: '/request/create-plan-config',
+    targetList: '/request/objective-config',    
+    createTarget: '/request/create-objective-config',
     reportCorporation: '/request/general-corporation',
     reportDepartment: '/request/general-department',
     reportSumaryDepartment: '/request/sumary-by-department',

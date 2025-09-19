@@ -108,12 +108,13 @@ function DatePickerHelper(props) {
                 require ? (
                     !requireSignal ? (
                         <Box className={classes.titleField}>
-                            <Box className={classes.title}>{title}</Box>
+                            <Box style={{ ...styleTitle }} className={classes.title}>{title}</Box>
                             {/* <Box className={classes.require}>Bắt buộc</Box> */}
                         </Box>
                     ) : (
                         <Box display='flex'>
                             <Typography
+                                style={{ ...styleTitle }}
                                 className={
                                     isTitleNotMarginBot
                                         ? classes.titleVerticalNotMargin

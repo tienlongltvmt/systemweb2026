@@ -357,7 +357,9 @@ function WorkRepeat({
                                     handleChangeDate={(e) => handleChangeStartDate(e)}
                                     disabled={isDisable}
                                     maxDate={maxDate}
-                                    textFieldStyle={{ marginTop: 12, minHeight: 40, padding: '7px 0 7px 15px' }}
+                                    isShowIcon={true}
+                                    styleTitle={{ marginBottom: 12 }}
+                                    textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                 />
                             </Box>
                         </Grid>
@@ -382,7 +384,9 @@ function WorkRepeat({
                                     minDate={minDate ? minDate: new Date()}
                                     FormatDateConfig="DD/MM/YYYY"
                                     isTitleNotMarginBot={true}
-                                    textFieldStyle={{ marginTop: 12, minHeight: 40, padding: '7px 0 7px 15px' }}
+                                    isShowIcon={true}
+                                    styleTitle={{ marginBottom: 12 }}
+                                    textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                 />
                             </Box>
                         </Grid>
