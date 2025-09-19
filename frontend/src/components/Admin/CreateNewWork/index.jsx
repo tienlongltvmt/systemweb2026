@@ -844,7 +844,7 @@ const NewWorkComponent = (props) => {
 
     const eleRight = (
         <div style={{ display: 'flex', gap: 12, paddingTop: 0, justifyContent: 'flex-end' }}>
-            <DownloadButton onClick={handleClickDownLoad} />
+            <DownloadButton onClick={handleClickDownLoad} iconStyle={{marginRight: '4px'}}/>
             <PopupImportFile title='Import công việc' />
         </div>
     );
@@ -983,8 +983,8 @@ const NewWorkComponent = (props) => {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Giao việc', path: PATH_ROUTE.createBusiness },
+                { label: 'Giao việc', path: PATH_ROUTE.dashboard },
+                { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
             ])
         );
         return () => {
@@ -1019,13 +1019,9 @@ const NewWorkComponent = (props) => {
             <Box className={classes.containerBox}>
                 <Grid item xs={12} className={classes.headerBox}>
                     <Box className={classes.headerBox1}>
-                        <Box style={{ display: 'flex', width: '420px', 'align-items': 'center' }}>
-                            <Typography className={classes.heading}>{t('giao_viec')}</Typography>
+                        <Box flex={1} style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}>
+                            <Typography className={classes.heading}>{t('tao_moi_giao_viec')}</Typography>
                             <BoxHeader
-                                styleBox={{
-                                    width: '100%',
-                                    lineHeight: 1,
-                                }}
                                 eleType='linkPopOver'
                                 eleLeft={t('su_dung_bieu_mau')}
                                 noPaddingHorizontal
@@ -1033,7 +1029,7 @@ const NewWorkComponent = (props) => {
                                 onCLickLink={handleCloneWork} // todo clone
                             />
                         </Box>
-                        <Box style={{ width: '100%' }}>{eleRight}</Box>
+                        <Box>{eleRight}</Box>
                     </Box>
                 </Grid>
                 <Grid container spacing={3}>
@@ -1090,7 +1086,11 @@ const NewWorkComponent = (props) => {
                                                     marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
-                                                    padding: '4px 0px 7px 15px',
+                                                    padding: '4px 26px 7px 15px',
+                                                }}
+                                                styleLabel={{
+                                                    fontSize: 14,
+                                                    fontWeight: 500,
                                                 }}
                                             />
                                         </Grid>
@@ -1174,11 +1174,17 @@ const NewWorkComponent = (props) => {
                                                 defaultValue={getValues().date_assigned}
                                                 minDate={minDeadline}
                                                 textFieldStyle={{
-                                                    marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
                                                     padding: '4px 0px 7px 15px',
                                                 }}
+                                                styleTitle={{
+                                                    fontSize: 14,
+                                                    fontWeight: 500,
+                                                    color: '#151515',
+                                                    marginBottom: 12
+                                                }}
+                                                isShowIcon={true}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1348,7 +1354,9 @@ const NewWorkComponent = (props) => {
                                                     <DatePickerHelper
                                                         id='bas_from_date'
                                                         require
-                                                        label={t('ngay_bat_dau_cong_viec')}
+                                                        requireSignal
+                                                        isShowIcon={true}
+                                                        title={t('chon_ngay_bat_dau_cong_viec')}
                                                         placeholder={t(
                                                             'chon_ngay_bat_dau_cong_viec'
                                                         )}
@@ -1359,10 +1367,12 @@ const NewWorkComponent = (props) => {
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
                                                         textFieldStyle={{
-                                                            marginTop: 12,
                                                             minHeight: 40,
                                                             height: 40,
                                                             padding: '4px 0px 7px 15px',
+                                                        }}
+                                                        styleTitle={{
+                                                            marginBottom: 12
                                                         }}
                                                     />
                                                 </Grid>
@@ -1388,6 +1398,7 @@ const NewWorkComponent = (props) => {
                                         }
                                         hasInitValue={!_.isEmpty(dataClone?.name_request)}
                                         isProject={isProject}
+                                        
                                     />
                                 </Box>
                             </CollapseTaskComponent>
@@ -1497,6 +1508,7 @@ const NewWorkComponent = (props) => {
                                                                   background: '#ffffff',
                                                                   border: '1px solid #E3E3E3',
                                                               }
+                                                              
                                                     }
                                                     onClick={() => handleImpact(index, item)}
                                                 >

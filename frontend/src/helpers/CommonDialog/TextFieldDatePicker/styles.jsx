@@ -30,7 +30,7 @@ export default makeStyles((theme) => ({
     rootInput: {
         width: '100%',
         height: 40,
-        border: `1px solid ${colors.borderColorInput}`,
+        border: `1px solid ${colors.otherBorderC1}`,
         borderRadius: 10,
         textAlign: 'justify',
         fontFamily: 'inherit',
@@ -39,16 +39,11 @@ export default makeStyles((theme) => ({
         outline: 'none',
         backgroundColor: 'white',
         paddingLeft: 10,
-        '&:hover': {
-            border: `1px solid ${colors.grayDivider}`,
-            borderRadius: 4,
-        },
         '&:focus-within': {
             border: `1px solid ${colors.otherBorderC2} !important`,
         },
         '&::placeholder': {
-            color: '#C0C0C0',
-            fontStyle: 'italic',
+            color: '#7C8694',
         },
     },
     rootInputError: {

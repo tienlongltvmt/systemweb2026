@@ -14,9 +14,9 @@ const styleButtonCommon = {
 };
 
 const titleStyles = {
-  fontSize: '14px',
+  fontSize: '16px',
   paddingBottom: 0,
-  lineHeight: '17px',
+  lineHeight: '1.5',
   ...FONT_CONST,
 };
 export const styles = {
@@ -44,7 +44,7 @@ export const styles = {
     color: colors.blueActive,
     backgroundColor: colors.white,
     border: 'unset',
-    width: 110
+    width: 116
   },
   buttonDeleteProject: {
     ...styleButtonCommon,
