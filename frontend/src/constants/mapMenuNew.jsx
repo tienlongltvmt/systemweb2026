@@ -86,6 +86,7 @@ export const MAP_MENU_KEY = {
     MAGAZINE_HUB: 'MAGAZINE_HUB',
     HOME_PAGE: 'HOME_PAGE',
     CONFIGURATION_KPI: 'CONFIGURATION_KPI', // danh mục KPI
+    CONFIGURATION_CRITERIA_KPI: 'CONFIGURATION_CRITERIA_KPI', // tiêu chí KPI
     CONFIGURATION_EXCOGITATION: 'PLAN', // Kế hoạch
     OBJECTIVE_CONFIG: 'OBJECTIVE_CONFIG', // Mục tiêu
     PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
@@ -216,6 +217,11 @@ export const MAP_MENU_OBJECT = {
         pathRoute: PATH_ROUTE.configurationKPI,
         label: 'Danh mục KPI',
         key: MAP_MENU_KEY.CONFIGURATION_KPI,
+    },
+    [MAP_MENU_KEY.CONFIGURATION_CRITERIA_KPI]: {
+        pathRoute: PATH_ROUTE.configCriteriaKPI,
+        label: 'Tiêu chí KPI',
+        key: MAP_MENU_KEY.CONFIGURATION_CRITERIA_KPI,
     },
     [MAP_MENU_KEY.CONFIGURATION_ASSIGNMENT_RULE]: {
         pathRoute: PATH_ROUTE.mapping,
