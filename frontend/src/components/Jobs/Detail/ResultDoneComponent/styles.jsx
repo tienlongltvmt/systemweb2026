@@ -5,6 +5,7 @@ export default makeStyles((theme) => ({
     root:{
         display:'flex',
         gap:12,
+        marginTop: 12
     },
     boxExpertise:{
         display:'flex',

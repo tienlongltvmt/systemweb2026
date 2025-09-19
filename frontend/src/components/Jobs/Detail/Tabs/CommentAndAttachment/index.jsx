@@ -4,7 +4,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { convertDatetimeToDateMinutes, replaceEnter, toastFail } from '@commons/utils';
 import { colors } from '@constants/colors';
 import { acceptFileUpload } from '@constants/defaultValue';
-import { getAvatarUrl } from '@constants/shared';
+import { convertDateStringToLocal, getAvatarUrl, handlePreviewFile } from '@constants/shared';
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import DialogListFile from '@helpers/DialogListFile';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -40,6 +40,13 @@ import { fileExtensions } from '@helpers/CommonDialog/UploadFileHelper';
 import * as _ from 'lodash';
 import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
 import Button from '@newCommon/Button';
+import iconFile from '@assets/icon/typeFilesDetail/file.svg';
+import iconExcelFile from '@assets/icon/typeFilesDetail/excel.svg';
+import iconDocxFile from '@assets/icon/typeFilesDetail/docx.svg';
+import iconPdfFile from '@assets/icon/typeFilesDetail/pdf.svg';
+import iconPPFile from '@assets/icon/typeFilesDetail/powerpoint.svg';
+import iconGIF from '@assets/icon/typeFilesDetail/gif.svg';
+import moment from 'moment';
 
 const CommentAndAttachComponent = (props) => {
     const { isReload, messages, setIsReloadFiles, isCheckProfilePage, loadingRequestMessages } =
@@ -266,6 +273,23 @@ const CommentAndAttachComponent = (props) => {
     //     dispatch(commentActions.actionGetListDataComment(payload));
     // };
 
+    const handleShowTypeFile = (type) => {
+        switch (type) {
+            case 'xlsx' || 'xls':
+                return iconExcelFile;
+            case 'docx' || 'doc':
+                return iconDocxFile;
+            case 'pdf':
+                return icons.pdfIcon;
+            case 'pptx' || 'ppt':
+                return iconPPFile;
+            case 'gif':
+                return iconGIF;
+            default:
+                return icons.imgIcon;
+        }
+    };
+
     const handleChange = (fielName, content, contentLengt) => {
         handleDataComment('comment', content);
         return setDisable(Boolean(content));
@@ -297,6 +321,25 @@ const CommentAndAttachComponent = (props) => {
             tmpArray.splice(index, 1);
         }
         return handleDataComment('files', tmpArray, true);
+    }
+
+    function handleRemoveList(type) {
+        if (type === 'size') {
+            setlistErrorFiles([]);
+            setDataComment({
+                ...dataComment,
+                errorFiles: [],
+                isCheckfileMax: false,
+            });
+        }
+        if (type === 'type') {
+            setlistfileRejections([]);
+            setDataComment({
+                ...dataComment,
+                fileRejections: [],
+                isCheckTypeFileNotSupported: false,
+            });
+        }
     }
 
     const handleChangeTab = (event, newValue) => {
@@ -352,6 +395,7 @@ const CommentAndAttachComponent = (props) => {
         setOpenPopup(true);
         setCurrentUserListShow(value);
     };
+
     return (
         <>
             {loadingRequestMessages ? (
@@ -448,37 +492,22 @@ const CommentAndAttachComponent = (props) => {
                                 right: -5,
                             }}
                         >
-                            {isReload || isReloadWork || loadingAddTag ? (
-                                <Box
-                                    style={{
-                                        display: 'flex',
-                                    }}
-                                >
-                                    <CircularProgress size={20} color='#949494' />
-                                    <Typography
-                                        style={{
-                                            marginLeft: 10,
-                                        }}
-                                    >
-                                        {t('dang_gui_binh_luan')}
-                                    </Typography>
-                                </Box>
-                            ) : (
-                                <Box
-                                    className={classes?.btnUpComment}
-                                    onClick={() =>
-                                        stateComment?.files?.length > 0
-                                            ? handleClickComment()
-                                            : false
-                                    }
-                                >
-                                    <Button size='small' disabled={!(disable ||
-                                        stateComment?.comment ||
-                                        stateComment?.files?.length > 0)}>
-                                        Bình luận
-                                    </Button>
-                                </Box>
-                            )}
+                            <Box
+                                className={classes?.btnUpComment}
+                                onClick={() =>
+                                    stateComment?.files?.length > 0 || stateComment?.comment
+                                        ? handleClickComment()
+                                        : false
+                                }
+                            >
+                                <Button size='small' disabled={!(disable ||
+                                    stateComment?.comment ||
+                                    stateComment?.files?.length > 0)}>
+                                    {isReload || isReloadWork || loadingAddTag ?
+                                        <CircularProgress size={20} color='#949494' /> :
+                                        'Bình luận'}
+                                </Button>
+                            </Box>
                         </Box>
                     </Box>
                     <Dropzone
@@ -506,7 +535,7 @@ const CommentAndAttachComponent = (props) => {
                                 <>
                                     {isDragActive ? (
                                         <div
-                                            className={`files-drag`}
+                                            className='files-drag'
                                             style={{
                                                 height: isDragActive ? 150 : '100%',
                                                 marginTop: 12,
@@ -565,7 +594,7 @@ const CommentAndAttachComponent = (props) => {
                                     <Box className={classes?.txtMaxFile}>
                                         <PreviewFile
                                             closed={true}
-                                            listItem={listFileRejections}
+                                            listItem={listfileRejections}
                                             customColor='#ffd8d8'
                                         />
                                         <Typography className={classes?.txtUpCommentError}>
@@ -593,12 +622,78 @@ const CommentAndAttachComponent = (props) => {
                                 className={classes.TabsStyles}
                             >
                                 <Tab
-                                    label={t('noi_dung_trao_doi')}
+                                    label={'Nội dung'}
+                                    className={classes.buttonTabStyles}
+                                />
+                                <Tab
+                                    label={'Tệp đính kèm'}
                                     className={classes.buttonTabStyles}
                                 />
                             </Tabs>
                         </Box>
-                        {
+                        {valueTab === 1 ?
+                            messages.flatMap(m => m.attachments).map((item) => {
+                                const typeFile = checkTypeFile(item?.name);
+                                return (
+                                    <Box className={classes.rootFileUpload}>
+                                        <Box className={classes.Icon}>
+                                            <div
+                                                stlye={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}
+                                            >
+                                                <img
+                                                    src={handleShowTypeFile(typeFile)}
+                                                    className={classes.iconFileView}
+                                                />
+                                            </div>
+                                        </Box>
+                                        <Box className={classes.groupNameView}>
+                                            <div style={{ display: 'flex' }}>
+                                                <Typography
+                                                    className={classes.titleFileNameView}
+                                                    style={{ paddingTop: '2px' }}
+                                                >
+                                                    {item?.name ? item?.name : ''}
+                                                </Typography>
+                                                {item?.protected && (
+                                                    <LockIcon style={{ width: '18px' }}></LockIcon>
+                                                )}
+                                            </div>
+                                            <Box className={classes.groupInfo}>
+                                                <Typography className={classes.time}>
+                                                    {item?.create_date
+                                                        ? convertDateStringToLocal(
+                                                            item?.create_date
+                                                        )
+                                                        : moment(Date.now()).format(
+                                                            'DD/MM/YYYY hh:mm'
+                                                        )}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                        <Box className={classes.GroupAction}>
+                                            <img
+                                                src={icons.DownloadGrayFile}
+                                                alt=""
+                                                onClick={() => handleDownloadFile(item?.id)}
+                                                style={{ cursor: 'pointer' }}
+                                            />
+                                            <Button
+                                                size='medium'
+                                                variant='outline'
+                                                onClick={() =>
+                                                    handlePreviewFile(item?.id, typeFile, id)
+                                                }>
+                                                Xem file
+                                            </Button>
+                                        </Box>
+                                    </Box>
+                                );
+                            })
+                            :
                             <div style={{ padding: '8px 0' }}>
                                 {messages?.length > 0 &&
                                     messages.map((item) => {
@@ -660,25 +755,21 @@ const CommentAndAttachComponent = (props) => {
                                                             {item.contract_department_sign}
                                                         </Typography>
                                                         {item?.attachments?.length > 0 && (
-                                                            <Box className={classes.boxDetail}>
-                                                                <img
-                                                                    src={icons.iconFileModal}
-                                                                    alt=''
-                                                                    className={
-                                                                        classes.uploadFileImage
-                                                                    }
-                                                                />
-                                                                <Typography
-                                                                    className={classes.textFile}
-                                                                    onClick={() =>
-                                                                        onClickShowListFile(
-                                                                            item?.attachments
-                                                                        )
-                                                                    }
+                                                            item?.attachments?.map((file) => (
+                                                                <li
+                                                                    className={classes.fileName}
+                                                                    onClick={() => {
+                                                                        const typeFile = checkTypeFile(file?.name || '');
+                                                                        const accpetPreview = ['jpg', 'jpge', 'png', 'pdf'];
+                                                                        return accpetPreview.includes(typeFile)
+                                                                            ? handlePreviewFile(file?.id, typeFile, id)
+                                                                            : handleDownloadFile(file?.id);
+                                                                    }}
+                                                                    style={{ cursor: 'pointer' }}
                                                                 >
-                                                                    {t('xem_file_dinh_kem')}
-                                                                </Typography>
-                                                            </Box>
+                                                                    {file?.name}
+                                                                </li>
+                                                            ))
                                                         )}
                                                     </Box>
                                                 </Box>
@@ -706,7 +797,7 @@ const CommentAndAttachComponent = (props) => {
                             isPreview={true}
                         />
                     </Box>
-                </React.Fragment>
+                </React.Fragment >
             )}
         </>
     );
