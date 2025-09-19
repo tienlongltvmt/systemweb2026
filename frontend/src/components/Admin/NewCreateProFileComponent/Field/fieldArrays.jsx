@@ -33,6 +33,7 @@ const FieldArrays = (props) => {
         budget_advance: '',
         budget_result: '',
         advance_amount: 0,
+        amount_fund: 0,
     };
 
     return (

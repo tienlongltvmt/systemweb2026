@@ -3,15 +3,17 @@ const validate = Yup.object().shape({
     service_id: Yup.object().typeError('chon_nhom_chuc_nang').required('chon_nhom_chuc_nang'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
+    document_type_id: Yup.object().typeError('loai_ho_so_place').required('loai_ho_so_place'),
+
     // partner_department_id: Yup.object()
     //   .typeError('Chọn phòng ban chủ trì')
     //   .required('Chọn  phòng ban chủ trì'),
     is_fund: Yup.boolean(),
-    short_name: Yup.mixed().when('is_fund', {
-        is: true,
-        then: Yup.string().max(50, 'Nhập nội dung trình (50 ký tự, đồng bộ SAP)'),
-        otherwise: Yup.string().nullable(true),
-    }),
+    // short_name: Yup.mixed().when('is_fund', {
+    //     is: true,
+    //     then: Yup.string().max(50, 'Nhập nội dung trình (50 ký tự, đồng bộ SAP)'),
+    //     otherwise: Yup.string().nullable(true),
+    // }),
     name_request: Yup.string()
         .required('nhap_tieu_de')
         .typeError('nhap_tieu_de')
@@ -130,11 +132,20 @@ const validate = Yup.object().shape({
 
     pre_tax_value: Yup.mixed().when('collapseGiaTri', {
         is: true,
-        then: Yup.string().required('gia_tri_truoc_thue_place'),
+        then: Yup.mixed()
+            .required('gia_tri_truoc_thue_place')
+            .test('not-empty-or-zero', 'Nhập giá trị trước thuế', (value) => {
+                return value !== '' && value !== 0 && value !== '0';
+            }),
     }),
+
     after_tax_value: Yup.mixed().when('collapseGiaTri', {
         is: true,
-        then: Yup.string().required('gia_tri_sau_thue_place'),
+        then: Yup.mixed()
+            .required('gia_tri_sau_thue_place')
+            .test('not-empty-or-zero', 'Nhập giá trị sau thuế', (value) => {
+                return value !== '' && value !== 0 && value !== '0';
+            }),
     }),
 
     fund_reason_id1: Yup.mixed().when('collapseNganSach', {
@@ -146,6 +157,13 @@ const validate = Yup.object().shape({
                 'chon_ly_do_trinh_ngan_sach',
                 (val) => val && Object.keys(val).length > 0
             ),
+    }),
+
+    short_name: Yup.mixed().when('collapseNganSach', {
+        is: true,
+        then: Yup.object()
+            .nullable()
+            .test('not-empty', 'nhap_noi_dung', (val) => val && Object.keys(val).length > 0),
     }),
 
     budget_lines: Yup.array().when('collapseNganSach', {
@@ -168,7 +186,28 @@ const validate = Yup.object().shape({
                                 'chon_nhom_phi',
                                 (val) => val && Object.keys(val).length > 0
                             ),
-                        amount_fund: Yup.string().required('gia_tri_ngan_sach'),
+                        cost_department_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_nguon',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+                        department_pay_id: Yup.object()
+                            .nullable()
+                            .test(
+                                'not-empty',
+                                'chon_don_vi_chiu_phi',
+                                (val) => val && Object.keys(val).length > 0
+                            ),
+
+                        amount_fund: Yup.string().test(
+                            'not-empty-or-zero',
+                            'Nhập giá trị ngân sách',
+                            (value) => {
+                                return value !== '' && value !== 0 && value !== '0';
+                            }
+                        ),
                     })
                 )
                 .min(1, 'Cần ít nhất một dòng ngân sách'),
