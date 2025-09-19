@@ -754,7 +754,7 @@ const ProfileInfomation = (props) => {
                                     placeholder={t('chon_loai_cong_viec')}
                                     label={t('loai_cong_viec')}
                                     control={control}
-                                    readOnly={getValues('type_id')?.value ? false : true}
+                                    // readOnly={getValues('type_id')?.value ? false : true}
                                     handleChange={(event) =>
                                         handleChangeFilterProfile('category_id', event)
                                     }
@@ -819,7 +819,7 @@ const ProfileInfomation = (props) => {
                         <Grid md={4} xs={12}>
                             <Box className={classes.boxSelect}>
                                 <SelectFieldDefault
-                                    // require
+                                    require
                                     placeholder={t('loai_ho_so_place')}
                                     label={t('loai_ho_so')}
                                     control={control}
@@ -850,6 +850,8 @@ const ProfileInfomation = (props) => {
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 setValue={setValue}
                                 state={state}
+                                title={t('phong_ban_yeu_cau')}
+                                placeHolder={t('chon_phong_ban_yeu_cau')}
                             />
                         </Grid>
 

@@ -471,7 +471,9 @@ const Submit = (props) => {
                     )}
                 </Grid> */}
                     <Grid xs={12} className={classes.gridGroup}>
-                        <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
+                        <Typography className={classes.title}>
+                            {t('phan_loai_thong_tin')}
+                        </Typography>
                         <Box className={classes.group}>
                             {listImpactCovert?.length > 0 &&
                                 listImpactCovert.map((item, index) => {

@@ -479,20 +479,17 @@ function NewCreateProFile(props) {
     };
     const styleCustomOutlineNoId = {
         button: {
-            padding: '10px 16px !important',
             border: 'none',
             outline: 'none',
             width: 120,
             height: 36,
             marginLeft: 0,
-            background: '#F9D4CC',
-            borderRadius: '10px',
         },
         title: {
-            color: '#EB5757',
-            fontWeight: 500,
+            color: '#005FAF',
+            fontWeight: 600,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
         },
     };
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
@@ -563,20 +560,39 @@ function NewCreateProFile(props) {
 
     const styleCustomStartRequest = {
         button: {
-            padding: '10px 16px !important',
-            border: 'none',
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
             outline: 'none',
-            width: 120,
+            maxWidth: 124,
             height: 36,
             marginLeft: 0,
-            background: '#DCDCDC',
-            borderRadius: '10px',
+            background: '#FFF',
+            borderRadius: '50px',
         },
         title: {
-            color: '#343434',
+            color: '#005FAF',
             fontWeight: 500,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
+        },
+    };
+
+    const styleCustomSaveAndSend = {
+        button: {
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
+            outline: 'none',
+            maxWidth: 124,
+            height: 36,
+            marginLeft: 0,
+            background: '#005FAF',
+            borderRadius: '50px',
+        },
+        title: {
+            color: '#FFF;',
+            fontWeight: 500,
+            fontSize: 14,
+            lineHeight: '24px',
         },
     };
     // check ẩn hiện button cancel
@@ -782,10 +798,11 @@ function NewCreateProFile(props) {
                 />
                 <ButtonAccept
                     title={t('luu_va_gui')}
-                    styleCustom={styleCustom}
+                    styleCustom={styleCustomSaveAndSend}
                     type='submit'
                     onClick={() => setValue('start', 'start')}
                 />
+                {/* <ButtonCommon children={t('luu_va_gui')}  /> */}
             </>
         );
     };
@@ -1300,7 +1317,7 @@ function NewCreateProFile(props) {
                             flex={{ xs: '1 1 100%', md: '0 0 68%' }}
                             className={`${classes.root} zone-content`}
                         >
-                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, marginTop: 30 }}>
                                 <CollapseTaskComponent
                                     title={renderTitleCollapse()}
                                     defaultShow={true}

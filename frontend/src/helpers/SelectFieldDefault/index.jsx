@@ -260,7 +260,7 @@ function SelectFieldDefault(props) {
                     components={{
                         MenuList: SelectMenuButton,
                         Option,
-                        ...(hideClearIndicator ? { ClearIndicator: () => null } : {})
+                        ...(hideClearIndicator ? { ClearIndicator: () => null } : {}),
                     }}
                     // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
                     // defaultMenuIsOpen={true}

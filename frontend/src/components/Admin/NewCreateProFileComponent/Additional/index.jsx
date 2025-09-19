@@ -13,7 +13,15 @@ import { useTranslation } from 'react-i18next';
 function Additional(props) {
     const { t } = useTranslation();
     const classes = useStyles();
-    const { control, handleChangeFilterProfile, isSearching, setValue, fullWidth = false } = props;
+    const {
+        control,
+        handleChangeFilterProfile,
+        isSearching,
+        setValue,
+        fullWidth = false,
+        title = t('phong_ban_trinh'),
+        placeHolder = t('chon_phong_ban_trinh'),
+    } = props;
     const processWork = useSelector((state) => state?.work?.dataWorkDetail);
     const dataSearch = useSelector((state) => state.search.dataSearch);
     const statusSearch = useSelector((state) => state.search.status);
@@ -56,8 +64,8 @@ function Additional(props) {
         <Box className={classes.boxSelect}>
             <SelectFieldDefault
                 readOnly={true}
-                label={t('phong_ban_trinh')}
-                placeholder={t('chon_phong_ban_trinh')}
+                label={title}
+                placeholder={placeHolder}
                 handleChange={(event) => handleChangeFilterProfile('partner_department_id1', event)}
                 isSearching={isSearching}
                 control={control}
