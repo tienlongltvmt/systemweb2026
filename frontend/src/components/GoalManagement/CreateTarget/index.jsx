@@ -20,6 +20,8 @@ import { getRequestTypesForObjective, createObjective } from '@services/actions/
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function CreateTarget() {
     const dispatch = useDispatch();
@@ -85,6 +87,19 @@ export default function CreateTarget() {
         };
         dispatch(getRequestTypesForObjective(params));
     }, [dispatch]);
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+            { label: 'Khai báo', path: PATH_ROUTE.createTarget }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     // Auto create objective when arriving from CREATE flow
     useEffect(() => {
