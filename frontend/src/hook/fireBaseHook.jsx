@@ -9,23 +9,27 @@ export default function fireBaseHook() {
 
     React.useEffect(() => {
         if (!isIOS) {
-            const messaging = firebase.messaging();
+            try {
+                const messaging = firebase.messaging();
 
-            messaging.onMessage((payload) => {
-                if (payload) {
-                    setNumberNoti(number + 1);
-                    setNumber(number + 1);
-                    const NotiTemp = {};
-                    const ListTemp = getListNoti() || [];
-                    NotiTemp.text = payload.notification.title;
-                    NotiTemp.actions = payload.notification.body;
-                    if (NotiTemp) {
-                        ListTemp.push(NotiTemp);
-                        setListNoti(ListTemp);
+                messaging.onMessage((payload) => {
+                    if (payload) {
+                        setNumberNoti(number + 1);
+                        setNumber(number + 1);
+                        const NotiTemp = {};
+                        const ListTemp = getListNoti() || [];
+                        NotiTemp.text = payload.notification.title;
+                        NotiTemp.actions = payload.notification.body;
+                        if (NotiTemp) {
+                            ListTemp.push(NotiTemp);
+                            setListNoti(ListTemp);
+                        }
+                        toastNoti(payload);
                     }
-                    toastNoti(payload);
-                }
-            });
+                });
+            } catch (error) {
+                console.error(error);
+            }
         }
     });
     return;
