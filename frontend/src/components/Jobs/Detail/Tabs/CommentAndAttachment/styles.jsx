@@ -8,7 +8,7 @@ export default makeStyles((theme) => ({
         height:'100%'
     },
     tabStyles:{
-        width: "100%",
+        width: '100%',
     },
     TabsStyles:{
         backgroundColor: 'FBFBFB',
@@ -16,8 +16,8 @@ export default makeStyles((theme) => ({
         width: 'auto',
         padding: 0,
         color: 'black',
-        marginBottom:"0 !important",
-        borderBottom: "1px solid #DCDCDC",
+        marginBottom:'0 !important',
+        borderBottom: '1px solid #DCDCDC',
         '& .MuiTabs-indicator':{
             height: 2,
             backgroundColor: '#007FFF',
@@ -25,7 +25,7 @@ export default makeStyles((theme) => ({
         '& .MuiTab-textColorInherit.Mui-selected':{
             color:'#007FFF',
             background:'#F9F1DA',
-            borderBottom: "4px solid #007FFF",
+            borderBottom: '4px solid #007FFF',
         },
     },
     buttonTabStyles:{
@@ -136,8 +136,8 @@ export default makeStyles((theme) => ({
     },
     boxComment:{
         marginTop: 15,
-        background: "#FFFFFF",
-        border: "1px solid #C3C3C3",
+        background: '#FFFFFF',
+        border: '1px solid #C3C3C3',
         borderRadius: 10,
 
     },
@@ -232,16 +232,16 @@ export default makeStyles((theme) => ({
         
     },
     boxItemComment:{
-        padding: "8px 16px",
+        padding: '8px 16px',
         gap: 4,
-        background:" #FFFFFF",
-        boxShadow: "0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)",
+        background:' #FFFFFF',
+        boxShadow: '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
         borderRadius: 10,
-        width:"100%",
-        overflow: "hidden",
+        width:'100%',
+        overflow: 'hidden',
     },
     divReply:{
-        display: "flex",
+        display: 'flex',
         gap:12,
         marginTop: 8,
         marginLeft:48,        
@@ -249,25 +249,25 @@ export default makeStyles((theme) => ({
     reply:{
         fontWeight: 500,
         fontSize: 12,
-        lineHeight: "14px",
-        color: "#505050",
-        cursor: "pointer",
+        lineHeight: '14px',
+        color: '#505050',
+        cursor: 'pointer',
     },
     timeReply :{
         fontWeight: 400,
         fontSize: 12,
-        lineHeight: "14px",
-        color: "#7E7E7E",
+        lineHeight: '14px',
+        color: '#7E7E7E',
     },
     richTextDiv:{
-        wordBreak: "break-word",
+        wordBreak: 'break-word',
     },
     divTag:{
         display:'flex',
         justifyContent:'space-between'
     },
     titleComment:{
-        color: "#343434",
+        color: '#343434',
         fontSize: 14,
         fontWeight: 400,
     },
@@ -286,16 +286,16 @@ export default makeStyles((theme) => ({
         paddingTop:'5px'
     },
     avatarFollower:{
-        border: "1px solid #FFFFFF",
+        border: '1px solid #FFFFFF',
         borderRadius:'50%',
     },
     userFollowerFisrt:{
         position:'relative',
-        border: "1px solid black",
+        border: '1px solid black',
         borderRadius:'50%',
         width:36,
         height:36,
-        background: "white",
+        background: 'white',
         bottom:0,
         display:'flex',
         alignItems:'center',
@@ -303,17 +303,17 @@ export default makeStyles((theme) => ({
         cursor:'pointer',
     },
     textCount:{
-        fontWeight: "600",
-        fontSize: "10px",
-        lineHeight: "14px",
-        color: "black",
+        fontWeight: '600',
+        fontSize: '10px',
+        lineHeight: '14px',
+        color: 'black',
     },
     TextDropList:{
-        fontStyle: "normal;",
-        fontWeight: "400",
-        fontSize: "12px;",
-        lineHeight: "14px;",
-        color: "#F29D41"
+        fontStyle: 'normal;',
+        fontWeight: '400',
+        fontSize: '12px;',
+        lineHeight: '14px;',
+        color: '#F29D41'
     },
     boxShowTag:{
         display:'flex',
@@ -323,5 +323,16 @@ export default makeStyles((theme) => ({
         display:'flex',
         gap:12,
         alignItems:'center',
+    },
+    progress: {
+      background: 'linear-gradient(90deg, #006CC7 0%, #57B1FF 100%)',
+      minHeight: 4,
+      borderRadius: 9999,
+      width: '100%',
+    },
+    iconFile: {
+      padding: 10,
+      background: '#F6F6F6',
+      borderRadius: '50%',
     }
 }));

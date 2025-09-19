@@ -11,7 +11,8 @@ import {
     API_SEARCH_TARGET_TREE,
     API_SUBMIT_TARGET,
     API_GET_TARGET_YEAR_BY_REQUEST_TYPE,
-    API_CREATE_OBJECTIVE
+    API_GET_CHILD_TARGET,
+    API_CREATE_OBJECTIVE,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -43,6 +44,10 @@ export const getDetailTargetApi = (data) => {
 //DELETE TARGET
 export const deleteTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_DELETE_TARGET_LIST, data);
+};
+// API_GET_CHILD_TARGET
+export const getChildTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_CHILD_TARGET, data);
 };
 
 export const applyWithMonthApi = (data) => {

@@ -13,6 +13,7 @@ import { toastFail } from '@commons/utils';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import TextField from '@newCommon/TextField';
 const AddTagDialog = (props) => {
     const classes = useStyles();
     const { typeDialog, openDialog, closeDialog, setSelectUserShow, selectUserShow, id } = props;
@@ -208,18 +209,26 @@ const AddTagDialog = (props) => {
             showUpload={false}
             handleAction={handleAddTag}
             isNotSubmit={true}
-            titleButtonLeft={t('huy_bo')}
+            titleButtonLeft={'Đóng'}
             titleButtonRight={t('luu')}
             title={t('gan_the')}
             ref={ref}
             btnLeft={true}
             defaultWidthHeight={defaultWidthHeight}
             isNotScroll={true}
-            showIconClose={false}
         >
             <div className={classes.rootInvite}>
                 <Box className={classes.boxMargin}>
-                    <InputSearchComponent
+                <TextField
+                        label={''}
+                        showSearchIcon={true}
+                        placeholder={'Nhập tên người theo dõi'}
+                        onChange={_.debounce(hanldeSearchUser, 100)}
+                        value={dataSearch?.data?.params?.keyword || ''}
+                        customWidth={'100%'}
+                        height={40}
+                    />
+                    {/* <InputSearchComponent
                         widthCustom={'100%'}
                         placeholder={t('nhap_noi_dung_tim_kiem')}
                         onChangeSearch={_.debounce(hanldeSearchUser, 100)}
@@ -236,7 +245,7 @@ const AddTagDialog = (props) => {
                                 },
                             });
                         }}
-                    />
+                    /> */}
                 </Box>
                 <Box className={classes.boxUserChoose}>
                     <Typography className={classes.textLeft}>{t('toi')} :</Typography>
