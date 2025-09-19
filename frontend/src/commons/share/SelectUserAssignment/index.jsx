@@ -12,7 +12,7 @@ import { useLocation } from 'react-router';
 import { makeStyles } from '@material-ui/core/styles';
 
 const useParentStyles = makeStyles(() => ({
-    label: { fontSize: 16 },
+    label: { fontSize: 14 },
 }));
 
 const SelectUserAssignment = (props, ref) => {

@@ -2,7 +2,7 @@ nav {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 12px;
+  gap: 40px;
   overflow-x: auto; /* chỉ scroll ngang, không che ::after */
 }
 
@@ -10,7 +10,7 @@ nav {
   cursor: pointer;
   position: relative;
   display: inline-block;
-  padding: 2px 16px 6px 0; /* sát trái, 6px dưới để chứa gạch */
+  padding: 2px 0px 6px 0; /* sát trái, 6px dưới để chứa gạch */
   font-size: 20px;
   font-weight: 500;
   color: #7E7E7E;

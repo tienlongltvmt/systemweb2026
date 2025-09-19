@@ -104,7 +104,7 @@ export default makeStyles((theme) => ({
             fontSize: 16,
             fontWeight: 600,
             lineHeight: '24px',
-            color: '#000000',
+            color: '#151515',
         },
     },
     contentInput: {
@@ -230,12 +230,9 @@ export default makeStyles((theme) => ({
     
     heading: {
         fontWeight: 600,
-        color: '#000000',
+        color: '#151515',
         fontSize: 24,
-        maxWidth: '108px',
-        width: '100%',
-        lineGeight: '120%',
-        marginRight: 40
+        lineHeight: '1.5',
     },
     headerBox1: {
         display: 'flex',
