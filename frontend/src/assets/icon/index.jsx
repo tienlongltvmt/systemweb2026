@@ -367,10 +367,14 @@ import addTag from '@assets/icon/addTag.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
 import bigNoti from '@assets/icon/big-noti.svg';
+import uncheckedIconRadio from '@assets/icon/uncheckedIconRadio.svg';
+import checkedIconRadio from '@assets/icon/checkedIconRadio.svg';
 
 const icons = {
     deleteDisable,
     editDisable,
+    uncheckedIconRadio,
+    checkedIconRadio,
     DownloadMinimalistic,
     shieldKeyhole,
     iconPrinter,

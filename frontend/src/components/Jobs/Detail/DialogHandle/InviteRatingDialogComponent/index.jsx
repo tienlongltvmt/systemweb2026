@@ -13,10 +13,12 @@ import { actionCrudRequest } from '@services/actions/common';
 import { commonApi } from '@services/apis/common';
 import * as commonActions from '@actions/common';
 import { toastFail, toastSuccess } from '@commons/utils';
+import TextField from '@newCommon/TextField';
+import CommonDialog from '@newCommon/Dialog';
 
 const InviteRatingDialogComponent = (props) => {
     const classes = useStyles();
-    const { typeDialog, openDialog, closeDialog, id ,setIsLoading } = props;
+    const { typeDialog, openDialog, closeDialog, id, setIsLoading } = props;
     const dispatch = useDispatch();
     const userInfoAruze = getUserInfoAruze();
     const statusCommon = useSelector((state) => state.common.status);
@@ -41,7 +43,7 @@ const InviteRatingDialogComponent = (props) => {
 
     const [dataSearch, setDataSearch] = useState(defaultValueSearch);
     const handleInviteRating = () => {
-        if (selectUser.length <= 0){
+        if (selectUser.length <= 0) {
             return setError('Vui lòng chọn người mời đánh giá');
         }
         setError('');
@@ -53,27 +55,28 @@ const InviteRatingDialogComponent = (props) => {
             },
         };
         closeDialog();
-        setIsLoading && setIsLoading(true)
-        commonApi({ data: payload,
+        setIsLoading && setIsLoading(true);
+        commonApi({
+            data: payload,
             key: 'request.request',
             method: 'create_rating_invitation',
         }
         ).then(response => {
-            const { RESULT = '' ,MESSAGE ='',DATA={}} = response?.data?.result
-            console.log(response,'response');
-            if(RESULT === 'SUCCESS'){
-                toastSuccess(DATA?.message || 'Mời đánh giá thành công')
+            const { RESULT = '', MESSAGE = '', DATA = {} } = response?.data?.result;
+            console.log(response, 'response');
+            if (RESULT === 'SUCCESS') {
+                toastSuccess(DATA?.message || 'Mời đánh giá thành công');
 
-            }else{
-                toastFail(MESSAGE ? MESSAGE :'Đã có lỗi xảy ra khi mời đánh giá')
+            } else {
+                toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi mời đánh giá');
             }
         }).catch(error => {
-            toastFail('Đã có lỗi xảy ra khi mời đánh giá')
-            console.error(error,'<<<<<----error')
-        }).finally(()=>{
-            closeDialog(true)
-            setIsLoading && setIsLoading(false)
-        })
+            toastFail('Đã có lỗi xảy ra khi mời đánh giá');
+            console.error(error, '<<<<<----error');
+        }).finally(() => {
+            closeDialog(true);
+            setIsLoading && setIsLoading(false);
+        });
     };
     const ref = useRef();
     // call data // comment duplicate call
@@ -125,16 +128,16 @@ const InviteRatingDialogComponent = (props) => {
             const postion = selectUser.findIndex((i) => +i.id === +value);
             list.splice(postion, 1);
         } else {
-            const data = dataShow.find(i=> i.id === parseInt(value))
+            const data = dataShow.find(i => i.id === parseInt(value));
             list.push(data);
         }
         setSelectUser(list);
     };
 
-   
+
 
     const hanldeSearchUser = (value) => {
-        setError('')
+        setError('');
         if (!_.isEmpty(String(value))) {
             setIsSearching(true);
             setDataSearch({
@@ -158,74 +161,102 @@ const InviteRatingDialogComponent = (props) => {
     const dataShow = userList?.length > 0 ? userList : listUserDefault;
 
     const showNameUser = (data = []) => {
-        const MAX_LENGTH = 4
-        if(data?.length <= 0) return ''
-        if(data?.length <= MAX_LENGTH){
-           return  data.map(i => i?.name ).join(', ')
+        const MAX_LENGTH = 4;
+        if (data?.length <= 0) return '';
+        if (data?.length <= MAX_LENGTH) {
+            return data.map(i => i?.name).join(', ');
         }
-        if(data?.length > MAX_LENGTH){
-           return  `${data.map(i => i?.name ).splice(0,4).join(', ')}, (+${data.length - MAX_LENGTH })`
+        if (data?.length > MAX_LENGTH) {
+            return `${data.map(i => i?.name).splice(0, 4).join(', ')}, (+${data.length - MAX_LENGTH})`;
         }
-    }
+    };
     return (
-        <DialogActionComponent
-            typeDialog={typeDialog}
-            openDialog={openDialog}
-            closeDialog={closeDialog}
-            showUpload={false}
-            handleAction={handleInviteRating}
-            isNotSubmit={true}
-            titleButtonRight="Mời đánh giá"
-            title={`Mời đánh giá`}
-            ref={ref}
-            btnLeft={false}
-            defaultWidthHeight={defaultWidthHeight}
+        <CommonDialog
+            open={openDialog}
+            onClose={closeDialog}
+            nameDialog='Mời đánh giá công việc'
+            title=''
+            maxWidth='sm'
+            paddingTitle='24px 24px 16px 24px'
+            contentPadding='16px 28px'
+            actionsPadding='0 24px 20px 24px'
+            primaryButton={{
+                text: 'Mời đánh giá',
+                variant: 'contained',
+                onClick: handleInviteRating,
+                width: '180px',
+            }}
+            secondaryButton={{
+                text: 'Hủy',
+                variant: 'outlined',
+                onClick: closeDialog,
+                width: '180px',
+            }}
         >
             <div className={classes.rootInvite}>
-              
+
                 <Box className={classes.boxMargin}>
-                    <InputSearchComponent
-                        widthCustom={'100%'}
-                        placeholder="Nhập nội dung tìm kiếm"
-                        onChangeSearch={_.debounce(hanldeSearchUser, 100)}
+                    <TextField
+                        label={''}
+                        showSearchIcon={true}
+                        placeholder="Tên hoặc mã nhân viên"
+                        onChange={_.debounce(hanldeSearchUser, 100)}
+                        value={dataSearch?.data?.params?.keyword || ''}
+                        customWidth={'100%'}
+                        height={44}
                     />
                 </Box>
-                <Box className={classes.boxUserChoose}>
+                {/* <Box className={classes.boxUserChoose}>
                     <Typography className={classes.textLeft}>Tới :</Typography>
                     <Typography className={classes.textRight}>
                         {
                             showNameUser(selectUser)
                         }
                     </Typography>
-                </Box>
-              {
-                  dataSearch.data.params.keyword !== '' && userList.length <= 0 ? 
-                    <Box className={classes.listStaffSearch}>
-                        Không tìm thấy kết quả
-                    </Box>
-                  : 
-                  <Box className={classes.listStaff}>
-                  {error && (
-                      <Box style={{ textAlign: 'center' }}>
-                          <FormHelperText className={classes.textErrorForm}>
-                              {error}
-                          </FormHelperText>
-                      </Box>
-                  )}
-                  {dataShow?.length > 0 &&
-                      dataShow.map((item) => {
-                          return (
-                              <StaffForm
-                                  {...item}
-                                  handleChooseUser={handleChooseUser}
-                                  selectUser={selectUser.map(i => String(i?.id))}
-                              />
-                          );
-                      })}
-                </Box>
-              }
+                </Box> */}
+                {
+                    dataSearch.data.params.keyword !== '' && userList.length <= 0 ?
+                        <Box className={classes.listStaffSearch}>
+                            Không tìm thấy kết quả
+                        </Box>
+                        :
+                        <Box className={classes.listStaff}>
+                            {error && (
+                                <Box style={{ textAlign: 'center' }}>
+                                    <FormHelperText className={classes.textErrorForm}>
+                                        {error}
+                                    </FormHelperText>
+                                </Box>
+                            )}
+                            {dataShow?.length > 0 &&
+                                dataShow.map((item) => {
+                                    return (
+                                        <StaffForm
+                                            {...item}
+                                            handleChooseUser={handleChooseUser}
+                                            selectUser={selectUser.map(i => String(i?.id))}
+                                        />
+                                    );
+                                })}
+                        </Box>
+                }
             </div>
-        </DialogActionComponent>
+        </CommonDialog>
+        // <DialogActionComponent
+        //     typeDialog={typeDialog}
+        //     openDialog={openDialog}
+        //     closeDialog={closeDialog}
+        //     showUpload={false}
+        //     handleAction={handleInviteRating}
+        //     isNotSubmit={true}
+        //     titleButtonRight="Mời đánh giá"
+        //     title={'Mời đánh giá công việc'}
+        //     ref={ref}
+        //     btnLeft={false}
+        //     defaultWidthHeight={defaultWidthHeight}
+        // >
+
+        // </DialogActionComponent>
     );
 };
 
