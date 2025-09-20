@@ -28,6 +28,7 @@ class KpiObjectiveYearMonthItem(models.Model):
                                         ('11', _('Tháng 11')),
                                         ('12', _('Tháng 12')), ],
                              string=_('Tháng'), required=True)
+    plan_item_ids = fields.One2many('kpi.plan.month.item', 'objective_month_item_id')
 
     # điều kiện sửa/xóa: Mục tiêu ở trạng thái nháp + ko phải ở quá khứ
     def check_editable(self):

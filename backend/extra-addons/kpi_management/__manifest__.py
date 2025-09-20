@@ -20,6 +20,7 @@
         'data/menus.xml',
         'views/kpi_masterdata.xml',
         'views/kpi_objective.xml',
+        'views/kpi_plan.xml',
     ],
     'installable': True,
     'auto_install': False,

@@ -9,3 +9,6 @@ from . import kpi_objective_year_month_main
 from . import kpi_objective_year_month_item
 from . import request_request
 from . import request_type
+from . import kpi_plan_month_main
+from . import kpi_plan_month_item
+from . import kpi_plan_month_item_target_kpi

@@ -4,7 +4,6 @@ from odoo import fields, models, api, _
 from odoo.exceptions import ValidationError
 import xlsxwriter
 from io import BytesIO
-import json
 import base64
 
 
@@ -662,7 +661,10 @@ class KpiObjectiveYearMain(models.Model):
         return f"MT.{str(year)[-2:]}.{department_code}.{str(index).zfill(3)}"
 
     def _generate_objective_month_item_code(self, year, month, index):
-        return f"MT.{str(year)[-2:]}.{month}.{str(index).zfill(3)}"
+        if month in [10, 11, 12, '10', '11', '12']:
+            return f"MT.{str(year)[-2:]}.{month}.{str(index).zfill(3)}"
+        else:
+            return f"MT.{str(year)[-2:]}.0{month}.{str(index).zfill(3)}"
 
     def _validate_objective_record(self, obj: dict) -> None:
         if not obj['year'] or obj['year'] < fields.Date.today().year:
