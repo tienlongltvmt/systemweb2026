@@ -141,9 +141,8 @@ class KpiPlanMonthMain(models.Model):
             objective_request = []
             for line in item.plan_item_ids:
                 objective_request.append({
-                    'id': line.request.id or 0,
-                    'name': line.request.name or '',
-                    'code': line.request.code or '',
+                    'id': line.request_id.id or 0,
+                    'name': line.request_id.name or '',
                 })
             item_data = {
                 'id': item.id,
