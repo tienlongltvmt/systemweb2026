@@ -1,31 +1,27 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <record id="res_permissions_kpi_user" model="res.permissions">
+        <record id="res_permissions_kpi_masterdata_user" model="res.permissions">
             <field name="name">KPI: Quyền xem dữ liệu</field>
             <field name="code">KPI_USER</field>
         </record>
-        <record id="res_permissions_kpi_setting" model="res.permissions">
+        <record id="res_permissions_kpi_masterdata_setting" model="res.permissions">
             <field name="name">KPI: Quyền cấu hình dữ liệu</field>
             <field name="code">KPI_MANAGER</field>
         </record>
-        <record id="res_permissions_objective_user" model="res.permissions">
+        <record id="res_permissions_kpi_objective_user" model="res.permissions">
             <field name="name">Mục tiêu: Quyền xem dữ liệu</field>
             <field name="code">OBJECTIVE_USER</field>
         </record>
-        <record id="res_permissions_objective_setting" model="res.permissions">
+        <record id="res_permissions_kpi_objective_setting" model="res.permissions">
             <field name="name">Mục tiêu: Quyền cấu hình dữ liệu</field>
             <field name="code">OBJECTIVE_CONFIG</field>
         </record>
-        <record id="res_permissions_objective_admin" model="res.permissions">
-            <field name="name">Mục tiêu: Quyền quản trị</field>
-            <field name="code">OBJECTIVE_ADMIN</field>
-        </record>
-        <record id="res_permissions_planning_user" model="res.permissions">
+        <record id="res_permissions_kpi_plan_user" model="res.permissions">
             <field name="name">Kế hoạch: Quyền xem dữ liệu</field>
             <field name="code">PLANNING_USER</field>
         </record>
-        <record id="res_permissions_planning_setting" model="res.permissions">
+        <record id="res_permissions_kpi_plan_setting" model="res.permissions">
             <field name="name">Kế hoạch: Quyền cấu hình dữ liệu</field>
             <field name="code">PLANNING_CONFIG</field>
         </record>
