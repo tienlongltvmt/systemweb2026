@@ -21,6 +21,7 @@
         'views/kpi_masterdata.xml',
         'views/kpi_objective.xml',
         'views/kpi_plan.xml',
+        'views/kpi_assign.xml',
     ],
     'installable': True,
     'auto_install': False,

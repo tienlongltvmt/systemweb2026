@@ -9,7 +9,7 @@ import base64
 
 class KpiPlanMonthMain(models.Model):
     _name = 'kpi.plan.month.main'
-    _rec_name = 'kpi_objective_month_main_id'
+    _rec_name = 'version'
     _description = 'Kế hoạch tháng'
 
     kpi_objective_month_main_id = fields.Many2one(
@@ -96,7 +96,8 @@ class KpiPlanMonthMain(models.Model):
         department_id = data.get('department_id', False)
         if not year or not month or not department_id:
             raise ValidationError('Thiếu dữ liệu!')
-        # tìm kế hoạch tháng
+        self._validate_record_by_time(year, month)
+        # tìm mục tiêu tháng
         objective_month_main = self.env['kpi.objective.year.month.main'].search(
             [('month', '=', str(month)),
              ('kpi_objective_year_main_id.year', '=', year),
@@ -143,6 +144,8 @@ class KpiPlanMonthMain(models.Model):
                 objective_request.append({
                     'id': line.request_id.id or 0,
                     'name': line.request_id.name or '',
+                    'execution_start_date': line.request_id.execution_start_date or '',
+                    'execution_end_date': line.request_id.execution_end_date or '',
                 })
             item_data = {
                 'id': item.id,
@@ -366,7 +369,7 @@ class KpiPlanMonthMain(models.Model):
                     self.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '')
 
         sheet.write(3, 2, 'Version')
-        sheet.write(3, 4, self.version or '')
+        sheet.write(3, 3, self.version or '')
 
         period = f"{self.kpi_objective_month_main_id.month}/{self.kpi_objective_month_main_id.kpi_objective_year_main_id.year}"
         sheet.write(2, 5, 'Kỳ khai báo')
@@ -512,3 +515,10 @@ class KpiPlanMonthMain(models.Model):
             return f"KH.{str(year)[-2:]}{month}.{department_code}.{str(index).zfill(3)}"
         else:
             return f"KH.{str(year)[-2:]}0{month}.{department_code}.{str(index).zfill(3)}"
+
+    def _validate_record_by_time(self, year, month):
+        current_month = fields.Date.today().month
+        current_year = fields.Date.today().year
+        if year < current_year or (
+                year == current_year and int(month) < current_month):
+            raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
