@@ -72,6 +72,6 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: systemz-dev
-              arguments: image deployment/systemzfe systemzfe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewh-dev
+              arguments: image deployment/myewhfe myewhfe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
