@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_permissions_experience_job_user"
+                model="res.permissions">
+            <field name="name">Năng lực chuyên môn: Quyền xem dữ liệu</field>
+            <field name="code">EXPERIENCE_JOB_USER</field>
+        </record>
+    </data>
+</odoo>
