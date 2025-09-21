@@ -2409,11 +2409,19 @@ class RequestRequest(models.Model):
             user_id = {
                 "id": rec.user_id.id,
                 "name": rec.user_id.name,
+                "position": {
+                    'id': rec.user_id.employee_id.job_id.id or 0,
+                    'name': rec.user_id.employee_id.job_id.name or ''
+                },
                 "avatar": rec.user_id.get_avatar_url() or ''
             }
             app_user_id = {
                 "id": rec.app_user_id.id,
                 "name": rec.app_user_id.name,
+                "position": {
+                    'id': rec.app_user_id.employee_id.job_id.id or 0,
+                    'name': rec.app_user_id.employee_id.job_id.name or ''
+                },
                 "avatar": rec.app_user_id.get_avatar_url() or ''
             }
             state = {
