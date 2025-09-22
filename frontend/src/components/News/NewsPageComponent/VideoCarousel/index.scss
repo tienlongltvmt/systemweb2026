@@ -1,119 +1,143 @@
 .video-carousel-wrapper {
+  width: 100%;
+  max-width: 840px;
+  margin: 0 auto;
+
+  .video-carousel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center; // sửa nhỏ: self-end không hợp lệ ở align-items
+    margin-bottom: 16px;
+
+    .video-carousel-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .view-all {
+      color: #005faf;
+      font-size: 14px;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+  }
+
+  .video-card {
+    background: #fff;
+    overflow: hidden;
+    transition: box-shadow 0.3s;
     width: 100%;
-    max-width: 840px;
-    margin: 0 auto;
+    max-height: 312px;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 
-    .video-carousel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
+    .video-thumbnail {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      margin: auto;
+      border-radius: 12px;
 
-        .video-carousel-title {
-            font-size: 20px;
-            font-weight: bold;
-            margin: 0;
-        }
-
-        .view-all {
-            color: #005FAF;
-            font-size: 14px;
-            text-decoration: none;
-            display: flex;
-            align-items: self-end;
-            gap: 8px;
-        }
-    }
-
-    .video-card {
-        background: #fff;
-        overflow: hidden;
-        transition: box-shadow 0.3s;
+      img {
         width: 100%;
-        // max-width: 300px;
-        max-height: 312px;
-        height: auto;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        border-radius: 12px;
 
-        // &:hover {
-        //     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-        // }
-
-        .video-thumbnail {
-            position: relative;
-            aspect-ratio: 16 / 9;
-            cursor: pointer;
-            width: 100%;
-            height: 100%;
-            margin: auto;
-            border-radius: 12px;
-
-            img {
-                width: 100%;
-                height: 100%;
-                object-fit: cover;
-                display: block;
-                border-radius: 12px;
-
-                @media (max-width: 1023px) {
-                    max-width: 260px;
-                    max-height: 236px;
-                }
-            }
-
-            .play-button {
-                position: absolute;
-                top: 50%;
-                left: 50%;
-                width: 50px;
-                height: 50px;
-                transform: translate(-50%, -50%);
-                pointer-events: none;
-            }
+        @media (max-width: 1023px) {
+          max-width: 260px;
+          max-height: 236px;
         }
+      }
 
-        .video-title {
-            padding: 8px 0;
-            font-size: 16px;
-            font-weight: 600;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            cursor: pointer;
-        }
-
-        .video-meta {
-            display: flex;
-            justify-content: space-between;
-            font-size: 12px;
-            color: #777;
-            padding: 0 8px 8px;
-        }
+      .play-button {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 50px;
+        height: 50px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
     }
 
-    // Swiper pagination
-    .swiper-pagination-bullets {
-        display: flex;
-        justify-content: center;
-        position: relative !important;
-        margin-top: 24px;
-
-        .swiper-pagination-bullet {
-            width: 8px;
-            height: 8px;
-            margin: 0 4px;
-            background: #ccc;
-            border-radius: 50%;
-            transition: all 0.2s;
-
-            &-active {
-                background: #007bff;
-                transform: scale(1.2);
-            }
-        }
+    .video-title {
+        margin: 0;              // bỏ margin mặc định của h3
+        padding: 8px 0;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
     }
+
+    .video-title__text {
+        display: -webkit-box !important;     // tránh bị rule khác đổi display
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;               // đúng 2 dòng
+        overflow: hidden;
+
+        white-space: normal;
+        word-break: break-word;               // hoặc overflow-wrap:anywhere;
+        width: 100%;
+    }
+
+
+    .video-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #777;
+      padding: 0 8px 8px;
+    }
+  }
+
+  // Swiper pagination
+  .swiper-pagination-bullets {
+    display: flex;
+    justify-content: center;
+    position: relative !important;
+    margin-top: 24px;
+
+    .swiper-pagination-bullet {
+      width: 8px;
+      height: 8px;
+      margin: 0 4px;
+      background: #ccc;
+      border-radius: 50%;
+      transition: all 0.2s;
+
+      &-active {
+        background: #007bff;
+        transform: scale(1.2);
+      }
+    }
+  }
 }
+
+@supports not (-webkit-line-clamp: 2) {
+  .video-title__text {
+    position: relative;
+    display: block;
+    line-height: 1.4;                 // tùy font của bạn
+    max-height: calc(1.4em * 2);      // cắt đúng 2 dòng
+    overflow: hidden;
+  }
+  /* (tuỳ chọn) hiệu ứng mờ cuối để “giả” ellipsis
+  .video-title__text::after {
+    content: '';
+    position: absolute;
+    right: 0; bottom: 0;
+    width: 40%;
+    height: 1.4em;
+    background: linear-gradient(to right, rgba(255,255,255,0), #fff 60%);
+    pointer-events: none;
+  } */
+}
+
