@@ -26,39 +26,39 @@ export const getColumns = (onEdit) =>
         {
             id: 2,
             title: 'Danh mục KPI',
-            key: 'kpi_category_name',
+            key: 'kpi',
             isClickRow: false,
             minWidth: 150,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
-                        {row?.kpi_category?.name}
+                    <Box style={{ fontSize: 14, fontWeight: 400, wordWrap: 'break-word', }}>
+                        {row?.kpi?.kpi_code || ''} - {row?.kpi?.kpi_name || ''}
                     </Box>
                 );
             },
         },
         {
             id: 3,
-            title: 'Mã tiêu chí KPI',
-            key: 'kpi_code',
+            title: 'Mã tiêu chí',
+            key: 'kpi_criteria_code',
             minWidth: 155,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 500, color: '#005FAF' }}>
-                        {row?.kpi_code}
+                    <Box style={{ fontSize: 14, fontWeight: 500, color: '#005FAF', wordWrap: 'break-word', }}>
+                        {row?.kpi_criteria_code}
                     </Box>
                 );
             },
         },
         {
             id: 4,
-            title: 'Tên tiêu chí KPI',
-            key: 'kpi_name',
+            title: 'Tên tiêu chí',
+            key: 'kpi_criteria_name',
             minWidth: 345,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
-                        {row?.kpi_name}
+                    <Box style={{ fontSize: 14, fontWeight: 400, wordWrap: 'break-word', }}>
+                        {row?.kpi_criteria_name}
                     </Box>
                 );
             },
@@ -82,13 +82,17 @@ export const getColumns = (onEdit) =>
             title: 'Hiệu lực',
             key: 'valid_from',
             minWidth: 300,
-            render: ({ valid_from, valid_to }) => {
+            render: (row) => {
                 const formatDate = (date) =>
-                    date ? dayjs(date).format('DD.MM.YYYY') : '';
+                    date ? dayjs(date).format('DD/MM/YYYY') : '';
 
-                const value = [formatDate(valid_from), formatDate(valid_to)]
-                    .filter(Boolean)
-                    .join(' - ');
+                const isActive = row?.active;
+                const fromDate = formatDate(row?.valid_from);
+                const toDate = formatDate(row?.valid_to);
+
+                const value = !isActive
+                    ? [fromDate, toDate].filter(Boolean).join(' - ')
+                    : (fromDate ? `${fromDate} - ` : '');
 
                 return (
                     <Box sx={{ fontSize: 14, fontWeight: 400 }}>

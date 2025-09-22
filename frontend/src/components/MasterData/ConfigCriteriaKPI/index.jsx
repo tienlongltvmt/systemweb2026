@@ -59,11 +59,18 @@ const ConfigCriteriaKPI = props => {
     const mapRowToForm = (row) => {
         if (!row) return null;
 
+        console.log('row edit ===> ', row);
+
         const active =
             activeOptions.find((e) => e.value === row?.active) || null;
 
         return {
             ...row,
+            kpi_ids:{
+                id: row.kpi?.id,
+                value: row.kpi?.id,
+                label: `${row.kpi?.kpi_code || ''} - ${row.kpi?.kpi_name || ''}`,
+            },
             kpi_category: {
                 id: row.kpi_category?.id,
                 value: row.kpi_category?.id,
@@ -92,19 +99,19 @@ const ConfigCriteriaKPI = props => {
 
     const fetchConfig = {
         kpi_unit: {
-            key: 'master.data.kpi.uom',
+            key: 'kpi.masterdata.uom',
             method: 'get_kpi_uom_list_data',
             setData: setKpiUomDataList,
             type: 'uom',
         },
         kpi_category: {
-            key: 'master.data.kpi.category',
+            key: 'kpi.masterdata.category',
             method: 'get_kpi_category_list_data',
             setData: setKpiCategoryDataList,
             type: 'category',
         },
         kpi_ids: {
-            key: 'master.data.kpi',
+            key: 'kpi.masterdata.kpi',
             method: 'get_kpi_list_data',
             setData: setKpiDataList,
             type: 'kpi',
@@ -112,14 +119,27 @@ const ConfigCriteriaKPI = props => {
     };
 
     const mapRecords = (records = [], type) =>
-        records.map(val => ({
-            id: val.id,
-            value: val.id,
-            label:
-                type === 'uom'
-                    ? val?.name || ''
-                    : `${val?.code || val?.kpi_code || ''} - ${val?.name || val?.kpi_name || ''}`,
-        }));
+        records.map(val => {
+            const base = {
+                id: val.id,
+                value: val.id,
+                label:
+                    type === 'uom'
+                        ? val?.name || ''
+                        : `${val?.code || val?.kpi_code || ''} - ${val?.name || val?.kpi_name || ''}`,
+            };
+
+            if (type === 'kpi') {
+                return {
+                    ...base,
+                    kpi_category: val?.kpi_category,
+                    kpi_unit: val?.kpi_unit,
+                };
+            }
+
+            return base;
+        });
+
 
     const fetchSelectList = async (fieldName, keyword = '') => {
         const cfg = fetchConfig[fieldName];
@@ -127,12 +147,18 @@ const ConfigCriteriaKPI = props => {
 
         setIsSearching(true);
         try {
+            const filterConditions = { keyword };
+
+            if (cfg.type === 'kpi') {
+                filterConditions.active = true;
+            }
+
             const payload = {
                 data: {
                     login: userInfo?.login,
                     params: {
                         page: 1,
-                        filter_conditions: { keyword },
+                        filter_conditions: filterConditions,
                     },
                 },
                 key: cfg.key,
@@ -144,8 +170,6 @@ const ConfigCriteriaKPI = props => {
             const mapped = mapRecords(records, cfg.type);
 
             cfg.setData(mapped);
-            // nếu lần đầu load (không có keyword) thì lưu vào state full
-            if (!keyword) cfg.setDataFull(mapped);
         } catch (err) {
             console.error(err);
         } finally {
@@ -179,8 +203,8 @@ const ConfigCriteriaKPI = props => {
                         }
                     },
                 },
-                key: 'master.data.kpi',
-                method: 'get_kpi_list_data',
+                key: 'kpi.masterdata.kpi.criteria',
+                method: 'get_kpi_criteria_list_data',
             };
 
             const res = await commonApi(payload);

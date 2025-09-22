@@ -17,13 +17,14 @@ import dayjs from 'dayjs';
 import { commonApi } from '@apis/common';
 import { activeOptions } from './activeOptions';
 import { colors } from '@constants/colors';
+import { checkValidateString } from '@constants/shared';
 
 // init form
 const initForm = () => ({
     kpi_ids: null,
     kpi_category: null,
-    kpi_code: '',
-    kpi_name: '',
+    kpi_criteria_code: '',
+    kpi_criteria_name: '',
     kpi_unit: null,
 });
 
@@ -34,14 +35,19 @@ const validate = Yup.object().shape({
     kpi_category: Yup.object()
         .typeError('Chọn nhóm KPI')
         .required('Chọn nhóm KPI'),
-    kpi_code: Yup.string()
-        .trim('Nhập mã KPI')
-        .typeError('Nhập mã KPI')
-        .required('Nhập mã KPI'),
-    kpi_name: Yup.string()
-        .trim('Nhập tên KPI')
-        .typeError('Nhập tên KPI')
-        .required('Nhập tên KPI'),
+    kpi_criteria_code: Yup.string()
+        .trim('Nhập mã tiêu chí KPI')
+        .typeError('Nhập mã tiêu chí KPI')
+        .required('Nhập mã tiêu chí KPI')
+        .max(50, 'Nhập mã tiêu chí KPI trong 50 kí tự')
+        .test('manual','Chỉ cho phép nhập chữ cái và số',(text)=>{
+            return !checkValidateString(text);
+        }),
+    kpi_criteria_name: Yup.string()
+        .trim('Nhập tên tiêu chí KPI')
+        .typeError('Nhập tên tiêu chí KPI')
+        .required('Nhập tên tiêu chí KPI')
+        .max(255, 'Nhập tên tiêu chí KPI trong 255 kí tự'),
     kpi_unit: Yup.object()
         .typeError('Chọn đơn vị tính')
         .required('Chọn đơn vị tính')
@@ -77,6 +83,7 @@ const Action = (props) => {
         handleSubmit,
         control,
         reset,
+        setValue,
     } = useForm({
         defaultValues: initForm(),
         resolver: yupResolver(validate),
@@ -101,6 +108,34 @@ const Action = (props) => {
         setOpenActiveDialog(false);
     };
 
+    const handleChangeKpi = (data) => {
+        if (!data) {
+            setValue('kpi_category', null);
+            setValue('kpi_unit', null);
+            return;
+        }
+
+        if (data.kpi_category) {
+            setValue('kpi_category', {
+                id: data.kpi_category.id,
+                value: data.kpi_category.id,
+                label: data.kpi_category.name,
+            });
+        } else {
+            setValue('kpi_category', null);
+        }
+
+        if (data.kpi_unit) {
+            setValue('kpi_unit', {
+                id: data.kpi_unit.id,
+                value: data.kpi_unit.id,
+                label: data.kpi_unit.name,
+            });
+        } else {
+            setValue('kpi_unit', null);
+        }
+    };
+
     const handleAction = async (data) => {
         try {
             setIsLoading(true);
@@ -115,9 +150,8 @@ const Action = (props) => {
                 : !activeValue
                     ? dayjs().subtract(1, 'day').format('YYYY-MM-DD')
                     : undefined;
-            const kpi_category_id = isCreate ? data?.kpi_category?.id : undefined;
-            const kpi_code = isCreate ? data?.kpi_code : undefined;
-            const kpi_unit_id = isCreate ? data?.kpi_unit?.id : undefined;
+            const kpi_id = isCreate ? data?.kpi_ids?.id : undefined;
+            const kpi_criteria_code = isCreate ? data?.kpi_criteria_code : undefined;
 
             const payload = {
                 data: {
@@ -125,18 +159,17 @@ const Action = (props) => {
                     params: {
                         ...(isEdit && { id: editData?.id }),
                         data: {
-                            ...(kpi_category_id && { kpi_category_id }),
-                            ...(kpi_code && { kpi_code }),
-                            kpi_name: data?.kpi_name,
-                            ...(kpi_unit_id && { kpi_unit_id }),
+                            ...(kpi_id && { kpi_id }),
+                            ...(kpi_criteria_code && { kpi_criteria_code }),
+                            kpi_criteria_name: data?.kpi_criteria_name,
                             ...(valid_from && { valid_from }),
                             ...(valid_to && { valid_to }),
                             ...(isEdit && { active: activeValue }),
                         },
                     },
                 },
-                key: 'master.data.kpi',
-                method: isCreate ? 'create_kpi' : 'update_kpi',
+                key: 'kpi.masterdata.kpi.criteria',
+                method: isCreate ? 'create_kpi_criteria' : 'update_kpi_criteria',
             };
 
             const res = await commonApi(payload);
@@ -189,7 +222,7 @@ const Action = (props) => {
                         ...(valid_to && { valid_to }),
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi.criteria',
                 method: 'batch_update_status',
             };
 
@@ -201,7 +234,6 @@ const Action = (props) => {
                         ? 'Mở hiệu lực tiêu chí KPI thành công'
                         : 'Hết hiệu lực tiêu chí KPI thành công')
                 );
-                setOpenActiveDialog(false);
                 setReloadCreate(true);
             }
             else {
@@ -219,6 +251,7 @@ const Action = (props) => {
                     : 'Đã có lỗi xảy ra khi hết hệu lực tiêu chí KPI'
             );
         } finally {
+            setOpenActiveDialog(false);
             setIsLoading(false);
         }
     };
@@ -232,11 +265,12 @@ const Action = (props) => {
                         <Button
                             size='small'
                             variant='outline'
-                            backgroundColor={colors.brandMainC800}
+                            backgroundColor={'#515E71'}
                             textColor={colors.white}
                             onClick={handlePopupOpenUnActive}
                             width={124}
                             height={44}
+                            style={{ borderColor: '#515E71'}}
                         >
                             <p className={classes.textSearchButton}>Hết hiệu lực</p>
                         </Button>
@@ -271,7 +305,7 @@ const Action = (props) => {
                 onClose={closeDialog}
                 title=''
                 maxWidth={'lg'}
-                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới tiêu chí KPI' : 'Chỉnh sửa tiêu chí KPI'}
+                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới tiêu chí KPI' : 'Sửa tiêu chí KPI'}
                 paddingTitle={'24px'}
                 appendDialogContentStyle={classes.overFlowVisible}
                 appendPaperStyle={classes.overFlowVisible}
@@ -288,204 +322,127 @@ const Action = (props) => {
                     <Box className={classes.dialogContainer}>
                         {/* Line 1 */}
                         <Grid className={classes.gridContainer}>
-                            {mode === FORM_MODE.CREATE ?
-                                <>
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <SelectFieldDefault
-                                            require
-                                            name='kpi_ids'
-                                            control={control}
-                                            label={'Danh mục KPI'}
-                                            placeholder={'Chọn danh mục KPI'}
-                                            error={_.get(errors, 'kpi_ids', '')}
-                                            dataOption={kpiDataList}
-                                            onChangeSearch={_.debounce(onChangeSearch, 300)}
-                                            isSearching={isSearching}
-                                            styles={{
-                                                control: (base, state) => ({
-                                                    ...base,
-                                                    marginTop: 12,
-                                                    borderRadius: 8,
-                                                    minHeight: 40
-                                                }),
-                                            }}
-                                        />
-                                    </Grid>
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_ids'
+                                    control={control}
+                                    label={'Danh mục KPI'}
+                                    placeholder={'Chọn danh mục KPI'}
+                                    error={_.get(errors, 'kpi_ids', '')}
+                                    dataOption={kpiDataList}
+                                    handleChange={handleChangeKpi}
+                                    onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={mode === FORM_MODE.EDIT}
+                                />
+                            </Grid>
 
-                                    {/*<Grid item xs={12} sm={6} md={6} lg={6}>*/}
-                                    {/*    <SelectFieldDefault*/}
-                                    {/*        require*/}
-                                    {/*        name='kpi_category'*/}
-                                    {/*        control={control}*/}
-                                    {/*        label={'Nhóm KPI'}*/}
-                                    {/*        placeholder={'Chọn nhóm KPI'}*/}
-                                    {/*        error={_.get(errors, 'kpi_category', '')}*/}
-                                    {/*        dataOption={kpiCategoryDataList}*/}
-                                    {/*        onChangeSearch={_.debounce(onChangeSearch, 700)}*/}
-                                    {/*        isSearching={isSearching}*/}
-                                    {/*        styles={{*/}
-                                    {/*            control: (base, state) => ({*/}
-                                    {/*                ...base,*/}
-                                    {/*                marginTop: 12,*/}
-                                    {/*                borderRadius: 8,*/}
-                                    {/*                minHeight: 40*/}
-                                    {/*            }),*/}
-                                    {/*        }}*/}
-                                    {/*    />*/}
-                                    {/*</Grid>*/}
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_category'
+                                    control={control}
+                                    label={'Nhóm KPI'}
+                                    placeholder={'Chọn nhóm KPI'}
+                                    error={_.get(errors, 'kpi_category', '')}
+                                    dataOption={kpiCategoryDataList}
+                                    onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={true}
+                                />
+                            </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Mã tiêu chí KPI"
-                                            placeholder="Nhập mã tiêu chí KPI"
-                                            control={control}
-                                            name="kpi_code"
-                                            error={_.get(errors, 'kpi_code', '')}
-                                        />
-                                    </Grid>
-                                </>
-                                :
-                                <>
-                                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                                        <SelectFieldDefault
-                                            require
-                                            name='kpi_category'
-                                            control={control}
-                                            label={'Danh mục KPI'}
-                                            placeholder={'Chọn danh mục KPI'}
-                                            error={_.get(errors, 'kpi_category', '')}
-                                            dataOption={kpiCategoryDataList}
-                                            onChangeSearch={_.debounce(onChangeSearch, 300)}
-                                            isSearching={isSearching}
-                                            isDisable={true}
-                                            styles={{
-                                                control: (base, state) => ({
-                                                    ...base,
-                                                    marginTop: 12,
-                                                    borderRadius: 8,
-                                                    minHeight: 40
-                                                }),
-                                            }}
-                                        />
-                                    </Grid>
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_unit'
+                                    control={control}
+                                    label={'Đơn vị tính'}
+                                    placeholder={'Chọn đơn vị tính'}
+                                    error={_.get(errors, 'kpi_unit', '')}
+                                    dataOption={kpiUomDataList}
+                                    onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={true}
+                                />
+                            </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Mã tiêu chí KPI"
-                                            placeholder="Nhập mã tiêu chí KPI"
-                                            control={control}
-                                            name="kpi_code"
-                                            error={_.get(errors, 'kpi_code', '')}
-                                            disabled={true}
-                                        />
-                                    </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={4}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Tên tiêu chí KPI"
-                                            placeholder="Nhập tên tiêu chí KPI"
-                                            control={control}
-                                            name="kpi_name"
-                                            error={_.get(errors, 'kpi_name', '')}
-                                        />
-                                    </Grid>
-                                </>
-                            }
                         </Grid>
 
                         {/* Line 2 */}
                         <Grid className={classes.gridContainer}>
-                            {mode === FORM_MODE.CREATE ?
-                                <>
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Tên tiêu chí KPI"
-                                            placeholder="Nhập tên tiêu chí KPI"
-                                            control={control}
-                                            name="kpi_name"
-                                            error={_.get(errors, 'kpi_name', '')}
-                                        />
-                                    </Grid>
+                            <Grid item xs={12} sm={6} md={6} lg={mode === FORM_MODE.CREATE ? 6 : 4}>
+                                <TextFieldDefault
+                                    require
+                                    requireSignal
+                                    isNoLabel={false}
+                                    title="Mã tiêu chí KPI"
+                                    placeholder="Nhập mã tiêu chí KPI"
+                                    control={control}
+                                    name="kpi_criteria_code"
+                                    error={_.get(errors, 'kpi_criteria_code', '')}
+                                    disabled={mode === FORM_MODE.EDIT}
+                                />
+                            </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <SelectFieldDefault
-                                            require
-                                            name='kpi_unit'
-                                            control={control}
-                                            label={'Đơn vị tính'}
-                                            placeholder={'Chọn đơn vị tính'}
-                                            error={_.get(errors, 'kpi_unit', '')}
-                                            dataOption={kpiUomDataList}
-                                            onChangeSearch={_.debounce(onChangeSearch, 300)}
-                                            isSearching={isSearching}
-                                            styles={{
-                                                control: (base, state) => ({
-                                                    ...base,
-                                                    marginTop: 12,
-                                                    borderRadius: 8,
-                                                    minHeight: 40
-                                                }),
-                                            }}
-                                        />
-                                    </Grid>
-                                </>
-                                :
-                                <>
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <SelectFieldDefault
-                                            require
-                                            name='kpi_unit'
-                                            control={control}
-                                            label={'Đơn vị tính'}
-                                            placeholder={'Chọn đơn vị tính'}
-                                            error={_.get(errors, 'kpi_unit', '')}
-                                            dataOption={kpiUomDataList}
-                                            onChangeSearch={_.debounce(onChangeSearch, 300)}
-                                            isSearching={isSearching}
-                                            styles={{
-                                                control: (base, state) => ({
-                                                    ...base,
-                                                    marginTop: 12,
-                                                    borderRadius: 8,
-                                                    minHeight: 40
-                                                }),
-                                            }}
-                                            isDisable={true}
-                                        />
-                                    </Grid>
-
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <SelectFieldDefault
-                                            name='active'
-                                            error=''
-                                            control={control}
-                                            label={'Trạng thái'}
-                                            dataOption={activeOptions}
-                                            hideClearIndicator
-                                            styles={{
-                                                control: (base, state) => ({
-                                                    ...base,
-                                                    marginTop: 12,
-                                                    borderRadius: 8,
-                                                    minHeight: 40
-                                                }),
-                                            }}
-                                        />
-                                    </Grid>
-                                </>
-                            }
+                            <Grid item xs={12} sm={6} md={6} lg={mode === FORM_MODE.CREATE ? 6 : 4}>
+                                <TextFieldDefault
+                                    require
+                                    requireSignal
+                                    isNoLabel={false}
+                                    title="Tên tiêu chí KPI"
+                                    placeholder="Nhập tên tiêu chí KPI"
+                                    control={control}
+                                    name="kpi_criteria_name"
+                                    error={_.get(errors, 'kpi_criteria_name', '')}
+                                />
+                            </Grid>
+                            {mode === FORM_MODE.EDIT && (
+                                <Grid item xs={12} sm={6} md={6} lg={4}>
+                                    <SelectFieldDefault
+                                        name='active'
+                                        error=''
+                                        control={control}
+                                        label={'Trạng thái'}
+                                        dataOption={activeOptions}
+                                        hideClearIndicator
+                                        styles={{
+                                            control: (base, state) => ({
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40
+                                            }),
+                                        }}
+                                    />
+                                </Grid>
+                            )}
                         </Grid>
 
                         {/* Button */}
