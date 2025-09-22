@@ -31,7 +31,7 @@ export const getColumns = (onEdit) =>
             minWidth: 150,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
+                    <Box style={{ fontSize: 14, fontWeight: 400, wordWrap: 'break-word', }}>
                         {row?.kpi_category?.name}
                     </Box>
                 );
@@ -44,7 +44,7 @@ export const getColumns = (onEdit) =>
             minWidth: 155,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 500, color: '#005FAF' }}>
+                    <Box style={{ fontSize: 14, fontWeight: 500, color: '#005FAF', wordWrap: 'break-word', }}>
                         {row?.kpi_code}
                     </Box>
                 );
@@ -57,7 +57,7 @@ export const getColumns = (onEdit) =>
             minWidth: 345,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 400 }}>
+                    <Box style={{ fontSize: 14, fontWeight: 400, wordWrap: 'break-word', }}>
                         {row?.kpi_name}
                     </Box>
                 );
@@ -82,13 +82,17 @@ export const getColumns = (onEdit) =>
             title: 'Hiệu lực',
             key: 'valid_from',
             minWidth: 300,
-            render: ({ valid_from, valid_to }) => {
+            render: (row) => {
                 const formatDate = (date) =>
-                    date ? dayjs(date).format('DD.MM.YYYY') : '';
+                    date ? dayjs(date).format('DD/MM/YYYY') : '';
 
-                const value = [formatDate(valid_from), formatDate(valid_to)]
-                    .filter(Boolean)
-                    .join(' - ');
+                const isActive = row?.active;
+                const fromDate = formatDate(row?.valid_from);
+                const toDate = formatDate(row?.valid_to);
+
+                const value = !isActive
+                    ? [fromDate, toDate].filter(Boolean).join(' - ')
+                    : (fromDate ? `${fromDate} - ` : '');
 
                 return (
                     <Box sx={{ fontSize: 14, fontWeight: 400 }}>
