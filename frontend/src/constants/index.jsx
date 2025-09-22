@@ -111,6 +111,7 @@ import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 import TargetList from '@components/GoalManagement/TargetList';
 import CreateTarget from '@components/GoalManagement/CreateTarget';
 import PlanConfig from '@components/PlanManagement/PlanList';
+import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 
 
 
@@ -122,6 +123,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: PlanConfig,
+    },
+    {
+        id: 1003,
+        pathRoute: PATH_ROUTE.createPlanConfig,
+        name: 'Khai báo kế hoạch',
+        exact: true,
+        module: 'admin',
+        component: createPlanConfig,
     },
     {
         id: 1000,

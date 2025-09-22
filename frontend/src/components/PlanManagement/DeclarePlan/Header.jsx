@@ -1,0 +1,104 @@
+import React, { useState } from 'react';
+import { Box, Button, Typography } from '@material-ui/core';
+
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+
+import { DatePickerHelper } from '@helpers/';
+import { TextFieldDefault } from '@helpers/index';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+
+import  {icons} from '@assets/index';
+
+
+export default function Header(props) {
+    const {title} = props
+
+    const {
+        formState: { errors },
+        control,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(),
+    });
+
+
+    return (
+        <Box className='header-area'>
+            <Typography component={'h1'} className='header-title'>
+                {title}
+            </Typography>
+
+            <Box className='flex-elm'>
+                <Box className='flex-input'>
+                    <DatePickerHelper
+                        title='Kỳ lập kế hoạch'
+                        control={control}
+                        name='planning'
+                        error=''
+                        placeholder='MM/YYYY'
+                        FormatDateConfig='MM/YYYY'
+                        labelMarginBottom={8}
+                        defaultValue={''}
+                        onlyMonthPicker
+                        isShowIcon={true}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: '8px',
+                            paddingLeft: '12px',
+                        }}
+                        styleTitle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            lineHeight: 1.5,
+                        }}
+                    />
+
+                    <TextFieldDefault
+                        title='Version đã sao chép'
+                        placeholder='Chọn version cũ'
+                        control={control}
+                        name='oldVersion'
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={''}
+                        value={''}
+                        disabled
+                    />
+
+                    <SelectFieldSearch
+                        name='unit'
+                        error=''
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Tất cả'
+                        value={''}
+                        dataOption={[]}
+                        labelMarginBottom={8}
+                    />
+
+                </Box>
+
+                <Box className='flex-btn'>
+                    <Button className='btn-elm'>
+                        <img src={icons?.widget4} alt='widget' />
+                    </Button>
+
+                    <Button className='btn-elm'>
+                        Xem chart
+                    </Button>
+                </Box>
+            </Box>
+        </Box>
+    )
+}
