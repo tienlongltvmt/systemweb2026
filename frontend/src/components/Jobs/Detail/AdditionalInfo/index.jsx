@@ -12,23 +12,23 @@ const AdditionalInfo = (props) => {
     const { t } = useTranslation();
     return (
         <Box className={classes.root}>
-            <Box className={classes.boxContainer}>
+            {/* <Box className={classes.boxContainer}>
                 <Typography className={classes.titleItem}>{t('muc_do_uu_tien')}:</Typography>
                 <Typography classNames={classes.valueItem}>
                     {dataSource?.default_urgency?.find((item) => item?.active)?.name}
                 </Typography>
-            </Box>
-            <Box className={classes.boxContainer}>
+            </Box> */}
+            {/* <Box className={classes.boxContainer}>
                 <Typography className={classes.titleItem}>
                     {t('ly_do_khan_cap')}:
                 </Typography>
                 <Typography classNames={classes.valueItem}>
                     {dataSource?.urgency_reason}
                 </Typography>
-            </Box>
+            </Box> */}
             <Box className={classes.boxContainer}>
                 <Typography className={classes.titleItem}>
-                    {t('muc_do_quan_trong')}:
+                    Phân loại thông tin
                 </Typography>
                 <Typography classNames={classes.valueItem}>
                     {dataSource?.default_impact?.find((item) => item?.active)?.name}
@@ -56,7 +56,7 @@ const AdditionalInfo = (props) => {
             </Box>
             <Box className={classes.boxContainer}>
                 <Typography className={classes.titleItem}>
-                    Đơn vị ký hợp đồng:
+                    Đơn vị ký hợp đồng
                 </Typography>
                 <Typography classNames={classes.valueItem}>
                     {dataSource?.contract_department_sign}
@@ -64,37 +64,11 @@ const AdditionalInfo = (props) => {
             </Box>
             <Box className={classes.boxContainer}>
                 <Typography className={classes.titleItem}>
-                    Phạm vi áp dụng:
+                    Phạm vi áp dụng
                 </Typography>
                 <Typography classNames={classes.valueItem}>
                     chưa biết
                 </Typography>
-            </Box>
-            <Box style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                gap: 12
-            }}>
-                <Box className={classes.boxContainer} style={{
-                    width: '50%'
-                }}>
-                    <Typography className={classes.titleItem}>
-                        Giá trước thuế:
-                    </Typography>
-                    <Typography classNames={classes.valueItem}>
-                        {dataSource?.pre_tax_value}
-                    </Typography>
-                </Box>
-                <Box className={classes.boxContainer} style={{
-                    width: '50%'
-                }}>
-                    <Typography className={classes.titleItem}>
-                        Giá sau thuế:
-                    </Typography>
-                    <Typography classNames={classes.valueItem}>
-                        {dataSource?.after_tax_value}
-                    </Typography>
-                </Box>
             </Box>
         </Box>
     );

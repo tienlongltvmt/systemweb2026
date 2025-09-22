@@ -23,13 +23,13 @@ import {
     deleteTargetAction,
     getDetailTargetAction,
     getTargetListAction,
-    getUnitListAction,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 export default function TargetList() {
     const history = useHistory();
@@ -62,6 +62,20 @@ export default function TargetList() {
             yearlyGoal: String(currentYear),
         },
     });
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     //Paging
     const [limit, setLimit] = React.useState(20);
@@ -230,6 +244,11 @@ export default function TargetList() {
                 checkboxHeaderStyle={{ padding: '0' }}
                 checkboxCellStyle={{ padding: '0' }}
                 height={420}
+                styleScrollX={{
+                    overflowX: 'auto',
+                    overflowY: 'auto',
+                    xl: { overflowX: 'hidden' },
+                }}
             />
 
             <CustomizePagination

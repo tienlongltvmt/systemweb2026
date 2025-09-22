@@ -130,6 +130,7 @@ function Header(props) {
     });
     const [isVisibleDrawer, setIsVisibleDrawer] = useState(false);
     const [windowSize, setWindowSize] = useState([window.innerWidth, window.innerHeight]);
+    const isTablet = windowSize[0] < 900 ? true : false;
     const [isOpenHeader, setIsOpenHeader] = useState(false);
     const isAuthenticated = useIsAuthenticated();
     const userInfoAzure = getUserInfoAruze();
@@ -154,8 +155,8 @@ function Header(props) {
 
     React.useEffect(() => {
         if (!isIOS) {
-            const messaging = firebase.messaging();
             try {
+                const messaging = firebase.messaging();
                 messaging.onMessage((payload) => {
                     payload && setPayloadMessage(payload);
                 });
@@ -374,7 +375,6 @@ function Header(props) {
         setIsVisibleDrawer(true);
     };
 
-    const isTablet = windowSize[0] < 900 ? true : false;
     return (
         <React.Fragment>
             {location.pathname !== '/sgen' && (

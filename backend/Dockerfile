@@ -1,4 +1,4 @@
-FROM systemz01.azurecr.io/systemz/base:1.0.0
+FROM devsuperappcrsea01.azurecr.io/myewh/base:1.0.0
 USER root
 COPY DigiCertGlobalRootCA.crt.pem /tmp/root.crt
 RUN pip3 install shareplum==0.5.1

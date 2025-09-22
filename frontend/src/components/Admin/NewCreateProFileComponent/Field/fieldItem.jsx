@@ -10,6 +10,8 @@ import TextFieldDefault from '@helpers/CommonDialog/TextFieldDefault';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { useTranslation } from 'react-i18next';
 import iconTrash from '@assets/icon/newIconTrash.svg';
+import { useSelector } from 'react-redux';
+import { convertDataListDescription } from '@constants/shared';
 
 const ItemField = (props) => {
     const {
@@ -41,6 +43,9 @@ const ItemField = (props) => {
         }
     };
 
+    const listDepartment = useSelector((state) => state.department.dataListDepartment) || [];
+    const listConvertDepartmentPay = listDepartment && convertDataListDescription(listDepartment);
+
     return (
         <Box style={{ marginTop: 20 }} key={index}>
             <Box
@@ -57,7 +62,12 @@ const ItemField = (props) => {
                 className='BudgetDetail'
             >
                 <Box display='flex' justifyContent='space-between' width='100%'>
-                    <span className='title-budget'>{t('chi_tiet_ngan_sach')}</span>
+                    <span
+                        className='title-budget'
+                        style={{ fontSize: 14, fontWeight: 600, color: '#151515' }}
+                    >
+                        {t('chi_tiet_ngan_sach')}
+                    </span>
                     {fields?.length > 1 && (
                         <img
                             src={iconTrash}
@@ -68,7 +78,7 @@ const ItemField = (props) => {
                 </Box>
 
                 <Grid item container className={classes.listBoxFirst}>
-                    <Grid md={4} xs={12}>
+                    <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
                             <SelectFieldDefault
                                 isNoLabel={false}
@@ -93,7 +103,7 @@ const ItemField = (props) => {
                             />
                         </Box>
                     </Grid>
-                    <Grid md={4} xs={12}>
+                    <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
                             <SelectFieldDefault
                                 isNoLabel={false}
@@ -122,12 +132,12 @@ const ItemField = (props) => {
                             />
                         </Box>
                     </Grid>
-                    <Grid md={4} xs={12}>
+                    <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
                             <SelectFieldDefault
-                                require={false}
+                                require
                                 isNoLabel={false}
-                                placeholder='Chọn đơn vị chịu chi phí'
+                                placeholder={t('chon_nguon')}
                                 // handleChange={handleChange}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 isSearching={isSearching}
@@ -151,6 +161,31 @@ const ItemField = (props) => {
                             />
                         </Box>
                     </Grid>
+
+                    <Grid md={6} xs={12}>
+                        <Box className={classes.boxMargin}>
+                            <SelectFieldDefault
+                                require
+                                isNoLabel={false}
+                                placeholder={t('chon_don_vi_chiu_phi')}
+                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                isSearching={isSearching}
+                                control={control}
+                                dataOption={isSearching ? [] : listConvertDepartmentPay}
+                                label='Đơn vị chịu chi phí'
+                                name={`budget_lines.${index}.department_pay_id`}
+                                error={_.get(errors, `budget_lines.${index}.department_pay_id`, '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
+                            />
+                        </Box>
+                    </Grid>
                 </Grid>
                 <Grid item container className={classes.listBoxFirst}>
                     <Grid md={6} xs={12}>
@@ -161,7 +196,7 @@ const ItemField = (props) => {
                                 title='Giá trị ngân sách'
                                 control={control}
                                 type='number'
-                                placeholder={t('gia_tri_ngan_sach')}
+                                placeholder={t('gia_tri_ngan_sach_de_xuat')}
                                 name={`budget_lines.${index}.amount_fund`}
                                 isInteger
                                 decimalPlaces={0}
@@ -171,6 +206,11 @@ const ItemField = (props) => {
                                     minHeight: 40,
                                 }}
                                 defaultValue={getValues(`budget_lines.${index}.amount_fund`)}
+                                styleTitle={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -181,7 +221,7 @@ const ItemField = (props) => {
                                 title='Giá trị tạm ứng'
                                 control={control}
                                 type='number'
-                                placeholder='0'
+                                placeholder={t('gia_tri_ngan_sach_tam_ung')}
                                 name={`budget_lines.${index}.advance_amount`}
                                 isInteger
                                 decimalPlaces={0}
@@ -190,6 +230,11 @@ const ItemField = (props) => {
                                     minHeight: 40,
                                 }}
                                 defaultValue={getValues(`budget_lines.${index}.advance_amount`)}
+                                styleTitle={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -222,6 +267,11 @@ const ItemField = (props) => {
                                     defaultValue={getValues(
                                         `budget_lines.${index}.residual_amount`
                                     )}
+                                    styleTitle={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                    }}
                                 />
                             </Box>
                         </Box>
@@ -247,6 +297,11 @@ const ItemField = (props) => {
                                         minHeight: 40,
                                     }}
                                     defaultValue={getValues(`budget_lines.${index}.sidual_amount`)}
+                                    styleTitle={{
+                                        fontSize: 14,
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                    }}
                                 />
                             </Box>
                         </Box>

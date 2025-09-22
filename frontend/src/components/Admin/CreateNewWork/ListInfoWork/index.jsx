@@ -133,7 +133,7 @@ const ListInfoWork = (props) => {
                 style={
                   isSubTask
                     ? styleSubTask
-                    : { minWidth: 'unset', marginLeft: '-1px' }
+                    : { minWidth: 'unset', }
                 }
               >
                 {t(item)}

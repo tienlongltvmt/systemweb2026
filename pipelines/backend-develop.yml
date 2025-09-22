@@ -3,7 +3,7 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 pool:
-  name: 'vm-systemz-runner01'
+  name: 'dev-superapp-vm-sea-02'
 
 trigger:
   branches:
@@ -22,13 +22,13 @@ variables:
   #===============================
   # Service Connections
   #===============================
-  dockerRegistryServiceConnection: systemz01
-  kubernetesServiceEndpoint: systemz-dev
+  dockerRegistryServiceConnection: devsuperappcrsea01
+  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
   #===============================
   # Build Variables
   #===============================
-  imageRepository: 'systemz/backend'
-  containerRegistry: 'systemz01.azurecr.io'
+  imageRepository: 'myewh/backend'
+  containerRegistry: 'devsuperappcrsea01.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/backend/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)/backend'
   certName: 'DigiCertGlobalRootCA.crt.pem'
@@ -74,6 +74,6 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: systemz-dev
-              arguments: image deployment/systemzbe systemzbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewh-dev
+              arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)

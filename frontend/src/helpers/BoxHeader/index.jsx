@@ -136,7 +136,7 @@ function BoxHeader(props) {
     const open = Boolean(anchorEl);
     const id = open ? 'simple-popover' : undefined;
     return (
-        <Box className={classes.rootBox} style={styleBox}>
+        <Box className={classes.rootBox} style={styleBox} flex={1}>
             <Grid
                 container
                 className={clsx({

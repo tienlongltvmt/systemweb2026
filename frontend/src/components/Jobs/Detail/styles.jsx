@@ -82,7 +82,7 @@ export default makeStyles((theme) => ({
         bottom: 0,
         left: 0,
         padding: '0 24px',
-        paddingLeft: 288,
+        paddingLeft: 370,
         height: 100,
         gap: 24,
         display: 'flex',

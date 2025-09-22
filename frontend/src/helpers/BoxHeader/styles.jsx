@@ -33,7 +33,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexDirection: 'rows',
         float: 'right',
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: 500,
         cursor: 'pointer',
         lineHeight: '150%',
@@ -84,8 +84,8 @@ export default makeStyles((theme) => ({
     },
     boxLinkHelper: {
         display: 'flex',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
+        justifyContent: 'start',
+        alignItems: 'start',
     },
     linkPopOver: {
         justifyContent: 'flex-end',
