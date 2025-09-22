@@ -2,11 +2,11 @@
     display: flex;
     flex-direction: column;
     gap: 16px;
-    max-height: 470px;
     overflow-y: auto;
-    @media (max-width: 1199px) {
-        max-height: 650px;
-    }
+    // max-height được set động từ JavaScript
+    // @media (max-width: 1199px) {
+    //     max-height: 650px;
+    // }
 }
 
 .category-item {

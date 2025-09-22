@@ -158,7 +158,7 @@ export const columns = (handleSearch) => [
         id: 5,
         title: 'Ngày tạo',
         key: 'create_date',
-        minWidth: 295,
+        minWidth: 180,
         isSortable: false,
         render: (row) => {
             return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
