@@ -186,14 +186,6 @@ const Action = (props) => {
                     reset(initForm());
                 }
             }
-            else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                    (mode === FORM_MODE.CREATE
-                        ? 'Đã có lỗi xảy ra khi tạo mới tiêu chí KPI'
-                        : 'Đã có lỗi xảy ra khi cập nhật tiêu chí KPI')
-                );
-            }
         } catch (err) {
             toastFail(
                 mode === FORM_MODE.CREATE
@@ -235,14 +227,6 @@ const Action = (props) => {
                         : 'Hết hiệu lực tiêu chí KPI thành công')
                 );
                 setReloadCreate(true);
-            }
-            else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                    (isActive
-                        ? 'Đã có lỗi xảy ra khi mở hiệu lực tiêu chí KPI'
-                        : 'Đã có lỗi xảy ra khi hết hiệu lực tiêu chí KPI')
-                );
             }
         } catch (err) {
             toastFail(

@@ -59,8 +59,6 @@ const ConfigCriteriaKPI = props => {
     const mapRowToForm = (row) => {
         if (!row) return null;
 
-        console.log('row edit ===> ', row);
-
         const active =
             activeOptions.find((e) => e.value === row?.active) || null;
 
