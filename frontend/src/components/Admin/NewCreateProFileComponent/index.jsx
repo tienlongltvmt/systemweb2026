@@ -1426,6 +1426,20 @@ function NewCreateProFile(props) {
                                 )}
                                 {/* thông tin khác */}
                                 {typePage !== 'schedule' && (
+                                    <CollapseTaskComponent
+                                        title={t('Thông tin khác')}
+                                        newCmsFunc={true}
+                                        defaultShow
+                                        style={{
+                                            fontWeight: '600',
+                                            fontSize: '20px',
+                                            lineHeight: '140%',
+                                            letterSpacing: '0px',
+                                            color: '#151515',
+                                            marginTop: '40px',
+                                            marginBottom: '-24px'
+                                        }}
+                                    >
                                     <OtherInformation
                                         id={id}
                                         isDisabled={isDisabled}
@@ -1437,7 +1451,9 @@ function NewCreateProFile(props) {
                                         register={register}
                                         handleChangeFilterProfile={handleChangeFilterProfile}
                                     />
+                                    </CollapseTaskComponent>
                                 )}
+                                
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>
@@ -1459,9 +1475,10 @@ function NewCreateProFile(props) {
                                 style={{
                                     background: '#FFFFFF',
                                     borderRadius: 10,
-                                    padding: 16,
-                                    marginTop: 16,
+                                    padding: 0,
+                                    marginTop: 40,
                                     paddingTop: 0,
+
                                 }}
                             >
                                 <ListInfo
