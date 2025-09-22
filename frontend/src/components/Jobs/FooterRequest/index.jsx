@@ -20,7 +20,7 @@ const FooterRequest = (props) => {
   return (
     <div
       className={classes.footer}
-      style={{ paddingLeft: isTablet ? 24 : !open ? 96 : '' }}
+      style={{ paddingLeft: isTablet ? 130 : !open ? 165 : 375 }}
     >
       <div className={classes.checkboxFooter} style={{ marginRight: 8 }}>
         {/* Checkbox + label “Lưu lại làm biểu mẫu” */}
