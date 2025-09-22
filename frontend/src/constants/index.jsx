@@ -104,9 +104,51 @@ import PermissionLogin from '@commons/share/PermissionLogin';
 import ReportInternal from '@components/VOC/ReportInternal/ReportInternal';
 import ListBo from '@components/Jobs/BusinessOwner';
 import ModifyBusinessOwner from '@components/Jobs/BusinessOwner/ModifyBusinessOwner';
+import HomePage from '@components/Admin/HomePage';
+import VideosList from '@components/News/Videos/VideosList';
+import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
+import TargetList from '@components/GoalManagement/TargetList';
+import CreateTarget from '@components/GoalManagement/CreateTarget';
+import PlanConfig from '@components/PlanManagement/PlanList';
+import createPlanConfig from '@components/PlanManagement/DeclarePlan';
+import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
+
+
 
 export const ADMIN_ROUTES = [
+    {
+        id: 1002,
+        pathRoute: PATH_ROUTE.planConfig,
+        name: 'Kế hoạch công việc',
+        exact: true,
+        module: 'admin',
+        component: PlanConfig,
+    },
+    {
+        id: 1003,
+        pathRoute: PATH_ROUTE.createPlanConfig,
+        name: 'Khai báo kế hoạch',
+        exact: true,
+        module: 'admin',
+        component: createPlanConfig,
+    },
+    {
+        id: 1000,
+        pathRoute: PATH_ROUTE.targetList,
+        name: 'Danh sách mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: TargetList,
+    },
+    {
+        id: 1001,
+        pathRoute: PATH_ROUTE.createTarget,
+        name: 'Khai báo mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: CreateTarget,
+    },
     {
         id: 998,
         pathRoute: `${PATH_ROUTE.newsBlock}/:id`,
@@ -537,6 +579,13 @@ export const ADMIN_ROUTES = [
         module: 'admin',
     },
     {
+        id: 44,
+        pathRoute: `${PATH_ROUTE.homePage}`,
+        name: 'Trang chủ',
+        exact: true,
+        component: HomePage,
+    },
+    {
         id: 42,
         pathRoute: `${PATH_ROUTE.userContacts}`,
         name: 'Danh bạ',
@@ -613,6 +662,22 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: DetailByPersonal,
+    },
+    {
+        id: 54,
+        pathRoute: PATH_ROUTE.configurationKPI,
+        name: 'Danh mục KPI',
+        exact: true,
+        component: ConfigurationKPI,
+        module: 'admin',
+    },
+    {
+        id: 56,
+        pathRoute: PATH_ROUTE.configCriteriaKPI,
+        name: 'Tiêu chí KPI',
+        exact: true,
+        component: ConfigCriteriaKPI,
+        module: 'admin',
     },
     {
         id: 990,
@@ -885,6 +950,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         component: ModifyBusinessOwner,
         module: 'admin',
+    },
+    {
+        id: 801,
+        pathRoute: PATH_ROUTE.videos,
+        name: '',
+        exact: true,
+        module: 'admin',
+        component: VideosList,
     },
 ];
 

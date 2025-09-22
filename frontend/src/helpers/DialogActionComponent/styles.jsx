@@ -2,39 +2,21 @@ import { makeStyles } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
 import FONT_CONST from '@constants/fontSize';
 
-const defaultButton = {
-    width: '120px',
-    height: '32px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontStyle: 'normal',
-    fontWeight: 'normal',
-    fontSize: '14px',
-    lineHeight: '19px',
-    borderRadius: '5px',
-    color: '#FFFFFF',
-    boxShadow: 'unset',
-    outline: 'none',
-    border: 'none',
-    cursor: 'pointer',
-    fontFamily: 'Noto Sans,sans-serif;',
-};
 export default makeStyles((theme) => ({
     rootDialogAction: {
         '& .MuiPaper-root': {
             maxWidth: '812px',
-            borderRadius: 'unset',
+            borderRadius: 20,
             overflow: 'unset',
         },
         '& .MuiDialogContent-root': {
-            padding: 30,
+            padding: '30px 30px 16px 30px',
             width: '100%',
             maxHeight: window.innerHeight < 700 ? 400 : 550,
             overflowY: 'hidden',
         },
         '& .MuiDialogActions-root': {
-            padding: '0 30px 30px 30px',
+            padding: '0 30px 16px 30px',
             gap: 8,
         },
         '& .MuiButton-contained:hover': {
@@ -51,17 +33,17 @@ export default makeStyles((theme) => ({
     },
     title: {
         height: 60,
-        background: '#F5F5F5',
+        background: '#fff',
         display: 'flex',
         alignItems: 'center',
-        color: '#292D32',
+        color: '#151515',
         position: 'relative',
-
         fontStyle: 'normal',
-        fontWeight: 500,
-        fontSize: '18px',
+        fontWeight: 600,
+        fontSize: '24px',
         lineHeight: '21px',
-        padding: '30px',
+        padding: '50px 30px 10px 30px',
+        borderRadius: 20,
         ...FONT_CONST,
         '& .MuiTypography-root': {
             width: '100%',
@@ -73,7 +55,7 @@ export default makeStyles((theme) => ({
             },
         },
         '& .MuiTypography-h6': {
-            fontSize: 20,
+            fontSize: 24,
         },
     },
     iconClose: {
@@ -82,13 +64,16 @@ export default makeStyles((theme) => ({
         right: '30px',
         cursor: 'pointer',
     },
-    buttonCancel: {
-        ...defaultButton,
-        background: '#D6D6D6',
+    boxButtonAction: {
+        display: 'flex',
+        justifyContent: 'center',
+        gap: 12,
+        marginTop: 8,
     },
-    buttonSave: {
-        ...defaultButton,
-        background: '#007FFF',
+    textButton: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: 500,
     },
     heading: {
         fontStyle: 'normal',
@@ -98,8 +83,9 @@ export default makeStyles((theme) => ({
         color: '#292D32',
     },
     rootUpload: {
-        maxHeight: '200px',
+        maxHeight: '300px',
         overflowY: 'scroll',
+        marginBottom: 12
     },
     reAssignment: {
         display: 'flex',
@@ -123,6 +109,11 @@ export default makeStyles((theme) => ({
     overFlowUnset: {
         overflow: 'unset',
     },
+    containerImportFile: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 12
+    },
     '@media(max-width:950px)': {
         rootDialogAction: {
             '& .MuiDialogContent-root': {
@@ -139,4 +130,13 @@ export default makeStyles((theme) => ({
             },
         },
     },
+    textAreaCustom: {
+        '& .MuiTypography-root': {
+            fontSize: 14,
+            margin: 0,
+        },
+        '& textarea': {
+            minWidth: 590,
+        },
+    }
 }));

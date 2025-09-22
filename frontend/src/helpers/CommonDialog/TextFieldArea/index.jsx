@@ -60,6 +60,24 @@ const TextareaAutosizeCustom = (props) => {
             e.stopPropagation();
         }
     };
+
+    const handleBlur = (e) => {
+      const raw = e?.target?.value ?? '';
+      const trimmed = raw.trim();
+    
+      // cập nhật state hiển thị
+      setText(trimmed);
+    
+      // cập nhật vào RHF (controller)
+      inputProps.onChange(trimmed);
+      inputProps.onBlur();
+    
+      // nếu có callback bên ngoài thì bắn ra giá trị đã trim
+      if (handleOnChange) {
+        handleOnChange(name, trimmed);
+      }
+    };
+
     return (
         <Box
             className={clsx(classes.formContainer, {
@@ -101,7 +119,7 @@ const TextareaAutosizeCustom = (props) => {
                         }}
                     >
                         <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            {title && <Typography className={classes.titleVertical}>{title}</Typography>}
                             &nbsp;
                             {isSuggest && (
                                 <Tooltip title={titleSuggest} arrow placement="top">
@@ -149,6 +167,7 @@ const TextareaAutosizeCustom = (props) => {
                 onInput={(e) => {
                     if (maxLength) return (e.target.value = e.target.value.slice(0, maxLength));
                 }}
+                onBlur={handleBlur}
             />
 
             <FormHelperText className={classes.textErrorForm}>
@@ -169,4 +188,4 @@ const styleTextError = {
     color: '#F64E60',
 };
 const styleImg = { width: 16, height: 16, marginBottom: 2 };
-const styleDivTitle = { display: 'flex', alignItems: 'center' };
+const styleDivTitle = { display: 'flex', alignItems: 'baseline' };

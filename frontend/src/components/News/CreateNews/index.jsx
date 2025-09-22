@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { LoadingHelper, BoxHeader, SelectFieldDefault, TextFieldDefault } from '@helpers/';
 import { useForm } from 'react-hook-form';
 import GroupButton from '@helpers/GroupButton';
-import { Box, Button, debounce, Grid, Typography } from '@material-ui/core';
+import { Box, debounce, Grid, Typography } from '@material-ui/core';
 import * as _ from 'lodash';
 import { convertDatetimeToDateMinutes, toastFail, toastSuccess } from '@commons/utils';
 import CheckboxLabelcustom from '@helpers/CheckboxLabel';
@@ -17,15 +17,23 @@ import { getUserInfoAruze } from '@commons/storage';
 import { commonApi } from '@services/apis/common';
 import { convertObjectValue, convertDataList, convertDateStringToLocal } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { useHistory, useParams } from 'react-router';
+import { useHistory, useParams, useLocation } from 'react-router';
 import DialogNews from './DialogNews';
 import clsx from 'clsx';
 import CommentAndAttachComponent from '../../Admin/NewCreateProFileComponentNew/ListInfo/CommentAndAttachment';
 import { uploadFileToBlobAuze } from '@services/apis/uploadFile';
 import { useTranslation } from 'react-i18next';
+import Select from '@newCommon/Select';
+import Button from '@newCommon/Button';
+import TextField from '@newCommon/TextField';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { useDispatch } from 'react-redux';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
+import icons from '@assets/icon';
 
 const CreateNewsComponent = (props) => {
     const classes = useStyles();
+    const dispatch = useDispatch();
     const { ButtonOutLine, ButtonAccept } = GroupButton;
     // form for search
     const {
@@ -39,19 +47,26 @@ const CreateNewsComponent = (props) => {
         setValue,
         reset,
         clearErrors,
+        watch,
     } = useForm({
         resolver: yupResolver(validate),
     });
+
+    const location = useLocation();
+    const urlParams = new URLSearchParams(location.search);
+    const actionType = urlParams.get('actionType');
 
     //
     const { id } = useParams();
     const userInfo = getUserInfoAruze();
     const history = useHistory();
     const { t } = useTranslation();
-    //
+    const { isTablet } = useGetWindowSize();
+
     const [isLoading, setIsLoading] = useState(false);
     const [searching, setSearching] = useState(false);
-    const [isHighlight, setIsHighlight] = React.useState(false);
+    const [isHighlight, setIsHighlight] = useState(false);
+    const [isVideo, setIsVideo] = useState(false);
     const [dataSearchKindNews, setDataSearchKindNews] = useState([]);
     const [listKindNews, setListKindNews] = useState([]);
     const [typeDialog, setTypeDialog] = useState('');
@@ -84,6 +99,7 @@ const CreateNewsComponent = (props) => {
         isCheckTypeFileNotSupported: true,
     });
     const [isReloadComment, setIsReloadComment] = useState(false);
+    const [isPreview, setIsPreview] = useState(false);
     const [listAcceptFiles, setlistAcceptFiles] = useState([]);
     const [listErrorFiles, setlistErrorFiles] = useState([]);
     const [listfileRejections, setlistfileRejections] = useState([]);
@@ -101,6 +117,29 @@ const CreateNewsComponent = (props) => {
     };
 
     useEffect(() => {
+        if (actionType === 'approved') {
+            setIsPreview(true);
+        }
+        if (actionType === 'edit') {
+            setIsView(true);
+        }
+    }, [actionType]);
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: PATH_ROUTE.homePage },
+            { label: 'Bản tin', path: PATH_ROUTE.newsPost },
+            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết' }
+        ]));
+        // Set show icon back for news list page
+        dispatch(settingCommonAction.setShowIconBack(false));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [isView]);
+
+    useEffect(() => {
         reset(dataDefault);
         checkRoleApproveUser();
     }, []);
@@ -110,6 +149,44 @@ const CreateNewsComponent = (props) => {
             fetchDataDetail(id);
         }
     }, [id]);
+
+    const onSendRefuse = (reason) => {
+        const payloadSendApprove = {
+            data: {
+                login: userInfo.login,
+                params: {
+                    id: id ? +id : false,
+                    reason_refuse: reason || '',
+                },
+            },
+            key: 'insider.news',
+            method: 'refuse_insider_news',
+        };
+
+        commonApi(payloadSendApprove)
+            .then((response) => {
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    toastSuccess(MESSAGE ? MESSAGE : t('tu_choi_phe_duyet_thanh_cong'));
+                } else {
+                    toastFail(MESSAGE ? MESSAGE : t('tu_choi_phe_duyet_khong_thanh_cong'));
+                }
+            })
+            .catch((error) => {
+                toastFail(
+                    error?.result?.MESSAGE
+                        ? error.result.MESSAGE
+                        : t('loi_xay_ra_khi_tu_choi_phe_duyet')
+                );
+            })
+            .finally(() => {
+                fetchDataDetail(id);
+                getListDataComment(id);
+            });
+    };
 
     const fetchDataDetail = (id) => {
         const payload = {
@@ -142,7 +219,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('da_co_loi_xay_ra_khi_lay_chi_tiet_bai_dang')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -285,26 +361,47 @@ const CreateNewsComponent = (props) => {
         if (!avatar) {
             delete values.avatar;
         }
+        if (isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
         handleActionNews(values);
     };
-    const onPreview = (e) => {
-        history.push({
-            pathname: PATH_ROUTE.previewNews,
-            state: {
-                data: {
-                    ...getValues(),
-                    avatar: dataDetail?.DATA?.avatar || '',
-                },
-            },
-        });
+
+    const onPreview = (values) => {
+        if (!id && !isView && isVideo) {
+            if (!values.video_link) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập link video' });
+                return;
+            }
+            const urlRegex = /^(https?:\/\/[^\s]+)$/i;
+
+            if (!urlRegex.test(values.video_link.trim())) {
+                setError('video_link', { type: 'custom', message: 'Vui lòng nhập đúng định dạng' });
+                return;
+            }
+        }
+        setIsPreview(true);
+        setIsView(true);
     };
-    // const onChangeTypeNews = (e) => {
-    //     console.log(e);
-    // };
     const handleHighlight = (e) => {
         if (isView) return;
         setIsHighlight(!isHighlight);
         setValue('hot_news', !isHighlight);
+    };
+    const handleChangeVideo = (e) => {
+        if (isView) return;
+        setIsVideo(!isVideo);
+        setValue('video_news', !isVideo);
+        setValue('video_link', '');
     };
     const onChangeSearch = (params) => {
         setSearching(false);
@@ -312,6 +409,10 @@ const CreateNewsComponent = (props) => {
 
     const handleOnChangeTitle = (e, val) => {
         setValue('name', val);
+    };
+
+    const handleOnChangeVideoLink = (e, val) => {
+        setValue('video_link', val);
     };
     const handleOnChangeContent = (e, val, _, edtior) => {
         setValue('content', edtior.getContent());
@@ -321,12 +422,28 @@ const CreateNewsComponent = (props) => {
         setValue('summary', val);
     };
 
+    const handleOnChangeReason = (e, val) => {
+        setValue('reason', val);
+    };
+
     const handleCancel = () => {
         if (id) {
             return fetchDataDetail(id);
         }
         history.push(PATH_ROUTE.newsPost);
     };
+
+    const textfieldReason = () => {
+        return <TextareaAutosizeCustom
+            placeholder={'Nội dung duyệt'}
+            control={control}
+            name='reason'
+            error={_.get(errors, 'reason', '')}
+            handleOnChange={handleOnChangeReason}
+            rows={4}
+        />;
+    };
+
     const styleCustomOutlineNoId = {
         button: {
             padding: '10px 16px !important',
@@ -368,7 +485,11 @@ const CreateNewsComponent = (props) => {
         const payload = {
             data: {
                 ...data,
-                login: userInfo.login,
+                login: userInfo.login,  
+                params: {
+                    ...data?.params,
+                    setting: true
+                }
             },
             key: 'insider.news',
             method: 'get_kind_of_news',
@@ -394,7 +515,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('loi_xay_ra_khi_lay_danh_sach_nhom_tin')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setSearching(false);
@@ -410,25 +530,47 @@ const CreateNewsComponent = (props) => {
         setValue('type', 'action_send');
     };
 
-    const onClose = (action) => {
-        setOpenDialog(false);
-        setTypeDialog('');
-        setValue('type', '');
-        if (action) {
-            fetchDataDetail(id);
-            getListDataComment(id);
+    const onClose = (action, type) => {
+        if (typeDialog === 'action_approve' && type === 'refuse') {
+            if (!getValues('reason')) {
+                setError('reason', { type: 'custom', message: 'Vui lòng nhập lý do không duyệt' });
+                return;
+            } else {
+                onSendRefuse(getValues('reason'));
+            }
+        } else {
+            setOpenDialog(false);
+            setTypeDialog('');
+            setValue('type', '');
+            clearErrors('reason');
+            if (action) {
+                fetchDataDetail(id);
+                getListDataComment(id);
+            }
         }
+
     };
 
     const handleActionNews = (dataSubmit) => {
         setIsLoading(true);
+        const tempDataSubmit = { ...dataSubmit };
+        if (id) {
+            const firstSlide = tempDataSubmit?.slideshow?.[0];
+            const isNewImg = firstSlide && typeof firstSlide === 'string' && !firstSlide.startsWith('http');
+            if (isNewImg) {
+                tempDataSubmit.slideshow = {
+                    uploaded: [],
+                    new: tempDataSubmit.slideshow
+                };
+            }
+        }
         let data = {
             login: userInfo.login,
             params: {
                 data: {
-                    ...dataSubmit,
-                    kind_of_news_id: dataSubmit?.kind_of_news
-                        ? +dataSubmit?.kind_of_news?.id
+                    ...tempDataSubmit,
+                    kind_of_news_id: tempDataSubmit?.kind_of_news
+                        ? +tempDataSubmit?.kind_of_news?.id
                         : null,
                 },
             },
@@ -453,17 +595,18 @@ const CreateNewsComponent = (props) => {
                         MESSAGE
                             ? MESSAGE
                             : id
-                            ? t('chinh_sua_bai_dang_thanh_cong')
-                            : t('tao_moi_bai_dang_thanh_cong')
+                                ? t('chinh_sua_bai_dang_thanh_cong')
+                                : t('tao_moi_bai_dang_thanh_cong')
                     );
                     history.push(`${PATH_ROUTE.viewNews}/${parseInt(+DATA)}`);
+                    fetchDataDetail(id);
                 } else {
                     toastFail(
                         MESSAGE
                             ? MESSAGE
                             : id
-                            ? t('chinh_sua_bai_dang_khong_thanh_cong')
-                            : t('tao_moi_bai_dang_khong_thanh_cong')
+                                ? t('chinh_sua_bai_dang_khong_thanh_cong')
+                                : t('tao_moi_bai_dang_khong_thanh_cong')
                     );
                 }
             })
@@ -472,10 +615,9 @@ const CreateNewsComponent = (props) => {
                     error?.result?.MESSAGE
                         ? error.result.MESSAGE
                         : id
-                        ? t('da_co_loi_khi_chinh_sua')
-                        : t('da_co_loi_khi_tao_moi')
+                            ? t('da_co_loi_khi_chinh_sua')
+                            : t('da_co_loi_khi_tao_moi')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -489,8 +631,12 @@ const CreateNewsComponent = (props) => {
         setIsView(true);
         setValue('isNotRequireAvatar', true);
         setIsHighlight(data?.hot_news);
+        setIsVideo(data?.video_news);
+        setValue('avatar', data?.avatar);
+        setValue('slideshow', data?.slideshow);
         setValue('hot_news', data?.hot_news);
         setValue('content_preview', data?.content);
+        setValue('video_link', data?.video_link);
         let res;
         if (_.isEmpty(data)) return;
         const listKey = Object.keys(data);
@@ -543,6 +689,7 @@ const CreateNewsComponent = (props) => {
 
     const handleActionNewButton = (key) => {
         if (key === 'edit') {
+            setIsPreview(false);
             return setIsView(false);
         }
         if (key === 'action_set_draft') {
@@ -585,7 +732,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('da_co_loi_khi_chuyen_bai_dang_ve_ban_nhap')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -638,7 +784,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('loi_xay_ra_khi_lay_danh_sach_binh_luan')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoading(false);
@@ -669,7 +814,6 @@ const CreateNewsComponent = (props) => {
                         ? error.result.MESSAGE
                         : t('da_co_loi_xay_ra_khi_tao_moi_binh_luan')
                 );
-                console.log(error, '<<<------error');
             })
             .finally(() => {
                 setIsLoadingComment(false);
@@ -700,299 +844,400 @@ const CreateNewsComponent = (props) => {
                         ? error?.data?.MESSAGE
                         : t('da_co_loi_khi_kiem_tra_phan_quyen')
                 );
-                console.error(error, '<<<----error');
             });
     };
+
+    const renderLabelStatus = () => {
+        switch (dataDetail?.DATA?.state?.code) {
+            case 'draft':
+                return <p className={classes.labelStatusDraft}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'approved':
+                return <p className={classes.labelStatusApproved}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'refuse':
+                return <p className={classes.labelStatusRefuse}>{dataDetail?.DATA?.state?.name}</p>;
+            case 'wait_approve':
+                return <p className={classes.labelStatusWaitApprove}>{dataDetail?.DATA?.state?.name}</p>;
+        }
+    };
+
+    const getYouTubeEmbedUrl = (input) => {
+        if (!input || typeof input !== 'string') return '';
+        try {
+            const url = new URL(input);
+            const hostname = url.hostname.replace('www.', '');
+            let videoId = '';
+
+            if (hostname === 'youtu.be') {
+                videoId = url.pathname.slice(1);
+            } else if (
+                hostname === 'youtube.com' ||
+                hostname === 'm.youtube.com' ||
+                hostname === 'youtube-nocookie.com'
+            ) {
+                if (url.pathname === '/watch') {
+                    videoId = url.searchParams.get('v') || '';
+                } else if (url.pathname.startsWith('/shorts/')) {
+                    const parts = url.pathname.split('/');
+                    videoId = parts[2] || '';
+                } else if (url.pathname.startsWith('/embed/')) {
+                    return input; // đã là link embed
+                }
+            }
+
+            if (!videoId) return input;
+            return `https://www.youtube.com/embed/${videoId}`;
+        } catch (e) {
+            return input;
+        }
+    };
+
+    const convertImageToPreview = (value) => {
+        return typeof value === 'string' && value?.startsWith('http') ? value : `data:image/jpeg;base64,${value}`;
+    }
+
+    const watched = watch(['content_preview', 'name', 'kind_of_news', 'summary', 'avatar']);
+    const hasAny = watched.some(v => typeof v === 'string' ? v.trim() !== '' : !!v);
+
     return (
         <>
-            <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
+            <PageComponent
+                showAll onClickSave={onClickSave}
+                handleSubmit={handleSubmit}
+                paddingX={isTablet && '0 24px'}>
                 <DialogNews
                     open={openDialog}
                     type={typeDialog}
                     onClose={onClose}
                     dataForm={getValues()}
                     setIsLoading={setIsLoading}
+                    textfieldReason={textfieldReason}
                 />
                 <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
-                <BoxHeader
-                    noBlockHeader
-                    eleType='text'
-                    eleTitle={
-                        dataDetail?.DATA?.name ? dataDetail?.DATA?.name : t('tao_moi_bai_dang')
-                    }
-                    eleLeft={
-                        <div>
-                            {id && (
-                                <Box className={classes.rootStatus}>
-                                    <Typography
-                                        className={classes.headingStatus}
-                                        style={{
-                                            backgroundColor: bgColorStatus,
-                                            color: colorTextStatus,
-                                            border: borderStatus,
-                                        }}
-                                    >
-                                        {labelStatus}
-                                    </Typography>
-                                    <Typography className={classes.headingNameRequest}>
-                                        {dataDetail.DATA && dataDetail.DATA?.code
-                                            ? `${t('ma')}: ${dataDetail.DATA?.code} `
-                                            : ''}
-                                    </Typography>
-                                </Box>
-                            )}
-                            {isShowPreviewButton && (
-                                <div
-                                    className={clsx(classes.buttonPreview, {
-                                        [classes.spacingButton]: id ? true : false,
-                                    })}
-                                >
-                                    <ButtonOutLine
-                                        title={t('xem_truoc')}
-                                        onClick={onPreview}
-                                    ></ButtonOutLine>
-                                </div>
-                            )}
-                        </div>
-                    }
-                ></BoxHeader>
-                <Grid container spacing={3} style={{ paddingBottom: '60px', paddingTop: 24 }}>
-                    <Grid item xs={12} md={4}>
-                        <SelectFieldDefault
-                            require
-                            register={register}
-                            placeholder={t('chon_nhom_tin')}
-                            // handleChange={onChangeTypeNews}
-                            control={control}
-                            dataOption={searching ? [] : dataOptionKindNews}
-                            onChangeSearch={_.debounce(onChangeSearch, 100)}
-                            isSearching={searching}
-                            label={t('nhom_tin')}
-                            name='kind_of_news'
-                            error={_.get(errors, 'kind_of_news', '')}
-                            isDisable={isView}
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={4}>
-                        <TextFieldDefault
-                            disabled
-                            title={t('ngay_tao')}
-                            placeholder={t('chon_ngay_tao')}
-                            textDefault={dateTime}
-                            control={control}
-                            name='create_date'
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={4}>
-                        <Box style={{ paddingTop: '12px' }}>
-                            <CheckboxLabelcustom
-                                label='Tin nổi bật'
-                                checked={isHighlight}
-                                handleChange={handleHighlight}
-                                disabled={isView || !isApprove}
-                            />
-                        </Box>
-                    </Grid>
-                    <Grid item xs={12} md={12}>
-                        <TextFieldDefault
-                            title={t('tieu_de')}
-                            placeholder={t('nhap_tieu_de')}
-                            control={control}
-                            name='name'
-                            error={_.get(errors, 'name', '')}
-                            require
-                            requireSignal
-                            isCountLength={true}
-                            maxLength={100}
-                            handleOnChange={handleOnChangeTitle}
-                            disabled={isView}
-                            textDefault={dataDetail?.DATA?.name}
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={12}>
-                        <ImageUpload
-                            control={control}
-                            title={t('anh_bia')}
-                            setValue={setValue}
-                            disabled={isView}
-                            errors={errors}
-                            clearErrors={clearErrors}
-                            {...dataDetail.DATA}
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={12}>
-                        <TextareaAutosizeCustom
-                            title={t('tom_tat')}
-                            placeholder={t('nhap_noi_dung')}
-                            control={control}
-                            name='summary'
-                            error={_.get(errors, 'summary', '')}
-                            require
-                            requireSignal
-                            isCountLength={true}
-                            maxLength={2000}
-                            handleOnChange={handleOnChangeContentBrief}
-                            rows={5}
-                            disabled={isView}
-                            textDefault={dataDetail?.DATA?.summary}
-                        />
-                    </Grid>
-                    <Grid item xs={12} md={12}>
-                        <TinyMCEFieldCustom
-                            // require
-                            // requireSignal
-                            handleOnChange={_.debounce(handleOnChangeContent, 300)}
-                            title={t('noi_dung_bai_dang')}
-                            placeholder={t('nhap_noi_dung_bai_dang')}
-                            control={control}
-                            multiline
-                            rows={3}
-                            name='content_preview'
-                            error={_.get(errors, 'content_preview', '')}
-                            defaultValue={dataDetail?.DATA?.content}
-                            disabled={isView}
-                            initMCE={{
-                                menubar: true,
-                                plugins: [
-                                    'code',
-                                    'advlist autolink lists link charmap preview anchor',
-                                    'searchreplace visualblocks code fullscreen',
-                                    'insertdatetime media table paste code help wordcount image',
-                                    'textcolor colorpicker',
-                                ],
-                                toolbar:
-                                    'code | undo redo | styleselect | fontsizeselect | fontselect | alignleft aligncenter alignright alignjustify | outdent indent | bullist numlist | forecolor | backcolor',
-                                // 'removeformat | help',
-                                selector: 'textarea',
-                                paste_data_images: true,
-                                images_upload_credentials: true,
-                                automatic_uploads: false,
-                                block_unsupported_drop: false,
-                                file_picker_types: 'file image media',
-                                default_link_target: '_blank',
-                                target_list: false,
-                                font_formats:
-                                    'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
-                                content_style:
-                                    "@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px;}",
-                                fontsize_formats:
-                                    '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
-                                file_picker_callback: function (cb, value, meta) {
-                                    var input = document.createElement('input');
-                                    input.setAttribute('type', 'file');
-                                    input.setAttribute('accept', 'image/*');
-                                    // input.setAttribute('multiple','true');
-                                    input.onchange = function () {
-                                        const formData = new FormData();
-                                        formData.append('login', userInfo.login);
-                                        for (let i = 0; i < this.files.length; i++) {
-                                            formData.append('file', this.files[i]);
+                {
+                    isPreview ? (
+                        <div className={classes.previewNews}>
+                            <p className={classes.titlePreview}>Bản xem trước</p>
+                            <p className={classes.titleNamePreview}>{getValues('name') || dataDetail?.DATA?.name}</p>
+                            {
+                                getValues('video_link') ?
+                                    <div className={classes.videoPreviewContainer}>
+                                        <img className={classes.imgPreview} src={
+                                            convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
                                         }
-                                        uploadFileToBlobAuze(formData)
-                                            .then((response) => {
-                                                if (response) {
-                                                    const { data = {} } = response;
-                                                    const {
-                                                        RESULT = '',
-                                                        MESSAGE = '',
-                                                        DATA,
-                                                        STATUS_CODE = '',
-                                                    } = data;
-                                                    if (
-                                                        STATUS_CODE === '00' &&
-                                                        RESULT === 'SUCCESS' &&
-                                                        DATA?.length === 1
-                                                    ) {
-                                                        cb(DATA[0]?.url, { title: DATA[0]?.file });
-                                                    } else {
-                                                        toastFail(
-                                                            MESSAGE
-                                                                ? MESSAGE
-                                                                : t('da_co_loi_khi_upload_anh')
-                                                        );
-                                                    }
-                                                }
-                                            })
-                                            .catch((error) => {
-                                                console.error(error, '<<<<<<<<--- error');
-                                            });
-                                    };
-                                    input.click();
-                                },
-                            }}
-                        />
-                    </Grid>
-                    {id && (
-                        <Grid item xs={12} md={12}>
-                            <CommentAndAttachComponent
-                                stateComment={dataComment}
-                                isReload={isLoadingComment}
-                                handleCheckFileMax={handleCheckFileMax}
-                                handleCheckTypeSupported={handleCheckTypeSupported}
-                                txtMaxFile={txtMaxFile}
-                                handleChangefileRejections={handleChangefileRejections}
-                                messages={listDataComment?.length > 0 ? listDataComment : []}
-                                handleDataComment={handleDataComment}
-                                onClickUploadComment={onClickUploadComment}
-                                handleDownloadFile={handleDownloadFile}
-                                control={control}
-                                setValue={setValue}
-                                getValues={getValues}
-                            />
-                        </Grid>
-                    )}
-                </Grid>
+                                            alt="avatar" />
+                                        <img className={classes.playButton} src={icons.newBtnPlayVideo} />
+                                    </div> :
+
+                                    <img className={classes.imgPreview} src={
+                                        convertImageToPreview(getValues('avatar') || dataDetail?.DATA?.avatar)
+                                    }
+                                        alt="avatar" />
+                            }
+                            <div className={classes.contentPreview} dangerouslySetInnerHTML={{ __html: getValues('content') || dataDetail?.DATA?.content }} />
+                        </div>
+                    ) :
+                        <>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '34px', marginBottom: 39 }}>
+                                <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
+                                <p>{renderLabelStatus()}</p>
+                            </div>
+                            <Grid container spacing={3} className={classes.contentContainer}>
+                                <Grid item xs={12} md={8} spacing={6}
+                                    style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                                    <p className={classes.titleInfoNews}>Thông tin bài viêt</p>
+                                    <div style={{ display: 'flex', gap: '24px' }}>
+                                        {
+                                            isView &&
+                                            <TextField
+                                                label={'Mã tin'}
+                                                disabled={isView}
+                                                textDefault={dataDetail?.DATA?.code}
+                                                height={48}
+                                                customWidth={413}
+                                            />
+                                        }
+                                        <Select
+                                            require
+                                            control={control}
+                                            name={'kind_of_news'}
+                                            label={t('nhom_tin')}
+                                            placeholder={t('chon_nhom_tin')}
+                                            options={searching ? [] : dataOptionKindNews}
+                                            onInputChange={_.debounce(onChangeSearch, 100)}
+                                            isLoading={searching}
+                                            isSearchable={true}
+                                            width={isTablet ? '100%' : 413}
+                                            height={48}
+                                            disabled={isView}
+                                            error={_.get(errors, 'kind_of_news', '')}
+                                        />
+                                    </div>
+                                    {/* <Box style={{ paddingTop: '12px' }}>
+                            </Box> */}
+                                    <TextField
+                                        label={t('tieu_de')}
+                                        placeholder={t('nhap_tieu_de')}
+                                        control={control}
+                                        name='name'
+                                        error={_.get(errors, 'name', '')}
+                                        require
+                                        handleOnChange={handleOnChangeTitle}
+                                        disabled={isView}
+                                        textDefault={dataDetail?.DATA?.name}
+                                        height={48}
+                                        maxLength={100}
+                                    />
+
+                                    <TextareaAutosizeCustom
+                                        title={t('tom_tat')}
+                                        placeholder={'Nội dung'}
+                                        control={control}
+                                        name='summary'
+                                        require
+                                        error={_.get(errors, 'summary', '')}
+                                        handleOnChange={handleOnChangeContentBrief}
+                                        rows={4}
+                                        disabled={isView}
+                                        textDefault={dataDetail?.DATA?.summary}
+                                        maxLength={500}
+                                    />
+                                    <Grid item xs={12} md={12}>
+                                        <TinyMCEFieldCustom
+                                            require
+                                            // requireSignal
+                                            handleOnChange={_.debounce(handleOnChangeContent, 300)}
+                                            title={'Nội dung'}
+                                            placeholder={t('nhap_noi_dung_bai_dang')}
+                                            control={control}
+                                            multiline
+                                            rows={3}
+                                            name='content_preview'
+                                            error={_.get(errors, 'content_preview', '')}
+                                            defaultValue={dataDetail?.DATA?.content}
+                                            disabled={isView}
+                                            initMCE={{
+                                                menubar: true,
+                                                plugins: [
+                                                    'code',
+                                                    'advlist autolink lists link charmap preview anchor',
+                                                    'searchreplace visualblocks code fullscreen',
+                                                    'insertdatetime media table paste code help wordcount image',
+                                                    'textcolor colorpicker',
+                                                ],
+                                                toolbar:
+                                                    'code | undo redo | styleselect | fontsizeselect | fontselect | alignleft aligncenter alignright alignjustify | outdent indent | bullist numlist | forecolor | backcolor',
+                                                // 'removeformat | help',
+                                                selector: 'textarea',
+                                                paste_data_images: true,
+                                                images_upload_credentials: true,
+                                                automatic_uploads: false,
+                                                block_unsupported_drop: false,
+                                                file_picker_types: 'file image media',
+                                                default_link_target: '_blank',
+                                                target_list: false,
+                                                font_formats:
+                                                    'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
+                                                content_style:
+                                                    `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap'); body { font-family: Inter; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
+                                                fontsize_formats:
+                                                    '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
+                                                file_picker_callback: function (cb, value, meta) {
+                                                    var input = document.createElement('input');
+                                                    input.setAttribute('type', 'file');
+                                                    input.setAttribute('accept', 'image/*');
+                                                    // input.setAttribute('multiple','true');
+                                                    input.onchange = function () {
+                                                        const formData = new FormData();
+                                                        formData.append('login', userInfo.login);
+                                                        for (let i = 0; i < this.files.length; i++) {
+                                                            formData.append('file', this.files[i]);
+                                                        }
+                                                        uploadFileToBlobAuze(formData)
+                                                            .then((response) => {
+                                                                if (response) {
+                                                                    const { data = {} } = response;
+                                                                    const {
+                                                                        RESULT = '',
+                                                                        MESSAGE = '',
+                                                                        DATA,
+                                                                        STATUS_CODE = '',
+                                                                    } = data;
+                                                                    if (
+                                                                        STATUS_CODE === '00' &&
+                                                                        RESULT === 'SUCCESS' &&
+                                                                        DATA?.length === 1
+                                                                    ) {
+                                                                        cb(DATA[0]?.url, { title: DATA[0]?.file });
+                                                                    } else {
+                                                                        toastFail(
+                                                                            MESSAGE
+                                                                                ? MESSAGE
+                                                                                : t('da_co_loi_khi_upload_anh')
+                                                                        );
+                                                                    }
+                                                                }
+                                                            })
+                                                            .catch((error) => {
+                                                                console.error(error, '<<<<<<<<--- error');
+                                                            });
+                                                    };
+                                                    input.click();
+                                                },
+                                            }}
+                                        />
+                                    </Grid>
+                                </Grid>
+                                <Grid item xs={12} md={4}>
+                                    <div className={classes.titleImgContainer}>
+                                        <p className={classes.titleImg}>Hình ảnh</p>
+                                        <span className={classes.required}>*</span>
+                                    </div>
+
+                                    <ImageUpload
+                                        control={control}
+                                        title={t('anh_bia')}
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        disabled={isView}
+                                        errors={errors}
+                                        clearErrors={clearErrors}
+                                        setError={setError}
+                                        avatar={getValues('avatar') || dataDetail?.DATA?.avatar || ''}
+                                        slideshow={getValues('slideshow') || dataDetail?.DATA?.slideshow || []}
+                                    />
+                                    <p className={classes.titleInfo}>Thông tin bổ sung</p>
+                                    <div className={classes.divInfo}>
+                                        <CheckboxLabelcustom
+                                            label='Tin nổi bật'
+                                            checked={isHighlight}
+                                            handleChange={handleHighlight}
+                                            disabled={isView || !isApprove}
+                                        />
+                                        <CheckboxLabelcustom
+                                            label='Tin video'
+                                            checked={isVideo}
+                                            handleChange={handleChangeVideo}
+                                            disabled={isView || !isApprove}
+                                        />
+                                        {
+                                            isVideo ?
+                                                <TextField
+                                                    label={'Link video'}
+                                                    placeholder='Link video'
+                                                    disabled={isView || !isApprove}
+                                                    width={311.75}
+                                                    control={control}
+                                                    name='video_link'
+                                                    error={_.get(errors, 'video_link', '')}
+                                                    require
+                                                    maxLength={100}
+                                                    handleOnChange={handleOnChangeVideoLink}
+                                                    textDefault={dataDetail?.DATA?.video_link}
+                                                    height={41}
+                                                />
+                                                :
+                                                <></>
+                                        }
+                                    </div>
+                                </Grid>
+                                <Grid item xs={12} md={12}>
+                                </Grid>
+                                {id && (
+                                    <Grid item xs={12} md={12}>
+                                        <CommentAndAttachComponent
+                                            stateComment={dataComment}
+                                            isReload={isLoadingComment}
+                                            handleCheckFileMax={handleCheckFileMax}
+                                            handleCheckTypeSupported={handleCheckTypeSupported}
+                                            txtMaxFile={txtMaxFile}
+                                            handleChangefileRejections={handleChangefileRejections}
+                                            messages={listDataComment?.length > 0 ? listDataComment : []}
+                                            handleDataComment={handleDataComment}
+                                            onClickUploadComment={onClickUploadComment}
+                                            handleDownloadFile={handleDownloadFile}
+                                            control={control}
+                                            setValue={setValue}
+                                            getValues={getValues}
+                                        />
+                                    </Grid>
+                                )}
+                            </Grid>
+                        </>
+                }
                 <div className={classes.footer}>
+                    {
+                        !id && isPreview && isView &&
+                        <p className={classes.buttonPreview}
+                            onClick={() => {
+                                setIsPreview(false);
+                                setIsView(false);
+                            }}
+                        >Quay lại</p>
+                    }
                     <Box className={classes.groupButton} style={{ display: isView ? 'none' : '' }}>
-                        <ButtonOutLine
-                            title={t('huy_bo')}
-                            styleCustom={styleCustomOutlineNoId}
-                            onClick={() => handleCancel()}
-                        />
-                        <ButtonAccept
-                            title={id && !isView ? t('luu') : t('luu_ban_nhap')}
-                            styleCustom={styleCustomStartRequest}
+                        {
+                            // id &&
+                            <p className={classes.buttonPreview}
+                                onClick={handleSubmit(onPreview)}
+                            >{t('xem_truoc')}</p>
+                        }
+                        <Button
+                            variant='outline'
                             type='submit'
-                            onClick={() => setValue('type', '')}
-                        />
+                            onClick={() => {
+                                setValue('type', '');
+                            }}
+                        >
+                            {id && !isView ? 'Cập nhật' : t('luu_ban_nhap')}
+                        </Button>
                         {!id && (
-                            <ButtonAccept
-                                title={t('gui_duyet')}
-                                styleCustom={styleCustom}
+                            <Button
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
-                            />
+                                disabled={!hasAny}
+                            >
+                                {t('gui_duyet')}
+                            </Button>
                         )}
                     </Box>
                     {id && isView && (
                         <Box
                             className={classes.divBtn}
                             style={{
-                                display: dataDetail?.VIEW?.buttons?.length > 0 ? '' : 'none',
+                                display: dataDetail?.VIEW?.buttons?.length > 0 ? 'flex' : 'none',
+                                alignItems: 'center',
+                                gap: '18px',
                             }}
                         >
+                            {
+                                !isPreview && (
+                                    <p className={classes.buttonPreview}
+                                        onClick={onPreview}
+                                    >{t('xem_truoc')}</p>
+                                )
+                            }
                             {Array.isArray(dataDetail?.VIEW?.buttons) &&
                                 dataDetail?.VIEW?.buttons.map((item, index) => {
-                                    const styleButtonApi = {
-                                        color: item?.light_mode?.label_color,
-                                        backgroundColor: item?.light_mode?.bg_color,
-                                        border:
-                                            item?.light_mode?.border_color &&
-                                            item?.light_mode?.border_color !== ''
-                                                ? `1px solid ${item?.light_mode?.border_color}`
-                                                : '',
-                                        width: item.key === 'checkRenderStyle' ? 170 : '',
-                                    };
+                                    let styleButtonApi;
+                                    switch (item.key) {
+                                        case 'edit':
+                                            styleButtonApi = {
+                                                variant: 'outline',
+                                            };
+                                            break;
+                                        case 'action_refuse':
+                                            styleButtonApi = {
+                                                variant: 'fill',
+                                            };
+                                            break;
+                                    }
                                     return (
-                                        <ButtonCustom
-                                            titleButton={item?.name}
-                                            isDisable={false}
-                                            style={{
-                                                ...checkRenderStyle(item.key),
-                                                ...styleButtonApi,
-                                            }}
+                                        <Button
+                                            variant={styleButtonApi?.variant}
                                             onClick={() => handleActionNewButton(item.key)}
-                                        />
+                                        >
+                                            {item?.name}
+                                        </Button>
                                     );
                                 })}
                         </Box>

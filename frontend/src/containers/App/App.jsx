@@ -24,11 +24,16 @@ import './styles.css';
 import ChatBox from '@components/Header/ChatBoxComponent';
 import { PATH_ROUTE } from '../../constants/pathRoute';
 import { handleTransLang, isIOS } from '@constants/shared';
-
+import { useMsal } from '@azure/msal-react';
+import LoadingPageComponent from '@helpers/LoadingPageComponent';
 
 const store = configureStore();
 function App() {
+    const { instance } = useMsal();
+    const [isLoading, setIsLoading] = useState(true);
+
     const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
+
     const getToken = async () => {
         if(!isIOS){
             try {
@@ -43,7 +48,28 @@ function App() {
     React.useEffect(()=>{
         getToken();
     },[]);
-  
+
+    useEffect(() => {
+        const initMsal = async () => {
+            try {
+                const response = await instance.handleRedirectPromise();
+                if (response && response.account) {
+                    instance.setActiveAccount(response.account);
+                } else {
+                    const currentAccounts = instance.getAllAccounts();
+                    if (currentAccounts.length > 0) {
+                        instance.setActiveAccount(currentAccounts[0]);
+                    }
+                }
+            } catch (err) {
+                console.error('MSAL init error:', err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        initMsal();
+    }, [instance]);
+
     const renderAdminRoutes = () => {
         const xhtml = ADMIN_ROUTES_TEMP.map((route) => (
             route.pathRoute === PATH_ROUTE.helpOnline ?
@@ -82,8 +108,15 @@ function App() {
 
     useEffect(() => {
         const lang = getLanguageStorage();
-        handleTransLang(lang)
-    },[])
+        handleTransLang(lang);
+    }, []);
+
+    if (isLoading) {
+        return (
+            <LoadingPageComponent />
+        );
+    }
+
     return (
         <Provider store={store}>
             <BrowserRouter>
@@ -100,6 +133,7 @@ function App() {
                         pauseOnFocusLoss
                         draggable
                         pauseOnHover={false}
+                        transition={Slide}
                     /> 
                     <Switch>
                         {renderDefaultRoutes()}
@@ -112,6 +146,6 @@ function App() {
             </BrowserRouter>
         </Provider>
     );
-};
+}
 
 export default React.memo(App);

@@ -24,14 +24,13 @@ function AddWorkPopover(props) {
     const open = Boolean(anchorEl);
     const id = open ? 'simple-popover' : undefined;
     return (
-        <div>
+        <div className={classes.iconInHeader}>
             {
                 showButtonDown ? 
                     <IconButton
                         edge="end"
                         aria-label="account of current user"
                         aria-haspopup="true"
-                        // className={classes.iconInHeader}
                         onClick={handleClick}
                         color="inherit"
                     >

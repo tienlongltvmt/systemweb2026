@@ -1,4 +1,3 @@
-
 import { combineReducers } from 'redux';
 import * as resetInitialTypes from '@constants/resetInitial';
 // import uiReducer from './ui';
@@ -27,14 +26,19 @@ import notiDBReducer from './notification';
 import reportReducer from './report';
 import socketReducer from './socket';
 import unitCodeReducer from './unitCode';
-import workFlowReducer from "./workflow";
-import ConfigTopicReducer from "./configurationTopic";
-import MappingReducer from "./mapping";
-import assignCodeReducer from "./assignCode";
-import scheduleRequestReducer from "./scheduleRequest";
-import commonReducer from "./common";
+import workFlowReducer from './workflow';
+import ConfigTopicReducer from './configurationTopic';
+import MappingReducer from './mapping';
+import assignCodeReducer from './assignCode';
+import scheduleRequestReducer from './scheduleRequest';
+import commonReducer from './common';
 import projectDashboardReducer from './projectDashboard';
 import historyReducer from './history';
+import settingCommonReducer from './settingCommon';
+import newsReducer from './news';
+import newsDetailReducer from './newsDetail';
+import videosReducer from './videos';
+import targetListReducer from './targetList';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -44,11 +48,11 @@ const reducer = combineReducers({
     work: workReducer,
     config: configReducer,
     category: categoryReducer,
-    theme : themeReducer,
+    theme: themeReducer,
     file: fileReducer,
     SLA: SLAReducer,
     task: taskReducer,
-    department:departmentReducer,
+    department: departmentReducer,
     project: projectReducer,
     reason: reasonReducer,
     commitment: commitmentReducer,
@@ -57,19 +61,24 @@ const reducer = combineReducers({
     chat: chatReducer,
     notiFireBase: notiFireBaseReducer,
     uploadFile: uploadFileReducer,
-    search:searchReducer,
-    notification:notiDBReducer,
-    report:reportReducer,
+    search: searchReducer,
+    notification: notiDBReducer,
+    report: reportReducer,
     socket: socketReducer,
     unitCode: unitCodeReducer,
     workFlow: workFlowReducer,
     configTopic: ConfigTopicReducer,
     mapping: MappingReducer,
-    assignCode:assignCodeReducer,
-    scheduleRequest:scheduleRequestReducer,
-    common:commonReducer,
+    assignCode: assignCodeReducer,
+    scheduleRequest: scheduleRequestReducer,
+    common: commonReducer,
     projectDashboard: projectDashboardReducer,
-    history:historyReducer,
+    history: historyReducer,
+    settingCommon: settingCommonReducer,
+    news: newsReducer,
+    newsDetail: newsDetailReducer,
+    videos: videosReducer,
+    targetList: targetListReducer,
 });
 
 const rootReducer = (state, action) => {

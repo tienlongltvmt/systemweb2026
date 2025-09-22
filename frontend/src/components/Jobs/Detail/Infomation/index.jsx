@@ -403,7 +403,6 @@ const InfomationForEdit = (props) => {
                             error=""
                             control={control}
                             title={t('nhom_chuc_nang')}
-                            disabled
                             value={dataSource?.service_id?.name}
                         />
                     </Box>

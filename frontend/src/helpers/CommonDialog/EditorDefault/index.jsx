@@ -55,18 +55,18 @@ const EditorCustom = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex">
+                    <Box display='flex'>
                         <Typography className={classes.titleVertical}>{title}</Typography>
                         <Typography className={classes.required}> &nbsp; *</Typography>
                     </Box>
                 ) : (
-                    <Box display="flex">
+                    <Box display='flex'>
                         <Typography className={classes.titleVertical}>{title}</Typography>
                     </Box>
                 )
             ) : null}
             <Editor
-                apiKey='jo70d47buyisn94nm80cmpf6p7rfxf2bjg02bviti2sogtev'
+                apiKey={process.env.TINY_MCE_KEY}
                 inputRef={ref}
                 id={id}
                 type={type}
@@ -100,7 +100,7 @@ const EditorCustom = (props) => {
                         'alignright alignjustify | bullist numlist outdent indent | ' +
                         'removeformat | help',
                     content_style:
-                        'body { font-family:timeNewRoman-regular,Roboto; font-size:14px }',
+                        'body { font-family:timeNewRoman-regular,Inter; font-size:14px }',
                 }}
             />
             <FormHelperText className={classes.textErrorForm}>

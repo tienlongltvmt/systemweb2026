@@ -1,32 +1,42 @@
 import Logo from '@assets/logos/ZzzGroup.svg';
-import { LoadingHelper } from '@helpers/';
-import { Box } from '@material-ui/core';
-import Button from '@material-ui/core/Button';
 import React from 'react';
 import { logicLogin } from './logic';
-import useStyles from './styles';
+import './index.scss';
+import Building from '@assets/images/building.png';
+import Button from '../../../newCommon/Button/index.jsx';
+import { LoadingHelper } from '@helpers/index';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
-export default function FormLogin(props) {
-    const { handleLoginAzure, loading, closeLoading,statusUserAzure } = logicLogin();
-    const classes = useStyles();
+export default function FormLogin() {
+    const { handleLoginAzure, loading, closeLoading } = logicLogin();
+    const { isTablet } = useGetWindowSize();
+
     return (
-        <Box className={classes.blockForm}>
+        <div className='login-container'>
             <LoadingHelper openDialog={loading} onCloseDialog={closeLoading} />
-            <Box className={classes.formLogin}>
-                <img src={Logo} />
-                <Box className={classes.titleLogin}>Đăng nhập tài khoản</Box>
-                <Button
-                    fullWidth
-                    variant="contained"
-                    className={classes.submit}
-                    onClick={handleLoginAzure}
-                >
-                    <Box className={classes.labelLogin}>Login With Azure</Box>
-                </Button>
-                <Box className={classes.copyright}>
-                    © Bản quyền website thuộc về Tập đoàn Zzz Group
-                </Box>
-            </Box>
-        </Box>
+            {isTablet && <div className='login-overlay' />}
+            <div className='login-left'>
+                <div className='login-top'>
+                    <img src={Logo} alt='Logo' className='logo' />
+                    <h1 className='title-login'>
+                        Chào mừng bạn đến với
+                        <br />
+                        hệ sinh thái EWH
+                    </h1>
+                    <Button onClick={handleLoginAzure}>Đăng nhập với Azure</Button>
+                </div>
+
+                <div className='login-bottom'>
+                    <span className='footer-text'>
+                        Liên hệ tổng đài để được hỗ trợ:{' '}
+                        <span className='text-bold'>(024) 37 474 700</span>
+                    </span>
+                </div>
+            </div>
+
+            <div className='login-right'>
+                <img src={Building} alt='Building' />
+            </div>
+        </div>
     );
 }

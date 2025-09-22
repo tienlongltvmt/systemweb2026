@@ -1,44 +1,91 @@
-.flex-column-sider {
+.post-layout {
+    width: 100%;
+    max-width: 1300px;
+    margin-bottom: 80px;
+
+    .post-avatar {
+        text-align: center;
+        margin: 24px 0 60px 0;
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+            margin: 0 auto;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        padding: 16px;
+        max-width: 648px;
+    }
+}
+
+.post-content-layout {
+    display: flex;
+    gap: 40px;
+    align-items: flex-start;
+    margin-top: 60px;
+
+    @media (max-width: 1024px) {
+        flex-direction: column;
+        gap: 24px;
+    }
+}
+
+.post-main {
+    flex: 1;
+    max-width: 839px;
     display: flex;
     flex-direction: column;
-    gap:20px;
+    gap: 40px;
+    @media (max-width: 1440px) {
+        max-width: 639px;
+    }
 }
 
-.detail-news{
-    width: 100%;
-    height: 100%;
+.rich-text {
+    p,
+    em,
+    strong,
+    li,
+    ul,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    strong,
+    i {
+        word-break: break-word;
+    }
+}
+
+.related-container {
     display: flex;
-    gap: 20px;
-    background: #F2F3F4;
-    &__right{
-        width:65%;
-       @extend .flex-column-sider;
-    }
-    &__left{
-        flex: 1;
-        @extend .flex-column-sider;
-    }
-    padding: 24px;
-    margin-top: 65px;
-    overflow: hidden;
-    overflow-y: scroll;
-    .fr-fic{
-        max-width: 100%;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.content-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &__avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
         object-fit: cover;
     }
-}
 
-
-@media screen and (max-width: 900px) {
-    .detail-news {
-        width: 100%;
-        display: flex;
-        gap: 20px;
-        &__left {
-            display: none;
-        }
-        &__right {
-            width: 100%;
-        }
+    &__author-name {
+        font-weight: 500;
+        font-size: 14px;
+        max-width: 80px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        display: inline-block;
     }
 }

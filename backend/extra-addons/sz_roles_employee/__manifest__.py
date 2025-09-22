@@ -13,6 +13,7 @@ Quản lý phân quyền theo nhóm người dùng
     ],
     'data': [
         'security/ir.model.access.csv',
+        'data/access_menu.xml',
         'views/hr_roles_employee.xml',
         'views/access_menu.xml',
         'views/model_button.xml',

@@ -1,3 +1,4 @@
+import { colors } from '@constants/colors';
 import { makeStyles, Theme } from '@material-ui/core/styles';
 
 export default makeStyles((theme) => ({
@@ -19,24 +20,27 @@ export default makeStyles((theme) => ({
         fontSize: 16,
     },
     containerPage :{
-        marginTop:  65,
-        height:  window.innerHeight - 65,
-        backgroundColor:'#fff',
+        marginTop:  100,
+        height:  'calc(100vh - 100px)',
+        backgroundColor: colors.brandMainC1000,
         overflow:'auto',
     },
     containerPageAll: {
-        marginTop:  65,
-        height:  window.innerHeight - 65,
-        backgroundColor:'#E5E5E5',
-        overflow:'auto',      
-        display:'relative',
-        alignSelf: 'center',  
+        marginTop:  100,
+        height:  'calc(100vh - 100px)',
+        backgroundColor: colors.brandMainC1000,
+        overflow:'auto',
+        position: 'relative',
+        alignSelf: 'center',
     },
     componentPage:{
-        backgroundColor: '#E5E5E5',
+        backgroundColor:  colors.white,
         padding: 16,
-        borderRadius: 5,
-        // boxShadow: '0px 4px 4px rgba(0, 0, 0, 0.1)'
+        borderBottomLeftRadius: 24,
+        minHeight: 'calc(100vh - 100px)',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
     },
     '@media (max-width: 1115px)': {
         componentPage: {

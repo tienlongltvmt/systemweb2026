@@ -33,6 +33,8 @@ const TopicTreeSelect = (props) => {
         isSearching,
         onScroll,
         isLoadMore,
+        textFieldStyle,
+        styleLabel,
     } = props;
     const [valueText, setValueText] = useState('');
     const [focusInput, setFocusInput] = useState(false);
@@ -243,40 +245,45 @@ const TopicTreeSelect = (props) => {
             {!isNoLabel ? (
                 require ? (
                     <Box display='flex'>
-                        <Typography className={classes.title}>{label}</Typography>
+                        <Typography style={{...styleLabel}} className={classes.title}>{label}</Typography>
                         <Typography className={classes.required}> &nbsp;*</Typography>
                     </Box>
                 ) : (
-                    <Typography className={classes.title}>{label}</Typography>
+                    <Typography style={{...styleLabel}} className={classes.title}>{label}</Typography>
                 )
             ) : null}
 
-            <TextField
-                className={clsx(classes.contentInput, { [classes.contentInputError]: isError })}
-                placeholder={placeholder}
-                value={valueText}
-                InputProps={{
-                    disableUnderline: true,
-                }}
-                onFocus={handFocus}
-                onChange={handChange}
-                onBlur={handBlur}
-                ref={refText}
-            />
-            {valueText && selected && (
-                <CloseIcon
-                    style={{
-                        width: '16px',
-                        height: '16px',
-                        position: 'absolute',
-                        right: 5,
-                        top: 30,
-                        cursor: 'pointer',
-                        color: 'hsl(0, 0%, 80%)',
+            <Box style={{ position: 'relative' }}>
+                <TextField
+                    className={clsx(classes.contentInput, { [classes.contentInputError]: isError })}
+                    placeholder={placeholder}
+                    value={valueText}
+                    onFocus={handFocus}
+                    onChange={handChange}
+                    onBlur={handBlur}
+                    ref={refText}
+                    style={{ ...textFieldStyle }}
+                    InputProps={{
+                        disableUnderline: true,
                     }}
-                    onClick={onClear}
                 />
-            )}
+                {valueText && selected && (
+                    <CloseIcon
+                        style={{
+                            width: '16px',
+                            height: '16px',
+                            position: 'absolute',
+                            right: 5,
+                            top: 24,
+                            cursor: 'pointer',
+                            color: 'hsl(0, 0%, 80%)',
+                            zIndex:10,
+                        }}
+                        onClick={onClear}
+                    />
+                )}
+            </Box>
+
             {focusInput && (
                 <TreeView
                     expanded={expanded}

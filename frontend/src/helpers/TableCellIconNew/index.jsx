@@ -33,7 +33,7 @@ function TableCellIconNew(props) {
                             TransitionComponent={Zoom}
                         >
                             <Box className={classes?.boxStatusWork}
-                                style={{backgroundColor:  statusWork?.color }}
+                                style={{backgroundColor:  statusWork?.color, color: statusWork?.colorText }}
                             >
                                 <Typography className={classes?.titleStatus}>{statusWork?.label}</Typography>
                             </Box>

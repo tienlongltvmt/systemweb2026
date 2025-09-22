@@ -63,5 +63,28 @@ export const colors = {
     // toolbar
     hoverColor:'#D8D8D8',
     checkedColor:'#007FFF',
-};
 
+    // new version
+    brandMainC1000: '#25364D',
+    brandMainC800: '#515E71',
+    brandSecondC1000: '#005FAF',
+    systemBlack: '#151515',
+    brandMainC200: '#D3D7DB',
+    brandMainC1000_2: '#1C2D44',
+    brandMainC300: '#BEC3CA',
+    brandThirdC100: '#F6F6F6',
+    textError: '#EA2727',
+    brandMainC400: '#1C274C',
+    brandC1: '#BDC4D4',
+    otherBorderC1: '#E3E3E3',
+    otherBorderC2: '#B3CFE7',
+    brandMainC600: '#7C8694',
+    brandSecondC800: '#337FBF',
+    brandTooltip: '#005FAF66',
+    redC1: '#EE0000',
+    brandMainC100: '#EAEBEE',
+    systemOrange: '#EE6300',
+    systemLightOrange: '#FFF0E4',
+    brandThirdC900: '#64768B',
+    brandThirdC800: '#758598',
+};

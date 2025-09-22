@@ -89,7 +89,7 @@ class RequestRequest(models.Model):
 
     @api.onchange('category_id', 'type_id', 'service_id', 'is_new_request')
     def _onchange_category_type(self):
-        res = super(RequestRequest, self)._onchange_category_type()
+        # res = super(RequestRequest, self)._onchange_category_type()
         # if self.category_id and self.service_id:
         #     if self.service_id not in self.category_id.service_ids:
         #         self.category_id = False
@@ -97,7 +97,7 @@ class RequestRequest(models.Model):
         #     if self.category_id.service_ids:
         #         self.category_id = False
 
-        domain = res.get('domain', {})
+        domain = {}
         # if self.service_id and self.is_new_request:
         #     if self.type_id not in self.service_id.request_type_ids:
         #         # Clean up type only if self is not saved to database
@@ -125,7 +125,7 @@ class RequestRequest(models.Model):
             #     domain['category_id'], [('service_ids', '=', False)],
             # ])
 
-        return res
+        return {'domain': domain}
 
     def _get_service_level(self):
         """ Get service level for this request

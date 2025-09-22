@@ -1,27 +1,34 @@
-import { getMenu, getUserInfoAruze, getUserMenu, setMenu } from '@commons/storage';
-import React, { useEffect, useMemo, useState } from 'react';
+// src/components/Header/MenuLeft.jsx
+import { getListApplicationDefault, getMenu, getUserInfoAruze, getUserMenu, setMenu } from "@commons/storage";
+import React, { useEffect, useMemo, useState, useCallback } from "react";
 
-import icons from '@assets/icon';
-import iconMenu from '@assets/iconMenu';
-import { MAP_MENU_OBJECT } from '@constants/mapMenuNew';
-import { Box, Drawer, IconButton, List } from '@material-ui/core';
-import CloseIcon from '@material-ui/icons/Close';
-import TreeView from '@material-ui/lab/TreeView';
-import { actionExpandCollapse } from '@services/actions/common';
-import { getContentHelp, getMenuHelp, searchMenuByKeywork } from '@services/apis/helpOnline';
-import clsx from 'clsx';
-import { useDispatch, useSelector } from 'react-redux';
-import InputSearchComponent from './InputSearchComponent';
-import { ItemNormalNew, ItemTreeNew } from './ItemMenuComponentNew';
-import ItemMenuHelpOnline from './ItemMenuHelpOnline';
-import useStyles from './styles.jsx';
+import icons from "@assets/icon";
+import iconMenu from "@assets/iconMenu";
+import { MAP_MENU_OBJECT } from "@constants/mapMenuNew";
+import { Box, Drawer, IconButton, List } from "@material-ui/core";
+import CloseIcon from "@material-ui/icons/Close";
+import TreeView from "@material-ui/lab/TreeView";
+import { getContentHelp, getMenuHelp, searchMenuByKeywork } from "@services/apis/helpOnline";
+import clsx from "clsx";
+import { useDispatch, useSelector } from "react-redux";
+import InputSearchComponent from "./InputSearchComponent";
+import { ItemNormalNew, ItemTreeNew } from "./ItemMenuComponentNew";
+import ItemMenuHelpOnline from "./ItemMenuHelpOnline";
+import useStyles from "./styles.jsx";
+import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 
 function MenuLeft(props) {
+    const { t } = useTranslation();
     const dispatch = useDispatch();
+    const applicationView = getListApplicationDefault();
     const open = useSelector((state) => state.common.statusMenu);
     const classes = useStyles();
+    const location = useLocation();
+    const pathname = location?.pathname || "/";
+
     const {
-        isHelpOnline = false,
+        isHelpOnline = true,
         setIsLoading,
         setUrlVideo,
         application,
@@ -31,6 +38,7 @@ function MenuLeft(props) {
         setIsVisibleDrawer,
         isTablet,
     } = props;
+
     const [expanded, setExpanded] = React.useState(getMenu());
     const [selected, setSelected] = React.useState([]);
     const [itemSelected, setItemSelected] = useState(null);
@@ -38,15 +46,12 @@ function MenuLeft(props) {
     const userInfo = getUserInfoAruze();
     const userMenuState = listMenu?.length > 0 ? listMenu : getUserMenu();
 
-    const payload = {
-        login: userInfo.login,
-    };
+    const payload = { login: userInfo.login };
 
     const fetchDataMenu = async () => {
         const data = await getMenuHelp(payload);
-        if (data.data.result.RESULT === 'SUCCESS') {
+        if (data.data.result.RESULT === "SUCCESS") {
             setDataMenuHelp(data.data.result.DATA);
-            // props.setDataMenu(data.data.result.DATA)
         }
     };
 
@@ -56,31 +61,15 @@ function MenuLeft(props) {
         }
     }, [isHelpOnline]);
 
-    //
-    const handleToggle = (event, nodeIds) => {
-        setExpanded(nodeIds);
-    };
-
-    const handleSelect = (event, nodeIds) => {
-        setSelected(nodeIds);
-    };
-    //
-    useEffect(() => {
-        setMenu(expanded);
-    }, [expanded]);
-    //
+    const handleToggle = (event, nodeIds) => setExpanded(nodeIds);
+    const handleSelect = (event, nodeIds) => setSelected(nodeIds);
+    useEffect(() => setMenu(expanded), [expanded]);
 
     const handleGetContent = async (id, title, video_links) => {
         setIsLoading(true);
         const now = new Date();
-        localStorage.setItem(
-            'content',
-            JSON.stringify({ id, title, video_links, expire: now.getTime() + 10000 })
-        );
-        const payload = {
-            login: userInfo.login,
-            id: id,
-        };
+        localStorage.setItem("content", JSON.stringify({ id, title, video_links, expire: now.getTime() + 10000 }));
+        const payload = { login: userInfo.login, id };
         const data = await getContentHelp(payload);
         if (data.status === 200) {
             props.setContent(data.data);
@@ -99,24 +88,83 @@ function MenuLeft(props) {
             setIsSearch(false);
             return;
         }
-        const payload = {
-            login: userInfo.login,
-            params: {
-                keyword: keyWord,
-            },
-        };
-
+        const payload = { login: userInfo.login, params: { keyword: keyWord } };
         const data = await searchMenuByKeywork(payload);
-        if (data.data.result.RESULT === 'SUCCESS') {
+        if (data.data.result.RESULT === "SUCCESS") {
             setDataMenuHelp(data.data.result.DATA);
             setIsSearch(true);
         }
     };
 
-    const menuPermissions = useMemo(() => {
-        //to do
-        return userMenuState;
-    }, [userMenuState]);
+    // =========================
+    //  PIN "TRANG CHỦ" RA NGOÀI EWH APP (KHÔNG TẠO MỚI)
+    // =========================
+    const isHomeApp = useCallback((app) => {
+        const key = (app?.default_menu_key || app?.code || "").toUpperCase();
+        const path = app?.default_menu_path || app?.application_path || "";
+        const name = (app?.name || "").trim().toLowerCase();
+        return key === "HOME_PAGE" || path === "/home-page" || name === "Trang chủ";
+    }, []);
+
+    const homeApp = useMemo(() => (applicationView || []).find(isHomeApp), [applicationView, isHomeApp]);
+    const restApps = useMemo(() => (applicationView || []).filter((a) => !isHomeApp(a)), [applicationView, isHomeApp]);
+
+    const isHomeActive = pathname === "/home-page" || pathname.startsWith("/home-page/");
+
+    // map 1 ứng dụng thành props ItemNormalNew
+    const mapApplicationToMenuItem = (application) => {
+        const { name, code, application_path, default_menu_path, default_menu_key, external, newtab } = application;
+
+        const menuKey = default_menu_key || code?.toUpperCase();
+        const menuObject = MAP_MENU_OBJECT[menuKey];
+
+        let pathRoute = default_menu_path;
+        if (external) pathRoute = application_path;
+        else if (menuObject?.pathRoute) pathRoute = menuObject.pathRoute;
+
+        let iconLight = icons.ActivityLight;
+        let iconDark = icons.ActivityDark;
+
+        if (menuObject) {
+            iconLight = menuObject.iconLight || iconLight;
+            iconDark = menuObject.iconDark || iconDark;
+        } else {
+            const iconMapping = {
+                news: { light: icons.taskSquareApplication, dark: icons.taskSquareApplication },
+                employeeInfo: { light: icons.employeeInfo, dark: icons.employeeInfo },
+                request: { light: icons.request, dark: icons.request },
+                configmasterdata: { light: icons.applicationConfigMasterData, dark: icons.applicationConfigMasterData },
+                help: { light: icons.settingApplication, dark: icons.settingApplication },
+                timemanagement: { light: icons.timemanagement, dark: icons.timemanagement },
+                hrPortal: { light: icons.hrPortal, dark: icons.hrPortal },
+                voc: { light: icons.applicationVOC, dark: icons.applicationVOC },
+                workflow: { light: icons.workflow, dark: icons.workflow },
+                home: { light: icons.HomeLight || icons.ActivityLight, dark: icons.HomeDark || icons.ActivityDark },
+            };
+            const iconCfg = iconMapping[code];
+            if (iconCfg) {
+                iconLight = iconCfg.light;
+                iconDark = iconCfg.dark;
+            } else {
+                iconLight = icons.application;
+                iconDark = icons.application;
+            }
+        }
+
+        return {
+            id: code,
+            key: menuKey,
+            name,
+            pathRoute,
+            iconLight,
+            iconDark,
+            external,
+            newtab,
+        };
+    };
+
+    // ========= Danh mục (giữ nguyên phần của bạn) =========
+    const menuPermissions = useMemo(() => userMenuState, [userMenuState]);
 
     const userMenuMemo = useMemo(() => {
         return (
@@ -128,7 +176,6 @@ function MenuLeft(props) {
                             id={index}
                             keyField={item.key}
                             isSelect={itemSelected}
-                            // checkRole={checkRole}
                             name={item.name}
                             child={item.child}
                             open={open}
@@ -149,14 +196,47 @@ function MenuLeft(props) {
                 );
             })
         );
-    }, [menuPermissions, open]);
-    const onToggleMenu = () => {
-        dispatch(actionExpandCollapse({ status: !open }));
-    };
+    }, [menuPermissions, open, itemSelected]);
+
+    // ========= EWH App: render phần còn lại (đÃ LOẠI Trang chủ) =========
+    const applicationMemo = useMemo(() => {
+        return (
+            restApps?.length > 0 &&
+            restApps.map((item, index) => {
+                const mappedItem = mapApplicationToMenuItem(item);
+                return (
+                    <ItemNormalNew
+                        key={mappedItem.key || index}
+                        id={`APP_${index}`}
+                        isActive={itemSelected === mappedItem.key}
+                        keyField={mappedItem.key}
+                        name={mappedItem.name}
+                        pathRoute={mappedItem.pathRoute}
+                        iconLight={mappedItem.iconLight}
+                        iconDark={mappedItem.iconDark}
+                        open={open}
+                        external={mappedItem.external}
+                        newtab={mappedItem.newtab}
+                    />
+                );
+            })
+        );
+    }, [restApps, open, itemSelected]);
+
+    // Có menu để hiển thị trong "Danh mục" không?
+    const hasDanhMuc = useMemo(() => {
+        if (isHelpOnline) {
+            // Trạng thái Help Online: chỉ hiện khi có dữ liệu
+            return Array.isArray(dataMenuHelp) && dataMenuHelp.length > 0;
+        }
+        // Trạng thái menu thường
+        return Array.isArray(menuPermissions) && menuPermissions.length > 0;
+    }, [isHelpOnline, dataMenuHelp, menuPermissions]);
+
     return (
         <Drawer
-            variant='permanent'
-            className={clsx({
+            variant="permanent"
+            className={clsx(classes.drawerMenuLeft, {
                 [classes.drawerOpen]: open,
                 [classes.drawerClose]: !open,
                 [classes.drawerVisible]: isVisibleDrawer && open,
@@ -168,93 +248,102 @@ function MenuLeft(props) {
                 }),
             }}
         >
-            <div className={clsx(classes?.toolbar, { [classes.closeToolbar]: !open })}>
-                <IconButton
-                    color='inherit'
-                    aria-label='open drawer'
-                    edge='start'
-                    className={clsx(classes.hideImage, { [classes.closeImage]: !open })}
-                    onClick={handleClickLogo}
-                >
-                    <img
-                        src={open ? icons.newLogo : icons.LogoSZGroup}
-                        height={30}
-                        width={open ? 103 : 25}
-                    />
-                </IconButton>
-                {open && !isHelpOnline ? (
-                    <div>
-                        {!isTablet && (
-                            <img
-                                src={icons.CloseMenuLeft}
-                                height={24}
-                                width={24}
-                                onClick={() => onToggleMenu()}
-                            />
-                        )}
-                        {isTablet && (
-                            <CloseIcon
-                                height={24}
-                                width={24}
-                                style={{ color: 'white' }}
-                                onClick={() => setIsVisibleDrawer(false)}
-                            />
-                        )}
-                    </div>
-                ) : null}
-            </div>
-            <TreeView
-                className={classes.root}
-                expanded={expanded}
-                selected={selected}
-                onNodeToggle={handleToggle}
-                onNodeSelect={handleSelect}
-            >
-                <List style={{ paddingTop: 0 }}>
-                    {isHelpOnline && (
-                        <>
-                            <Box classes={classes.boxSearch}>
-                                <InputSearchComponent
-                                    placeholder='Tìm kiếm'
-                                    handleSearch={searchMenu}
+            <div>
+                {/* Logo */}
+                <div className={clsx(classes?.toolbar, { [classes.closeToolbar]: !open })}>
+                    <IconButton
+                        color="inherit"
+                        aria-label="open drawer"
+                        edge="start"
+                        className={clsx(classes.hideImage, { [classes.closeImage]: !open })}
+                        onClick={handleClickLogo}
+                    >
+                        <img
+                            src={open ? icons.newLogo : icons.LogoSZGroup}
+                            height={open ? 70 : isTablet ? 49 : 70}
+                            width={open ? 184.23 : isTablet ? 33 : 47}
+                            alt=""
+                        />
+                    </IconButton>
+                </div>
+
+                {/* TRANG CHỦ — ĐẨY RA NGOÀI, NGANG CẤP VỚI TIÊU ĐỀ */}
+                <div className={classes.menuLeftMain}>
+                    {homeApp &&
+                        (() => {
+                            const hm = mapApplicationToMenuItem(homeApp);
+                            return (
+                                <ItemNormalNew
+                                    id="PIN_HOME" // id khác với các node trong list
+                                    keyField={hm.key || "HOME"}
+                                    name={hm.name || "Trang chủ"}
+                                    open={open}
+                                    iconLight={hm.iconLight}
+                                    iconDark={hm.iconDark}
+                                    external={hm.external}
+                                    newtab={hm.newtab}
+                                    // đặt pathRoute ở cuối để tránh config ghi đè
+                                    pathRoute={hm.pathRoute || "/home-page"}
+                                    isActive={isHomeActive}
                                 />
-                            </Box>
-                            {dataMenuHelp &&
-                                dataMenuHelp.map((item) => {
-                                    return (
-                                        <ItemMenuHelpOnline
-                                            classes={classes}
-                                            item={item}
-                                            handleGetContent={handleGetContent}
-                                            isActive={props.currentMenu === item.id}
-                                            selected={props.currentMenu}
-                                            isSearch={isSearch}
-                                            setUrlVideo={setUrlVideo}
-                                        />
-                                    );
-                                })}
-                        </>
-                    )}
-                    {!isHelpOnline && (
-                        <>
-                            {userMenuMemo}
-                            {open || isTablet ? null : (
-                                <div
-                                    className={classes.divArrowCollapse}
-                                    style={{ paddingTop: 8, marginLeft: 4 }}
-                                >
-                                    <img
-                                        src={iconMenu.ICON_RIGHT_ARROW}
-                                        height={24}
-                                        width={24}
-                                        onClick={() => onToggleMenu()}
-                                    />
-                                </div>
+                            );
+                        })()}
+                </div>
+
+                {/* DANH MỤC */}
+                {open && hasDanhMuc && <p className={classes.titleListMenu}>Danh mục</p>}
+                {hasDanhMuc && (
+                    <TreeView
+                        className={classes.root}
+                        expanded={expanded}
+                        selected={selected}
+                        onNodeToggle={handleToggle}
+                        onNodeSelect={handleSelect}
+                    >
+                        <List style={{ paddingTop: 0 }}>
+                            {isHelpOnline ? (
+                                <>
+                                    <Box classes={classes.boxSearch}>
+                                        <InputSearchComponent placeholder="Tìm kiếm" handleSearch={searchMenu} />
+                                    </Box>
+                                    {dataMenuHelp &&
+                                        dataMenuHelp.map((item) => (
+                                            <ItemMenuHelpOnline
+                                                key={item?.id}
+                                                classes={classes}
+                                                item={item}
+                                                handleGetContent={handleGetContent}
+                                                isActive={props.currentMenu === item.id}
+                                                selected={props.currentMenu}
+                                                isSearch={isSearch}
+                                                setUrlVideo={setUrlVideo}
+                                            />
+                                        ))}
+                                </>
+                            ) : (
+                                <div className={classes.menuLeftMain}>{userMenuMemo}</div>
                             )}
-                        </>
-                    )}
-                </List>
-            </TreeView>
+                        </List>
+                    </TreeView>
+                )}
+
+                {/* EWH APP */}
+                {open ? <p className={classes.titleListMenuApp}>EWH App</p> : <hr style={{ width: 34 }} />}
+                <div className={classes.menuLeftMain}>{applicationMemo}</div>
+            </div>
+
+            {/* Button Download EWH App */}
+            <div className={classes.downloadAppButton}>
+                <button
+                    className={open ? classes.downloadButton : classes.downloadButtonClose}
+                    onClick={() => console.log("Download EWH App")}
+                >
+                    <div className={classes.buttonContent}>
+                        <img src={icons.downloadEWP} height={18} width={18} alt="" />
+                        {open && <span className={classes.downloadButtonText}>{t("tai_app_ewh")}</span>}
+                    </div>
+                </button>
+            </div>
         </Drawer>
     );
 }

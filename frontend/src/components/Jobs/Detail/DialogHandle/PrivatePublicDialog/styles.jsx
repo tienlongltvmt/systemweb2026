@@ -15,7 +15,6 @@ const defaultButton = {
     outline: "none",
     border: "none",
     cursor:'pointer',
-    fontFamily: 'Roboto'
 }
 export default makeStyles((theme) => ({
     buttonCancel:{

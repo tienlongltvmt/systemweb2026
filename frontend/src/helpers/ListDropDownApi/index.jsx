@@ -142,7 +142,7 @@ function AddWorkPopover(props) {
             if (value?.action_type === 'change_sla') {
                 return changePage.push({
                     pathname: `${PATH_ROUTE.detailRequestNew}/${value.res_id}`,
-                    search: `?redirectSummary=true`,
+                    search: '?redirectSummary=true',
                 });
             }
             changePage.push(`${PATH_ROUTE.detailRequestNew}/${value.res_id}`);
@@ -162,21 +162,25 @@ function AddWorkPopover(props) {
             if (_.isEmpty(getTokenFireBase())) {
                 // const token = await messaging.getToken({vapidKey: process.env.FIREBASE_KEY_PAIR});
                 if (!isIOS) {
-                    const messaging = firebase.messaging();
-                    const token = await messaging.getToken();
-                    if (token) {
-                        dispatch(
-                            userActions.getUserInfoAruze({
-                                db: process.env.DB_NAME,
-                                device_token: token,
-                            })
-                        );
-                        pushTokenRocketApi({
-                            type: 'gcm',
-                            value: token,
-                            appName: 'com.sz.systemz',
-                        });
-                        setTokenFireBase(token);
+                    try {
+                        const messaging = firebase.messaging();
+                        const token = await messaging.getToken();
+                        if (token) {
+                            dispatch(
+                                userActions.getUserInfoAruze({
+                                    db: process.env.DB_NAME,
+                                    device_token: token,
+                                })
+                            );
+                            pushTokenRocketApi({
+                                type: 'gcm',
+                                value: token,
+                                appName: 'com.sz.systemz',
+                            });
+                            setTokenFireBase(token);
+                        }
+                    } catch (error) {
+                        console.error(error);
                     }
                 }
             }
@@ -241,12 +245,10 @@ function AddWorkPopover(props) {
                     onClick={handleClick}
                 >
                     <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
-                        {/* <NotificationsIcon style={{
-                            color:'#007FFF'
-                        }}/> */}
-                        {/* <div style={{backgroundColor:'#007FFF',opacity:'0.1'}}> */}
-                        <img src={iconMenu.ICON_BELL} width={20} height={20} />
-                        {/* </div> */}
+                          {/* <NotificationsIcon style={{
+                              color:'#007FFF'
+                          }}/> */}
+                        <img src={iconMenu.ICON_BELL} width={30} height={30} />
                     </Badge>
                 </IconButton>
             </Tooltip>

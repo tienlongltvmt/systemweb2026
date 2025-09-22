@@ -26,6 +26,7 @@ const Content = (props) => {
               <TextFieldDefault
                 isNoLabel={false}
                 title={t('tieu_de')}
+                style={{ color: 'red' }}
                 placeholder={t('nhap_tieu_de')}
                 control={control}
                 name="name_request"
@@ -44,8 +45,6 @@ const Content = (props) => {
               <TinyMCEFieldCustom
                 idError="request_text"
                 handleOnChange={handleOnChangeText}
-                require
-                title={t('mo_ta_cong_viec')}
                 placeholder={t('them_mo_ta')}
                 control={control}
                 multiline

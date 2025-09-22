@@ -27,7 +27,6 @@ export default makeStyles((theme) => ({
   TableRowData:{
     '& .MuiTableCell-root':{
         background: '#F8F9FE',
-        fontFamily: 'Roboto',
         fontWeight: 600,
     }
   },

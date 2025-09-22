@@ -1,0 +1,224 @@
+.task-list-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    // max-height được set động từ JavaScript
+    // @media (max-width: 1199px) {
+    //     max-height: 650px;
+    // }
+}
+
+.category-item {
+    display: flex;
+    align-items: start;
+    justify-content: space-between;
+    border-radius: 8px;
+    cursor: pointer;
+
+    .category-title {
+        font-weight: 600;
+        color: #151515;
+    }
+}
+
+.category-number {
+    font-size: 12px;
+    font-weight: 500;
+    color: #677383;
+    background-color: #F5F5F5;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.collapse-item {
+    position: relative;
+    padding-left: 22px;
+    // margin-top: 12px;
+}
+
+.sub-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    position: relative;
+    border-radius: 8px;
+    &::before {
+        content: '';
+        width: 15px;
+        height: 26px;
+        background-image: url('../../../../assets/icon/sub-icon.svg');
+        position: absolute;
+        left: -22px;
+        top: 0;
+        z-index: 1;
+    }
+
+    &::after {
+        content: '';
+        width: 1px;
+        height: 100%;
+        background: #E3E3E3;
+        position: absolute;
+        left: -21.5px;
+        top: 0;
+        z-index: 2;
+    }
+
+    &:last-child::after {
+        display: none;
+    }
+
+    &:hover {
+        background-color: #F2F6FA;
+    }
+
+    &.active {
+        background-color: #F2F6FA;
+        color: #005FAF;
+        
+        .sub-item-title {
+            color: #1976D2;
+        }
+    }
+}
+
+.sub-item-title {
+    font-size: 14px;
+    font-weight: 400;
+    color: #151515;
+    flex: 1;
+}
+
+.expand-icon {
+    transition: transform 0.2s;
+}
+
+
+.wrap-add {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 29px;
+    &.with-monthly-goals {
+        flex-direction: column;
+        .g-input {
+            .f-elm {
+                width: 172px;
+            }
+        }
+
+       @media (max-width: 1199px) {
+            flex-direction: column;
+            .g-input {
+                .f-elm {
+                    width: 100%;
+                }
+            }
+        }
+    }
+
+    @media (max-width: 1199px) {
+        flex-direction: column;
+    }
+
+    .g-input {
+        display: flex;
+        gap: 16px;
+        .f-elm {
+            width: 247px;
+        }
+        
+        @media (max-width: 1199px) {
+            flex-direction: column;
+            .f-elm {
+                width: 100%;
+            }
+        }
+    }
+}
+
+// Danh sách mục tiêu được thêm mới
+.list-target {
+    .target-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        justify-content: space-between;
+        padding: 11px 8px 11px 0;
+        border-radius: 12px;
+        transition: ease-in-out 0.2s;
+        &:hover {
+            background: #F2F6FA;
+            padding-left: 11px;
+            .g-action .btn-applicable-month {
+                opacity: 1;
+                user-select: auto;
+            }
+        }
+        @media (max-width: 1023px) {
+            flex-direction: column;
+            align-items: end;
+        }
+    }
+
+    .g-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 145px;
+        
+
+        .btn-applicable-month {
+            opacity: 0;
+            user-select: none;
+            @media (max-width: 1023px) {
+                opacity: 1;
+                user-select: auto;
+            }
+        }
+    }
+}
+
+
+.btn-in-dropdown {
+    > span {
+        justify-content: start;
+        gap: 8px;
+    }
+    &:hover p{
+        color: #1976D2 !important;
+    }
+}
+
+.zone-bottom {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap:16px;
+    flex-wrap: wrap;
+    background: #fff;
+    padding:  28px 20px;
+    border-top: 1px solid #E3E3E3;
+
+    .footer-right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+}
+
+// Responsive layout for wrap-goal and yearly-goal
+.wrap-goal {
+    display: flex;
+    gap: 20px;
+    overflow-x: hidden;
+    // background: #fff;
+
+    @media (max-width: 1280px) {
+        flex-direction: column;
+
+        .yearly-goal {
+            width: 100% !important;
+        }
+    }
+}

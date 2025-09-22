@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 import PropTypes from 'prop-types';
 import React, { useCallback, useEffect, useState, useMemo } from 'react';
 import validate from './validate';
@@ -7,7 +8,9 @@ import Additional from './Additional';
 import ProfileInfomation from './ProfileInfomation';
 import ListInfo from './ListInfo';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, Button, Checkbox, FormControlLabel, Typography } from '@material-ui/core';
+import { Box, Button, Checkbox, FormControlLabel, Typography, Grid } from '@material-ui/core';
+import ButtonCommon from '@newCommon/Button';
+
 import useStyles from './styles';
 import Submit from './Submit';
 import GroupButton from '@helpers/GroupButton';
@@ -23,6 +26,8 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     actionSaveTemplate,
     convertDateStringLocalToISOUTC,
+    convertTimeStampLocalToUTC,
+    formatDateTimeToUTCCustomFormat,
     getModelName,
 } from '@constants/shared';
 import * as workActions from '@actions/work';
@@ -47,11 +52,17 @@ import { toastSuccess, toastFail } from '@commons/utils';
 import { getDeadline } from '@services/actions/config';
 import moment from 'moment';
 import { commonApi } from '@services/apis/common';
-import TextFieldUrgencyReason from './TextFieldUrgencyReason';
-import ButtonContainer from '@commons/Button/ButtonContainer';
 import { uploadFileApi } from '@services/apis/uploadFile';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
+import OtherInformation from './OtherInformation';
+import * as settingCommonAction from '@actions/settingCommon';
+import TypographyCustom from './TypographyCustom';
+import { listTimeDuration } from './constant';
+import Divider from '@newCommon/Divider';
+import icons from '@assets/icon';
+import SideBarSchedule from './SideBarSchedule';
+
 function NewCreateProFile(props) {
     const {
         typePage,
@@ -139,6 +150,8 @@ function NewCreateProFile(props) {
     const { id } = useParams();
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
+    const [isTrueWL, setIsTrueWL] = useState(true);
+
     const statusCommon = useSelector((state) => state.common.status);
     const statusTheme = useSelector((state) => state.theme.status);
     const statusCategory = useSelector((state) => state.category.status);
@@ -167,6 +180,13 @@ function NewCreateProFile(props) {
     const [listProfile, setListProfile] = useState([]);
     const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
     const [dataPayload, setDataPayload] = useState(null);
+    const [paramsSearchUser, setParamsSearchUser] = useState(null);
+    const [isSearchingUser, setIsSearchingUser] = useState(false);
+    const [serviceId, setServiceId] = useState(null);
+    const [typeId, setTypeId] = useState(null);
+    const [categoryId, setCategoryId] = useState(null);
+    const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
+
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
         page: 1,
@@ -199,6 +219,9 @@ function NewCreateProFile(props) {
     const [searchKey, setSearchKey] = React.useState('');
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
+
+    const detailWorkNewV2 = useSelector((state) => state?.work?.dataWorkDetailNewV2);
+
     const isParent = id && detailWorkV2?.root_request_id?.id === detailWorkV2?.id ? true : false;
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
     const lastApproved = isHaveChildren
@@ -214,15 +237,6 @@ function NewCreateProFile(props) {
               })
         : {};
 
-    // if (paramsSearchListFundCode) {
-    //   const timeOutId = setTimeout(() => {
-    //     dispatch(
-    //       workActions.actionSearchListFundCode(paramsSearchListFundCode)
-    //     );
-    //   }, 700);
-    //   return () => clearTimeout(timeOutId);
-    // }
-    // }, [paramsSearchListFundCode]);
     React.useEffect(() => {
         if (paramsSearchListFundReason && getValues().is_fund) {
             const timeOutId = setTimeout(() => {
@@ -334,22 +348,23 @@ function NewCreateProFile(props) {
                         : false,
                 });
             }
+
+            //loai ho so
+            if (params.fieldName === 'document_type_id') {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_type: Number(getValues('type_id').value),
+                });
+            }
+
             if (params.fieldName === 'profile_id') {
                 setParamsSearch({
                     ...filterSearch,
                     modelName: params.fieldName,
                 });
             }
-            // if (params.fieldName === 'fund_info') {
-            //   setParamsSearchListFundCode({
-            //     ...paramsSearchListFundCode,
-            //     filter_condition: {
-            //       ...paramsSearchListFundCode.filter_condition,
-            //       keyword: String(params.inputValue),
-            //     },
-            //   });
-            // }
-            if (params.fieldName === 'fund_reason_id') {
+
+            if (params.fieldName === 'fund_reason_id1') {
                 setParamsSearchListFundReason({
                     ...paramsSearchListFundReason,
                     filter_condition: {
@@ -421,6 +436,10 @@ function NewCreateProFile(props) {
         }
     }, [statusCategory]);
 
+    // useEffect(() => {
+    //     dispatch(getDocumentTypeListAction(paramsSearchDocumentType));
+    // }, [paramsSearchDocumentType]);
+
     const styleCustom = {
         button: {
             padding: '10px 16px !important',
@@ -460,20 +479,17 @@ function NewCreateProFile(props) {
     };
     const styleCustomOutlineNoId = {
         button: {
-            padding: '10px 16px !important',
             border: 'none',
             outline: 'none',
             width: 120,
             height: 36,
             marginLeft: 0,
-            background: '#F9D4CC',
-            borderRadius: '10px',
         },
         title: {
-            color: '#EB5757',
-            fontWeight: 500,
+            color: '#005FAF',
+            fontWeight: 600,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
         },
     };
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
@@ -544,20 +560,39 @@ function NewCreateProFile(props) {
 
     const styleCustomStartRequest = {
         button: {
-            padding: '10px 16px !important',
-            border: 'none',
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
             outline: 'none',
-            width: 120,
+            maxWidth: 124,
             height: 36,
             marginLeft: 0,
-            background: '#DCDCDC',
-            borderRadius: '10px',
+            background: '#FFF',
+            borderRadius: '50px',
         },
         title: {
-            color: '#343434',
+            color: '#005FAF',
             fontWeight: 500,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
+        },
+    };
+
+    const styleCustomSaveAndSend = {
+        button: {
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
+            outline: 'none',
+            maxWidth: 124,
+            height: 36,
+            marginLeft: 0,
+            background: '#005FAF',
+            borderRadius: '50px',
+        },
+        title: {
+            color: '#FFF;',
+            fontWeight: 500,
+            fontSize: 14,
+            lineHeight: '24px',
         },
     };
     // check ẩn hiện button cancel
@@ -649,24 +684,23 @@ function NewCreateProFile(props) {
     };
 
     const renderButtonEditSchedule = () => {
-        return (
-            dataDetail?.active &&
-            dataDetail?.create_user?.id === userInfoAruze.uid ? (
-                <>
-                    <ButtonOutLine
-                        title="Hủy Bỏ"
-                        styleCustom={styleCustomOutline}
-                        onClick={handleCancelSchedule}
-                    />
-                    <Button
-                        style={styleCustomSubmit}
-                        // type="submit"
-                        onClick={handleRedirectUpdateSchedule}
-                    >
-                        Chỉnh sửa
-                    </Button>
-                </>
-            ) : <></>
+        return dataDetail?.active && dataDetail?.create_user?.id === userInfoAruze.uid ? (
+            <>
+                <ButtonOutLine
+                    title='Hủy Bỏ'
+                    styleCustom={styleCustomOutline}
+                    onClick={handleCancelSchedule}
+                />
+                <Button
+                    style={styleCustomSubmit}
+                    // type="submit"
+                    onClick={handleRedirectUpdateSchedule}
+                >
+                    Chỉnh sửa
+                </Button>
+            </>
+        ) : (
+            <></>
         );
     };
     const list = useMemo(() => {
@@ -760,14 +794,15 @@ function NewCreateProFile(props) {
                 <ButtonAccept
                     title={t('luu_ban_nhap')}
                     styleCustom={styleCustomStartRequest}
-                    type="submit"
+                    type='submit'
                 />
                 <ButtonAccept
                     title={t('luu_va_gui')}
-                    styleCustom={styleCustom}
-                    type="submit"
+                    styleCustom={styleCustomSaveAndSend}
+                    type='submit'
                     onClick={() => setValue('start', 'start')}
                 />
+                {/* <ButtonCommon children={t('luu_va_gui')}  /> */}
             </>
         );
     };
@@ -875,7 +910,6 @@ function NewCreateProFile(props) {
             })
             .catch((error) => {
                 toastFail(error?.data?.MESSAGE ?? t('tai_tep_dinh_kem_that_bai'));
-                console.error(error, 'error');
             });
     };
     const handleChangeRouter = (request_id) => {
@@ -895,6 +929,20 @@ function NewCreateProFile(props) {
               };
               return newTemp;
           });
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                { label: 'Tạo mới trình hồ sơ', path: PATH_ROUTE.newCreateProfile },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
 
     useEffect(() => {
         reset(dataItem);
@@ -976,6 +1024,9 @@ function NewCreateProFile(props) {
     );
 
     const renderTitleCollapse = () => {
+        if (typePage === 'schedule') {
+            return t('thong_tin_chung');
+        }
         if (!id) {
             return t('thong_tin_chung');
         }
@@ -985,12 +1036,13 @@ function NewCreateProFile(props) {
         if (processWork.type === 'task') {
             return t('thong_tin_cong_viec');
         }
+
         return t('thong_tin_cong_viec');
     };
 
     const onSubmit = (values) => {
-        if(values?.po_code){
-            values.po_code = values?.po_code
+        if (values?.po_code) {
+            values.po_code = values?.po_code;
         }
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: t('vui_long_xoa_file_loi') });
@@ -1007,7 +1059,7 @@ function NewCreateProFile(props) {
                               return {
                                   fund_center_id: item.fund_center_id?.id,
                                   commitment_group_id: item.commitment_group_id?.id,
-                                  amount_fund: item.budget_amount || 0,
+                                  amount_fund: item.amount_fund || 0,
                                   residual_amount: item.residual_amount,
                                   amount_advance: item.advance_amount || 0,
                                   commitment_department_id: item.cost_department_id,
@@ -1079,27 +1131,27 @@ function NewCreateProFile(props) {
     };
 
     return (
-        <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+        <PageComponent
+            showAll
+            onClickSave={onSubmit}
+            showFotter={false}
+            handleSubmit={handleSubmit}
+        >
             <LoadingHelper
                 onCloseDialog={handleClose}
                 openDialog={openLoading | isLoadingUpdateSchedule | statusWork.isLoadingClone}
             />
             {isCheckRole ? (
                 <>
-                    <Box className={classes.root}>
-                        {/* <DialogActionComponent
-          typeDialog={typeDialog}
-          openDialog={visibleDialog && !isShowPopup}
-          closeDialog={closeDialog}
-        /> */}
-                        <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
-                            <Box className={classes.rootHeader}>
-                                <Box className={classes.rootTitle}>
+                    <Box className={`${classes.wrapElm} wrap-elm`}>
+                        <Box className={`${classes.wLeft} w-left`}>
+                            <Box className='r-header'>
+                                <Box className={classes.rootTitle} style={{ gap: '40px' }}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
                                                 ? dataDetail && dataDetail?.request_name
-                                                    ? `${dataDetail.request_name} `
+                                                    ? `${dataDetail.request_name}`
                                                     : ''
                                                 : t('giao_viec')}
                                         </Typography>
@@ -1107,62 +1159,92 @@ function NewCreateProFile(props) {
                                         <Typography className={classes.heading}>
                                             {id
                                                 ? processWork && processWork?.name_request
-                                                    ? `${processWork.name_request} `
+                                                    ? `${processWork.name_request}`
                                                     : ''
                                                 : t('trinh_ho_so')}
                                         </Typography>
                                     )}
-                                    <Box
-                                        display={'flex'}
-                                        width={'60%'}
-                                        justifyContent={'flex-end'}
-                                        alignItems={'center'}
-                                    >
-                                        {!id && (
-                                            <BoxHeader
-                                                styleBox={{ width: '54%' }}
-                                                eleType="linkPopOver"
-                                                eleLeft={t('danh_sach_bieu_mau')}
-                                                noPaddingHorizontal
-                                                dataOptions={dataOptions}
-                                                onCLickLink={handleCloneWork} // todo clone
-                                                flex="flex-end"
-                                            />
-                                        )}
-                                        {!id && (
-                                            <Box marginLeft={2}>
-                                                <ButtonAccept
-                                                    title={t('luong_xu_ly')}
-                                                    styleCustom={styleCustom}
-                                                    type="submit"
-                                                    onClick={() => setCheckProcessWorkFlow(true)}
+
+                                    {typePage !== 'schedule' && (
+                                        <Box
+                                            // display={'flex'}
+                                            width='210px'
+                                            // justifyContent={'flex-start'}
+                                            // alignItems={'center'}
+                                        >
+                                            {!id && (
+                                                <BoxHeader
+                                                    eleType='linkPopOver'
+                                                    eleLeft={t('su_dung_bieu_mau')}
+                                                    noPaddingHorizontal
+                                                    dataOptions={dataOptions}
+                                                    onCLickLink={handleCloneWork} // todo clone
                                                 />
-                                            </Box>
-                                        )}
-                                    </Box>
+                                            )}
+                                            {/* {!id && (
+                                        <Box marginLeft={2}>
+                                            <ButtonAccept
+                                                title={t('luong_xu_ly')}
+                                                styleCustom={styleCustom}
+                                                type='submit'
+                                                onClick={() =>
+                                                    setCheckProcessWorkFlow(true)
+                                                }
+                                            />
+                                        </Box>
+                                    )} */}
+                                        </Box>
+                                    )}
+
                                     {id && (
                                         <Box>
                                             {typePage === 'schedule' && dataDetail ? (
-                                                <Box className={classes.rootStatus}>
+                                                <Box className={`${classes.rootStatus} r-status`}>
                                                     <Typography
                                                         className={classes.headingStatus}
                                                         style={{
                                                             background: dataDetail?.active
                                                                 ? '#4fd53f'
                                                                 : '#C4C4C4',
+                                                            color: dataDetail?.active
+                                                                ? '#fff'
+                                                                : '#3B4B5F',
                                                         }}
                                                     >
                                                         {dataDetail?.active
                                                             ? 'Hoạt động'
                                                             : 'Đã đóng'}
                                                     </Typography>
+                                                    <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
                                                     <Typography
                                                         className={classes.headingNameRequest}
                                                     >
-                                                        {dataDetail && dataDetail?.code
-                                                            ? `Mã CV: ${dataDetail.code} `
-                                                            : ''}
+                                                        {dataDetail?.code && (
+                                                            <>
+                                                                Mã công việc:{' '}
+                                                                <span style={{ fontWeight: '600' }}>
+                                                                    {dataDetail.code}
+                                                                </span>
+                                                            </>
+                                                        )}
                                                     </Typography>
+                                                    {/* <span
+                                                        className={`${classes.eLine} e-line`}
+                                                    ></span>
+                                                    <Box
+                                                        className={`${classes.wrapLollower} wrap-follower`}
+                                                    >
+                                                        <Box
+                                                            className={`${classes.wrapAvatar} wrap-avatar`}
+                                                        > coding</Box>
+                                                        <Typography
+                                                            className={classes.textFollower}
+                                                        >
+                                                            5 người theo dõi
+                                                        </Typography>
+                                                    </Box> */}
                                                 </Box>
                                             ) : (
                                                 <Box className={classes.rootStatus}>
@@ -1189,50 +1271,276 @@ function NewCreateProFile(props) {
                                     )}
                                 </Box>
                             </Box>
+                        </Box>
+                        {/* đẻ tạm đây có khả năng lại phải dùng */}
+                        {/* <Box
+                            className={`${classes.wRight} w-righteft`}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '12px',
+                            }}
+                        >
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#ffff',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#005FAF'
+                                icon={icons.iconPrinter}
+                                children='In tờ trình'
+                            />
+                            <ButtonCommon
+                                style={{
+                                    backgroundColor: '#005FAF',
+                                    borderRadius: '50px',
+                                    border: '1px solid var(--Brand-Second-C1000, #005FAF)',
+                                }}
+                                textColor='#ffff'
+                                children='Luồng xử lý'
+                            />
+                        </Box> */}
+                    </Box>
 
-                            <CollapseTaskComponent
-                                title={renderTitleCollapse()}
-                                defaultShow={true}
-                                actionsRight
-                                // titleActions='Tạo tác vụ'
+                    <Box
+                        className='wrap-content'
+                        display='flex'
+                        flexDirection={{ xs: 'column', md: 'row' }}
+                        gap={2}
+                    >
+                        <Box
+                            flex={{ xs: '1 1 100%', md: '0 0 68%' }}
+                            className={`${classes.root} zone-content`}
+                        >
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, marginTop: 30 }}>
+                                <CollapseTaskComponent
+                                    title={renderTitleCollapse()}
+                                    defaultShow={true}
+                                    // actionsRight
+                                    newCmsFunc={true}
+                                    style={{ marginTop: '10px' }}
+                                    // titleActions='Tạo tác vụ'
+                                >
+                                    <ProfileInfomation
+                                        typePage={typePage}
+                                        dataCreateProfile={dataCreateProfile}
+                                        errors={errors}
+                                        control={control}
+                                        handleChangeFilterProfile={handleChangeFilterProfile}
+                                        onChangeSearch={onChangeSearch}
+                                        getValues={getValues}
+                                        isSearching={isSearching}
+                                        setValue={setValue}
+                                        state={state}
+                                        isDisabled={isDisabled}
+                                        resetField={resetField}
+                                        handleSearchListFundCode={handleSearchListFundCode}
+                                        setError={setError}
+                                        clearErrors={clearErrors}
+                                        setErrorElementId={setErrorElementId}
+                                        dataListSearchProfile={dataListSearchProfile}
+                                        paramsSearch={paramsSearch}
+                                        serviceChangeID={serviceChangeID}
+                                        getDeadLineRequest={getDeadLineRequest}
+                                        listProfile={listProfile}
+                                        watch={watch}
+                                        setIsTrueWL={setIsTrueWL}
+                                        paramsSearchUser={paramsSearchUser}
+                                        setParamsSearchUser={setParamsSearchUser}
+                                        setIsSearchingUser={setIsSearchingUser}
+                                        setServiceId={setServiceId}
+                                        setTypeId={setTypeId}
+                                        setCategoryId={setCategoryId}
+                                        setCheckTypeNotWF={setCheckTypeNotWF}
+                                    />
+                                    {/* <Additional
+                                        control={control}
+                                        handleChangeFilterProfile={handleChangeFilterProfile}
+                                        setValue={setValue}
+                                        state={state}
+                                    /> */}
+                                    {/* max */}
+
+                                    {/* {typePage === 'schedule' && (
+                                        <WorkRepeat
+                                            isCreateFrequence={true}
+                                            control={control}
+                                            errors={errors}
+                                            getValues={getValues}
+                                            setValue={setValue}
+                                            setError={setError}
+                                            hasInitValue={true}
+                                            dataInit={dataDetail}
+                                            isDisable={isDisabled}
+                                        />
+                                    )} */}
+                                </CollapseTaskComponent>
+
+                                {typePage === 'schedule' && (
+                                    <>
+                                        <Divider
+                                            style={{ marginTop: '20px', marginBottom: '10px' }}
+                                        />
+
+                                        <CollapseTaskComponent
+                                            title={t('cong_viec_dinh_ky')}
+                                            defaultShow={true}
+                                            newCmsFunc={true}
+                                            style={{ marginTop: '35px' }}
+                                        >
+                                            <Grid item container style={{ marginTop: '16px' }}>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('tan_suat')}
+                                                            content={t(
+                                                                listTimeDuration[
+                                                                    getValues('frequency')
+                                                                ]
+                                                            )}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                                <Grid md={4} xs={12}>
+                                                    <Box className={classes.boxSelect}>
+                                                        <TypographyCustom
+                                                            title={t('hieu_luc')}
+                                                            content={`${convertTimeStampLocalToUTC(
+                                                                getValues('start_date'),
+                                                                'DD/MM/YYYY'
+                                                            )} - ${convertTimeStampLocalToUTC(
+                                                                getValues('end_date'),
+                                                                'DD/MM/YYYY'
+                                                            )}`}
+                                                        />
+                                                    </Box>
+                                                </Grid>
+                                            </Grid>
+                                        </CollapseTaskComponent>
+
+                                        <Divider
+                                            style={{ marginTop: '25px', marginBottom: '20px' }}
+                                        />
+                                    </>
+                                )}
+                                {/* thông tin khác */}
+                                {typePage !== 'schedule' && (
+                                    <CollapseTaskComponent
+                                        title={t('Thông tin khác')}
+                                        newCmsFunc={true}
+                                        defaultShow
+                                        style={{
+                                            fontWeight: '600',
+                                            fontSize: '20px',
+                                            lineHeight: '140%',
+                                            letterSpacing: '0px',
+                                            color: '#151515',
+                                            marginTop: '40px',
+                                            marginBottom: '-24px'
+                                        }}
+                                    >
+                                    <OtherInformation
+                                        id={id}
+                                        isDisabled={isDisabled}
+                                        control={control}
+                                        errors={errors}
+                                        setValue={setValue}
+                                        getValues={getValues}
+                                        watch={watch}
+                                        register={register}
+                                        handleChangeFilterProfile={handleChangeFilterProfile}
+                                    />
+                                    </CollapseTaskComponent>
+                                )}
+                                
+
+                                {id && processWork && processWork.last_approval_request && (
+                                    <div style={{ padding: '16px 0' }}>
+                                        <ItemRichText text={processWork.request_text} />
+                                    </div>
+                                )}
+                                {isShowResultApproved && processWork?.flag_workflow === true ? (
+                                    <ResultDoneComponent
+                                        statusWork={statusWork}
+                                        processWork={lastApproved}
+                                        handleActionsWork={handleActionsWork}
+                                        generalInfo={detailWork?.general_info}
+                                        isParent={isParent}
+                                        userAvatar={processWork.created_by_avatar_url || ''}
+                                    />
+                                ) : null}
+                            </Box>
+                            <Box
+                                style={{
+                                    background: '#FFFFFF',
+                                    borderRadius: 10,
+                                    padding: 0,
+                                    marginTop: 40,
+                                    paddingTop: 0,
+
+                                }}
                             >
-                                <ProfileInfomation
+                                <ListInfo
                                     typePage={typePage}
-                                    dataCreateProfile={dataCreateProfile}
+                                    setErrorElementId={setErrorElementId}
+                                    errorElementId={errorElementId}
+                                    handleActionsWorkAprroved={handleActionsWorkAprroved}
+                                    handleActionsWork={handleActionsWork}
                                     errors={errors}
                                     control={control}
                                     handleChangeFilterProfile={handleChangeFilterProfile}
                                     onChangeSearch={onChangeSearch}
                                     getValues={getValues}
-                                    isSearching={isSearching}
+                                    clearErrors={clearErrors}
+                                    setError={setError}
                                     setValue={setValue}
+                                    dataCreateProfile={dataCreateProfile}
                                     state={state}
                                     isDisabled={isDisabled}
-                                    resetField={resetField}
-                                    handleSearchListFundCode={handleSearchListFundCode}
-                                    setError={setError}
-                                    clearErrors={clearErrors}
-                                    setErrorElementId={setErrorElementId}
-                                    dataListSearchProfile={dataListSearchProfile}
-                                    paramsSearch={paramsSearch}
-                                    serviceChangeID={serviceChangeID}
-                                    getDeadLineRequest={getDeadLineRequest}
-                                    listProfile={listProfile}
+                                    isSearching={isSearching}
+                                    dataComment={dataComment}
+                                    isReload={isReload}
+                                    handleDataComment={handleDataComment}
+                                    onClickUploadComment={onClickUploadComment}
+                                    handleCheckFileMax={handleCheckFileMax}
+                                    handleCheckTypeSupported={handleCheckTypeSupported}
+                                    handleChangefileRejections={handleChangefileRejections}
+                                    handleDownloadFileComment={handleDownloadFile}
+                                    userLogged={userLogged}
+                                    handleShowChat={handleShowChat}
+                                    onClickSearchStaff={onClickSearchStaff}
+                                    createGroupChat={createGroupChat}
                                     watch={watch}
+                                    dataDetail={dataDetail}
                                 />
-                                <Additional
-                                    control={control}
-                                    handleChangeFilterProfile={handleChangeFilterProfile}
-                                    setValue={setValue}
-                                    state={state}
-                                />
+                            </Box>
+                        </Box>
+
+                        <Box
+                            className='zone-sidebar'
+                            flex={{ xs: '1 1 100%', md: '0 0 32%' }}
+                            style={{
+                                marginTop: '20px',
+                                marginLeft: '20px',
+                            }}
+                        >
+                            {/* sidebar */}
+                            {typePage === 'schedule' ? (
+                                <SideBarSchedule dataDetail={dataDetail} />
+                            ) : (
                                 <Submit
                                     control={control}
+                                    isTrueWL={isTrueWL}
+                                    setIsTrueWL={setIsTrueWL}
                                     errors={errors}
                                     handleChangeFilterProfile={handleChangeFilterProfile}
                                     onChangeSearch={onChangeSearch}
                                     getValues={getValues}
                                     setValue={setValue}
+                                    watch={watch}
+                                    clearErrors={clearErrors}
+                                    handleSearchListFundCode={handleSearchListFundCode}
                                     state={state}
                                     isDisabled={isDisabled}
                                     id={id}
@@ -1241,88 +1549,21 @@ function NewCreateProFile(props) {
                                     }
                                     typePage={typePage}
                                     getDeadLineRequest={getDeadLineRequest}
+                                    setParamsSearchUser={setParamsSearchUser}
+                                    isSearchingUser={isSearchingUser}
+                                    setIsSearchingUser={setIsSearchingUser}
+                                    setServiceId={setServiceId}
+                                    setTypeId={setTypeId}
+                                    setCategoryId={setCategoryId}
+                                    serviceId={serviceId}
+                                    typeId={typeId}
+                                    categoryId={categoryId}
+                                    checkTypeNotWF={checkTypeNotWF}
                                 />
-                                {getValues().isShowReasonUrgency && (
-                                    <TextFieldUrgencyReason
-                                        control={control}
-                                        handleOnChange={() => {}}
-                                        textDefault={getValues().urgency_reason}
-                                        error={errors}
-                                    />
-                                )}
-                                {typePage === 'schedule' && (
-                                    <WorkRepeat
-                                        isCreateFrequence={true}
-                                        control={control}
-                                        errors={errors}
-                                        getValues={getValues}
-                                        setValue={setValue}
-                                        setError={setError}
-                                        hasInitValue={true}
-                                        dataInit={dataDetail}
-                                        isDisable={isDisabled}
-                                    />
-                                )}
-                            </CollapseTaskComponent>
-                            {id && processWork && processWork.last_approval_request && (
-                                <div style={{ padding: '16px 0' }}>
-                                    <ItemRichText text={processWork.request_text} />
-                                </div>
                             )}
-                            {isShowResultApproved && processWork?.flag_workflow === true ? (
-                                <ResultDoneComponent
-                                    statusWork={statusWork}
-                                    processWork={lastApproved}
-                                    handleActionsWork={handleActionsWork}
-                                    generalInfo={detailWork?.general_info}
-                                    isParent={isParent}
-                                    userAvatar={processWork.created_by_avatar_url || ''}
-                                />
-                            ) : null}
-                        </Box>
-                        <Box
-                            style={{
-                                background: '#FFFFFF',
-                                borderRadius: 10,
-                                padding: 16,
-                                marginTop: 16,
-                                paddingTop: 0,
-                            }}
-                        >
-                            <ListInfo
-                                typePage={typePage}
-                                setErrorElementId={setErrorElementId}
-                                errorElementId={errorElementId}
-                                handleActionsWorkAprroved={handleActionsWorkAprroved}
-                                handleActionsWork={handleActionsWork}
-                                errors={errors}
-                                control={control}
-                                handleChangeFilterProfile={handleChangeFilterProfile}
-                                onChangeSearch={onChangeSearch}
-                                getValues={getValues}
-                                clearErrors={clearErrors}
-                                setError={setError}
-                                setValue={setValue}
-                                dataCreateProfile={dataCreateProfile}
-                                state={state}
-                                isDisabled={isDisabled}
-                                isSearching={isSearching}
-                                dataComment={dataComment}
-                                isReload={isReload}
-                                handleDataComment={handleDataComment}
-                                onClickUploadComment={onClickUploadComment}
-                                handleCheckFileMax={handleCheckFileMax}
-                                handleCheckTypeSupported={handleCheckTypeSupported}
-                                handleChangefileRejections={handleChangefileRejections}
-                                handleDownloadFileComment={handleDownloadFile}
-                                userLogged={userLogged}
-                                handleShowChat={handleShowChat}
-                                onClickSearchStaff={onClickSearchStaff}
-                                createGroupChat={createGroupChat}
-                                watch={watch}
-                            />
                         </Box>
                     </Box>
+
                     <FooterRequest
                         control={control}
                         isSaveTemplate={isSaveTemplate}

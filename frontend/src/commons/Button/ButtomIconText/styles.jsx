@@ -15,7 +15,7 @@ export default makeStyles((theme) => ({
         backgroundColor: colors.borderGray
     },
     title: {
-        fontFamily: 'Roboto',
+        fontFamily: 'Inter',
         fontSize: 14,
         color: '#343434',
         fontWeight: 500

@@ -1,0 +1,121 @@
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+
+    &:hover {
+        background-color: #004986;
+    }
+
+    // ----- Variants -----
+    &--fill {
+        background-color: #005faf;
+        color: #fff;
+    }
+
+    &--outline {
+        background-color: transparent;
+        border: 1px solid #005faf;
+        color: #005faf;
+
+        &:hover {
+            background-color: rgba(0, 95, 175, 0.1);
+        }
+    }
+
+    &--text {
+        background-color: transparent;
+        color: #005faf;
+        padding: 0;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+
+    // ----- Sizes -----
+    &--xlarge {
+        height: 48px;
+        padding: 12px 32px;
+        font-size: 16px;
+    }
+
+    &--large {
+        height: 44px;
+        padding: 8px 28px;
+        font-size: 16px;
+    }
+
+    &--medium {
+        height: 40px;
+        padding: 6px 20px;
+        font-size: 14px;
+    }
+
+    &--small {
+        height: 36px;
+        padding: 4px 16px;
+        font-size: 13px;
+    }
+
+    // ----- Icon only -----
+    &--icon-only {
+        padding: 0;
+        aspect-ratio: 1 / 1;
+    }
+
+    .btn__icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn__text {
+        display: inline-block;
+    }
+
+    // ----- Disabled -----
+    &:disabled {
+        background-color: #ccc !important;
+        color: #777 !important;
+        border-color: #ccc !important;
+        cursor: not-allowed;
+    }
+}
+
+// ----- Responsive -----
+@media (max-width: 1366px) {
+    .btn {
+        // Responsive cho màn hình ≤1366px
+        &--xlarge {
+            height: 44px;
+            padding: 10px 28px;
+            font-size: 17px;
+        }
+
+        &--large {
+            height: 40px;
+            padding: 6px 24px;
+            font-size: 15px;
+        }
+
+        &--medium {
+            height: 36px;
+            padding: 4px 16px;
+            font-size: 13px;
+        }
+
+        &--small {
+            height: 32px;
+            padding: 3px 12px;
+            font-size: 12px;
+        }
+    }
+}

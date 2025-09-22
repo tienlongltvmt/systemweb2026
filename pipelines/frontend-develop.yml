@@ -3,7 +3,7 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 pool:
-  name: 'vm-systemz-runner01'
+  name: 'dev-superapp-vm-sea-02'
 
 trigger:
   branches:
@@ -21,13 +21,13 @@ variables:
   #===============================
   # Service Connections
   #===============================
-  dockerRegistryServiceConnection: systemz01
-  kubernetesServiceEndpoint: systemz-dev
+  dockerRegistryServiceConnection: devsuperappcrsea01
+  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
   #===============================
   # Build Variables
   #===============================
-  imageRepository: 'systemz/frontend'
-  containerRegistry: 'systemz01.azurecr.io'
+  imageRepository: 'myewh/frontend'
+  containerRegistry: 'devsuperappcrsea01.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/frontend/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)/frontend'
   tag: '$(Build.BuildNumber)'
@@ -72,6 +72,6 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: systemz-dev
-              arguments: image deployment/systemzfe systemzfe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewh-dev
+              arguments: image deployment/myewhfe myewhfe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)

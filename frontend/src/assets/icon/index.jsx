@@ -46,6 +46,7 @@ import Document from './Document.svg';
 import Work from './work.svg';
 import threeDot from '@assets/icon/threeDot.svg';
 import arrowRight from '@assets/icon/iconArrowRight.svg';
+import altArrowRight from '@assets/icon/altArrowRight.svg';
 import arrowRightInactive from '@assets/icon/arrowRightInactive.svg';
 import arrowRightActive from '@assets/icon/arrowRightActive.svg';
 import threeDotCol from '@assets/icon/threeDotCol.svg';
@@ -163,7 +164,7 @@ import plusSquare from '@assets/icon/plusSquare.svg';
 import groupBox from '@assets/icon/groupBox.svg';
 import iconFileModal from '@assets/icon/iconFileModal.svg';
 import iconCarbonDelete from '@assets/icon/iconCarbonDelete.svg';
-import iconAccept from '@assets/icon/iconAccept.svg';
+import iconAccept from '@assets/icon/newIconAccept.svg';
 import iconSuggest from '@assets/icon/iconSuggest.svg';
 import iconCloseDialog from '@assets/icon/iconCloseDialog.svg';
 import iconEditApprove from '@assets/icon/iconEditApprove.svg';
@@ -240,8 +241,13 @@ import flag_cancel from '@assets/icon/flag_cancel.svg';
 import flag_reject from '@assets/icon/flag_reject.svg';
 import closed from '@assets/icon/closed.svg';
 import started from '@assets/icon/started.svg';
+import approved_request_request from '@assets/icon/approved_request_request.svg';
+import refuse_request_request from '@assets/icon/refuse_request_request.svg';
+import save_request_request from '@assets/icon/save_request_request.svg';
+import refuse_after_approved_request_request from '@assets/icon/refuse_after_approved_request_request.svg';
 import waiting_done from '@assets/icon/waiting_done.svg';
 import TrashCmsReturn from '@assets/icon/TrashCmsReturn.svg';
+import NewUIClose from '@assets/icon/newUIClose.svg';
 import EmptyListReturn from '@assets/icon/EmptyListReturn.svg';
 import UserList from '@assets/icon/UserList.svg';
 import iconSLAPreview from '@assets/icon/iconSLAPreview.svg';
@@ -270,8 +276,143 @@ import hrPortal from '@assets/icon/hrPortal.svg';
 import ems from '@assets/icon/ic-car-mini.svg';
 import isp from '@assets/icon/applicationISP.svg';
 import ATC from '@assets/icon/file-signature.png';
+import iconFacebookOutlineBlue from '@assets/icon/iconFacebookOutlineBlue.svg';
+import iconYoutubeOutlineGray from '@assets/icon/iconYoutubeOutlineGray.svg';
+import iconTiktokOutlineGray from '@assets/icon/iconTiktokOutlineGray.svg';
+
+import downloadEWP from '@assets/icon/iconDownloadEWP.svg';
+import closeSideBar from '@assets/icon/closeSideBar.svg';
+import openSideBar from '@assets/icon/openSideBar.svg';
+import iconFilter from '@assets/icon/iconFilter.svg';
+import closeIcon3 from '@assets/icon/closeIcon3.svg';
+import mail2 from '@assets/icon/mail2.svg';
+import emptyData from '@assets/icon/emptyData.svg';
+import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
+import altArrowDown from '@assets/icon/arrow/alt-down-arrow.svg';
+import newIconHeart from '@assets/icon/newIconHeart.svg';
+import newIconCmtNewsDetail from '@assets/icon/newIconCmtNewsDetail.svg';
+import newBtnPlayVideo from '@assets/icon/newBtnPlayVideo.svg';
+import checkedApproveBtn from '@assets/icon/checkedApproveBtn.svg';
+import unCheckedApproveBtn from '@assets/icon/unCheckedApproveBtn.svg';
+import editBtn from '@assets/icon/editBtn.svg';
+import disableEditBtn from '@assets/icon/disableEditBtn.svg';
+import deleteBtn from '@assets/icon/deleteBtn.svg';
+import disableDeleteBtn from '@assets/icon/disableDeleteBtn.svg';
+import hiddenBtn from '@assets/icon/hiddenBtn.svg';
+import showBtn from '@assets/icon/showBtn.svg';
+
+import iconPublic from '@assets/icon/publicNews.svg';
+import iconUnPublic from '@assets/icon/removePublic.svg';
+import viewNews from '@assets/icon/viewNews.svg';
+import heartNews from '@assets/icon/heartNews.svg';
+import commentNews from '@assets/icon/commentNews.svg';
+import arrowLeft from '@assets/icon/arrowLeft.svg';
+import arrowRightPagin from '@assets/icon/arrowRightPagin.svg';
+import filterList from '@assets/icon/filterList.svg';
+import plus from '@assets/icon/plus.svg';
+import fileXcel from '@assets/icon/fileXcel.svg';
+import checkRead from '@assets/icon/checkRead.svg';
+import trashBinTrash from '@assets/icon/trashBinTrash.svg';
+import alertDialog from '@assets/icon/alertDialog.svg';
+
+import verified from '@assets/icon/verified.svg';
+import userGroupRounded from '@assets/icon/userGroupRounded.svg';
+import emailButton from '@assets/icon/emailButton.svg';
+import uploadImg from '@assets/icon/uploadImg.svg';
+import bgDetailVideo from '@assets/icon/bgDetailVideo.svg';
+import newCloseBtn from '@assets/icon/newCloseBtn.svg';
+import magnifer from '@assets/icon/Magnifer.svg';
+import starOutline from '@assets/icon/starOutline.svg';
+import plusBlue from '@assets/icon/plusBlue.svg';
+import addMorePeople from '@assets/icon/addMorePeople.svg';
+import exportExcel from '@assets/icon/exportExcel.svg';
+import DownloadGrayFile from '@assets/icon/DownloadGrayFile.svg';
+import pdfIcon from '@assets/icon/pdfIcon.svg';
+import imgIcon from '@assets/icon/imgIcon.svg';
+import notFoundFileIcon from '@assets/icon/notFoundFileIcon.svg';
+import arrowRefresh from '@assets/icon/arrowRefresh.svg';
+import checkedPrimary from '@assets/icon/checkedPrimary.svg';
+import minusPrimary from '@assets/icon/minusPrimary.svg';
+import starPrimaryChecked from '@assets/icon/starPrimaryChecked.svg';
+import starPrimaryUnChecked from '@assets/icon/starPrimaryUnChecked.svg';
+import lowUrgency from '@assets/icon/lowUrgency.svg';
+import normalUrgency from '@assets/icon/normalUrgency.svg';
+import highUrgency from '@assets/icon/highUrgency.svg';
+import veryHighUrgency from '@assets/icon/veryHighUrgency.svg';
+import iconFilterHl from '@assets/icon/filter-hl.svg';
+import iconFileXcel from '@assets/icon/file-xcel.svg';
+import iconImportant from '@assets/icon/important.svg';
+import iconEye from '@assets/icon/eye.svg';
+import iconArrowRight from '@assets/icon/arrow/arrow-right.svg';
+import iconShare from '@assets/icon/share.svg';
+import iconUploadMinimalistic from '@assets/icon/uploadMinimalistic.svg';
+import iconTrash2 from '@assets/icon/trash.svg';
+import iconPen2 from '@assets/icon/Pen2.svg';
+import magniferBlack from '@assets/icon/MagniferBlack.svg';
+import ArrowDownBlack from '@assets/icon/arrowDownBlack.svg';
+import iconMenuDots from '@assets/icon/menu-dots.svg';
+import trashBinMini from '@assets/icon/trash-bin-mini.svg';
+import pen2 from '@assets/icon/pen-2.svg';
+import iconPlusBlue from '@assets/icon/plus-blue.svg';
+import iconPrinter from '@assets/icon/iconPrinters.svg';
+import shieldKeyhole from '@assets/icon/ShieldKeyhole.svg';
+import DownloadMinimalistic from '@assets/icon/DownloadMinimalistic.svg';
+import iconClose2 from '@assets/icon/close2.svg';
+import CalendarMinimalistic from '@assets/icon/CalendarMinimalistic.svg';
+import iconQuote from '@assets/icon/raphael_quote.svg';
+import iconAddFile from '@assets/icon/iconAddFile.svg';
+import iconQuoteRed from '@assets/icon/raphael_quote_red.svg';
+import Paperclip from '@assets/icon/Paperclip.svg';
+import addTag from '@assets/icon/addTag.svg';
+import deleteDisable from '@assets/icon/deleteDisable.svg';
+import editDisable from '@assets/icon/editDisable.svg';
+import bigNoti from '@assets/icon/big-noti.svg';
+import fileText from '@assets/icon/file-text.svg';
+import widget4 from '@assets/icon/widget4.svg';
+
+import settings from '@assets/icon/settings.svg';
+import folderWithFiles from '@assets/icon/folder-with-files.svg';
+import checklist from '@assets/icon/checklist.svg';
 
 const icons = {
+    settings,
+    folderWithFiles,
+    checklist,
+    fileText,
+    widget4,
+    deleteDisable,
+    editDisable,
+    DownloadMinimalistic,
+    shieldKeyhole,
+    iconPrinter,
+    iconFilterHl,
+    iconFileXcel,
+    iconImportant,
+    iconEye,
+    iconArrowRight,
+    iconShare,
+    iconUploadMinimalistic,
+    iconTrash2,
+    iconPen2,
+    magniferBlack,
+    ArrowDownBlack,
+    iconMenuDots,
+    trashBinMini,
+    pen2,
+    iconPlusBlue,
+    iconClose2,
+    iconQuoteRed,
+    CalendarMinimalistic,
+    bigNoti,
+    Paperclip,
+    addTag,
+    iconQuote,
+    iconAddFile,
+    bgDetailVideo,
+    newCloseBtn,
+    newIconHeart,
+    newIconCmtNewsDetail,
+    newBtnPlayVideo,
     isp,
     employeeInfo,
     timemanagement,
@@ -333,6 +474,7 @@ const icons = {
     iconTikV,
     threeDot,
     arrowRight,
+    altArrowRight,
     arrowRightInactive,
     arrowRightActive,
     threeDotCol,
@@ -355,6 +497,7 @@ const icons = {
     closeIcon,
     inputSearch,
     closeIcon2,
+    closeIcon3,
     iconExcelActive,
     iconWordActive,
     iconZipActive,
@@ -514,8 +657,13 @@ const icons = {
     flag_reject,
     closed,
     started,
+    approved_request_request,
+    refuse_request_request,
+    save_request_request,
+    refuse_after_approved_request_request,
     waiting_done,
     TrashCmsReturn,
+    NewUIClose,
     EmptyListReturn,
     iconSLAPreview,
     iconCheckedSimulateVoc,
@@ -540,6 +688,60 @@ const icons = {
     hrPortal,
     ems,
     ATC,
+    downloadEWP,
+    iconFacebookOutlineBlue,
+    iconYoutubeOutlineGray,
+    iconTiktokOutlineGray,
+    closeSideBar,
+    openSideBar,
+    iconFilter,
+    mail2,
+    emptyData,
+    altArrowUp,
+    altArrowDown,
+    checkedApproveBtn,
+    unCheckedApproveBtn,
+    editBtn,
+    disableEditBtn,
+    deleteBtn,
+    disableDeleteBtn,
+    hiddenBtn,
+    showBtn,
+    iconPublic,
+    iconUnPublic,
+    viewNews,
+    heartNews,
+    commentNews,
+    arrowLeft,
+    arrowRightPagin,
+    filterList,
+    plus,
+    fileXcel,
+    checkRead,
+    trashBinTrash,
+    alertDialog,
+    verified,
+    userGroupRounded,
+    emailButton,
+    uploadImg,
+    magnifer,
+    starOutline,
+    plusBlue,
+    addMorePeople,
+    exportExcel,
+    DownloadGrayFile,
+    pdfIcon,
+    imgIcon,
+    notFoundFileIcon,
+    arrowRefresh,
+    checkedPrimary,
+    minusPrimary,
+    starPrimaryChecked,
+    starPrimaryUnChecked,
+    lowUrgency,
+    normalUrgency,
+    highUrgency,
+    veryHighUrgency,
 };
 
 export default icons;

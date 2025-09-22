@@ -5,6 +5,9 @@ import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { updateProfileApi } from '@services/apis/work';
 import { commonApi } from '@services/apis/common';
+import icons from '@assets/icon';
+import starPrimaryUnChecked from '@assets/icon/starPrimaryUnChecked.svg';
+import starPrimaryChecked from '@assets/icon/starPrimaryChecked.svg';
 
 const PrioritizedComponent = (props) => {
     const { is_priority = false, id , code = '', keyRequest = 'request.request', method ='pin_request_request',request_id } = props;
@@ -45,13 +48,18 @@ const PrioritizedComponent = (props) => {
         }
     };
     return (
-        <div onClick={() => handleClick()} style={{cursor:'pointer'}}>
+        <span onClick={() => handleClick()} style={{
+          cursor:'pointer',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center'
+        }}>
             {!status ? (
-                <StarBorderIcon style={style.starBorder} />
+                <img src={icons.starPrimaryUnChecked} alt="starPrimaryUnChecked"/>
             ) : (
-                <StarIcon style={style.startIcon} />
+                <img src={icons.starPrimaryChecked} alt="starPrimaryChecked"/>
             )}
-        </div>
+        </span>
     );
 };
 
@@ -59,5 +67,5 @@ export default PrioritizedComponent;
 
 const style = {
     starBorder: { width: 24, height: 24 },
-    startIcon: { color: '#F3B400', width: 24, height: 24 },
+    startIcon: { color: '#4D8FC7', width: 24, height: 24 },
 };

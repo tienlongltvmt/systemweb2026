@@ -4,7 +4,7 @@
 
 import { colors } from '@constants/colors';
 import { makeStyles, Theme } from '@material-ui/core/styles';
- 
+
 export default makeStyles((theme) => ({
     container: {
         width: '100%',
@@ -13,6 +13,7 @@ export default makeStyles((theme) => ({
         //     zIndex: '999 !important',
         // },
     },
+
     calender: {
         '& .rmdp-border-top': {
             borderTop: 'none !important',
@@ -25,12 +26,11 @@ export default makeStyles((theme) => ({
                 alignItems: 'center',
             },
         },
-         
     },
     rootInput: {
         width: '100%',
-        height: 36,
-        border: `1px solid ${colors.borderColorInput}`,
+        height: 40,
+        border: `1px solid ${colors.otherBorderC1}`,
         borderRadius: 10,
         textAlign: 'justify',
         fontFamily: 'inherit',
@@ -39,18 +39,25 @@ export default makeStyles((theme) => ({
         outline: 'none',
         backgroundColor: 'white',
         paddingLeft: 10,
-        '&:hover': {
-            border: `1px solid ${colors.grayDivider}`,
-            borderRadius: 4,
+        '&:focus-within': {
+            border: `1px solid ${colors.otherBorderC2} !important`,
         },
-        '&::placeholder':{
-            color: "#C0C0C0",
-            fontStyle: "italic"
-        }
+        '&::placeholder': {
+            color: '#7C8694 !important',
+        },
+        '&::-webkit-input-placeholder': {
+            color: '#7C8694 !important',
+        },
+        '&::-moz-placeholder': {
+            color: '#7C8694 !important',
+        },
+        '&:-ms-input-placeholder': {
+            color: '#7C8694 !important',
+        },
     },
     rootInputError: {
         width: '100%',
-        height: 36,
+        height: 40,
         border: `1.5px solid ${colors.pink}`,
         borderRadius: 10,
         textAlign: 'justify',
@@ -66,9 +73,8 @@ export default makeStyles((theme) => ({
         },
     },
     inputStyle: {
-
         width: '100%',
-        height: 36,
+        height: 40,
         border: `1px solid ${colors.borderColorInput}`,
         borderRadius: 10,
         textAlign: 'justify',
@@ -78,7 +84,6 @@ export default makeStyles((theme) => ({
         outline: 'none',
         backgroundColor: `${colors.smokeWhite}`,
         paddingLeft: 10,
-
     },
     required: {
         color: theme.palette.error.main,
@@ -90,14 +95,16 @@ export default makeStyles((theme) => ({
         //     marginBottom: 0,
         // },
     },
+
     titleVertical: {
         marginBottom: 6,
         fontWeight: 500,
-        color: '#000000'
+        color: '#000000',
     },
     titleVerticalNotMargin: {
         fontWeight: 500,
-        color: '#000000'
+        fontSize: '16px !important',
+        color: '#151515',
     },
     require: {
         backgroundColor: '#FFF0ED',
@@ -110,7 +117,7 @@ export default makeStyles((theme) => ({
         height: 20,
         marginLeft: 16,
         marginBottom: 3,
-        display: 'block-inline'
+        display: 'block-inline',
     },
     titleField: {
         display: 'flex',
@@ -118,7 +125,7 @@ export default makeStyles((theme) => ({
         alignItems: 'center',
         justifyContent: 'space-between',
         fontWeight: 400,
-        color: '#000000'
+        color: '#000000',
     },
     textErrorForm: {
         fontStyle: 'italic',
@@ -127,4 +134,3 @@ export default makeStyles((theme) => ({
         marginTop: 0,
     },
 }));
- 

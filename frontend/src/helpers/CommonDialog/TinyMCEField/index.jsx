@@ -33,7 +33,7 @@ const TinyMCEFieldCustom = (props) => {
         onFocus,
         initMCE = {},
         titleNode,
-        subRequire='',
+        subRequire = '',
         typeShow = 'default',
     } = props;
 
@@ -42,7 +42,7 @@ const TinyMCEFieldCustom = (props) => {
     const {
         field: { ref, ...inputProps },
         fieldState,
-        formState
+        formState,
     } = useController({
         name,
         control,
@@ -52,6 +52,20 @@ const TinyMCEFieldCustom = (props) => {
     });
     const isError = Boolean(error);
     const { t } = useTranslation();
+    const editorRef = React.useRef(null);
+
+    React.useEffect(() => {
+        if (!editorRef.current) return;
+        try {
+            const editor = editorRef.current;
+            const body = editor.getBody ? editor.getBody() : (editor.getDoc ? editor.getDoc().body : null);
+            if (body) {
+                body.style.cursor = disabled ? 'context-menu' : 'text';
+            }
+        } catch (e) {
+            // no-op
+        }
+    }, [disabled]);
 
     const handleChange = (content, editor) => {
         const contentLengt = editor.getContent({ format: 'text' }).length;
@@ -117,7 +131,7 @@ const TinyMCEFieldCustom = (props) => {
                 )
             ) : null}
             <Editor
-                apiKey='jo70d47buyisn94nm80cmpf6p7rfxf2bjg02bviti2sogtev'
+                apiKey={process.env.TINY_MCE_KEY}
                 value={value}
                 inputRef={ref}
                 initialValue={defaultValue || ''}
@@ -133,7 +147,6 @@ const TinyMCEFieldCustom = (props) => {
                 placeholder={placeholder}
                 control={control}
                 style={{ resize: 'both' }}
-                
                 init={{
                     ...(typeShow !== 'dialog' && {
                         height: '90vh',
@@ -159,9 +172,9 @@ const TinyMCEFieldCustom = (props) => {
                         'table | ' +
                         'removeformat | help',
                     font_formats:
-                        'Roboto= Roboto, Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
+                        'Inter= Inter, Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
                     content_style:
-                        "@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap'); body { font-family: Roboto; font-size:14px;}",
+                        '@import url(\'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap\'); body { font-family: Inter; font-size:14px; }',
                     selector: 'textarea',
                     setup: function (editor) {
                         editor.on('focus', function (e) {
@@ -171,6 +184,17 @@ const TinyMCEFieldCustom = (props) => {
                     paste_data_images: true,
                     images_upload_credentials: true,
                     ...initMCE,
+                }}
+                onInit={(evt, editor) => {
+                    editorRef.current = editor;
+                    try {
+                        const body = editor.getBody ? editor.getBody() : (editor.getDoc ? editor.getDoc().body : null);
+                        if (body) {
+                            body.style.cursor = disabled ? 'context-menu' : 'text';
+                        }
+                    } catch (e) {
+                        // no-op
+                    }
                 }}
                 onEditorChange={(content, editor) => {
                     handleChange(content, editor);
@@ -185,7 +209,7 @@ const TinyMCEFieldCustom = (props) => {
 };
 
 export default TinyMCEFieldCustom;
-const styleDivTitle = { display: 'flex', alignItems: 'center' };
+const styleDivTitle = { display: 'flex', alignItems: 'baseline' };
 const styleImg = { width: 16, height: 16, marginBottom: 2 };
 const styleTextLength = {
     marginLeft: 2,

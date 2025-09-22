@@ -84,6 +84,12 @@ export const MAP_MENU_KEY = {
     VOC_SUMARY_REPORT_VOC: 'VOC_SUMARY_REPORT_VOC',
     REQUEST_BUSINESS_OWNER: 'REQUEST_BUSINESS_OWNER',
     MAGAZINE_HUB: 'MAGAZINE_HUB',
+    HOME_PAGE: 'HOME_PAGE',
+    CONFIGURATION_KPI: 'CONFIGURATION_KPI', // danh mục KPI
+    CONFIGURATION_CRITERIA_KPI: 'CONFIGURATION_CRITERIA_KPI', // tiêu chí KPI
+    CONFIGURATION_EXCOGITATION: 'PLAN', // Kế hoạch
+    OBJECTIVE_CONFIG: 'OBJECTIVE_CONFIG', // Mục tiêu
+    PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
 };
 
 export const MAP_MENU_OBJECT = {
@@ -207,6 +213,16 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_CONFIG_TOPIC,
         iconDark: iconMenu.ICON_CONFIG_TOPIC,
     },
+    [MAP_MENU_KEY.CONFIGURATION_KPI]: {
+        pathRoute: PATH_ROUTE.configurationKPI,
+        label: 'Danh mục KPI',
+        key: MAP_MENU_KEY.CONFIGURATION_KPI,
+    },
+    [MAP_MENU_KEY.CONFIGURATION_CRITERIA_KPI]: {
+        pathRoute: PATH_ROUTE.configCriteriaKPI,
+        label: 'Tiêu chí KPI',
+        key: MAP_MENU_KEY.CONFIGURATION_CRITERIA_KPI,
+    },
     [MAP_MENU_KEY.CONFIGURATION_ASSIGNMENT_RULE]: {
         pathRoute: PATH_ROUTE.mapping,
         label: 'Quy tắc giao việc và SLA',
@@ -312,6 +328,13 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_NEWS,
         iconDark: iconMenu.ICON_NEWS,
         key: MAP_MENU_KEY.NEWS,
+    },
+    [MAP_MENU_KEY.HOME_PAGE]: {
+        pathRoute: PATH_ROUTE.homePage,
+        label: 'Trang chủ',
+        iconLight: iconMenuChecked.ICON_HOME_PAGE,
+        iconDark: iconMenu.ICON_HOME_PAGE,
+        key: MAP_MENU_KEY.HOME_PAGE,
     },
     [MAP_MENU_KEY.NEWS_POST]: {
         pathRoute: PATH_ROUTE.newsPost,
@@ -426,5 +449,23 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_JOB_LOOKUP,
         iconDark: iconMenu.ICON_JOB_LOOKUP,
         key: MAP_MENU_KEY.REQUEST_BUSINESS_OWNER,
+    },
+    //
+    [MAP_MENU_KEY.CONFIGURATION_EXCOGITATION]: {
+        pathRoute: '#',
+        label: 'Kế hoạch',
+        iconLight: iconMenuChecked.ICON_PLAYLIST_MINI_ACTIVE,
+        iconDark: iconMenu.ICON_PLAYLIST_MINI_DF,
+        key: MAP_MENU_KEY.CONFIGURATION_EXCOGITATION,
+    },
+    [MAP_MENU_KEY.OBJECTIVE_CONFIG]: {
+        pathRoute: PATH_ROUTE.targetList,
+        label: 'Mục tiêu công việc',
+        key: MAP_MENU_KEY.OBJECTIVE_CONFIG,
+    },
+    [MAP_MENU_KEY.PLAN_CONFIG]: {
+        pathRoute: PATH_ROUTE.planConfig,
+        label: 'Kế hoạch công việc',
+        key: MAP_MENU_KEY.PLAN_CONFIG,
     },
 };

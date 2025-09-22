@@ -1,84 +1,97 @@
 // created by vandao 18/05/2022
-import PageComponent from '@helpers/PageComponent';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './index.scss';
-import SliderNewsComponent from '@components/News/SliderNewsComponent';
 import { getUserInfoAruze } from '@commons/storage';
-import getDataNews from '@commons/getDataNews';
-import ViewNews from './ViewNews';
-import FooterNewsComponent from '../FooterNewsComponent';
-import { useSelector } from 'react-redux';
+import ArticleGrid from './ArticleGrid';
+import VideoCarousel from './VideoCarousel';
+import TabSection from './TabSection';
+import Divider from '@newCommon/Divider';
+import PageComponent from '@helpers/PageComponent';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
+import useGetNewsPage from './useGetNewsPage';
+import Sidebar from '@newCommon/SideBar';
+import { useDispatch, useSelector } from 'react-redux';
+import { actionNewsHomePageData } from '@services/actions/news';
+import { LoadingHelper } from '@helpers/index';
+import CardContentVertical from '@newCommon/CardContentVertical';
+import {
+    configNormalSz,
+    configNormalTablet,
+    configTopSide,
+    configTopSideBar,
+    configTopSideBarTablet,
+    configTopSideTablet,
+} from './config';
+import { Box } from '@material-ui/core';
 
 const NewsPageComponent = () => {
     const userInfo = getUserInfoAruze();
-    const [pageTimeLine, setPageTimeLine] = useState(1);
-    const [isLoadingMore, setIsLoadingMore] = useState(false);
-    const [isLastPage, setIsLastPage] = useState(false);
-    const payload = {
+    const { isTablet } = useGetWindowSize();
+    const ref = useRef();
+    const dispatch = useDispatch();
+    const hotNews = useSelector((store) => store.news.hotNews);
+    const normalNews = useSelector((store) => store.news.normalNews);
+    const videoNews = useSelector((store) => store.news.videoNews);
+    const loading = useSelector((store) => store.news.status.isLoading);
+
+    const payload_kind_of_news = {
         data: {
             login: userInfo.login,
         },
         key: 'insider.news',
-        method: 'get_insider_news_dashboard',
+        method: 'get_kind_of_news',
     };
-    const { data = {}, loading = false, errors = {} } = getDataNews(payload);
-    const { hot_news = [], summary_insider_news_dashboard = [] } = data;
-    const ref = useRef();
-    const handleScroll = (event) => {
-        const scrollHeight = parseInt(event.target.scrollHeight);
-        const innerH = Math.floor(ref.current?.scrollTop + window.innerHeight) - 64;
-        const isLoadMore = scrollHeight <= innerH && innerH > scrollHeight - 50 ? true : false;
-        if (isLoadMore && !isLastPage) {
-            if (isLoadingMore) return;
-            setPageTimeLine((page) => page + 1);
-        }
-        const postionBirth = document.getElementsByClassName('position-birthday')[0];
-        const domBirth = document.getElementsByClassName('list-birthday')[0];
-        const distanceTop = postionBirth.getBoundingClientRect().top;
-        const domArrowScrollTop = document.getElementsByClassName('arrow-container')[0];
-        if (distanceTop < 64) {
-            domBirth.classList.add('fixed-birth');
-        } else {
-            domBirth.classList.remove('fixed-birth');
-        }
-        if (distanceTop < 520) {
-            domArrowScrollTop.classList.add('arrow-block');
-        } else {
-            domArrowScrollTop.classList.remove('arrow-block');
-        }
-    };
-    const handleScrollToTop = () => {
-        ref.current.scrollTo(0, 0);
-    };
+    const { data: dataTabSection = {} } = useGetNewsPage(payload_kind_of_news);
+
+    useEffect(() => {
+        const payload = {
+            data: {
+                login: userInfo.login,
+            },
+        };
+        dispatch(actionNewsHomePageData(payload));
+    }, []);
+
     return (
-        <div className='news' onScroll={handleScroll} ref={ref}>
-            <div className='container-news'>
-                <div className='slider'>
-                    <div className='slider__right'>
-                        <SliderNewsComponent data={hot_news} loading={loading} />
-                        {summary_insider_news_dashboard.map((item, index) => {
-                            return (
-                                <ViewNews
-                                    data={item}
-                                    loading={loading}
-                                    name={item?.kind_of_news?.name}
-                                    revertViewNews={index % 2 == 0 ? true : false}
-                                />
-                            );
-                        })}
-                        <div className='news-footer'>
-                            <FooterNewsComponent
-                                page={pageTimeLine}
-                                setIsLastPage={setIsLastPage}
-                                handleScrollToTop={handleScrollToTop}
-                                setIsLoadingMore={setIsLoadingMore}
-                                setPage={setPageTimeLine}
+        <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
+            <LoadingHelper openDialog={loading} />
+            <div className='page-layout' ref={ref}>
+                <div className='main-content'>
+                    {normalNews[0]?.id && (
+                        <Box mb={5}>
+                            <CardContentVertical
+                                data={normalNews[0]}
+                                componentConfig={isTablet ? configTopSideTablet : configTopSide}
+                                isPosterNews='isPosterNews'
                             />
-                        </div>
-                    </div>
+                        </Box>
+                    )}
+
+                    <Box mb={5}>
+                        <ArticleGrid data={normalNews.slice(1, 4)} />
+                    </Box>
+
+                   <Divider />
+                    {videoNews?.length > 0 &&
+                        <>
+                            <Box mt={5} mb={5}>
+                                <VideoCarousel data={videoNews} />
+                            </Box>
+                            <Divider />
+                        </>
+                    }
+                   
+                    <Box mt={5}>
+                        <TabSection tabInfo={dataTabSection.DATA} />
+                    </Box>
                 </div>
+                <Sidebar
+                    data={hotNews}
+                    configTopSide={isTablet ? configTopSideBarTablet : configTopSideBar}
+                    configNormalSz={isTablet ? configNormalTablet : configNormalSz}
+                />
             </div>
-        </div>
+        </PageComponent>
     );
 };
 

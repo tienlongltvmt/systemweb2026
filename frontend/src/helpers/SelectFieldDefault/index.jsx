@@ -45,6 +45,8 @@ function SelectFieldDefault(props) {
         isLoading,
         isMulti,
         onScroll,
+        hideClearIndicator = false,
+        styles = {},
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -60,16 +62,34 @@ function SelectFieldDefault(props) {
     const { t } = useTranslation();
     const isError = Boolean(error);
     const customStyles = {
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
         control: (provided, state) => ({
             ...provided,
             // height: 36,
-            minHeight: 36,
-            borderRadius: 10,
-            borderColor: '#D8D8D8 !important',
-            boxShadow: 'none !important',
-            '&:hover': {
-                border: '1px solid #D8D8D8',
-            },
+            minHeight: 40,
+            borderRadius: 8,
+            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+            boxShadow: 'none',
+            outline: 'none',
+            '&:focus': { outline: 'none', boxShadow: 'none' },
+            '&:focus-visible': { outline: 'none', boxShadow: 'none' },
+            '&:focus-within': { 
+                border: '1px solid #B3CFE7',
+             },
+        }),
+        placeholder: (base) => ({
+            ...base,
+            color: '#B3CFE7',
+        }),
+        valueContainer: (provided) => ({
+            ...provided,
+            padding: '6px 8px',
+            paddingLeft: 16,
+        }),
+        input: () => ({
+            display: 'inline',
         }),
         menu: (provided, state) => ({
             ...provided,
@@ -87,7 +107,6 @@ function SelectFieldDefault(props) {
         }),
         menuList: (base) => ({
             ...base,
-            // kill the white space on first and last option
             padding: 0,
             overflowY: 'auto',
         }),
@@ -184,14 +203,18 @@ function SelectFieldDefault(props) {
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
                         >
-                            <Box display="flex">
-                                <Typography className={classes.title}>{label}</Typography>
+                            <Box display='flex'>
+                                <Typography className={clsx(classes.title, 'custom-title-style')}>
+                                    {label}
+                                </Typography>
                                 <Typography className={classes.required}> &nbsp;*</Typography>
                             </Box>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={classes.title}>{label}</Typography>
+                        <Typography className={clsx(classes.title, 'custom-title-style')}>
+                            {label}
+                        </Typography>
                     )
                 ) : null}
 
@@ -212,8 +235,17 @@ function SelectFieldDefault(props) {
                     // onClick={inputProps.onClick || null}
                     options={isSearching ? [] : dataOption}
                     onInputChange={handleInputChange}
-                    classNamePrefix="select"
-                    styles={customStyles}
+                    classNamePrefix='select'
+                    styles={{ ...customStyles, ...styles }}
+                    theme={(theme) => ({
+                        ...theme,
+                        colors: {
+                            ...theme.colors,
+                            primary: '#B3CFE7',
+                            primary25: 'rgba(0,0,0,0.04)',
+                            primary50: 'rgba(0,0,0,0.08)'
+                        },
+                    })}
                     autosize
                     menuShouldBlockScroll
                     menuPosition={menuPosition ? menuPosition : false}
@@ -233,7 +265,7 @@ function SelectFieldDefault(props) {
                     placeholder={
                         <>
                             {require && isNoLabel ? (
-                                <Box display="flex">
+                                <Box display='flex'>
                                     <Typography className={classes.titleVertical}>
                                         {placeholder}
                                     </Typography>
@@ -248,7 +280,11 @@ function SelectFieldDefault(props) {
                     }
                     name={name}
                     control={control}
-                    components={{ MenuList: SelectMenuButton, Option }}
+                    components={{
+                        MenuList: SelectMenuButton,
+                        Option,
+                        ...(hideClearIndicator ? { ClearIndicator: () => null } : {}),
+                    }}
                     // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
                     // defaultMenuIsOpen={true}
                 />

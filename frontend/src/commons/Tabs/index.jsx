@@ -3,6 +3,7 @@ import { makeStyles } from '@material-ui/core/styles';
 import Tabs from '@material-ui/core/Tabs';
 import Tab from '@material-ui/core/Tab';
 import { useTranslation } from 'react-i18next';
+import { colors } from '@constants/colors';
 
 const useStyles = makeStyles((theme) => ({
     tabStyles: {
@@ -19,14 +20,32 @@ const useStyles = makeStyles((theme) => ({
             height: 2,
             backgroundColor: '#007FFF',
         },
-        '& .MuiTab-textColorInherit.Mui-selected': {
-            color: '#794F20',
-            backgroundColor: '#F9F1DA',
-            borderBottom: '4px solid #007FFF',
+        '& .MuiTab-wrapper': {
+            fontWeight: 600,
+            fontSize: '18px',
+            lineHeight: '140%',
+            letterSpacing: '0px'
         },
+        '& .MuiTab-textColorInherit.Mui-selected': {
+            color: colors.systemBlack,
+            backgroundColor: colors.white,
+            borderBottom: `4px solid ${colors.brandSecondC1000}`,
+        },
+        '& .MuiTab-root': {
+            minWidth: 'unset',
+            margin: '0 20px'
+        },
+        '& .MuiTab-root::first-child': {
+            marginLeft: 0
+        },
+        '& .MuiTab-root::last-child': {
+            marginRight: 0
+        },
+        '& .MuiTabScrollButton-root': {
+            width: 20
+        }
     },
     buttonTabStyles: {
-        marginRight: 39,
         fontSize: 14,
         height: 39,
         padding: 0,

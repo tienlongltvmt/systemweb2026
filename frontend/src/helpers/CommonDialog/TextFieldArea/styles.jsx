@@ -17,7 +17,7 @@ export default makeStyles((theme) => ({
         borderColor: colors.borderGray,
         backgroundColor: colors.white,
         borderRadius: 5,
-        color: 'inherit',
+        color: colors.systemBlack,
         fontFamily: 'inherit',
         fontSize: 14,
         '& textarea:forcus': {
@@ -66,18 +66,23 @@ export default makeStyles((theme) => ({
         color: colors?.mediumGray, fontStyle: 'italic'
     },
     titleVertical: {
-        marginBottom: 6,
         fontWeight: 500,
-        color: '#000000'
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: colors.systemBlack,
+        marginBottom: 12,
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     require: {
         backgroundColor: '#FFF0ED',

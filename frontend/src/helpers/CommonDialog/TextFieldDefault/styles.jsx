@@ -2,7 +2,6 @@ import { makeStyles } from '@material-ui/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
-    
     contentInput: {
         width: '100%',
         padding: '0px 8px',
@@ -14,13 +13,15 @@ export default makeStyles((theme) => ({
         color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 36,
             color: 'inherit',
             '& input': {
                 '&::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
-                }
-            }
+                    color: '#646464',
+                    fontStyle: 'normal',
+                    fontFamily: 'Inter',
+                },
+            },
         },
     },
     contentInputError: {
@@ -33,9 +34,9 @@ export default makeStyles((theme) => ({
         minHeight: 36,
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 36,
             color: 'inherit',
-        }
+        },
     },
     contentInputDisable: {
         width: '100%',
@@ -47,29 +48,33 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 36,
             color: 'inherit',
-        }
+        },
     },
     clearBorder: {
-        border: 'none !important'
+        border: 'none !important',
     },
     placeHolder: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#646464',
+        fontStyle: 'normal',
     },
     placeHolderDisable: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#646464',
+        fontStyle: 'normal',
     },
     titleVertical: {
-        fontSize: 14,
+        fontSize: 16,
         color: '#343434',
-        fontWeight: 400
+        fontWeight: 400,
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     required: {
         color: colors.pink,
@@ -93,22 +98,23 @@ export default makeStyles((theme) => ({
         marginBottom: 8,
         justifyContent: 'space-between',
         fontWeight: 400,
-        color: '#000000'
+        color: '#000000',
     },
-    title:{
-        fontSize:14,fontWeight:'400'
+    title: {
+        fontSize: 14,
+        fontWeight: '400',
     },
-    contentInputTel:{
+    contentInputTel: {
         '& input[type=number]': {
-            '-moz-appearance': 'textfield'
+            '-moz-appearance': 'textfield',
         },
         '& input[type=number]::-webkit-outer-spin-button': {
             '-webkit-appearance': 'none',
-            margin: 0
+            margin: 0,
         },
         '& input[type=number]::-webkit-inner-spin-button': {
             '-webkit-appearance': 'none',
-            margin: 0
-        }
-    }
+            margin: 0,
+        },
+    },
 }));

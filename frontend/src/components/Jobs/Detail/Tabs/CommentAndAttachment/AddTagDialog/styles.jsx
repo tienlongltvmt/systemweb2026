@@ -5,15 +5,14 @@ const text = {
     fontSize:14,
     lineHeight:'20px',
     fontWeight:400,
-    fontFamily:'Roboto'
-}
+};
 
 export default makeStyles((theme) => ({
     rootInvite:{
         display:'flex',
         flexDirection:'column',
-        width:"100%",
-        "& .MuiFormControlLabel-root":{
+        width:'100%',
+        '& .MuiFormControlLabel-root':{
             margin:0
         }
     },
@@ -21,16 +20,16 @@ export default makeStyles((theme) => ({
         display:'flex',
         alignSelf:'center',
         width:'100%',
-        "& .MuiInputBase-root":{
+        '& .MuiInputBase-root':{
             height:'37px !important',
-            borderRadius: "10px"
+            borderRadius: '10px'
         },
-        "& .MuiOutlinedInput-notchedOutline":{
-            border: "1px solid #D8D8D8",
+        '& .MuiOutlinedInput-notchedOutline':{
+            border: '1px solid #D8D8D8',
         }
     },
     listStaff: {
-        display:"flex",
+        display:'flex',
         flexDirection:'column',
         gap:12,
         marginBottom:12,
@@ -39,13 +38,13 @@ export default makeStyles((theme) => ({
         overflowX:'hidden',
     },
     staffInfo: {
-        width: "100%",
+        width: '100%',
         height: 64,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        borderBottom: "1px solid #DCDCDC;",
-        paddingRight: 8
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingRight: 8,
+        paddingLeft: 8
     },
     checkCircleIcon: {
         width:36,height:36
@@ -53,19 +52,19 @@ export default makeStyles((theme) => ({
     txtNameStaff: {
         fontSize:14,
         fontWeight:'500',
-        lineHeight: "20px",
-        color: "#343434"
+        lineHeight: '20px',
+        color: '#343434'
     },
     disabledText:{
         fontSize:14,
         fontWeight:'500',
-        lineHeight: "16px",
-        color: "#8D9298"
+        lineHeight: '16px',
+        color: '#8D9298'
     },
     txtDepartmentName: {
         fontSize: 12, fontWeight: '400',
-        lineHeight: "14px",
-        color: "#7E7E7E"
+        lineHeight: '14px',
+        color: '#7E7E7E'
     },
     formInfoStaff: {
         paddingLeft: 14,
@@ -88,7 +87,7 @@ export default makeStyles((theme) => ({
         margin: 0,
     },
     imgAvatar: {
-        width: 36, height: 36, borderRadius: "50%",
+        width: 36, height: 36, borderRadius: '50%',
         resize:'center'
     },
     listStaffSearch:{
@@ -113,7 +112,7 @@ export default makeStyles((theme) => ({
     textRight:{
         ...text,
         fontWeight:500,
-        color: "#222222",
+        color: '#222222',
     },
     loadMore:{
         display:'flex',

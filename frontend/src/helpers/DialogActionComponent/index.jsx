@@ -1,23 +1,24 @@
-import React, { forwardRef, useRef, useEffect } from "react";
-import Button from "@material-ui/core/Button";
-import Dialog from "@material-ui/core/Dialog";
-import DialogActions from "@material-ui/core/DialogActions";
-import DialogContent from "@material-ui/core/DialogContent";
-import DialogTitle from "@material-ui/core/DialogTitle";
-import Slide from "@material-ui/core/Slide";
-import useStyles from "./styles";
-import icons from "@assets/icon";
-import { Box, Typography ,FormHelperText , Paper} from "@material-ui/core";
-import ItemFile from "@helpers/DialogListFile/ItemFile";
-import { UploadFileHelper } from "..";
-import * as _ from "lodash";
-import { getUserInfoAruze } from "@commons/storage";
-import { useDispatch } from "react-redux";
-import { useParams } from "react-router";
+import React, { forwardRef, useRef, useEffect } from 'react';
+import Button from '@newCommon/Button';
+import Dialog from '@material-ui/core/Dialog';
+import DialogActions from '@material-ui/core/DialogActions';
+import DialogContent from '@material-ui/core/DialogContent';
+import DialogTitle from '@material-ui/core/DialogTitle';
+import Slide from '@material-ui/core/Slide';
+import useStyles from './styles';
+import icons from '@assets/icon';
+import { Box, Typography ,FormHelperText , Paper} from '@material-ui/core';
+import ItemFile from '@helpers/DialogListFile/ItemFile';
+import { UploadFileHelper } from '..';
+import * as _ from 'lodash';
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch } from 'react-redux';
+import { useParams } from 'react-router';
 import clsx from 'clsx';
-import TinyMCEFieldCustom from "@helpers/CommonDialog/TinyMCEField";
+import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import Draggable from 'react-draggable';
-import { useTranslation } from "react-i18next";
+import { useTranslation } from 'react-i18next';
+import { colors } from '@constants/colors';
 
 function PaperComponent(props) {
   return (
@@ -73,8 +74,8 @@ const DiaLogActionComponent = (props, ref) => {
   const classes = useStyles();
   const uploadFileRef = useRef();
   const uploadFileWFPrivateRef = useRef();
-  const [listFile, setListFile] = React.useState("");
-  const [listFileWFPrivate, setListFileWFPrivate] = React.useState("");
+  const [listFile, setListFile] = React.useState('');
+  const [listFileWFPrivate, setListFileWFPrivate] = React.useState('');
   const [visible, setVisible] = React.useState(false);
   const [fileErrors,setFileErrors] =React.useState([]);
   const [fileWFPrivateErrors,setFileWFPrivateErrors] =React.useState([]);
@@ -91,9 +92,9 @@ const DiaLogActionComponent = (props, ref) => {
     setListFileWFPrivate([]);
     clearErrors &&clearErrors();
     closeDialog();
-    setValue && setValue("user_id", "");
+    setValue && setValue('user_id', '');
     if(!showPrivate && setValue)
-      setValue("reason_validate_private_wf", "not null");
+      setValue('reason_validate_private_wf', 'not null');
   };
 
   useEffect(() => {
@@ -111,11 +112,12 @@ const DiaLogActionComponent = (props, ref) => {
 
   const renderButtonUploadFile = () => {
     return (
-      <>
+      <div className={classes.containerImportFile}>
+        <img src={icons.iconAddFile} width={24} height={24} />
         <Typography style={styleCustom} component="span">
-          {t('them_file')}
+          Thêm file
         </Typography>
-      </>
+      </div>
     );
   };
 
@@ -123,9 +125,9 @@ const DiaLogActionComponent = (props, ref) => {
     const newPublicFile =  data?.length >0 ? data.map((index) => {
       return {
         value:listPublicFile[index]?.value ?? true
-      } 
+      }; 
     }) : [];
-    setListPublicFile(()=>newPublicFile)
+    setListPublicFile(()=>newPublicFile);
     setListFile(data);
   };
 
@@ -135,8 +137,8 @@ const DiaLogActionComponent = (props, ref) => {
 
   const handleDeleteFile = (e, position) => {
     const newListPublicFile = listPublicFile?.filter((_,index) =>{
-      return  index !== position
-    }) || []
+      return  index !== position;
+    }) || [];
     setListPublicFile(newListPublicFile);
     uploadFileRef?.current?.deleteFile(e, listFile);
   };
@@ -154,10 +156,10 @@ const DiaLogActionComponent = (props, ref) => {
 
   const onClickSave = (value) => {
     if(fileErrors?.length > 0){
-      return setError("errorFile",{ type:"manual",message:t('vui_long_xoa_file_loi')})
+      return setError('errorFile',{ type:'manual',message:t('vui_long_xoa_file_loi')});
     }
     if(showPrivate && fileWFPrivateErrors?.length > 0) {
-      return setError("errorFile",{ type:"manual",message:t('vui_long_xoa_file_loi')})
+      return setError('errorFile',{ type:'manual',message:t('vui_long_xoa_file_loi')});
     }
       handleAction(
         {
@@ -176,31 +178,29 @@ const DiaLogActionComponent = (props, ref) => {
   const handleGetFile = (data) => {
     const { errors = [] } = data;
     setFileErrors(errors);
-  }
+  };
   const handleGetFileWFPrivate = (data) => {
     const { errors = [] } = data;
     setFileWFPrivateErrors(errors);
-  }
+  };
   // delete file error
   const handleDeleteFileError = (file,listFileError) =>{
-    console.log(listFileError,file.name);
     uploadFileRef?.current?.deleteFileEror(file,listFileError);
-  }
+  };
   const handleDeleteFileErrorWFPrivate = (file,listFileError) =>{
-    console.log(listFileError,file.name);
     uploadFileWFPrivateRef?.current?.deleteFileEror(file,listFileError);
-  }
+  };
   // get file delete
   const handleGetDeleteFiles =(files) => {
-    setListFile(files)
-  }
+    setListFile(files);
+  };
   const handleGetDeleteFilesWFPrivate =(files) => {
-    setListFileWFPrivate(files)
-  }
+    setListFileWFPrivate(files);
+  };
   const handleOnChangeText = (fielName, content, contentLengt,editor) => {
-    setValue("editorWFPrivate",editor.getContent())
-    setValue('reason_validate_private_wf', editor.getContent({ format: 'text' }))
-  }
+    setValue('editorWFPrivate',editor.getContent());
+    setValue('reason_validate_private_wf', editor.getContent({ format: 'text' }));
+  };
   return (
     <>
       <Dialog
@@ -218,7 +218,7 @@ const DiaLogActionComponent = (props, ref) => {
           role="presentation"
           onSubmit={handleSubmit && handleSubmit(onClickSave)}
           onKeyPress={(e) => {
-            if (e.key === "Enter") e.preventDefault();
+            if (e.key === 'Enter') e.preventDefault();
           }}
           style={defaultWidthHeight}
         >
@@ -272,7 +272,7 @@ const DiaLogActionComponent = (props, ref) => {
 
                 <UploadFileHelper
                   id={`dialog-action-${typeDialog}`}
-                  styleInputUploadFile={{ display: "none" }}
+                  styleInputUploadFile={{ display: 'none' }}
                   buttonCustomElement={renderButtonUploadFile()}
                   renderListFileUploaded={() => <></>}
                   handleChangeFile={handleChangeFile}
@@ -285,7 +285,7 @@ const DiaLogActionComponent = (props, ref) => {
             {
               showPrivate && <Box marginTop={2}>
                 <TinyMCEFieldCustom
-                  title={t("noi_dung_y_kien_cuoi_cung")}
+                  title={t('noi_dung_y_kien_cuoi_cung')}
                   placeholder={t('noi_dung_y_kien')}
                   control={control}
                   handleOnChange={handleOnChangeText}
@@ -334,7 +334,7 @@ const DiaLogActionComponent = (props, ref) => {
 
                   <UploadFileHelper
                     id={`dialog-action-WF-private-${typeDialog}`}
-                    styleInputUploadFile={{ display: "none" }}
+                    styleInputUploadFile={{ display: 'none' }}
                     buttonCustomElement={renderButtonUploadFile()}
                     renderListFileUploaded={() => <></>}
                     handleChangeFile={handleChangeFileWFPrivate}
@@ -345,30 +345,38 @@ const DiaLogActionComponent = (props, ref) => {
                 </Box>
               </Box>
             }
-            <FormHelperText className={classes.textErrorForm}>
-                      {_.get(errors,'errorFile',false) && _.get(errors,'errorFile',false).message}
-            </FormHelperText>
+            {
+              errors && (
+                <FormHelperText className={classes.textErrorForm}>
+                  {_.get(errors,'errorFile',false) && _.get(errors,'errorFile',false).message}
+                </FormHelperText>
+              )
+            }
           </DialogContent>
-          <DialogActions>
+          <DialogActions className={classes.boxButtonAction}>
           {
-            btnLeft && 
-            <Button
-            onClick={onVisible}
-            className={classes.buttonCancel}
-            variant="contained"
-          >
-            {titleButtonLeft || t('huy')}
-          </Button>
+            btnLeft &&
+              <Button size='small'
+                      variant='outline'
+                      width={120}
+                      height={44}
+                      onClick={onVisible}
+              >
+                  <p className={classes.textButton}>{titleButtonLeft || t('huy')}</p>
+              </Button>
           }
           {
             btnRight &&
-            <button
-            className={classes.buttonSave}
-            type={isNotSubmit ? "button" : "submit"}
-            onClick={() => handleClickSaveNotSubmit()}
-          >
-            {titleButtonRight || t('luu')}
-          </button>
+              <Button
+                  type={isNotSubmit ? 'button' : 'submit'}
+                  size='small'
+                  width={120}
+                  height={44}
+                  backgroundColor={'#005FAF'}
+                  onClick={() => handleClickSaveNotSubmit()}
+              >
+                  <p className={classes.textButton}>{titleButtonRight || t('luu')}</p>
+              </Button>
           }          
           </DialogActions>
         </form>
@@ -378,11 +386,9 @@ const DiaLogActionComponent = (props, ref) => {
 };
 export default forwardRef(DiaLogActionComponent);
 const styleCustom = {
-  fontSize: 14,
-  lineHeight: "19px",
-  fontWeight: 500,
-  color: "#2F80ED",
-  fontFamily: "Noto Sans,sans-serif",
-  textDecoration: "underline",
-  cursor: "pointer",
+  fontSize: 16,
+  lineHeight: '150%',
+  fontWeight: 600,
+  color: colors.brandSecondC1000,
+  cursor: 'pointer',
 };

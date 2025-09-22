@@ -7,7 +7,11 @@ import useStyles from './styles';
 
 const InputSearchComponent = (props) => {
     const {
-        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch,handleOnChange, isLoading
+        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch, handleOnChange, isLoading,
+        showSearchIcon = true, // Mặc định hiển thị icon search
+        // custom styles
+        labelMarginBottom = 0,
+        style = {},
     } = props;
     const classes = useStyles();
 
@@ -23,6 +27,14 @@ const InputSearchComponent = (props) => {
             return handleSearch && handleSearch();
         }
         return null;
+    };
+
+    const handleBlur = (event) => {
+        const trimmedValue = event.target.value.trim();
+        if (trimmedValue !== value) {
+            setValue && setValue(trimmedValue);
+            handleOnChange && handleOnChange(trimmedValue);
+        }
     };
 
     return (
@@ -44,7 +56,7 @@ const InputSearchComponent = (props) => {
                 >
                     {!isNoLabel
                         ? (require
-                            ? (<Box display="flex" style={{ justifyContent: 'space-between' }}>
+                            ? (<Box display="flex" style={{ justifyContent: 'space-between', marginBottom: labelMarginBottom }}>
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
@@ -53,7 +65,7 @@ const InputSearchComponent = (props) => {
                                     &nbsp;
                                 </div>
                             </Box>)
-                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative' }}  >
+                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative', marginBottom: labelMarginBottom }}  >
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
@@ -72,11 +84,12 @@ const InputSearchComponent = (props) => {
                                 { [classes.contentInputDisable]: disabled }
                             )
                         }
+                        style={style}
                         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                         InputProps={{
                             disableUnderline: true,
                             className: classes.search,
-                            startAdornment: (
+                            startAdornment: showSearchIcon ?(
                                 <InputAdornment InputAdornment position="start"
                                     className={classes.iconLeft}
                                 >
@@ -85,12 +98,13 @@ const InputSearchComponent = (props) => {
                                         onClick={() => handleSearch()}
                                     />
                                 </InputAdornment>
-                            ),
+                            ) : null,
                         }}
                         onChange={(val) => {
                             handleChange(val);
                         }}
                         onKeyPress={handlePressKey}
+                        onBlur={handleBlur}
                     />
                 </Box>
             }

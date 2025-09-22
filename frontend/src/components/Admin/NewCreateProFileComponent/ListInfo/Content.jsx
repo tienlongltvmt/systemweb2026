@@ -44,7 +44,7 @@ const Content = (props) => {
                                     title={t('tieu_de')}
                                     placeholder={t('nhap_tieu_de')}
                                     control={control}
-                                    name="name_request"
+                                    name='name_request'
                                     error={_.get(errors, 'name_request', '')}
                                     require
                                     requireSignal
@@ -53,6 +53,10 @@ const Content = (props) => {
                                     textDefault={getValues().name_request}
                                     maxLength={150}
                                     handleOnChange={handleOnChange}
+                                    textFieldStyle={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                    }}
                                 />
                             </Box>
                         </Grid>
@@ -62,15 +66,15 @@ const Content = (props) => {
                         <Box className={classes.boxMargin}>
                             <TinyMCEFieldCustom
                                 handleOnChange={handleOnChangeText}
-                                require
-                                title={t('mo_ta_cong_viec')}
+                                // require
+                                // title={t('mo_ta_cong_viec')}
                                 isNoLabel={id ? true : false}
-                                idError="request_text"
+                                idError='request_text'
                                 placeholder={t('them_mo_ta')}
                                 control={control}
                                 multiline
                                 rows={3}
-                                name="request_text_validate"
+                                name='request_text_validate'
                                 error={_.get(errors, 'request_text_validate', '')}
                                 defaultValue={
                                     typePage === 'schedule'

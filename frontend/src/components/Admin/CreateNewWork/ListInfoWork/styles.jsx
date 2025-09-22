@@ -138,13 +138,13 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         lineHeight: '20px',
         color: '#000000',
-        fontFamily: 'Noto Sans,sans-serif',
+        fontFamily: 'Inter',
     },
     name: {
         fontSize: 12,
         lineHeight: '14px',
         color: '#828282',
-        fontFamily: 'Noto Sans,sans-serif',
+        fontFamily: 'Inter',
         position: 'relative',
         '&::before': {
             content: '',
@@ -163,7 +163,7 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         lineHeight: '14px',
         color: '#828282',
-        fontFamily: 'Noto Sans,sans-serif',
+        fontFamily: 'Inter',
     },
     GroupAction: {
         display: 'flex',
@@ -176,14 +176,14 @@ export default makeStyles((theme) => ({
         lineHeight: '20px',
         color: '#2772FF',
         fontWeight: 500,
-        fontFamily: 'Noto Sans,sans-serif',
+        fontFamily: 'Inter',
     },
     titleDelete: {
         fontSize: 14,
         lineHeight: '20px',
         color: '#EB5757',
         fontWeight: 500,
-        fontFamily: 'Noto Sans,sans-serif',
+        fontFamily: 'Inter',
     },
     uploadFileImage: {
         height: 24,

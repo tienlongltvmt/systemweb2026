@@ -1,0 +1,492 @@
+import { FORM_MODE } from './formMode';
+import { Box, Grid, Typography } from '@material-ui/core';
+import React, { useState, useEffect } from 'react';
+import useStyles from './styles';
+import { LoadingHelper } from '@helpers/index';
+import Button from '@newCommon/Button';
+import { TextFieldDefault, SelectFieldDefault } from '@helpers/index';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as Yup from 'yup';
+import CommonDialog from '@newCommon/Dialog';
+import * as _ from 'lodash';
+import clsx from 'clsx';
+import { toastFail, toastSuccess } from '@commons/utils';
+import { getUserInfoAruze } from '@commons/storage';
+import dayjs from 'dayjs';
+import { commonApi } from '@apis/common';
+import { activeOptions } from './activeOptions';
+import { colors } from '@constants/colors';
+import { checkValidateString } from '@constants/shared';
+
+// init form
+const initForm = () => ({
+    kpi_ids: null,
+    kpi_category: null,
+    kpi_criteria_code: '',
+    kpi_criteria_name: '',
+    kpi_unit: null,
+});
+
+const validate = Yup.object().shape({
+    kpi_ids: Yup.object()
+        .typeError('Chọn danh mục KPI')
+        .required('Chọn danh mục KPI'),
+    kpi_category: Yup.object()
+        .typeError('Chọn nhóm KPI')
+        .required('Chọn nhóm KPI'),
+    kpi_criteria_code: Yup.string()
+        .trim('Nhập mã tiêu chí KPI')
+        .typeError('Nhập mã tiêu chí KPI')
+        .required('Nhập mã tiêu chí KPI')
+        .max(50, 'Nhập mã tiêu chí KPI trong 50 kí tự')
+        .test('manual','Chỉ cho phép nhập chữ cái và số',(text)=>{
+            return !checkValidateString(text);
+        }),
+    kpi_criteria_name: Yup.string()
+        .trim('Nhập tên tiêu chí KPI')
+        .typeError('Nhập tên tiêu chí KPI')
+        .required('Nhập tên tiêu chí KPI')
+        .max(255, 'Nhập tên tiêu chí KPI trong 255 kí tự'),
+    kpi_unit: Yup.object()
+        .typeError('Chọn đơn vị tính')
+        .required('Chọn đơn vị tính')
+});
+
+const Action = (props) => {
+    const {
+        kpiUomDataList,
+        kpiCategoryDataList,
+        kpiDataList,
+        onChangeSearch,
+        isSearching,
+        setReloadCreate,
+        openDialog,
+        setOpenDialog,
+        mode,
+        editData,
+        openCreateDialog,
+        handlePopupOpenActive,
+        handlePopupOpenUnActive,
+        openActiveDialog,
+        setOpenActiveDialog,
+        isActive,
+        selected,
+    } = props;
+    const userInfo = getUserInfoAruze();
+    const classes = useStyles();
+
+    const [isLoading, setIsLoading] = useState(false);
+
+    const {
+        formState: { errors },
+        handleSubmit,
+        control,
+        reset,
+        setValue,
+    } = useForm({
+        defaultValues: initForm(),
+        resolver: yupResolver(validate),
+    });
+
+    useEffect(() => {
+        if (mode === FORM_MODE.EDIT && editData) {
+            reset(editData);
+        } else {
+            reset(initForm());
+        }
+    }, [mode, editData, reset]);
+
+    // close dialog
+    const closeDialog = () => {
+        setOpenDialog(false);
+        reset(initForm());
+    };
+
+    // close active dialog
+    const closeActiveDialog = () => {
+        setOpenActiveDialog(false);
+    };
+
+    const handleChangeKpi = (data) => {
+        if (!data) {
+            setValue('kpi_category', null);
+            setValue('kpi_unit', null);
+            return;
+        }
+
+        if (data.kpi_category) {
+            setValue('kpi_category', {
+                id: data.kpi_category.id,
+                value: data.kpi_category.id,
+                label: data.kpi_category.name,
+            });
+        } else {
+            setValue('kpi_category', null);
+        }
+
+        if (data.kpi_unit) {
+            setValue('kpi_unit', {
+                id: data.kpi_unit.id,
+                value: data.kpi_unit.id,
+                label: data.kpi_unit.name,
+            });
+        } else {
+            setValue('kpi_unit', null);
+        }
+    };
+
+    const handleAction = async (data) => {
+        try {
+            setIsLoading(true);
+
+            const isCreate = mode === FORM_MODE.CREATE;
+            const isEdit = mode === FORM_MODE.EDIT;
+
+            const activeValue = data?.active?.value;
+            const valid_from = isCreate ? dayjs().format('YYYY-MM-DD') : undefined;
+            const valid_to = isCreate
+                ? '9999-12-30'
+                : !activeValue
+                    ? dayjs().subtract(1, 'day').format('YYYY-MM-DD')
+                    : undefined;
+            const kpi_id = isCreate ? data?.kpi_ids?.id : undefined;
+            const kpi_criteria_code = isCreate ? data?.kpi_criteria_code : undefined;
+
+            const payload = {
+                data: {
+                    login: userInfo?.login,
+                    params: {
+                        ...(isEdit && { id: editData?.id }),
+                        data: {
+                            ...(kpi_id && { kpi_id }),
+                            ...(kpi_criteria_code && { kpi_criteria_code }),
+                            kpi_criteria_name: data?.kpi_criteria_name,
+                            ...(valid_from && { valid_from }),
+                            ...(valid_to && { valid_to }),
+                            ...(isEdit && { active: activeValue }),
+                        },
+                    },
+                },
+                key: 'kpi.masterdata.kpi.criteria',
+                method: isCreate ? 'create_kpi_criteria' : 'update_kpi_criteria',
+            };
+
+            const res = await commonApi(payload);
+            if(res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (mode === FORM_MODE.CREATE
+                        ? 'Tạo mới tiêu chí KPI thành công'
+                        : 'Cập nhật tiêu chí KPI thành công')
+                );
+                setOpenDialog(false);
+                setReloadCreate(true);
+                if(isCreate){
+                    reset(initForm());
+                }
+            }
+        } catch (err) {
+            toastFail(
+                mode === FORM_MODE.CREATE
+                    ? 'Đã có lỗi xảy ra khi tạo mới tiêu chí KPI'
+                    : 'Đã có lỗi xảy ra khi cập nhật tiêu chí KPI'
+            );
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleUpdateActive = async() => {
+        try {
+            setIsLoading(true);
+
+            const valid_to = isActive
+                ? '9999-12-30'
+                : dayjs().subtract(1, 'day').format('YYYY-MM-DD');
+
+            const payload = {
+                data: {
+                    login: userInfo?.login,
+                    params: {
+                        ids: selected ? selected : [],
+                        active: isActive,
+                        ...(valid_to && { valid_to }),
+                    },
+                },
+                key: 'kpi.masterdata.kpi.criteria',
+                method: 'batch_update_status',
+            };
+
+            const res = await commonApi(payload);
+            if(res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    (isActive
+                        ? 'Mở hiệu lực tiêu chí KPI thành công'
+                        : 'Hết hiệu lực tiêu chí KPI thành công')
+                );
+                setReloadCreate(true);
+            }
+        } catch (err) {
+            toastFail(
+                isActive
+                    ? 'Đã có lỗi xảy ra khi mở hiệu lực tiêu chí KPI'
+                    : 'Đã có lỗi xảy ra khi hết hệu lực tiêu chí KPI'
+            );
+        } finally {
+            setOpenActiveDialog(false);
+            setIsLoading(false);
+        }
+    };
+
+    return (
+        <Box style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 20, paddingBottom:20 }}>
+            <Box style={{ display: 'flex', gap: 5, alignItems: 'center'}}>
+                <Typography style={{ fontSize: 20, color: '#151515', fontWeight: 600 }}>Tiêu chí KPI</Typography>
+                {
+                    selected.length > 0 && <>
+                        <Button
+                            size='small'
+                            variant='outline'
+                            backgroundColor={'#515E71'}
+                            textColor={colors.white}
+                            onClick={handlePopupOpenUnActive}
+                            width={124}
+                            height={44}
+                            style={{ borderColor: '#515E71'}}
+                        >
+                            <p className={classes.textSearchButton}>Hết hiệu lực</p>
+                        </Button>
+
+                        <Button
+                            size='small'
+                            width={124}
+                            height={44}
+                            backgroundColor={'#005FAF'}
+                            onClick={handlePopupOpenActive}
+                        >
+                            <p className={classes.textSearchButton}>Mở hiệu lực</p>
+                        </Button>
+                    </>
+                }
+            </Box>
+            <Box>
+                <Button
+                    size='small'
+                    width={124}
+                    height={44}
+                    backgroundColor={'#005FAF'}
+                    onClick={openCreateDialog}
+                >
+                    <p className={classes.textSearchButton}>Thêm mới</p>
+                </Button>
+            </Box>
+
+            {/* Dialog create/update */}
+            <CommonDialog
+                open={openDialog}
+                onClose={closeDialog}
+                title=''
+                maxWidth={'lg'}
+                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới tiêu chí KPI' : 'Sửa tiêu chí KPI'}
+                paddingTitle={'24px'}
+                appendDialogContentStyle={classes.overFlowVisible}
+                appendPaperStyle={classes.overFlowVisible}
+            >
+                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+                <form
+                    autoComplete="off"
+                    role="presentation"
+                    onSubmit={handleSubmit && handleSubmit(handleAction)}
+                    onKeyPress={(e) => {
+                        if (e.key === 'Enter') e.preventDefault();
+                    }}
+                >
+                    <Box className={classes.dialogContainer}>
+                        {/* Line 1 */}
+                        <Grid className={classes.gridContainer}>
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_ids'
+                                    control={control}
+                                    label={'Danh mục KPI'}
+                                    placeholder={'Chọn danh mục KPI'}
+                                    error={_.get(errors, 'kpi_ids', '')}
+                                    dataOption={kpiDataList}
+                                    handleChange={handleChangeKpi}
+                                    onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={mode === FORM_MODE.EDIT}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_category'
+                                    control={control}
+                                    label={'Nhóm KPI'}
+                                    placeholder={'Chọn nhóm KPI'}
+                                    error={_.get(errors, 'kpi_category', '')}
+                                    dataOption={kpiCategoryDataList}
+                                    onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={true}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6} lg={4}>
+                                <SelectFieldDefault
+                                    require
+                                    name='kpi_unit'
+                                    control={control}
+                                    label={'Đơn vị tính'}
+                                    placeholder={'Chọn đơn vị tính'}
+                                    error={_.get(errors, 'kpi_unit', '')}
+                                    dataOption={kpiUomDataList}
+                                    onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                    isSearching={isSearching}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
+                                    isDisable={true}
+                                />
+                            </Grid>
+
+
+                        </Grid>
+
+                        {/* Line 2 */}
+                        <Grid className={classes.gridContainer}>
+                            <Grid item xs={12} sm={6} md={6} lg={mode === FORM_MODE.CREATE ? 6 : 4}>
+                                <TextFieldDefault
+                                    require
+                                    requireSignal
+                                    isNoLabel={false}
+                                    title="Mã tiêu chí KPI"
+                                    placeholder="Nhập mã tiêu chí KPI"
+                                    control={control}
+                                    name="kpi_criteria_code"
+                                    error={_.get(errors, 'kpi_criteria_code', '')}
+                                    disabled={mode === FORM_MODE.EDIT}
+                                />
+                            </Grid>
+
+                            <Grid item xs={12} sm={6} md={6} lg={mode === FORM_MODE.CREATE ? 6 : 4}>
+                                <TextFieldDefault
+                                    require
+                                    requireSignal
+                                    isNoLabel={false}
+                                    title="Tên tiêu chí KPI"
+                                    placeholder="Nhập tên tiêu chí KPI"
+                                    control={control}
+                                    name="kpi_criteria_name"
+                                    error={_.get(errors, 'kpi_criteria_name', '')}
+                                />
+                            </Grid>
+                            {mode === FORM_MODE.EDIT && (
+                                <Grid item xs={12} sm={6} md={6} lg={4}>
+                                    <SelectFieldDefault
+                                        name='active'
+                                        error=''
+                                        control={control}
+                                        label={'Trạng thái'}
+                                        dataOption={activeOptions}
+                                        hideClearIndicator
+                                        styles={{
+                                            control: (base, state) => ({
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40
+                                            }),
+                                        }}
+                                    />
+                                </Grid>
+                            )}
+                        </Grid>
+
+                        {/* Button */}
+                        <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
+                            <Button size='small'
+                                    variant='outline'
+                                    width={118}
+                                    height={44}
+                                    onClick={closeDialog}
+                            >
+                                <p className={classes.textSearchButton}>Hủy</p>
+                            </Button>
+                            <Box>
+                                <Button
+                                    size='small'
+                                    width={118}
+                                    height={44}
+                                    type={'submit'}
+                                >
+                                    <p className={classes.textSearchButton}>
+                                        {mode === FORM_MODE.CREATE ? 'Lưu' : 'Cập nhật'}
+                                    </p>
+                                </Button>
+                            </Box>
+                        </Grid>
+                    </Box>
+                </form>
+            </CommonDialog>
+
+
+            {/* Dialog active/inactive */}
+            <CommonDialog
+                open={openActiveDialog}
+                onClose={closeActiveDialog}
+                title=''
+                maxWidth={'md'}
+                nameDialog={isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'}
+                paddingTitle={'24px'}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'fill',
+                    onClick: handleUpdateActive,
+                    disabled: false
+                }}
+                secondaryButton={{
+                    text: 'Hủy',
+                    variant: 'outline',
+                    onClick: closeActiveDialog,
+                    disabled: false
+                }}
+            >
+                <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
+                <div className={classes.warning}>
+                    <Typography className={classes.warningText}>
+                        {'Bạn có thực sự muốn ' + (isActive ? 'mở hiệu lực' : 'hết hiệu lực') + ' những tiêu chí KPI này không?'}
+                    </Typography>
+                </div>
+            </CommonDialog>
+        </Box>
+    );
+};
+
+export default Action;

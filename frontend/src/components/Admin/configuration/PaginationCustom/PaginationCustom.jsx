@@ -1,11 +1,16 @@
 import { Box, FormControl, Typography } from '@material-ui/core';
-import Pagination from '@mui/material/Pagination';
-import React from 'react'
+import React from 'react';
 import useStyles from './styles';
-import Select from '@mui/material/Select';
-import MenuItem from '@mui/material/MenuItem';
+import Select from '@newCommon/Select';
+import icons from '@assets/icon';
 export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,handleChangePage,totalRecord,page,count,showRowPages=true,isContactPage=false}) {
     const classes = useStyles();
+
+    // Tạo options cho các trang từ 1 đến count
+    const pageOptions = Array.from({ length: count }, (_, index) => ({
+      label: `${index + 1}`,
+      value: index + 1,
+    }));
 
     return (
         <>
@@ -14,7 +19,8 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
             display: 'flex',
             justifyContent: 'space-between',
             width: '100%',
-            alignsItem: 'center'
+            alignsItem: 'center',
+            marginTop: 16
           }}
         >
           <div
@@ -39,34 +45,82 @@ export default function PaginationCustom({rowsPerPage,handleChangeRowsPerPage,ha
             >
               <Select
                 value={rowsPerPage}
-                style={{ height: 32 }}
+                style={{ height: 36, width: 92 }}
                 onChange={handleChangeRowsPerPage}
-              >
-                {[20, 50, 100].map((item, index) => {
-                  return (
-                    <MenuItem value={item} key={`${item}-${index}`}>
-                      {item}
-                    </MenuItem>
-                  );
-                })}
-              </Select>
+                isSearchable={false}
+                options={[{
+                  label: '20',
+                  value: 20,
+                }, {
+                  label: '50',
+                  value: 50,
+                }, {
+                  label: '100',
+                  value: 100,
+                }]}
+              />
             </FormControl>}
             <Typography className={classes.textDefault}>
-              trong {totalRecord ? totalRecord : 0} bản ghi
+              /{totalRecord ? totalRecord : 0} bản ghi
             </Typography>
             </>
             }
           </div>
-          <Pagination
-            selected={true}
-            defaultValue={1}
-            className={classes.rootPagination}
-            count={count}
-            variant="outlined"
-            shape="rounded"
-            page={page > 0 ? page : 1}
-            onChange={handleChangePage}
-          />
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '12px',
+            }}
+          >
+            <img width={30} height={30} src={icons.arrowLeft}
+            onClick={() => {
+              if(page > 1) {
+                handleChangePage(page - 1);
+              }
+            }}
+            alt="icon-arrow-left"
+              style={{
+                marginRight: 16,
+                cursor: page > 1 ? 'pointer' : 'not-allowed',
+                opacity: page > 1 ? 1 : 0.2
+              }} 
+            />
+            <Typography className={classes.textDefault}>Trang</Typography>
+            <FormControl
+              style={{
+                '&. MuiOutlinedInput-root': {
+                  height: 32,
+                },
+              }}
+            >
+              <Select
+                value={page > 0 ? page : 1}
+                width={78}
+                height={36}
+                menuPlacement="top"
+                onChange={(newValue) => {
+                  // Gọi handleChangePage với event và newValue để giữ nguyên logic cũ
+                  handleChangePage(newValue.value);
+                }}
+                options={pageOptions}
+              />
+            </FormControl>
+            <Typography className={classes.textDefault}>
+              /{count}
+            </Typography>
+            <img width={30} height={30} src={icons.arrowRightPagin}
+            onClick={() => {
+              if(page < count) {
+                handleChangePage(page + 1);
+              }
+            }}
+            alt="icon-arrow-right" 
+              style={{
+                marginLeft: 16, cursor: page < count ? 'pointer' : 'not-allowed', opacity: page < count ? 1 : 0.2
+              }}
+            />
+          </div>
         </Box>
         </>
     )

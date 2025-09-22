@@ -45,9 +45,9 @@
         <field name="code">draft</field>
         <field name="name">Bản nháp</field>
         <field name="sequence">1</field>
-        <field name="bg_color">#8D9298</field>
-        <field name="label_color">#FFFFFF</field>
-        <field name="border_color">#8D9298</field>
+        <field name="bg_color">#EAEBEE</field>
+        <field name="label_color">#7C8694</field>
+        <field name="border_color">#EAEBEE</field>
         <field name="bg_color_dark_mode">#8D9298</field>
         <field name="label_color_dark_mode">#FFFFFF</field>
         <field name="border_color_dark_mode">#8D9298</field>
@@ -116,8 +116,8 @@
         <field name="code">wait_approve</field>
         <field name="name">Chờ duyệt</field>
         <field name="sequence">2</field>
-        <field name="bg_color">#007FFF</field>
-        <field name="label_color">#FFFFFF</field>
+        <field name="bg_color">#FFF0E4</field>
+        <field name="label_color">#EE6300</field>
         <field name="border_color">#007FFF</field>
         <field name="bg_color_dark_mode">#007FFF</field>
         <field name="label_color_dark_mode">#FFFFFF</field>
@@ -156,19 +156,19 @@
         <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
     </record>
 
-    <record id="insider_news_state_wait_approve_button_action_refuse" model="access.info.screen.state.button">
-        <field name="sequence">3</field>
-        <field name="button_id" search="[('key', '=', 'action_refuse'), ('model', '=', 'insider.news')]"/>
-        <field name="bg_color">#FFFFFF</field>
-        <field name="label_color">#EB5757</field>
-        <field name="border_color">#EB5757</field>
-        <field name="bg_color_dark_mode">#FFFFFF</field>
-        <field name="label_color_dark_mode">#EB5757</field>
-        <field name="border_color_dark_mode">#EB5757</field>
-        <field name="group_ids"
-               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>
-        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>
-    </record>
+<!--    <record id="insider_news_state_wait_approve_button_action_refuse" model="access.info.screen.state.button">-->
+<!--        <field name="sequence">3</field>-->
+<!--        <field name="button_id" search="[('key', '=', 'action_refuse'), ('model', '=', 'insider.news')]"/>-->
+<!--        <field name="bg_color">#FFFFFF</field>-->
+<!--        <field name="label_color">#EB5757</field>-->
+<!--        <field name="border_color">#EB5757</field>-->
+<!--        <field name="bg_color_dark_mode">#FFFFFF</field>-->
+<!--        <field name="label_color_dark_mode">#EB5757</field>-->
+<!--        <field name="border_color_dark_mode">#EB5757</field>-->
+<!--        <field name="group_ids"-->
+<!--               eval="[(6, False, [ref('sz_news_management.group_approve_news')])]"/>-->
+<!--        <field name="parent_id" ref="sz_news_management.insider_news_state_wait_approve"/>-->
+<!--    </record>-->
 
     <record id="insider_news_state_wait_approve_button_edit_mobile" model="access.info.screen.state.button.mobile">
         <field name="sequence">1</field>
@@ -215,11 +215,11 @@
 
     <record id="insider_news_state_approved" model="access.info.screen.state">
         <field name="code">approved</field>
-        <field name="name">Phê duyệt</field>
+        <field name="name">Đã duyệt</field>
         <field name="sequence">3</field>
-        <field name="bg_color">#6FCF97</field>
-        <field name="label_color">#FFFFFF</field>
-        <field name="border_color">#6FCF97</field>
+        <field name="bg_color">#E0F5EB</field>
+        <field name="label_color">#00882D</field>
+        <field name="border_color">#E0F5EB</field>
         <field name="bg_color_dark_mode">#6FCF97</field>
         <field name="label_color_dark_mode">#FFFFFF</field>
         <field name="border_color_dark_mode">#6FCF97</field>
@@ -258,9 +258,9 @@
         <field name="code">refuse</field>
         <field name="name">Từ chối</field>
         <field name="sequence">4</field>
-        <field name="bg_color">#FD4848</field>
-        <field name="label_color">#FFFFFF</field>
-        <field name="border_color">#FD4848</field>
+        <field name="bg_color">#FFEDED</field>
+        <field name="label_color">#EE0000</field>
+        <field name="border_color">#FFEDED</field>
         <field name="bg_color_dark_mode">#FD4848</field>
         <field name="label_color_dark_mode">#FFFFFF</field>
         <field name="border_color_dark_mode">#FD4848</field>

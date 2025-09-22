@@ -88,8 +88,8 @@ const CancelDialogComponent = (props) => {
             showUpload={true}
             handleAction={(data, files) => handleCancelWork(data, files,typeDialog)}
             isNotSubmit={false}
-            titleButtonLeft={t('huy_bo')}
-            titleButtonRight={t('luu')}
+            titleButtonLeft={'Đóng'}
+            titleButtonRight={'Đồng ý hủy'}
             title={`Hủy ${renderTitle()}`}
             ref={ref}
             {
@@ -107,6 +107,7 @@ const CancelDialogComponent = (props) => {
                     openDialog={openDialog}
                     type={typeDialog}
                     title={t('ly_do_huy')}
+                    isTextArea
                     {...{
                         control,
                         register,

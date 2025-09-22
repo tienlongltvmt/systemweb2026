@@ -30,7 +30,7 @@ const Theme = createTheme ({
     },
     typography: {
         fontFamily: [
-          'Roboto'
+          'Inter'
         ].join(','),
         fontSize: 14,
         overflow: 'hidden',
@@ -70,7 +70,7 @@ const Theme = createTheme ({
     overrides: {
         MuiCssBaseline: {
             '@global': {
-                '@font-face': [fonts.svnRoboto, fonts.svnRobotoBold, fonts.svnRobotoMedium],
+                '@font-face': 'Inter',
                 '*': {
                     // 'font-display': 'block',
                     'scrollbar-width': 'thin',

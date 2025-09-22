@@ -1,7 +1,6 @@
 import { TableRow, TableSortLabel } from '@material-ui/core';
 import CircularProgress from '@material-ui/core/CircularProgress';
 import Box from '@mui/material/Box';
-import Checkbox from '@mui/material/Checkbox';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -14,6 +13,8 @@ import PaginationCustom from '../PaginationCustom/PaginationCustom';
 import { CollapseComponent, ListWork, TableComponent } from '@helpers/index';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { colors } from '@constants/colors';
+import Checkbox from '@newCommon/Checkbox';
 
 const TableConfiguration = (props) => {
     const {
@@ -106,23 +107,11 @@ const TableConfiguration = (props) => {
                             style={{ borderBottom: 'none' }}
                         >
                             <Checkbox
-                                className={classes.checkBoxSelected}
                                 indeterminate={numSelected > 0 && numSelected < rowCount}
                                 checked={rowCount > 0 && numSelected === rowCount}
                                 onChange={onSelectAllClick}
                                 inputProps={{
                                     'aria-label': 'select all desserts',
-                                }}
-                                sx={{
-                                    '& .MuiSvgIcon-root': { fontSize: 24 },
-                                    color: '#B3B3B3',
-                                    '&.Mui-checked': {
-                                        color: '#4F4F4F',
-                                    },
-                                    '& .MuiCheckbox-indeterminate': {
-                                        color: '#4F4F4F !important',
-                                        background: '#4F4F4F !important',
-                                    },
                                 }}
                             />
                         </TableCell>
@@ -148,7 +137,7 @@ const TableConfiguration = (props) => {
                                 >
                                     {sortingColumns && sortingColumns.indexOf(headCell.id) >= 0 ? (
                                         <TableSortLabel
-                                            active={orderBy === headCell.id}
+                                            active
                                             direction={orderBy === headCell.id ? order : 'asc'}
                                             onClick={createSortHandler(headCell.id)}
                                         >
@@ -216,6 +205,10 @@ const TableConfiguration = (props) => {
         setOrderBy(property);
         setFilterListSort({
             ...filterListSort,
+            params: {
+              ...filterListSort.params,
+              sort: property + ' ' + newOrder,
+            },
             sort: property + ' ' + newOrder,
             page: page,
         });
@@ -248,6 +241,7 @@ const TableConfiguration = (props) => {
     };
 
     const handleClick = (event, name) => {
+        event.stopPropagation();
         const selectedIndex = selected?.indexOf(name);
         let newSelected = [];
 
@@ -266,14 +260,14 @@ const TableConfiguration = (props) => {
         setSelected(newSelected);
     };
 
-    const handleChangePage = (event, newPage) => {
+    const handleChangePage = (newPage) => {
         setPage(newPage);
         handleChangePageList('page', newPage);
     };
 
     const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value), 20);
-        handleChangePageList('perPage', event.target.value);
+        setRowsPerPage(parseInt(event.value), 20);
+        handleChangePageList('perPage', event.value);
         setPage(1);
     };
 

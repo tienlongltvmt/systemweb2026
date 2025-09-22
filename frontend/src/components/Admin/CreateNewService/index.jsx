@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 
 import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import iconChecked from '@assets/icon/iconChecked.svg';
 import useStyles from './styles';
 import {
     Box,
-    Divider,
     Grid,
     LinearProgress,
     TextField,
     Typography,
     Collapse,
+    Button, // <-- thêm Button
 } from '@material-ui/core';
 import BoxHeader from '@helpers/BoxHeader';
 import PageComponent from '@helpers/PageComponent';
@@ -77,6 +77,9 @@ import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import Divider from '@newCommon/Divider';
+import icons from '@assets/icon';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewServiceComponent = (props) => {
     const {
@@ -115,10 +118,13 @@ const NewServiceComponent = (props) => {
         fileUpload,
         serviceChangeServiceID,
     } = props;
+
     const { t } = useTranslation();
     const classes = useStyles();
     const history = useHistory();
     const { id } = useParams();
+    const dispatch = useDispatch();
+
     const statusWork = useSelector((state) => state.work.status);
     const statusCommon = useSelector((state) => state.common.status);
     const statusTheme = useSelector((state) => state.theme.status);
@@ -128,41 +134,28 @@ const NewServiceComponent = (props) => {
     const dataSearchTheme = useSelector((state) => state.theme.dataSearch) || [];
     const statusSearch = useSelector((state) => state.search.status);
     const dataDeadline = useSelector((state) => state.config.dataDeadline);
-    // fix bug bas from date;
     const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
     const statusConfig = useSelector((state) => state.config.status);
     const statusUnitCode = useSelector((state) => state.unitCode.status);
     const dataCommon = useSelector((state) => state.common.dataCommon);
-
-    const listTemplate = getTemplate('service_desk') || [];
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
     const statusPeronal = useSelector((state) => state.personnel.status);
 
-    const [errorElementId, setErrorElementId] = useState('');
-    const [isLoadingCommon, setIsLoadingCommon] = useState(false);
-    const [isProject, setIsProject] = React.useState(false);
-    const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
-    const [visibleDialog, setVisibleDialog] = useState(false);
-    const [typeDialog, setTypeDialog] = useState('');
-    const [dataPayload, setDataPayload] = useState(null);
-    const [minDeadline, setMinDeadline] = React.useState(new Date());
-    const [isDisabledDateAssign, setIsDisabledDateAssign] = React.useState(false);
+    const listTemplate = getTemplate('service_desk') || [];
     const dataOptions = _.isEmpty(listTemplate)
         ? []
-        : listTemplate.map((temp) => {
-              const newTemp = {
-                  id: temp.value,
-                  text: temp.label,
-                  icon: folderBoldIcon,
-              };
-              return newTemp;
-          });
+        : listTemplate.map((temp) => ({
+              id: temp.value,
+              text: temp.label,
+              icon: folderBoldIcon,
+          }));
 
-    const userRef = React.useRef();
-    const refDepartment = React.useRef();
+    // refs
+    const userRef = useRef();
+    const refDepartment = useRef();
 
+    // form
     const {
-        values,
         formState: { errors },
         handleSubmit,
         control,
@@ -170,7 +163,6 @@ const NewServiceComponent = (props) => {
         clearErrors,
         register,
         reset,
-        methods,
         getValues,
         setValue,
         setError,
@@ -178,14 +170,43 @@ const NewServiceComponent = (props) => {
     } = useForm({
         resolver: yupResolver(validate),
     });
+
+    // local state
+    const [errorElementId, setErrorElementId] = useState('');
+    const [isProject, setIsProject] = useState(false);
+    const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
+    const [visibleDialog, setVisibleDialog] = useState(false);
+    const [typeDialog, setTypeDialog] = useState('');
+    const [dataPayload, setDataPayload] = useState(null);
+    const [minDeadline, setMinDeadline] = useState(new Date());
+    const [isDisabledDateAssign, setIsDisabledDateAssign] = useState(false);
+    const [isSearching, setIsSearching] = useState(false);
+    const [isSaveTemplate, setIsSaveTemplate] = useState(false);
+    const [searchKey, setSearchKey] = useState('');
+    const [paramsSearch, setParamsSearch] = useState({
+        login: getUserInfoAruze()?.login,
+        modelName: false,
+        key_word: '',
+        limit: 100,
+        type_menu: 'service_desk',
+    });
+    const [isUnitCode, setIsUnitCode] = useState(false);
+    const [oldNameRequest, setOldNameRequest] = useState('');
+    const [oldRequestTextValidate, setOldRequestTextValidate] = useState('');
+
+    // Urgency/Impact UI state
+    const [activeUrgency, setActiveUrgency] = useState('1'); // 1: Thường, 2: Khẩn cấp
+    const [activeImpact, setActiveImpact] = useState('1'); // 1-3 theo defaultImpact
+
+    const loadingWork = statusWork.isLoading;
+
+    // converted options
     const listConvertUnitCode = dataListUnitCode ? convertDataList(dataListUnitCode, true) : [];
     const listConvertConfig = listService && convertDataList(listService, false);
     const listConvertCategory = listCategory && convertDataList(listCategory);
 
-    // get asssign department info
     const listConvertAssignDepartment =
         listAssignDepartment && convertDataList(listAssignDepartment, true);
-    // nguoi thuc hien
     const listConvertUserAssign = !_.isEmpty(listUserAssign)
         ? convertDataListDetail(listUserAssign, true)
         : [];
@@ -195,7 +216,6 @@ const NewServiceComponent = (props) => {
         ? convertDataListDescription(listDepartmentByServiceId)
         : listConvertDepartment;
 
-    // data search
     const listConvertDataSearchService =
         !_.isEmpty(dataSearch) && statusSearch.iSearchService
             ? convertDataListDetail(dataSearch, false)
@@ -207,6 +227,7 @@ const NewServiceComponent = (props) => {
         !_.isEmpty(dataSearch) && statusSearch.iSearchCategory
             ? convertDataListDescription(dataSearch)
             : listConvertCategory;
+
     const listConvertDataSearchDepartment =
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
             ? convertDataListDescription(dataSearch)
@@ -217,24 +238,7 @@ const NewServiceComponent = (props) => {
             ? convertDataListDetail(dataSearch, true)
             : listConvertUserAssign;
 
-    const userInfoAruze = getUserInfoAruze();
-    const dispatch = useDispatch();
-    let paramsSearchDefault = {
-        login: userInfoAruze?.login,
-        modelName: false,
-        key_word: '',
-        limit: 100,
-        type_menu: 'service_desk',
-    };
-    const [isSearching, setIsSearching] = React.useState(false);
-    const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
-    const [searchKey, setSearchKey] = React.useState('');
-    const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
-    const [isUnitCode, setIsUnitCode] = React.useState(false);
-    const [oldNameRequest, setOldNameRequest] = useState('');
-    const [oldRequestTextValidate, setOldRequestTextValidate] = useState('');
-
-    const loadingWork = statusWork.isLoading;
+    // handlers --------------------------------------------------------
 
     const closeDialog = () => {
         setVisibleDialog(false);
@@ -242,7 +246,7 @@ const NewServiceComponent = (props) => {
         setTypeDialog('');
     };
 
-    React.useEffect(() => {
+    useEffect(() => {
         if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
             const timeOutId = setTimeout(() => {
                 if (paramsSearch.modelName === 'topic') {
@@ -251,7 +255,7 @@ const NewServiceComponent = (props) => {
                         getListSearchThemeGroupBy({
                             keyword: paramsSearch?.key_word,
                             service_ids: [parseInt(serviceChangeServiceID)],
-                            limit: 100, // todo next page select
+                            limit: 100,
                             page: 1,
                             type_menu: 'service_desk',
                         })
@@ -262,9 +266,8 @@ const NewServiceComponent = (props) => {
             return () => clearTimeout(timeOutId);
         }
     }, [searchKey]);
-    const onChangeSearch = (params) => {
-        const selected = getValues(params.fieldName);
 
+    const onChangeSearch = (params) => {
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -300,7 +303,6 @@ const NewServiceComponent = (props) => {
                     filter_domain_ad: Number(getValues('assign_department_id').value),
                 });
             }
-
             setSearchKey(_.trim(String(params.inputValue)));
         }
         if (_.isEmpty(String(params.inputValue))) {
@@ -317,25 +319,24 @@ const NewServiceComponent = (props) => {
         setValue('category_id', '');
         setValue('date_assigned', '');
         handleChangeService(data);
-        refDepartment.current.handleGetData({ service_ids: data?.id });
-        refDepartment.current.resetPage();
+        refDepartment.current?.handleGetData?.({ service_ids: data?.id });
+        refDepartment.current?.resetPage?.();
     };
+
     const onChangeTheme = (data) => {
         setValue('category_id', '');
         setValue('date_assigned', '');
         handleChangeTheme(data);
     };
 
-    const handleSaveTemplate = (e) => {
+    const handleSaveTemplate = () => {
         setIsSaveTemplate(!isSaveTemplate);
         setValue('isSaveTemplate', !isSaveTemplate);
     };
 
     const handleClickAssignDepartment = (data) => {
         handleChangeAssignDepartment(data);
-        // setValue('user_id', null)
-        // userRef.current.getListUser({department_id:data?.id ?? false})
-        userRef.current.resetPage();
+        userRef.current?.resetPage?.();
     };
 
     const handleOnChangeText = (fielName, content, contentLengt, editor) => {
@@ -343,11 +344,9 @@ const NewServiceComponent = (props) => {
             case 'name_request':
                 setOldNameRequest(content);
                 break;
-
             case 'request_text':
                 setValue('request_text', editor?.getContent?.() ?? content);
                 break;
-
             case 'request_text_validate':
                 if (editor) {
                     setValue('request_text', editor.getContent());
@@ -356,7 +355,6 @@ const NewServiceComponent = (props) => {
                     setOldRequestTextValidate(editor.getContent());
                 }
                 break;
-
             default:
                 break;
         }
@@ -383,14 +381,6 @@ const NewServiceComponent = (props) => {
                 });
             }
         }
-        // if(!isProject){
-        //     refDepartment.current.handleGetData({user_id:d?.value || undefined})
-        // }
-    };
-
-    const handleCheckUnitCode = (unitCode) => {
-        setIsUnitCode(!isUnitCode);
-        setValue('isUnitCode', !isUnitCode);
     };
 
     const searchOnApi = (params) => {
@@ -403,6 +393,29 @@ const NewServiceComponent = (props) => {
         }
     };
 
+    // Urgency & Impact handlers
+    const handleUrgency = (item) => {
+        setActiveUrgency(String(item?.value));
+        setValue('default_urgency', item); // lưu object cho backend nếu cần
+        setValue('isShowReasonUrgency', false);
+        setValue('urgency_reason', '');
+        if (item?.id === 2) {
+            setValue('isShowReasonUrgency', true);
+        }
+    };
+
+    const handleImpact = (item) => {
+        setActiveImpact(String(item?.value));
+        setValue('default_impact', item);
+        setValue('isShowPasswordDocument', false);
+        setValue('password_document', '');
+        if (item?.id === 3) {
+            setValue('isShowPasswordDocument', true);
+        }
+    };
+
+    // effects ---------------------------------------------------------
+
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             reset(dataClone);
@@ -414,6 +427,15 @@ const NewServiceComponent = (props) => {
                 setValue('request_text_validate', oldRequestTextValidate);
             }
             setValue('isUnitCode', requireUnitCode);
+
+            // init urgency/impact from clone
+            if (dataClone?.default_urgency?.value) {
+                setActiveUrgency(String(dataClone.default_urgency.value));
+            }
+            if (dataClone?.default_impact?.value) {
+                setActiveImpact(String(dataClone.default_impact.value));
+            }
+
             if (dataClone?.default_urgency?.id === 2) {
                 setValue('isShowReasonUrgency', true);
                 setValue('urgency_reason', dataClone?.urgency_reason);
@@ -471,6 +493,7 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         setValue('attributes', listAttribute);
     }, [listAttribute]);
+
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline && dataDeadline) {
@@ -508,7 +531,7 @@ const NewServiceComponent = (props) => {
         }
     }, [listConvertDataSearchCategory]);
 
-    const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
+    const { ButtonOutLine, ButtonAccept } = GroupButton;
     const styleCustomOutline = {
         button: {
             padding: '10px 16px !important',
@@ -545,22 +568,11 @@ const NewServiceComponent = (props) => {
             lineHeight: '20px',
         },
     };
-    const renderGroupButton = () => {
-        return (
-            <>
-                <ButtonOutLine
-                    title='Hủy bỏ'
-                    styleCustom={styleCustomOutline}
-                    onClick={() => handleCancelWork()}
-                />
-                <ButtonAccept title={'Tạo mới'} styleCustom={styleCustom} type='submit' />
-            </>
-        );
-    };
 
     const handleCancelWork = () => {
         history.push(PATH_ROUTE.businessCompleted);
     };
+
     useEffect(() => {
         handleRefresh();
     }, []);
@@ -600,198 +612,20 @@ const NewServiceComponent = (props) => {
         }
     }, [errors]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const isSearch = statusCommon?.isLoading;
         if (!isSearch) {
             setIsSearching(false);
         }
     }, [statusCommon]);
 
-    React.useEffect(() => {
+    useEffect(() => {
         const isSearchThemeService = statusTheme?.isLoading;
         if (!isSearchThemeService) {
             setIsSearching(false);
         }
     }, [statusTheme]);
-    const handleChangeProject = () => {
-        setValue('project_managerment_id', '');
-        setValue('assign_department_id', '');
-        setValue('default_urgency', '');
-        setValue('milestone_id', '');
-        setValue('user_id', '');
-        setValue('date_assigned', '');
-        clearErrors('assign_department_id');
-        clearErrors('project_managerment_id');
-        clearErrors('milestone_id');
-        clearErrors('date_assigned');
 
-        setValue('isProject', !isProject);
-        setIsProject(!isProject);
-    };
-    //     const convertCommonData =
-    //     !_.isEmpty(dataCommon) && dataCommon.length > 0
-    //       ? convertDataList(dataCommon, false)
-    //       : [];
-    //   const dataOption =
-    //     !_.isEmpty(dataSearchCommon) && dataSearchCommon.length > 0
-    //       ? convertDataList(dataSearchCommon, false)
-    //       : convertCommonData;
-    //     const getKeyByFiledName = (key) => {
-    //         switch (key) {
-    //             case 'project_managerment_id':
-    //                 return 'bas.project.management'
-    //             case 'milestone_id':
-    //                 return 'project.milestone'
-    //             case 'user_id':
-    //                 return 'res.users'
-    //             default:
-    //             return
-    //         }
-    //     }
-    //     const getMethod = (key) => {
-    //         if( key === 'bas.project.management' ) return 'list_security_project'
-    //         if( key === 'res.users') return 'get_project_participants'
-    //         return 'search'
-    //     }
-    //     const handleFocus = async(name) => {
-    //         setIsLoadingCommon(true);
-    //         const { actionCommonRequest, actionResetDataCommon } = commonActions;
-    //         const key = getKeyByFiledName(name);
-    //         let payload = {}
-    //         payload = {
-    //             login:userInfoAruze.login,
-    //             params: {
-    //               args: [],
-    //               limit:20,
-    //             },
-    //         };
-    //         const project_id =  await getValues().project_managerment_id
-    //         if( key === 'project.milestone' ) {
-    //             payload.params.args =  [['project_id', '=', project_id?.id]]
-    //         }
-    //         if( key === 'bas.project.management'){
-    //             payload.params.json_value = {
-    //                 limit: 20,
-    //                 page: 1,
-    //                 filter_conditions: {
-    //                     state:['doing']
-    //                 },
-    //             }
-    //             delete payload.params.args
-    //             delete payload.params.limit
-    //         }
-    //         if (key ==='res.users'){
-    //             payload.params = {}
-    //             payload.id = +project_id?.id
-    //         }
-    //         if (!key || key == '') {
-    //           dispatch(actionResetDataCommon());
-    //           setIsLoadingCommon(false);
-    //           return;
-    //         }
-    //         dispatch(actionCommonRequest({
-    //             data: payload,
-    //             key: key === 'res.users' ? 'bas.project.management' : key,
-    //              method: getMethod(key)
-    //         }))
-    //       };
-    //     //  sử dụng search filed
-    //   const handleSearch = (data) => {
-    //     const { inputValue, fieldName } = data;
-    //     if (!_.isEmpty(String(inputValue))) {
-    //       setIsSearching(true);
-    //       let keySearch = ''
-    //       if(fieldName.split('.')?.length > 2){
-    //         keySearch = getKeyByFiledName(fieldName.split('.')[2])
-    //       }else{
-    //         keySearch = getKeyByFiledName(fieldName);
-    //       }
-    //       setParamsSearchCommon({
-    //         key_word: String(inputValue).trim(),
-    //         key: keySearch,
-    //       });
-    //     }
-    //     if (_.isEmpty(String(inputValue))) {
-    //       setIsSearching(false);
-    //       setParamsSearchCommon({
-    //         key_word: '',
-    //         key: '',
-    //       });
-    //       dispatch(commonActions.actionRestDataSearch());
-    //     }
-    //   };
-    //   // loading list select option
-    //   useEffect(() => {
-    //     if (statusCommon.isLoading && dataCommon) {
-    //       setTimeout(() => {
-    //         setIsLoadingCommon(false);
-    //       }, 1000);
-    //     }
-    //   }, [statusCommon, dataCommon]);
-    //   const [paramsSearchCommon, setParamsSearchCommon] = useState({
-    //     key_word: '',
-    //     key: '',
-    //   });
-    //   // effect check search bởi keyword và filed name
-    //   useEffect(() => {
-    //     if (!_.isEmpty(paramsSearchCommon.key_word) && !_.isEmpty(paramsSearchCommon.key)) {
-    //       const timeOutId = setTimeout(() => {
-    //         const { actionCommonSearchRequest } = commonActions;
-    //         let payloadSearch = {}
-    //         payloadSearch = {
-    //           login: userInfoAruze.login,
-    //           params: {
-    //             args: [['name', 'ilike', paramsSearchCommon?.key_word]],
-    //             limit:20,
-    //           },
-    //         };
-    //         const project_id = getValues().project_managerment_id
-    //         if(paramsSearchCommon.key === 'project.milestone' && project_id?.id){
-    //             payloadSearch.params.args =  [['name', 'ilike', paramsSearchCommon?.key_word],['project_id', '=', project_id?.id]]
-    //         }
-    //         if(paramsSearchCommon.key === 'bas.project.management' ) {
-    //             payloadSearch.params.json_value = {
-    //                 limit: 20,
-    //                 page: 1,
-    //                 filter_conditions: {
-    //                     name:paramsSearchCommon?.key_word,
-    //                     state:['doing']
-    //                 },
-    //             }
-    //             delete payloadSearch.params.args
-    //             delete payloadSearch.params.limit
-    //         }
-    //         if (paramsSearchCommon.key ==='res.users'){
-    //             payloadSearch.params = {
-    //                 limit:20,
-    //                 page:1,
-    //                 keyword:paramsSearchCommon?.key_word,
-    //             }
-    //             payloadSearch.id = project_id?.id
-    //         }
-    //         return dispatch(
-    //             actionCommonSearchRequest({
-    //               data: payloadSearch,
-    //               key: paramsSearchCommon.key === 'res.users' ? 'bas.project.management' : paramsSearchCommon.key,
-    //               method: getMethod(paramsSearchCommon.key),
-    //             })
-    //           );
-    //       }, 700);
-    //       return () => clearTimeout(timeOutId);
-    //     }
-    //   }, [paramsSearchCommon]);
-
-    //   useEffect(() => {
-    //     const isGetSearch = statusCommon;
-    //     if (isGetSearch) {
-    //       setIsSearching(false);
-    //     }
-    //   }, [statusCommon]);
-
-    //   const handleChangeProjectManagerment = (event) =>{
-    //     if(_.isEmpty(event)) return  setValue('milestone_id','')
-
-    //   }
     const onSubmit = (values) => {
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: 'Vui lòng xóa file lỗi' });
@@ -818,11 +652,38 @@ const NewServiceComponent = (props) => {
             }
         }
     }, [statusPeronal]);
+
     const userID = watch('user_id');
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Công việc', path: PATH_ROUTE.dashboard },
+                { label: 'Tạo mới dịch vụ hỗ trợ', path: PATH_ROUTE.createServices },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
+    const onChangePassword = (name, val) => {
+        setValue(name, val);
+    };
+
+    // render ----------------------------------------------------------
     return (
         <>
-            <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+            <PageComponent
+                showAll
+                onClickSave={onSubmit}
+                handleSubmit={handleSubmit}
+                showFotter={false}
+            >
                 <LoadingHelper onCloseDialog={handleClose} openDialog={loadingWork || isLoading} />
+
                 {typeDialog === 'viewFlow' ? (
                     <ViewFlowProcess
                         openDialog={visibleDialog}
@@ -831,372 +692,424 @@ const NewServiceComponent = (props) => {
                         dataPayload={dataPayload}
                     />
                 ) : null}
+
                 <Box className={classes.containerBox}>
-                    <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
-                        <ListTaskComponent // danh sach tac vu
-                            onCloseDialog={handleClose}
-                            openDialog={open}
-                            listTask={dataSubTask}
-                        />
-                        <Box className={classes.rootHeader}>
-                            <Box className={classes.rootTitle}>
-                                <Typography className={classes.heading}>
-                                    {t('dich_vu_ho_tro')}
+                    {/* Header */}
+                    <Grid item xs={12} className={classes.headerBox}>
+                        <Box className={classes.headerBox1}>
+                            <Box
+                                style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}
+                            >
+                                <Typography className={classes.heading} style={{width: 'auto'}}>
+                                    {t('Tạo mới dịch vụ hỗ trợ')}
                                 </Typography>
-                                <Box
-                                    display={'flex'}
-                                    width={'60%'}
-                                    justifyContent={'flex-end'}
-                                    alignItems={'center'}
-                                >
-                                    <BoxHeader
-                                        styleBox={{ width: '54%' }}
-                                        eleType='linkPopOver'
-                                        // eleTitle='Dịch vụ hỗ trợ'
-                                        eleLeft={t('danh_sach_template')}
-                                        noPaddingHorizontal
-                                        dataOptions={dataOptions}
-                                        onCLickLink={handleCloneWork} // todo clone
-                                        flex='flex-end'
-                                    />
-                                    <Box marginLeft={2}>
-                                        <ButtonAccept
-                                            title={t('luong_xu_ly')}
-                                            styleCustom={styleCustom}
-                                            type='submit'
-                                            onClick={() => setCheckProcessWorkFlow(true)}
-                                        />
-                                    </Box>
-                                </Box>
-                            </Box>
-                        </Box>
-                        <CollapseTaskComponent
-                            title={t('thong_tin_chung')}
-                            defaultShow={true}
-                            actionsRight
-                            // titleActions='Tạo tác vụ'
-                        >
-                            <Box className={classes.boxFirst}>
-                                <Grid item container className={classes.listBoxFirst}>
-                                    <Grid md={4} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <SelectFieldDefault
-                                                id='service_id'
-                                                require
-                                                isNoLabel={false}
-                                                control={control}
-                                                register={register}
-                                                handleChange={onChangeService}
-                                                isSearching={isSearching}
-                                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                                dataOption={listConvertDataSearchService}
-                                                label={t('nhom_chuc_nang')}
-                                                placeholder={t('chon_nhom_chuc_nang')}
-                                                name='service_id'
-                                                error={_.get(errors, 'service_id', '')}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid md={4} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <NewTopicTreeSelect
-                                                require
-                                                handleChange={onChangeTheme}
-                                                control={control}
-                                                readOnly={!getValues('service_id')?.value}
-                                                serviceId={watch('service_id')}
-                                                name='type_id'
-                                                id='type_id'
-                                                typeMenu={'service_desk'}
-                                                error={_.get(errors, 'type_id', '')}
-                                            />
-                                            {/* <SelectFieldDefault
-                                        id="type_id"
-                                        require
-                                        isNoLabel={false}
-                                        control={control}
-                                        register={register}
-                                        handleChange={onChangeTheme}
-                                        dataOption={listConvertDataSearchTheme}
-                                        isSearching={isSearching}
-                                        readOnly={getValues('service_id')?.value ? false : true}
-                                        onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                        label='Chủ đề'
-                                        placeholder='Chọn chủ đề'
-                                        name='type_id'
-                                        error={_.get(errors, 'type_id', '')}
-                                    /> */}
-                                        </Box>
-                                    </Grid>
-                                    <Grid md={4} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <SelectFieldDefault
-                                                id='category_id'
-                                                require
-                                                isNoLabel={false}
-                                                control={control}
-                                                register={register}
-                                                handleChange={handleChangeCategory}
-                                                isSearching={isSearching}
-                                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                                dataOption={listConvertDataSearchCategory}
-                                                label={t('loai_cong_viec')}
-                                                readOnly={
-                                                    getValues('type_id')?.value ? false : true
-                                                }
-                                                placeholder={t('chon_loai_cong_viec')}
-                                                name='category_id'
-                                                error={_.get(errors, 'category_id', '')}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                </Grid>
-                            </Box>
-                            <Box style={{ display: 'flex' }}>
-                                {/* <FormControlLabel
-                        className={classes.checkedCustom}
-                        onClick={(e) => handleCheckUnitCode(e)}
-                        checked={isUnitCode}
-                        name='isUnitCode'
-                        control={<Checkbox  
-                            icon={<img src={borderCheckBox} alt='' />} 
-                            checkedIcon={<img src={iconChecked} alt='' />} />}
-                        label="Chuyên quản"
-                    /> */}
-                            </Box>
-                            <Collapse in={isUnitCode} timeout={800}>
-                                <Box>
-                                    <Grid item container>
-                                        <Grid md={6} xs={12}>
-                                            <Box className={classes.boxMargin}>
-                                                <SelectFieldDefault
-                                                    id='unit_code_id'
-                                                    require
-                                                    isNoLabel
-                                                    placeholder={t('ma_don_vi_co_so')}
-                                                    control={control}
-                                                    handleChange={handleUnitCode}
-                                                    isSearching={isSearching}
-                                                    onChangeSearch={_.debounce(searchOnApi, 100)}
-                                                    dataOption={
-                                                        isSearching ? [] : listConvertUnitCode
-                                                    }
-                                                    label={t('chon_ma_don_vi_co_so')}
-                                                    name='unit_code_id'
-                                                    error={_.get(errors, 'unit_code_id', '')}
-                                                />
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </Box>
-                            </Collapse>
-                            {/* Field array thuoc tinh */}
-                            {!_.isEmpty(watch('attributes')) && (
-                                <Grid className={classes.listInfomationAttributes}>
-                                    <Fields
-                                        fieldsName='attributes'
-                                        handleChangeAttribute={handleChangeAttribute}
-                                        {...{
-                                            control,
-                                            register,
-                                            getValues,
-                                            setValue,
-                                            errors,
-                                            reset,
-                                        }}
-                                    />
-                                </Grid>
-                            )}
-                            <Box>
-                                {/* <FormControlLabel
-                        className={classes.checkedCustom}
-                        onChange={(e) => handleChangeProject()}
-                        name='isProject'
-                        control={<Checkbox icon={<img src={borderCheckBox} alt='' />} 
-                            checkedIcon={<img src={iconChecked} alt='' />} />}
-                        label="Giao việc theo dự án"
-                        checked={isProject} 
-                    /> */}
-                            </Box>
-                            <Box>
-                                <Grid item container>
-                                    {isProject && (
-                                        <Grid md={6} xs={12}>
-                                            <Box className={classes.boxMargin}>
-                                                <ProjectTreeSelect
-                                                    control={control}
-                                                    handleChange={() => {}}
-                                                    error={_.get(errors, 'project_id', '')}
-                                                    require
-                                                />
-                                            </Box>
-                                        </Grid>
-                                    )}
-                                    <Grid md={isProject ? 6 : 4} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <SelectDepartmentAssignment
-                                                id='assign_department_id'
-                                                require
-                                                isNoLabel={false}
-                                                handleChange={handleClickAssignDepartment}
-                                                control={control}
-                                                label={t('don_vi_thuc_hien')}
-                                                placeholder={t('chon_don_vi_thuc_hien')}
-                                                name='assign_department_id'
-                                                error={_.get(errors, 'assign_department_id', '')}
-                                                filter_conditions={{
-                                                    service_ids: getValues('service_id')?.id,
-                                                    user_id: getValues().user_id?.id,
-                                                }}
-                                                value={watch()?.assign_department_id}
-                                                ref={refDepartment}
-                                                setValue={setValue}
-                                                getValues={getValues}
-                                                clearErrors={clearErrors}
-                                                handleChangeAssignDepartment={
-                                                    handleChangeAssignDepartment
-                                                }
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid md={isProject ? 6 : 4} xs={12}>
-                                        <Box className={classes.boxMargin}>
-                                            <SelectUserAssignment
-                                                id='user_id'
-                                                require
-                                                isNoLabel={false}
-                                                handleChange={handleClickUserId}
-                                                control={control}
-                                                label={t('nguoi_thuc_hien')}
-                                                placeholder={t('chon_nguoi_thuc_hien')}
-                                                name='user_id'
-                                                error={_.get(errors, 'user_id', '')}
-                                                value={userID ?? null}
-                                                filter_conditions={{
-                                                    department_id:
-                                                        getValues().assign_department_id?.id,
-                                                }}
-                                                ref={userRef}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                    <Grid
-                                        md={isProject ? 6 : 4}
-                                        xs={12}
-                                        className={classes.gridDate}
-                                    >
-                                        <Box className={classes.boxMargin}>
-                                            <DatePickerHelper
-                                                id='date_assigned'
-                                                requireSignal
-                                                require
-                                                placeholder={t('chon_dead_line_yeu_cau')}
-                                                title={t('dead_line_yeu_cau')}
-                                                control={control}
-                                                name='date_assigned'
-                                                disabled={!!getValues().date_assigned && isDisabledDateAssign}
-                                                selectTimeStamp
-                                                customPosition='top'
-                                                error={_.get(errors, 'date_assigned', '')}
-                                                minDate={minDeadline}
-                                                defaultValue={getValues().date_assigned}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                </Grid>
-                            </Box>
-                            {isProject && (
-                                <Box style={{ marginTop: 20 }}>
-                                    <Grid container item>
-                                        {/* <Grid md={6} xs={12}>
-                                <Box className={classes.boxMargin}>
-                                    <SelectFieldDefault
-                                        id='user_id'
-                                        require
-                                        isNoLabel={false}
-                                        handleChange={handleClickUserId}
-                                        control={control}
-                                        isSearching={isSearching}
-                                        onChangeSearch={handleSearch}
-                                        label='Người thực hiện'
-                                        placeholder='Chọn người thực hiện'
-                                        name='user_id'
-                                        error={_.get(errors, 'user_id', '')}
-                                        dataOption={isLoadingCommon || isSearching ? [] : dataOption }
-                                        isLoading={isLoadingCommon}
-                                        handleFocus={() => handleFocus('user_id')}
-
-                                    />
-                                </Box>
-                            </Grid> */}
-                                        {/* <Grid md={6} xs={12} className={classes.gridDate}>
-                                <Box className={classes.boxMargin}>
-                                    <DatePickerHelper
-                                        id="date_assigned"
-                                        placeholder='Chọn deadline yêu cầu'
-                                        title='Deadline yêu cầu'
-                                        control={control}
-                                        name='date_assigned'
-                                        selectTimeStamp
-                                        customPosition='top'
-                                        error={_.get(errors, 'date_assigned', '')}
-                                        minDate={new Date()}
-                                        defaultValue={getValues().date_assigned}
-                                    />
-                                </Box>
-                            </Grid> */}
-                                    </Grid>
-                                </Box>
-                            )}
-                            <Submit
-                                control={control}
-                                errors={errors}
-                                onChangeSearch={onChangeSearch}
-                                getValues={getValues}
-                                setValue={setValue}
-                                isDisabled={true}
-                                id={id}
-                                handleChangeUrgency={handleChangeUrgency}
-                                dataClone={dataClone}
-                            />
-                            {getValues().isShowReasonUrgency && (
-                                <TextFieldUrgencyReason
-                                    name='urgency_reason'
-                                    control={control}
-                                    handleOnChange={() => {}}
-                                    textDefault={getValues().urgency_reason}
-                                    error={errors}
+                                <BoxHeader
+                                    eleType='linkPopOver'
+                                    eleLeft={t('su_dung_bieu_mau')}
+                                    noPaddingHorizontal
+                                    dataOptions={dataOptions}
+                                    onCLickLink={handleCloneWork} // todo clone
                                 />
-                            )}
-                        </CollapseTaskComponent>
-                    </Box>
-                    <Box
-                        style={{
-                            background: '#FFFFFF',
-                            borderRadius: 10,
-                            padding: 16,
-                            marginTop: 16,
-                            paddingTop: 0,
-                        }}
-                    >
-                        <ListInfoWork
-                            setErrorElementId={setErrorElementId}
-                            errorElementId={errorElementId}
-                            errors={errors}
-                            control={control}
-                            getValues={getValues}
-                            clearErrors={clearErrors}
-                            setError={setError}
-                            setValue={setValue}
-                            isDisabled={true}
-                            isSearching={isSearching}
-                            fileUpload={fileUpload}
-                            handleChangeFile={handleChangeFile}
-                            createSuccess={createSuccess}
-                            handleOnChangeText={handleOnChangeText}
-                        />
-                    </Box>
+                            </Box>
+                            {/* <Box style={{ width: "100%" }}>{eleRight}</Box> */}
+                        </Box>
+                    </Grid>
 
+                    {/* Main Grid 2 columns */}
+                    <Grid container spacing={3}>
+                        {/* LEFT COLUMN */}
+                        <Grid item xs={12} md={8}>
+                            {/* Thông tin chung */}
+                            <div
+                                style={{
+                                    padding: '16px 0px 16px 0',
+                                    borderRadius: 10,
+                                    marginBottom: 16,
+                                    lineHeight: '24px',
+                                }}
+                            >
+                                <CollapseTaskComponent
+                                    title={t('thong_tin_chung')}
+                                    defaultShow
+                                    actionsRight
+                                    newCmsFunc={true}
+                                >
+                                    <Box className={classes.boxFirst}>
+                                        <Grid
+                                            container
+                                            spacing={2}
+                                            className={classes.listBoxFirst}
+                                        >
+                                            <Grid item md={4} xs={12}>
+                                                <Box className={classes.boxMargin}>
+                                                    <SelectFieldDefault
+                                                        id='service_id'
+                                                        require
+                                                        isNoLabel={false}
+                                                        control={control}
+                                                        register={register}
+                                                        handleChange={onChangeService}
+                                                        isSearching={isSearching}
+                                                        onChangeSearch={_.debounce(
+                                                            onChangeSearch,
+                                                            100
+                                                        )}
+                                                        dataOption={listConvertDataSearchService}
+                                                        label={t('nhom_chuc_nang')}
+                                                        placeholder={t('chon_nhom_chuc_nang')}
+                                                        name='service_id'
+                                                        error={_.get(errors, 'service_id', '')}
+                                                        styles={{
+                                                            control: (base, state) => ({
+                                                                ...base,
+                                                                marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40,
+                                                            }),
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item md={4} xs={12}>
+                                                <Box className={classes.boxMargin}>
+                                                    <NewTopicTreeSelect
+                                                        require
+                                                        handleChange={onChangeTheme}
+                                                        control={control}
+                                                        readOnly={!getValues('service_id')?.value}
+                                                        serviceId={watch('service_id')}
+                                                        name='type_id'
+                                                        id='type_id'
+                                                        typeMenu='service_desk'
+                                                        error={_.get(errors, 'type_id', '')}
+                                                        textFieldStyle={{
+                                                            marginTop: 12,
+                                                            minHeight: 40,
+                                                            height: 40,
+                                                            padding: '4px 0px 7px 15px',
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item md={4} xs={12}>
+                                                <Box className={classes.boxMargin}>
+                                                    <SelectFieldDefault
+                                                        id='category_id'
+                                                        require
+                                                        isNoLabel={false}
+                                                        control={control}
+                                                        register={register}
+                                                        handleChange={handleChangeCategory}
+                                                        isSearching={isSearching}
+                                                        onChangeSearch={_.debounce(
+                                                            onChangeSearch,
+                                                            100
+                                                        )}
+                                                        dataOption={listConvertDataSearchCategory}
+                                                        label={t('loai_cong_viec')}
+                                                        readOnly={
+                                                            getValues('type_id')?.value
+                                                                ? false
+                                                                : true
+                                                        }
+                                                        placeholder={t('chon_loai_cong_viec')}
+                                                        name='category_id'
+                                                        error={_.get(errors, 'category_id', '')}
+                                                        styles={{
+                                                            control: (base, state) => ({
+                                                                ...base,
+                                                                marginTop: 12,
+                                                                borderRadius: 8,
+                                                                minHeight: 40,
+                                                            }),
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
+
+                                    {/* Assigns */}
+                                    <Box>
+                                        <Grid container spacing={2}>
+                                            <Grid item md={4} xs={12}>
+                                                <Box className={classes.boxMargin}>
+                                                    <SelectDepartmentAssignment
+                                                        id='assign_department_id'
+                                                        require
+                                                        isNoLabel={false}
+                                                        handleChange={handleClickAssignDepartment}
+                                                        control={control}
+                                                        label={t('don_vi_thuc_hien')}
+                                                        placeholder={t('chon_don_vi_thuc_hien')}
+                                                        name='assign_department_id'
+                                                        error={_.get(
+                                                            errors,
+                                                            'assign_department_id',
+                                                            ''
+                                                        )}
+                                                        filter_conditions={{
+                                                            service_ids:
+                                                                getValues('service_id')?.id,
+                                                            user_id: getValues().user_id?.id,
+                                                        }}
+                                                        value={watch()?.assign_department_id}
+                                                        ref={refDepartment}
+                                                        setValue={setValue}
+                                                        getValues={getValues}
+                                                        clearErrors={clearErrors}
+                                                        handleChangeAssignDepartment={
+                                                            handleChangeAssignDepartment
+                                                        }
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item md={4} xs={12}>
+                                                <Box className={classes.boxMargin}>
+                                                    <SelectUserAssignment
+                                                        id='user_id'
+                                                        require
+                                                        isNoLabel={false}
+                                                        handleChange={handleClickUserId}
+                                                        control={control}
+                                                        label={t('nguoi_thuc_hien')}
+                                                        placeholder={t('chon_nguoi_thuc_hien')}
+                                                        name='user_id'
+                                                        error={_.get(errors, 'user_id', '')}
+                                                        value={userID ?? null}
+                                                        filter_conditions={{
+                                                            department_id:
+                                                                getValues().assign_department_id
+                                                                    ?.id,
+                                                        }}
+                                                        ref={userRef}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                            <Grid item md={4} xs={12} className={classes.gridDate}>
+                                                <Box className={classes.boxMargin}>
+                                                    <DatePickerHelper
+                                                        id='date_assigned'
+                                                        requireSignal
+                                                        require
+                                                        placeholder={t('chon_dead_line_yeu_cau')}
+                                                        title={t('dead_line_yeu_cau')}
+                                                        control={control}
+                                                        name='date_assigned'
+                                                        disabled={
+                                                            !!getValues().date_assigned &&
+                                                            isDisabledDateAssign
+                                                        }
+                                                        selectTimeStamp
+                                                        customPosition='top'
+                                                        error={_.get(errors, 'date_assigned', '')}
+                                                        minDate={minDeadline}
+                                                        defaultValue={getValues().date_assigned}
+                                                        textFieldStyle={{
+                                                            marginTop: 12,
+                                                            minHeight: 40,
+                                                            height: 40,
+                                                            padding: '4px 0px 7px 15px',
+                                                        }}
+                                                    />
+                                                </Box>
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
+
+                                    {/* Field array attributes */}
+                                    {/* {!_.isEmpty(watch('attributes')) && (
+                    <Grid className={classes.listInfomationAttributes}>
+                      <Fields
+                        fieldsName="attributes"
+                        handleChangeAttribute={handleChangeAttribute}
+                        {...{ control, register, getValues, setValue, errors, reset }}
+                      />
+                    </Grid>
+                  )} */}
+
+                                    {/* Submit section (tiêu đề/tinyMCE...) */}
+                                    {/* <Submit
+                    control={control}
+                    errors={errors}
+                    onChangeSearch={onChangeSearch}
+                    getValues={getValues}
+                    setValue={setValue}
+                    isDisabled={true}
+                    id={id}
+                    handleChangeUrgency={handleChangeUrgency}
+                    dataClone={dataClone}
+                  /> */}
+
+                                    {/* {getValues().isShowReasonUrgency && (
+                    <TextFieldUrgencyReason
+                      name="urgency_reason"
+                      control={control}
+                      handleOnChange={() => {}}
+                      textDefault={getValues().urgency_reason}
+                      error={errors}
+                    />
+                  )} */}
+                                </CollapseTaskComponent>
+                            </div>
+
+                            {/* Nội dung (files, editor…) */}
+                            <div
+                                style={{
+                                    background: '#FFFFFF',
+                                    borderRadius: 10,
+                                    padding: '0 0px 16px 0',
+                                    marginBottom: 16,
+                                    paddingTop: 0,
+                                }}
+                            >
+                                <ListInfoWork
+                                    setErrorElementId={setErrorElementId}
+                                    errorElementId={errorElementId}
+                                    errors={errors}
+                                    control={control}
+                                    getValues={getValues}
+                                    clearErrors={clearErrors}
+                                    setError={setError}
+                                    setValue={setValue}
+                                    isDisabled={true}
+                                    isSearching={isSearching}
+                                    fileUpload={fileUpload}
+                                    handleChangeFile={handleChangeFile}
+                                    createSuccess={createSuccess}
+                                    handleOnChangeText={handleOnChangeText}
+                                />
+                            </div>
+                        </Grid>
+
+                        {/* RIGHT COLUMN */}
+                        <Grid item xs={12} md={4}>
+                            <Grid className={classes.listGroup}>
+                                <div className={classes.title}>{t('thong_tin_bo_sung')}</div>
+
+                                {/* Urgency */}
+                                {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: 24 }}>
+                  <Typography className={classes.title_1}>{t('muc_do_uu_tien')}</Typography>
+                  <Box className={classes.group}>
+                    {listDefaultUrgency?.length > 0 &&
+                      listDefaultUrgency.map((item, index) => {
+                        const active = String(item?.value) === String(activeUrgency);
+                        const styleActive = active
+                          ? { background: '#ffffff', color: '#005FAF', border: '1px solid #005FAF' }
+                          : { background: '#ffffff', border: '1px solid #E3E3E3' };
+                        return (
+                          <Button
+                            key={`urgency-${index}`}
+                            variant="contained"
+                            className={classes.Button}
+                            style={styleActive}
+                            onClick={() => handleUrgency(item)}
+                          >
+                            {item?.label && item.label.split('-')?.[1]?.trim() || item?.label}
+                          </Button>
+                        );
+                      })}
+                  </Box>
+
+                  {getValues().isShowReasonUrgency && (
+                    <TextFieldUrgencyReason
+                      style={{ marginTop: 12 }}
+                      name="urgency_reason"
+                      control={control}
+                      handleOnChange={() => {}}
+                      textDefault={getValues().urgency_reason}
+                      error={errors}
+                    />
+                  )}
+                </Grid> */}
+
+                                {/* Impact */}
+                                {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: 24 }}> */}
+                                <Grid xs={12} className={classes.gridGroup}>
+                                    <Typography className={classes.title_1}>
+                                        {t('muc_do_quan_trong')}
+                                    </Typography>
+                                    <Box className={classes.group}>
+                                        {listDefaultImpact?.length > 0 &&
+                                            listDefaultImpact.map((item, index) => {
+                                                const active =
+                                                    String(item?.value) === String(activeImpact);
+                                                const styleActive = active
+                                                    ? {
+                                                          background: '#ffffff',
+                                                          color: '#005FAF',
+                                                          border: '1px solid #005FAF',
+                                                      }
+                                                    : {
+                                                          background: '#ffffff',
+                                                          border: '1px solid #E3E3E3',
+                                                      };
+                                                return (
+                                                    <Button
+                                                        key={`impact-${index}`}
+                                                        variant='contained'
+                                                        className={classes.Button}
+                                                        style={styleActive}
+                                                        onClick={() => handleImpact(item)}
+                                                        startIcon={
+                                                            active ? (
+                                                                <img
+                                                                    src={icons.iconAccept}
+                                                                    alt=''
+                                                                />
+                                                            ) : null
+                                                        }
+                                                    >
+                                                        {(item?.label &&
+                                                            item.label.split('-')?.[1]?.trim()) ||
+                                                            item?.label}
+                                                    </Button>
+                                                );
+                                            })}
+                                    </Box>
+
+                                    {getValues().isShowPasswordDocument && (
+                                        <TextFieldUrgencyReason
+                                            style={{ marginTop: 12 }}
+                                            control={control}
+                                            handleOnChange={onChangePassword}
+                                            textDefault={getValues().password_document}
+                                            error={errors}
+                                            title={t('mat_khau_mo_tai_lieu')}
+                                            isRequire={false}
+                                            isShowMaxLength={false}
+                                            name='password_document'
+                                            placeholder={t('nhap_mat_khau_mo_tai_lieu')}
+                                            type='password'
+                                        />
+                                    )}
+                                </Grid>
+
+                                {/* Attributes (nếu muốn hiện thêm ở cột phải – có thể bỏ nếu trùng) */}
+                                {!_.isEmpty(watch('attributes')) && (
+                                    <Grid className={classes.listInfomationAttributes}>
+                                        <Divider
+                                            style={{ marginTop: '40px', marginBottom: '40px' }}
+                                        />
+                                        <Fields
+                                            fieldsName='attributes'
+                                            handleChangeAttribute={handleChangeAttribute}
+                                            {...{
+                                                control,
+                                                register,
+                                                getValues,
+                                                setValue,
+                                                errors,
+                                                reset,
+                                            }}
+                                        />
+                                    </Grid>
+                                )}
+                            </Grid>
+                        </Grid>
+                    </Grid>
+
+                    {/* Footer */}
                     <FooterRequest
                         control={control}
                         isSaveTemplate={isSaveTemplate}

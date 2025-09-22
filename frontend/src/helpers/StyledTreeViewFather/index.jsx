@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Button, colors, Tooltip, Typography } from '@material-ui/core';
+import { Box, Button, Tooltip, Typography } from '@material-ui/core';
 import { Link, Redirect, NavLink, useLocation, useHistory } from 'react-router-dom';
 import TreeItem from '@material-ui/lab/TreeItem';
 import ListItem from '@material-ui/core/ListItem';
@@ -10,8 +10,9 @@ import useStyles from './styles.jsx';
 import arrowDown from '@assets/icon/arrow/arr-down.svg';
 import arrowRight from '@assets/icon/arrow/arr-right.svg';
 import { PATH_ROUTE } from '@constants/pathRoute.jsx';
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector } from 'react-redux';
 import { actionExpandCollapse } from '@services/actions/common.jsx';
+import { colors } from '@constants/colors.jsx';
 
 function StyledTreeViewFather(props) {
     const classes = useStyles();
@@ -34,14 +35,14 @@ function StyledTreeViewFather(props) {
     const location = useLocation();
     const  handleClick = () => {
         setIsOpen(!isOpen);
-        dispatch(actionExpandCollapse({status: true}))
-    }
+        dispatch(actionExpandCollapse({status: true}));
+    };
     const changeRouter = () => {
         if(other?.keyField === 'NEWS' && location.pathname !== PATH_ROUTE.news){
-            history.push(PATH_ROUTE.news)
+            history.push(PATH_ROUTE.news);
         }
-    }
-    const isHelpOnline = location.pathname === PATH_ROUTE.helpOnline
+    };
+    const isHelpOnline = location.pathname === PATH_ROUTE.helpOnline;
     return (
         <React.Fragment>
                 <div className={clsx({
@@ -66,7 +67,6 @@ function StyledTreeViewFather(props) {
                                     { [classes.listItemCloseActive]: !openMenu && icon && !isHelpOnline},
                                     { [classes.listItemCloseHelp]:isHelpOnline}
                                 )}
-                                style={{ backgroundColor: icon && !isHelpOnline? '#414042' : 'transparent' }}
                                 onClick={
                                    handleClick
                                 }
@@ -89,10 +89,9 @@ function StyledTreeViewFather(props) {
                                                     : classes.ButtonHeaderHelper
                                             }
                                             onClick={onClick}
-                                            style={{ color: icon && !isHelpOnline ? '#007FFF' : '' }}
+                                            style={{ color: icon && !isHelpOnline ? colors.white : colors.brandC1 }}
                                         />
-
-                                        {menuHelp && <img src={isOpen ? arrowDown : arrowRight} />}
+                                        <img src={isOpen ? arrowDown : arrowRight} />
                                     </>
                                 )}
                             </ListItem>

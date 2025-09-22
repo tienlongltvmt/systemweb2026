@@ -26,12 +26,17 @@ class HrEmployeePosition(models.Model):
     rank_id = fields.Many2one('hr.employee.rank')
     rank_group_id = fields.Many2one('hr.employee.rank.group')
     manager_id = fields.Many2one('hr.employee', string='Manager')
+    manager_job_id = fields.Many2one('hr.job', 'Manager Job')
+    manager_department_id = fields.Many2one('hr.department', 'Manager Department')
     manage_code = fields.Char(string='Manage code')
 
     # thêm mới 3 trường phục vụ PP
     pit_code = fields.Char(string='mã số thuế')
     social_insurance_no = fields.Char(string='số BHXH')
     address_office = fields.Char(string='Địa chỉ làm việc')
+    personal_address = fields.Char(string='Địa chỉ')
+    marital_status = fields.Char(string='Tình trạng hôn nhân')
+    contract_type = fields.Char(string='Loại hợp đồng')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")
@@ -258,6 +263,9 @@ class HrEmployee(models.Model):
     pit_code = fields.Char(string='mã số thuế')
     social_insurance_no = fields.Char(string='số BHXH')
     address_office = fields.Char(string='Địa chỉ làm việc')
+    personal_address = fields.Char(string='Địa chỉ')
+    marital_status = fields.Char(string='Tình trạng hôn nhân')
+    contract_type = fields.Char(string='Loại hợp đồng')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")
@@ -275,6 +283,9 @@ class HrEmployeeBase(models.AbstractModel):
     pit_code = fields.Char(string='mã số thuế')
     social_insurance_no = fields.Char(string='số BHXH')
     address_office = fields.Char(string='Địa chỉ làm việc')
+    personal_address = fields.Char(string='Địa chỉ')
+    marital_status = fields.Char(string='Tình trạng hôn nhân')
+    contract_type = fields.Char(string='Loại hợp đồng')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")
@@ -447,6 +458,9 @@ class HrEmployeeBase(models.AbstractModel):
         start_date = i.get('start_date', False)
         end_date = i.get('end_date', False)
         address_office = i.get('addressOffice', False)
+        personal_address = i.get('addressPersonal', '')
+        marital_status = i.get('maritalStatus', '')
+        contract_type = i.get('contractType', '')
 
         if date_join_company:
             date_join_company = self.convert_int_to_date(str(date_join_company))
@@ -478,6 +492,9 @@ class HrEmployeeBase(models.AbstractModel):
             'parent_id': manager_employee.id,
             'pit_code': pit_code,
             'social_insurance_no': social_insurance_no,
+            'personal_address': personal_address,
+            'marital_status': marital_status,
+            'contract_type': contract_type,
             'address_office': address_office
         }
 
@@ -530,6 +547,9 @@ class HrEmployeeBase(models.AbstractModel):
         start_date = i.get('start_date', False)
         end_date = i.get('end_date', False)
         address_office = i.get('addressOffice', False)
+        personal_address = i.get('addressPersonal', '')
+        marital_status = i.get('maritalStatus', '')
+        contract_type = i.get('contractType', '')
 
         if date_join_company:
             date_join_company = self.convert_int_to_date(str(date_join_company))
@@ -558,6 +578,9 @@ class HrEmployeeBase(models.AbstractModel):
             'mobile_phone': mobile_phone,
             'pit_code': pit_code,
             'social_insurance_no': social_insurance_no,
+            'personal_address': personal_address,
+            'marital_status': marital_status,
+            'contract_type': contract_type,
             'address_office': address_office
         }
 
@@ -627,6 +650,9 @@ class HrEmployeeBase(models.AbstractModel):
         start_date = i.get('start_date', False)
         end_date = i.get('end_date', False)
         address_office = i.get('addressOffice', False)
+        personal_address = i.get('addressPersonal', '')
+        marital_status = i.get('maritalStatus', '')
+        contract_type = i.get('contractType', '')
         manage_code = i.get('Manager', '')
         manager_user = False
 
@@ -651,6 +677,9 @@ class HrEmployeeBase(models.AbstractModel):
             'start_date': False,
             'end_date': False,
             'social_insurance_no': social_insurance_no,
+            'personal_address': personal_address,
+            'marital_status': marital_status,
+            'contract_type': contract_type,
             'address_office': address_office
         }
 

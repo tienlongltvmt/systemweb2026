@@ -1,7 +1,7 @@
 import React, { memo, useEffect, useState } from 'react';
 import { TableContainer, TableCellDetail, TableCellIcon, LoadingHelper } from '@helpers/index';
 import { PageComponent } from '@helpers';
-import { Typography, Box, Checkbox, TableCell, Button, TableRow } from '@material-ui/core';
+import { Typography, Box, TableCell, Button, TableRow } from '@material-ui/core';
 import HeaderSearchComponent from './HeaderSearch';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
@@ -18,687 +18,805 @@ import { commonApi } from '@services/apis/common';
 import { convertDateToSubmit } from '@constants/shared';
 import axios from 'axios';
 import { useTranslation } from 'react-i18next';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import _ from 'lodash';
+import { colors } from '@constants/colors';
+import { ACTION_TABLE_NEWS } from '@constants/listMenuNew';
+import {
+  checkShowMethod,
+  handleMessage,
+} from '@components/News/ListNewsComponent/contants';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
+import Checkbox from '@newCommon/Checkbox';
 
 const ListNewsComponent = (props) => {
-    const [listSelect, setListSelect] = useState([]);
-    const dispatch = useDispatch();
-    const history = useHistory();
-    const [selected, setSelected] = useState([]);
-    const classes = useStyles();
-    const { ChangePageDetail, onClickSave, handleCloneWork } = props;
-    const [param, setParam] = useState('');
-    const [data, setData] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [dataNewUser, setdDataNewUser] = useState([]);
-    const [dataKindNews, setDataKindOfNews] = useState([]);
-    const [dataNewsStatus, setDataNewsStatus] = useState([]);
-    const [dataNewsState, setDataNewsState] = useState([]);
+  const { isTablet } = useGetWindowSize();
+  const [listSelect, setListSelect] = useState([]);
+  const dispatch = useDispatch();
+  const history = useHistory();
+  const [selected, setSelected] = useState([]);
+  const classes = useStyles();
+  const { ChangePageDetail, onClickSave, handleCloneWork } = props;
+  const [param, setParam] = useState('');
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [dataNewUser, setdDataNewUser] = useState([]);
+  const [dataKindNews, setDataKindOfNews] = useState([]);
+  const [dataNewsStatus, setDataNewsStatus] = useState([]);
+  const [dataNewsState, setDataNewsState] = useState([]);
 
-    const [checkSaveFilter, setCheckSaveFilter] = useState([]);
-    const userInfoAruze = getUserInfoAruze();
-    const location = useLocation();
-    const { t } = useTranslation();
+  const [checkSaveFilter, setCheckSaveFilter] = useState([]);
+  const userInfoAruze = getUserInfoAruze();
+  const location = useLocation();
+  const { t } = useTranslation();
 
-    useEffect(() => {
-        setListSelect(columsProject);
-    }, []);
+  useEffect(() => {
+    setListSelect(columsProject);
+    // Set breadcrumb for news list page
+    dispatch(settingCommonAction.setBreadcrumb([
+      { label: 'EWH', path: PATH_ROUTE.homePage },
+      { label: 'Danh sách bài đăng', path: PATH_ROUTE.newsPost }
+    ]));
+    // Set show icon back for news list page
+    dispatch(settingCommonAction.setShowIconBack(false));
+    return () => {
+      dispatch(settingCommonAction.clearBreadcrumb());
+    };
+  }, []);
 
-    const [filterWork, setFilterWork] = useState(
-        location?.state
-            ? location?.state
-            : {
-                  login: userInfoAruze.login,
-                  params: {
-                      limit: 20,
-                      page: 1,
-                      filter_conditions: {},
-                  },
-              }
-    );
-
-    const payload = {
-        data: {
-            ...filterWork,
+  const [filterWork, setFilterWork] = useState(
+    location?.state
+      ? location?.state
+      : {
+        login: userInfoAruze.login,
+        params: {
+          limit: 20,
+          page: 1,
+          filter_conditions: {},
         },
-        key: 'insider.news',
-        method: 'get_insider_news_list',
-    };
+      }
+  );
 
-    const handleGetList = (data) => {
-        setLoading(true);
-        commonApi(data)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
-                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                    setData(DATA);
-                } else {
-                    toastFail(MESSAGE ? MESSAGE : t('loi_xay_ra_khi_lay_danh_sach_bai_dang'));
-                }
-            })
-            .catch((error) => {
-                toastFail(
-                    error?.result?.MESSAGE
-                        ? error.result.MESSAGE
-                        : t('loi_xay_ra_khi_lay_danh_sach_bai_dang')
-                );
-                console.log(error, '<<<------error');
-            })
-            .finally(() => {
-                setLoading(false);
-            });
-    };
-    const { records = [], total_record = '', buttons = [] } = data;
-    const dataNews = records;
-    const dataButtons = buttons;
+  const payload = {
+    data: {
+      ...filterWork,
+    },
+    key: 'insider.news',
+    method: 'get_insider_news_list',
+  };
 
-    useEffect(() => {
-        // handleGetList(payload)
-        getListNewsUser();
-        getListkindNews();
-        getListStatusNews();
-        getListStateNews();
-    }, []);
-
-    const getListkindNews = () => {
-        const payload = {
-            data: {
-                login: userInfoAruze.login,
-            },
-            key: 'insider.news',
-            method: 'get_kind_of_news',
-        };
-        commonApi(payload)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
-                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                    setDataKindOfNews(DATA?.DATA);
-                } else {
-                    return '';
-                }
-            })
-            .catch((error) => {
-                toastFail(
-                    error?.result?.MESSAGE
-                        ? error.result.MESSAGE
-                        : t('loi_xay_ra_khi_lay_danh_sach_nhom_tin')
-                );
-                console.log(error, '<<<------error');
-            });
-    };
-
-    const getListStatusNews = () => {
-        const payload = {
-            data: {
-                login: userInfoAruze.login,
-                params: {
-                    field: 'status',
-                },
-            },
-            key: 'insider.news',
-            method: 'get_selection_field_info',
-        };
-
-        commonApi(payload)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
-                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                    setDataNewsStatus(DATA);
-                } else {
-                    return '';
-                }
-            })
-            .catch((error) => {
-                toastFail(
-                    error?.result?.MESSAGE
-                        ? error.result.MESSAGE
-                        : t('loi_xay_ra_khi_lay_danh_sach_tinh_trang')
-                );
-                console.log(error, '<<<------error');
-            });
-    };
-
-    const getListStateNews = () => {
-        const payload = {
-            data: {
-                login: userInfoAruze.login,
-                params: {
-                    field: 'state',
-                },
-            },
-            key: 'insider.news',
-            method: 'get_selection_field_info',
-        };
-        commonApi(payload)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
-                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                    setDataNewsState(DATA);
-                } else {
-                    return '';
-                }
-            })
-            .catch((error) => {
-                toastFail(
-                    error?.result?.MESSAGE
-                        ? error.result.MESSAGE
-                        : t('loi_xay_ra_khi_lay_danh_sach_trang_thai')
-                );
-                console.log(error, '<<<------error');
-            });
-    };
-
-    const getListNewsUser = (name = '') => {
-        const payload = {
-            data: {
-                login: userInfoAruze.login,
-                params: {
-                    name,
-                },
-            },
-            key: 'res.users',
-            method: 'get_users',
-        };
-        commonApi(payload)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
-                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
-                    setdDataNewUser(DATA?.records);
-                } else {
-                    return '';
-                }
-            })
-            .catch((error) => {
-                toastFail(error?.result?.MESSAGE ? error.result.MESSAGE : t('da_co_loi_xay_ra'));
-                console.log(error, '<<<------error');
-            });
-    };
-
-    const handleChooseOptions = (value) => () => {
-        const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
-        const newChecked = [...listSelect];
-        if (currentIndex === -1) {
-            newChecked.push(value);
+  const handleGetList = (data) => {
+    setLoading(true);
+    commonApi(data)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+        if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+          setData(DATA);
         } else {
-            newChecked.splice(currentIndex, 1);
+          toastFail(MESSAGE ? MESSAGE : t('loi_xay_ra_khi_lay_danh_sach_bai_dang'));
         }
-        newChecked.sort(function (a, b) {
-            return a?.id - b?.id;
-        });
-        setListSelect(newChecked);
-    };
-
-    const handleChangePage = (id) => {
-        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}`, '_blank');
-    };
-
-    const handleChangeFilterWork = (key, value) => {
-        if (key === 'perPage') {
-            const payload = {
-                ...filterWork,
-                params: {
-                    limit: value,
-                    page: 1,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                    },
-                },
-            };
-            handleGetList({ data: payload, key: 'insider.news', method: 'get_insider_news_list' });
-        }
-        if (key === 'page') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: value,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                    },
-                },
-            });
-        }
-        if (key === 'key_word') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        keyword: value ? value : '',
-                    },
-                },
-                [key]: value ? value : '',
-            });
-        }
-        if (key === 'filter_state') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        state: value?.value ? value?.value : '',
-                    },
-                },
-                [key]: value?.value ? value?.value : '',
-            });
-        }
-        if (key === 'filter_status') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        status: value?.value ? value?.value : '',
-                    },
-                },
-                [key]: value?.value ? value?.value : '',
-            });
-        }
-        if (key === 'filter_kind_of_news') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        kind_of_news_id: value?.value ? value?.value : '',
-                    },
-                },
-                [key]: value?.value ? value?.value : '',
-            });
-        }
-        if (key === 'filter_hot_news') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        hot_news: value?.value ? +value?.value : '',
-                    },
-                },
-                [key]: value?.value ? value?.value : '',
-            });
-        }
-        if (key === 'filter_user_created') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        author_id: value?.value ? value?.value : '',
-                    },
-                },
-                [key]: value?.value ? value?.value : '',
-            });
-        }
-        if (key === 'date_created') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        create_date:
-                            value?.length > 0
-                                ? [
-                                      convertDateToSubmit(
-                                          value?.[0].format(userInfoAruze?.format_lang?.date_format)
-                                      ),
-                                      convertDateToSubmit(
-                                          value?.[1].format(userInfoAruze?.format_lang?.date_format)
-                                      ),
-                                  ] || false
-                                : [],
-                    },
-                },
-                [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
-            });
-        }
-        if (key === 'date_submit') {
-            return setFilterWork({
-                ...filterWork,
-                params: {
-                    page: 1,
-
-                    limit: 20,
-                    filter_conditions: {
-                        ...filterWork.params.filter_conditions,
-                        date_submit:
-                            value?.length > 0
-                                ? [
-                                      convertDateToSubmit(
-                                          value?.[0].format(userInfoAruze?.format_lang?.date_format)
-                                      ),
-                                      convertDateToSubmit(
-                                          value?.[1].format(userInfoAruze?.format_lang?.date_format)
-                                      ),
-                                  ] || false
-                                : [],
-                    },
-                },
-                [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
-            });
-        } else {
-            return setFilterWork({
-                ...filterWork,
-                page: 1,
-                [key]: value?.value || false,
-            });
-        }
-    };
-
-    const onClickSearch = () => {
-        getListNewsList(filterWork);
-    };
-
-    const handleSearchData = (data) => {
-        if (data?.key === 'filter_user_created') {
-            getListNewsUser(data?.key_word);
-        }
-    };
-
-    useEffect(() => {
-        getListNewsList(filterWork);
-    }, [filterWork?.params?.page]);
-
-    const getListNewsList = (payload) => {
-        if (payload) {
-            const { filter_conditions } = payload.params;
-
-            const key = Object.keys(filter_conditions);
-
-            if (Array.isArray(key) && key.length > 0) {
-                const filterEmpty = key.filter((item) => {
-                    return filter_conditions[item] === '';
-                });
-
-                if (filterEmpty.length > 0) {
-                    filterEmpty.forEach((element) => {
-                        delete filter_conditions[element];
-                    });
-                    const filter = {
-                        params: {
-                            filter_conditions: filter_conditions,
-                            limit: 20,
-                            page: payload.params.page,
-                        },
-                        login: userInfoAruze?.info,
-                    };
-                    handleGetList({
-                        data: filter,
-                        key: 'insider.news',
-                        method: 'get_insider_news_list',
-                    });
-                } else {
-                    handleGetList({
-                        data: payload,
-                        key: 'insider.news',
-                        method: 'get_insider_news_list',
-                    });
-                }
-            } else {
-                handleGetList({
-                    data: payload,
-                    key: 'insider.news',
-                    method: 'get_insider_news_list',
-                });
-            }
-        }
-    };
-
-    const tableRow = (item, isItemSelected, labelId, handleClick, filterWork) => {
-        return (
-            <TableRow
-                className={classes.TableRowData}
-                hover
-                onClick={(event) => handleClick(event, item?.id)}
-                role='checkbox'
-                aria-checked={isItemSelected}
-                tabIndex={-1}
-                selected={isItemSelected}
-            >
-                <TableCell padding='checkbox' classes={classes.TableCell}>
-                    <div style={{ display: 'flex' }}>
-                        <Checkbox
-                            color='primary'
-                            checked={isItemSelected}
-                            inputProps={{
-                                'aria-label': 'select all desserts',
-                            }}
-                            sx={{
-                                '& .MuiSvgIcon-root': { fontSize: 24 },
-                                color: '#B3B3B3',
-                                '&.Mui-checked': {
-                                    color: '#4F4F4F',
-                                },
-                                '& .MuiCheckbox-indeterminate': {
-                                    color: '#4F4F4F !important',
-                                    background: '#4F4F4F !important',
-                                },
-                            }}
-                        />
-                    </div>
-                </TableCell>
-                {listSelect.map((column) => {
-                    return column.render(
-                        {
-                            item,
-                            handleClick,
-                            ChangePageDetail,
-                            userInfoAruze,
-                            handleCloneWork,
-                            isItemSelected,
-                        },
-                        handleChangePage
-                    );
-                })}
-            </TableRow>
+      })
+      .catch((error) => {
+        toastFail(
+          error?.result?.MESSAGE
+            ? error.result.MESSAGE
+            : t('loi_xay_ra_khi_lay_danh_sach_bai_dang')
         );
-    };
-
-    useEffect(() => {
-        const listener = (event) => {
-            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
-                getListNewsList(filterWork);
-                event.preventDefault();
-            }
-        };
-        document.addEventListener('keydown', listener);
-        return () => {
-            document.removeEventListener('keydown', listener);
-        };
-    }, [filterWork]);
-
-    const [visibleDialog, setVisibleDialog] = useState(false);
-    const [typeDialog, setTypeDialog] = useState('');
-
-    const openDialog = (key) => {
-        setVisibleDialog(true);
-        setTypeDialog(key);
-    };
-
-    const closeDialog = (action) => {
-        setVisibleDialog(false);
-        setTypeDialog('');
-        setSelected([]);
-        action && handleGetList(payload);
-    };
-    const handleActionsWork = (key) => {
-        const ListPopup = ['delete_news', 'public_news', 'undisclosed_news'];
-        if (_.includes(ListPopup, key)) {
-            return openDialog(key);
-        }
-    };
-
-    const ExportExcelAction = async () => {
-        const API_END_POINT = process.env.URL_API;
-        const FILE_DOWNLOAD_EXCEL = `${API_END_POINT}/v2/common/download/insider.news/report_list`;
-        setLoading(true);
-        let paramsForm = new FormData();
-        paramsForm.append('login', userInfoAruze?.login);
-        paramsForm.append(
-            'params',
-            JSON.stringify({ filter_conditions: filterWork?.params?.filter_conditions })
-        );
-        const xAccessToken = getTokenAzure() ? getTokenAzure() : '';
-        const headers = {
-            Authorization: `Bearer ${xAccessToken}`,
-            'Content-Type': 'application/json',
-        };
-
-        const result = await axios({
-            url: FILE_DOWNLOAD_EXCEL,
-            method: 'POST',
-            data: paramsForm,
-            headers: headers,
-        });
-        if (result?.data?.RESULT === 'ERROR') {
-            toastFail(result?.data?.MESSAGE || t('xuat_excel_that_bai'));
-            setLoading(false);
-        } else
-            axios({
-                url: FILE_DOWNLOAD_EXCEL,
-                method: 'POST',
-                data: paramsForm,
-                responseType: 'blob', // important
-                headers: headers,
-            }).then((response) => {
-                setLoading(false);
-                const url = window.URL.createObjectURL(new Blob([response.data]));
-                const link = document.createElement('a');
-                link.href = url;
-                link.target = '_blank';
-                let nameDownload =
-                    t('danh_sach_bai_dang') + moment(Date.now()).format('DD/MM/YYYY') + '.xlsx';
-                link.setAttribute('download', nameDownload); //or any other extension
-                document.body.appendChild(link);
-                link.click();
-            });
-    };
-
-    const renderKeyPopUp = (data) => {
-        switch (data) {
-            case 'public':
-                return 'public_news';
-            case 'delete':
-                return 'delete_news';
-            case 'undisclosed':
-                return 'undisclosed_news';
-            default:
-                return '';
-        }
-    };
-
-    const handlePopUpAction = (data) => {
-        if (selected.length > 0) {
-            setParam({
-                ids: selected,
-            });
-            handleActionsWork(renderKeyPopUp(data));
-        } else {
-            toastFail(t('vui_long_tich_chon_bai_dang'));
-        }
-    };
-
-    const handleAction = (item) => {
-        if (item?.code === 'create') {
-            history.push({
-                pathname: PATH_ROUTE.createNews,
-            });
-            return;
-        }
-        if (item?.code === 'export_excel') {
-            ExportExcelAction();
-            return;
-        }
-        handlePopUpAction(item?.code);
-    };
-
-    const onCloseDialog = () => {
+      })
+      .finally(() => {
         setLoading(false);
+      });
+  };
+  const { records = [], total_record = '', buttons = [] } = data;
+  const dataNews = records;
+  const dataButtons = [...buttons, {
+    code: 'approve',
+    name: 'Phê duyệt tất cả',
+    sequence: 5
+  }];
+
+  useEffect(() => {
+    // handleGetList(payload)
+    getListNewsUser();
+    getListkindNews();
+    getListStatusNews();
+    getListStateNews();
+  }, []);
+
+  const getListkindNews = () => {
+    const payload = {
+      data: {
+        login: userInfoAruze.login,
+        params: {
+          // 'front_page': true
+          'setting': true
+        }
+      },
+      key: 'insider.news',
+      method: 'get_kind_of_news',
+    };
+    commonApi(payload)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+        if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+          setDataKindOfNews(DATA?.DATA);
+        } else {
+          return '';
+        }
+      })
+      .catch((error) => {
+        toastFail(
+          error?.result?.MESSAGE
+            ? error.result.MESSAGE
+            : t('loi_xay_ra_khi_lay_danh_sach_nhom_tin')
+        );
+      });
+  };
+
+  const getListStatusNews = () => {
+    const payload = {
+      data: {
+        login: userInfoAruze.login,
+        params: {
+          field: 'status',
+        },
+      },
+      key: 'insider.news',
+      method: 'get_selection_field_info',
     };
 
+    commonApi(payload)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+        if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+          setDataNewsStatus(DATA);
+        } else {
+          return '';
+        }
+      })
+      .catch((error) => {
+        toastFail(
+          error?.result?.MESSAGE
+            ? error.result.MESSAGE
+            : t('loi_xay_ra_khi_lay_danh_sach_tinh_trang')
+        );
+      });
+  };
+
+  const getListStateNews = () => {
+    const payload = {
+      data: {
+        login: userInfoAruze.login,
+        params: {
+          field: 'state',
+        },
+      },
+      key: 'insider.news',
+      method: 'get_selection_field_info',
+    };
+    commonApi(payload)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+        if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+          setDataNewsState(DATA);
+        } else {
+          return '';
+        }
+      })
+      .catch((error) => {
+        toastFail(
+          error?.result?.MESSAGE
+            ? error.result.MESSAGE
+            : t('loi_xay_ra_khi_lay_danh_sach_trang_thai')
+        );
+      });
+  };
+
+  const getListNewsUser = (name = '') => {
+    const payload = {
+      data: {
+        login: userInfoAruze.login,
+        params: {
+          name,
+        },
+      },
+      key: 'res.users',
+      method: 'get_users',
+    };
+    commonApi(payload)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { DATA = {}, RESULT = '', STATUS_CODE = '', MESSAGE = '' } = result;
+        if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+          setdDataNewUser(DATA?.records);
+        } else {
+          return '';
+        }
+      })
+      .catch((error) => {
+        toastFail(error?.result?.MESSAGE ? error.result.MESSAGE : t('da_co_loi_xay_ra'));
+      });
+  };
+
+  const handleChooseOptions = (value) => () => {
+    const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
+    const newChecked = [...listSelect];
+    if (currentIndex === -1) {
+      newChecked.push(value);
+    } else {
+      newChecked.splice(currentIndex, 1);
+    }
+    newChecked.sort(function (a, b) {
+      return a?.id - b?.id;
+    });
+    setListSelect(newChecked);
+  };
+
+  const handleActionNews = async (ref, typeDialog, id) => {
+    const payload = {
+      data: {
+        login: userInfoAruze.login,
+        params: {
+          ids: id ? [id] : param?.ids,
+        },
+      },
+      key: 'insider.news',
+      method: checkShowMethod(typeDialog),
+    };
+    commonApi(payload)
+      .then((response) => {
+        const { data = {} } = response;
+        const { result = {} } = data;
+        const { MESSAGE } = result;
+        if (response.status === 200 && result.RESULT === 'SUCCESS') {
+          toastSuccess(
+            MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('thanh_cong')
+          );
+          closeDialog(true);
+          setSelected([]);
+        } else {
+          toastFail(
+            MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('khong_thanh_cong')
+          );
+        }
+      })
+      .catch((error) => {
+        toastFail(
+          error?.result?.MESSAGE
+            ? error.result.MESSAGE
+            : `${t('da_co_loi_xay_ra_khi')} ${handleMessage(typeDialog)}`
+        );
+      })
+      .finally(() => {
+        ref.current.onVisible();
+      });
+  };
+
+  const handleClickRow = (id) => {
+    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}`, '_blank');
+  };
+
+  const handleChangePage = (id, type) => {
+    switch (type) {
+      case ACTION_TABLE_NEWS.APPROVED:
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}?actionType=approved`, '_blank');
+        break;
+      case ACTION_TABLE_NEWS.DELETE:
+        openDialog('delete_news');
+        setParam({
+          ids: [id],
+        });
+        break;
+      case ACTION_TABLE_NEWS.EDIT:
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.viewNews.slice(1)}/${id}?actionType=edit`, '_blank');
+        break;
+      case ACTION_TABLE_NEWS.PUBLIC:
+        setParam({
+          ids: [id],
+        });
+        handleActionNews(null, 'public_news', id);
+        break;
+      case ACTION_TABLE_NEWS.UN_PUBLIC:
+        setParam({
+          ids: [id],
+        });
+        handleActionNews(null, 'undisclosed_news', id);
+        break;
+    }
+  };
+
+  const handleChangeFilterWork = (key, value) => {
+    if (key === 'perPage') {
+      const payload = {
+        ...filterWork,
+        params: {
+          limit: value,
+          page: 1,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+          },
+        },
+      };
+      handleGetList({ data: payload, key: 'insider.news', method: 'get_insider_news_list' });
+    }
+    if (key === 'page') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: value,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+          },
+        },
+      });
+    }
+    if (key === 'key_word') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            keyword: value ? value : '',
+          },
+        },
+        [key]: value ? value : '',
+      });
+    }
+    if (key === 'filter_state') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            state: value?.value ? value?.value : '',
+          },
+        },
+        [key]: value?.value ? value?.value : '',
+      });
+    }
+    if (key === 'filter_status') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            status: value?.value ? value?.value : '',
+          },
+        },
+        [key]: value?.value ? value?.value : '',
+      });
+    }
+    if (key === 'filter_kind_of_news') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            kind_of_news_id: value?.value ? value?.value : '',
+          },
+        },
+        [key]: value?.value ? value?.value : '',
+      });
+    }
+    if (key === 'filter_hot_news') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            hot_news: value?.value ? +value?.value : '',
+          },
+        },
+        [key]: value?.value ? value?.value : '',
+      });
+    }
+    if (key === 'filter_user_created') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            author_id: value?.value ? value?.value : '',
+          },
+        },
+        [key]: value?.value ? value?.value : '',
+      });
+    }
+    if (key === 'date_created') {
+      const dateRange = [];
+      value?.[0] && dateRange.push(convertDateToSubmit(value?.[0]?.format(userInfoAruze?.format_lang?.date_format)));
+      value?.[1] && dateRange.push(convertDateToSubmit(value?.[1]?.format(userInfoAruze?.format_lang?.date_format)));
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            create_date:
+              value?.length > 0
+                ? dateRange || false
+                : [],
+          },
+        },
+        [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
+      });
+    }
+    if (key === 'date_submit') {
+      return setFilterWork({
+        ...filterWork,
+        params: {
+          page: 1,
+
+          limit: 20,
+          filter_conditions: {
+            ...filterWork.params.filter_conditions,
+            date_submit:
+              value?.length > 0
+                ? [
+                  convertDateToSubmit(
+                    value?.[0]?.format(userInfoAruze?.format_lang?.date_format)
+                  ),
+                  convertDateToSubmit(
+                    value?.[1].format(userInfoAruze?.format_lang?.date_format)
+                  ),
+                ] || false
+                : [],
+          },
+        },
+        [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
+      });
+    } else {
+      return setFilterWork({
+        ...filterWork,
+        page: 1,
+        [key]: value?.value || false,
+      });
+    }
+  };
+
+  const onClickSearch = () => {
+    let payload = { ...filterWork };
+
+    if (payload && payload.filter_kind_of_news === 'all') {
+      payload.filter_kind_of_news = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.kind_of_news_id = '';
+      }
+    }
+    if (payload && payload.filter_state === 'all') {
+      payload.filter_state = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.state = '';
+      }
+    }
+    if (payload && payload.filter_status === 'all') {
+      payload.filter_status = '';
+      if (payload.params && payload.params.filter_conditions) {
+        payload.params.filter_conditions.status = '';
+      }
+    }
+    getListNewsList(payload);
+  };
+
+  const handleSearchData = (data) => {
+    if (data?.key === 'filter_user_created') {
+      getListNewsUser(data?.key_word);
+    }
+  };
+
+  useEffect(() => {
+    getListNewsList(filterWork);
+  }, [filterWork?.params?.page, filterWork?.sort]);
+
+  const getListNewsList = (payload) => {
+    if (payload) {
+      const { filter_conditions } = payload.params;
+
+      const key = Object.keys(filter_conditions);
+
+      if (Array.isArray(key) && key.length > 0) {
+        const filterEmpty = key.filter((item) => {
+          return filter_conditions[item] === '';
+        });
+
+        if (filterEmpty.length > 0) {
+          filterEmpty.forEach((element) => {
+            delete filter_conditions[element];
+          });
+          const filter = {
+            params: {
+              filter_conditions: filter_conditions,
+              limit: 20,
+              page: payload.params.page,
+            },
+            login: userInfoAruze?.info,
+          };
+          handleGetList({
+            data: filter,
+            key: 'insider.news',
+            method: 'get_insider_news_list',
+          });
+        } else {
+          handleGetList({
+            data: payload,
+            key: 'insider.news',
+            method: 'get_insider_news_list',
+          });
+        }
+      } else {
+        handleGetList({
+          data: payload,
+          key: 'insider.news',
+          method: 'get_insider_news_list',
+        });
+      }
+    }
+  };
+
+  const tableRow = (item, isItemSelected, labelId, handleClick, filterWork) => {
     return (
-        <PageComponent showAll onClickSave={onClickSave}>
-            <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
-            <HeaderSearchComponent
-                filterWork={filterWork}
-                handleChangeFilterWork={handleChangeFilterWork}
-                handleSearchData={handleSearchData}
-                onClickSearch={onClickSearch}
-                handleAction={handleAction}
-                dataButtons={dataButtons}
-                dataNewsState={dataNewsState}
-                dataNewsStatus={dataNewsStatus}
-                dataKindNews={dataKindNews}
-                dataNewUser={dataNewUser}
-                setCheckSaveFilter={setCheckSaveFilter}
-                initFilter={location?.state}
+      <TableRow
+        className={classes.TableRowData}
+        hover
+        onClick={() => handleClickRow(item?.id)}
+        role='checkbox'
+        aria-checked={isItemSelected}
+        tabIndex={-1}
+        selected={isItemSelected}
+      >
+        <TableCell padding='checkbox' classes={classes.TableCell}>
+          <div style={{ display: 'flex' }}>
+            <Checkbox
+              checked={isItemSelected}
+              onClick={(event) => handleClick(event, item?.id)}
+              inputProps={{
+                'aria-label': 'select all desserts',
+              }}
             />
-            <TableConfiguration
-                hasCheckBox={true}
-                dataTable={dataNews}
-                columns={listSelect}
-                listHideColumns={listSelect}
-                nameColumns={nameColumns}
-                tableRow={tableRow}
-                selected={selected}
-                setSelected={setSelected}
-                filterList={filterWork}
-                setFilterList={setFilterWork}
-                handleChangePageList={handleChangeFilterWork}
-                pagination={{
-                    defaultValue: 1,
-                    selected: true,
-                    totalRecord: total_record ? total_record : 0,
-                }}
-                handleChooseOptions={handleChooseOptions}
-                isShow={false}
-                hasAction={true}
-                listColumn={columsProject}
-                checkListItem={listSelect}
-                hiddenFilter
-                hiddenActionSearch={true}
-                hiddenCollapse={true}
-            />
-            {visibleDialog && (
-                <DialogNews
-                    openDialog={visibleDialog}
-                    typeDialog={typeDialog}
-                    closeDialog={closeDialog}
-                    param={param}
-                />
-            )}
-        </PageComponent>
+          </div>
+        </TableCell>
+        {listSelect.map((column) => {
+          return column.render(
+            {
+              item,
+              handleClick,
+              ChangePageDetail,
+              userInfoAruze,
+              handleCloneWork,
+              isItemSelected,
+            },
+            handleChangePage
+          );
+        })}
+      </TableRow>
     );
+  };
+
+  useEffect(() => {
+    const listener = (event) => {
+      if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+        getListNewsList(filterWork);
+        event.preventDefault();
+      }
+    };
+    document.addEventListener('keydown', listener);
+    return () => {
+      document.removeEventListener('keydown', listener);
+    };
+  }, [filterWork]);
+
+  const [visibleDialog, setVisibleDialog] = useState(false);
+  const [typeDialog, setTypeDialog] = useState('');
+
+  const openDialog = (key) => {
+    setVisibleDialog(true);
+    setTypeDialog(key);
+  };
+
+  const closeDialog = (action) => {
+    setVisibleDialog(false);
+    setTypeDialog('');
+    action && handleGetList(payload);
+  };
+  const handleActionsWork = (key) => {
+    const ListPopup = ['delete_news', 'public_news', 'undisclosed_news', 'approve_news'];
+    if (_.includes(ListPopup, key)) {
+      return openDialog(key);
+    }
+  };
+
+  const ExportExcelAction = async () => {
+    const API_END_POINT = process.env.URL_API;
+    const FILE_DOWNLOAD_EXCEL = `${API_END_POINT}/v2/common/download/insider.news/report_list`;
+    setLoading(true);
+    let paramsForm = new FormData();
+    paramsForm.append('login', userInfoAruze?.login);
+    paramsForm.append(
+      'params',
+      JSON.stringify({ filter_conditions: filterWork?.params?.filter_conditions })
+    );
+    const xAccessToken = getTokenAzure() ? getTokenAzure() : '';
+    const headers = {
+      Authorization: `Bearer ${xAccessToken}`,
+      'Content-Type': 'application/json',
+    };
+
+    const result = await axios({
+      url: FILE_DOWNLOAD_EXCEL,
+      method: 'POST',
+      data: paramsForm,
+      headers: headers,
+    });
+    if (result?.data?.RESULT === 'ERROR') {
+      toastFail(result?.data?.MESSAGE || t('xuat_excel_that_bai'));
+      setLoading(false);
+    } else
+      axios({
+        url: FILE_DOWNLOAD_EXCEL,
+        method: 'POST',
+        data: paramsForm,
+        responseType: 'blob', // important
+        headers: headers,
+      }).then((response) => {
+        setLoading(false);
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        let nameDownload =
+          t('danh_sach_bai_dang') + moment(Date.now()).format('DD/MM/YYYY') + '.xlsx';
+        link.setAttribute('download', nameDownload); //or any other extension
+        document.body.appendChild(link);
+        link.click();
+      });
+  };
+
+  const renderKeyPopUp = (data) => {
+    switch (data) {
+      case 'public':
+        return 'public_news';
+      case 'delete':
+        return 'delete_news';
+      case 'undisclosed':
+        return 'undisclosed_news';
+      case 'approve':
+        return 'approve_news';
+      default:
+        return '';
+    }
+  };
+
+  const handlePopUpAction = (data) => {
+    if (selected.length > 0) {
+      setParam({
+        ids: selected,
+      });
+      handleActionsWork(renderKeyPopUp(data));
+    } else {
+      toastFail(t('vui_long_tich_chon_bai_dang'));
+    }
+  };
+
+  const handleAction = (item) => {
+    if (item?.code === 'create') {
+      history.push({
+        pathname: PATH_ROUTE.createNews,
+      });
+      return;
+    }
+    if (item?.code === 'export_excel') {
+      ExportExcelAction();
+      return;
+    }
+    handlePopUpAction(item?.code);
+  };
+
+  const onCloseDialog = () => {
+    setLoading(false);
+  };
+
+  const resetFilterWork = () => {
+    const initialFilterWork = {
+      login: userInfoAruze.login,
+      params: {
+        limit: 20,
+        page: 1,
+        filter_conditions: {},
+      },
+    };
+    setFilterWork(initialFilterWork);
+  };
+
+  return (
+    <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
+      <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
+      <HeaderSearchComponent
+        filterWork={filterWork}
+        handleChangeFilterWork={handleChangeFilterWork}
+        handleSearchData={handleSearchData}
+        onClickSearch={onClickSearch}
+        handleAction={handleAction}
+        dataButtons={dataButtons}
+        dataNewsState={dataNewsState}
+        dataNewsStatus={dataNewsStatus}
+        dataKindNews={dataKindNews}
+        dataNewUser={dataNewUser}
+        setCheckSaveFilter={setCheckSaveFilter}
+        initFilter={location?.state}
+        resetFilterWork={resetFilterWork}
+        selected={selected}
+        setFilterWork={setFilterWork}
+      />
+      <div style={{ paddingBottom: '33px' }}>
+        <TableConfiguration
+          handleClickRow={handleClickRow}
+          hasCheckBox={true}
+          dataTable={dataNews}
+          columns={listSelect}
+          listHideColumns={listSelect}
+          nameColumns={nameColumns}
+          tableRow={tableRow}
+          selected={selected}
+          setSelected={setSelected}
+          filterList={filterWork}
+          setFilterList={setFilterWork}
+          handleChangePageList={handleChangeFilterWork}
+          pagination={{
+            defaultValue: 1,
+            selected: true,
+            totalRecord: total_record ? total_record : 0,
+          }}
+          handleChooseOptions={handleChooseOptions}
+          isShow={false}
+          hasAction={true}
+          listColumn={columsProject}
+          checkListItem={listSelect}
+          hiddenFilter
+          hiddenActionSearch={true}
+          hiddenCollapse={true}
+        />
+      </div>
+      {visibleDialog && (
+        <DialogNews
+          openDialog={visibleDialog}
+          typeDialog={typeDialog}
+          closeDialog={closeDialog}
+          handleActionNews={handleActionNews}
+          param={param}
+        />
+      )}
+    </PageComponent>
+  );
 };
 
 export default ListNewsComponent;
 
 const styles = {
-    iconStyles: {
-        width: 10,
-        height: 20,
-    },
+  iconStyles: {
+    width: 10,
+    height: 20,
+  },
 };

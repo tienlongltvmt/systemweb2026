@@ -637,6 +637,12 @@ export const convertDateToSubmit = (date, format = 'DD/MM/YYYY') => {
     return dateformat;
 };
 
+export const convertDateToFormat = (date, outputFormat = 'DD/MM/YYYY') => {
+  const parsedDate = moment(date); // tự đoán định dạng
+  if (!parsedDate.isValid()) return false;
+  return parsedDate.format(outputFormat);
+};
+
 export const checkDateOver = (date1, date2) => {
     const dateTimeLocal1 = moment.utc(date1).local();
     const overDate = moment(dateTimeLocal1);
@@ -886,3 +892,24 @@ export const handleAssignNewTab = (path) => {
     const link = `${process.env.REDIRECT_URL}${path.slice(1)}`;
     return window.location.assign(link);
 };
+
+export function formatDotVN(value, fractionDigits) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return '';
+  const opts = typeof fractionDigits === 'number'
+    ? { minimumFractionDigits: fractionDigits, maximumFractionDigits: fractionDigits }
+    : {};
+  return new Intl.NumberFormat('vi-VN', opts).format(num);
+}
+
+export function formatFileSize(bytes) {
+  if (bytes === 0) return '0B';
+
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const k = 1024;
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  const size = bytes / Math.pow(k, i);
+
+  const formatted = size.toFixed(2);
+  return `${formatted}${units[i]}`;
+}

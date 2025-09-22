@@ -1,4 +1,8 @@
 export const PATH_ROUTE = {
+    planConfig: '/request/plan-config',
+    createPlanConfig: '/request/create-plan-config',
+    targetList: '/request/objective-config',    
+    createTarget: '/request/create-objective-config',
     reportCorporation: '/request/general-corporation',
     reportDepartment: '/request/general-department',
     reportSumaryDepartment: '/request/sumary-by-department',
@@ -6,6 +10,7 @@ export const PATH_ROUTE = {
     reportPersonalDetail: '/request/personal-details',
     progress: '/progress',
     news: '/news',
+    videos: '/news/videos',
     newsPost: '/news-post',
     default: '/',
     dashboard: '/request/dashboard',
@@ -60,7 +65,6 @@ export const PATH_ROUTE = {
     newsList: '/news/list',
     searchNews: '/news/search-news',
     newsBlock: '/news/block',
-    news: '/news',
     newsDetail: '/news/news-detail',
     createNews: '/news-post/create-news',
     previewNews: '/news/preview-news',
@@ -81,7 +85,6 @@ export const PATH_ROUTE = {
     helperRating: '/voc/help-rating',
     listCategoryAssement: '/voc/list-category-assessment',
     detailCategoryAssement: '/voc/category-assessment',
-    helperRating: '/voc/help-rating',
     createInspector: '/configmasterdata/create-inspector',
     listInspector: '/configmasterdata/inspector-list',
     viewInspector: '/configmasterdata/view-inspector',
@@ -104,5 +107,8 @@ export const PATH_ROUTE = {
     workflowChart: '/configmasterdata/workflow-chart',
     orgChart: '/org-chart',
     wfCondition: '/configmasterdata/workflow-condition',
+    configurationKPI: '/configmasterdata/config-request-kpi',
+    configCriteriaKPI: '/configmasterdata/config-criteria-kpi',
+    homePage: '/home-page',
     /*Product detail page */
 };

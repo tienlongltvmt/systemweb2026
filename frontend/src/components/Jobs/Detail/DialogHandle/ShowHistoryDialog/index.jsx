@@ -8,19 +8,24 @@ import { commonApi } from '@services/apis/common';
 import { getUserInfoAruze } from '@commons/storage';
 import TableHistory from './TableHistory';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
 
 const ShowHistoryDialog = (props) => {
-    const { openDialog, closeDialog , setReload,id } = props;
+    const { openDialog, closeDialog, setReload, id } = props;
     const { control } = useForm();
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     return (
-        <CustomizedDialogs
+        <CommonDialog
+            maxWidth='md'
             open={openDialog}
-            closeDialog={closeDialog}
-            title={t('lich_su_y_kien')}
-            content={<TableHistory {...props} control={control} />}
-            action={<></>}
-        />
+            onClose={closeDialog}
+            nameDialog={t('lich_su_y_kien')}
+            paddingTitle='40.5px 44px 16px 44px'
+            contentPadding='0 44px 32px 44px'
+            title=''
+        >
+            <TableHistory {...props} control={control} />
+        </CommonDialog>
     );
 };
 

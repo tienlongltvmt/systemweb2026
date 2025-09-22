@@ -5,25 +5,39 @@ export default makeStyles((theme) => ({
     
     contentInput: {
         width: '100%',
-        padding: '2px 8px',
-        border: '1px solid #D8D8D8',
+        padding: '5px 8px',
+        border: '1px solid #E3E3E3',
         backgroundColor: '#FFFFFF',
-        borderRadius: 10,
-        minHeight: 36,
-        height: 36,
-        color: 'inherit',
+        borderRadius: 8,
+        minHeight: 40,
+        height: 40,
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            // minHeight: 32,
             color: 'inherit',
             '& input': {
                 height:'unset',
                 '&::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&::-webkit-input-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&::-moz-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&:-ms-input-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
                 }
             }
         },
-        
+        '&:focus-within': {
+            borderColor: '#B3CFE7',
+        },
     },
     contentInputError: {
         borderColor: colors.pink,
@@ -46,8 +60,8 @@ export default makeStyles((theme) => ({
         border: '1px solid #D8D8D8',
         backgroundColor: colors.smokeWhite,
         borderRadius: 10,
-        height: 36,
-        minHeight: 36,
+        height: 40,
+        minHeight: 40,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
@@ -56,15 +70,15 @@ export default makeStyles((theme) => ({
         }
     },
     placeHolder: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#7C8694',
     },
     placeHolderDisable: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#7C8694',
     },
     titleVertical: {
         fontSize: 14,
-        color: '#343434',
-        fontWeight: 400
+        color: '#151515',
+        fontWeight: 500
     },
     textErrorForm: {
         fontStyle: 'italic',

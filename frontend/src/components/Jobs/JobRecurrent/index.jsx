@@ -15,6 +15,9 @@ import { useHistory } from "react-router";
 import { PATH_ROUTE } from "@constants/pathRoute";
 import { getPropertyByPath, handleSetListColumnChecked } from "@constants/shared";
 import { useTranslation } from "react-i18next";
+import Footer from '@components/Footer';
+import * as settingCommonAction from '@services/actions/settingCommon';
+
 
 const JobRecurrent = props => {
     const history = useHistory();
@@ -30,7 +33,7 @@ const JobRecurrent = props => {
     const property = getPropertyByPath()
     const defaultColumnChecked = getListColumnSelectedDefault();
     const colIds = columns.map(val => val.id);
-    const [checkedColumns, setCheckedColumns] = React.useState(defaultColumnChecked[property] ? defaultColumnChecked[property] : colIds);
+    const [checkedColumns, setCheckedColumns] = React.useState(defaultColumnChecked[property] ? [...defaultColumnChecked[property], 12, 13, 14, 15] : colIds);
     //Table
     const [dataSource, setDataSource] = useState([]);
     const [selected, setSelected] = useState([]);
@@ -103,6 +106,19 @@ const JobRecurrent = props => {
         });
     }
 
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Công việc', path: PATH_ROUTE.dashboard },
+            { label: 'Công việc định kỳ', path: PATH_ROUTE.listScheduleRequest }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
     ///////////////////////////////////////////////////////////////
 
     /////////////// Table//////////////////////////////////////////
@@ -112,6 +128,7 @@ const JobRecurrent = props => {
             limit: limit,
             page: page,
             sort: order ? `${orderBy} ${order}` : "create_date desc",
+            get_avatar: true,
             sort_by: orderBy ? orderBy : undefined,
         }
         getListScheduleRequest(param).then(response => {
@@ -135,7 +152,7 @@ const JobRecurrent = props => {
         <>
             <PageComponent
                 showHeader
-                headerTitle={t('cong_viec_dinh_ky')}
+                // headerTitle={t('cong_viec_dinh_ky')}
                 showFilter
                 filter={<FilterJobRecurrent
                     checkedOptionFilter={checkedOptionFilter}
@@ -151,6 +168,7 @@ const JobRecurrent = props => {
                         handExportExcell={handExportExcell}
                         checkedColumns={checkedColumns}
                         setCheckedColumns={setCheckedColumns}
+                        total={total}
                     />}
                 showFooter
                 footer={
@@ -167,14 +185,19 @@ const JobRecurrent = props => {
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
-                    isHasCheckbox={false}
+                    isHasCheckbox={true}
                     selected={selected}
                     setSelected={setSelected}
                     order={order}
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
-                    setOrder={setOrder} />
+                    setOrder={setOrder}
+                    checkboxHeaderWidth="56px"
+                    checkboxHeaderAlign="center"
+                    checkboxHeaderStyle={{ padding: '8px 4px' }}
+                />
             </PageComponent>
+            
         </>
     )
 }

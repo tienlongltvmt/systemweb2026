@@ -1,0 +1,53 @@
+.sidebar {
+    position: sticky;
+    top: 0px;
+    width: 416px;
+    @media (max-width: 1024px) {
+        width: 100%;
+    }
+    // &-post-list {
+    //     list-style: none;
+    //     padding: 0;
+    //     margin: 0;
+    //     display: flex;
+    //     flex-direction: column;
+    //     gap: 16px;
+    // }
+
+    &::-webkit-scrollbar {
+        width: 6px;
+    }
+}
+.sidebar-post-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+
+    .sidebar-post-item {
+        width: 100%;
+        .divider {
+            margin-top: 20px;
+            margin-bottom: 20px;
+            border: 1px dashed #00000080;
+            width: 100%;
+            opacity: 0.2;
+        }
+
+        &:last-child {
+            .divider {
+                display: none;
+                margin-bottom: 40px;
+            }
+        }
+    }
+}
+
+.sidebar-title {
+    color: var(--System-Black, #151515);
+    // font-family: Inter;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 140%; /* 28px */
+}

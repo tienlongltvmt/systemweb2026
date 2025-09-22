@@ -14,13 +14,19 @@ const styleBoxStatus = {
 };
 export default makeStyles((theme) => ({
     root: {
-        marginBottom: 64,
+        backgroundColor: colors.white,
         // overflow: 'auto',
         // height: 'calc(100vh - 128px)',
         overflow: 'hidden',
         '& .MuiTabs-root': {
             marginBottom: 20,
         },
+    },
+    otherInfoContainer: {
+      padding: '40px 0',
+      margin: '40px 0',
+      borderTop: `1px solid ${colors.otherBorderC1}`,
+      borderBottom: `1px solid ${colors.otherBorderC1}`,
     },
     rootHeader: {
         gap: 8,
@@ -76,10 +82,8 @@ export default makeStyles((theme) => ({
         bottom: 0,
         left: 0,
         padding: '0 24px',
-        paddingLeft: 288,
-        height: 60,
-        minHeight: 60,
-        maxHeight: 60,
+        paddingLeft: 370,
+        height: 100,
         gap: 24,
         display: 'flex',
         justifyContent: 'space-between',

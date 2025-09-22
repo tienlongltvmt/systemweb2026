@@ -117,7 +117,7 @@ export const getListReceivedWorkDepartmentFailed = (error) => ({
     },
 });
 
-//danh sach cong viec giao theo phong ban 
+//danh sach cong viec giao theo phong ban
 export const getListCreatedWorkDepartment = (params, history) => ({
     type: departmentTypes.FETCH_GET_LIST_CREATED_WORK_DEPARTMENT,
     payload: {
@@ -139,7 +139,7 @@ export const getListCreatedWorkDepartmentFailed = (error) => ({
         error,
     },
 });
-// get danh sach deparment hien tai cua user 
+// get danh sach deparment hien tai cua user
 export const getConcurrentlyDepartment = (params, history) => ({
     type: departmentTypes.FETCH_GET_CONCURRENTLY_DEPARTMENT,
     payload: {
@@ -162,7 +162,7 @@ export const getConcurrentlyDepartmentFailed = (error) => ({
     },
 });
 
-// post danh sach deparment hien tai cua user 
+// post danh sach deparment hien tai cua user
 export const postConcurrentlyDepartment = (params, history) => ({
     type: departmentTypes.FETCH_POST_CONCURRENTLY_DEPARTMENT,
     payload: {
@@ -192,4 +192,26 @@ export const resetUserDepartment = (params, history) => ({
         params,
     },
     history,
+});
+
+//
+export const getDocumentTypeListAction = (params) => ({
+    type: departmentTypes.FETCH_DOCUMENT_TYPE_LIST,
+    payload: {
+        params,
+    },
+});
+
+export const getDocumentTypeListSuccess = (params) => ({
+    type: departmentTypes.FETCH_DOCUMENT_TYPE_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getDocumentTypeListFailed = (error) => ({
+    type: departmentTypes.FETCH_DOCUMENT_TYPE_LIST_FAILED,
+    payload: {
+        error,
+    },
 });

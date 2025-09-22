@@ -23,23 +23,24 @@ export default makeStyles((theme) => ({
     },
     blockHeader: {
         padding: ' 0px 15px 21px 15px',
-        borderBottom: '1px solid #E6E8EC',
+        // borderBottom: '1px solid #E6E8EC',
     },
     blockHeaderNoPadding: {
-        padding: '0px 0px 8px 0px',
+        padding: '0px 0px 0px 0px',
     },
     blockHeaderCenter: {},
     linkHelper: {
         display: 'flex',
         flexDirection: 'rows',
         float: 'right',
-        fontSize: 14,
-        fontWeight: 400,
+        fontSize: 16,
+        fontWeight: 500,
         cursor: 'pointer',
-        color: '#000000',
-        '&:hover': {
-            color: '#4A90E2',
-        },
+        lineHeight: '150%',
+        color: '#006FEE',
+        // '&:hover': {
+        //     color: '#4A90E2',
+        // },
         justifyContent: 'flex-end',
     },
     workAmount: {
@@ -69,22 +70,35 @@ export default makeStyles((theme) => ({
         margin: 'auto',
     },
     listItem: {
-        padding: '24px 16px',
-        borderRadius: 6,
+        padding: '20px',
+        borderRadius: 16,
     },
     item: {
-        height: 50,
+        // height: 50,
         color: '#26200C',
         '& img': {
-            marginRight: 8,
-            width: 14,
-            height: 12,
+            // marginRight: 8,
+            // width: 14,
+            // height: 12,
         },
+        '&:hover': {
+            background: 'transparent',
+            color: '#005FAF'
+        }
+    },
+    iconPopoverIcon: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 44,
+        height: 44,
+        borderRadius: '50%',
+        background: '#F2F6FA',
     },
     boxLinkHelper: {
         display: 'flex',
-        justifyContent: 'flex-end',
-        alignItems: 'center',
+        justifyContent: 'start',
+        alignItems: 'start',
     },
     linkPopOver: {
         justifyContent: 'flex-end',
@@ -92,7 +106,7 @@ export default makeStyles((theme) => ({
     '@media(max-width:600px)': {
         boxLinkHelper: {
             justifyContent: 'start',
-            marginTop:8
+            marginTop: 8,
         },
         linkPopOver: {
             justifyContent: 'start',

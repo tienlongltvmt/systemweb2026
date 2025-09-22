@@ -29,6 +29,18 @@ STATUS_SELECTION = [
     ('doing', 'Doing')
 ]
 
+import passlib.context
+DEFAULT_CRYPT_CONTEXT = passlib.context.CryptContext(
+    # kdf which can be verified by the context. The default encryption kdf is
+    # the first of the list
+    ['pbkdf2_sha512', 'plaintext'],
+    # deprecated algorithms are still verified as usual, but ``needs_update``
+    # will indicate that the stored hash should be replaced by a more recent
+    # algorithm. Passlib 1.6 supports an `auto` value which deprecates any
+    # algorithm but the default, but Ubuntu LTS only provides 1.5 so far.
+    deprecated=['plaintext'],
+)
+
 
 class RequestRequest(models.Model):
     _inherit = 'request.request'
@@ -234,6 +246,17 @@ class RequestRequest(models.Model):
     refuse_done_reason = fields.Html(string="ý kiến từ chối xác nhận HT")
     pre_tax_value = fields.Char(string="Giá trị trước thuế")
     after_tax_value = fields.Char(string="Giá trị sau thuế")
+    request_password = fields.Char(string="Request Password")
+
+    def get_request_encrypted_password(self, password):
+        ctx = DEFAULT_CRYPT_CONTEXT
+        hash_password = ctx.hash if hasattr(ctx, 'hash') else ctx.encrypt
+        encrypted_password = hash_password(password)
+        return encrypted_password
+
+    def check_request_password(self, password):
+        ctx = DEFAULT_CRYPT_CONTEXT
+        return ctx.verify(password, self.request_password)
 
     @api.depends('child_ids')
     def _compute_is_leaf(self):
@@ -1008,6 +1031,7 @@ class RequestRequest(models.Model):
             # 'method_receive_info': tag.method_receive_info,
             'type': self.type,
             'reason_id': self.reason_id.id,
+            'request_password': self.request_password,
             'urgency_reason': self.urgency_reason
         }
         if self.env.context.get('_create_subrequest_for_undefined_type_request', False):
@@ -2385,11 +2409,19 @@ class RequestRequest(models.Model):
             user_id = {
                 "id": rec.user_id.id,
                 "name": rec.user_id.name,
+                "position": {
+                    'id': rec.user_id.employee_id.job_id.id or 0,
+                    'name': rec.user_id.employee_id.job_id.name or ''
+                },
                 "avatar": rec.user_id.get_avatar_url() or ''
             }
             app_user_id = {
                 "id": rec.app_user_id.id,
                 "name": rec.app_user_id.name,
+                "position": {
+                    'id': rec.app_user_id.employee_id.job_id.id or 0,
+                    'name': rec.app_user_id.employee_id.job_id.name or ''
+                },
                 "avatar": rec.app_user_id.get_avatar_url() or ''
             }
             state = {
