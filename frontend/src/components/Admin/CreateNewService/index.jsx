@@ -698,16 +698,12 @@ const NewServiceComponent = (props) => {
                     <Grid item xs={12} className={classes.headerBox}>
                         <Box className={classes.headerBox1}>
                             <Box
-                                style={{ display: 'flex', width: '600px', 'align-items': 'center' }}
+                                style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}
                             >
-                                <Typography className={classes.heading}>
+                                <Typography className={classes.heading} style={{width: 'auto'}}>
                                     {t('Tạo mới dịch vụ hỗ trợ')}
                                 </Typography>
                                 <BoxHeader
-                                    styleBox={{
-                                        width: '100%',
-                                        lineHeight: 1,
-                                    }}
                                     eleType='linkPopOver'
                                     eleLeft={t('su_dung_bieu_mau')}
                                     noPaddingHorizontal

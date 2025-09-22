@@ -118,6 +118,24 @@ const HistorySLAComponent = (props) => {
         if (code === 'refuse') return handleButtonRejectHistorySLA(id);
         return handleButtonApproveHistorySLA(id);
     };
+
+    const renderStatus = (state) => {
+        switch (state) {
+            case 'refuse':
+                return <div className={classes.statusRefuse}>
+                    <p className={classes.statusRefuseText}>Từ chối</p>
+                </div>
+            case 'app':
+                return <div className={classes.statusApp}>
+                    <p className={classes.statusAppText}>Phê duyệt</p>
+                </div>
+            default:
+                return <div className={classes.statusDefault}>
+                    <p className={classes.statusDefaultText}>Chờ duyệt</p>
+                </div>
+        }
+    };
+
     return (
         <>
             {dataRow && dataRow.length > 0 ? (
@@ -145,7 +163,7 @@ const HistorySLAComponent = (props) => {
                                     </div>
                                     <div className={classes.historySLAContainerInfoHeaderDate}>
                                         <p>{convertDateToFormat(item?.recommend_date, 'DD/MM/YYYY')}</p>
-                                        <p>{item?.state?.name}</p>
+                                        {renderStatus(item?.state?.code)}
                                     </div>
                                 </div>
                                 <div className={classes.historySLAContainerInfoDetail}>
@@ -176,19 +194,61 @@ const HistorySLAComponent = (props) => {
                                         </div>
                                     </div>
                                 </div>
-                                <div className={classes.historySLAContainerInfoDetailItem}>
-                                    <div className={classes.ItemContent}>
-                                        <img src={icons.iconQuote} />
-                                        <div dangerouslySetInnerHTML={{ __html: item?.name }} />
-                                    </div>
-                                    {
-                                        item?.app_user_id?.id &&
-                                        <div className={classes.AppUserContent}>
-                                            <img src={item?.app_user_id?.avatar} />
-                                            <p>{item?.app_user_id?.name}</p>
+                                {
+                                    item?.state?.code == 'app' ?
+                                        <div className={classes.historySLAContainerInfoDetailItem}>
+                                            <div className={classes.ItemContent}>
+                                                <img src={icons.iconQuote} />
+                                                <div dangerouslySetInnerHTML={{ __html: item?.name }} />
+                                            </div>
+                                            {
+                                                item?.app_user_id?.id &&
+                                                <div className={classes.AppUserContent}>
+                                                    <img src={item?.app_user_id?.avatar} />
+                                                    <p>{item?.app_user_id?.name}</p>
+                                                    <p>Đã duyệt</p>
+                                                </div>
+                                            }
                                         </div>
-                                    }
-                                </div>
+                                        : item?.state?.code == 'refuse' ?
+                                        <>
+                                            <div className={classes.historySLAContainerInfoDetailItem}
+                                            style={{marginBottom: 16}}>
+                                                <div className={classes.ItemContent}>
+                                                    <img src={icons.iconQuoteRed} />
+                                                    <div className={classes.errorTextReason} dangerouslySetInnerHTML={{ __html: item?.reason_reject }} />
+                                                </div>
+                                                {
+                                                    item?.app_user_id?.id &&
+                                                    <div className={classes.AppUserContent}>
+                                                        <img src={item?.app_user_id?.avatar} />
+                                                        <p>{item?.app_user_id?.name}</p>
+                                                        <p className={classes.statusAppText}>Đã duyệt</p>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div className={classes.historySLAContainerInfoDetailItem}>
+                                                <div className={classes.ItemContent}>
+                                                    <img src={icons.iconQuote} />
+                                                    <div dangerouslySetInnerHTML={{ __html: item?.name }} />
+                                                </div>
+                                                {
+                                                    item?.user_id?.id &&
+                                                    <div className={classes.AppUserContent}>
+                                                        <img src={item?.user_id?.avatar} />
+                                                        <p>{item?.user_id?.name}</p>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </>
+                                        :
+                                        <div className={classes.historySLAContainerInfoDetailItem}>
+                                            <div className={classes.ItemContent}>
+                                                <img src={icons.iconQuote} />
+                                                <div dangerouslySetInnerHTML={{ __html: item?.name }} />
+                                            </div>
+                                        </div>
+                                }
                                 {
                                     item?.button?.length > 0 && <div className={classes.actionButton}>
                                         {

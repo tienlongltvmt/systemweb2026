@@ -17,6 +17,7 @@ import dayjs from 'dayjs';
 import { commonApi } from '@apis/common';
 import { activeOptions } from './activeOptions';
 import { colors } from '@constants/colors';
+import { checkValidateString } from '@constants/shared';
 
 // init form
 const initForm = () => ({
@@ -33,11 +34,16 @@ const validate = Yup.object().shape({
     kpi_code: Yup.string()
         .trim('Nhập mã KPI')
         .typeError('Nhập mã KPI')
-        .required('Nhập mã KPI'),
+        .required('Nhập mã KPI')
+        .max(50, 'Nhập mã KPI trong 50 kí tự')
+        .test('manual','Chỉ cho phép nhập chữ cái và số',(text)=>{
+            return !checkValidateString(text);
+        }),
     kpi_name: Yup.string()
         .trim('Nhập tên KPI')
         .typeError('Nhập tên KPI')
-        .required('Nhập tên KPI'),
+        .required('Nhập tên KPI')
+        .max(255, 'Nhập tên KPI trong 255 kí tự'),
     kpi_unit: Yup.object()
         .typeError('Chọn đơn vị tính')
         .required('Chọn đơn vị tính')
@@ -130,7 +136,7 @@ const ActionKPI = (props) => {
                         },
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi',
                 method: isCreate ? 'create_kpi' : 'update_kpi',
             };
 
@@ -147,14 +153,6 @@ const ActionKPI = (props) => {
                 if(isCreate){
                     reset(initForm());
                 }
-            }
-            else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                    (mode === FORM_MODE.CREATE
-                        ? 'Đã có lỗi xảy ra khi tạo mới danh mục KPI'
-                        : 'Đã có lỗi xảy ra khi cập nhật danh mục KPI')
-                );
             }
         } catch (err) {
             toastFail(
@@ -184,7 +182,7 @@ const ActionKPI = (props) => {
                         ...(valid_to && { valid_to }),
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi',
                 method: 'batch_update_status',
             };
 
@@ -196,16 +194,7 @@ const ActionKPI = (props) => {
                         ? 'Mở hiệu lực KPI thành công'
                         : 'Hết hiệu lực KPI thành công')
                 );
-                setOpenActiveDialog(false);
                 setReloadCreate(true);
-            }
-            else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                    (isActive
-                        ? 'Đã có lỗi xảy ra khi mở hiệu lực KPI'
-                        : 'Đã có lỗi xảy ra khi hết hiệu lực KPI')
-                );
             }
         } catch (err) {
             toastFail(
@@ -214,6 +203,7 @@ const ActionKPI = (props) => {
                     : 'Đã có lỗi xảy ra khi hết hệu lực KPI'
             );
         } finally {
+            setOpenActiveDialog(false);
             setIsLoading(false);
         }
     };
@@ -227,11 +217,12 @@ const ActionKPI = (props) => {
                         <Button
                             size='small'
                             variant='outline'
-                            backgroundColor={colors.brandMainC800}
+                            backgroundColor={'#515E71'}
                             textColor={colors.white}
                             onClick={handlePopupOpenUnActive}
                             width={124}
                             height={44}
+                            style={{ borderColor: '#515E71'}}
                         >
                             <p className={classes.textSearchButton}>Hết hiệu lực</p>
                         </Button>

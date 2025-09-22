@@ -48,6 +48,7 @@
     "dich_vu_ho_tro": "Dịch vụ hỗ trợ",
     "ho_so": "Hồ sơ",
     "giao_viec": "Giao việc",
+    "tao_moi_giao_viec": "Tạo mới giao việc",
     "khong_co_du_lieu": "Không có dữ liệu!",
     "uu_tien": "Ưu tiên",
     "loai": "Loại",
@@ -169,7 +170,7 @@
     "ma_don_vi_co_so": "Mã đơn vị cơ sở",
     "chon_ma_don_vi_co_so": "Chọn mã đơn vị cơ sở",
     "chon_don_vi_thuc_hien": "Chọn đơn vị thực hiện",
-    "dead_line_yeu_cau": "Deadline yêu cầu",
+    "dead_line_yeu_cau": "Deadline",
     "chon_dead_line_yeu_cau": "Chọn deadline yêu cầu",
     "muc_do_quan_trong_thong_thuong": "Mức độ quan trọng - Thông thường",
     "noi_dung": "Nội dung",
@@ -746,5 +747,9 @@
     "nhom_chuc_nang1": "Nhóm chức năng",
     "hieu_luc": "Hiệu lực",
     "them_ho_so": "Thêm hồ sơ",
-    "chuc_nang_nhiem_vu1": "Chức năng/Nhiệm vụ"
+    "chuc_nang_nhiem_vu1": "Chức năng/Nhiệm vụ",
+    "chon_don_vi_chiu_phi": "Chọn đơn vị chịu chi phí",
+    "gia_tri_ngan_sach_de_xuat": "Nhập giá trị ngân sách đề xuất",
+    "gia_tri_ngan_sach_tam_ung": "Nhập giá trị tạm ứng ",
+    "chon_nguon": "Chọn nguồn"
 }

@@ -4,7 +4,6 @@ import { makeStyles } from '@material-ui/core/styles';
 export default makeStyles((theme) => ({
     container: {
         width: '100%',
-    
     },
     blockInput: {
         width: '100%',
@@ -22,8 +21,8 @@ export default makeStyles((theme) => ({
             border: `1px solid ${colors.grayDivider}`,
             borderRadius: 4,
         },
-        "&::placeholder":{
-            color: colors?.colorPlaceHolder
+        '&::placeholder': {
+            color: colors?.colorPlaceHolder,
         },
     },
     blockInputError: {
@@ -38,7 +37,7 @@ export default makeStyles((theme) => ({
         '& .MuiInputBase-root': {
             minHeight: 32,
             color: 'inherit',
-        }
+        },
     },
     blockInputDisable: {
         width: '100%',
@@ -53,13 +52,15 @@ export default makeStyles((theme) => ({
         '& .MuiInputBase-root': {
             minHeight: 32,
             color: 'inherit',
-        }
+        },
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
-        fontSize: 10,
+        color: '#EE0000',
+        fontSize: 12,
         marginTop: 0,
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     required: {
         color: colors.pink,

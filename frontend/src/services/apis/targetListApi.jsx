@@ -3,11 +3,16 @@ import {
     API_ADD_TARGET_FOR_MONTH,
     API_ADD_TARGET_TREE,
     API_APPLY_WITH_MONTH,
+    API_DELETE_TARGET_LIST,
+    API_GET_DETAIL_TARGET_LIST,
     API_GET_POSSITION_LIST,
     API_GET_TARGET_LIST,
     API_GET_UNIT_LIST,
     API_SEARCH_TARGET_TREE,
     API_SUBMIT_TARGET,
+    API_GET_TARGET_YEAR_BY_REQUEST_TYPE,
+    API_GET_CHILD_TARGET,
+    API_CREATE_OBJECTIVE,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -26,9 +31,25 @@ export const getSearchTargetTreeApi = (data) => {
     return axiosBodyToAPI('POST', API_SEARCH_TARGET_TREE, data);
 };
 
+//them moi muc tieu nam
 export const getAddTargetTreeApi = (data) => {
     return axiosBodyToAPI('POST', API_ADD_TARGET_TREE, data);
 };
+
+//detail target
+export const getDetailTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_DETAIL_TARGET_LIST, data);
+};
+
+//DELETE TARGET
+export const deleteTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_DELETE_TARGET_LIST, data);
+};
+// API_GET_CHILD_TARGET
+export const getChildTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_CHILD_TARGET, data);
+};
+
 export const applyWithMonthApi = (data) => {
     return axiosBodyToAPI('POST', API_APPLY_WITH_MONTH, data);
 };
@@ -37,4 +58,12 @@ export const addTargetForMonthApi = (data) => {
 };
 export const submitTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_TARGET, data);
+};
+//
+export const getObjectiveYearByRequestType = (data) => {
+    return axiosBodyToAPI('POST', API_GET_TARGET_YEAR_BY_REQUEST_TYPE, data);
+};
+
+export const createObjectiveApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_OBJECTIVE, data);
 };

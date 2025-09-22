@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Box, Typography, Button } from '@material-ui/core';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import MainLayout from '@commons/MainLayout';
 import FilterVersions from './FilterVersions/index.';
 import MainCreate from './MainCreate';
@@ -9,16 +11,23 @@ import Checkbox from '@newCommon/Checkbox';
 import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import BoxStatus from '@helpers/BoxStatus';
+import { TextFieldDefault } from '@helpers/index';
 
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 
-export default function CreateTarget() {
-    const location = useLocation();
-    const { targetIdFromState, activeFromTargetCode } = location?.state;
+import { getRequestTypesForObjective, createObjective } from '@services/actions/targetList';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
-    console.log('targetIdFromState, ', targetIdFromState);
-    console.log('activeFromTargetCode, ', activeFromTargetCode);
+export default function CreateTarget() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const location = useLocation();
+    const { targetIdFromState, activeFromTargetCode, componentType, yearlyGoal } = location?.state;
 
     // State quản lý modal
     // const [openApplicableMonthModal, setOpenApplicableMonthModal] = useState(false);
@@ -27,8 +36,30 @@ export default function CreateTarget() {
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthId, setSelectedMonthId] = useState(null);
+    const [editingTarget, setEditingTarget] = useState(null);
+    const [deletingTarget, setDeletingTarget] = useState(null);
     // Inputs for "Thêm mới mục tiêu tháng"
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
+
+    const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
+    const targetId = useSelector((state) => state.targetList?.targetId);
+    console.log('targetId', targetId);
+
+    // Ref để đo chiều cao FilterVersions thực tế
+    const filterVersionsRef = useRef(null);
+
+    // Form for edit target modal
+    const {
+        control: editControl,
+        handleSubmit: handleEditSubmit,
+        reset: resetEditForm,
+    } = useForm({
+        resolver: yupResolver({}),
+        defaultValues: {
+            targetCode: '',
+            nameTarget: '',
+        },
+    });
 
     // State quản lý các tháng
     const [selectAll, setSelectAll] = useState(true);
@@ -47,8 +78,66 @@ export default function CreateTarget() {
         12: true,
     });
 
+    // Get list chức năng nhiệm vụ
+    useEffect(() => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: '',
+                },
+            },
+        };
+        dispatch(getRequestTypesForObjective(params));
+    }, [dispatch]);
+
+    // Set Breadcrumb
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: '/home-page' },
+            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+            { label: 'Khai báo', path: PATH_ROUTE.createTarget }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
+    // Auto create objective when arriving from CREATE flow
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.CREATE && yearlyGoal) {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    data: {
+                        year: Number(yearlyGoal),
+                        department_id: userInfo.department_id,
+                    },
+                },
+            };
+            dispatch(createObjective(params));
+        }
+    }, [componentType, yearlyGoal, dispatch]);
+
+    // Search chức năng nhiệm vụ
+    const handleSearchFunction = (searchValue) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: (searchValue || '').trim(),
+                },
+            },
+        };
+        dispatch(getRequestTypesForObjective(params));
+    };
+
     // State lưu dữ liệu tháng được chọn
     const [monthlyGoalsData, setMonthlyGoalsData] = useState([]);
+
+    // State để track item được chọn từ TaskList
+    const [selectedTaskItem, setSelectedTaskItem] = useState(null);
 
     // Hàm xử lý search từ FilterVersions
     const handleFilterSearch = (searchParams) => {
@@ -61,12 +150,10 @@ export default function CreateTarget() {
         console.log('CreateTarget - Add new target - nameTarget:', nameTarget);
     };
 
-    const handleEditTarget = (targetId) => {
-        console.log('CreateTarget - Edit target:', targetId);
-    };
-
-    const handleDeleteTarget = (targetId) => {
-        console.log('CreateTarget - Delete target:', targetId);
+    // Handler để xử lý khi chọn item từ TaskList
+    const handleTaskItemSelect = (itemId, itemData) => {
+        console.log('CreateTarget - Task item selected:', itemId, itemData);
+        setSelectedTaskItem(itemData);
     };
 
     // Áp dụng tháng
@@ -115,10 +202,6 @@ export default function CreateTarget() {
             console.log('New target selected, clearing monthly data');
             setMonthlyGoalsData([]);
         }
-    };
-
-    const handleSearchFunction = (searchValue) => {
-        console.log('CreateTarget - Search function:', searchValue);
     };
 
     // Handler để mở modal thêm mới mục tiêu tháng
@@ -230,12 +313,15 @@ export default function CreateTarget() {
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions isDetail={targetIdFromState} onSearch={handleFilterSearch} />
+            <FilterVersions
+                ref={filterVersionsRef}
+                isDetail={targetIdFromState}
+                yearlyGoal={yearlyGoal}
+                onSearch={handleFilterSearch}
+                disabled={componentType === COMPONENT_TYPE.CREATE}
+            />
 
             <MainCreate
-                onAddNewTarget={handleAddNewTarget}
-                onEditTarget={handleEditTarget}
-                onDeleteTarget={handleDeleteTarget}
                 onApplicableMonth={handleApplicableMonth}
                 onSearchFunction={handleSearchFunction}
                 onSearchTargetYearly={handleSearchTargetYearly}
@@ -244,9 +330,14 @@ export default function CreateTarget() {
                 onLoadTargetMonthlyData={handleLoadTargetMonthlyData}
                 onCreateNewTask={handleCreateNewTask}
                 activeFromTargetCode={activeFromTargetCode}
+                listMissionFunction={listMissionFunction}
+                onTaskItemSelect={handleTaskItemSelect}
+                selectedTaskItem={selectedTaskItem}
+                componentType={componentType}
+                filterVersionsRef={filterVersionsRef}
             />
 
-            {/* Modal áp dụng tháng */}
+            {/* Popup áp dụng tháng */}
             <CommonDialog
                 open={openApplicableMonthModal}
                 onClose={handleCloseApplicableMonthModal}
@@ -327,7 +418,7 @@ export default function CreateTarget() {
                 </Box>
             </CommonDialog>
 
-            {/* Modal thêm mới mục tiêu tháng */}
+            {/* Popup thêm mới mục tiêu tháng */}
             <CommonDialog
                 open={openCreateNewTaskModal}
                 onClose={handleCloseCreateNewTaskModal}

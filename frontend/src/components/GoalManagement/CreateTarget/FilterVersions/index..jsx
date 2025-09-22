@@ -9,7 +9,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 export default function FilterVersions(props) {
-    const { onSearch, isDetail } = props;
+    const { onSearch, isDetail, yearlyGoal, disabled } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -18,7 +18,8 @@ export default function FilterVersions(props) {
         resolver: yupResolver({}),
     });
 
-    const currentYear = new Date().getFullYear();
+    const fallbackYear = new Date().getFullYear();
+    const currentYear = yearlyGoal ? Number(yearlyGoal) : fallbackYear;
     const [oldVersion, setOldVersion] = useState([]);
     const [codeVersion, setCodeVersion] = useState([]);
 
@@ -75,6 +76,7 @@ export default function FilterVersions(props) {
                             control={control}
                             name='planningYear'
                             error=''
+                            disabled={disabled}
                             FormatDateConfig="YYYY"
                             labelMarginBottom={8}
                             defaultValue={new Date(currentYear, 0, 1)}
@@ -99,6 +101,7 @@ export default function FilterVersions(props) {
                             control={control}
                             label='Version cũ'
                             placeholder='Chọn version'
+                            isDisable={disabled}
                             value={oldVersion}
                             setValue={handleOldVersionChange}
                             dataOption={[]}

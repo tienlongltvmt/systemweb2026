@@ -15,7 +15,7 @@ export const dataDefaultCreateProfile = {
         {
             fund_center_id: null, //Đơn vị fund center
             commitment_group_id: null, // phm phi
-            amount_fund: 0, //Giá trị ngân sách
+            amount_fund: '', //Giá trị ngân sách
             budget_amount: '',
             advance_amount: '', // giá trị tạm ứng
             residual_amount: '', // gia tri con lai

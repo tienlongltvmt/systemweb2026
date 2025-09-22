@@ -23,6 +23,7 @@ import { commonApi } from '@services/apis/common';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useLocation } from 'react-router';
+import {icons} from '@assets/index';
 
 function BoxHeader(props) {
     const classes = useStyles();
@@ -136,7 +137,7 @@ function BoxHeader(props) {
     const open = Boolean(anchorEl);
     const id = open ? 'simple-popover' : undefined;
     return (
-        <Box className={classes.rootBox} style={styleBox}>
+        <Box className={classes.rootBox} style={styleBox} flex={1}>
             <Grid
                 container
                 className={clsx({
@@ -256,8 +257,25 @@ function BoxHeader(props) {
                                             vertical: 'top',
                                             horizontal: 'right',
                                         }}
+                                        PaperProps={{
+                                            style: {
+                                                borderTopLeftRadius: 16,
+                                                borderTopRightRadius: 16,
+                                                borderBottomLeftRadius: 16,
+                                                borderBottomRightRadius: 16,
+                                            }
+                                        }}
                                     >
-                                        <List className={classes.listItem} style={{ height: 400 }}>
+                                        <List className={classes.listItem} >
+                                             <Box style={{
+                                                fontSize:20,
+                                                fontWeight: 600,
+                                                color: '#151515',
+                                                marginBottom: 12
+                                             }}>
+                                                Danh sách biểu mẫu
+                                            </Box>
+
                                             {_.isEmpty(dataTemplate) ? (
                                                 <Box className={classes.iconPopover}>
                                                     Không có dữ liệu
@@ -273,17 +291,22 @@ function BoxHeader(props) {
                                                             button
                                                             onClick={() => onCLickLink(item)}
                                                             className={classes.item}
+                                                            style={{
+                                                                padding: '12px 0',
+                                                                gap: '12px'
+                                                            }}
                                                         >
-                                                            <Box className={classes.iconPopover}>
+                                                            <Box className={classes.iconPopoverIcon}>
                                                                 <img
                                                                     className={classes.iconFilter}
-                                                                    src={item?.icon}
+                                                                    src={icons?.fileText}
                                                                 />
                                                             </Box>
                                                             <ListItemText
-                                                                className={classes.listText}
+                                                                className={classes.listText }
                                                                 id={labelId}
                                                                 primary={`${item?.text}`}
+                                                                style={{margin: 0}}
                                                             />
                                                         </ListItem>
                                                     );

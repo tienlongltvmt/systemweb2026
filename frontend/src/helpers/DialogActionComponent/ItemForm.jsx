@@ -25,7 +25,8 @@ const ItemForm = (props) => {
         checkBoxDepartment,
         getValues,
         searchKey,
-        isTextArea
+        isTextArea,
+        placeholder
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -177,9 +178,9 @@ const ItemForm = (props) => {
                 isTextArea ? (
                     <div className={classes.textAreaCustom}>
                         <TextareaAutosizeCustom
-                            title='Nội dung'
+                            title={title ? title : 'Nội dung'}
                             require={require}
-                            placeholder={'Nội dung'}
+                            placeholder={placeholder ? placeholder : 'Nội dung'}
                             control={control}
                             name='reason_validate'
                             error={_.get(errors, 'reason_validate', '')}

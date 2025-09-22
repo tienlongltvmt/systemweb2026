@@ -72,6 +72,7 @@ export default makeStyles((theme) => ({
     background: colors.white,
     border: `1px solid ${colors.otherBorderC1}`,
     display: 'flex',
+    marginBottom: 16,
     gap: 16,
     '& > img': {
       borderRadius: '50%',
@@ -166,7 +167,8 @@ export default makeStyles((theme) => ({
     alignItems: 'center',
     '& > img': {
       width: 24,
-      height: 24
+      height: 24,
+      borderRadius: '50%',
     },
     '& > p': {
       fontWeight: 500,
@@ -184,6 +186,50 @@ export default makeStyles((theme) => ({
     paddingTop: 16,
     borderTop: `1px solid ${colors.brandMainC100}`,
     marginTop: 16
+  },
+  statusRefuse: {
+    height: 33,
+    width: 73,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    background: colors.systemLightOrange,
+    color: colors.systemOrange,
+    fontWeight: 400,
+    fontSize: 14,
+    lineHeight: '150%'
+  },
+  statusApp: {
+    height: 33,
+    width: 84,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    background: '#C5FFE2',
+    color: '#007E0F',
+    fontWeight: 400,
+    fontSize: 14,
+    lineHeight: '150%'
+  },
+  statusDefault: {
+    height: 33,
+    width: 93,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 8,
+    background: colors.brandThirdC100,
+    color: colors.brandThirdC800,
+    fontWeight: 400,
+    fontSize: 14,
+    lineHeight: '150%'
+  },
+  errorTextReason: {
+    color: colors.redC1,
+  },
+  statusAppText: {
+    fontWeight: 400
   }
-
 }));

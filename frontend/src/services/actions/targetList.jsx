@@ -61,10 +61,10 @@ export const getTargetListFailed = (error) => ({
 });
 
 // Search Tree List
-export const getSearchTreeListAction = (error) => ({
+export const getSearchTreeListAction = (params) => ({
     type: targetListTypes.SEARCH_TARGET_TREE,
     payload: {
-        error,
+        params,
     },
 });
 export const getSearchTreeListActionSuccess = (params) => ({
@@ -81,10 +81,10 @@ export const getSearchTreeListActionFailed = (error) => ({
 });
 
 // ADD_TARGET_TREE
-export const addTargetTreeListAction = (error) => ({
+export const addTargetTreeListAction = (params) => ({
     type: targetListTypes.ADD_TARGET_TREE,
     payload: {
-        error,
+        params,
     },
 });
 export const addTargetTreeListActionSuccess = (params) => ({
@@ -101,10 +101,10 @@ export const addTargetTreeListActionFailed = (error) => ({
 });
 
 //APPLY_WITH_MONTH
-export const applyWithMonthAction = (error) => ({
+export const applyWithMonthAction = (params) => ({
     type: targetListTypes.APPLY_WITH_MONTH,
     payload: {
-        error,
+        params,
     },
 });
 export const applyWithMonthActionSuccess = (params) => ({
@@ -121,10 +121,10 @@ export const applyWithMonthActionFailed = (error) => ({
 });
 
 //ADD_TARGET_FOR_MONTH
-export const addTargetForMonthAction = (error) => ({
+export const addTargetForMonthAction = (params) => ({
     type: targetListTypes.ADD_TARGET_FOR_MONTH,
     payload: {
-        error,
+        params,
     },
 });
 export const addTargetForMonthActionSuccess = (params) => ({
@@ -141,10 +141,10 @@ export const addTargetForMonthActionFailed = (error) => ({
 });
 
 //SUBMIT_TARGET
-export const submitTargetAction = (error) => ({
+export const submitTargetAction = (params) => ({
     type: targetListTypes.SUBMIT_TARGET,
     payload: {
-        error,
+        params,
     },
 });
 export const submitTargetActionSuccess = (params) => ({
@@ -155,6 +155,113 @@ export const submitTargetActionSuccess = (params) => ({
 });
 export const submitTargetActionFailed = (error) => ({
     type: targetListTypes.SUBMIT_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//get detail
+export const getDetailTargetAction = (params) => ({
+    type: targetListTypes.GET_DETAIL_TARGET,
+    payload: {
+        params,
+    },
+});
+export const getDetailTargetActionSuccess = (params) => ({
+    type: targetListTypes.GET_DETAIL_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getDetailTargetActionFailed = (error) => ({
+    type: targetListTypes.GET_DETAIL_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//RequestTypesForObjective
+export const getRequestTypesForObjective = (params) => ({
+    type: targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE,
+    payload: {
+        params,
+    },
+});
+
+export const getRequestTypesForObjectiveSuccess = (params) => ({
+    type: targetListTypes.GET_REQUEST_TYPES_FOR_OBJECTTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getRequestTypesForObjectiveFalse = (error) => ({
+    type: targetListTypes.FETCH_REQUEST_TYPES_FOR_OBJECTTIVE_FALSE,
+    payload: {
+        error,
+    },
+});
+
+//get detail
+export const deleteTargetAction = (params) => ({
+    type: targetListTypes.DELETE_TARGET,
+    payload: {
+        params,
+    },
+});
+
+export const deleteTargetActionSuccess = (params) => ({
+    type: targetListTypes.DELETE_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deleteTargetActionFailed = (error) => ({
+    type: targetListTypes.DELETE_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//get CHILD TARGET
+export const getChildTargetAction = (params) => ({
+    type: targetListTypes.GET_CHILD_TARGET,
+    payload: {
+        params,
+    },
+});
+
+export const getChildTargetActionSuccess = (params) => ({
+    type: targetListTypes.GET_CHILD_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getChildTargetActionFailed = (error) => ({
+    type: targetListTypes.GET_CHILD_TARGET_FAILED,
+    payload: {
+        error,
+    },
+});
+
+// CREATE_OBJECTIVE
+export const createObjective = (params) => ({
+    type: targetListTypes.CREATE_OBJECTIVE,
+    payload: {
+        params,
+    },
+});
+
+export const createObjectiveSuccess = (params) => ({
+    type: targetListTypes.CREATE_OBJECTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const createObjectiveFalse = (error) => ({
+    type: targetListTypes.CREATE_OBJECTIVE_FALSE,
     payload: {
         error,
     },

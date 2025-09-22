@@ -38,7 +38,7 @@ export default makeStyles((theme) => ({
   },
 
   headerBox1: {
-    display: 'flex',
+    // display: 'flex',
     marginBottom: 24,
   },
 
@@ -49,7 +49,7 @@ export default makeStyles((theme) => ({
     // maxWidth: 108,
     width: '100%',
     lineHeight: '185%',
-    marginRight: '-610px',
+    // marginRight: '-610px',
   },
 
   /* ------- Grid khối trái ------- */

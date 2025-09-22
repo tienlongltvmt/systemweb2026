@@ -121,14 +121,16 @@ function SelectFieldSearch(props) {
             cursor: 'pointer',
             minHeight: 40,
             borderRadius: 8,
-            borderColor: isError ? colors.pink : '#E3E3E3 !important',
-            boxShadow: 'none !important',
-            '&:hover': {
-                border: '1px solid #B3CFE7',
-            },
-            '&:focus-within': {
-                borderColor: '#B3CFE7 !important',
-            },
+            border: `1px solid ${isError ? colors.pink : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+            boxShadow: 'none',
+            outline: 'none',
+            '&:focus': { outline: 'none', boxShadow: 'none' },
+            '&:focus-visible': { outline: 'none', boxShadow: 'none' },
+            '&:focus-within': { border: '1px solid #B3CFE7' },
+        }),
+        placeholder: (base) => ({
+            ...base,
+            color: '#7C8694 !important',
         }),
         valueContainer: (provided) => ({
             ...provided,
@@ -245,6 +247,15 @@ function SelectFieldSearch(props) {
                     // defaultMenuIsOpen={true}
                     // focus error
                     error={isError}
+                    theme={(theme) => ({
+                        ...theme,
+                        colors: {
+                            ...theme.colors,
+                            primary: '#B3CFE7',
+                            primary25: 'rgba(0,0,0,0.04)',
+                            primary50: 'rgba(0,0,0,0.08)'
+                        },
+                    })}
                 />
                 <FormHelperText className={classes.textErrorForm}>
                     {isError && t(error.message)}

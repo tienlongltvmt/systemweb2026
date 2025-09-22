@@ -38,6 +38,7 @@ import useStyles from './styles';
  * @param {string} props.appendPaperStyle - CSS class bổ sung cho paper
  * @param {string} props.nameDialog - Tên dialog
  * @param {string} props.paddingTitle - Padding của title
+ * @param {Object} props.titleStyle - Style động cho dialog-title
  */
 const CommonDialog = ({
   open = false,
@@ -51,6 +52,7 @@ const CommonDialog = ({
   actionsPadding = '0',
   nameDialog = '',
   paddingTitle = '',
+  titleStyle = {},
   primaryButton,
   secondaryButton,
   showCloseButton = true,
@@ -70,7 +72,7 @@ const CommonDialog = ({
     if (reason === 'escapeKeyDown' && disableEscapeKeyDown) {
       return;
     }
-    onClose?.(event, reason);
+    onClose?.();
   };
 
   const handlePrimaryClick = () => {
@@ -143,7 +145,7 @@ const CommonDialog = ({
           )}
           {
             title && (
-              <Typography className="dialog-title">{title}</Typography>
+              <Typography className="dialog-title" style={titleStyle}>{title}</Typography>
             )
           }
         </Box>
@@ -152,7 +154,7 @@ const CommonDialog = ({
           children
         ) : (
           <Box className={classes.messageContainer}>
-            <Typography className="dialog-title">{title}</Typography>
+            <Typography className="dialog-title" style={titleStyle}>{title}</Typography>
             {message && (
               <Typography className="dialog-message">{message}</Typography>
             )}

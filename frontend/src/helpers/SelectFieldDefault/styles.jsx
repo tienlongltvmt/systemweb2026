@@ -29,12 +29,12 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title: {
-        fontSize: 16,
+        fontSize: 14,
         color: '#151515',
         fontWeight: 500,
     },
     titleVertical: {
-        color: '#646464',
+        color: colors.brandMainC600, // #7C8694
         fontStyle: 'normal',
         fontFamily: 'Inter',
     },
