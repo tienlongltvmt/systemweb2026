@@ -75,7 +75,7 @@ export const columns = () => [
         render: (row) => {
             return (
                 <Box style={{ color: '#005FAF' }}>
-                    {row?.version ? row.version_code : ''}
+                    {row?.version_code}
                 </Box>
             );
         },
@@ -90,7 +90,7 @@ export const columns = () => [
         render: (row) => {
             return (
                 <Box style={{ color: '#005FAF' }}>
-                    {row?.version ? row.submission_code : ''}
+                    {row?.submission_code}
                 </Box>
             );
         },
@@ -99,18 +99,12 @@ export const columns = () => [
     {
         id: 4,
         title: 'Trạng thái',
-        key: 'state',
+        key: 'status',
         minWidth: 180,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            const codeStatusToNum = {
-                draft: '0',
-                pending: '1',
-                active: '2',
-                expire: '3',
-            };
-            return <BoxStatus status={codeStatusToNum[row?.state]} />;
+            return <BoxStatus status={row?.status} />;
         },
     },
 

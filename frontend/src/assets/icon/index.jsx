@@ -367,8 +367,10 @@ import addTag from '@assets/icon/addTag.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
 import bigNoti from '@assets/icon/big-noti.svg';
+import fileText from '@assets/icon/file-text.svg';
 
 const icons = {
+    fileText,
     deleteDisable,
     editDisable,
     DownloadMinimalistic,

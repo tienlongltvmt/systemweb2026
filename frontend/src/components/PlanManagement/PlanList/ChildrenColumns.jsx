@@ -7,9 +7,9 @@ export const getChildrenColumns = (renderMonthCell) => {
             id: 'c1',
             title: 'Đơn vị',
             key: 'department_id',
-            minWidth: 127,
-            align: 'center',
-            headerStyle: { textAlign: 'center' },
+            minWidth: 148,
+            align: 'left',
+            headerStyle: { textAlign: 'left' },
             render: (row) => (
                 <Typography>{row?.department_id ? row?.department_id : ''}</Typography>
             ),
@@ -18,11 +18,11 @@ export const getChildrenColumns = (renderMonthCell) => {
             id: 'c2',
             title: 'Mã mục tiêu',
             key: 'month_objective_code',
-            minWidth: 151,
+            minWidth: 160,
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>
+                <Typography style={{ color: '#151515' }}>
                     {row?.month_objective_code ?? ''}
                 </Typography>
             ),
@@ -31,11 +31,11 @@ export const getChildrenColumns = (renderMonthCell) => {
             id: 'c3',
             title: 'Mục tiêu tháng',
             key: 'monthly_goal',
-            minWidth: 295,
+            minWidth: 280,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>
+                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
                     {row?.monthly_goal ?? ''}
                 </Typography>
             ),
@@ -44,18 +44,18 @@ export const getChildrenColumns = (renderMonthCell) => {
             id: 'c4',
             title: 'Công việc',
             key: 'work',
-            minWidth: 150,
+            minWidth: 320,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>{row?.work ?? ''}</Typography>
+                <Typography style={{ color: '#151515' }}>{row?.work ?? ''}</Typography>
             ),
         },
         {
             id: 'c5',
             title: 'Hiệu lực',
             key: 'effect',
-            minWidth: 320,
+            minWidth: 220,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
@@ -66,7 +66,12 @@ export const getChildrenColumns = (renderMonthCell) => {
             id: 'c6',
             title: 'KPI theo mục tiêu',
             key: 'year_objective_name',
-            minWidth: 332,
+            minWidth: 250,
+            render: (row) => (
+                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                    {row?.year_objective_name ?? ''}
+                </Typography>
+            ),
         },
 
         {
