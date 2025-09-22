@@ -14,10 +14,11 @@ import {
     addTargetTreeListAction,
     applyWithMonthAction,
     deleteTargetAction,
+    getTargetMonth,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { DELETE_TYPE } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
 import Checkbox from '@newCommon/Checkbox';
 
 export default function NewAdditionList(props) {
@@ -27,6 +28,7 @@ export default function NewAdditionList(props) {
         onTargetClick,
         selectedTarget,
         getChildTarget,
+        componentType,
     } = props;
 
     const schema = Yup.object().shape({
@@ -75,7 +77,9 @@ export default function NewAdditionList(props) {
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
     const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
+    const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
+    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
 
     const handApplicableMonth = (itemId) => {
         handleClickTargetYear(itemId);
@@ -84,6 +88,9 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
+        console.log('setSelectedTargetYear, ', target);
+
+        setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         const targetWithInfo = {
             ...target,
@@ -164,17 +171,15 @@ export default function NewAdditionList(props) {
     };
 
     const onSubmitEdit = (values) => {
-        const { targetCode, targetName, targetId } = values;
+        const { targetName } = values;
         const params = {
             params: {
-                objective_year_id: targetId,
+                objective_year_id: isSelectedTargetYear.id,
                 data: {
-                    year_objective_code: targetCode,
                     year_objective_name: targetName,
                 },
             },
         };
-
         const callback = () => {
             getChildTarget(selectedTarget.id);
             setOpenEditTargetPopup();
@@ -221,13 +226,6 @@ export default function NewAdditionList(props) {
             .filter((month) => selectedMonths[month])
             .map((month) => String(month));
 
-        // Tạo dữ liệu tháng từ danh sách tháng được chọn
-        // const newMonthlyGoalsData = checkedMonths.map((month) => ({
-        //     id: month,
-        //     title: `Tháng ${month}`,
-        //     tasks: [], // Có thể thêm tasks sau này
-        // }));
-
         const params = {
             login: userInfo.login,
             params: {
@@ -236,7 +234,18 @@ export default function NewAdditionList(props) {
             },
         };
 
-        dispatch(applyWithMonthAction({ params, callback: setOpenApplyMonthPopup }));
+        const callback = () => {
+            setOpenApplyMonthPopup();
+            const params = {
+                login: userInfo.login,
+                params: {
+                    objective_year_id: isSelectedTargetYear.id,
+                },
+            };
+            dispatch(getTargetMonth(params));
+        };
+
+        dispatch(applyWithMonthAction({ params, callback }));
     };
 
     return (

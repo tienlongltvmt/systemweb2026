@@ -7,7 +7,7 @@ export const COMPONENT_TYPE = {
 };
 
 export const DELETE_TYPE = {
-    TARGET_NODE: 'kpi.objective',
-    TARGET_YEAR: 'kpi.objective.request.type.year',
-    TARGET_MONTH: 'kpi.objective.request.type.month.detail',
+    TARGET_NODE: 'kpi.objective.year.main',
+    TARGET_YEAR: 'kpi.objective.year.item',
+    TARGET_MONTH: 'kpi.objective.year.month.item',
 };

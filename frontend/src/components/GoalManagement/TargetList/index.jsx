@@ -23,6 +23,7 @@ import {
     deleteTargetAction,
     getDetailTargetAction,
     getTargetListAction,
+    getTargetMonth,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -96,7 +97,8 @@ export default function TargetList() {
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
-    const loading = useSelector((state) => state?.targetList?.status?.loading);
+    const loading = useSelector((state) => state?.targetList?.status?.isLoading);
+    const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
 
     const dispatch = useDispatch();
 
@@ -144,6 +146,14 @@ export default function TargetList() {
     };
 
     const handleTargetSubmenu = (item) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                objective_year_id: item?.id,
+            },
+        };
+        dispatch(getTargetMonth(params));
+
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
@@ -214,7 +224,7 @@ export default function TargetList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={loading} />
+            <LoadingHelper openDialog={loading || isLoadingClone} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}

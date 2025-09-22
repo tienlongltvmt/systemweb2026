@@ -288,3 +288,25 @@ export const getTargetMonthFalse = (error) => ({
         error,
     },
 });
+
+// get target month
+export const getCloneTarget = (params) => ({
+    type: targetListTypes.GET_CLONE_TARGET,
+    payload: {
+        params,
+    },
+});
+
+export const getCloneTargetSuccess = (params) => ({
+    type: targetListTypes.GET_CLONE_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getCloneTargetFalse = (error) => ({
+    type: targetListTypes.GET_CLONE_TARGET_FALSE,
+    payload: {
+        error,
+    },
+});

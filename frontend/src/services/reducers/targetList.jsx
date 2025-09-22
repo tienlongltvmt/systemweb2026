@@ -13,13 +13,15 @@ const initialState = {
     detailData: [],
     listMissionFunction: [],
     childData: [],
-    targetId: null,
+    targetObjectCaseAdd: null,
     targetMonthList: [],
+    cloneData: {},
 };
 const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
     isLoadingChild: false,
+    isLoadingClone: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -123,7 +125,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                detailData: action.payload.params.DATA.records,
+                detailData: action.payload.params.DATA,
             };
         }
 
@@ -210,7 +212,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                targetId: action.payload.params.DATA,
+                targetObjectCaseAdd: action.payload.params.DATA.record,
             };
         }
         case targetListTypes.CREATE_OBJECTIVE_FALSE: {
@@ -219,7 +221,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
-                targetId: null,
+                targetObjectCaseAdd: null,
             };
         }
 
@@ -234,12 +236,18 @@ const reducer = (state = initialState, action) => {
             };
         }
         case targetListTypes.GET_TARGET_MONTH_SUCCESS: {
-            console.log('GET_TARGET_MONTH_SUCCESS reducer, ', action.payload.params.DATA);
-
+            const newData = action.payload.params.DATA.objective_months;
+            const result = Array.from({ length: 12 }, (_, i) => {
+                const month = i + 1; // tháng từ 1 đến 12
+                return {
+                    month,
+                    detailMonth: newData[month] || [],
+                };
+            });
             return {
                 ...state,
                 status: statusDefault,
-                targetMonthList: action.payload.params.DATA.objective_month_ids,
+                targetMonthList: result,
             };
         }
         case targetListTypes.GET_TARGET_MONTH_FALSE: {
@@ -247,6 +255,39 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 errors: error,
+                status: statusDefault,
+            };
+        }
+
+        // get clone data
+        case targetListTypes.GET_CLONE_TARGET: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+        case targetListTypes.GET_CLONE_TARGET_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                cloneData: action.payload.params.DATA,
+            };
+        }
+        case targetListTypes.GET_CLONE_TARGET_FALSE: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case 'RESET': {
+            return {
+                state: initialState,
                 status: statusDefault,
             };
         }

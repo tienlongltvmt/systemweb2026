@@ -29,6 +29,8 @@ import {
     createObjectiveFalse,
     getTargetMonthFalse,
     getTargetMonthSuccess,
+    getCloneTargetFalse,
+    getCloneTargetSuccess,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -45,6 +47,7 @@ import {
     getChildTargetApi,
     createObjectiveApi,
     getTargetMonthApi,
+    getCloneTargetApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -61,6 +64,7 @@ import {
     GET_CHILD_TARGET,
     CREATE_OBJECTIVE,
     GET_TARGET_MONTH,
+    GET_CLONE_TARGET,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -223,13 +227,16 @@ function* actionApplyWithMonth(action) {
 //ADD_TARGET_FOR_MONTH
 function* actionAddTargetForMonth(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(addTargetForMonthApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                toastSuccess('Thêm mới mục tiêu tháng thành công!');
                 yield put(addTargetForMonthActionSuccess(data.result));
             } else {
+                toastSuccess('Thêm mới mục tiêu tháng thất bại!');
                 yield put(addTargetForMonthActionFailed(data.result));
                 yield put(fetchError(data.result));
             }
@@ -323,8 +330,6 @@ function* actionGetChildTarget(action) {
 function* actionGetTargetMonth(action) {
     try {
         const { params } = action.payload;
-        console.log('params, ', params);
-
         const response = yield call(getTargetMonthApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -332,6 +337,28 @@ function* actionGetTargetMonth(action) {
                 yield put(getTargetMonthSuccess(data.result));
             } else {
                 yield put(getTargetMonthFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//get Get Clone
+function* actionGetCloneTarget(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        console.log('params, ', params);
+        console.log('callback, ', callback);
+        const response = yield call(getCloneTargetApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                yield put(getCloneTargetSuccess(data.result));
+            } else {
+                yield put(getCloneTargetFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -355,4 +382,5 @@ export function* watchTargetList() {
     yield takeLatest(GET_CHILD_TARGET, actionGetChildTarget);
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
     yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
+    yield takeLatest(GET_CLONE_TARGET, actionGetCloneTarget);
 }

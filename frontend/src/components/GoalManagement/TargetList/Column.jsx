@@ -1,14 +1,15 @@
 import React from 'react';
-
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
-
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { getDetailTargetAction } from '@services/actions/targetList';
+import { getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
 
 export const columns = (clickDeleteButton) => [
     {
@@ -20,6 +21,7 @@ export const columns = (clickDeleteButton) => [
         render: (row) => {
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
+            const history = useHistory();
 
             const getDetailTargetList = (id) => {
                 const params = {
@@ -29,8 +31,24 @@ export const columns = (clickDeleteButton) => [
                 dispatch(getDetailTargetAction(params));
             };
 
+            const cloneTarget = (id) => {
+                const params = {
+                    login: userInfo.login,
+                    id,
+                };
+                const callback = () => {
+                    history.push({
+                        pathname: PATH_ROUTE.createTarget,
+                        state: {
+                            componentType: COMPONENT_TYPE.COPPY,
+                        },
+                    });
+                };
+                dispatch(getCloneTarget({ params, callback }));
+            };
+
             const handleCloneTarget = (event) => {
-                getDetailTargetList(event.id);
+                cloneTarget(event.id);
             };
 
             const handleEditTarget = (event) => {
@@ -38,8 +56,6 @@ export const columns = (clickDeleteButton) => [
             };
 
             const handleDeleteTarget = (event) => {
-                console.log('event, ', clickDeleteButton);
-
                 clickDeleteButton(event.id);
             };
 

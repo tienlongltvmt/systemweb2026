@@ -14,6 +14,7 @@ import {
     API_GET_CHILD_TARGET,
     API_CREATE_OBJECTIVE,
     API_GET_TARGET_MONTH,
+    API_GET_CLONE_TARGET,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -72,4 +73,9 @@ export const createObjectiveApi = (data) => {
 //GET TARGET MONTH
 export const getTargetMonthApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_TARGET_MONTH, data);
+};
+
+//API_GET_CLONE_TARGET
+export const getCloneTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_CLONE_TARGET, data);
 };

@@ -38,7 +38,7 @@ export default function CreateTarget() {
         activeFromTargetCode,
         componentType,
         yearlyGoal,
-        dataTargetSubmenu,
+        // dataTargetSubmenu,
     } = location?.state;
 
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
@@ -48,11 +48,10 @@ export default function CreateTarget() {
     const [selectedMonthItem, setSelectedMonthItem] = useState(null);
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
 
-    // State để track item được chọn từ TaskList
-    // const [selectedTaskItem, setSelectedTaskItem] = useState(null);
-
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
-    const targetId = useSelector((state) => state.targetList?.targetId);
+    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+    const detailData = useSelector((state) => state?.targetList?.detailData);
+    const cloneData = useSelector((state) => state?.targetList?.cloneData);
 
     // Form for edit target modal
     const {
@@ -69,27 +68,24 @@ export default function CreateTarget() {
 
     // Get list chức năng nhiệm vụ
     useEffect(() => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    keyword: '',
-                },
-            },
-        };
-        dispatch(getRequestTypesForObjective(params));
+        handleSearchFunction();
     }, []);
+
+    //
 
     // Set Breadcrumb
     useEffect(() => {
         // Set breadcrumb for news list page
-        dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/home-page' },
-            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
-            { label: 'Khai báo', path: PATH_ROUTE.createTarget }
-        ]));
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+                { label: 'Khai báo', path: PATH_ROUTE.createTarget },
+            ])
+        );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET' });
         };
     }, []);
 
@@ -127,23 +123,15 @@ export default function CreateTarget() {
         console.log('CreateTarget received search params:', searchParams);
     };
 
-    // Handler để xử lý khi chọn item từ TaskList
-    // const handleTaskItemSelect = (itemId, itemData) => {
-    //     console.log('CreateTarget - Task item selected:', itemId, itemData);
-    //     setSelectedTaskItem(itemData);
-    // };
-
     // Áp dụng tháng
     const handleClickTargetYear = (id) => {
-        console.log('CreateTarget - Apply month:', id);
         setSelectedTargetId(id);
         setOpenApplicableMonthModal(!openApplicableMonthModal);
     };
 
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
-        console.log('target, ', target);
-
+        setSelectedTargetId(target.id);
         if (target.isExistingTarget) {
             const params = {
                 login: userInfo.login,
@@ -157,8 +145,6 @@ export default function CreateTarget() {
 
     // Handler để mở modal thêm mới mục tiêu tháng
     const handleCreateNewTask = (item) => {
-        console.log('item, ', item);
-
         setSelectedMonthItem(item);
         setOpenCreateNewTaskModal(true);
     };
@@ -175,41 +161,29 @@ export default function CreateTarget() {
         const sanitizedGoals = newMonthGoals
             .map((g) => (g || '').trim())
             .filter((g) => g.length > 0);
-        console.log('CreateTarget - Confirm new month goals:', {
-            monthId: selectedMonthItem,
-            goals: sanitizedGoals,
-        });
 
-        console.log('sanitizedGoals, ', sanitizedGoals);
-
-        sanitizedGoals.forEach((element) => {});
-
-        // TODO: Append to monthlyGoalsData[selectedMonthItem] tasks, or call API
-        // Không đóng modal để tiếp tục chỉnh sửa nếu cần
         const params = {
             login: userInfo.login,
             params: {
-                detail_id: false,
-                data: [
-                    {
-                        month_objective_code: 'muc tieu thang cua muc tieu thang 2-  5',
-                        month_objective_name: 'muc tieu thang cua muc tieu thang 2-nam 5',
-                        kpi_objective_request_type_month_id: selectedMonthItem.id,
-                        month: selectedMonthItem.month,
-                        year: selectedMonthItem.year,
-                    },
-                    {
-                        month_objective_code: 'muc tieu thang cua muc tieu thang 2-  6',
-                        month_objective_name: 'muc tieu thang cua muc tieu thang 2-nam 6',
-                        kpi_objective_request_type_month_id: selectedMonthItem.id,
-                        month: selectedMonthItem.month,
-                        year: selectedMonthItem.year,
-                    },
-                ],
+                item_id: false,
+                data: {
+                    month: String(selectedMonthItem.month),
+                    objective_year_id: selectedTargetId,
+                    name_list: sanitizedGoals,
+                },
             },
         };
-        const callback = () => {};
-        // dispatch(addTargetForMonthAction({ params, callback }));
+        const callback = () => {
+            handleCloseCreateNewTaskModal();
+            const params = {
+                login: userInfo.login,
+                params: {
+                    objective_year_id: selectedTargetId,
+                },
+            };
+            dispatch(getTargetMonth(params));
+        };
+        dispatch(addTargetForMonthAction({ params, callback }));
     };
 
     // Handlers for dynamic goal inputs in create-new-task modal
@@ -233,18 +207,17 @@ export default function CreateTarget() {
         console.log('CreateTarget - Search target yearly:', searchValue);
     };
 
-    // Handlers cho modal
-    const handleCloseApplicableMonthModal = () => {
-        setOpenApplicableMonthModal(!openApplicableMonthModal);
-        setSelectedTargetId(null);
+    const renderTitle = () => {
+        if (componentType === COMPONENT_TYPE.CREATE) return 'Khai báo mục tiêu';
+        if (componentType === COMPONENT_TYPE.DETAIL)
+            return `Mục tiêu năm ${detailData?.year || ''}`;
+        if (componentType === COMPONENT_TYPE.COPPY) return `Mục tiêu năm ${cloneData?.year || ''}`;
     };
 
     return (
         <MainLayout>
             <Box style={{ marginBottom: '22px' }}>
-                <h1 className='page-title'>
-                    {targetIdFromState ? 'Mục tiêu năm 2025' : 'Khai báo mục tiêu'}
-                </h1>
+                <h1 className='page-title'>{renderTitle()}</h1>
 
                 {targetIdFromState && <BoxStatus status={'0'} />}
             </Box>
@@ -254,6 +227,7 @@ export default function CreateTarget() {
                 isDetail={targetIdFromState}
                 yearlyGoal={yearlyGoal}
                 onSearch={handleFilterSearch}
+                componentType={componentType}
                 disabled={componentType === COMPONENT_TYPE.CREATE}
             />
 
@@ -268,7 +242,7 @@ export default function CreateTarget() {
                 // onTaskItemSelect={handleTaskItemSelect}
                 // selectedTaskItem={selectedTaskItem}
                 componentType={componentType}
-                dataTargetSubmenu={dataTargetSubmenu}
+                // dataTargetSubmenu={dataTargetSubmenu}
             />
 
             {/* Popup thêm mới mục tiêu tháng */}
@@ -314,7 +288,7 @@ export default function CreateTarget() {
                                 alignItems='center'
                                 style={{ gap: 8, marginBottom: 12 }}
                             >
-                                <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
+                                {/* <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
                                     <Box style={{ width: '200px' }}>
                                         <InputSearchComponent
                                             value={goal}
@@ -336,6 +310,16 @@ export default function CreateTarget() {
                                             style={{ height: 40 }}
                                         />
                                     </Box>
+                                </Box> */}
+                                <Box style={{ flex: 1 }}>
+                                    <InputSearchComponent
+                                        value={goal}
+                                        setValue={(val) => handleChangeGoalInput(index, val)}
+                                        placeholder={'Nhập mục tiêu'}
+                                        isNoLabel
+                                        showSearchIcon={false}
+                                        style={{ height: 40 }}
+                                    />
                                 </Box>
 
                                 {index > 0 && (

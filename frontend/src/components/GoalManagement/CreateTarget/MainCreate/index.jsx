@@ -8,6 +8,7 @@ import TaskList from './TaskList';
 import AddNewTarget from './AddNewTarget';
 import NewAdditionList from './NewAdditionList';
 import InputSearchComponent from '@commons/InputSearchComponent';
+import { useHistory } from 'react-router-dom';
 
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
@@ -17,6 +18,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
 import { getUserInfoAruze } from '@commons/storage';
 import { getChildTargetAction } from '@services/actions/targetList';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function MainCreate(props) {
     const {
@@ -30,7 +32,7 @@ export default function MainCreate(props) {
         // onTaskItemSelect,
         // selectedTaskItem,
         componentType,
-        dataTargetSubmenu,
+        // dataTargetSubmenu,
     } = props;
 
     const {
@@ -42,6 +44,7 @@ export default function MainCreate(props) {
     });
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
+    const history = useHistory();
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
@@ -53,7 +56,7 @@ export default function MainCreate(props) {
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
-    const targetId = useSelector((state) => state.targetList?.targetId);
+    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
 
     const handleSearch = () => {
         onSearchFunction?.(searchValue);
@@ -74,23 +77,28 @@ export default function MainCreate(props) {
     };
 
     const getChildTarget = (subItemId) => {
+        console.log('detailData, ', detailData);
+
         const params = {
             login: userInfo.login,
             params: {
                 type_id: subItemId,
-                objective_id: componentType === COMPONENT_TYPE.CREATE ? targetId : detailData?.id,
+                objective_id:
+                    componentType === COMPONENT_TYPE.CREATE
+                        ? targetObjectCaseAdd.id
+                        : detailData?.id,
             },
         };
         dispatch(getChildTargetAction(params));
     };
 
-    console.log('dataTargetSubmenu:', dataTargetSubmenu);
+    // console.log('dataTargetSubmenu:', dataTargetSubmenu);
 
-    useEffect(() => {
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
-            setSelectedTaskItem(dataTargetSubmenu);
-        }
-    }, [dataTargetSubmenu]);
+    // useEffect(() => {
+    //     if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+    //         setSelectedTaskItem(dataTargetSubmenu);
+    //     }
+    // }, [dataTargetSubmenu]);
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
@@ -116,6 +124,12 @@ export default function MainCreate(props) {
 
     const handSave = () => {
         console.log('handSave');
+    };
+
+    const handleClose = () => {
+        history.push({
+            pathname: PATH_ROUTE.targetList,
+        });
     };
 
     return (
@@ -175,24 +189,28 @@ export default function MainCreate(props) {
 
                             <NewAdditionList
                                 handleClickTargetYear={handleClickTargetYear}
+                                componentType={componentType}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
                             />
                         </Box>
-
                         {targetMonthList?.length > 0 && (
                             <Box className='monthly-goals'>
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
-                                        const { year, month } = item;
+                                        const { month } = item;
+                                        const yearByDetail =
+                                            componentType === COMPONENT_TYPE.CREATE
+                                                ? targetObjectCaseAdd.year
+                                                : detailData.year;
                                         const now = new Date();
                                         const currentMonth = now.getMonth(); // 0-based
                                         const currentYear = now.getFullYear();
                                         const isPast =
-                                            Number(year) < currentYear ||
-                                            (Number(year) === currentYear &&
+                                            Number(yearByDetail) < currentYear ||
+                                            (Number(yearByDetail) === currentYear &&
                                                 Number(month) - 1 < currentMonth);
 
                                         const disabled = isPast;
@@ -231,7 +249,7 @@ export default function MainCreate(props) {
                                                     </Button>
                                                 </Box>
 
-                                                {item?.detail_ids?.length ? (
+                                                {item?.detailMonth?.length ? (
                                                     <Box
                                                         className='tasks'
                                                         display={'flex'}
@@ -242,7 +260,7 @@ export default function MainCreate(props) {
                                                             overflowY: 'auto',
                                                         }}
                                                     >
-                                                        {item?.detail_ids?.map((task) => (
+                                                        {item?.detailMonth?.map((task) => (
                                                             <Box
                                                                 className='task-item'
                                                                 key={task.id}
@@ -314,6 +332,7 @@ export default function MainCreate(props) {
                                     minWidth: 'unset',
                                     textTransform: 'capitalize',
                                 }}
+                                onClick={handleClose}
                             >
                                 Đóng
                             </Button>
@@ -321,7 +340,9 @@ export default function MainCreate(props) {
                     )}
 
                     {/* Tạo mới */}
-                    {['CREATE', 'EDIT', 'COPPY'].includes(componentType) && (
+                    {[COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.COPPY].includes(
+                        componentType
+                    ) && (
                         <Box className='footer-right'>
                             <Button
                                 onClick={handCancel}
