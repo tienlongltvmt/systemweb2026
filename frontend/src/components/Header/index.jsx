@@ -379,7 +379,6 @@ function Header(props) {
     const isIpad = isIpadPortrait || isIpadLandscape;
 
    const [padding, setPadding] = React.useState({});
-
     React.useEffect(() => {
     switch (location.pathname) {
         case '/home-page':
@@ -387,6 +386,9 @@ function Header(props) {
             break;
         case '/news':
             setPadding({ padding: isIpad ? '0px 24px' : '0px 180px 0 150px' });
+            break;
+        case '/request/new-cms':
+            setPadding({ padding: isIpad ? '0px 24px' : '0px 55px' });
             break;
         default:
             setPadding({});
