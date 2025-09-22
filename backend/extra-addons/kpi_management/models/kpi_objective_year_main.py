@@ -134,7 +134,7 @@ class KpiObjectiveYearMain(models.Model):
             'kpi.objective.year.item'].search([('type_id', '=', type_id),
                                                ('kpi_objective_year_main_id',
                                                 '=',
-                                                objective_id)], limit=1)
+                                                objective_id)])
         data = []
 
         for item in objective_year_items:
