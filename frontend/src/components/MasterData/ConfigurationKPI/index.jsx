@@ -150,7 +150,7 @@ const ConfigurationKPI = props => {
     }, []);
 
     const onChangeSearch = ({ fieldName, inputValue }) => {
-        // fetchSelectList(fieldName, inputValue);
+
     };
 
     // fetch data

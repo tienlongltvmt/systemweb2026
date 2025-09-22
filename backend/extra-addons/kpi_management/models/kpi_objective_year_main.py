@@ -134,7 +134,7 @@ class KpiObjectiveYearMain(models.Model):
             'kpi.objective.year.item'].search([('type_id', '=', type_id),
                                                ('kpi_objective_year_main_id',
                                                 '=',
-                                                objective_id)], limit=1)
+                                                objective_id)])
         data = []
 
         for item in objective_year_items:
@@ -173,8 +173,11 @@ class KpiObjectiveYearMain(models.Model):
                 raise ValidationError('Bản ghi không tồn tại!')
             if not objective_year_item.check_editable():
                 raise ValidationError('Không thể chỉnh sửa bản ghi này!')
-            self._validate_kpi_objective_year_item_record(data)
-            objective_year_item.write(data)
+            objective_year_name = data.get('year_objective_name', False)
+            if not objective_year_name:
+                raise ValidationError('Thiếu dữ liệu tên!')
+            objective_year_item.write(
+                {'year_objective_name': objective_year_name})
         else:
             self._validate_kpi_objective_year_item_record(data)
             objective_year_main = self.search(

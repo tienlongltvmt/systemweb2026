@@ -314,7 +314,7 @@ const OtherInformation = ({
 
     return (
         <Box mt={5}>
-            <Typography
+            {/* <Typography
                 style={{
                     fontWeight: '600',
                     fontSize: '20px',
@@ -324,7 +324,7 @@ const OtherInformation = ({
                 }}
             >
                 {t('thong_tin_khac')}
-            </Typography>
+            </Typography> */}
 
             {/* trinh_ho */}
             <Box className={classes.columnItem}>
