@@ -110,9 +110,19 @@ import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 import TargetList from '@components/GoalManagement/TargetList';
 import CreateTarget from '@components/GoalManagement/CreateTarget';
+import PlanConfig from '@components/PlanManagement/PlanList';
+
 
 
 export const ADMIN_ROUTES = [
+    {
+        id: 1002,
+        pathRoute: PATH_ROUTE.planConfig,
+        name: 'Kế hoạch công việc',
+        exact: true,
+        module: 'admin',
+        component: PlanConfig,
+    },
     {
         id: 1000,
         pathRoute: PATH_ROUTE.targetList,

@@ -70,17 +70,30 @@ export default makeStyles((theme) => ({
         margin: 'auto',
     },
     listItem: {
-        padding: '24px 16px',
-        borderRadius: 6,
+        padding: '20px',
+        borderRadius: 16,
     },
     item: {
-        height: 50,
+        // height: 50,
         color: '#26200C',
         '& img': {
-            marginRight: 8,
-            width: 14,
-            height: 12,
+            // marginRight: 8,
+            // width: 14,
+            // height: 12,
         },
+        '&:hover': {
+            background: 'transparent',
+            color: '#005FAF'
+        }
+    },
+    iconPopoverIcon: {
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 44,
+        height: 44,
+        borderRadius: '50%',
+        background: '#F2F6FA',
     },
     boxLinkHelper: {
         display: 'flex',
