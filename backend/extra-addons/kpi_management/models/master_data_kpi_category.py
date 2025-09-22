@@ -4,28 +4,25 @@ from odoo import fields, models, api
 from odoo.exceptions import ValidationError
 
 
-class KPIMasterDataCategory(models.Model):
-    _name = 'kpi.masterdata.category'
+class MasterDataKpiCategory(models.Model):
+    _name = 'master.data.kpi.category'
     _rec_name = 'name'
     _description = 'KPI Category'
-    _inherit = ['mail.thread', 'kpi.masterdata.base']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
-    code = fields.Char('Code', tracking=True, required=True)
-    name = fields.Char('Name', tracking=True, required=True)
-    kpi_ids = fields.One2many('kpi.masterdata.kpi', 'kpi_category_id')
+    code = fields.Char('Code', tracking=True)
+    name = fields.Char('Name', tracking=True)
+    kpi_ids = fields.One2many('master.data.kpi', 'kpi_category_id')
 
     @api.constrains('code')
     def _check_unique_code(self):
         for rec in self:
-            exist_records_count = self.search_count(
-                [('code', '=', rec.code), ('id', '!=', rec.id),
-                 ('active', 'in', [True, False])])
+            exist_records_count = self.env['master.data.kpi.category'].search_count([('code', '=', rec.code), ('id', '!=', rec.id), ('active', 'in', [True, False])])
             if exist_records_count > 0:
                 raise ValidationError('Mã nhóm KPI đã tồn tại')
 
     def _get_published_model_action(self):
-        published_model_action = super(KPIMasterDataCategory,
-                                       self)._get_published_model_action()
+        published_model_action = super(MasterDataKpiCategory, self)._get_published_model_action()
         published_model_action.extend([
             'get_kpi_category_list_data',
             'create_kpi_category',
@@ -36,34 +33,25 @@ class KPIMasterDataCategory(models.Model):
         return published_model_action
 
     def _get_model_action_permissions(self):
-        published_action_permissions = super(KPIMasterDataCategory,
-                                             self)._get_model_action_permissions()
+        published_action_permissions = super(MasterDataKpiCategory, self)._get_model_action_permissions()
         published_action_permissions.update({
-            'get_kpi_category_list_data': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'create_kpi_category': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'update_kpi_category': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'batch_update_status': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'delete_kpi_category': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+            'get_kpi_category_list_data': ['kpi_management.res_permissions_kpi_user',
+                                           'kpi_management.res_permissions_kpi_setting'],
+            'create_kpi_category': ['kpi_management.res_permissions_kpi_setting'],
+            'update_kpi_category': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
+            'delete_kpi_category': ['kpi_management.res_permissions_kpi_setting'],
 
         })
         return published_action_permissions
 
-    def get_kpi_category_list_data(self, filter_conditions, limit=20, page=1,
-                                   sort='name asc'):
+    def get_kpi_category_list_data(self, filter_conditions, limit=20, page=1, sort='name asc'):
         keyword = filter_conditions.get('keyword', False)
         domain = self._prepare_base_domain(filter_conditions)
         if keyword:
-            domain.extend(['|', ('name', 'ilike', keyword.strip()),
-                           ('code', 'ilike', keyword.strip())])
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
         offset = limit * (page - 1)
-        category_list = self.search(domain, offset=offset, limit=limit,
-                                    order=sort)
+        category_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
         data = []
         for category in category_list:
@@ -86,16 +74,14 @@ class KPIMasterDataCategory(models.Model):
         if not obj['code']:
             raise ValidationError('Vui lòng nhập mã nhóm KPI!')
         if not obj['valid_from'] or not obj['valid_to']:
-            raise ValidationError(
-                'Vui lòng nhập thời gian hiệu lực của nhóm KPI!')
+            raise ValidationError('Vui lòng nhập thời gian hiệu lực của nhóm KPI!')
 
     def create_kpi_category(self, data):
         name = data.get('name', False)
         code = data.get('code', False)
         valid_from = data.get('valid_from', False)
         valid_to = data.get('valid_to', False)
-        vals = {'name': name, 'code': code, 'valid_from': valid_from,
-                'valid_to': valid_to}
+        vals = {'name': name, 'code': code, 'valid_from': valid_from, 'valid_to': valid_to}
         self._validate_record(vals)
         category = self.create(vals)
         return category.id
@@ -103,33 +89,28 @@ class KPIMasterDataCategory(models.Model):
     def update_kpi_category(self, id, data):
         record = self.search([('id', '=', id), ('active', 'in', [True, False])])
         if not record:
-            raise ValidationError(
-                'Không tồn tại nhóm KPI có id ' + str(id) + '!')
+            raise ValidationError('Không tồn tại nhóm KPI có id ' + str(id) + '!')
         name = data.get('name', record.name)
         code = data.get('code', record.code)
         valid_from = data.get('valid_from', record.valid_from)
         valid_to = data.get('valid_to', record.valid_to)
         active = data.get('active', record.active)
-        vals = {'name': name, 'code': code, 'valid_from': valid_from,
-                'valid_to': valid_to, 'active': active}
+        vals = {'name': name, 'code': code, 'valid_from': valid_from, 'valid_to': valid_to, 'active': active}
         self._validate_record(vals)
         record.write(vals)
         return id
 
     def delete_kpi_category(self, ids):
-        records = self.search(
-            [('id', 'in', ids), ('active', 'in', [True, False])])
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:
             raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
 
         if len(ids) != len(records.ids):
             raise ValidationError(
-                'Không tồn tại các nhóm KPI có id ' + str(
-                    [item for item in ids if item not in records.ids]) + '!')
+                'Không tồn tại các nhóm KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
         for record in records:
             if len(record.kpi_ids) > 0:
-                raise ValidationError(
-                    'Không thể xóa nhóm KPI do vẫn đang được sử dụng ở KPI!')
+                raise ValidationError('Không thể xóa nhóm KPI do vẫn đang được sử dụng ở KPI!')
             else:
                 record.unlink()
         return ids
