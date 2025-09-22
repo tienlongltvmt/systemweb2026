@@ -10,7 +10,8 @@ export default function MainLayout(props) {
         onClickSave,
         children,
         isLoading = false,
-        showFooter = false
+        showFooter = false,
+        footerRef = null
     } = props;
     
     // Sử dụng Redux state để track menu status (giống như trang news)
@@ -51,6 +52,7 @@ export default function MainLayout(props) {
             
             {showFooter && (
                 <Box 
+                    ref={footerRef}
                     className='wrap-footer'
                     style={{ 
                         width: open && isTablet ? '100vw' : 'unset' 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -32,6 +32,7 @@ export default function MainCreate(props) {
         onTaskItemSelect,
         selectedTaskItem,
         componentType,
+        filterVersionsRef,
     } = props;
 
     const {
@@ -52,6 +53,9 @@ export default function MainCreate(props) {
     const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
+
+    // Ref để đo chiều cao zone-bottom thực tế
+    const zoneBottomRef = useRef(null);
 
     const handleSearch = () => {
         onSearchFunction?.(searchValue);
@@ -142,6 +146,8 @@ export default function MainCreate(props) {
                             <TaskList
                                 dataSrc={listMissionFunction}
                                 onSubItemClick={handleSubItemClick}
+                                footerRef={zoneBottomRef}
+                                filterVersionsRef={filterVersionsRef}
                             />
                         </Box>
                     </Box>
@@ -284,7 +290,7 @@ export default function MainCreate(props) {
                     </Box>
                 </Box>
 
-                <Box className='zone-bottom'>
+                <Box ref={zoneBottomRef} className='zone-bottom'>
                     {/* Trường hợp chi tiết */}
                     {componentType === COMPONENT_TYPE.DETAIL && (
                         <Box className='footer-right'>

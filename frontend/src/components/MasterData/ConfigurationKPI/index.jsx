@@ -91,13 +91,13 @@ const ConfigurationKPI = props => {
 
     const fetchConfig = {
         kpi_unit: {
-            key: 'master.data.kpi.uom',
+            key: 'kpi.masterdata.uom',
             method: 'get_kpi_uom_list_data',
             setData: setKpiUomDataList,
             type: 'uom',
         },
         kpi_category: {
-            key: 'master.data.kpi.category',
+            key: 'kpi.masterdata.category',
             method: 'get_kpi_category_list_data',
             setData: setKpiCategoryDataList,
             type: 'category',
@@ -124,7 +124,6 @@ const ConfigurationKPI = props => {
                 data: {
                     login: userInfo?.login,
                     params: {
-                        limit: 10,
                         page: 1,
                         filter_conditions:{
                             keyword,
@@ -151,7 +150,7 @@ const ConfigurationKPI = props => {
     }, []);
 
     const onChangeSearch = ({ fieldName, inputValue }) => {
-        fetchSelectList(fieldName, inputValue);
+        // fetchSelectList(fieldName, inputValue);
     };
 
     // fetch data
@@ -169,7 +168,7 @@ const ConfigurationKPI = props => {
                         }
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi',
                 method: 'get_kpi_list_data',
             };
 
