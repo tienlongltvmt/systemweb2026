@@ -4,18 +4,20 @@ from odoo import fields, models
 from odoo.exceptions import ValidationError
 
 
-class KPIMasterDataUom(models.Model):
-    _name = 'kpi.masterdata.uom'
+class MasterDataKpiUom(models.Model):
+    _name = 'master.data.kpi.uom'
     _rec_name = 'name'
     _description = 'KPI Unit of Measurement'
-    _inherit = ['mail.thread', 'kpi.masterdata.base']
+    _inherit = ['mail.thread', 'master.data.kpi.base']
 
-    name = fields.Char('Name', tracking=True, required=True)
-    kpi_ids = fields.One2many('kpi.masterdata.kpi', 'kpi_unit_id')
+    name = fields.Char('Name', tracking=True)
+    valid_from = fields.Date('Valid From', tracking=True)
+    valid_to = fields.Date('Valid To', tracking=True)
+    active = fields.Boolean(default=True, index=True, tracking=True)
+    kpi_ids = fields.One2many('master.data.kpi', 'kpi_unit_id')
 
     def _get_published_model_action(self):
-        published_model_action = super(KPIMasterDataUom,
-                                       self)._get_published_model_action()
+        published_model_action = super(MasterDataKpiUom, self)._get_published_model_action()
         published_model_action.extend([
             'get_kpi_uom_list_data',
             'create_kpi_uom',
@@ -26,22 +28,19 @@ class KPIMasterDataUom(models.Model):
         return published_model_action
 
     def _get_model_action_permissions(self):
-        published_action_permissions = super(KPIMasterDataUom,
-                                             self)._get_model_action_permissions()
+        published_action_permissions = super(MasterDataKpiUom, self)._get_model_action_permissions()
         published_action_permissions.update({
-            'get_kpi_uom_list_data': ['kpi_management.res_permissions_kpi_masterdata_user',
-                                      'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'create_kpi_uom': ['kpi_management.res_permissions_kpi_masterdata_setting'],
-            'update_kpi_uom': ['kpi_management.res_permissions_kpi_masterdata_setting'],
-            'batch_update_status': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'delete_kpi_uom': ['kpi_management.res_permissions_kpi_masterdata_setting'],
+            'get_kpi_uom_list_data': ['kpi_management.res_permissions_kpi_user',
+                                      'kpi_management.res_permissions_kpi_setting'],
+            'create_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
+            'update_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
+            'batch_update_status': ['kpi_management.res_permissions_kpi_setting'],
+            'delete_kpi_uom': ['kpi_management.res_permissions_kpi_setting'],
 
         })
         return published_action_permissions
 
-    def get_kpi_uom_list_data(self, filter_conditions, limit=20, page=1,
-                              sort='name asc'):
+    def get_kpi_uom_list_data(self, filter_conditions, limit=20, page=1, sort='name asc'):
         keyword = filter_conditions.get('keyword', False)
         domain = self._prepare_base_domain(filter_conditions)
         if keyword:
@@ -67,8 +66,7 @@ class KPIMasterDataUom(models.Model):
         if not obj['name']:
             raise ValidationError('Vui lòng nhập tên Đơn vị tính KPI!')
         if not obj['valid_from'] or not obj['valid_to']:
-            raise ValidationError(
-                'Vui lòng nhập thời gian hiệu lực của Đơn vị tính KPI!')
+            raise ValidationError('Vui lòng nhập thời gian hiệu lực của Đơn vị tính KPI!')
 
     def create_kpi_uom(self, data):
         name = data.get('name', False)
@@ -82,32 +80,27 @@ class KPIMasterDataUom(models.Model):
     def update_kpi_uom(self, id, data):
         record = self.search([('id', '=', id), ('active', 'in', [True, False])])
         if not record:
-            raise ValidationError(
-                'Không tồn tại Đơn vị tính KPI có id ' + str(id) + '!')
+            raise ValidationError('Không tồn tại Đơn vị tính KPI có id ' + str(id) + '!')
         name = data.get('name', record.name)
         valid_from = data.get('valid_from', record.valid_from)
         valid_to = data.get('valid_to', record.valid_to)
         active = data.get('active', record.active)
-        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to,
-                'active': active}
+        vals = {'name': name, 'valid_from': valid_from, 'valid_to': valid_to, 'active': active}
         self._validate_record(vals)
         record.write(vals)
         return id
 
     def delete_kpi_uom(self, ids):
-        records = self.search(
-            [('id', 'in', ids), ('active', 'in', [True, False])])
+        records = self.search([('id', 'in', ids), ('active', 'in', [True, False])])
         if not isinstance(ids, list) or len(ids) == 0:
             raise ValidationError('Dữ liệu danh sách ID không hợp lệ!')
 
         if len(ids) != len(records.ids):
             raise ValidationError(
-                'Không tồn tại các Đơn vị tính KPI có id ' + str(
-                    [item for item in ids if item not in records.ids]) + '!')
+                'Không tồn tại các Đơn vị tính KPI có id ' + str([item for item in ids if item not in records.ids]) + '!')
         for record in records:
             if len(record.kpi_ids) > 0:
-                raise ValidationError(
-                    'Không thể xóa Đơn vị tính KPI do vẫn đang được sử dụng ở KPI!')
+                raise ValidationError('Không thể xóa Đơn vị tính KPI do vẫn đang được sử dụng ở KPI!')
             else:
                 record.unlink()
         return ids
