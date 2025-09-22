@@ -1,6 +1,3 @@
-# Created by trananhdung on 01/12/2021
-# -*- coding: utf-8 -*-
-
 from odoo import models, fields, _, api
 from odoo.exceptions import ValidationError
 
