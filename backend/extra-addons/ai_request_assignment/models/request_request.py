@@ -279,13 +279,11 @@ class RequestRequest(models.Model):
                 col += 1
                 row_importance_impact = row_values[col]
                 col += 1
-                row_very_importance_impact = row_values[col]
-                col += 1
+                # row_very_importance_impact = row_values[col]
+                # col += 1
                 row_from_date = row_values[col]
                 col += 1
                 row_deadline_date = row_values[col]
-                col += 1
-                row_password = row_values[col]
 
                 if not row_service:
                     error_msg.append(_(f"Dòng {row + 1}: Mã nhóm chức năng bị trống!"))
@@ -346,12 +344,12 @@ class RequestRequest(models.Model):
                 #     error_msg.append(_(f"Dòng {row + 1}: Mức độ ưu tiên chỉ được tích chọn 1!"))
                 #     common.import_error(error_content, row, f"Mức độ ưu tiên chỉ được tích chọn 1!")
 
-                if not row_normal_impact and not row_importance_impact and not row_very_importance_impact:
+                if not row_normal_impact and not row_importance_impact:
                     default_impact = False
                     error_msg.append(_(f"Dòng {row + 1}: Mức độ quan trọng bị trống!"))
                     common.import_error(error_content, row, f"Mức độ quan trọng bị trống!")
 
-                elif sum(len(x) for x in [row_normal_impact, row_importance_impact, row_very_importance_impact]) > 1:
+                elif sum(len(x) for x in [row_normal_impact, row_importance_impact]) > 1:
                     error_msg.append(_(f"Dòng {row + 1}: Mức độ quan trọng chỉ được tích chọn 1!"))
                     common.import_error(error_content, row, f"Mức độ quan trọng chỉ được tích chọn 1!")
 
@@ -546,18 +544,6 @@ class RequestRequest(models.Model):
                     default_impact = '1'
                 elif row_importance_impact == 'x':
                     default_impact = '2'
-                elif row_very_importance_impact == 'x':
-                    default_impact = '3'
-
-                request_password = ''
-                if default_impact == '3':
-                    if not row_password or row_password in [None, '']:
-                        error_msg.append(
-                            _(f"Dòng {row + 1}: Mật khẩu không hợp lệ!"))
-                        common.import_error(error_content, row,
-                                            f"Mật khẩu không hợp lệ")
-                    else:
-                        request_password = self.env['request.request'].get_request_encrypted_password(row_password)
 
                 try:
                     if not row_from_date:
@@ -631,7 +617,6 @@ class RequestRequest(models.Model):
                             'date_created': datetime.now(),
                             'bas_from_date': bas_from_date - timedelta(hours=diff_hour),
                             'deadline_date': deadline_date,
-                            'request_password': request_password,
                         })
 
                         workflow = request._get_workflow()
