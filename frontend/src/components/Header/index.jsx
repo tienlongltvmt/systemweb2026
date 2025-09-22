@@ -27,7 +27,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { AddWorkPopover } from '@helpers';
 import ListDropDownApi from '@helpers/ListDropDownApi';
 import ListDropDownMessage from '@helpers/ListDropdownMessage/index.jsx';
-import { AppBar, Box, IconButton, Toolbar, Tooltip, Typography } from '@material-ui/core';
+import { AppBar, Box, IconButton, Toolbar, Tooltip, Typography, useMediaQuery } from '@material-ui/core';
 import * as socketAction from '@services/actions/socket';
 import * as userAction from '@services/actions/user';
 import { initRocketChat, listenMessageRocketChat } from '@services/socket';
@@ -374,6 +374,24 @@ function Header(props) {
     const onShowMenuLeft = () => {
         setIsVisibleDrawer(true);
     };
+    const isIpadPortrait = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: portrait)");
+    const isIpadLandscape = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: landscape)");
+    const isIpad = isIpadPortrait || isIpadLandscape;
+
+   const [padding, setPadding] = React.useState({});
+
+    React.useEffect(() => {
+    switch (location.pathname) {
+        case '/home-page':
+            setPadding({ padding: isIpad ? '0px 24px' : '0px 159px' });
+            break;
+        case '/news':
+            setPadding({ padding: isIpad ? '0px 24px' : '0px 180px 0 150px' });
+            break;
+        default:
+            setPadding({});
+    }
+    }, [location.pathname, isIpad]);
 
     return (
         <React.Fragment>
@@ -384,6 +402,7 @@ function Header(props) {
                 >
                     <Toolbar
                         className={clsx(classes.toolbarContainer, { [classes.openAppbar]: open })}
+                        style={ padding }
                     >
                         {isHelpOnline && (
                             <h2>
