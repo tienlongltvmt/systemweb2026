@@ -144,6 +144,7 @@ class KpiPlanMonthMain(models.Model):
                 objective_request.append({
                     'id': line.request_id.id or 0,
                     'name': line.request_id.name or '',
+                    'type': line.request_id.type or '',
                     'execution_start_date': line.request_id.execution_start_date or '',
                     'execution_end_date': line.request_id.execution_end_date or '',
                 })
