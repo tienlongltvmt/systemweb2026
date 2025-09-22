@@ -1,50 +1,57 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
     <data>
-        <record id="res_roles_kpi_user" model="res.roles">
+        <record id="res_roles_kpi_masterdata_user" model="res.roles">
             <field name="name">KPI: User</field>
             <field name="code">KPI_USER</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_kpi_user'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user'))]"/>
         </record>
-        <record id="res_roles_kpi_manager" model="res.roles">
+        <record id="res_roles_kpi_masterdata_manager" model="res.roles">
             <field name="name">KPI: Manager</field>
             <field name="code">KPI_MANAGER</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_kpi_setting')),
-                   (4, ref('kpi_management.res_permissions_kpi_user'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_setting')),
+                   (4, ref('kpi_management.res_permissions_kpi_masterdata_user'))]"/>
         </record>
-        <record id="res_roles_objective_user" model="res.roles">
+        <record id="res_roles_kpi_objective_user" model="res.roles">
             <field name="name">Mục tiêu: Quyền xem dữ liệu</field>
             <field name="code">OBJECTIVE_USER</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_objective_user'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_objective_user'))]"/>
         </record>
         <record id="res_roles_objective_setting" model="res.roles">
             <field name="name">Mục tiêu: Quyền cấu hình dữ liệu</field>
             <field name="code">OBJECTIVE_CONFIG</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_objective_setting'))]"/>
-        </record>
-        <record id="res_roles_objective_admin" model="res.roles">
-            <field name="name">Mục tiêu: Quyền quản trị</field>
-            <field name="code">OBJECTIVE_ADMIN</field>
-            <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_objective_setting')),
-                   (4, ref('kpi_management.res_permissions_objective_admin'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_objective_setting')),
+                   (4, ref('kpi_management.res_permissions_kpi_objective_user'))]"/>
         </record>
         <record id="res_roles_planning_user" model="res.roles">
             <field name="name">Kế hoạch: Quyền xem dữ liệu</field>
             <field name="code">PLANNING_USER</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_planning_user'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_plan_user'))]"/>
         </record>
         <record id="res_roles_planning_admin" model="res.roles">
             <field name="name">Kế hoạch: Quyền cấu hình dữ liệu</field>
             <field name="code">PLANNING_CONFIG</field>
             <field name="permission_ids"
-                   eval="[(4, ref('kpi_management.res_permissions_planning_user')),
-                   (4, ref('kpi_management.res_permissions_planning_setting'))]"/>
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_plan_user')),
+                   (4, ref('kpi_management.res_permissions_kpi_plan_setting'))]"/>
+        </record>
+        <record id="res_roles_kpi_assign_user" model="res.roles">
+            <field name="name">Bảng giao KPI: Quyền xem dữ liệu</field>
+            <field name="code">KPI_ASSIGN_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user'))]"/>
+        </record>
+        <record id="res_roles_kpi_assign_setting" model="res.roles">
+            <field name="name">Bảng giao KPI: Quyền cấu hình dữ liệu</field>
+            <field name="code">KPI_ASSIGN_CONFIG</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
+                   (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
         </record>
     </data>
 </odoo>
