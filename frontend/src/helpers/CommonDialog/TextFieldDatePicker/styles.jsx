@@ -43,7 +43,16 @@ export default makeStyles((theme) => ({
             border: `1px solid ${colors.otherBorderC2} !important`,
         },
         '&::placeholder': {
-            color: '#7C8694',
+            color: '#7C8694 !important',
+        },
+        '&::-webkit-input-placeholder': {
+            color: '#7C8694 !important',
+        },
+        '&::-moz-placeholder': {
+            color: '#7C8694 !important',
+        },
+        '&:-ms-input-placeholder': {
+            color: '#7C8694 !important',
         },
     },
     rootInputError: {

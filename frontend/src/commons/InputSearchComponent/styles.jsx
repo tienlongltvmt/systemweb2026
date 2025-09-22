@@ -11,7 +11,6 @@ export default makeStyles((theme) => ({
         borderRadius: 8,
         minHeight: 40,
         height: 40,
-        color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {
             // minHeight: 32,
@@ -19,7 +18,20 @@ export default makeStyles((theme) => ({
             '& input': {
                 height:'unset',
                 '&::placeholder': {
-                    color: '#646464', fontStyle: 'normal'
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&::-webkit-input-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&::-moz-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
+                },
+                '&:-ms-input-placeholder': {
+                    color: '#7C8694 !important',
+                    fontStyle: 'normal',
                 }
             }
         },
@@ -48,8 +60,8 @@ export default makeStyles((theme) => ({
         border: '1px solid #D8D8D8',
         backgroundColor: colors.smokeWhite,
         borderRadius: 10,
-        height: 36,
-        minHeight: 36,
+        height: 40,
+        minHeight: 40,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
@@ -58,10 +70,10 @@ export default makeStyles((theme) => ({
         }
     },
     placeHolder: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#7C8694',
     },
     placeHolderDisable: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#7C8694',
     },
     titleVertical: {
         fontSize: 14,

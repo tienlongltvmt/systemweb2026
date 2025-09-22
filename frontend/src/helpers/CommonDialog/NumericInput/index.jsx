@@ -57,7 +57,9 @@ function NumericInputField(props) {
                 {!isNoLabel ? (
                     require ? (
                         <Box display='flex'>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
+                            <Typography className={classes.titleVertical} style={styleTitle}>
+                                {title}
+                            </Typography>
                             <Typography className={classes.required}> &nbsp; *</Typography>
                         </Box>
                     ) : (

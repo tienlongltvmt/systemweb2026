@@ -471,7 +471,9 @@ const Submit = (props) => {
                     )}
                 </Grid> */}
                     <Grid xs={12} className={classes.gridGroup}>
-                        <Typography className={classes.title}>{t('muc_do_quan_trong')}</Typography>
+                        <Typography className={classes.title}>
+                            {t('phan_loai_thong_tin')}
+                        </Typography>
                         <Box className={classes.group}>
                             {listImpactCovert?.length > 0 &&
                                 listImpactCovert.map((item, index) => {
@@ -578,6 +580,11 @@ const Submit = (props) => {
                                     textFieldStyle={{
                                         minHeight: 40,
                                     }}
+                                    customTitleStyle={{
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                        fontSize: 14,
+                                    }}
                                 />
                             </Grid>
                         </>
@@ -601,6 +608,11 @@ const Submit = (props) => {
                                     )}
                                     textFieldStyle={{
                                         minHeight: 40,
+                                    }}
+                                    customTitleStyle={{
+                                        fontWeight: 500,
+                                        color: '#151515',
+                                        fontSize: 14,
                                     }}
                                 />
                             </Grid>
@@ -679,8 +691,11 @@ const Submit = (props) => {
                                         selectTimeStamp
                                         defaultValue={getValues().deadline_date}
                                         minDate={new Date()}
+                                        isShowIcon={true}
+                                        styleTitle={{ marginBottom: 12 }}
                                         textFieldStyle={{
                                             minHeight: 40,
+                                            padding: '7px 0 7px 15px',
                                         }}
                                     />
                                 </Box>

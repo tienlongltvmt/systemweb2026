@@ -130,7 +130,7 @@ const ActionKPI = (props) => {
                         },
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi',
                 method: isCreate ? 'create_kpi' : 'update_kpi',
             };
 
@@ -184,7 +184,7 @@ const ActionKPI = (props) => {
                         ...(valid_to && { valid_to }),
                     },
                 },
-                key: 'master.data.kpi',
+                key: 'kpi.masterdata.kpi',
                 method: 'batch_update_status',
             };
 

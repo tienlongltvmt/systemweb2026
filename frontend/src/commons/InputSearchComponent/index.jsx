@@ -29,6 +29,14 @@ const InputSearchComponent = (props) => {
         return null;
     };
 
+    const handleBlur = (event) => {
+        const trimmedValue = event.target.value.trim();
+        if (trimmedValue !== value) {
+            setValue && setValue(trimmedValue);
+            handleOnChange && handleOnChange(trimmedValue);
+        }
+    };
+
     return (
         <>
             {
@@ -96,6 +104,7 @@ const InputSearchComponent = (props) => {
                             handleChange(val);
                         }}
                         onKeyPress={handlePressKey}
+                        onBlur={handleBlur}
                     />
                 </Box>
             }
