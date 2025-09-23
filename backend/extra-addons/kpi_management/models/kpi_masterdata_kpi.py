@@ -17,6 +17,12 @@ class KPIMasterDataKpi(models.Model):
     kpi_unit_id = fields.Many2one('kpi.masterdata.uom', 'KPI Unit',
                                   tracking=True)
     kpi_criteria_ids = fields.One2many('kpi.masterdata.kpi.criteria', 'kpi_id')
+    formula = fields.Char('Cách đo lường')
+    frequency = fields.Char('Tần suất')
+    ratio = fields.Float('Trọng số mẫu')
+    kpi_type = fields.Selection(
+        selection=[('positive', 'Thuận'), ('negative', 'Nghịch')],
+        string='Loại KPI', )
 
     @api.constrains('kpi_code')
     def _check_unique_kpi_code(self):
@@ -43,13 +49,17 @@ class KPIMasterDataKpi(models.Model):
         published_action_permissions = super(KPIMasterDataKpi,
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
-            'get_kpi_list_data': ['kpi_management.res_permissions_kpi_masterdata_user',
-                                  'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'create_kpi': ['kpi_management.res_permissions_kpi_masterdata_setting'],
-            'update_kpi': ['kpi_management.res_permissions_kpi_masterdata_setting'],
+            'get_kpi_list_data': [
+                'kpi_management.res_permissions_kpi_masterdata_user',
+                'kpi_management.res_permissions_kpi_masterdata_setting'],
+            'create_kpi': [
+                'kpi_management.res_permissions_kpi_masterdata_setting'],
+            'update_kpi': [
+                'kpi_management.res_permissions_kpi_masterdata_setting'],
             'batch_update_status': [
                 'kpi_management.res_permissions_kpi_masterdata_setting'],
-            'delete_kpi': ['kpi_management.res_permissions_kpi_masterdata_setting'],
+            'delete_kpi': [
+                'kpi_management.res_permissions_kpi_masterdata_setting'],
 
         })
         return published_action_permissions
@@ -76,6 +86,10 @@ class KPIMasterDataKpi(models.Model):
                 'id': kpi.id or 0,
                 'kpi_code': kpi.kpi_code or '',
                 'kpi_name': kpi.kpi_name or '',
+                'formula': kpi.formula or '',
+                'frequency': kpi.frequency or '',
+                'ratio': kpi.ratio,
+                'kpi_type': kpi.kpi_type or '',
                 'kpi_category': {
                     'id': kpi.kpi_category_id.id or 0,
                     'name': kpi.kpi_category_id.name or '',
@@ -107,6 +121,10 @@ class KPIMasterDataKpi(models.Model):
         kpi_unit_id = data.get('kpi_unit_id', False)
         valid_from = data.get('valid_from', False)
         valid_to = data.get('valid_to', False)
+        formula = data.get('formula', False)
+        frequency = data.get('frequency', False)
+        ratio = data.get('ratio', 0)
+        kpi_type = data.get('kpi_type', False)
         vals = {
             'kpi_name': kpi_name,
             'kpi_code': kpi_code,
@@ -114,6 +132,10 @@ class KPIMasterDataKpi(models.Model):
             'kpi_unit_id': kpi_unit_id,
             'valid_from': valid_from,
             'valid_to': valid_to,
+            'formula': formula,
+            'frequency': frequency,
+            'ratio': ratio,
+            'kpi_type': kpi_type,
         }
         self._validate_kpi_record(vals)
         kpi = self.create(vals)
@@ -142,6 +164,10 @@ class KPIMasterDataKpi(models.Model):
         valid_from = data.get('valid_from', record.valid_from)
         valid_to = data.get('valid_to', record.valid_to)
         active = data.get('active', record.active)
+        formula = data.get('formula', False)
+        frequency = data.get('frequency', False)
+        ratio = data.get('ratio', 0)
+        kpi_type = data.get('kpi_type', False)
         vals = {
             'kpi_name': kpi_name,
             'kpi_code': kpi_code,
@@ -150,6 +176,10 @@ class KPIMasterDataKpi(models.Model):
             'valid_from': valid_from,
             'valid_to': valid_to,
             'active': active,
+            'formula': formula,
+            'frequency': frequency,
+            'ratio': ratio,
+            'kpi_type': kpi_type,
         }
         self._validate_kpi_record(vals)
         if record.active and not active and len(record.kpi_criteria_ids) > 0:
@@ -192,7 +222,8 @@ class KPIMasterDataKpi(models.Model):
         kpi_ids = self.env['kpi.masterdata.kpi'].search(domain)
         kpi_category_ids = self.env['kpi.masterdata.category'].search(domain)
         kpi_uom_ids = self.env['kpi.masterdata.uom'].search(domain)
-        kpi_criteria_ids = self.env['kpi.masterdata.kpi.criteria'].search(domain)
+        kpi_criteria_ids = self.env['kpi.masterdata.kpi.criteria'].search(
+            domain)
         kpi_ids.write({'active': False})
         kpi_category_ids.write({'active': False})
         kpi_uom_ids.write({'active': False})

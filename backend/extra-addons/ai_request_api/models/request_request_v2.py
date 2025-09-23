@@ -214,10 +214,18 @@ class RequestRequestV2(models.Model):
         res.update(allow_public_protected_attachments=self._is_allow_public_protected_attachment())
         return res
 
-    def get_data_for_detail_api_v2(self, org_level=4, view_type='web'):
+    def get_data_for_detail_api_v2(self, org_level=4, view_type='web', request_password=None):
         rec = self
 
         rec.check_detail_request_security()
+
+        # check password
+        if rec.default_impact == '3':
+            if request_password is None or not request_password:
+                raise ValidationError('request_password')
+            else:
+                if not rec.check_request_password(request_password):
+                    raise ValidationError('request_password')
 
         # TODO: Move child request info to new API
 

@@ -281,6 +281,7 @@ class KpiPlanMonthMain(models.Model):
                 'request_id': {
                     'id': item.request_id.id or 0,
                     'name': item.request_id.name or '',
+                    'name_request': item.request_id.name_request or '',
                 },
                 'execution_start_date': item.request_id.execution_start_date or '',
                 'execution_end_date': item.request_id.execution_end_date or '',
