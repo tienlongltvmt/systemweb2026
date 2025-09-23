@@ -204,12 +204,17 @@ function Detail(props) {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
             setLoadingGetDetail(false);
         } else {
+          if(res?.data?.result?.MESSAGE == 'request_password') {
+            toastFail('Thông tin mật khẩu không đúng');
+            setOpenDialogPassword(true);
+            } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
                 t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
             );
             setLoadingGetDetail(false);
             checkPermissions(res);
+          }
         }
     };
 
