@@ -266,3 +266,69 @@ export const createObjectiveFalse = (error) => ({
         error,
     },
 });
+
+// get target month
+export const getTargetMonth = (params) => ({
+    type: targetListTypes.GET_TARGET_MONTH,
+    payload: {
+        params,
+    },
+});
+
+export const getTargetMonthSuccess = (params) => ({
+    type: targetListTypes.GET_TARGET_MONTH_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getTargetMonthFalse = (error) => ({
+    type: targetListTypes.GET_TARGET_MONTH_FALSE,
+    payload: {
+        error,
+    },
+});
+
+// get Clone
+export const getCloneTarget = (params) => ({
+    type: targetListTypes.GET_CLONE_TARGET,
+    payload: {
+        params,
+    },
+});
+
+export const getCloneTargetSuccess = (params) => ({
+    type: targetListTypes.GET_CLONE_TARGET_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getCloneTargetFalse = (error) => ({
+    type: targetListTypes.GET_CLONE_TARGET_FALSE,
+    payload: {
+        error,
+    },
+});
+
+// export excel
+export const exportExcelTarget = (params) => ({
+    type: targetListTypes.EXPORT_EXCEL,
+    payload: {
+        params,
+    },
+});
+
+export const exportExcelTargetSuccess = (params) => ({
+    type: targetListTypes.EXPORT_EXCEL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const exportExcelTargetFalse = (error) => ({
+    type: targetListTypes.EXPORT_EXCEL_FALSE,
+    payload: {
+        error,
+    },
+});

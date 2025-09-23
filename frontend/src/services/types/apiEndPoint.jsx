@@ -330,22 +330,23 @@ export const API_GET_NEWS_LIST_DATA = `${API_END_POINT}/v2/common/insider.news/g
 
 //target list
 export const API_GET_UNIT_LIST = `${API_END_POINT}/v2/common/hr.department/get_contact_department_list`;
-export const API_GET_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective/get_list`;
-export const API_ADD_TARGET_TREE = `${API_END_POINT}/v2/common/kpi.objective/create_update_objective_year`;
-export const API_GET_DETAIL_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective/get_detail`;
-export const API_DELETE_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective/delete_objective`;
-export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
-export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective/get_request_types_for_objective`;
-export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective/get_objective_year_by_request_type`;
+export const API_GET_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_list`;
+export const API_ADD_TARGET_TREE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_year_item`;
+export const API_GET_DETAIL_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_detail`;
+export const API_DELETE_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/delete_objective`;
+export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/apply_objective_year_for_month`;
+export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_request_types_for_objective`;
+export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_by_request_type`;
+export const API_GET_TARGET_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_month_by_objective_year`;
+export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_month_item`;
+export const API_GET_CLONE_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/clone_objective`;
+export const API_EXPORT_EXCEL_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/export_objective`;
+export const API_SEARCH_TARGET_YEAR = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_item_list`;
 
 export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
-export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
-
-
-export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective/create_objective`;
-
+export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_objective`;
 
 // plan list
 export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
