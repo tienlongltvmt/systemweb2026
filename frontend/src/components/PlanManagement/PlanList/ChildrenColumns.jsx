@@ -70,7 +70,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
-                return <>{row?.execution_start_date + ' - ' +  row?.execution_end_date ?? ''}</>;
+                return <>{row?.execution_start_date +  !!row?.execution_start_date && !!row?.execution_end_date ? ' - ' : '' +  row?.execution_end_date ?? ''}</>;
             },
         },
         {

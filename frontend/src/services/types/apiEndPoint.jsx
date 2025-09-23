@@ -349,3 +349,4 @@ export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective/cr
 
 // plan list
 export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
+export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;

@@ -373,6 +373,8 @@ import widget4 from '@assets/icon/widget4.svg';
 import settings from '@assets/icon/settings.svg';
 import folderWithFiles from '@assets/icon/folder-with-files.svg';
 import checklist from '@assets/icon/checklist.svg';
+import ExportExcelV2 from '@assets/icon/ExportExcelV2.svg';
+
 
 const icons = {
     settings,
@@ -742,6 +744,7 @@ const icons = {
     normalUrgency,
     highUrgency,
     veryHighUrgency,
+    ExportExcelV2
 };
 
 export default icons;

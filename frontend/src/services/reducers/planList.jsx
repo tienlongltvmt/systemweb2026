@@ -10,6 +10,7 @@ const initialState = {
     planList: [],
     childData: [],
     planId: null,
+    file: null
 };
 const statusDefault = {
     isLoading: false,
@@ -43,7 +44,6 @@ const reducer = (state = initialState, action) => {
                               }))
                             : [],
                 })),
-                // planList: action.payload.params.DATA.records,
                 totalData: action.payload.params.DATA.total_record,
             };
         }
@@ -54,6 +54,56 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 possitionData: [],
+            };
+        }
+
+        case planListTypes.FETCH_UNIT_LIST: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case planListTypes.FETCH_UNIT_LIST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                unitData: convertDataList(action.payload.params.DATA.records),
+            };
+        }
+        case planListTypes.FETCH_UNIT_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                unitData: [],
+            };
+        }
+
+
+        case planListTypes.EXPORT_EXCEL: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case planListTypes.EXPORT_EXCEL_SUCCESS: {
+            console.log(action.payload.params.DATA, 'action.payload.params.DATA');
+
+            return {
+                ...state,
+                status: statusDefault,
+                file: action.payload.params.DATA.file,
+            };
+        }
+        case planListTypes.EXPORT_EXCEL_FAILED: {
+            console.log(action.payload);
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                file: null,
             };
         }
         default:

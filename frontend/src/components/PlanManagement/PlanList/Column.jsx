@@ -8,6 +8,7 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
+import { exportExcelPlanAction } from '@services/actions/planList';
 
 export const columns = () => [
     {
@@ -20,45 +21,58 @@ export const columns = () => [
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
 
-            const getDetailTargetList = (id) => {
-                console.log('click row:> ', id)
+            const exportExcelPlan = (id) => {
+                const params = {
+                    login: userInfo.login,
+                    id,
+                };
+                dispatch(exportExcelPlanAction(params));
             };
 
-            const handleCloneTarget = (event) => {
-                getDetailTargetList(event.id);
+            const handleClonePlan = (event) => {
+               console.log('Clone ', event.id);
             };
 
-            const handleEditTarget = (event) => {
-                getDetailTargetList(event.id);
+            const handleExportExcel = (event) => {
+                exportExcelPlan(event.id);
             };
 
-            const handleDeleteTarget = (event) => {
-                console.log('Delete')
+            const handleEditPlan = (event) => {
+                console.log('Edit ', event.id)
+            };
+
+            const handleDeletePlan = (event) => {
+                console.log('Delete', event.id)
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
-
             return (
                 <>
                     <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
                         <ButtonIcon
                             iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
                             titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditTarget(row)}
+                            onClick={() => handleEditPlan(row)}
                             isDisabled={isDisabled}
                         />
 
                         <ButtonIcon
                             iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
                             titleTooltip='Xóa bản ghi'
-                            onClick={() => handleDeleteTarget(row)}
+                            onClick={() => handleDeletePlan(row)}
                             isDisabled={isDisabled}
                         />
 
                         <ButtonIcon
                             iconSvg={icons?.iconDuplicate}
                             titleTooltip='Sao chép'
-                            onClick={() => handleCloneTarget(row)}
+                            onClick={() => handleClonePlan(row)}
+                        />
+
+                        <ButtonIcon
+                            iconSvg={icons?.ExportExcelV2}
+                            titleTooltip='Xuất Excel'
+                            onClick={() => handleExportExcel(row)}
                         />
                     </Box>
                 </>
