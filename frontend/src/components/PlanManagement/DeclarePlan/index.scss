@@ -22,21 +22,28 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             gap: 16px;
         }
 
         .flex-input {
-            display: grid;
-            grid-template-columns: repeat(3, 262px);
+            display: flex;
             align-items: start;
             gap: 24px;
+            max-width: 834px;
+            width: 100%;
+            > div {
+                flex: 1;
+            }
         }
 
         .flex-btn {
             align-self: end;
             display: flex;
             align-items: center;
+            justify-content: end;
             gap: 15px;
+            flex: 1;
 
             .btn-elm {
                 color: #005FAF;
@@ -73,6 +80,10 @@
             gap: 12px;
             justify-content: space-between;
             flex: 1;
+
+            @media (max-width: 991.8px) {
+                flex-direction: column;
+            }
 
             .main-left {
                 flex: 1;
@@ -158,6 +169,9 @@
                 width: 603px;
                 padding: 18px 18px 18px 16px;
                 background: #fff;
+                @media (max-width: 991.8px) {
+                    width: 100%;
+                }
             }
         }
 
@@ -230,7 +244,7 @@
                 .txt-name-work {
                     flex: 1;
                     color: #677383;
-                    justify-self: end;
+                    align-self: start;
                 }
 
                 .dot {
@@ -254,6 +268,11 @@
         padding: 28px 20px;
         background: #fff;
         border-top: 1px solid #e3e3e3;
+
+        @media (max-width: 991.8px) {
+            flex-direction: column;
+            align-items: start;
+        }
 
         .bottom-right {
             display: flex;
