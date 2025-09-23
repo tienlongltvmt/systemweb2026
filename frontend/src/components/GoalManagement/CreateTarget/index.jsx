@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Box, Typography, Button } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
@@ -25,7 +25,7 @@ import {
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE, statusTarget } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, STATE, statusTarget } from '@components/GoalManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
@@ -40,7 +40,7 @@ export default function CreateTarget() {
     } = location?.state;
 
     const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
-        componentType
+        componentType || state !== STATE.DRAFF
     );
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
@@ -52,6 +52,9 @@ export default function CreateTarget() {
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
+
+    // Ref để đo chiều cao FilterVersions thực tế
+    const filterVersionsRef = useRef(null);
 
     // Form for edit target modal
     const {
@@ -205,7 +208,7 @@ export default function CreateTarget() {
             <FilterVersions
                 isReadOnly={isReadOnly}
                 componentType={componentType}
-                disabled={componentType === COMPONENT_TYPE.CREATE}
+                // ref={filterVersionsRef}
             />
 
             <MainCreate
@@ -219,6 +222,7 @@ export default function CreateTarget() {
                 // selectedTaskItem={selectedTaskItem}
                 componentType={componentType}
                 dataTargetSubmenu={dataTargetSubmenu}
+                filterVersionsRef={filterVersionsRef}
             />
 
             {/* Popup thêm mới mục tiêu tháng */}

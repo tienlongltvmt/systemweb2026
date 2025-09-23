@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -33,6 +33,7 @@ export default function MainCreate(props) {
         isReadOnly,
         componentType,
         dataTargetSubmenu,
+        filterVersionsRef,
     } = props;
 
     const {
@@ -56,6 +57,9 @@ export default function MainCreate(props) {
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+
+    // Ref để đo chiều cao zone-bottom thực tế
+    const zoneBottomRef = useRef(null);
 
     const handleSearch = () => {
         onSearchFunction?.(searchValue);
@@ -101,7 +105,7 @@ export default function MainCreate(props) {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    type_id: selectedTarget?.id,
+                    type_id: subItemId,
                     keyword: searchValue,
                     objective_id: recordId,
                 },
@@ -177,6 +181,8 @@ export default function MainCreate(props) {
                                 selectedParentId={dataTargetSubmenu?.parent_type_id?.id}
                                 dataTargetSubmenu={dataTargetSubmenu}
                                 onSubItemClick={handleSubItemClick}
+                                footerRef={zoneBottomRef}
+                                filterVersionsRef={filterVersionsRef}
                             />
                         </Box>
                     </Box>
@@ -348,7 +354,7 @@ export default function MainCreate(props) {
                     </Box>
                 </Box>
 
-                <Box className='zone-bottom'>
+                <Box ref={zoneBottomRef} className='zone-bottom'>
                     {/* Trường hợp chi tiết */}
                     {isReadOnly && (
                         <Box className='footer-right'>

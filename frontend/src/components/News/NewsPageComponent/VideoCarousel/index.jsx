@@ -58,7 +58,7 @@ const VideoCarousel = ({ data }) => {
                                 <h3 className='video-title' title={video.name} onClick={() => {
                                         onClickDetailVideo(video);
                                     }}>
-                                    {video.name}
+                                    <span className="video-title__text">{video.name}</span>
                                 </h3>
 
                                 <ContentCardMeta

@@ -17,13 +17,10 @@ export default function FilterVersions(props) {
     } = useForm({
         resolver: yupResolver({}),
     });
-    console.log('FilterVersions, ');
-    // debugger;
 
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
-    console.log('detailData, ', detailData);
 
     const getYearPlan = () => {
         if (componentType === COMPONENT_TYPE.COPPY) {

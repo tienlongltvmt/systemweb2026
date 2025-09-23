@@ -108,6 +108,7 @@ export const PATH_ROUTE = {
     orgChart: '/org-chart',
     wfCondition: '/configmasterdata/workflow-condition',
     configurationKPI: '/configmasterdata/config-request-kpi',
+    configCriteriaKPI: '/configmasterdata/config-criteria-kpi',
     homePage: '/home-page',
     /*Product detail page */
 };

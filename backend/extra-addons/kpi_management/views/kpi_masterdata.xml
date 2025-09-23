@@ -8,6 +8,10 @@
                 <field name="kpi_category_id"/>
                 <field name="kpi_code"/>
                 <field name="kpi_name"/>
+                <field name="formula"/>
+                <field name="frequency"/>
+                <field name="ratio"/>
+                <field name="kpi_type"/>
                 <field name="kpi_unit_id"/>
                 <field name="valid_from"/>
                 <field name="valid_to"/>

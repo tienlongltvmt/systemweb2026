@@ -12,10 +12,20 @@ class KPIAssignMonthMainDetail(models.Model):
         'kpi.assign.month.main', 'Bảng giao KPI')
     target_kpi_id = fields.Many2one('kpi.plan.month.item.target.kpi',
                                     string='Chi tiết KPI của công việc')
-    ratio = fields.Char('Trọng số')
+    ratio = fields.Float('Trọng số')
     target_amount = fields.Char('Chỉ tiêu giao')
-    measurement = fields.Char(string="Cách đo lường")
     note = fields.Char(string="Thông tin tham chiếu/Ghi chú")
+
+    @api.constrains('ratio')
+    def _check_ratio(self):
+        for rec in self:
+            if rec.target_kpi_id and rec.target_kpi_id.kpi_id and rec.target_kpi_id.kpi_id.kpi_type:
+                if rec.target_kpi_id.kpi_id.kpi_type == 'positive':
+                    if rec.ratio < rec.target_kpi_id.kpi_id.ratio:
+                        raise ValidationError('Trọng số không hợp lệ!')
+                elif rec.target_kpi_id.kpi_id.kpi_type == 'negative':
+                    if rec.ratio > rec.target_kpi_id.kpi_id.ratio:
+                        raise ValidationError('Trọng số không hợp lệ!')
 
     def get_detail(self):
         return {
@@ -36,6 +46,8 @@ class KPIAssignMonthMainDetail(models.Model):
             },
             'ratio': self.ratio or '',
             'target_amount': self.target_amount or '',
-            'measurement': self.measurement or '',
+            'formula': self.target_kpi_id.kpi_id.formula or '',
+            'kpi_type': self.target_kpi_id.kpi_id.kpi_type or '',
+            'ratio_validate': self.target_kpi_id.kpi_id.ratio,
             'note': self.note or '',
         }

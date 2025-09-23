@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import FilterTargetList from './FilterTargetList';
@@ -12,7 +12,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
 import TextFieldDefault from '@commons/TextFieldDefault';
 import { icons } from '@assets/index';
-
+import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import _ from 'lodash';
@@ -108,6 +108,23 @@ export default function TargetList() {
     const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
 
     const dispatch = useDispatch();
+
+    // Ref để đo chiều cao footer thực tế
+    const footerRef = useRef(null);
+
+    // Sử dụng custom hook để tính toán chiều cao linh động cho table
+    const dynamicTableHeight = useDynamicTableHeight({
+        headerHeight: 100, // Chiều cao header của MainLayout
+        filterHeight: 130, // Chiều cao của FilterTargetList
+        actionHeight: 60, // Chiều cao của ActionTargetList
+        paginationHeight: 52, // Chiều cao của CustomizePagination
+        footerHeight: 100, // Fallback height nếu không đo được
+        showFooter: true, // MainLayout có showFooter={true}
+        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
+        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
+        minHeight: 200, // Chiều cao tối thiểu
+        // maxHeight: null,     // Không giới hạn chiều cao tối đa
+    });
 
     const handleSearch = () => {
         const params = {
@@ -266,7 +283,7 @@ export default function TargetList() {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={true} footerRef={footerRef}>
             <LoadingHelper openDialog={loading || isLoadingClone || isLoadingDetail} />
             <FilterTargetList
                 handleSearch={handleSearch}
@@ -296,7 +313,7 @@ export default function TargetList() {
                 checkboxCellWidth={'56px'}
                 checkboxHeaderStyle={{ padding: '0' }}
                 checkboxCellStyle={{ padding: '0' }}
-                height={420}
+                height={dynamicTableHeight}
                 styleScrollX={{
                     overflowX: 'auto',
                     overflowY: 'auto',

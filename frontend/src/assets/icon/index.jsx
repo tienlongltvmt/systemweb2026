@@ -367,8 +367,19 @@ import addTag from '@assets/icon/addTag.svg';
 import deleteDisable from '@assets/icon/deleteDisable.svg';
 import editDisable from '@assets/icon/editDisable.svg';
 import bigNoti from '@assets/icon/big-noti.svg';
+import fileText from '@assets/icon/file-text.svg';
+import widget4 from '@assets/icon/widget4.svg';
+
+import settings from '@assets/icon/settings.svg';
+import folderWithFiles from '@assets/icon/folder-with-files.svg';
+import checklist from '@assets/icon/checklist.svg';
 
 const icons = {
+    settings,
+    folderWithFiles,
+    checklist,
+    fileText,
+    widget4,
     deleteDisable,
     editDisable,
     DownloadMinimalistic,
