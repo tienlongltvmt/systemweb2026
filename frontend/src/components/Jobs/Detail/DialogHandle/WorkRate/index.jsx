@@ -35,7 +35,7 @@ const MenuProps = {
 
 function WorkRateHelper(props) {
   const classes = useStyles();
-  const { onClickLeft, filterWork, onCloseDialog, openDialog, request_id, typeDialog, setReload } = props;
+  const { onClickLeft, filterWork, onCloseDialog, openDialog, request_id, typeDialog, setReload,setTypeDialog } = props;
   // const dataDetailRate?.DATA = useSelector((state=>state.work.detailEvalution))
   const [department, setDepartment] = React.useState([]);
   const dataDetailRate = useSelector((state => state.common.dataDetail));
@@ -126,7 +126,6 @@ function WorkRateHelper(props) {
   };
 
   const handleChangeStar = (name, value) => {
-
     clearErrors('request_id');
 
     if (name === 'quality_of_work') {
@@ -381,12 +380,16 @@ function WorkRateHelper(props) {
 
   const isRating = dataDetailRate?.DATA?.departments?.filter(i => i.active === true)?.length !== 1 ? true : false;
 
+  const handleInviteRating = () => {
+    setTypeDialog('invite_rating');
+  }
+
   return (
     <>
       <LoadingHelper
         openDialog={openDialog && isLoading}
       />
-      <CommonDialog
+      {/* <CommonDialog
         open={openDialog}
         onClose={onCloseDialog}
         nameDialog={typeDialog == 'department_reviews' ? 'Đánh giá phòng ban' : 'Đánh giá cá nhân'}
@@ -397,13 +400,35 @@ function WorkRateHelper(props) {
         primaryButton={{
           text: 'Lưu đánh giá',
           variant: 'contained',
-          onClick: handleRating,
+          onClick: handleSubmitRate,
         }}
         secondaryButton={{
           text: 'Mời đánh giá',
           variant: 'outlined',
           onClick: clickInvite,
         }}
+      >
+      </CommonDialog> */}
+      <DialogComponent
+        openDialog={openDialog && typeDialog}
+        dialogTitle={typeDialog == 'department_reviews' ? 'Đánh giá phòng ban' : 'Đánh giá cá nhân'}
+        onCloseDialog={onCloseDialog}
+        handleClearData={handleClearData}
+        handleSubmit={handleSubmit}
+        onClickSave={handleSubmitRate}
+        actionBottom
+        titleReRating={openDialog == 'department_reviews' && isRating ? 'Lưu & đánh giá phòng ban khác' : 'Mời đánh giá'}
+        bottomLeftTitle='Mời đánh giá'
+        onClickLeft={() => clickInvite()}
+        bottomRightTitle='Đánh giá'
+        rating={isRating}
+        hidebutton={true}
+        isPopUpRating={true}
+        handleRating={openDialog == 'department_reviews' && isRating ? handleRating : handleInviteRating}
+        // styleReRating={{ width: '250px', color: '#E1AE34', background: '#fff', border: '1px solid #E1AE34' }}
+        // styleButtonLeft={{ color: '#4C8BFF', background: '#fff', border: '1px solid #4C8BFF' }}
+        maxWidth={586}
+
       >
         <Grid item container className={classes.reAssignment} spacing={1}>
           <Grid md={12} xs={12} item>
@@ -412,7 +437,7 @@ function WorkRateHelper(props) {
 
                 <Grid
                   className={classes.multilpleSelect}
-                  style={{ padding: '8px 0 20px 0' }}
+                  style={{ padding: '0 0 20px 0' }}
                 >
 
                   {typeDialog == 'department_reviews' ?
@@ -486,11 +511,11 @@ function WorkRateHelper(props) {
                 // error={_.get(errors, 'progress_rate', '')}
                 />
               </Box>
-              <Divider />
-              <Box className={classes.boxMargin}>
+              <Divider style={{ margin: '24px 0' }} />
+              <Box className={classes.boxMarginAttitude}>
                 <RatingStartHelper size="large"
                   isInfo
-                  boxStyle={{ ...styles?.boxStyle }}
+                  boxStyle={{ ...styles?.boxStyle, marginBottom: 12 }}
                   txtStyle={styles?.txtStyle}
                   defaultValue={star?.personal_attitude}
                   name="personal_attitude"
@@ -499,7 +524,6 @@ function WorkRateHelper(props) {
                   text="Thái độ nhân sự"
                   attribute
                   error={_.get(errors, 'personal_attitude', '')}
-                  require={true}
                 />
                 <TextFieldDefault
                   placeholder='Nhập nội dung đánh giá'
@@ -510,8 +534,11 @@ function WorkRateHelper(props) {
                   error={_.get(errors, 'comment_attitude', '')}
                   textDefault={textCommentAttribute}
                   handleOnChange={handleOnChange}
+                  isNoLabel
                 />
-                <Box className={classes.boxMargin} mb={'20px'}>
+                <Box className={classes.boxMargin} style={{
+                  marginTop: 8
+                }}>
                   <span
                     className={classes.textFill}
                     onClick={(e) => handleFillText(comentDefault.attribute[star.personal_attitude]?.coment1, 'comment_attitude')}>
@@ -524,14 +551,13 @@ function WorkRateHelper(props) {
                   </span>
                 </Box>
               </Box>
-              <Divider />
+              <Divider style={{ margin: '24px 0' }} />
               {
                 !dataDetailRate?.VIEWS?.fields?.find(view => view.key === 'quality_block')?.invisible &&
                 <>
                   <Box className={classes.boxMargin}>
                     <RatingStartHelper
                       size="large"
-                      isInfo
                       boxStyle={{ ...styles?.boxStyle, ...styles?.boxStarLeft }}
                       name="quality_of_work"
                       quality
@@ -541,7 +567,6 @@ function WorkRateHelper(props) {
                       control={control}
                       text="Chất lượng công việc"
                       error={_.get(errors, 'quality_of_work', '')}
-                      require={true}
                     />
                   </Box>
                   <TextFieldDefault
@@ -553,8 +578,11 @@ function WorkRateHelper(props) {
                     error={_.get(errors, 'comment', '')}
                     textDefault={textComment}
                     handleOnChange={handleOnChange}
+                    isNoLabel
                   />
-                  <Box className={classes.boxMargin} mb={'50px'}>
+                  <Box className={classes.boxMargin} style={{
+                    margin: '8px 0'
+                  }}>
                     <span className={classes.textFill}
                       onClick={(e) => handleFillText(comentDefault.quality[star.quality_of_work]?.coment1, 'comment')}
                     >
@@ -570,40 +598,16 @@ function WorkRateHelper(props) {
             </Box>
           </Grid>
         </Grid>
-      </CommonDialog>
-      {/* <DialogComponent
-                openDialog={openDialog && typeDialog}
-                dialogTitle={typeDialog == 'department_reviews' ? 'Đánh giá phòng ban' : 'Đánh giá cá nhân'}
-                onCloseDialog={onCloseDialog}
-                handleClearData={handleClearData}
-                handleSubmit={handleSubmit}
-                onClickSave={handleSubmitRate}
-                actionBottom
-                titleReRating={'Lưu & đánh giá phòng ban khác'}
-                bottomLeftTitle='Mời đánh giá'
-                onClickLeft={() => clickInvite()}
-                bottomRightTitle='Lưu đánh giá'
-                rating={isRating}
-                hidebutton={true}
-                isPopUpRating={true}
-                handleRating={handleRating}
-                styleReRating={{ width: '250px', color: '#E1AE34', background: '#fff', border: '1px solid #E1AE34' }}
-                styleButtonLeft={{ color: '#4C8BFF', background: '#fff', border: '1px solid #4C8BFF' }}
-
-            >
-
-            </DialogComponent> */}
+      </DialogComponent>
     </>
   );
 }
 const styles = {
   boxStyle: {
     width: '100%',
-    marginBottom: 20
   },
   txtStyle: {
     padding: 0,
-    paddingBottom: 15,
     float: 'left',
     fontWeight: 'bold',
   },

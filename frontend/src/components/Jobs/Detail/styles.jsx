@@ -205,6 +205,7 @@ export default makeStyles((theme) => ({
         },
     },
     btnReceive: {
+      color: colors.brandSecondC1000,
         [theme.breakpoints.down('sm')]: {
             minWidth: 100,
             maxWidth: 140,
@@ -481,5 +482,26 @@ export default makeStyles((theme) => ({
             maxWidth: '100%',
             margin: '4px 0',
         },
+    },
+    changePassword: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      flexDirection: 'column',
+      gap: 8,
+      '& .titleChangePassword': {
+        color: colors.systemBlack,
+        fontWeight: 600,
+        fontSize: 24,
+        lineHeight: '150%',
+        letterSpacing: '0px',
+      },
+      '& .subTitleChangePassword': {
+        color: colors.systemBlack,
+        fontWeight: 400,
+        fontSize: 16,
+        lineHeight: '150%',
+        letterSpacing: '0px',
+      }
     },
 }));

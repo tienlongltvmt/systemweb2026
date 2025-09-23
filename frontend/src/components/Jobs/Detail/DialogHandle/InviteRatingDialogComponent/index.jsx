@@ -5,7 +5,7 @@ import icons from '@assets/icon';
 import * as workActions from '@actions/work';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { Typography, Box, FormHelperText } from '@material-ui/core';
+import { Typography, Box, FormHelperText, CircularProgress } from '@material-ui/core';
 import InputSearchComponent from '@helpers/InputSearchComponent';
 import * as _ from 'lodash';
 import StaffForm from './StaffForm';
@@ -18,7 +18,7 @@ import CommonDialog from '@newCommon/Dialog';
 
 const InviteRatingDialogComponent = (props) => {
     const classes = useStyles();
-    const { typeDialog, openDialog, closeDialog, id, setIsLoading } = props;
+    const { typeDialog, openDialog, closeDialog, id, setIsLoading, isLoading } = props;
     const dispatch = useDispatch();
     const userInfoAruze = getUserInfoAruze();
     const statusCommon = useSelector((state) => state.common.status);
@@ -63,7 +63,6 @@ const InviteRatingDialogComponent = (props) => {
         }
         ).then(response => {
             const { RESULT = '', MESSAGE = '', DATA = {} } = response?.data?.result;
-            console.log(response, 'response');
             if (RESULT === 'SUCCESS') {
                 toastSuccess(DATA?.message || 'Mời đánh giá thành công');
 
@@ -87,6 +86,7 @@ const InviteRatingDialogComponent = (props) => {
     // }, [openDialog, typeDialog]);
 
     const handleCallData = (data) => {
+        setIsLoading && setIsLoading(true);
         commonApi(data)
             .then((res) => {
                 const { data = {} } = res;
@@ -108,6 +108,7 @@ const InviteRatingDialogComponent = (props) => {
             })
             .finally(() => {
                 setIsSearching(false);
+                setIsLoading && setIsLoading(false);
             });
     };
 
@@ -215,30 +216,39 @@ const InviteRatingDialogComponent = (props) => {
                     </Typography>
                 </Box> */}
                 {
-                    dataSearch.data.params.keyword !== '' && userList.length <= 0 ?
+                    isLoading ?
                         <Box className={classes.listStaffSearch}>
-                            Không tìm thấy kết quả
+                            <CircularProgress />
                         </Box>
                         :
-                        <Box className={classes.listStaff}>
-                            {error && (
-                                <Box style={{ textAlign: 'center' }}>
-                                    <FormHelperText className={classes.textErrorForm}>
-                                        {error}
-                                    </FormHelperText>
-                                </Box>
-                            )}
-                            {dataShow?.length > 0 &&
-                                dataShow.map((item) => {
-                                    return (
-                                        <StaffForm
-                                            {...item}
-                                            handleChooseUser={handleChooseUser}
-                                            selectUser={selectUser.map(i => String(i?.id))}
-                                        />
-                                    );
-                                })}
-                        </Box>
+                        <>
+                            {
+                                dataSearch.data.params.keyword !== '' && userList.length <= 0 ?
+                                    <Box className={classes.listStaffSearch}>
+                                        Không tìm thấy kết quả
+                                    </Box>
+                                    :
+                                    <Box className={classes.listStaff}>
+                                        {error && (
+                                            <Box style={{ textAlign: 'center' }}>
+                                                <FormHelperText className={classes.textErrorForm}>
+                                                    {error}
+                                                </FormHelperText>
+                                            </Box>
+                                        )}
+                                        {dataShow?.length > 0 &&
+                                            dataShow.map((item) => {
+                                                return (
+                                                    <StaffForm
+                                                        {...item}
+                                                        handleChooseUser={handleChooseUser}
+                                                        selectUser={selectUser.map(i => String(i?.id))}
+                                                    />
+                                                );
+                                            })}
+                                    </Box>
+                            }
+                        </>
                 }
             </div>
         </CommonDialog>

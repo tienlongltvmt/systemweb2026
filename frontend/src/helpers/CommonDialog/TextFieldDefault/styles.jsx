@@ -19,7 +19,6 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: '#646464',
                     fontStyle: 'normal',
-                    fontFamily: 'Inter',
                 },
             },
         },
@@ -69,7 +68,6 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
     },
     textErrorForm: {
-        fontStyle: 'italic',
         color: colors.pink,
         fontSize: 12,
         marginTop: 0,

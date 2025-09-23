@@ -30,7 +30,7 @@ export default makeStyles((theme) => ({
         margin: '16px 0 20px 0',
         display:'flex',
         flexDirection:'column',
-        gap:12,
+        gap: 8,
     },
     staffInfo: {
         width: '100%',

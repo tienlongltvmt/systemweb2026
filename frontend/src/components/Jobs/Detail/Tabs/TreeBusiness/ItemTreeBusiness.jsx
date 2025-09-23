@@ -104,7 +104,6 @@ const ItemTreeBusiness = (props) => {
 export default ItemTreeBusiness;
 
 const Item = (props) => {
-  console.log(props);
     const { t } = useTranslation();
     const {
         item,
@@ -343,9 +342,7 @@ const Item = (props) => {
                             }}
                         >
                             <Box style={{ display: 'flex', alignItems: 'center' }}>
-                                <Typography className={classes.TextDropList}>
-                                  {t('so_nguoi_theo_doi')}:
-                                </Typography>
+                                <img src={icons.eyeBlack} width={24} height={24} />
                                 <Typography className={classes.TextDropList}>
                                   {item?.follower_ids?.length || 0}
                                 </Typography>
@@ -406,22 +403,7 @@ const Item = (props) => {
                                 paddingTop: 4,
                             }}
                         >
-                            <Box
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                }}
-                            >
-                                <Typography style={{ fontSize: 12, color: '#F29D41' }}>
-                                    {t('y_kien_nguoi_thuc_hien')}
-                                </Typography>
-
-                                <Typography style={{ fontSize: 12 }}>
-                                    {item?.action_date
-                                        ? convertDateStringToLocal(item?.action_date)
-                                        : ''}
-                                </Typography>
+                            <Box>
                             </Box>
                             <Box
                                 style={{

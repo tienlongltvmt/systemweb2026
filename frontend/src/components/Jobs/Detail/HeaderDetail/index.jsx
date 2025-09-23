@@ -10,6 +10,7 @@ import CustomizedCheckedLabel from '@commons/Checked/CustomizedCheckedLabel';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
 import StateComponent from '../StateComponent';
 import { colors } from '@constants/colors';
+import Button from '@newCommon/Button';
 
 const HeaderDetail = (props) => {
   const {
@@ -21,6 +22,9 @@ const HeaderDetail = (props) => {
     setCheckProcessWorkFlow,
     isEdit,
     loading,
+    listActions,
+    setTypeDialog,
+    setVisibleDialog
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -168,13 +172,27 @@ const HeaderDetail = (props) => {
         {isEdit && dataSource?.is_private ? (
           <CustomizedCheckedLabel label='Private' readOnly checked={true} />
         ) : null}
+        {
+            listActions?.find(ele => ele.key == 'download_report') && (
+              <Button
+                variant='outline'
+                onClick={() => {
+                  setTypeDialog('download_report');
+                  setVisibleDialog(true);
+                }}
+                icon={icons.printerMinimalistic}
+              >
+                In tờ trình
+              </Button>
+            )
+        }
         {id && dataSource?.state?.code === 'draft' && (
-          <ButtonAccept
-            title={'Luồng xử lý'}
-            styleCustom={styleCustom}
+          <Button
             type={isEdit ? '' : 'submit'}
             onClick={() => setCheckProcessWorkFlow(true)}
-          />
+          >
+            {'Luồng xử lý'}
+          </Button>
         )}
       </Box>
     </Box>

@@ -9,12 +9,12 @@ export default makeStyles((theme) => ({
         width: 600
     },
     textFill: {
-        padding: '4px 6px',
-        backgroundColor: '#E7E7E7',
+        padding: '6px 12px',
+        backgroundColor: '#E0E0E0',
         cursor: 'pointer',
-        color: '#000000',
+        color: '#3B4B5F',
         marginRight: 8,
-        borderRadius: 5
+        borderRadius: 8
     },
     textAccountName:{
         fontWeight: '500',
@@ -22,6 +22,11 @@ export default makeStyles((theme) => ({
         fontSize: '16px',
         lineHeight:'150%',
         marginBottom: 8
+    },
+    boxMarginAttitude: {
+      '& .MuiRating-root label.MuiRating-label': {
+        width: '20%'
+      }
     },
     textAccountIcon:{
         color:colors.brandMainC900,

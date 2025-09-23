@@ -369,8 +369,25 @@ import editDisable from '@assets/icon/editDisable.svg';
 import bigNoti from '@assets/icon/big-noti.svg';
 import uncheckedIconRadio from '@assets/icon/uncheckedIconRadio.svg';
 import checkedIconRadio from '@assets/icon/checkedIconRadio.svg';
-
+import InfoCircle from '@assets/icon/InfoCircle.svg';
+import disabledStar from '@assets/icon/disabledStar.svg';
+import enabledStar from '@assets/icon/enabledStar.svg';
+import Star1 from '@assets/icon/1StarIcon.svg';
+import Star2 from '@assets/icon/2StarIcon.svg';
+import Star3 from '@assets/icon/3StarIcon.svg';
+import Star4 from '@assets/icon/4StarIcon.svg';
+import Star5 from '@assets/icon/5StarIcon.svg';
+import iconChangePassword from '@assets/icon/iconChangePassword.svg';
+import key from '@assets/icon/Key.svg';
+import eyeClosed from '@assets/icon/eyeClosed.svg';
+import printerMinimalistic from '@assets/icon/printerMinimalistic.svg';
+import eyeBlack from '@assets/icon/eyeBlack.svg';
 const icons = {
+    iconChangePassword,
+    printerMinimalistic,
+    key,
+    eyeClosed,
+    eyeBlack,
     deleteDisable,
     editDisable,
     uncheckedIconRadio,
@@ -735,6 +752,14 @@ const icons = {
     normalUrgency,
     highUrgency,
     veryHighUrgency,
+    InfoCircle,
+    disabledStar,
+    enabledStar,
+    Star1,
+    Star2,
+    Star3,
+    Star4,
+    Star5,
 };
 
 export default icons;
