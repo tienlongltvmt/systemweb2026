@@ -346,5 +346,8 @@ export const API_SEARCH_TARGET_YEAR = `${API_END_POINT}/v2/common/kpi.objective.
 export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
-
 export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_objective`;
+
+// plan list
+export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
+export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;
