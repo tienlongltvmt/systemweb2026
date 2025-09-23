@@ -22,6 +22,8 @@
         'security/ir.model.access.csv',
         'security/empty_group.xml',
         'data/sequence.xml',
+        'data/res_permissions.xml',
+        'data/res_roles.xml',
         'wizard/ir.model.access.csv',
         'wizard/wizard_user_department_permission.xml',
         'views/res_users.xml',
@@ -40,6 +42,7 @@
         'views/hr_department_view.xml',
         'views/sla_rule_tag_line.xml',
         'views/menuitem.xml',
+        'views/experience_job.xml',
         'data/ir_cron_generic_assign_policy_rule_cron_job.xml'
     ],
 
