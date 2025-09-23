@@ -186,6 +186,7 @@ class KPIAssignMonthMain(models.Model):
             ratio = detail.ratio or ''
             target_amount = detail.target_amount or ''
             formula = detail.target_kpi_id.kpi_id.formula or ''
+            kpi_type = self.get_kpi_type_label(detail.target_kpi_id.kpi_id.kpi_type)
             note = detail.note or ''
             sheet.write(data_row, 1, objective_code,
                         style_dict['table_normal_left'])
@@ -201,11 +202,19 @@ class KPIAssignMonthMain(models.Model):
                         style_dict['table_normal_left'])
             sheet.write(data_row, 7, target_amount,
                         style_dict['table_normal_left'])
-            sheet.write(data_row, 8, '',
+            sheet.write(data_row, 8, kpi_type,
                         style_dict['table_normal_left'])
             sheet.write(data_row, 9, note,
                         style_dict['table_normal_left'])
             data_row += 1
+
+    def get_kpi_type_label(self, kpi_type):
+        if kpi_type == 'positive':
+            return "Thuận"
+        elif kpi_type == 'negative':
+            return "Nghịch"
+        else:
+            return ""
 
     def get_detail(self):
         details = []
