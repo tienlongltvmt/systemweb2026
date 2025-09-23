@@ -110,9 +110,8 @@ class KPIAssignMonthMain(models.Model):
             else:
                 detail_vals = {
                     'target_kpi_id': target_kpi_id,
-                    'ratio': line.get('ratio', ''),
+                    'ratio': line.get('ratio', 0),
                     'target_amount': line.get('target_amount', ''),
-                    'measurement': line.get('measurement', ''),
                     'note': line.get('note', ''),
                 }
                 self._validate_detail_record(detail_vals)
@@ -186,7 +185,8 @@ class KPIAssignMonthMain(models.Model):
             kpi_unit_name = detail.target_kpi_id.kpi_id.kpi_unit_id.name or ''
             ratio = detail.ratio or ''
             target_amount = detail.target_amount or ''
-            measurement = detail.measurement or ''
+            formula = detail.target_kpi_id.kpi_id.formula or ''
+            kpi_type = self.get_kpi_type_label(detail.target_kpi_id.kpi_id.kpi_type)
             note = detail.note or ''
             sheet.write(data_row, 1, objective_code,
                         style_dict['table_normal_left'])
@@ -194,7 +194,7 @@ class KPIAssignMonthMain(models.Model):
                         style_dict['table_normal_left'])
             sheet.write(data_row, 3, kpi_name,
                         style_dict['table_normal_left'])
-            sheet.write(data_row, 4, measurement,
+            sheet.write(data_row, 4, formula,
                         style_dict['table_normal_left'])
             sheet.write(data_row, 5, kpi_unit_name,
                         style_dict['table_normal_left'])
@@ -202,11 +202,19 @@ class KPIAssignMonthMain(models.Model):
                         style_dict['table_normal_left'])
             sheet.write(data_row, 7, target_amount,
                         style_dict['table_normal_left'])
-            sheet.write(data_row, 8, '',
+            sheet.write(data_row, 8, kpi_type,
                         style_dict['table_normal_left'])
             sheet.write(data_row, 9, note,
                         style_dict['table_normal_left'])
             data_row += 1
+
+    def get_kpi_type_label(self, kpi_type):
+        if kpi_type == 'positive':
+            return "Thuận"
+        elif kpi_type == 'negative':
+            return "Nghịch"
+        else:
+            return ""
 
     def get_detail(self):
         details = []
@@ -266,9 +274,8 @@ class KPIAssignMonthMain(models.Model):
         for detail in details_data:
             detail_id = detail.get('detail_id', False)
             detail_vals = {
-                'ratio': detail.get('ratio', ''),
+                'ratio': detail.get('ratio', 0),
                 'target_amount': detail.get('target_amount', ''),
-                'measurement': detail.get('measurement', ''),
                 'note': detail.get('note', ''),
             }
             self._validate_detail_record(detail_vals)
@@ -306,7 +313,8 @@ class KPIAssignMonthMain(models.Model):
                  ('detail_ids.target_kpi_id.kpi_id',
                   'ilike',
                   keyword.strip()),
-                 ('detail_ids.measurement', 'ilike', keyword.strip()),
+                 ('detail_ids.target_kpi_id.kpi_id.formula', 'ilike',
+                  keyword.strip()),
                  ('detail_ids.target_kpi_id.plan_item_id.objective_month_item_id.month_objective_name',
                   'ilike',
                   keyword.strip())])
@@ -343,7 +351,6 @@ class KPIAssignMonthMain(models.Model):
                 "target_kpi_id": detail.target_kpi_id.id,
                 "ratio": detail.ratio,
                 "target_amount": detail.target_amount,
-                "measurement": detail.measurement,
                 "note": detail.note,
             })
         clone_assign_vals = {
@@ -370,6 +377,9 @@ class KPIAssignMonthMain(models.Model):
                 'id': rec.kpi_id.kpi_unit_id.id or 0,
                 'name': rec.kpi_id.kpi_unit_id.name or '',
             },
+            'formula': rec.kpi_id.formula or '',
+            'kpi_type': rec.kpi_id.kpi_type or '',
+            'ratio_validate': rec.kpi_id.ratio,
         }
 
     def _generate_assign_code(self, department_id, year, month):
@@ -408,5 +418,3 @@ class KPIAssignMonthMain(models.Model):
             raise ValidationError('Thiếu dữ liệu trọng số!')
         if not obj['target_amount']:
             raise ValidationError('Thiếu dữ liệu chỉ tiêu giao!')
-        if not obj['measurement']:
-            raise ValidationError('Thiếu dữ liệu cách đo lường!')
