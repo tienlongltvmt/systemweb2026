@@ -7,6 +7,7 @@ import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
+import PopupPlanningPeriod from './PopupPlanningPeriod';
 
 import './index.scss';
 
@@ -37,9 +38,13 @@ export default function PlanList() {
     }
 
     // Handle thêm mới
-    const handAddNew = () => {
-        console.log('Thêm mới kế hoạch')
-    }
+    const [openApplyMonth, setOpenApplyMonth] = useState(false);
+    const handAddNew = () => setOpenApplyMonth(true);
+    const handleClosePopup = () => setOpenApplyMonth(false);
+    const handleContinueProcessing = ({ year, month }) => {
+        console.log('Selected:', { year, month });
+        setOpenApplyMonth(false);
+    };
 
     // Handle export
     const handExportExcell = () => {
@@ -148,6 +153,12 @@ export default function PlanList() {
                 setPage={setPage}
                 page={page}
                 total={totalDataTable}
+            />
+
+            <PopupPlanningPeriod
+                open={openApplyMonth}
+                onClose={handleClosePopup}
+                onContinue={handleContinueProcessing}
             />
         </MainLayout>
     )
