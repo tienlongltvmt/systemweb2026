@@ -6,7 +6,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 import  {icons} from '@assets/index';
 
@@ -56,7 +55,6 @@ export default function Header(props) {
 
                     <TextFieldDefault
                         title='Version đã sao chép'
-                        placeholder='Chọn version cũ'
                         control={control}
                         name='oldVersion'
                         labelMarginBottom={8}
@@ -76,15 +74,25 @@ export default function Header(props) {
                         disabled
                     />
 
-                    <SelectFieldSearch
-                        name='unit'
-                        error=''
+                    <TextFieldDefault
+                        title='Mã version'
                         control={control}
-                        label='Đơn vị'
-                        placeholder='Tất cả'
-                        value={''}
-                        dataOption={[]}
+                        name='oldVersion'
                         labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={''}
+                        value={''}
+                        disabled
                     />
 
                 </Box>

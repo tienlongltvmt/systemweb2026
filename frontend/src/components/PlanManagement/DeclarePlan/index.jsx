@@ -7,6 +7,11 @@ import Mainleft from './Mainleft';
 import ListWork from './ListWork';
 import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
+import ViewTarget from './ViewTarget';
+import ViewWork from './ViewWork';
+import ViewDetail from './ViewDetail';
+
+import { COMPONENT_TYPE } from '../constant';
 
 import './index.scss';
 
@@ -139,6 +144,8 @@ export default function DeclarePlan() {
         },
     ];
 
+    const mode = COMPONENT_TYPE.CREATE; // FAKE MODE
+
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
 
@@ -194,26 +201,8 @@ export default function DeclarePlan() {
                 });
                 setOpenPopup(true);
             } else if (source === 'month') {
-                if (sourceMonthId === targetMonthId) return;
-                setDataTree((prev) =>
-                    addToMonth(
-                        removeFromMonth(prev, sourceMonthId, request.id),
-                        targetMonthId,
-                        request
-                    )
-                );
-                
-                // Tìm tên mục tiêu tháng từ targetMonthId
-                const targetMonth = dataTree
-                    .flatMap(cat => cat.month_items || [])
-                    .find(m => m.id === targetMonthId);
-                
-                setSelectedItem({
-                    request: request,
-                    nameMonthItems: targetMonth?.name || '',
-                    monthId: targetMonthId
-                });
-                setOpenPopup(true);
+                // Disallow moving between different month_items
+                return;
             }
         } catch (err) {
             console.log('drop error', err);
@@ -264,7 +253,33 @@ export default function DeclarePlan() {
                         <Mainleft dataTree={dataTree} onDropToMonth={handleDropToMonth} />
 
                         <Box className='main-right rounded'>
-                            <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                            {
+                                // Khai báo kế hoạch
+                                mode === COMPONENT_TYPE.CREATE && (
+                                    <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                                )
+                            }
+
+                            {   // Xem mục tiêu 
+                                mode === COMPONENT_TYPE.VIEW_TARGET && (
+                                    <ViewTarget/>
+                                )
+                            }
+
+                            {
+                                // Xem công việc
+                                mode === COMPONENT_TYPE.VIEW_WORK && (
+                                    <ViewWork/>
+                                )
+                            }
+
+                            {
+                                // Xem chi tiết
+                                mode === COMPONENT_TYPE.VIEW_DETAIL && (
+                                    <ViewDetail/>
+                                )
+                            }
+                            
                         </Box>
                     </Box>
 
