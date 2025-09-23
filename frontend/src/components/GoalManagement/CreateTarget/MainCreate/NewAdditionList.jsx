@@ -29,6 +29,8 @@ export default function NewAdditionList(props) {
         selectedTarget,
         getChildTarget,
         componentType,
+        isReadOnly,
+        dataTargetSubmenu,
     } = props;
 
     const schema = Yup.object().shape({
@@ -52,24 +54,6 @@ export default function NewAdditionList(props) {
 
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
-    const [selectAll, setSelectAll] = useState(true);
-    const [selectedMonths, setSelectedMonths] = useState({
-        1: true,
-        2: true,
-        3: true,
-        4: true,
-        5: true,
-        6: true,
-        7: true,
-        8: true,
-        9: true,
-        10: true,
-        11: true,
-        12: true,
-    });
-
-    // State lưu dữ liệu tháng được chọn
-    // const [monthlyGoalsData, setMonthlyGoalsData] = useState([]);
 
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
@@ -81,6 +65,39 @@ export default function NewAdditionList(props) {
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
 
+    const year_props =
+        componentType === COMPONENT_TYPE.CREATE
+            ? targetObjectCaseAdd?.year
+            : detailData?.year || '2025';
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+            handleTargetClick(dataTargetSubmenu);
+        }
+    }, []);
+
+    function isPastMonth(month, year) {
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+        if (Number(year) < Number(currentYear)) return false;
+        if (Number(year) === Number(currentYear) && Number(currentMonth) > month) return false;
+        return true;
+    }
+
+    const initSelectedMonths = (year) => {
+        const result = {};
+        for (let month = 1; month <= 12; month++) {
+            result[month] = isPastMonth(month, year);
+        }
+        return result;
+    };
+
+    const [selectedMonths, setSelectedMonths] = useState(() => initSelectedMonths(year_props));
+    const [selectAll, setSelectAll] = useState(
+        Object.values(selectedMonths).every((value) => value === true)
+    );
+
     const handApplicableMonth = (itemId) => {
         handleClickTargetYear(itemId);
         setOpenApplyMonthPopup();
@@ -88,8 +105,6 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
-        console.log('setSelectedTargetYear, ', target);
-
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         const targetWithInfo = {
@@ -287,7 +302,7 @@ export default function NewAdditionList(props) {
                                 {/* Nẩn nếu là bản nháp */}
                                 <Box className='g-action' onClick={(e) => e.stopPropagation()}>
                                     {/* todo btn này chỉ hiện nếu là target mới tạo */}
-                                    {!item.applied_for_months && (
+                                    {!item.applied_for_months && !isReadOnly && (
                                         <ButtonIconText
                                             onClick={() => handApplicableMonth(item.id)}
                                             style={{
@@ -340,6 +355,7 @@ export default function NewAdditionList(props) {
                         <ButtonIconText
                             onClick={() => handleEditTarget(openDropdown)}
                             iconSvg={icons?.pen2}
+                            disabled={isReadOnly}
                             style={{
                                 width: 'unset',
                                 height: 'unset',
@@ -358,6 +374,7 @@ export default function NewAdditionList(props) {
                         <ButtonIconText
                             onClick={() => handleDeleteTarget(openDropdown)}
                             iconSvg={icons?.trashBinMini}
+                            disabled={isReadOnly}
                             style={{
                                 width: 'unset',
                                 height: 'unset',

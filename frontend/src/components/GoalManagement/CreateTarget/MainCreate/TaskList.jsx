@@ -1,11 +1,37 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import './index.scss';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
-const TaskList = ({ onSubItemClick, dataSrc }) => {
+const TaskList = ({
+    dataSrc,
+    componentType = COMPONENT_TYPE.CREATE,
+    selectedParentId = '',
+    selectedSubItemId = '',
+    onSubItemClick,
+    dataTargetSubmenu,
+}) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
-    const [activeSubItem, setActiveSubItem] = useState(null);
+    const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
+
+    // debugger;
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
+            setExpandedCategories([selectedParentId]);
+            setActiveSubItem(selectedSubItemId);
+
+            const subItemData = {
+                children: [],
+                code: dataTargetSubmenu?.type_id?.code,
+                id: dataTargetSubmenu?.type_id?.id,
+                name: dataTargetSubmenu?.type_id?.name,
+                parent_id: dataTargetSubmenu?.parent_type_id,
+            };
+            handleSubItemClick(dataTargetSubmenu?.type_id?.id, subItemData);
+        }
+    }, [selectedParentId, selectedSubItemId]);
 
     const toggleCategory = (categoryId) => {
         setExpandedCategories((prev) =>
@@ -16,16 +42,18 @@ const TaskList = ({ onSubItemClick, dataSrc }) => {
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
-        console.log('click click khanh ne');
+        // if (componentType === 'add') {
+        //     setActiveSubItem(activeSubItem === subItemId ? null : subItemId);
+        // }
+        setActiveSubItem(subItemId);
 
-        setActiveSubItem(activeSubItem === subItemId ? null : subItemId);
         onSubItemClick?.(subItemId, subItemData);
     };
 
     return (
         <Box className='task-list-container'>
             {dataSrc?.length > 0 &&
-                dataSrc?.map((category) => (
+                dataSrc.map((category) => (
                     <Box key={category.id}>
                         {/* Category Header */}
                         <Box className='category-item' onClick={() => toggleCategory(category.id)}>
@@ -43,29 +71,29 @@ const TaskList = ({ onSubItemClick, dataSrc }) => {
                             </Typography>
                         </Box>
 
-                        {
-                            /* Sub Items */
-                            category?.children?.length > 0 && (
-                                <Collapse
-                                    className='collapse-item'
-                                    in={expandedCategories.includes(category.id)}
-                                >
-                                    {category.children.map((subItem) => (
+                        {/* Sub Items */}
+                        {category?.children?.length > 0 && (
+                            <Collapse
+                                className='collapse-item'
+                                in={expandedCategories.includes(category.id)}
+                            >
+                                {category.children.map((subItem) => {
+                                    const isActive = activeSubItem === subItem.id;
+
+                                    return (
                                         <Box
                                             key={subItem.id}
-                                            className={`sub-item ${
-                                                activeSubItem === subItem.id ? 'active' : ''
-                                            }`}
+                                            className={`sub-item ${isActive ? 'active' : ''}`}
                                             onClick={() => handleSubItemClick(subItem.id, subItem)}
                                         >
                                             <Typography className='sub-item-title'>
                                                 {subItem.name}
                                             </Typography>
                                         </Box>
-                                    ))}
-                                </Collapse>
-                            )
-                        }
+                                    );
+                                })}
+                            </Collapse>
+                        )}
                     </Box>
                 ))}
         </Box>

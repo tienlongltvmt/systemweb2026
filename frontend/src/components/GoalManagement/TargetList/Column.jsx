@@ -23,14 +23,6 @@ export const columns = (clickDeleteButton) => [
             const userInfo = getUserInfoAruze();
             const history = useHistory();
 
-            const getDetailTargetList = (id) => {
-                const params = {
-                    login: userInfo.login,
-                    id,
-                };
-                dispatch(getDetailTargetAction(params));
-            };
-
             const cloneTarget = (id) => {
                 const params = {
                     login: userInfo.login,
@@ -52,7 +44,19 @@ export const columns = (clickDeleteButton) => [
             };
 
             const handleEditTarget = (event) => {
-                getDetailTargetList(event.id);
+                const params = {
+                    login: userInfo.login,
+                    id: event.id,
+                };
+                const callback = () => {
+                    history.push({
+                        pathname: PATH_ROUTE.createTarget,
+                        state: {
+                            componentType: COMPONENT_TYPE.EDIT,
+                        },
+                    });
+                };
+                dispatch(getDetailTargetAction({ params, callback }));
             };
 
             const handleDeleteTarget = (event) => {

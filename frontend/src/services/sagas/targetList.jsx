@@ -31,6 +31,8 @@ import {
     getTargetMonthSuccess,
     getCloneTargetFalse,
     getCloneTargetSuccess,
+    exportExcelTargetSuccess,
+    exportExcelTargetFalse,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -48,6 +50,8 @@ import {
     createObjectiveApi,
     getTargetMonthApi,
     getCloneTargetApi,
+    exportExcelApi,
+    searchTargetApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -65,8 +69,10 @@ import {
     CREATE_OBJECTIVE,
     GET_TARGET_MONTH,
     GET_CLONE_TARGET,
+    EXPORT_EXCEL,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
+import { downloadBase64Excel } from '@components/GoalManagement/helper';
 
 //Unit
 function* actionGetUnitList(action) {
@@ -146,11 +152,12 @@ function* actionGetListMissionFunction(action) {
 
 function* actionCreateObjective(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(createObjectiveApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(createObjectiveSuccess(data.result));
             } else {
                 yield put(createObjectiveFalse(data.result));
@@ -268,11 +275,12 @@ function* actionSubmitTarget(action) {
 //get detail
 function* actionGetDetailTarget(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(getDetailTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(getDetailTargetActionSuccess(data.result));
             } else {
                 yield put(getDetailTargetActionFailed(data.result));
@@ -307,11 +315,11 @@ function* actionDeleteTarget(action) {
     }
 }
 
-//get child target
+//get child target searchTargetApi
 function* actionGetChildTarget(action) {
     try {
         const { params } = action.payload;
-        const response = yield call(getChildTargetApi, params);
+        const response = yield call(searchTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
@@ -349,8 +357,6 @@ function* actionGetTargetMonth(action) {
 function* actionGetCloneTarget(action) {
     try {
         const { params, callback } = action.payload.params;
-        console.log('params, ', params);
-        console.log('callback, ', callback);
         const response = yield call(getCloneTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -359,6 +365,26 @@ function* actionGetCloneTarget(action) {
                 yield put(getCloneTargetSuccess(data.result));
             } else {
                 yield put(getCloneTargetFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//export excel
+function* actionExportExcelTarget(action) {
+    try {
+        const { params, fileName } = action.payload.params;
+        const response = yield call(exportExcelApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                downloadBase64Excel(data.result.DATA.file, `${fileName}.xlsx`);
+                yield put(exportExcelTargetSuccess(data.result));
+            } else {
+                yield put(exportExcelTargetFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -383,4 +409,5 @@ export function* watchTargetList() {
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
     yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
     yield takeLatest(GET_CLONE_TARGET, actionGetCloneTarget);
+    yield takeLatest(EXPORT_EXCEL, actionExportExcelTarget);
 }

@@ -20,17 +20,21 @@ import * as yup from 'yup';
 
 import './index.scss';
 import {
+    createObjective,
     deleteTargetAction,
+    exportExcelTarget,
     getDetailTargetAction,
     getTargetListAction,
     getTargetMonth,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE, DELETE_TYPE } from '../constant';
+import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import { downloadExcelFile } from '../helper';
+import { exportExcelApi } from '@services/apis/targetListApi';
 
 export default function TargetList() {
     const history = useHistory();
@@ -84,6 +88,8 @@ export default function TargetList() {
 
     const [selected, setSelected] = useState([]);
 
+    console.log('selected, ', selected);
+
     const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
     const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
@@ -99,6 +105,7 @@ export default function TargetList() {
     const targetList = useSelector((state) => state?.targetList?.targetList);
     const loading = useSelector((state) => state?.targetList?.status?.isLoading);
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
+    const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
 
     const dispatch = useDispatch();
 
@@ -145,48 +152,82 @@ export default function TargetList() {
         );
     };
 
-    const handleTargetSubmenu = (item) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                objective_year_id: item?.id,
-            },
-        };
-        dispatch(getTargetMonth(params));
+    const findParentIdByChildId = (data, childId) =>
+        data.find((item) => item.children?.some((child) => child.id === childId))?.id || null;
 
+    const getStateByRootId = (data, id) => {
+        return data.find((item) => item.id === id)?.state || null;
+    };
+
+    const getRootElement = (data, id) => {
+        return data.find((item) => item.id === id) || null;
+    };
+
+    const handleTargetSubmenu = (item) => {
+        if (targetList?.length <= 0) return;
+        const nodeRootId = findParentIdByChildId(targetList, item?.id);
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
-                targetIdFromState: item.parent_type_id.id,
-                activeFromTargetCode: '',
                 componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                dataTargetSubmenu: item,
+                dataTargetSubmenu: { ...item, nodeRootId },
+                state: getStateByRootId(targetList, nodeRootId),
             },
         });
     };
 
     const childrenColumns = React.useMemo(
         () => getChildrenColumns(renderMonthCell, handleTargetSubmenu),
-        []
+        [targetList]
     );
 
     const handleContinue = (data) => {
-        history.push({
-            pathname: PATH_ROUTE.createTarget,
-            state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                yearlyGoal: data?.yearlyGoal,
+        const callback = () => {
+            history.push({
+                pathname: PATH_ROUTE.createTarget,
+                state: {
+                    componentType: COMPONENT_TYPE.CREATE,
+                    yearlyGoal: data?.yearlyGoal,
+                    state: STATE.DRAFF,
+                },
+            });
+
+            setOpenNewTargetModal(false);
+        };
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                data: {
+                    year: Number(data?.yearlyGoal),
+                    department_id: userInfo.department_id,
+                },
             },
-        });
-        setOpenNewTargetModal(false);
+        };
+        dispatch(createObjective({ params, callback }));
     };
 
     const handExportExcell = () => {
-        console.log('handExportExcell');
+        if (selected?.length <= 0) return;
+
+        for (const element of selected) {
+            const el = getRootElement(targetList, element);
+            const fileName = `MucTieuCongViec_${el?.department_id?.code}_${el.year}`;
+            const params = {
+                login: userInfo.login,
+                id: element,
+            };
+            try {
+                dispatch(exportExcelTarget({ params, fileName }));
+            } catch (error) {
+                console.error('Lỗi khi tải file ', error);
+            }
+        }
+        setSelected([]);
     };
 
     const handImportExcel = () => {
-        console.log('handImportExcel');
+        // console.log('handImportExcel');
     };
 
     const handleClickRow = (id) => {
@@ -194,16 +235,18 @@ export default function TargetList() {
             login: userInfo.login,
             id,
         };
-        dispatch(getDetailTargetAction(params));
 
-        history.push({
-            pathname: PATH_ROUTE.createTarget,
-            state: {
-                targetIdFromState: id,
-                activeFromTargetCode: '',
-                componentType: COMPONENT_TYPE.DETAIL,
-            },
-        });
+        const callback = () => {
+            history.push({
+                pathname: PATH_ROUTE.createTarget,
+                state: {
+                    componentType: COMPONENT_TYPE.DETAIL,
+                    state: getStateByRootId(targetList, id),
+                },
+            });
+        };
+
+        dispatch(getDetailTargetAction({ params, callback }));
     };
 
     const handleConfirmDeleteTarget = () => {
@@ -224,7 +267,7 @@ export default function TargetList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={loading || isLoadingClone} />
+            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingDetail} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}

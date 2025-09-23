@@ -340,6 +340,8 @@ export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective.ye
 export const API_GET_TARGET_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_month_by_objective_year`;
 export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_month_item`;
 export const API_GET_CLONE_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/clone_objective`;
+export const API_EXPORT_EXCEL_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/export_objective`;
+export const API_SEARCH_TARGET_YEAR = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_item_list`;
 
 export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;

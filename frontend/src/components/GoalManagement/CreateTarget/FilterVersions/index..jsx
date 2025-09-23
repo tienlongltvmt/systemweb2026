@@ -1,17 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
-
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { useSelector } from 'react-redux';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function FilterVersions(props) {
-    const { onSearch, isDetail, yearlyGoal, disabled, componentType } = props;
+    const { onSearch, componentType } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -19,53 +17,13 @@ export default function FilterVersions(props) {
     } = useForm({
         resolver: yupResolver({}),
     });
+    console.log('FilterVersions, ');
+    // debugger;
 
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
-
-    const fallbackYear = new Date().getFullYear();
-    const currentYear = yearlyGoal ? Number(yearlyGoal) : fallbackYear;
-    const [oldVersion, setOldVersion] = useState([]);
-    const [codeVersion, setCodeVersion] = useState([]);
-
-    useEffect(() => {
-        if (componentType === COMPONENT_TYPE.CREATE) {
-            setCodeVersion(targetObjectCaseAdd?.version);
-            return;
-        }
-        if ([COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType)) {
-            setCodeVersion(detailData?.version);
-            return;
-        }
-        if (componentType === COMPONENT_TYPE.COPPY) {
-            setCodeVersion(cloneData?.version);
-            return;
-        }
-    }, [targetObjectCaseAdd, detailData]);
-
-    // Hàm xử lý search khi có thay đổi
-    const handleSearch = () => {
-        const searchParams = {
-            oldVersion: oldVersion,
-            codeVersion: codeVersion,
-        };
-
-        console.log('FilterVersions search params:', searchParams);
-        onSearch && onSearch(searchParams);
-    };
-
-    const handlePlanningYearChange = (date) => {
-        const year = date instanceof Date ? date.getFullYear() : undefined;
-        console.log('Selected planningYear:', year, date);
-        handleSearch();
-    };
-
-    // Hàm xử lý khi thay đổi oldVersion
-    const handleOldVersionChange = (selectedOption) => {
-        setOldVersion(selectedOption);
-        handleSearch();
-    };
+    console.log('detailData, ', detailData);
 
     const getYearPlan = () => {
         if (componentType === COMPONENT_TYPE.COPPY) {
@@ -74,7 +32,7 @@ export default function FilterVersions(props) {
         if (componentType === COMPONENT_TYPE.CREATE) {
             return targetObjectCaseAdd?.year || '';
         }
-        if (componentType === COMPONENT_TYPE.DETAIL) {
+        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
             return detailData?.year || '';
         }
     };
@@ -102,7 +60,11 @@ export default function FilterVersions(props) {
                         <span style={{ color: '#EE0000' }}> *</span>
                     </Typography>
                     <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 500 }}>
-                        {codeVersion}
+                        {componentType === COMPONENT_TYPE.CREATE
+                            ? targetObjectCaseAdd?.version
+                            : [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType)
+                            ? detailData?.version
+                            : cloneData?.version}
                     </Typography>
                 </Box>
             </Box>

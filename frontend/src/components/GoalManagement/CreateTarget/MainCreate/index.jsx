@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -9,30 +9,30 @@ import AddNewTarget from './AddNewTarget';
 import NewAdditionList from './NewAdditionList';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { useHistory } from 'react-router-dom';
-
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
-import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
 import { getUserInfoAruze } from '@commons/storage';
-import { getChildTargetAction } from '@services/actions/targetList';
+import {
+    deleteTargetAction,
+    getChildTargetAction,
+    getTargetMonthFalse,
+} from '@services/actions/targetList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function MainCreate(props) {
     const {
         handleClickTargetYear,
         onSearchFunction,
-        onSearchTargetYearly,
         onLoadTargetMonthlyData,
         onCreateNewTask,
-        activeFromTargetCode,
         listMissionFunction,
-        // onTaskItemSelect,
-        // selectedTaskItem,
+        isReadOnly,
         componentType,
-        // dataTargetSubmenu,
+        dataTargetSubmenu,
     } = props;
 
     const {
@@ -52,7 +52,6 @@ export default function MainCreate(props) {
 
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
@@ -63,12 +62,26 @@ export default function MainCreate(props) {
     };
 
     const handleSearchTargetYearly = () => {
-        console.log('Searching for targetYearly:', targetYearly);
-        onSearchTargetYearly?.(targetYearly);
+        const recordId =
+            componentType === COMPONENT_TYPE.CREATE
+                ? targetObjectCaseAdd.id
+                : componentType === COMPONENT_TYPE.TARGET_SUBMENU
+                ? dataTargetSubmenu.nodeRootId
+                : detailData?.id;
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    type_id: selectedTarget?.id,
+                    keyword: targetYearly,
+                    objective_id: recordId,
+                },
+            },
+        };
+        dispatch(getChildTargetAction(params));
     };
 
     const handleTargetClick = (target) => {
-        console.log('handleTargetClick - target:', target);
         onLoadTargetMonthlyData?.(target);
     };
 
@@ -77,33 +90,31 @@ export default function MainCreate(props) {
     };
 
     const getChildTarget = (subItemId) => {
-        console.log('detailData, ', detailData);
+        const recordId =
+            componentType === COMPONENT_TYPE.CREATE
+                ? targetObjectCaseAdd.id
+                : componentType === COMPONENT_TYPE.TARGET_SUBMENU
+                ? dataTargetSubmenu.nodeRootId
+                : detailData?.id;
 
         const params = {
             login: userInfo.login,
             params: {
-                type_id: subItemId,
-                objective_id:
-                    componentType === COMPONENT_TYPE.CREATE
-                        ? targetObjectCaseAdd.id
-                        : detailData?.id,
+                filter_conditions: {
+                    type_id: selectedTarget?.id,
+                    keyword: searchValue,
+                    objective_id: recordId,
+                },
             },
         };
         dispatch(getChildTargetAction(params));
+
+        //reset targetMonth
+        dispatch(getTargetMonthFalse(''));
     };
-
-    // console.log('dataTargetSubmenu:', dataTargetSubmenu);
-
-    // useEffect(() => {
-    //     if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
-    //         setSelectedTaskItem(dataTargetSubmenu);
-    //     }
-    // }, [dataTargetSubmenu]);
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
-        console.log('xxxx');
-
         setSelectedTarget(subItemData);
 
         //call api o day detailData
@@ -115,15 +126,27 @@ export default function MainCreate(props) {
     };
 
     const handCancel = () => {
-        console.log('handCancel');
-    };
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    ids: [Number(targetObjectCaseAdd?.id)],
+                    model_env: DELETE_TYPE.TARGET_NODE,
+                },
+            };
 
-    const handSaveDraft = () => {
-        console.log('handSaveDraft');
+            const callback = () => {
+                history.push({
+                    pathname: PATH_ROUTE.targetList,
+                });
+            };
+
+            dispatch(deleteTargetAction({ params, callback }));
+        }
     };
 
     const handSave = () => {
-        console.log('handSave');
+        // console.log('handSave');
     };
 
     const handleClose = () => {
@@ -134,7 +157,7 @@ export default function MainCreate(props) {
 
     return (
         <>
-            <LoadingHelper openDialog={isLoadingDetail || isLoadingChild} />
+            <LoadingHelper openDialog={isLoadingChild} />
             <Box className='main-create'>
                 <Box className='zone-content'>
                     <Box className='func-task'>
@@ -149,6 +172,10 @@ export default function MainCreate(props) {
                         <Box className='list-func'>
                             <TaskList
                                 dataSrc={listMissionFunction}
+                                componentType={componentType}
+                                selectedSubItemId={dataTargetSubmenu?.type_id?.id}
+                                selectedParentId={dataTargetSubmenu?.parent_type_id?.id}
+                                dataTargetSubmenu={dataTargetSubmenu}
                                 onSubItemClick={handleSubItemClick}
                             />
                         </Box>
@@ -180,6 +207,7 @@ export default function MainCreate(props) {
 
                             {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
                             <AddNewTarget
+                                isReadOnly={isReadOnly}
                                 className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
                                 selectedTarget={selectedTarget}
                                 disabled={!selectedTaskItem}
@@ -188,12 +216,14 @@ export default function MainCreate(props) {
                             />
 
                             <NewAdditionList
+                                isReadOnly={isReadOnly}
                                 handleClickTargetYear={handleClickTargetYear}
                                 componentType={componentType}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
+                                dataTargetSubmenu={dataTargetSubmenu}
                             />
                         </Box>
                         {targetMonthList?.length > 0 && (
@@ -233,7 +263,7 @@ export default function MainCreate(props) {
                                                     </Typography>
                                                     <Button
                                                         onClick={() => handleCreateNewTask(item)}
-                                                        disabled={disabled}
+                                                        disabled={disabled || isReadOnly}
                                                         style={{
                                                             padding: '0',
                                                             background: 'transparent',
@@ -287,7 +317,7 @@ export default function MainCreate(props) {
                                                         >
                                                             Bạn chưa tạo mục tiêu tháng.
                                                             <Button
-                                                                disabled={disabled}
+                                                                disabled={disabled || isReadOnly}
                                                                 style={{
                                                                     padding: '0',
                                                                     background: 'transparent',
@@ -320,7 +350,7 @@ export default function MainCreate(props) {
 
                 <Box className='zone-bottom'>
                     {/* Trường hợp chi tiết */}
-                    {componentType === COMPONENT_TYPE.DETAIL && (
+                    {isReadOnly && (
                         <Box className='footer-right'>
                             <Button
                                 style={{
@@ -340,9 +370,7 @@ export default function MainCreate(props) {
                     )}
 
                     {/* Tạo mới */}
-                    {[COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.COPPY].includes(
-                        componentType
-                    ) && (
+                    {!isReadOnly && (
                         <Box className='footer-right'>
                             <Button
                                 onClick={handCancel}
@@ -359,7 +387,7 @@ export default function MainCreate(props) {
                                 Huỷ
                             </Button>
 
-                            <ButtonIconText
+                            {/* <ButtonIconText
                                 onClick={handSaveDraft}
                                 style={{
                                     alignTtems: 'center',
@@ -376,7 +404,7 @@ export default function MainCreate(props) {
                                     fontWeight: '600',
                                 }}
                                 title='Lưu nháp'
-                            />
+                            /> */}
 
                             <ButtonContainer
                                 onClick={handSave}

@@ -25,7 +25,7 @@ import {
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, statusTarget } from '@components/GoalManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
@@ -34,15 +34,15 @@ export default function CreateTarget() {
     const userInfo = getUserInfoAruze();
     const location = useLocation();
     const {
-        targetIdFromState,
-        activeFromTargetCode,
-        componentType,
-        yearlyGoal,
-        // dataTargetSubmenu,
+        componentType = COMPONENT_TYPE.DETAIL,
+        dataTargetSubmenu = '',
+        state = '',
     } = location?.state;
 
+    const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
+        componentType
+    );
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
-
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthItem, setSelectedMonthItem] = useState(null);
@@ -89,22 +89,6 @@ export default function CreateTarget() {
         };
     }, []);
 
-    // Auto create objective when arriving from CREATE flow
-    useEffect(() => {
-        if (componentType === COMPONENT_TYPE.CREATE && yearlyGoal) {
-            const params = {
-                login: userInfo.login,
-                params: {
-                    data: {
-                        year: Number(yearlyGoal),
-                        department_id: userInfo.department_id,
-                    },
-                },
-            };
-            dispatch(createObjective(params));
-        }
-    }, [componentType, yearlyGoal, dispatch]);
-
     // Search chức năng nhiệm vụ
     const handleSearchFunction = (searchValue) => {
         const params = {
@@ -116,11 +100,6 @@ export default function CreateTarget() {
             },
         };
         dispatch(getRequestTypesForObjective(params));
-    };
-
-    // Hàm xử lý search từ FilterVersions
-    const handleFilterSearch = (searchParams) => {
-        console.log('CreateTarget received search params:', searchParams);
     };
 
     // Áp dụng tháng
@@ -203,46 +182,43 @@ export default function CreateTarget() {
         setNewMonthGoals((prev) => prev.filter((_, i) => i !== index));
     };
 
-    const handleSearchTargetYearly = (searchValue) => {
-        console.log('CreateTarget - Search target yearly:', searchValue);
-    };
-
     const renderTitle = () => {
         if (componentType === COMPONENT_TYPE.CREATE) return 'Khai báo mục tiêu';
-        if (componentType === COMPONENT_TYPE.DETAIL)
+        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType))
             return `Mục tiêu năm ${detailData?.year || ''}`;
         if (componentType === COMPONENT_TYPE.COPPY) return `Mục tiêu năm ${cloneData?.year || ''}`;
+    };
+
+    const findBoxId = (key) => {
+        const boxes = statusTarget.find((item) => item.code === key);
+        return `${boxes?.value}`;
     };
 
     return (
         <MainLayout>
             <Box style={{ marginBottom: '22px' }}>
                 <h1 className='page-title'>{renderTitle()}</h1>
-
-                {targetIdFromState && <BoxStatus status={'0'} />}
+                <BoxStatus status={findBoxId(state)} />
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
             <FilterVersions
-                isDetail={targetIdFromState}
-                yearlyGoal={yearlyGoal}
-                onSearch={handleFilterSearch}
+                isReadOnly={isReadOnly}
                 componentType={componentType}
                 disabled={componentType === COMPONENT_TYPE.CREATE}
             />
 
             <MainCreate
+                isReadOnly={isReadOnly}
                 handleClickTargetYear={handleClickTargetYear}
                 onSearchFunction={handleSearchFunction}
-                onSearchTargetYearly={handleSearchTargetYearly}
                 onLoadTargetMonthlyData={handleLoadTargetMonthlyData}
                 onCreateNewTask={handleCreateNewTask}
-                activeFromTargetCode={activeFromTargetCode}
                 listMissionFunction={listMissionFunction}
                 // onTaskItemSelect={handleTaskItemSelect}
                 // selectedTaskItem={selectedTaskItem}
                 componentType={componentType}
-                // dataTargetSubmenu={dataTargetSubmenu}
+                dataTargetSubmenu={dataTargetSubmenu}
             />
 
             {/* Popup thêm mới mục tiêu tháng */}
