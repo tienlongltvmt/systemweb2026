@@ -38,7 +38,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             contentPadding='16px 28px'
             actionsPadding='0 24px 20px 24px'
             primaryButton={{
-                text: 'Tiếp tục',
+                text: 'Tạo',
                 variant: 'contained',
                 onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth }),
                 width: '128px',
