@@ -70,8 +70,8 @@ export default function MainCreate(props) {
             componentType === COMPONENT_TYPE.CREATE
                 ? targetObjectCaseAdd.id
                 : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                ? dataTargetSubmenu.nodeRootId
-                : detailData?.id;
+                    ? dataTargetSubmenu.nodeRootId
+                    : detailData?.id;
         const params = {
             login: userInfo.login,
             params: {
@@ -98,8 +98,8 @@ export default function MainCreate(props) {
             componentType === COMPONENT_TYPE.CREATE
                 ? targetObjectCaseAdd.id
                 : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                ? dataTargetSubmenu.nodeRootId
-                : detailData?.id;
+                    ? dataTargetSubmenu.nodeRootId
+                    : detailData?.id;
 
         const params = {
             login: userInfo.login,

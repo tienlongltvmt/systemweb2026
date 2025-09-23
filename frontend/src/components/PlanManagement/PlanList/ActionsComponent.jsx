@@ -16,7 +16,7 @@ export default function ActionsComponent(props) {
             </Box>
 
             <Box className='action-ctrl'>
-                <ButtonIconText
+                {/* <ButtonIconText
                     onClick={handExportExcell}
                     iconSvg={icons.iconFileXcel}
                     style={{
@@ -33,7 +33,7 @@ export default function ActionsComponent(props) {
                         marginLeft: '8px'
                     }}
                     title='Xuất excel'
-                />
+                /> */}
 
                 <ButtonIconText
                     onClick={handImportExcel}
