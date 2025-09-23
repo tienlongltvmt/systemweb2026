@@ -388,6 +388,8 @@ import widget4 from '@assets/icon/widget4.svg';
 import settings from '@assets/icon/settings.svg';
 import folderWithFiles from '@assets/icon/folder-with-files.svg';
 import checklist from '@assets/icon/checklist.svg';
+import ExportExcelV2 from '@assets/icon/ExportExcelV2.svg';
+
 
 const icons = {
   iconChangePassword,
@@ -772,6 +774,7 @@ const icons = {
   Star3,
   Star4,
   Star5,
+  ExportExcelV2
 };
 
 export default icons;

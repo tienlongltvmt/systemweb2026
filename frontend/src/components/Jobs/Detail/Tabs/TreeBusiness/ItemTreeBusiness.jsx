@@ -58,40 +58,40 @@ const ItemTreeBusiness = (props) => {
                         >
                             {props?.item?.additional_request?.length > 0
                                 ? props?.item?.additional_request?.map((data) => {
-                                      const isActive = data?.request_active === true ? true : false;
-                                      const unStepActive =
-                                          data?.request_active === false ? true : false;
-                                      const unActive =
-                                          data?.state?.code === 'started' ||
-                                          data.state?.code === 'need_receive'
-                                              ? true
-                                              : false;
-                                      const isHightLightText =
-                                          isActive || unStepActive ? true : false;
-                                      return (
-                                          <Box
-                                              className={clsx(
-                                                  classes.addtional,
-                                                  { [classes.started]: isActive && !unStepActive },
-                                                  {
-                                                      [classes.unStarted]:
-                                                          unActive && !unStepActive,
-                                                  },
-                                                  {
-                                                      [classes.unStepStarted]:
-                                                          unStepActive && !isActive,
-                                                  }
-                                              )}
-                                          >
-                                              <Item
-                                                  {...props}
-                                                  addtional={true}
-                                                  item={data}
-                                                  isActive={isHightLightText}
-                                              />
-                                          </Box>
-                                      );
-                                  })
+                                    const isActive = data?.request_active === true ? true : false;
+                                    const unStepActive =
+                                        data?.request_active === false ? true : false;
+                                    const unActive =
+                                        data?.state?.code === 'started' ||
+                                            data.state?.code === 'need_receive'
+                                            ? true
+                                            : false;
+                                    const isHightLightText =
+                                        isActive || unStepActive ? true : false;
+                                    return (
+                                        <Box
+                                            className={clsx(
+                                                classes.addtional,
+                                                { [classes.started]: isActive && !unStepActive },
+                                                {
+                                                    [classes.unStarted]:
+                                                        unActive && !unStepActive,
+                                                },
+                                                {
+                                                    [classes.unStepStarted]:
+                                                        unStepActive && !isActive,
+                                                }
+                                            )}
+                                        >
+                                            <Item
+                                                {...props}
+                                                addtional={true}
+                                                item={data}
+                                                isActive={isHightLightText}
+                                            />
+                                        </Box>
+                                    );
+                                })
                                 : null}
                         </CollapseTaskComponent>
                     </Box>
@@ -136,17 +136,6 @@ const Item = (props) => {
     const typeWork =
         item && item?.display_type ? typeWorkEnum[item?.display_type] : typeWorkEnum['task'];
 
-    const isShowStateComponent = [
-        'approved_request_request',
-        'approved_request_request',
-        'refuse_request_request',
-        'save_request_request',
-        'refuse_after_approved_request_request',
-        'pending',
-        'continue',
-        'stopped',
-    ].includes(state?.code);
-
     const concatStringByTags = (string, tags) => {
         const tagLowCase = tags.toLowerCase();
         switch (tagLowCase) {
@@ -155,7 +144,6 @@ const Item = (props) => {
             case 'em':
             case 'li':
             case 'ul':
-            case 'p':
             case 'pre':
                 return `${string}</${tagLowCase}>`;
 
@@ -260,7 +248,7 @@ const Item = (props) => {
                                     onClick={() => changePageSubTask(id, false, name)}
                                 >
                                     {name ? `${typeWork} ` : ''}
-                                    <span className={classes?.nameOfTask}>${name ? name: ''}</span>
+                                    <span className={classes?.nameOfTask}>${name ? name : ''}</span>
                                 </Typography>
                                 <Typography className={classes?.txtClock}>
                                     {t('deadline')}{' '}
@@ -344,7 +332,7 @@ const Item = (props) => {
                             <Box style={{ display: 'flex', alignItems: 'center' }}>
                                 <img src={icons.eyeBlack} width={24} height={24} />
                                 <Typography className={classes.TextDropList}>
-                                  {item?.follower_ids?.length || 0}
+                                    {item?.follower_ids?.length || 0}
                                 </Typography>
 
                             </Box>
@@ -352,10 +340,7 @@ const Item = (props) => {
                                 className={classes?.statusWork}
                                 style={{ border: borderStatus }}
                             >
-                                {isShowStateComponent ? (
-                                    <StateComponent state={state} />
-                                ) : (
-                                  <div style={{
+                                <div style={{
                                     backgroundColor: state?.light_mode?.bg_color,
                                     color: state?.light_mode?.label_color,
                                     borderRadius: 8,
@@ -363,13 +348,12 @@ const Item = (props) => {
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                  }}>
+                                }}>
                                     <p style={{
-                                      fontSize: 14,
-                                      lineHeight: '150%'
+                                        fontSize: 14,
+                                        lineHeight: '150%'
                                     }}>{state?.name}</p>
-                                  </div>
-                                )}
+                                </div>
                             </Typography>
                             <Tooltip
                                 title={'SLA'}
@@ -388,7 +372,7 @@ const Item = (props) => {
                     </Box>
                 </Grid>
             </Grid>
-            <hr className={classes?.dividerTask}/>
+            <hr className={classes?.dividerTask} />
             <Box className={classes.content}>
                 <Box className={classes.contentTree}>
                     <Box

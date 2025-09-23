@@ -1,18 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
-import { Box, Typography } from '@material-ui/core';
-
+import { Box } from '@material-ui/core';
+import { getUserInfoAruze } from '@commons/storage';
 import { statusTarget } from '@constants/options';
-
-// Fake options cho đơn vị
-const unitOptions = [
-    { id: 1, value: 'unit1', label: 'Đơn vị 1', key: 'unit1' },
-    { id: 2, value: 'unit2', label: 'Đơn vị 2', key: 'unit2' },
-    { id: 3, value: 'unit3', label: 'Đơn vị 3', key: 'unit3' },
-    { id: 4, value: 'unit4', label: 'Đơn vị 4', key: 'unit4' },
-];
+import { getUnitListAction } from '@services/actions/planList';
+import { useDispatch, useSelector } from 'react-redux';
 
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
@@ -29,7 +22,26 @@ export default function FilterPlan(props) {
     });
 
     const { handleSearch, searchParams, setSearchParams } = props;
+    const userInfo = getUserInfoAruze();
+    const dispatch = useDispatch();
+    const unitData = useSelector((state) => state?.planList?.unitData);
 
+    useEffect(() => {
+        getDepartments();
+    }, []);
+    const getDepartments = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: searchParams.searchText,
+                },
+                page: 1,
+                limit: 100,
+            },
+        };
+        dispatch(getUnitListAction(params));
+    };
     // Handler search kế hoạch
     const onChangeTextSearch = (val) => {
         setSearchParams(prev => ({
@@ -96,6 +108,8 @@ export default function FilterPlan(props) {
                     defaultValue={searchParams.planning}
                     onlyMonthPicker
                     isShowIcon={true}
+                    disablePast
+                    minDate={new Date()}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
@@ -116,7 +130,7 @@ export default function FilterPlan(props) {
                     label='Đơn vị'
                     placeholder='Tất cả'
                     value={searchParams.unit}
-                    dataOption={unitOptions}
+                    dataOption={unitData}
                     labelMarginBottom={12}
                     handleChange={onChangeUnit}
                 />
