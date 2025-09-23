@@ -345,3 +345,8 @@ export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/g
 
 
 export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective/create_objective`;
+
+
+// plan list
+export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
+export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;

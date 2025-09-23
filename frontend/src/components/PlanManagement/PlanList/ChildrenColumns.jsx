@@ -17,68 +17,84 @@ export const getChildrenColumns = (renderMonthCell) => {
         {
             id: 'c2',
             title: 'Mã mục tiêu',
-            key: 'month_objective_code',
+            key: 'objective_month_item_code',
             minWidth: 160,
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
                 <Typography style={{ color: '#151515' }}>
-                    {row?.month_objective_code ?? ''}
+                    {row?.objective_month_item?.code ?? ''}
                 </Typography>
             ),
         },
         {
             id: 'c3',
             title: 'Mục tiêu tháng',
-            key: 'monthly_goal',
+            key: 'objective_month_item_name',
             minWidth: 280,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.monthly_goal ?? ''}
+                    {row?.objective_month_item?.name ?? ''}
                 </Typography>
             ),
         },
         {
             id: 'c4',
-            title: 'Công việc',
-            key: 'work',
+            title: 'Mã Công việc',
+            key: 'request_id_name',
             minWidth: 320,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>{row?.work ?? ''}</Typography>
+                <Typography style={{ color: '#151515' }}>{row?.request_id?.name ?? ''}</Typography>
             ),
         },
         {
             id: 'c5',
-            title: 'Hiệu lực',
-            key: 'effect',
+            title: 'Công việc',
+            key: 'request_id_name_request',
             minWidth: 220,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
-                return <>{row?.effect ? convertDateStringToLocal(row?.effect) : ''}</>;
+                return <>{row?.request_id?.name_request ?? ''}</>;
             },
         },
         {
             id: 'c6',
+            title: 'Thời gian thực hiện',
+            key: 'start_date_end_date',
+            minWidth: 220,
+            align: 'left',
+            headerStyle: { textAlign: 'left' },
+            render: (row) => {
+                return <>{row?.execution_start_date +  !!row?.execution_start_date && !!row?.execution_end_date ? ' - ' : '' +  row?.execution_end_date ?? ''}</>;
+            },
+        },
+        {
+            id: 'c7',
             title: 'KPI theo mục tiêu',
-            key: 'year_objective_name',
+            key: 'kpi_id',
             minWidth: 250,
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.year_objective_name ?? ''}
+                    {row?.kpi_id?.name ?? ''}
                 </Typography>
             ),
         },
 
         {
-            id: 'c7',
-            title: 'Kết quả',
-            key: 'result',
-            minWidth: 332,
+            id: 'c8',
+            title: 'Tiêu chí kết quả',
+            key: 'kpi_criteria_id',
+            minWidth: 250,
+            render: (row) => (
+                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                    {row?.kpi_criteria_id?.name ?? ''}
+                </Typography>
+            ),
         },
     ];
     return cols.map((c) => ({ ...c, maxWidth: c.minWidth }));
