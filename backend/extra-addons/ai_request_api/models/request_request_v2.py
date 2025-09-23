@@ -222,10 +222,10 @@ class RequestRequestV2(models.Model):
         # check password
         if rec.default_impact == '3':
             if request_password is None or not request_password:
-                raise ValidationError('request_password')
+                raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
             else:
                 if not rec.check_request_password(request_password):
-                    raise ValidationError('request_password')
+                    raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
 
         # TODO: Move child request info to new API
 
