@@ -1,3 +1,6 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_assignment_rule_code,access.assignment.rule.code,model_assignment_rule_code,base.group_user,1,1,1,1
 access_ir_config_parameter,access.ir.config.parameter,base.model_ir_config_parameter,base.group_user,1,0,0,0
+access_experience_type,access_experience_type,model_experience_type,base.group_user,1,1,1,1
+access_experience_definition,access_experience_definition,model_experience_definition,base.group_user,1,1,1,1
+access_experience_job,access_experience_job,model_experience_job,base.group_user,1,1,1,1

@@ -110,9 +110,29 @@ import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 import TargetList from '@components/GoalManagement/TargetList';
 import CreateTarget from '@components/GoalManagement/CreateTarget';
+import PlanConfig from '@components/PlanManagement/PlanList';
+import createPlanConfig from '@components/PlanManagement/DeclarePlan';
+import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
+
 
 
 export const ADMIN_ROUTES = [
+    {
+        id: 1002,
+        pathRoute: PATH_ROUTE.planConfig,
+        name: 'Kế hoạch công việc',
+        exact: true,
+        module: 'admin',
+        component: PlanConfig,
+    },
+    {
+        id: 1003,
+        pathRoute: PATH_ROUTE.createPlanConfig,
+        name: 'Khai báo kế hoạch',
+        exact: true,
+        module: 'admin',
+        component: createPlanConfig,
+    },
     {
         id: 1000,
         pathRoute: PATH_ROUTE.targetList,
@@ -649,6 +669,14 @@ export const ADMIN_ROUTES = [
         name: 'Danh mục KPI',
         exact: true,
         component: ConfigurationKPI,
+        module: 'admin',
+    },
+    {
+        id: 56,
+        pathRoute: PATH_ROUTE.configCriteriaKPI,
+        name: 'Tiêu chí KPI',
+        exact: true,
+        component: ConfigCriteriaKPI,
         module: 'admin',
     },
     {

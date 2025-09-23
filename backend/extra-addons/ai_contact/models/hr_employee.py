@@ -484,7 +484,7 @@ class HrEmployee(models.Model):
         self._cr.execute(query)
         employee_id_list = self._cr.fetchall()
         employee_ids = [data[0] for data in employee_id_list]
-        employees = self.env['hr.employee'].sudo().search([('id', 'in', employee_ids)])
+        employees = self.env['hr.employee'].sudo().browse(employee_ids)
 
         data = []
         for record in employees:

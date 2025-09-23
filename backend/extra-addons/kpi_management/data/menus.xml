@@ -9,7 +9,7 @@
         <field name="is_active" eval="True"/>
         <field name="path">config-kpi</field>
         <field name="permission_ids"
-               eval="[(4, ref('kpi_management.res_permissions_kpi_user')),
-               (4, ref('kpi_management.res_permissions_kpi_setting'))]"/>
+               eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user')),
+               (4, ref('kpi_management.res_permissions_kpi_masterdata_setting'))]"/>
     </record>
 </odoo>

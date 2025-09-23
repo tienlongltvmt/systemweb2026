@@ -20,7 +20,7 @@ export default makeStyles((theme) => ({
     },
     titleVertical: {
         fontSize: 14,
-        color: '#BEBEBE',
+        color: '#7C8694',
         fontStyle: 'normal',
     },
     required: {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Box, Typography, Button } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
@@ -44,6 +44,9 @@ export default function CreateTarget() {
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
     const targetId = useSelector((state) => state.targetList?.targetId);
     console.log('targetId', targetId);
+
+    // Ref để đo chiều cao FilterVersions thực tế
+    const filterVersionsRef = useRef(null);
 
     // Form for edit target modal
     const {
@@ -311,6 +314,7 @@ export default function CreateTarget() {
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
             <FilterVersions
+                ref={filterVersionsRef}
                 isDetail={targetIdFromState}
                 yearlyGoal={yearlyGoal}
                 onSearch={handleFilterSearch}
@@ -330,6 +334,7 @@ export default function CreateTarget() {
                 onTaskItemSelect={handleTaskItemSelect}
                 selectedTaskItem={selectedTaskItem}
                 componentType={componentType}
+                filterVersionsRef={filterVersionsRef}
             />
 
             {/* Popup áp dụng tháng */}

@@ -4,8 +4,8 @@ from odoo import fields, models, api
 from odoo.exceptions import ValidationError
 
 
-class MasterDataKpiBase(models.Model):
-    _name = 'master.data.kpi.base'
+class KPIMasterDataBase(models.Model):
+    _name = 'kpi.masterdata.base'
     _description = 'KPI Base Model'
 
     valid_from = fields.Date('Valid From', tracking=True)

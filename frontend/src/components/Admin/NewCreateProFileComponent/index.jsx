@@ -479,20 +479,17 @@ function NewCreateProFile(props) {
     };
     const styleCustomOutlineNoId = {
         button: {
-            padding: '10px 16px !important',
             border: 'none',
             outline: 'none',
             width: 120,
             height: 36,
             marginLeft: 0,
-            background: '#F9D4CC',
-            borderRadius: '10px',
         },
         title: {
-            color: '#EB5757',
-            fontWeight: 500,
+            color: '#005FAF',
+            fontWeight: 600,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
         },
     };
     const dataParent = useSelector((state) => state?.work?.dataParentDetail);
@@ -563,20 +560,39 @@ function NewCreateProFile(props) {
 
     const styleCustomStartRequest = {
         button: {
-            padding: '10px 16px !important',
-            border: 'none',
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
             outline: 'none',
-            width: 120,
+            maxWidth: 124,
             height: 36,
             marginLeft: 0,
-            background: '#DCDCDC',
-            borderRadius: '10px',
+            background: '#FFF',
+            borderRadius: '50px',
         },
         title: {
-            color: '#343434',
+            color: '#005FAF',
             fontWeight: 500,
             fontSize: 14,
-            lineHeight: '20px',
+            lineHeight: '24px',
+        },
+    };
+
+    const styleCustomSaveAndSend = {
+        button: {
+            padding: '8px 28px 8px 28px !important',
+            border: '1px solid #005FAF',
+            outline: 'none',
+            maxWidth: 124,
+            height: 36,
+            marginLeft: 0,
+            background: '#005FAF',
+            borderRadius: '50px',
+        },
+        title: {
+            color: '#FFF;',
+            fontWeight: 500,
+            fontSize: 14,
+            lineHeight: '24px',
         },
     };
     // check ẩn hiện button cancel
@@ -782,10 +798,11 @@ function NewCreateProFile(props) {
                 />
                 <ButtonAccept
                     title={t('luu_va_gui')}
-                    styleCustom={styleCustom}
+                    styleCustom={styleCustomSaveAndSend}
                     type='submit'
                     onClick={() => setValue('start', 'start')}
                 />
+                {/* <ButtonCommon children={t('luu_va_gui')}  /> */}
             </>
         );
     };
@@ -919,7 +936,7 @@ function NewCreateProFile(props) {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: PATH_ROUTE.homePage },
                 { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
-                { label: 'Trình tạo hồ sơ', path: PATH_ROUTE.newCreateProfile },
+                { label: 'Tạo mới trình hồ sơ', path: PATH_ROUTE.newCreateProfile },
             ])
         );
         return () => {
@@ -1129,7 +1146,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}>
+                                <Box className={classes.rootTitle} style={{ gap: '40px' }}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1151,16 +1168,12 @@ function NewCreateProFile(props) {
                                     {typePage !== 'schedule' && (
                                         <Box
                                             // display={'flex'}
-                                            width='200px'
+                                            width='210px'
                                             // justifyContent={'flex-start'}
                                             // alignItems={'center'}
                                         >
                                             {!id && (
                                                 <BoxHeader
-                                                    styleBox={{
-                                                        width: '100%',
-                                                        marginLeft: '10px',
-                                                    }}
                                                     eleType='linkPopOver'
                                                     eleLeft={t('su_dung_bieu_mau')}
                                                     noPaddingHorizontal
@@ -1300,7 +1313,7 @@ function NewCreateProFile(props) {
                             flex={{ xs: '1 1 100%', md: '0 0 68%' }}
                             className={`${classes.root} zone-content`}
                         >
-                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16 }}>
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, marginTop: 30 }}>
                                 <CollapseTaskComponent
                                     title={renderTitleCollapse()}
                                     defaultShow={true}
@@ -1413,6 +1426,20 @@ function NewCreateProFile(props) {
                                 )}
                                 {/* thông tin khác */}
                                 {typePage !== 'schedule' && (
+                                    <CollapseTaskComponent
+                                        title={t('Thông tin khác')}
+                                        newCmsFunc={true}
+                                        defaultShow
+                                        style={{
+                                            fontWeight: '600',
+                                            fontSize: '20px',
+                                            lineHeight: '140%',
+                                            letterSpacing: '0px',
+                                            color: '#151515',
+                                            marginTop: '40px',
+                                            marginBottom: '-24px'
+                                        }}
+                                    >
                                     <OtherInformation
                                         id={id}
                                         isDisabled={isDisabled}
@@ -1424,7 +1451,9 @@ function NewCreateProFile(props) {
                                         register={register}
                                         handleChangeFilterProfile={handleChangeFilterProfile}
                                     />
+                                    </CollapseTaskComponent>
                                 )}
+                                
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>
@@ -1446,9 +1475,10 @@ function NewCreateProFile(props) {
                                 style={{
                                     background: '#FFFFFF',
                                     borderRadius: 10,
-                                    padding: 16,
-                                    marginTop: 16,
+                                    padding: 0,
+                                    marginTop: 40,
                                     paddingTop: 0,
+
                                 }}
                             >
                                 <ListInfo

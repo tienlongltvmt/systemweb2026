@@ -314,7 +314,7 @@ const OtherInformation = ({
 
     return (
         <Box mt={5}>
-            <Typography
+            {/* <Typography
                 style={{
                     fontWeight: '600',
                     fontSize: '20px',
@@ -324,7 +324,7 @@ const OtherInformation = ({
                 }}
             >
                 {t('thong_tin_khac')}
-            </Typography>
+            </Typography> */}
 
             {/* trinh_ho */}
             <Box className={classes.columnItem}>
@@ -445,6 +445,7 @@ const OtherInformation = ({
                         <Grid container spacing={2}>
                             <Grid md={6} item xs={12}>
                                 <NumericInputField
+                                    require
                                     title={t('gia_tri_truoc_thue')}
                                     placeholder={t('gia_tri_truoc_thue_place')}
                                     requireSignal
@@ -459,10 +460,12 @@ const OtherInformation = ({
                                         minHeight: 40,
                                         marginBottom: '8px',
                                     }}
+                                    error={_.get(errors, 'pre_tax_value', '')}
                                 />
                             </Grid>
                             <Grid md={6} item xs={12}>
                                 <NumericInputField
+                                    require
                                     title={t('gia_tri_sau_thue')}
                                     placeholder={t('gia_tri_sau_thue_place')}
                                     requireSignal
@@ -477,6 +480,7 @@ const OtherInformation = ({
                                         minHeight: 40,
                                         marginBottom: '8px',
                                     }}
+                                    error={_.get(errors, 'after_tax_value', '')}
                                 />
                             </Grid>
                         </Grid>
@@ -526,7 +530,7 @@ const OtherInformation = ({
                         </Grid>
                         <Grid md={6} item xs={12}>
                             <TextFieldDefault
-                                requireSignal
+                                require
                                 isNoLabel={false}
                                 title={t('noi_dung')}
                                 placeholder={t('nhap_noi_dung')}
@@ -536,14 +540,18 @@ const OtherInformation = ({
                                 error={_.get(errors, 'short_name', '')}
                                 disabled={isDisabled}
                                 isCountLength={false}
-                                maxLength={150}
+                                maxLength={500}
                                 textDefault={getValues().short_name}
                                 idError='short_name'
                                 appendStyle={{ width: '100%' }}
                                 textFieldStyle={{
                                     minHeight: 40,
                                 }}
-                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
                             />
                         </Grid>
                     </Grid>
