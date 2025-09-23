@@ -1,0 +1,6 @@
+// plan list
+
+export const FETCH_PLAN_LIST = 'FETCH_PLAN_LIST';
+export const FETCH_PLAN_LIST_SUCCESS = 'FETCH_PLAN_LIST_SUCCESS';
+export const FETCH_PLAN_LIST_FAILED = 'FETCH_PLAN_LIST_FAILED';
+

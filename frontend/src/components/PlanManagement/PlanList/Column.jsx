@@ -69,13 +69,13 @@ export const columns = () => [
     {
         id: 2,
         title: 'Mã version',
-        key: 'version_code',
+        key: 'version',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
             return (
                 <Box style={{ color: '#005FAF' }}>
-                    {row?.version_code}
+                    {row?.version}
                 </Box>
             );
         },
@@ -90,7 +90,7 @@ export const columns = () => [
         render: (row) => {
             return (
                 <Box style={{ color: '#005FAF' }}>
-                    {row?.submission_code}
+                    {row?.request_id?.name}
                 </Box>
             );
         },
@@ -99,12 +99,12 @@ export const columns = () => [
     {
         id: 4,
         title: 'Trạng thái',
-        key: 'status',
+        key: 'state',
         minWidth: 180,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.status} />;
+            return <BoxStatus status={row?.state} />;
         },
     },
 

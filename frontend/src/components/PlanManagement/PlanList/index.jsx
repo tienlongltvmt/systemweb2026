@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 import MainLayout from '@commons/MainLayout';
 import FilterPlan from './FilterPlan'
@@ -7,14 +7,22 @@ import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+
+import {
+    getPlanListAction,
+} from '@services/actions/planList';
 
 import './index.scss';
 
 export default function PlanList() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
     // Filter
     const [searchParams, setSearchParams] = useState({
         searchText: '',
-        planning: null,
+        planningYear: new Date(new Date().getFullYear(), 0, 1),
         unit: '',
         status: ''
     });
@@ -22,14 +30,16 @@ export default function PlanList() {
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
-    const totalDataTable = React.useState(20) // fake
 
 
     // Table
     const cols = React.useMemo(() => columns(handleSearch), []);
     const childrenColumns = React.useMemo(() => getChildrenColumns(), []);
-
     const [selected, setSelected] = useState([]);
+
+    const totalDataTable = useSelector((state) => state?.planList?.totalData);
+    const planList = useSelector((state) => state?.planList?.planList);
+    const loading = useSelector((state) => state?.planList?.status?.loading);
 
     // Handle click row
     const handleClickRow = (row) => {
@@ -52,9 +62,25 @@ export default function PlanList() {
     }
 
     // Handle filter
-    const handleSearch = (searchData) => {
-        setSearchParams(searchData);
-        console.log('SearchData', searchData);
+    const handleSearch = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: searchParams.searchText,
+                    year: searchParams.planningYear.getFullYear(),
+                    department_ids: searchParams.unit?.id
+                        ? [String(searchParams.unit?.id || '')]
+                        : null,
+                    state_list: searchParams.status?.code
+                        ? [String(searchParams.status?.code || '')]
+                        : null,
+                },
+                page,
+                limit,
+            },
+        };
+        dispatch(getPlanListAction(params));
     }
 
     // Fake data table
@@ -103,6 +129,10 @@ export default function PlanList() {
         }
     ]
 
+    useEffect(() => {
+        handleSearch();
+    }, []);
+
     return (
         <MainLayout
             showFooter={true}
@@ -127,7 +157,7 @@ export default function PlanList() {
                 setSelected={setSelected}
                 columns={cols}
                 childrenColumns={childrenColumns}
-                dataSource={dummyData}
+                dataSource={planList}
                 checkboxHeaderAlign={'center'}
                 checkboxCellAlign={'center'}
                 checkboxHeaderWidth={'56px'}
