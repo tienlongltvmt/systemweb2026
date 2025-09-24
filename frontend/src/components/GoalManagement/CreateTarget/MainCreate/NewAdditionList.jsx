@@ -26,9 +26,9 @@ export default function NewAdditionList(props) {
         handleClickTargetYear,
         listTarget = [],
         onTargetClick,
-        selectedTarget,
+        selectedTarget = {},
         getChildTarget,
-        componentType,
+        componentType = COMPONENT_TYPE.DETAIL,
         isReadOnly,
         dataTargetSubmenu,
     } = props;
@@ -64,17 +64,30 @@ export default function NewAdditionList(props) {
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
 
     const year_props =
         componentType === COMPONENT_TYPE.CREATE
             ? targetObjectCaseAdd?.year
+            : componentType === COMPONENT_TYPE.COPPY
+            ? cloneData?.year
             : detailData?.year || '2025';
 
     useEffect(() => {
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
         }
-    }, []);
+    }, [dataTargetSubmenu]);
+
+    useEffect(() => {
+        if (isOpenApplyMonthPopup) {
+            const initialMonths = initSelectedMonths(year_props);
+            setSelectedMonths(initialMonths);
+
+            const allSelected = Object.values(initialMonths).every((v) => v === true);
+            setSelectAll(allSelected);
+        }
+    }, [isOpenApplyMonthPopup]);
 
     function isPastMonth(month, year) {
         const now = new Date();
@@ -93,7 +106,11 @@ export default function NewAdditionList(props) {
         return result;
     };
 
-    const [selectedMonths, setSelectedMonths] = useState(() => initSelectedMonths(year_props));
+    const [selectedMonths, setSelectedMonths] = useState({});
+
+    console.log('selectedMonths, ', selectedMonths);
+    console.log('cloneData, ', cloneData);
+
     const [selectAll, setSelectAll] = useState(
         Object.values(selectedMonths).every((value) => value === true)
     );
@@ -105,13 +122,10 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
+        if (!target) return;
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
-        const targetWithInfo = {
-            ...target,
-            isExistingTarget: true, // Đánh dấu đây là target đã tồn tại
-        };
-        onTargetClick?.(targetWithInfo);
+        onTargetClick?.(target);
     };
 
     const toggleActions = (itemId) => {
@@ -119,6 +133,7 @@ export default function NewAdditionList(props) {
             setOpenDropdown(null);
         } else {
             const triggerElement = triggerRefs.current[itemId];
+            if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
                 setDropdownPosition({
@@ -140,7 +155,6 @@ export default function NewAdditionList(props) {
 
         //show popup
         setOpenEditTargetPopup();
-
         setOpenDropdown(null);
     };
 
@@ -154,6 +168,7 @@ export default function NewAdditionList(props) {
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
+            if (!event.target) return;
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setOpenDropdown(null);
             }
@@ -168,6 +183,7 @@ export default function NewAdditionList(props) {
     // Component DropdownPortal để render dropdown ra ngoài DOM tree
     const DropdownPortal = ({ isOpen, position, children }) => {
         if (!isOpen) return null;
+        if (typeof document === 'undefined' || !document.body) return null; //
 
         return ReactDOM.createPortal(
             <Box
@@ -187,16 +203,17 @@ export default function NewAdditionList(props) {
 
     const onSubmitEdit = (values) => {
         const { targetName } = values;
+        if (!isSelectedTargetYear) return;
         const params = {
             params: {
-                objective_year_id: isSelectedTargetYear.id,
+                objective_year_id: isSelectedTargetYear?.id,
                 data: {
                     year_objective_name: targetName,
                 },
             },
         };
         const callback = () => {
-            getChildTarget(selectedTarget.id);
+            getChildTarget(selectedTarget?.id);
             setOpenEditTargetPopup();
         };
         dispatch(addTargetTreeListAction({ params, callback }));
@@ -211,7 +228,7 @@ export default function NewAdditionList(props) {
             },
         };
         const callback = () => {
-            getChildTarget(selectedTarget.id);
+            getChildTarget(selectedTarget?.id);
             setOpenDeleteTargetPopup();
         };
         dispatch(deleteTargetAction({ params, callback }));
@@ -254,7 +271,7 @@ export default function NewAdditionList(props) {
             const params = {
                 login: userInfo.login,
                 params: {
-                    objective_year_id: isSelectedTargetYear.id,
+                    objective_year_id: isSelectedTargetYear?.id,
                 },
             };
             dispatch(getTargetMonth(params));

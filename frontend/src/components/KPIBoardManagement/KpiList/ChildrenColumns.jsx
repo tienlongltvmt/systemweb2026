@@ -5,94 +5,105 @@ export const getChildrenColumns = (renderMonthCell) => {
     const cols = [
         {
             id: 'c1',
-            title: 'Đơn vị',
-            key: 'department_id',
+            title: 'Mã mục tiêu',
+            key: 'objective_month_id_code',
             minWidth: 148,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography>{row?.department_id ? row?.department_id : ''}</Typography>
+                <Typography>{row?.objective_month_id?.code ?? ''}</Typography>
             ),
         },
         {
             id: 'c2',
-            title: 'Mã mục tiêu',
-            key: 'objective_month_item_code',
+            title: 'Mục tiêu tháng',
+            key: 'objective_month_id_name',
             minWidth: 160,
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
                 <Typography style={{ color: '#151515' }}>
-                    {row?.objective_month_item?.code ?? ''}
+                    {row?.objective_month_id?.name ?? ''}
                 </Typography>
             ),
         },
         {
             id: 'c3',
-            title: 'Mục tiêu tháng',
+            title: 'KPI',
             key: 'objective_month_item_name',
             minWidth: 280,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.objective_month_item?.name ?? ''}
+                    {row?.kpi_id?.name ?? ''}
                 </Typography>
             ),
         },
         {
             id: 'c4',
-            title: 'Mã Công việc',
-            key: 'request_id_name',
+            title: 'Cách đo lường',
+            key: 'formula',
             minWidth: 320,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>{row?.request_id?.name ?? ''}</Typography>
+                <Typography style={{ color: '#151515' }}>{row?.formula ?? ''}</Typography>
             ),
         },
         {
             id: 'c5',
-            title: 'Công việc',
-            key: 'request_id_name_request',
+            title: 'Đơn vị tính',
+            key: 'kpi_unit_id_name',
             minWidth: 220,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
-                return <>{row?.request_id?.name_request ?? ''}</>;
+                return <>{row?.kpi_unit_id?.name ?? ''}</>;
             },
         },
         {
             id: 'c6',
-            title: 'Thời gian thực hiện',
-            key: 'start_date_end_date',
+            title: 'Trọng số',
+            key: 'ratio',
             minWidth: 220,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
-                return <>{row?.execution_start_date +  !!row?.execution_start_date && !!row?.execution_end_date ? ' - ' : '' +  row?.execution_end_date ?? ''}</>;
+                return <>{row?.ratio ?? ''}</>;
             },
         },
         {
             id: 'c7',
-            title: 'KPI theo mục tiêu',
-            key: 'kpi_id',
+            title: 'Mục tiêu giao tháng',
+            key: 'target_amount',
             minWidth: 250,
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.kpi_id?.name ?? ''}
+                    {row?.target_amount ?? ''}
                 </Typography>
             ),
         },
 
         {
             id: 'c8',
-            title: 'Tiêu chí kết quả',
-            key: 'kpi_criteria_id',
+            title: 'Loại KPI',
+            key: 'kpi_type',
             minWidth: 250,
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.kpi_criteria_id?.name ?? ''}
+                    {row?.kpi_type ?? ''}
+                </Typography>
+            ),
+        },
+        {
+            id: 'c8',
+            title: 'Thông tin tham chiếu/Ghi chú',
+            key: 'note',
+            minWidth: 250,
+            render: (row) => (
+                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                    {row?.note ?? ''}
                 </Typography>
             ),
         },

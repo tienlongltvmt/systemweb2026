@@ -138,14 +138,7 @@ export const columns = () => [
                         justifyContent={'center'}
                         style={{ gap: '12px' }}
                     >
-                        <img
-                            src={row?.create_uid?.avatar}
-                            width={30}
-                            height={30}
-                            style={{ borderRadius: '50%' }}
-                            alt={row?.create_uid?.name}
-                        />
-                        <span>{row?.create_uid?.name}</span>
+                        <span>{row?.create_uid?.email ?? ''}</span>
                     </Box>
                 </>
             );

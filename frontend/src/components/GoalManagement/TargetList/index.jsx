@@ -33,15 +33,12 @@ import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { downloadExcelFile } from '../helper';
-import { exportExcelApi } from '@services/apis/targetListApi';
 
 export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
-
+    const dispatch = useDispatch();
     const currentYear = new Date().getFullYear();
-
     const schema = yup.object().shape({
         yearlyGoal: yup
             .string()
@@ -85,10 +82,7 @@ export default function TargetList() {
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
-
     const [selected, setSelected] = useState([]);
-
-    console.log('selected, ', selected);
 
     const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
     const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
@@ -105,9 +99,7 @@ export default function TargetList() {
     const targetList = useSelector((state) => state?.targetList?.targetList);
     const loading = useSelector((state) => state?.targetList?.status?.isLoading);
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
-    const isLoadingDetail = useSelector((state) => state?.targetList?.status.isLoadingDetail);
-
-    const dispatch = useDispatch();
+    const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
 
     // Ref để đo chiều cao footer thực tế
     const footerRef = useRef(null);
@@ -183,11 +175,14 @@ export default function TargetList() {
     const handleTargetSubmenu = (item) => {
         if (targetList?.length <= 0) return;
         const nodeRootId = findParentIdByChildId(targetList, item?.id);
+        const version = getRootElement(targetList, item?.id)?.version;
+        const year = getRootElement(targetList, item?.id)?.year;
+
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
                 componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                dataTargetSubmenu: { ...item, nodeRootId },
+                dataTargetSubmenu: { ...item, nodeRootId, version, year },
                 state: getStateByRootId(targetList, nodeRootId),
             },
         });
@@ -243,9 +238,7 @@ export default function TargetList() {
         setSelected([]);
     };
 
-    const handImportExcel = () => {
-        // console.log('handImportExcel');
-    };
+    const handImportExcel = () => {};
 
     const handleClickRow = (id) => {
         const params = {

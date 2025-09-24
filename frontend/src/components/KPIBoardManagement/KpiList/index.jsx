@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 
 import MainLayout from '@commons/MainLayout';
-import FilterPlan from './FilterPlan'
+import FilterKpi from './FilterKpi'
 import ActionsComponent from './ActionsComponent'
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
@@ -12,8 +12,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
-    getPlanListAction,
-} from '@services/actions/planList';
+    getKpiListAction,
+} from '@services/actions/kpiList';
 import PopupPlanningPeriod from './PopupPlanningPeriod';
 
 import './index.scss';
@@ -43,9 +43,11 @@ export default function PlanList() {
     const childrenColumns = React.useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
-    const totalDataTable = useSelector((state) => state?.planList?.totalData);
-    const planList = useSelector((state) => state?.planList?.planList);
-    const loading = useSelector((state) => state?.planList?.status?.loading);
+    const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
+    const kpiList = useSelector((state) => state?.kpiList?.kpiList);
+    console.log(kpiList, kpiList);
+    
+    const loading = useSelector((state) => state?.kpiList?.status?.loading);
 
     // Handle click row
     const handleClickRow = (row) => {
@@ -97,7 +99,7 @@ export default function PlanList() {
             },
         };
 
-        dispatch(getPlanListAction(params));
+        dispatch(getKpiListAction(params));
     }
 
     useEffect(() => {
@@ -121,7 +123,7 @@ export default function PlanList() {
         <MainLayout
             showFooter={true}
         >
-            <FilterPlan
+            <FilterKpi
                 handleSearch={handleSearch}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
@@ -141,7 +143,7 @@ export default function PlanList() {
                 setSelected={setSelected}
                 columns={cols}
                 childrenColumns={childrenColumns}
-                dataSource={planList}
+                dataSource={kpiList}
                 checkboxHeaderAlign={'center'}
                 checkboxCellAlign={'center'}
                 checkboxHeaderWidth={'56px'}

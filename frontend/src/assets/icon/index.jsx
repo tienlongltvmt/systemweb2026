@@ -391,6 +391,8 @@ import checklist from '@assets/icon/checklist.svg';
 import shieldRed from '@assets/icon/shield-red.svg';
 import ExportExcelV2 from '@assets/icon/ExportExcelV2.svg';
 
+import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
+import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
 
 const icons = {
   iconChangePassword,
@@ -776,7 +778,9 @@ const icons = {
   Star4,
   Star5,
   ExportExcelV2,
-  shieldRed
+  shieldRed,
+  arrowDropUpIcon,
+  arrowDropDownIcon,
 };
 
 export default icons;

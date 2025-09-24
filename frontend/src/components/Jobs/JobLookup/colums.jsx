@@ -1,16 +1,16 @@
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { getUserInfoAruze } from '@commons/storage';
 import { showIconUrgency, showIconImpact, showTypeWork, getDeadlineStatus } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, Tooltip } from '@material-ui/core';
 import { cloneWork } from '@services/actions/work';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router';
 import { icons } from '@assets/index';
 import PrioritizedComponent from '../../../commons/PrioritzedComponent';
+import TruncatedTooltipText from './TruncatedTooltipText';
 
 export const getColumns = (t, natureOptions) =>
     [
@@ -56,7 +56,7 @@ export const getColumns = (t, natureOptions) =>
             id: 3,
             title: 'ma_ho_so_cong_viec',
             key: 'name',
-            minWidth: 190,
+            minWidth: 200,
             isSortable: true,
             render: (row) => {
                 return <Box style={{ color: '#005FAF', fontSize: 14, fontWeight: 500 }}>
@@ -86,21 +86,19 @@ export const getColumns = (t, natureOptions) =>
             minWidth: 250,
             isSortable: true,
             render: (row) => {
+                const deadlineText = getDeadlineStatus(row?.deadline_date, false);
+                const nameRequest = row?.name_request || '';
+                const fullText = `${deadlineText}${nameRequest}`;
+
                 return (
-                    <Typography component="div"
-                                style={{
-                                    wordBreak: 'break-word',
-                                    fontWeight:500,
-                                    fontSize: 14
-                                }}
-                    >
-                        <Typography component="span" style={{ color: '#EE0000', }}>
-                            {getDeadlineStatus(row?.deadline_date, false)}
+                    <TruncatedTooltipText fullText={fullText} maxLine={3}>
+                        <Typography component="span" style={{ color: '#EE0000' }}>
+                            {deadlineText}
                         </Typography>
-                        <Typography component="span" style={{ color: '#151515', }}>
-                            {row?.name_request ? row.name_request : ''}
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {nameRequest}
                         </Typography>
-                    </Typography>
+                    </TruncatedTooltipText>
                 );
             },
         },
@@ -208,6 +206,7 @@ export const getColumns = (t, natureOptions) =>
             id: 14,
             title: 'tien_do',
             key: 'progress',
+            styleHead: { textAlign:'center' },
             minWidth: 150,
             render: (row) => {
                 return (
@@ -254,7 +253,7 @@ export const getColumns = (t, natureOptions) =>
             id: 18,
             title: 'nguoi_tao',
             key: 'create_uid',
-            minWidth: 220,
+            minWidth: 250,
             render: (row) => {
                 return (
                     <>
@@ -300,7 +299,7 @@ export const getColumns = (t, natureOptions) =>
             id: 21,
             title: 'nguoi_thuc_hien',
             key: 'user_id',
-            minWidth: 220,
+            minWidth: 250,
             render: (row) => {
                 return (
                     <>

@@ -9,7 +9,7 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
 export default function ListWork(props) {
-    const { requests = [], onDropToPool } = props;
+    const { requests = [], onDropToPool, onAddWork } = props;
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100,          // header chung
@@ -55,6 +55,7 @@ export default function ListWork(props) {
                     }}
                     title='Thêm công việc'
                     className="btn-add-work"
+                    onClick={() => onAddWork && onAddWork()}
                 />
             </Box>
 

@@ -58,7 +58,7 @@ export default makeStyles((theme) => ({
     rootInputError: {
         width: '100%',
         height: 40,
-        border: `1.5px solid ${colors.pink}`,
+        border: `1px solid ${colors.redC1} !important`,
         borderRadius: 10,
         textAlign: 'justify',
         fontFamily: 'inherit',
@@ -67,9 +67,8 @@ export default makeStyles((theme) => ({
         outline: 'none',
         backgroundColor: 'white',
         paddingLeft: 10,
-        '&:hover': {
-            border: `1px solid ${colors.grayDivider}`,
-            borderRadius: 4,
+        '&:focus-within': {
+            border: `1px solid ${colors.redC1} !important`,
         },
     },
     inputStyle: {
@@ -128,8 +127,7 @@ export default makeStyles((theme) => ({
         color: '#000000',
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
         marginTop: 0,
     },

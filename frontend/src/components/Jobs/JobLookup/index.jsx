@@ -220,6 +220,7 @@ const JobLookup = props => {
                         loadingExportExcell={loadingExportExcell}
                         handExportExcell={handExportExcell}
                         handReassign={handReassign}
+                        selected={selected}
                     />}
                 showFooter
                 footer={
