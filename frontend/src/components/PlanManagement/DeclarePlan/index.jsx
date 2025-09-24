@@ -144,7 +144,26 @@ export default function DeclarePlan() {
         },
     ];
 
-    const mode = COMPONENT_TYPE.CREATE; // FAKE MODE
+    const mode = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
+
+    const getHeaderTitle = () => {
+        switch (mode) {
+            case COMPONENT_TYPE.CREATE:
+                return 'Khai báo kế hoạch công việc';
+            case COMPONENT_TYPE.VIEW_TARGET:
+                return 'Xem mục tiêu';
+            case COMPONENT_TYPE.VIEW_WORK:
+                return 'Xem công việc';
+            case COMPONENT_TYPE.VIEW_DETAIL:
+                return 'Xem chi tiết';
+            default:
+                return 'Khai báo kế hoạch công việc';
+        }
+    };
+
+    const getIsDetail = () => {
+        return mode === COMPONENT_TYPE.VIEW_DETAIL;
+    };
 
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
@@ -246,11 +265,19 @@ export default function DeclarePlan() {
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
-                <Header title='Khai báo kế hoạch công việc' />
+                <Header 
+                    title={getHeaderTitle()} 
+                    isDetail={getIsDetail()}
+                    status={'waiting_done'}
+                />
 
                 <Box className='wrap-rounded rounded'>
                     <Box className='wrap-drag-drop'>
-                        <Mainleft dataTree={dataTree} onDropToMonth={handleDropToMonth} />
+                        <Mainleft 
+                            dataTree={dataTree} 
+                            onDropToMonth={handleDropToMonth}
+                            isDetail={getIsDetail()}
+                        />
 
                         <Box className='main-right rounded'>
                             {

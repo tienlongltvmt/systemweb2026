@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 
-import { icons } from '@assets/index';
 import BoxStatus from '@helpers/BoxStatus';
-import ButtonIconText from '@commons/Button/ButtomIconText';
 
 export default function ViewDetail() {
     return (
@@ -32,7 +30,7 @@ export default function ViewDetail() {
                     Golive hệ sinh thái SUPPER APP EWH
                 </Typography>
 
-                <Box className='vh-flex'>
+                <Box className='vh-flex' justifyContent={'start'}>
                     <Box style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
                         <Typography
                             component={'p'}
@@ -46,31 +44,6 @@ export default function ViewDetail() {
 
                         <BoxStatus status={'1'} />
                     </Box>
-
-                    <ButtonIconText
-                        iconSvg={icons.iconPlusBlue}
-                        style={{
-                            alignTtems: 'center',
-                            width: '146px',
-                            height: 'unset',
-                            padding: '7px 12px',
-                            background: 'transparent',
-                            borderRadius: '50px',
-                            border: '1px solid #005FAF',
-                        }}
-                        styleTitle={{
-                            color: '#005FAF',
-                            fontSize: '12px',
-                            fontWeight: '500',
-                            marginLeft: '8px',
-                        }}
-                        iconStyle={{
-                            with: 18,
-                            height: 18,
-                        }}
-                        title='Thêm công việc'
-                        className='btn-add-work'
-                    />
                 </Box>
             </Box>
 

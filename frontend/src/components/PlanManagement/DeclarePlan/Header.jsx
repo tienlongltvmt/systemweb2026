@@ -8,10 +8,10 @@ import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 
 import  {icons} from '@assets/index';
-
+import BoxStatusWork from '@helpers/BoxStatusWork';
 
 export default function Header(props) {
-    const {title} = props
+    const { title, isDetail=false, status } = props
 
     const {
         formState: { errors },
@@ -24,9 +24,15 @@ export default function Header(props) {
 
     return (
         <Box className='header-area'>
-            <Typography component={'h1'} className='header-title'>
-                {title}
-            </Typography>
+            <Box style={{marginBottom:'22px'}}>
+                <Typography component={'h1'} className='header-title'>
+                    {title}
+                </Typography>
+
+                {isDetail && (
+                    <BoxStatusWork status={status} />
+                )}
+            </Box>
 
             <Box className='flex-elm'>
                 <Box className='flex-input'>
