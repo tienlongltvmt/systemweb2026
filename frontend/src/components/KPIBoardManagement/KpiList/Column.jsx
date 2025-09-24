@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelKpiAction, getDetailKpiAction, deleteKpiAction } from '@services/actions/kpiList';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton) => [
     {
         id: 1,
         title: '',
@@ -50,13 +50,7 @@ export const columns = (handleSearch) => [
             };
 
             const handleDeletePlan = (event) => {
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        assign_id: event.id,
-                    },
-                };
-                dispatch(deleteKpiAction({ params, callback: handleSearch }));
+                clickDeleteButton(event.id);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
