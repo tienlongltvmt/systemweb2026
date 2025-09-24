@@ -9,7 +9,7 @@ import CommonDialog from '@newCommon/Dialog';
 import TextField from '@newCommon/TextField';
 import { INPUT_TYPE } from '@newCommon/TextField/constants';
 import { commonApi } from '@services/apis/common';
-import { toastFail, toastSuccess } from '@commons/utils';
+import { showIconImpact, toastFail, toastSuccess } from '@commons/utils';
 import { convertDateStringToLocal } from '@constants/shared';
 
 const AdditionalInfo = (props) => {
@@ -26,6 +26,7 @@ const AdditionalInfo = (props) => {
         value: '',
         error: ''
     });
+    const objImpact = showIconImpact(dataSource?.default_impact?.find((item) => item?.active)?.code);
 
     const changePassword = () => {
         const payload = {
@@ -95,12 +96,14 @@ const AdditionalInfo = (props) => {
                 </Typography>
             </Box> */}
                 <p className={classes.titleContainer}>Thông tin bổ sung</p>
-                <Box className={classes.boxContainer}>
+                <Box className={classes.boxContainer} style={{
+                  gap: 0
+                }}>
                     <Typography className={classes.titleItem}>
                         Phân loại thông tin
                     </Typography>
                     <Typography classNames={classes.valueItem}>
-                        {dataSource?.default_impact?.find((item) => item?.active)?.name}
+                      <img src={icons[objImpact?.icon]}></img>
                     </Typography>
                 </Box>
                 {
