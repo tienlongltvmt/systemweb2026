@@ -356,3 +356,5 @@ export const API_GET_DELETE_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.mon
 
 //Chi tiết mục tiêu trong tháng
 export const API_GET_OBJECTIVE_MONTH_ITEM_DETAIL = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item_detail`;
+export const API_ADD_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_plan`;
+export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item`;

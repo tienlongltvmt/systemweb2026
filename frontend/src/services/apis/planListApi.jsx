@@ -5,7 +5,9 @@ import {
     API_EXPORT_EXCEL_PLAN,
     API_GET_DETAIL_PLAN_LIST,
     API_GET_DELETE_PLAN_LIST,
-    API_GET_OBJECTIVE_MONTH_ITEM_DETAIL
+    API_GET_OBJECTIVE_MONTH_ITEM_DETAIL,
+    API_ADD_PLAN,
+    API_TREE_LIST_PLAN,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -33,4 +35,13 @@ export const deletePlanApi = (data) => {
 // Chi tiết mục tiêu trong tháng
 export const fetchObjectiveMonthItemDetail = (data) => {
     return axiosBodyToAPI('POST', API_GET_OBJECTIVE_MONTH_ITEM_DETAIL, data);
+};
+//DELETE plan
+export const addPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_ADD_PLAN, data);
+};
+
+//search plan
+export const treeListPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_TREE_LIST_PLAN, data);
 };

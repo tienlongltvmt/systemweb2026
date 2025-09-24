@@ -1,6 +1,5 @@
 import * as planListTypes from '@types/planList';
 
-
 export const getPlanListAction = (params) => ({
     type: planListTypes.FETCH_PLAN_LIST,
     payload: {
@@ -19,7 +18,6 @@ export const getPlanListFailed = (error) => ({
         error,
     },
 });
-
 
 export const getUnitListAction = (params) => ({
     type: planListTypes.FETCH_UNIT_LIST,
@@ -115,6 +113,33 @@ export const getObjectiveMonthItemDetailSuccess = (params) => ({
 });
 export const getObjectiveMonthItemDetailFailed = (error) => ({
     type: planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+export const addPlanActionFailed = (error) => ({
+    type: planListTypes.ADD_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//SEARCH
+export const treeListPlanAction = (params) => ({
+    type: planListTypes.TREE_LIST_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const treeListPlanActionSuccess = (params) => ({
+    type: planListTypes.TREE_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const treeListPlanActionFailed = (error) => ({
+    type: planListTypes.TREE_LIST_FAILED,
     payload: {
         error,
     },
