@@ -82,7 +82,7 @@ export const deletePlanAction = (params, callback) => ({
     type: planListTypes.DELETE_PLAN,
     payload: {
         params,
-        callback
+        callback,
     },
 });
 
@@ -118,6 +118,20 @@ export const getObjectiveMonthItemDetailFailed = (error) => ({
         error,
     },
 });
+
+export const addPlanAction = (params) => ({
+    type: planListTypes.ADD_PLAN,
+    payload: {
+        params,
+    },
+});
+export const addPlanActionSuccess = (params) => ({
+    type: planListTypes.ADD_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
 export const addPlanActionFailed = (error) => ({
     type: planListTypes.ADD_PLAN_FAILED,
     payload: {
