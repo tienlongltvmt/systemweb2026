@@ -137,12 +137,12 @@ function* actionDeleteKpi(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Xóa kế hoạch thành công!');
+                toastSuccess('Xóa bảng giao KPI thành công!');
                 if (typeof callback === 'function') {
                     yield call(callback);
                 }
             } else {
-                toastFail('Xóa kế hoạch thất bại!');
+                toastFail('Xóa bảng giao KPI thất bại!');
                 yield put(fetchError(data.result));
             }
         }

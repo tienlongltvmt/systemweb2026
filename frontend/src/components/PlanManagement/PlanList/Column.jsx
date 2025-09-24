@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelPlanAction, getDetailPlanAction, deletePlanAction } from '@services/actions/planList';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton) => [
     {
         id: 1,
         title: '',
@@ -46,14 +46,7 @@ export const columns = (handleSearch) => [
             };
 
             const handleDeletePlan = (event) => {
-                console.log('Delete', event.id)
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        plan_id: event.id,
-                    },
-                };
-                dispatch(deletePlanAction({ params, callback: handleSearch }));
+                clickDeleteButton(event.id);
             };
 
             const handleExportExcel = (event) => {
