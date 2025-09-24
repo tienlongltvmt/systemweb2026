@@ -12,7 +12,10 @@ export default makeStyles((theme) => ({
         fontSize: 16,
         display: 'flex',
         justifyContent: 'space-between',
-        backgroundColor: colors.borderGray
+        backgroundColor: colors.borderGray,
+        '&:hover': {
+            opacity: 0.8,
+        },
     },
     title: {
         fontFamily: 'Inter',

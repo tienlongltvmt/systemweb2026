@@ -1,0 +1,6 @@
+export const COMPONENT_TYPE = {
+    CREATE: 'CREATE',
+    VIEW_TARGET: 'VIEW_TARGET',
+    VIEW_WORK: 'VIEW_WORK',
+    VIEW_DETAIL: 'VIEW_DETAIL',
+};
