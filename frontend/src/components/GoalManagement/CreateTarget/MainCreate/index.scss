@@ -26,7 +26,7 @@
     font-size: 12px;
     font-weight: 500;
     color: #677383;
-    background-color: #F5F5F5;
+    background-color: #f5f5f5;
     padding: 4px 8px;
     border-radius: 4px;
 }
@@ -57,7 +57,7 @@
         content: '';
         width: 1px;
         height: 100%;
-        background: #E3E3E3;
+        background: #e3e3e3;
         position: absolute;
         left: -21.5px;
         top: 0;
@@ -69,15 +69,15 @@
     }
 
     &:hover {
-        background-color: #F2F6FA;
+        background-color: #f2f6fa;
     }
 
     &.active {
-        background-color: #F2F6FA;
-        color: #005FAF;
-        
+        background-color: #f2f6fa;
+        color: #005faf;
+
         .sub-item-title {
-            color: #1976D2;
+            color: #1976d2;
         }
     }
 }
@@ -93,7 +93,6 @@
     transition: transform 0.2s;
 }
 
-
 .wrap-add {
     display: flex;
     gap: 16px;
@@ -106,7 +105,7 @@
             }
         }
 
-       @media (max-width: 1199px) {
+        @media (max-width: 1199px) {
             flex-direction: column;
             .g-input {
                 .f-elm {
@@ -126,7 +125,7 @@
         .f-elm {
             width: 247px;
         }
-        
+
         @media (max-width: 1199px) {
             flex-direction: column;
             .f-elm {
@@ -147,7 +146,7 @@
         border-radius: 12px;
         transition: ease-in-out 0.2s;
         &:hover {
-            background: #F2F6FA;
+            background: #f2f6fa;
             padding-left: 11px;
             .g-action .btn-applicable-month {
                 opacity: 1;
@@ -163,10 +162,9 @@
     .g-action {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-end;
         gap: 8px;
         width: 145px;
-        
 
         .btn-applicable-month {
             opacity: 0;
@@ -179,14 +177,13 @@
     }
 }
 
-
 .btn-in-dropdown {
     > span {
         justify-content: start;
         gap: 8px;
     }
-    &:hover p{
-        color: #1976D2 !important;
+    &:hover p {
+        color: #1976d2 !important;
     }
 }
 
@@ -194,11 +191,11 @@
     display: flex;
     justify-content: end;
     align-items: center;
-    gap:16px;
+    gap: 16px;
     flex-wrap: wrap;
     background: #fff;
-    padding:  28px 20px;
-    border-top: 1px solid #E3E3E3;
+    padding: 28px 20px;
+    border-top: 1px solid #e3e3e3;
 
     .footer-right {
         display: flex;

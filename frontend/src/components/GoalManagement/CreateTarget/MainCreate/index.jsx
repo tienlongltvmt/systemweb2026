@@ -68,10 +68,10 @@ export default function MainCreate(props) {
     const handleSearchTargetYearly = () => {
         const recordId =
             componentType === COMPONENT_TYPE.CREATE
-                ? targetObjectCaseAdd.id
+                ? targetObjectCaseAdd?.id
                 : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                    ? dataTargetSubmenu.nodeRootId
-                    : detailData?.id;
+                ? dataTargetSubmenu?.nodeRootId
+                : detailData?.id;
         const params = {
             login: userInfo.login,
             params: {
@@ -96,10 +96,10 @@ export default function MainCreate(props) {
     const getChildTarget = (subItemId) => {
         const recordId =
             componentType === COMPONENT_TYPE.CREATE
-                ? targetObjectCaseAdd.id
+                ? targetObjectCaseAdd?.id
                 : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                    ? dataTargetSubmenu.nodeRootId
-                    : detailData?.id;
+                ? dataTargetSubmenu?.nodeRootId
+                : detailData?.id;
 
         const params = {
             login: userInfo.login,
@@ -124,8 +124,6 @@ export default function MainCreate(props) {
         //call api o day detailData
         getChildTarget(subItemId);
 
-        // Gọi callback để notify parent component
-        // onTaskItemSelect?.(subItemId, subItemData);
         setSelectedTaskItem(subItemData);
     };
 
@@ -149,9 +147,7 @@ export default function MainCreate(props) {
         }
     };
 
-    const handSave = () => {
-        // console.log('handSave');
-    };
+    const handSave = () => {};
 
     const handleClose = () => {
         history.push({
@@ -232,15 +228,16 @@ export default function MainCreate(props) {
                                 dataTargetSubmenu={dataTargetSubmenu}
                             />
                         </Box>
-                        {targetMonthList?.length > 0 && (
+
+                        {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
                             <Box className='monthly-goals'>
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
                                         const { month } = item;
                                         const yearByDetail =
                                             componentType === COMPONENT_TYPE.CREATE
-                                                ? targetObjectCaseAdd.year
-                                                : detailData.year;
+                                                ? targetObjectCaseAdd?.year
+                                                : detailData?.year;
                                         const now = new Date();
                                         const currentMonth = now.getMonth(); // 0-based
                                         const currentYear = now.getFullYear();
@@ -251,7 +248,7 @@ export default function MainCreate(props) {
 
                                         const disabled = isPast;
                                         return (
-                                            <Box className='month-item' key={item.id}>
+                                            <Box className='month-item' key={month}>
                                                 <Box
                                                     display={'flex'}
                                                     alignItems={'center'}

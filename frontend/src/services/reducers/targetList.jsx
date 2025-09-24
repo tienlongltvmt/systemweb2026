@@ -5,6 +5,10 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
+        isLoadingDetail: false,
+        isLoadingChild: false,
+        isLoadingClone: false,
+        isLoadingMission: false,
     },
     unitData: [],
     totalData: 0,
@@ -22,6 +26,7 @@ const statusDefault = {
     isLoadingDetail: false,
     isLoadingChild: false,
     isLoadingClone: false,
+    isLoadingMission: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -92,9 +97,9 @@ const reducer = (state = initialState, action) => {
                     children:
                         item.objective_year.length > 0
                             ? item.objective_year.map((child) => ({
-                                ...child,
-                                department_id: item.department_id.name,
-                            }))
+                                  ...child,
+                                  department_id: item.department_id.name,
+                              }))
                             : [],
                 })),
                 totalData: action.payload.params.DATA.total_record,
@@ -145,7 +150,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
+                    isLoadingMission: true,
                 },
             };
         }
@@ -155,7 +160,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: false,
+                    isLoadingMission: false,
                 },
                 listMissionFunction: action.payload.params.DATA || [],
             };
@@ -166,7 +171,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: false,
+                    isLoadingMission: false,
                 },
                 listMissionFunction: [],
             };
@@ -270,6 +275,7 @@ const reducer = (state = initialState, action) => {
                     ...statusDefault,
                     isLoadingClone: true,
                 },
+                cloneData: {},
             };
         }
         case targetListTypes.GET_CLONE_TARGET_SUCCESS: {
@@ -285,6 +291,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
+                cloneData: {},
             };
         }
 

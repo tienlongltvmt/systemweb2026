@@ -33,8 +33,6 @@ export default function NewAdditionList(props) {
         dataTargetSubmenu,
     } = props;
 
-    console.log('selectedTarget, ', selectedTarget);
-
     const schema = Yup.object().shape({
         targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
         targetName: Yup.string().required('Tên mục tiêu là bắt buộc'),
@@ -66,10 +64,13 @@ export default function NewAdditionList(props) {
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
 
     const year_props =
         componentType === COMPONENT_TYPE.CREATE
             ? targetObjectCaseAdd?.year
+            : componentType === COMPONENT_TYPE.COPPY
+            ? cloneData?.year
             : detailData?.year || '2025';
 
     useEffect(() => {
@@ -78,39 +79,38 @@ export default function NewAdditionList(props) {
         }
     }, [dataTargetSubmenu]);
 
-    // function isPastMonth(month, year) {
-    //     const now = new Date();
-    //     const currentMonth = now.getMonth() + 1;
-    //     const currentYear = now.getFullYear();
-    //     if (Number(year) < Number(currentYear)) return false;
-    //     if (Number(year) === Number(currentYear) && Number(currentMonth) > month) return false;
-    //     return true;
-    // }
+    useEffect(() => {
+        if (isOpenApplyMonthPopup) {
+            const initialMonths = initSelectedMonths(year_props);
+            setSelectedMonths(initialMonths);
 
-    // const initSelectedMonths = (year) => {
-    //     const result = {};
-    //     for (let month = 1; month <= 12; month++) {
-    //         result[month] = isPastMonth(month, year);
-    //     }
-    //     return result;
-    // };
+            const allSelected = Object.values(initialMonths).every((v) => v === true);
+            setSelectAll(allSelected);
+        }
+    }, [isOpenApplyMonthPopup]);
 
-    // const [selectedMonths, setSelectedMonths] = useState(() => initSelectedMonths(year_props));
+    function isPastMonth(month, year) {
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+        if (Number(year) < Number(currentYear)) return false;
+        if (Number(year) === Number(currentYear) && Number(currentMonth) > month) return false;
+        return true;
+    }
 
-    const [selectedMonths, setSelectedMonths] = useState({
-        1: true,
-        2: true,
-        3: true,
-        4: true,
-        5: true,
-        6: true,
-        7: true,
-        8: true,
-        9: true,
-        10: true,
-        11: true,
-        12: true,
-    });
+    const initSelectedMonths = (year) => {
+        const result = {};
+        for (let month = 1; month <= 12; month++) {
+            result[month] = isPastMonth(month, year);
+        }
+        return result;
+    };
+
+    const [selectedMonths, setSelectedMonths] = useState({});
+
+    console.log('selectedMonths, ', selectedMonths);
+    console.log('cloneData, ', cloneData);
+
     const [selectAll, setSelectAll] = useState(
         Object.values(selectedMonths).every((value) => value === true)
     );
@@ -122,11 +122,9 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
-        console.log('dataTargetSubmenu, ', dataTargetSubmenu);
         if (!target) return;
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
-
         onTargetClick?.(target);
     };
 
@@ -157,7 +155,6 @@ export default function NewAdditionList(props) {
 
         //show popup
         setOpenEditTargetPopup();
-
         setOpenDropdown(null);
     };
 
@@ -282,11 +279,10 @@ export default function NewAdditionList(props) {
 
         dispatch(applyWithMonthAction({ params, callback }));
     };
-    console.log("DEBUG listTarget:", listTarget);
 
     return (
         <>
-            {Array.isArray(listTarget) && listTarget.length && (
+            {listTarget?.length > 0 && (
                 <Box className='list-target'>
                     <Typography
                         component='h2'

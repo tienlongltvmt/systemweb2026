@@ -11,7 +11,7 @@ import Checkbox from '@newCommon/Checkbox';
 import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import BoxStatus from '@helpers/BoxStatus';
-import { TextFieldDefault } from '@helpers/index';
+import { LoadingHelper, TextFieldDefault } from '@helpers/index';
 
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
@@ -49,6 +49,7 @@ export default function CreateTarget() {
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
+    const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
@@ -113,8 +114,6 @@ export default function CreateTarget() {
 
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
-        console.log('handleLoadTargetMonthlyData, ', target);
-
         setSelectedTargetId(target.id);
         const params = {
             login: userInfo.login,
@@ -190,6 +189,8 @@ export default function CreateTarget() {
         if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType))
             return `Mục tiêu năm ${detailData?.year || ''}`;
         if (componentType === COMPONENT_TYPE.COPPY) return `Mục tiêu năm ${cloneData?.year || ''}`;
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+            return `Mục tiêu năm ${dataTargetSubmenu?.year || ''}`;
     };
 
     const findBoxId = (key) => {
@@ -199,16 +200,15 @@ export default function CreateTarget() {
 
     return (
         <MainLayout>
+            <LoadingHelper openDialog={isLoadingMission} />
+
             <Box style={{ marginBottom: '22px' }}>
                 <h1 className='page-title'>{renderTitle()}</h1>
                 <BoxStatus status={findBoxId(state)} />
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions
-                isReadOnly={isReadOnly}
-                componentType={componentType}
-            />
+            <FilterVersions componentType={componentType} dataTargetSubmenu={dataTargetSubmenu} />
 
             <MainCreate
                 isReadOnly={isReadOnly}
