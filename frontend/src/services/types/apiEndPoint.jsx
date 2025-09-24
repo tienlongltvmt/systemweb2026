@@ -353,6 +353,9 @@ export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main
 export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;
 export const API_GET_DETAIL_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_data_for_list`;
 export const API_GET_DELETE_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan`;
+
+//Chi tiết mục tiêu trong tháng
+export const API_GET_OBJECTIVE_MONTH_ITEM_DETAIL = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item_detail`;
 export const API_ADD_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_plan`;
 export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item`;
 export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;

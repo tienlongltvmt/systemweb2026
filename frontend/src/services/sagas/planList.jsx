@@ -9,6 +9,8 @@ import {
     exportExcelPlanActionFailed,
     getDetailPlanActionSuccess,
     getDetailPlanActionFailed,
+    getObjectiveMonthItemDetailSuccess,
+    getObjectiveMonthItemDetailFailed,
     addPlanActionSuccess,
     addPlanActionFailed,
     treeListPlanActionSuccess,
@@ -22,6 +24,7 @@ import {
     exportExcelApi,
     getDetailPlanApi,
     deletePlanApi,
+    fetchObjectiveMonthItemDetail,
     addPlanApi,
     treeListPlanApi,
     clonePlanApi,
@@ -32,6 +35,7 @@ import {
     EXPORT_EXCEL,
     GET_DETAIL_PLAN,
     DELETE_PLAN,
+    GET_OBJECTIVE_MONTH_ITEM_DETAIL,
     ADD_PLAN,
     TREE_LIST_PLAN,
     CLONE_PLAN,
@@ -164,6 +168,25 @@ function* actionDeletePlan(action) {
     }
 }
 
+// Chi tiết mục tiêu trong tháng
+function* actionGetObjectiveMonthItemDetail(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(fetchObjectiveMonthItemDetail, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getObjectiveMonthItemDetailSuccess(data.result));
+            } else {
+                yield put(getObjectiveMonthItemDetailFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 function* actionAddPlanSaga(action) {
     try {
         const { params, callback } = action.payload.params;
@@ -235,6 +258,7 @@ export function* watchPlanList() {
     yield takeLatest(EXPORT_EXCEL, actionExport);
     yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
     yield takeLatest(DELETE_PLAN, actionDeletePlan);
+    yield takeLatest(GET_OBJECTIVE_MONTH_ITEM_DETAIL, actionGetObjectiveMonthItemDetail);
     yield takeLatest(ADD_PLAN, actionAddPlanSaga);
     yield takeLatest(CLONE_PLAN, actionClonePlanSaga);
 }

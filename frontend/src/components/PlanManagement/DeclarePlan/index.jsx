@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Button } from '@material-ui/core';
+import { Box } from '@material-ui/core';
 
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
@@ -10,18 +10,25 @@ import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import ViewDetail from './ViewDetail';
-<<<<<<< HEAD
 import { useLocation } from 'react-router-dom';
-=======
 import FormAddWork from './FormAddWork';
-
->>>>>>> d953b299ae1b6c7250bf45fe38d5e440262d7ad6
 import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
-import { useSelector } from 'react-redux';
+
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+import { getObjectiveMonthItemDetail } from '@services/actions/planList';
 
 export default function DeclarePlan() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+
+    const objectiveMonthItemDetail = useSelector(
+        (state) => state?.planList?.objectiveMonthItemDetail
+    );
+    console.log('objectiveMonthItemDetail >', objectiveMonthItemDetail);
+
     // const { componentType = COMPONENT_TYPE.DETAIL, planId = 1 } = location?.state;
     const location = useLocation();
     const componentType = location?.state?.componentType || COMPONENT_TYPE.DETAIL;
@@ -35,7 +42,7 @@ export default function DeclarePlan() {
             name: 'Quản lý Hoạt động CNTT TĐ',
             month_items: [
                 {
-                    id: 102,
+                    id: 1,
                     name: 'Golive hệ sinh thái SUPPER APP EWH',
                     requests: [
                         {
@@ -159,7 +166,6 @@ export default function DeclarePlan() {
 
     const [addWork, setAddWork] = useState(false);
 
-
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
     const [selectedItem, setSelectedItem] = useState(null);
@@ -278,7 +284,7 @@ export default function DeclarePlan() {
 
     // Sang form thêm mới công việc
     const handleAddWork = () => {
-        setAddWork(true)
+        setAddWork(true);
     };
 
     const handleSaveWork = (formData) => {
@@ -289,6 +295,19 @@ export default function DeclarePlan() {
 
     const handleCancelWork = () => {
         setAddWork(false); // Quay lại ListWork
+    };
+
+    // Toggle month item detail (expand) -> place to call API detail
+    const handleToggleMonthItemDetail = (monthItem) => {
+        const itemId = monthItem?.id;
+        if (!itemId) return;
+        const params = {
+            login: userInfo?.login,
+            params: {
+                item_id: itemId,
+            },
+        };
+        dispatch(getObjectiveMonthItemDetail(params));
     };
 
     return (
@@ -308,39 +327,41 @@ export default function DeclarePlan() {
                             rootElement={rootElement}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
+                            onToggleMonthItemDetail={handleToggleMonthItemDetail}
                         />
 
                         <Box className='main-right rounded'>
                             {
                                 // Khai báo kế hoạch
-                                mode === COMPONENT_TYPE.CREATE && (
-                                    !addWork ? (
-                                        <ListWork 
-                                            requests={poolRequests} 
-                                            onDropToPool={handleDropToPool} 
+                                componentType === COMPONENT_TYPE.CREATE &&
+                                    (!addWork ? (
+                                        <ListWork
+                                            requests={poolRequests}
+                                            onDropToPool={handleDropToPool}
                                             onAddWork={handleAddWork}
                                         />
                                     ) : (
-                                        <FormAddWork 
+                                        <FormAddWork
                                             onSave={handleSaveWork}
                                             onCancel={handleCancelWork}
                                         />
-                                    )
-                                )
+                                    ))
                             }
 
-                            {   // Xem mục tiêu 
-                                mode === COMPONENT_TYPE.VIEW_TARGET && (
-                                    !addWork ? (
-                                        <ViewTarget onAddWork={handleAddWork}/>
+                            {
+                                // Xem mục tiêu
+                                componentType === COMPONENT_TYPE.VIEW_TARGET &&
+                                    (!addWork ? (
+                                        <ViewTarget
+                                            onAddWork={handleAddWork}
+                                            dataDetail={objectiveMonthItemDetail}
+                                        />
                                     ) : (
-                                        <FormAddWork 
+                                        <FormAddWork
                                             onSave={handleSaveWork}
                                             onCancel={handleCancelWork}
                                         />
-                                    )
-                                    
-                                )
+                                    ))
                             }
 
                             {
