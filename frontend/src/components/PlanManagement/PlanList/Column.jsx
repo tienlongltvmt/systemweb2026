@@ -8,7 +8,15 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelPlanAction, getDetailPlanAction, deletePlanAction } from '@services/actions/planList';
+import {
+    exportExcelPlanAction,
+    getDetailPlanAction,
+    deletePlanAction,
+    clonePlanAction,
+} from '@services/actions/planList';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
 
 export const columns = (clickDeleteButton) => [
     {
@@ -20,6 +28,7 @@ export const columns = (clickDeleteButton) => [
         render: (row) => {
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
+            const history = useHistory();
 
             const exportExcelPlan = (id) => {
                 const params = {
@@ -38,7 +47,23 @@ export const columns = (clickDeleteButton) => [
             };
 
             const handleClonePlan = (event) => {
-               getDetailPlanList(event.id);
+                console.log('clone');
+
+                const params = {
+                    login: userInfo.login,
+                    id: event.id,
+                };
+
+                const callback = (id) => {
+                    history.push({
+                        pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                        state: {
+                            componentType: COMPONENT_TYPE.CLONE,
+                        },
+                    });
+                };
+
+                dispatch(clonePlanAction({ params, callback }));
             };
 
             const handleEditPlan = (event) => {
@@ -52,7 +77,7 @@ export const columns = (clickDeleteButton) => [
             const handleExportExcel = (event) => {
                 exportExcelPlan(event.id);
             };
-            
+
             const isDisabled = row.state === 'draft' ? false : true;
             return (
                 <>
@@ -95,11 +120,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.version}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
         },
     },
 
@@ -110,11 +131,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.request_id?.name}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 

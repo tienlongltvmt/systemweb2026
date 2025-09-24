@@ -5,24 +5,36 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
+        isLoadingCreate: false,
+        isLoadingDetail: false,
+        isLoadingTree: false,
+        isLoadingClone: false,
     },
     totalData: 0,
     planList: [],
     childData: [],
     planId: null,
     file: null,
-    detailData: null
+    detailData: null,
+    objectiveMonthItemDetail: {},
+
+    //max
+    createPlanData: [],
+    treeData: [],
+    cloneData: {},
 };
 const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
     isLoadingChild: false,
+    isLoadingCreate: false,
+    isLoadingTree: false,
+    isLoadingClone: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
         //target list
         case planListTypes.FETCH_PLAN_LIST: {
-            
             return {
                 ...state,
                 status: {
@@ -81,7 +93,6 @@ const reducer = (state = initialState, action) => {
             };
         }
 
-
         case planListTypes.EXPORT_EXCEL: {
             return {
                 ...state,
@@ -135,6 +146,128 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+
+        // Chi tiết mục tiêu trong tháng
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+        //add plan
+        case planListTypes.ADD_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                    isLoadingCreate: true,
+                },
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                objectiveMonthItemDetail: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case planListTypes.ADD_PLAN_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                createPlanData: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.ADD_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //TREE_LIST_PLAN
+        case planListTypes.TREE_LIST_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTree: true,
+                },
+            };
+        }
+
+        case planListTypes.TREE_LIST_SUCCESS: {
+            console.log('TREE_LIST_SUCCESS, ', action.payload.params.DATA);
+            return {
+                ...state,
+                status: statusDefault,
+                treeData: action.payload.params.DATA.records,
+            };
+        }
+
+        case planListTypes.TREE_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //clone
+        case planListTypes.CLONE_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.CLONE_PLAN_SUCCESS: {
+            console.log('CLONE_PLAN_SUCCESS, ', action.payload.params.DATA);
+            return {
+                ...state,
+                status: statusDefault,
+                cloneData: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.CLONE_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case 'RESET_PLAN': {
+            return {
+                state: initialState,
+                status: statusDefault,
+            };
+        }
+
         default:
             return state;
     }

@@ -7,11 +7,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 
-import  {icons} from '@assets/index';
+import { icons } from '@assets/index';
 import BoxStatusWork from '@helpers/BoxStatusWork';
 
 export default function Header(props) {
-    const { title, isDetail=false, status } = props
+    const { title, isDetail = false, status } = props;
 
     const {
         formState: { errors },
@@ -21,17 +21,14 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-
     return (
         <Box className='header-area'>
-            <Box style={{marginBottom:'22px'}}>
+            <Box style={{ marginBottom: '22px' }}>
                 <Typography component={'h1'} className='header-title'>
                     {title}
                 </Typography>
 
-                {isDetail && (
-                    <BoxStatusWork status={status} />
-                )}
+                {isDetail && <BoxStatusWork status={status} />}
             </Box>
 
             <Box className='flex-elm'>
@@ -100,7 +97,6 @@ export default function Header(props) {
                         value={''}
                         disabled
                     />
-
                 </Box>
 
                 <Box className='flex-btn'>
@@ -108,11 +104,9 @@ export default function Header(props) {
                         <img src={icons?.widget4} alt='widget' />
                     </Button>
 
-                    <Button className='btn-elm'>
-                        Xem chart
-                    </Button>
+                    <Button className='btn-elm'>Xem chart</Button>
                 </Box>
             </Box>
         </Box>
-    )
+    );
 }
