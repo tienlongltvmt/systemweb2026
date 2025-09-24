@@ -1524,9 +1524,9 @@ export const makeId = (length) => {
 export const getDeadlineStatus = (deadlineDate, showRemaining = true) => {
     if (!deadlineDate) return '';
 
-    const now = new Date();
-    const deadline = new Date(deadlineDate);
-    const diffMs = deadline - now;
+    const now = moment();
+    const deadline = moment.utc(deadlineDate).local();
+    const diffMs = deadline.diff(now);
 
     // Nếu đã quá hạn
     if (!showRemaining && diffMs < 0) {

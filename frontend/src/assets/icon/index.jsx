@@ -392,6 +392,9 @@ import shieldRed from '@assets/icon/shield-red.svg';
 import ExportExcelV2 from '@assets/icon/ExportExcelV2.svg';
 import dangerTriangle from '@assets/icon/dangerTriangle.svg';
 
+import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
+import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
+
 const icons = {
   iconChangePassword,
   printerMinimalistic,
@@ -777,7 +780,9 @@ const icons = {
   Star5,
   ExportExcelV2,
   shieldRed,
-  dangerTriangle
+  dangerTriangle,
+  arrowDropUpIcon,
+  arrowDropDownIcon,
 };
 
 export default icons;

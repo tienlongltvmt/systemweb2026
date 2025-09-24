@@ -10,6 +10,7 @@ import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import ViewDetail from './ViewDetail';
+import FormAddWork from './FormAddWork';
 
 import { COMPONENT_TYPE } from '../constant';
 
@@ -144,7 +145,9 @@ export default function DeclarePlan() {
         },
     ];
 
-    const mode = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
+    const [addWork, setAddWork] = useState(false);
+
+    const mode = COMPONENT_TYPE.VIEW_TARGET; // FAKE MODE
 
     const getHeaderTitle = () => {
         switch (mode) {
@@ -262,6 +265,21 @@ export default function DeclarePlan() {
         // TODO: Gửi data lên BE
     };
 
+    // Sang form thêm mới công việc
+    const handleAddWork = () => {
+        setAddWork(true)
+    };
+
+    const handleSaveWork = (formData) => {
+        console.log('Save work form data:', formData);
+        // TODO: Gửi data lên BE
+        //setAddWork(false); // Quay lại ListWork sau khi lưu
+    };
+
+    const handleCancelWork = () => {
+        setAddWork(false); // Quay lại ListWork
+    };
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
@@ -283,13 +301,32 @@ export default function DeclarePlan() {
                             {
                                 // Khai báo kế hoạch
                                 mode === COMPONENT_TYPE.CREATE && (
-                                    <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                                    !addWork ? (
+                                        <ListWork 
+                                            requests={poolRequests} 
+                                            onDropToPool={handleDropToPool} 
+                                            onAddWork={handleAddWork}
+                                        />
+                                    ) : (
+                                        <FormAddWork 
+                                            onSave={handleSaveWork}
+                                            onCancel={handleCancelWork}
+                                        />
+                                    )
                                 )
                             }
 
                             {   // Xem mục tiêu 
                                 mode === COMPONENT_TYPE.VIEW_TARGET && (
-                                    <ViewTarget/>
+                                    !addWork ? (
+                                        <ViewTarget onAddWork={handleAddWork}/>
+                                    ) : (
+                                        <FormAddWork 
+                                            onSave={handleSaveWork}
+                                            onCancel={handleCancelWork}
+                                        />
+                                    )
+                                    
                                 )
                             }
 

@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
 export default function FilterVersions(props) {
-    const { onSearch, componentType } = props;
+    const { dataTargetSubmenu, componentType } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -21,18 +21,25 @@ export default function FilterVersions(props) {
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
+    const [localCloneData, setLocalCloneData] = useState(null);
 
-    const getYearPlan = () => {
-        if (componentType === COMPONENT_TYPE.COPPY) {
-            return cloneData?.year || '';
+    // Khi cloneData có giá trị => lưu vào localCloneData
+    useEffect(() => {
+        if (cloneData || detailData || targetObjectCaseAdd || dataTargetSubmenu) {
+            if (componentType === COMPONENT_TYPE.COPPY) {
+                setLocalCloneData(cloneData);
+            }
+            if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
+                setLocalCloneData(detailData);
+            }
+            if (componentType === COMPONENT_TYPE.CREATE) {
+                setLocalCloneData(targetObjectCaseAdd);
+            }
+            if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+                setLocalCloneData(dataTargetSubmenu);
+            }
         }
-        if (componentType === COMPONENT_TYPE.CREATE) {
-            return targetObjectCaseAdd?.year || '';
-        }
-        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
-            return detailData?.year || '';
-        }
-    };
+    }, [cloneData, detailData, targetObjectCaseAdd, dataTargetSubmenu]);
 
     return (
         <Box className='filter-versions'>
@@ -40,14 +47,14 @@ export default function FilterVersions(props) {
                 <Box display={'flex'} flexDirection={'column'} style={{ gap: 2 }}>
                     <Typography style={{ color: '#151515' }}>Năm kế hoạch</Typography>
                     <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 500 }}>
-                        {getYearPlan()}
+                        {localCloneData?.year}
                     </Typography>
                 </Box>
 
                 <Box display={'flex'} flexDirection={'column'} style={{ gap: 2 }}>
                     <Typography style={{ color: '#151515' }}>Version sao chép</Typography>
                     <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 500 }}>
-                        {cloneData?.old_version_id?.version || ''}
+                        {localCloneData?.old_version_id?.version || ''}
                     </Typography>
                 </Box>
 
@@ -57,11 +64,7 @@ export default function FilterVersions(props) {
                         <span style={{ color: '#EE0000' }}> *</span>
                     </Typography>
                     <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 500 }}>
-                        {componentType === COMPONENT_TYPE.CREATE
-                            ? targetObjectCaseAdd?.version
-                            : [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType)
-                            ? detailData?.version
-                            : cloneData?.version}
+                        {localCloneData?.version}
                     </Typography>
                 </Box>
             </Box>

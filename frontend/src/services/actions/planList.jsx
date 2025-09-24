@@ -59,3 +59,44 @@ export const exportExcelPlanActionFailed = (error) => ({
     },
 });
 
+//get detail
+export const getDetailPlanAction = (params) => ({
+    type: planListTypes.GET_DETAIL_PLAN,
+    payload: {
+        params,
+    },
+});
+export const getDetailPlanActionSuccess = (params) => ({
+    type: planListTypes.GET_DETAIL_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getDetailPlanActionFailed = (error) => ({
+    type: planListTypes.GET_DETAIL_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//delete
+export const deletePlanAction = (params) => ({
+    type: planListTypes.DELETE_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const deletePlanActionSuccess = (params) => ({
+    type: planListTypes.DELETE_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deletePlanActionFailed = (error) => ({
+    type: planListTypes.DELETE_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+

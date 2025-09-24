@@ -328,4 +328,23 @@
             gap: 18px;
         }
     }
+
+    .form-add-work {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        .r-input {
+            display: flex;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .b-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+    }
 }

@@ -18,8 +18,6 @@ const TaskList = ({
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
 
-    // debugger;
-
     useEffect(() => {
         if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
             setExpandedCategories([selectedParentId]);
@@ -60,11 +58,7 @@ const TaskList = ({
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
-        // if (componentType === 'add') {
-        //     setActiveSubItem(activeSubItem === subItemId ? null : subItemId);
-        // }
         setActiveSubItem(subItemId);
-
         onSubItemClick?.(subItemId, subItemData);
     };
 

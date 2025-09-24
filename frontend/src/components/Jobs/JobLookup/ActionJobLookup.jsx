@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
 
 const ActionJobLookup = props => {
-    const { handExportExcell, handReassign, loadingExportExcell} = props;
+    const { handExportExcell, handReassign, loadingExportExcell, selected} = props;
     const classes = useStyles();
 
     const { t } = useTranslation();
@@ -20,17 +20,19 @@ const ActionJobLookup = props => {
         <Box style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 20 }}>
             <Box style={{ display: 'flex', gap: 5, alignItems: 'center'}}>
                 <Typography style={{ fontSize: 20, color: '#151515', fontWeight: 600 }}>Danh sách công việc</Typography>
-                <Button
-                    size='small'
-                    variant='outline'
-                    width={180}
-                    height={44}
-                    backgroundColor={'#337FBF'}
-                    textColor={'#fff'}
-                    icon={icons.arrowRefresh}
-                    onClick={handReassign}>
-                    <p className={classes.textSearchButton}>{t('phan_cong_lai')}</p>
-                </Button>
+                {selected.length > 0 &&
+                    <Button
+                        size='small'
+                        variant='outline'
+                        width={180}
+                        height={44}
+                        backgroundColor={'#337FBF'}
+                        textColor={'#fff'}
+                        icon={icons.arrowRefresh}
+                        onClick={handReassign}>
+                        <p className={classes.textSearchButton}>{t('phan_cong_lai')}</p>
+                    </Button>
+                }
             </Box>
             <Box>
                 <ButtonContainer

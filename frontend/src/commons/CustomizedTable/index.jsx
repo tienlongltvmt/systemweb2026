@@ -18,6 +18,7 @@ import { CircularProgress, Typography, withStyles } from '@material-ui/core';
 import { PageContentContext } from '@commons/PageComponent';
 import './style.scss';
 import icons from '@assets/icon';
+import EmptyTableOverlay from './EmptyTableOverlay';
 
 const StickyTableCell = withStyles((theme) => ({
     head: {
@@ -210,11 +211,36 @@ const CustomizedTable = (props) => {
                 return data;
         }
     };
+
+    const isEmptyData = Array.isArray(dataSource) && dataSource.length === 0;
+    const isExistData = Array.isArray(dataSource) && dataSource.length > 0;
+    const refTableContainer = useRef();
+
+    useEffect(() => {
+        if (isEmptyData && refTableContainer.current) {
+            refTableContainer.current.scrollLeft = 0;
+
+            setTimeout(() => {
+                if (refTableContainer.current) {
+                    refTableContainer.current.style.overflowX = 'hidden';
+                    refTableContainer.current.style.overflowY = 'hidden';
+                }
+            }, 0);
+        } else {
+            if (refTableContainer.current) {
+                refTableContainer.current.style.overflowX = 'auto';
+                refTableContainer.current.style.overflowY = 'auto';
+            }
+        }
+    }, [isEmptyData]);
+
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
             <TableContainer 
-                component={Paper} 
-                style={{ height: !isLoading && heightTabel}}
+                component={Paper}
+                ref={refTableContainer}
+                style={{ height: !isLoading && heightTabel,
+                    ...(isEmptyData ? { position: 'relative'} : {})}}
             >
                 <Table
                     className={'table'}
@@ -238,7 +264,10 @@ const CustomizedTable = (props) => {
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
-                            {Array.isArray(dataSource) &&
+                            {isEmptyData && (
+                                <EmptyTableOverlay />
+                            )}
+                            {isExistData &&
                                 dataSource.map((row, index) => {
                                     const { id, children = [], request_id } = row; //request_id dùng để redirect detail trong tab phê duyệt SLA thống kê chung
                                     const isOpen =
