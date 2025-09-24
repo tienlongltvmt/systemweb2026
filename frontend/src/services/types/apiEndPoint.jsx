@@ -351,3 +351,5 @@ export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.ye
 // plan list
 export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
 export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;
+export const API_GET_DETAIL_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_data_for_list`;
+export const API_GET_DELETE_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan`;

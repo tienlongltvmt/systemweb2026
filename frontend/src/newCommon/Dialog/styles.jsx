@@ -31,6 +31,11 @@ export default makeStyles((theme) => ({
       maxWidth: '500px'
     }
   },
+  dialogPaperSm2: {
+    '&.MuiDialog-paper': {
+      maxWidth: '586px'
+    }
+  },
   dialogPaperMd: {
     '&.MuiDialog-paper': {
       maxWidth: '650px'

@@ -112,9 +112,10 @@ const CommonDialog = ({
       classes={{
         paper: `${classes.dialogPaper} ${appendPaperStyle || ''} ${maxWidth === 'xs' ? classes.dialogPaperXs :
           maxWidth === 'sm' ? classes.dialogPaperSm :
-            maxWidth === 'md' ? classes.dialogPaperMd :
-              maxWidth === 'lg' ? classes.dialogPaperLg :
-                maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperAuto
+            maxWidth === 'sm2' ? classes.dialogPaperSm2 :
+              maxWidth === 'md' ? classes.dialogPaperMd :
+                maxWidth === 'lg' ? classes.dialogPaperLg :
+                  maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperAuto
           }`
       }}
     >

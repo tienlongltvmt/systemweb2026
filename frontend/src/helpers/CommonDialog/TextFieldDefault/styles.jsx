@@ -29,7 +29,6 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: '#7C8694',
                     fontStyle: 'normal',
-                    fontFamily: 'Inter',
                 },
                 '&:focus': {
                     outline: 'none',

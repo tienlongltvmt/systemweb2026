@@ -6,17 +6,23 @@ import {
     getUnitListSuccess,
     getUnitListFailed,
     exportExcelPlanActionSuccess,
-    exportExcelPlanActionFailed
+    exportExcelPlanActionFailed,
+    getDetailPlanActionSuccess,
+    getDetailPlanActionFailed
 } from '@services/actions/planList';
 import {
     getPlanListApi,
     getListUnitApi,
-    exportExcelApi
+    exportExcelApi,
+    getDetailPlanApi,
+    deletePlanApi
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
     FETCH_UNIT_LIST,
-    EXPORT_EXCEL
+    EXPORT_EXCEL,
+    GET_DETAIL_PLAN,
+    DELETE_PLAN
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -103,9 +109,52 @@ function* actionExport(action) {
     }
 }
 
+function* actionGetDetailPlan(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getDetailPlanApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                console.log(data.result, 'data.result');
+                
+                yield put(getDetailPlanActionSuccess(data.result));
+            } else {
+                yield put(getDetailPlanActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionDeletePlan(action) {
+    try {
+        const { params, callback } = action.payload.params;
+
+        const response = yield call(deletePlanApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa kế hoạch thành công!');
+                callback && callback();
+            } else {
+                toastFail('Xóa kế hoạch thất bại!');
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
     yield takeLatest(EXPORT_EXCEL, actionExport);
+    yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
+    yield takeLatest(DELETE_PLAN, actionDeletePlan);
+    
 }
