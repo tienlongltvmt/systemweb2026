@@ -113,6 +113,7 @@ import CreateTarget from '@components/GoalManagement/CreateTarget';
 import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
+import KpiList from '@components/KPIBoardManagement/KpiList';
 
 export const ADMIN_ROUTES = [
     {
@@ -122,6 +123,15 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: PlanConfig,
+    },
+
+    {
+        id: 1009,
+        pathRoute: PATH_ROUTE.kpiBoardManagement,
+        name: 'Bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: KpiList,
     },
     {
         id: 1003,

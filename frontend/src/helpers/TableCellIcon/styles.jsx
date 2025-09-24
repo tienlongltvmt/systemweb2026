@@ -4,19 +4,19 @@ import { tooltipClasses } from '@mui/material';
 
 export default makeStyles((theme)=>({
     titleDetail: {
-        height:30,
+        height:35,
         display:'flex',
         '&:hover': {
             cursor: 'pointer',
             textDecoration: 'none',
         },
         overflow: 'hidden',
-        whiteSpace: 'nowrap',
         textOverflow: 'ellipsis',
-        alignItems:'center'
+        alignItems:'center',
+        wordWrap: 'break-word',
     },
     titleDetailStatus: {
-        height:30,
+        height:35,
         display:'flex',
         '&:hover': {
             cursor: 'pointer',
@@ -28,7 +28,7 @@ export default makeStyles((theme)=>({
         alignItems:'center',
     },
     titleDetailProcess: {
-        height:30,
+        height:35,
         display:'flex',
         '&:hover': {
             cursor: 'pointer',

@@ -30,6 +30,7 @@ const TextareaAutosizeCustom = (props) => {
         isSuggest,
         control,
         error,
+        maxRows,
     } = props;
     const classes = useStyles();
     const {
@@ -162,6 +163,7 @@ const TextareaAutosizeCustom = (props) => {
                 {...inputProps}
                 onChange={(val) => inputProps.onChange(handleOnChange ? handleChange(val) : val)}
                 minRows={rows}
+                maxRows={maxRows}
                 onKeyPress={handleUserKeyPress}
                 multiline={multiline}
                 onInput={(e) => {

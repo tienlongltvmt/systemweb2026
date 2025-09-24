@@ -1,18 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography } from '@material-ui/core';
-import CustomizedDialogs from '@commons/CustomizedDialogs';
-import ButtonContainer from '@commons/Button/ButtonContainer';
+import { Box, Typography, Grid } from '@material-ui/core';
+import CommonDialog from '@newCommon/Dialog';
+import Button from '@newCommon/Button';
 import AutoSelect from '@commons/AutoSelect';
 import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
 import { convertDataListDescription } from '@constants/shared';
 import { commonApi } from '@services/apis/common';
 import { useTranslation } from 'react-i18next';
+import * as _ from 'lodash';
+import clsx from 'clsx';
+import useStyles from './styles';
+import { formatDataValueToId } from '@constants/shared';
 
 const ExportExcelDialog = (props) => {
     const { openDialog, closeDialog, handExportExcel } = props;
     const userInfo = getUserInfoAruze();
     const {t} = useTranslation();
+    const classes = useStyles();
     const [selectedValue, setSelectedValue] = useState([]);
 
     const [listAttributes, setListAttributes] = useState([]);
@@ -23,9 +28,26 @@ const ExportExcelDialog = (props) => {
     });
 
     const handleAction = () => {
-        setSelectedValue([])
+        setSelectedValue([]);
         closeDialog();
         handExportExcel({ attributes: selectedValue?.length > 0 ? selectedValue.map((i) => Number(i.id)) : [] });
+    };
+
+    // flexible attribute values
+    const handleAttributes = (value, item, options) => {
+        const valueIds = formatDataValueToId(value.filter((i) => i.id !== 0));
+        const dataIds = formatDataValueToId(options);
+        const isEqual = _.isEqual(valueIds,dataIds);
+
+        if(item?.id === 0 && !isEqual){
+            return setSelectedValue(options);
+        }
+
+        if(item?.id === 0 && isEqual){
+            return setSelectedValue([]);
+        }
+
+        setSelectedValue(value);
     };
 
     useEffect(() => {
@@ -114,59 +136,66 @@ const ExportExcelDialog = (props) => {
     };
     const handleClose = () => {
         closeDialog();
-        setSelectedValue([])
-    }
+        setSelectedValue([]);
+    };
 
     const dataOption = searchAttributes.data?.length > 0 && searchAttributes.isSuccess ? searchAttributes.data : listAttributes;
     return (
-        <CustomizedDialogs
+        <CommonDialog
             open={openDialog}
-            closeDialog={closeDialog}
-            title={t('xuat_file_excel')}
-            content={
-                <Box style={{ width: 400, height: 200 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>{t('thuoc_tinh')}</Typography>
+            onClose={handleClose}
+            title=''
+            maxWidth={'md'}
+            nameDialog={'Xuất file'}
+            paddingTitle={'24px'}
+            appendDialogContentStyle={classes.overFlowVisible}
+            appendPaperStyle={classes.overFlowVisible}
+        >
+
+            <Box className={classes.dialogContainer}>
+                <Grid className={classes.gridContainer}>
+                    <Grid item xs={12} sm={12} md={12} lg={12}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{'Thuộc tính'}</Typography>
                         <AutoSelect
-                            dataOption={dataOption ?? []}
+                            dataOption={dataOption}
                             listSelected={selectedValue}
-                            setListSelected={setSelectedValue}
-                            placeholder={t('chon_thuoc_tinh')}
+                            setListSelected={(value, item, options) => handleAttributes(value, item, options)}
+                            placeholder={'Chọn thuộc tính'}
                             handleChangeSearch={_.debounce(onChangeSearch, 700)}
                             ListboxProps={
                                 {
                                     style:{
-                                        maxHeight: '150px',
+                                        maxHeight: '300px',
                                     }
                                 }
                             }
                         />
-                    </div>
-                </Box>
-            }
-            action={
-                <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'}>
-                    <ButtonContainer
-                        onClick={handleClose}
-                        style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px', height: 36 }}
-                        title={t('huy_bo')}
-                    ></ButtonContainer>
-                    <ButtonContainer
-                        onClick={handleAction}
-                        style={{
-                            backgroundColor: '#007FFF',
-                            width: 86,
-                            color: '#343434',
-                            fontWeight: 500,
-                            fontSize: '14px',
-                            marginLeft: 8,
-                            height: 36,
-                        }}
-                        title={t('xuat_file')}
-                    ></ButtonContainer>
-                </Box>
-            }
-        />
+                    </Grid>
+                </Grid>
+
+                {/* Button */}
+                <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
+                    <Button size='small'
+                            variant='outline'
+                            width={118}
+                            height={44}
+                            onClick={handleClose}
+                    >
+                        <p className={classes.textSearchButton}>Hủy</p>
+                    </Button>
+                    <Box>
+                        <Button
+                            size='small'
+                            width={118}
+                            height={44}
+                            onClick={handleAction}
+                        >
+                            <p className={classes.textSearchButton}>Đồng ý</p>
+                        </Button>
+                    </Box>
+                </Grid>
+            </Box>
+        </CommonDialog>
     );
 };
 

@@ -468,4 +468,9 @@ export const MAP_MENU_OBJECT = {
         label: 'Kế hoạch công việc',
         key: MAP_MENU_KEY.PLAN_CONFIG,
     },
+    // [MAP_MENU_KEY.PLAN_CONFIG]: {
+    //     pathRoute: PATH_ROUTE.planConfig,
+    //     label: 'Kế hoạch công việc',
+    //     key: MAP_MENU_KEY.PLAN_CONFIG,
+    // },
 };

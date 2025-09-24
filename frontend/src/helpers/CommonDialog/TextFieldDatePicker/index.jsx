@@ -17,7 +17,6 @@ import DatePicker, { DateObject } from 'react-multi-date-picker';
 import clsx from 'clsx';
 import { useState } from 'react';
 import TimePicker from 'react-multi-date-picker/plugins/time_picker';
-import iconDate from '@assets/icon/iconDate.svg';
 import { useController } from 'react-hook-form';
 import * as moment from 'moment';
 import { useTranslation } from 'react-i18next';

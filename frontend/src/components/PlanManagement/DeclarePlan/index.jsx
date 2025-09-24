@@ -10,7 +10,12 @@ import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import ViewDetail from './ViewDetail';
+<<<<<<< HEAD
 import { useLocation } from 'react-router-dom';
+=======
+import FormAddWork from './FormAddWork';
+
+>>>>>>> d953b299ae1b6c7250bf45fe38d5e440262d7ad6
 import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
@@ -152,7 +157,8 @@ export default function DeclarePlan() {
         },
     ];
 
-    // const componentType = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
+    const [addWork, setAddWork] = useState(false);
+
 
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
@@ -270,6 +276,21 @@ export default function DeclarePlan() {
         // TODO: Gửi data lên BE
     };
 
+    // Sang form thêm mới công việc
+    const handleAddWork = () => {
+        setAddWork(true)
+    };
+
+    const handleSaveWork = (formData) => {
+        console.log('Save work form data:', formData);
+        // TODO: Gửi data lên BE
+        //setAddWork(false); // Quay lại ListWork sau khi lưu
+    };
+
+    const handleCancelWork = () => {
+        setAddWork(false); // Quay lại ListWork
+    };
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
@@ -292,17 +313,34 @@ export default function DeclarePlan() {
                         <Box className='main-right rounded'>
                             {
                                 // Khai báo kế hoạch
-                                componentType === COMPONENT_TYPE.CREATE && (
-                                    <ListWork
-                                        requests={poolRequests}
-                                        onDropToPool={handleDropToPool}
-                                    />
+                                mode === COMPONENT_TYPE.CREATE && (
+                                    !addWork ? (
+                                        <ListWork 
+                                            requests={poolRequests} 
+                                            onDropToPool={handleDropToPool} 
+                                            onAddWork={handleAddWork}
+                                        />
+                                    ) : (
+                                        <FormAddWork 
+                                            onSave={handleSaveWork}
+                                            onCancel={handleCancelWork}
+                                        />
+                                    )
                                 )
                             }
 
-                            {
-                                // Xem mục tiêu
-                                componentType === COMPONENT_TYPE.VIEW_TARGET && <ViewTarget />
+                            {   // Xem mục tiêu 
+                                mode === COMPONENT_TYPE.VIEW_TARGET && (
+                                    !addWork ? (
+                                        <ViewTarget onAddWork={handleAddWork}/>
+                                    ) : (
+                                        <FormAddWork 
+                                            onSave={handleSaveWork}
+                                            onCancel={handleCancelWork}
+                                        />
+                                    )
+                                    
+                                )
                             }
 
                             {

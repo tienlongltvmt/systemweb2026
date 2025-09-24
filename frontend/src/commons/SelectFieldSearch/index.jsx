@@ -121,11 +121,17 @@ function SelectFieldSearch(props) {
             cursor: 'pointer',
             minHeight: 40,
             borderRadius: 8,
-            border: `1px solid ${isError ? colors.pink : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+            border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
             boxShadow: 'none',
             outline: 'none',
             '&:focus': { outline: 'none', boxShadow: 'none' },
             '&:focus-visible': { outline: 'none', boxShadow: 'none' },
+            // keep border color unchanged on hover
+            '&:hover': {
+                border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+                boxShadow: 'none',
+            },
+            // keep focus blue only when focused
             '&:focus-within': { border: '1px solid #B3CFE7' },
         }),
         placeholder: (base) => ({
