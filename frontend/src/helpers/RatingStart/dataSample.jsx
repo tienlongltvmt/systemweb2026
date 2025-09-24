@@ -13,6 +13,7 @@ import iconGroup2Star from '@assets/icon/iconGroup2Star.svg';
 import iconGroup3Star from '@assets/icon/iconGroup3Star.svg';
 import iconGroup4Star from '@assets/icon/iconGroup4Star.svg';
 import iconGroup5Star from '@assets/icon/iconGroup5Star.svg';
+import icons from '@assets/icon';
 
 
 export const dataSample = {
@@ -22,164 +23,37 @@ export const dataSample = {
             {
                 id: 1,
                 val: 'teribleService',
-                icon: <Box 
-                    height={20}
-                    width={300}
-                    display={'flex'}
-                >
-                    <Box  
-                        bgcolor={'#FF0101'}
-                        width={'20%'}
-                        height={20}
-                    >
-                    </Box>
-                    <Box  
-                        height={20}
-                        bgcolor={'#F5F5F5'}
-                        width={'80%'}
-                    ></Box>
-                </Box>,
-                detail: {
-                    progess:"Mức 1",
-                    title: 'Dịch vụ tồi tệ',
-                    list: [
-                        {
-                            title: '',
-                            reasons: [
-                               'Thời gian hoàn tất công việc thực tế > 150% Thời gian cam kết'
-                            ]
-                        }
-                    ]
-                }
+                color: '#F31212',
+                title: 'Mức 1: Dịch vụ tồi tệ',
+                description: 'Thời gian hoàn tất công việc thực tế >150% thời gian cam kết',
             },
             {
                 id: 2,
                 val: 'badService',
-                icon: <Box 
-                    height={20}
-                    width={300}
-                    display={'flex'}
-                >
-                    <Box  
-                        bgcolor={'#F8BD13'}
-                        width={'40%'}
-                        height={20}
-                    />
-                    <Box  
-                        height={20}
-                        bgcolor={'#F5F5F5'}
-                        width={'60%'}
-                    />
-                </Box>,
-                detail: {
-                    progess:"Mức 2",
-                    title: 'Dịch vụ kém',
-                    list: [
-                        {
-                            title: '',
-                            reasons: [
-                                '120% Thời gian cam kết < Thời gian hoàn tất công việc thực tế  <=  150% Thời gian cam kết'
-                            ]
-                        }
-                        
-                    ]
-                }
+                color: '#EE6300',
+                title: 'Mức 1: Dịch vụ tồi tệ',
+                description: '120% thời gian cam kết < thời gian hoàn tất công việc thực tế <= 150% thời gian cam kết',
             },
             {
                 id: 3,
                 val: ' standardService',
-                icon: <Box 
-                    height={20}
-                    width={300}
-                    display={'flex'}
-                >
-                    <Box  
-                        bgcolor={'#16BC6D'}
-                        width={'60%'}
-                        height={20}
-                    />
-                    <Box  
-                        height={20}
-                        bgcolor={'#F5F5F5'}
-                        width={'40%'}
-                    />
-                </Box>,
-                detail: {
-                    progess:"Mức 3",
-                    title: 'Dịch vụ tiêu chuẩn',
-                    list: [
-                        {
-                            title: '',
-                            reasons: [
-                               '90% Thời gian cam kết < Thời gian hoàn tất công việc thực tế <=120% Thời gian cam kết'
-                            ]
-                        }
-                    ]
-                }
+                color: '#005FAF',
+                title: 'Mức 3: Dịch vụ tiêu chuẩn',
+                description: '90% thời gian cam kết < thời gian hoàn tất công việc thực tế <=120% thời gian cam kết',
             },
             {
                 id: 4,
                 val: 'goodService',
-                icon: <Box 
-                    height={20}
-                    width={300}
-                    display={'flex'}
-                >
-                    <Box  
-                        bgcolor={'#16BC6D'}
-                        width={'80%'}
-                        height={20}
-                    />
-                    <Box  
-                        height={20}
-                        bgcolor={'#F5F5F5'}
-                        width={'20%'}
-                    />
-                </Box>,
-                detail: {
-                    progess:"Mức 4",
-                    title: 'Dịch vụ tốt',
-                    list: [
-                        {
-                            title: '',
-                            reasons: [
-                                '75% Thời gian cam kết < Thời gian hoàn tất công việc thực tế <= 90 % Thời gian cam kết'
-                            ]
-                        }
-                    ]
-                }
+                color: '#27C6D7',
+                title: 'Mức 4: Dịch vụ tốt',
+                description: '75% Thời gian cam kết < Thời gian hoàn tất công việc thực tế <= 90 % Thời gian cam kết',
             },
             {
                 id: 5,
                 val: 'awsomeService',
-                icon: <Box 
-                    height={20}
-                    width={300}
-                    display={'flex'}
-                >
-                    <Box  
-                        bgcolor={'#16BC6D'}
-                        width={'100%'}
-                        height={20}
-                    />
-                    <Box  
-                        height={20}
-                        bgcolor={'#F5F5F5'}
-                        width={'0%'}
-                    />
-                </Box>,
-                detail: {
-                    progess:"Mức 5",
-                    title: 'Dịch vụ xuất sắc/vượt trội',
-                    list: [
-                        {
-                            title: '',
-                            reasons: [
-                                'Thời gian hoàn tất công việc thực tế  <=75% Thời gian cam kết'
-                            ]
-                        }
-                    ]
-                }
+                color: '#00CD66',
+                title: 'Mức 5:Dịch vụ xuất sắc/Vượt trội',
+                description: 'Thời gian hoàn tất công việc thực tế <=75% Thời gian cam kết',
             },
         ]
     },
@@ -189,9 +63,9 @@ export const dataSample = {
             {
                 id: 1,
                 val: 'teribleService',
-                icon: iconGroupVeryDissatisfied,
+                icon: icons.Star1,
                 detail: {
-                    title: 'Dịch vụ tồi tệ',
+                    title: 'Rất không hài lòng',
                     list: [
                         {
                             title: 'Quan cách/Coi thường',
@@ -219,9 +93,9 @@ export const dataSample = {
             {
                 id: 2,
                 val: 'badService',
-                icon: iconGroupDissatified,
+                icon: icons.Star2,
                 detail: {
-                    title: 'Dịch vụ kém',
+                    title: 'Không hài lòng',
                     list: [
                         {
                             title: 'Vô cảm',
@@ -248,9 +122,9 @@ export const dataSample = {
             {
                 id: 3,
                 val: ' standardService',
-                icon: iconGroupSatisfied,
+                icon: icons.Star3,
                 detail: {
-                    title: 'Dịch vụ tiêu chuẩn',
+                    title: 'Bình thường',
                     list: [
                         {
                             title: 'Chuyên nghiệp, chuẩn mực',
@@ -277,9 +151,9 @@ export const dataSample = {
             {
                 id: 4,
                 val: 'goodService',
-                icon: iconGroupSatisfidAlt,
+                icon: icons.Star4,
                 detail: {
-                    title: 'Dịch vụ tốt',
+                    title: 'Hài lòng',
                     list: [
                         {
                             title: 'Ân cần, chu đáo',
@@ -312,9 +186,9 @@ export const dataSample = {
             {
                 id: 5,
                 val: 'awsomeService',
-                icon: iconGroupVerySatisfied,
+                icon: icons.Star5,
                 detail: {
-                    title: 'Dịch vụ xuất sắc/vượt trội',
+                    title: 'Rất hài lòng',
                     list: [
                         {
                             title: 'Niềm nở, nhiệt tâm',

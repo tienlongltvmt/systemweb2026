@@ -346,6 +346,9 @@ class KPIAssignMonthMain(models.Model):
 
     def clone_assign(self):
         details = []
+        department_id = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id
+        year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
+        month = self.kpi_plan_id.kpi_objective_month_main_id.month
         for detail in self.detail_ids:
             details.append({
                 "target_kpi_id": detail.target_kpi_id.id,
@@ -355,6 +358,8 @@ class KPIAssignMonthMain(models.Model):
             })
         clone_assign_vals = {
             'kpi_plan_id': self.kpi_plan_id.id,
+            'old_version_id': self.id,
+            'version': self._generate_assign_code(department_id, year, month),
             'details': details
         }
         new_assign = self.create_assign(clone_assign_vals)
@@ -394,13 +399,16 @@ class KPIAssignMonthMain(models.Model):
                     department_code = f"{department.code}-{department.parent_id.code}"
                 else:
                     department_code = department.code
-        exist_record = self.search_count(
+        exist_record = self.search(
             [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
               '=', department_id),
              ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
               '=', year),
-             ('kpi_plan_id.kpi_objective_month_main_id.month', '=', month)])
-        index = exist_record + 1
+             ('kpi_plan_id.kpi_objective_month_main_id.month', '=', month)], order="id DESC", limit=1)
+        exist_record_sequence = 0
+        if exist_record and exist_record.version:
+            exist_record_sequence = int(exist_record.version.split('.')[-1])
+        index = exist_record_sequence + 1
         if month in [10, 11, 12, '10', '11', '12']:
             return f"BG.{str(year)[-2:]}{month}.{department_code}.{str(index).zfill(3)}"
         else:

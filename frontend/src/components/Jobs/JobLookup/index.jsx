@@ -193,7 +193,12 @@ const JobLookup = props => {
     };
 
     const handleClickRow = id => {
-        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
+        const rowData = dataSource?.find(ele => ele.id == id);
+        if(Number(rowData?.default_impact?.code ) == 3) {
+          window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}?required=true`, '_blank');
+        } else {
+          window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
+        }
     };
     
     const handleCloseReAssignButton = () => {

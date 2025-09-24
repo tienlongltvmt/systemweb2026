@@ -281,6 +281,7 @@ class KpiPlanMonthMain(models.Model):
                 'request_id': {
                     'id': item.request_id.id or 0,
                     'name': item.request_id.name or '',
+                    'name_request': item.request_id.name_request or '',
                 },
                 'execution_start_date': item.request_id.execution_start_date or '',
                 'execution_end_date': item.request_id.execution_end_date or '',
@@ -507,12 +508,15 @@ class KpiPlanMonthMain(models.Model):
                     department_code = f"{department.code}-{department.parent_id.code}"
                 else:
                     department_code = department.code
-        exist_record = self.search_count(
+        exist_record = self.search(
             [('kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
               '=', department_id),
              ('kpi_objective_month_main_id.kpi_objective_year_main_id.year',
-              '=', year), ('kpi_objective_month_main_id.month', '=', month)])
-        index = exist_record + 1
+              '=', year), ('kpi_objective_month_main_id.month', '=', month)], order="id DESC", limit=1)
+        exist_record_sequence = 0
+        if exist_record and exist_record.version:
+            exist_record_sequence = int(exist_record.version.split('.')[-1])
+        index = exist_record_sequence + 1
         if month in [10, 11, 12, '10', '11', '12']:
             return f"KH.{str(year)[-2:]}{month}.{department_code}.{str(index).zfill(3)}"
         else:

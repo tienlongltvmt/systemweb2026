@@ -16,8 +16,8 @@ function TableCellIcon(props) {
     const {
         isProcessCell, isAvatarCell, isStatusCell,isTypeWorkCell,
         isLevelWorkCell,contentCell,iconCell,valueCell,
-        propsStatus,iconStyles,listIconCell,departmentName,email,
-        hiddenAvatar, position,isShowWithCode,hiddenTooltip,isDefaultImpact,isDefaultLevel,
+        propsStatus,iconStyles,txtStyles,listIconCell,departmentName,email,
+        hiddenAvatar, position,isShowWithCode,hiddenTooltip,isDefaultImpact,isDefaultLevel,isStatusWork,
         ...otherProps
     } = props;
     const classes = useStyles();
@@ -135,6 +135,28 @@ function TableCellIcon(props) {
                                     <Box display="flex" alignItems="center" style={{gap: '6px'}}>
                                         {item?.icon && <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>}
                                         <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 400 }}>
+                                            {item?.shortLabel}
+                                        </Typography>
+                                    </Box>
+                                </Tooltip>
+                            ))
+                        }
+                    </Box> 
+            }
+            {
+                isStatusWork && 
+                    <Box className={classes.boxIcon}>
+                        {
+                            listIconCell && Array.isArray(listIconCell) && 
+                            listIconCell.map(item=>(
+                                <Tooltip
+                                    title={item?.label || ''}
+                                    placement="top"
+                                    TransitionComponent={Zoom}
+                                >
+                                    <Box display="flex" alignItems="center" style={{gap: '6px'}}>
+                                        {item?.icon && <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>}
+                                        <Typography style={{ ...txtStyles }}>
                                             {item?.shortLabel}
                                         </Typography>
                                     </Box>

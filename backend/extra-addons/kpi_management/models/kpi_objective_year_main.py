@@ -242,13 +242,19 @@ class KpiObjectiveYearMain(models.Model):
                 # tìm xem đã có mục tiêu tháng chưa, nếu chưa thì tạo mới
                 objective_month_main = self._get_objective_month_main_by_month(
                     objective_year_main, month)
-                current_objective_month_detail_count = len(
-                    objective_month_main.item_ids)
+                current_objective_month_detail_sequence = 0
+                if objective_month_main.item_ids:
+                    last_objective_month_detail_record = \
+                        objective_month_main.item_ids.sorted(key=lambda r: r.id,
+                                                             reverse=True)[0]
+                    current_objective_month_detail_sequence = int(
+                        last_objective_month_detail_record.month_objective_code.split(
+                            '.')[-1])
                 # tạo mục tiêu cụ thể cho tháng
                 objective_month_item_vals.append({
                     'month_objective_code': self._generate_objective_month_item_code(
                         objective_year_main.year, month,
-                        current_objective_month_detail_count + 1),
+                        current_objective_month_detail_sequence + 1),
                     'month_objective_name': objective_year_item.year_objective_name,
                     'month': month,
                     'kpi_objective_year_month_main_id': objective_month_main.id,
@@ -340,7 +346,15 @@ class KpiObjectiveYearMain(models.Model):
             objective_month_main = self._get_objective_month_main_by_month(
                 objective_year_main, month)
             item_vals = []
-            current_item_index = len(objective_month_main.item_ids) + 1
+            last_index = 0
+            if objective_month_main.item_ids:
+                last_month_item_record = \
+                objective_month_main.item_ids.sorted(key=lambda r: r.id,
+                                                     reverse=True)[0]
+                last_index = int(
+                    last_month_item_record.month_objective_code.split(
+                        '.')[-1])
+            current_item_index = last_index + 1
             for name in names_to_create_objective:
                 item_vals.append({
                     'month_objective_name': name,
@@ -658,9 +672,13 @@ class KpiObjectiveYearMain(models.Model):
                     department_code = f"{department.code}-{department.parent_id.code}"
                 else:
                     department_code = department.code
-        exist_record = self.search_count(
-            [('department_id', '=', department_id), ('year', '=', year)])
-        index = exist_record + 1
+        exist_record = self.search(
+            [('department_id', '=', department_id), ('year', '=', year)],
+            order="id DESC", limit=1)
+        exist_record_sequence = 0
+        if exist_record and exist_record.version:
+            exist_record_sequence = int(exist_record.version.split('.')[-1])
+        index = exist_record_sequence + 1
         return f"MT.{str(year)[-2:]}.{department_code}.{str(index).zfill(3)}"
 
     def _generate_objective_month_item_code(self, year, month, index):
