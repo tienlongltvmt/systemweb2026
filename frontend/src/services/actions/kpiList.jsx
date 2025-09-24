@@ -80,10 +80,11 @@ export const getDetailKpiActionFailed = (error) => ({
 });
 
 //delete
-export const deleteKpiAction = (params) => ({
+export const deleteKpiAction = (params, callback) => ({
     type: kpiListTypes.DELETE_KPI,
     payload: {
         params,
+        callback
     },
 });
 

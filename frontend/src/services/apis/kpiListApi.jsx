@@ -15,7 +15,7 @@ export const getListUnitApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_UNIT_LIST, data);
 };
 
-export const exportExcelKpi = (data) => {
+export const exportExcelApi = (data) => {
     return axiosBodyToAPI('POST', API_EXPORT_EXCEL_KPI, data);
 };
 

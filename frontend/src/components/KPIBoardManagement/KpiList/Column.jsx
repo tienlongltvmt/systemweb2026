@@ -8,9 +8,9 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelPlanAction } from '@services/actions/planList';
+import { exportExcelKpiAction, getDetailKpiAction, deleteKpiAction } from '@services/actions/kpiList';
 
-export const columns = () => [
+export const columns = (handleSearch) => [
     {
         id: 1,
         title: '',
@@ -21,28 +21,42 @@ export const columns = () => [
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
 
-            const exportExcelPlan = (id) => {
+            const exportExcelKpi = (id) => {
                 const params = {
                     login: userInfo.login,
                     id,
                 };
-                dispatch(exportExcelPlanAction(params));
+                dispatch(exportExcelKpiAction(params));
             };
 
-            const handleClonePlan = (event) => {
-               console.log('Clone ', event.id);
+            const getDetailKpiList = (id) => {
+                const params = {
+                    login: userInfo.login,
+                    id,
+                };
+                dispatch(getDetailKpiAction(params));
+            };
+
+            const handleCloneKpi = (event) => {
+               getDetailKpiList(event.id)
             };
 
             const handleExportExcel = (event) => {
-                exportExcelPlan(event.id);
+                exportExcelKpi(event.id);
             };
 
-            const handleEditPlan = (event) => {
-                console.log('Edit ', event.id)
+            const handleEditKpi = (event) => {
+                getDetailKpiList(event.id)
             };
 
             const handleDeletePlan = (event) => {
-                console.log('Delete', event.id)
+                const params = {
+                    login: userInfo.login,
+                    params: {
+                        assign_id: event.id,
+                    },
+                };
+                dispatch(deleteKpiAction({ params, callback: handleSearch }));
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -52,7 +66,7 @@ export const columns = () => [
                         <ButtonIcon
                             iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
                             titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditPlan(row)}
+                            onClick={() => handleEditKpi(row)}
                             isDisabled={isDisabled}
                         />
 
@@ -66,7 +80,7 @@ export const columns = () => [
                         <ButtonIcon
                             iconSvg={icons?.iconDuplicate}
                             titleTooltip='Sao chép'
-                            onClick={() => handleClonePlan(row)}
+                            onClick={() => handleCloneKpi(row)}
                         />
 
                         <ButtonIcon

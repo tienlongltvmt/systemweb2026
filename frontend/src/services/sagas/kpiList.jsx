@@ -132,13 +132,15 @@ function* actionGetDetailKpi(action) {
 function* actionDeleteKpi(action) {
     try {
         const { params, callback } = action.payload.params;
-
+        
         const response = yield call(deleteKpiApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 toastSuccess('Xóa kế hoạch thành công!');
-                callback && callback();
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
             } else {
                 toastFail('Xóa kế hoạch thất bại!');
                 yield put(fetchError(data.result));
