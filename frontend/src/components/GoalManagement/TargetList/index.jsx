@@ -65,9 +65,7 @@ export default function TargetList() {
         },
     });
 
-    // Set Breadcrumb
     useEffect(() => {
-        // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
@@ -148,7 +146,7 @@ export default function TargetList() {
 
     useEffect(() => {
         handleSearch();
-    }, []);
+    }, [page, limit]);
 
     const renderMonthCell = (items = []) => {
         if (!Array.isArray(items) || items.length === 0) return <></>;

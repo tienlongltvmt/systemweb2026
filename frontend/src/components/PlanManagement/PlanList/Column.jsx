@@ -18,7 +18,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton) => [
     {
         id: 1,
         title: '',
@@ -71,14 +71,7 @@ export const columns = (handleSearch) => [
             };
 
             const handleDeletePlan = (event) => {
-                console.log('Delete', event.id);
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        plan_id: event.id,
-                    },
-                };
-                dispatch(deletePlanAction({ params, callback: handleSearch }));
+                clickDeleteButton(event.id);
             };
 
             const handleExportExcel = (event) => {

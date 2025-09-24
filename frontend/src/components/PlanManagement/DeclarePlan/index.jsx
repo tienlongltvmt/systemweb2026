@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
 
 import MainLayout from '@commons/MainLayout';
@@ -15,10 +15,12 @@ import FormAddWork from './FormAddWork';
 import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import { getObjectiveMonthItemDetail } from '@services/actions/planList';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -171,6 +173,20 @@ export default function DeclarePlan() {
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(null);
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Xem chi tiết' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [dispatch]);
 
     const removeFromMonth = (tree, monthId, requestId) => {
         return tree.map((cat) => ({

@@ -9,12 +9,20 @@ import CustomizePagination from '@commons/CustomizePagination';
 import { useDispatch, useSelector } from 'react-redux';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { getDetailPlanAction, getPlanListAction } from '@services/actions/planList';
+import {
+    deletePlanAction,
+    getDetailPlanAction,
+    getPlanListAction,
+} from '@services/actions/planList';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
+import useToggle from '@newCommon/useToggle';
+import { icons } from '@assets/index';
+import CommonDialog from '@newCommon/Dialog';
+import { Box, Typography } from '@material-ui/core';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -36,7 +44,7 @@ export default function PlanList() {
     // -------- Store selects --------
 
     // Table
-    const cols = useMemo(() => columns(handleSearch), []);
+    const cols = useMemo(() => columns(clickDeleteButton), []);
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
@@ -71,17 +79,6 @@ export default function PlanList() {
         dispatch(getDetailPlanAction({ params, callback }));
     };
 
-    // Handle export
-    const handExportExcell = () => {
-        console.log('Export');
-    };
-
-    // Handle import
-    const handImportExcel = () => {
-        console.log('Import excel');
-    };
-
-    // -------- Helpers --------
     // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
     const getYearMonthFromPlanning = (planning) => {
         if (planning instanceof Date && !isNaN(planning)) {
@@ -99,8 +96,6 @@ export default function PlanList() {
     // -------- Search --------
     const handleSearch = useCallback(() => {
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
-
-        // KHÔNG để login ở cấp 1 → tránh lỗi unexpected keyword 'login'
         const req = {
             login: userInfo.login,
             params: {
@@ -118,25 +113,46 @@ export default function PlanList() {
             },
         };
 
-        // Saga planList đang expect action.payload.params
         dispatch(getPlanListAction(req));
-    }, [dispatch, searchParams, page, limit]);
+    }, [page, limit, searchParams]);
 
-    // Set Breadcrumb
-    useEffect(() => {
-        // Set breadcrumb for news list page
-        dispatch(
-            settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
-                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
-                { label: 'Khai báo', path: PATH_ROUTE.planConfig },
-            ])
-        );
-        return () => {
-            dispatch(settingCommonAction.clearBreadcrumb());
+    const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
+
+    const handleConfirmDeletePlan = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                plan_id: itemIdToDelete,
+            },
         };
-    }, []);
 
+        const callback = () => {
+            handleSearch();
+            setOpenDeletePlanModal();
+        };
+        dispatch(deletePlanAction({ params, callback }));
+    };
+
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeletePlanModal();
+    };
+
+    const handExportExcell = () => {
+        console.log('Export');
+    };
+
+    const handImportExcel = () => {
+        console.log('Import excel');
+    };
+
+    // Tải lại khi đổi trang / limit
+    useEffect(() => {
+        handleSearch();
+    }, [page, limit]);
+
+    // -------- Breadcrumb --------
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
@@ -195,6 +211,46 @@ export default function PlanList() {
                 page={page}
                 total={totalDataTable}
             />
+
+            <CommonDialog
+                open={openDeletePlanModal}
+                onClose={setOpenDeletePlanModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeletePlan,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeletePlanModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

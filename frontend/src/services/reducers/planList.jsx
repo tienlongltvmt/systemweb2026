@@ -261,6 +261,13 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        case 'RESET_PLAN': {
+            return {
+                state: initialState,
+                status: statusDefault,
+            };
+        }
+
         default:
             return state;
     }
