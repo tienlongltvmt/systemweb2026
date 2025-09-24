@@ -13,7 +13,7 @@ const initialState = {
     detailData: [],
     listMissionFunction: [],
     childData: [],
-    targetObjectCaseAdd: null,
+    targetObjectCaseAdd: {},
     targetMonthList: [],
     cloneData: {},
 };
@@ -92,9 +92,9 @@ const reducer = (state = initialState, action) => {
                     children:
                         item.objective_year.length > 0
                             ? item.objective_year.map((child) => ({
-                                  ...child,
-                                  department_id: item.department_id.name,
-                              }))
+                                ...child,
+                                department_id: item.department_id.name,
+                            }))
                             : [],
                 })),
                 totalData: action.payload.params.DATA.total_record,

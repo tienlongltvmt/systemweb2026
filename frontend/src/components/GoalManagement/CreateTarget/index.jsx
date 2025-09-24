@@ -113,16 +113,16 @@ export default function CreateTarget() {
 
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
+        console.log('handleLoadTargetMonthlyData, ', target);
+
         setSelectedTargetId(target.id);
-        if (target.isExistingTarget) {
-            const params = {
-                login: userInfo.login,
-                params: {
-                    objective_year_id: target.id,
-                },
-            };
-            dispatch(getTargetMonth(params));
-        }
+        const params = {
+            login: userInfo.login,
+            params: {
+                objective_year_id: target.id,
+            },
+        };
+        dispatch(getTargetMonth(params));
     };
 
     // Handler để mở modal thêm mới mục tiêu tháng
@@ -208,7 +208,6 @@ export default function CreateTarget() {
             <FilterVersions
                 isReadOnly={isReadOnly}
                 componentType={componentType}
-                // ref={filterVersionsRef}
             />
 
             <MainCreate
