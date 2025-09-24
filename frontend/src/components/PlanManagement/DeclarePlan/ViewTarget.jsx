@@ -5,7 +5,8 @@ import { icons } from '@assets/index';
 import BoxStatus from '@helpers/BoxStatus';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 
-export default function ViewTarget() {
+export default function ViewTarget(props) {
+    const { onAddWork } = props;
     return (
         <Box className='view-target'>
             <Typography
@@ -70,6 +71,7 @@ export default function ViewTarget() {
                         }}
                         title='Thêm công việc'
                         className='btn-add-work'
+                        onClick={() => onAddWork && onAddWork()}
                     />
                 </Box>
             </Box>
