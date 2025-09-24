@@ -2243,16 +2243,20 @@ class RequestRequest(models.Model):
         domain = [('active', '=', True)]
 
         if departments:
+            # Nếu được gọi từ API get_assign_user_info thì department_id là records nhưng gọi thẳng API này thì
+            # hiện tại đang truyền int
+            department_domain = [('department_id', '=', department_id)]
+            if not isinstance(department_id, int):
+                department_domain = [('department_id', 'in', department_id.ids)]
             # Tìm các phòng ban kiêm nhiệm
             user_department_roles = self.env['res.user.department_roles'].search([
-                ('department_id', '=', department_id),
                 ('role_id.permission_ids', '=',
                  self.env.ref('sz2_servicedesk_customize.res_permissions_request_general').id)
-            ])
+            ] + department_domain)
             user_ids = user_department_roles.mapped('user_id').ids
 
             # Tìm thêm các user có department_id trực tiếp tương ứng
-            department_users = self.env['res.users'].search([('department_id', '=', department_id)]).ids
+            department_users = self.env['res.users'].search(department_domain).ids
 
             all_user_ids = list(set(user_ids + department_users))
 

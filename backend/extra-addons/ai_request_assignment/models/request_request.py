@@ -144,7 +144,7 @@ class RequestRequest(models.Model):
                     'illegal_records': 0
                 }
 
-            if sheet.ncols < 23:
+            if sheet.ncols < 21:
                 return {
                     'RESULT': _('ERROR'),
                     'MESSAGE': "Lỗi định dạng tài liệu nhập!",
@@ -271,16 +271,16 @@ class RequestRequest(models.Model):
                 col += 1
                 row_request_text = str(row_values[col]).replace('\n', '<br/>')
                 col += 1
-                row_normal_urgency = row_values[col]
-                col += 1
-                row_urgency = row_values[col]
-                col += 1
+                # row_normal_urgency = row_values[col]
+                # col += 1
+                # row_urgency = row_values[col]
+                # col += 1
                 row_normal_impact = row_values[col]
                 col += 1
                 row_importance_impact = row_values[col]
                 col += 1
-                row_very_importance_impact = row_values[col]
-                col += 1
+                # row_very_importance_impact = row_values[col]
+                # col += 1
                 row_from_date = row_values[col]
                 col += 1
                 row_deadline_date = row_values[col]
@@ -335,21 +335,21 @@ class RequestRequest(models.Model):
                     error_msg.append(_(f"Dòng {row + 1}: Mô tả công việc bị trống!"))
                     common.import_error(error_content, row, f"Mô tả công việc bị trống!")
 
-                if not row_normal_urgency and not row_urgency:
-                    default_urgency = False
-                    error_msg.append(_(f"Dòng {row + 1}: Mức độ ưu tiên bị trống!"))
-                    common.import_error(error_content, row, f"Mức độ ưu tiên bị trống!")
+                # if not row_normal_urgency and not row_urgency:
+                #     default_urgency = False
+                #     error_msg.append(_(f"Dòng {row + 1}: Mức độ ưu tiên bị trống!"))
+                #     common.import_error(error_content, row, f"Mức độ ưu tiên bị trống!")
+                #
+                # elif row_normal_urgency and row_urgency:
+                #     error_msg.append(_(f"Dòng {row + 1}: Mức độ ưu tiên chỉ được tích chọn 1!"))
+                #     common.import_error(error_content, row, f"Mức độ ưu tiên chỉ được tích chọn 1!")
 
-                elif row_normal_urgency and row_urgency:
-                    error_msg.append(_(f"Dòng {row + 1}: Mức độ ưu tiên chỉ được tích chọn 1!"))
-                    common.import_error(error_content, row, f"Mức độ ưu tiên chỉ được tích chọn 1!")
-
-                if not row_normal_impact and not row_importance_impact and not row_very_importance_impact:
+                if not row_normal_impact and not row_importance_impact:
                     default_impact = False
                     error_msg.append(_(f"Dòng {row + 1}: Mức độ quan trọng bị trống!"))
                     common.import_error(error_content, row, f"Mức độ quan trọng bị trống!")
 
-                elif sum(len(x) for x in [row_normal_impact, row_importance_impact, row_very_importance_impact]) > 1:
+                elif sum(len(x) for x in [row_normal_impact, row_importance_impact]) > 1:
                     error_msg.append(_(f"Dòng {row + 1}: Mức độ quan trọng chỉ được tích chọn 1!"))
                     common.import_error(error_content, row, f"Mức độ quan trọng chỉ được tích chọn 1!")
 
@@ -529,23 +529,21 @@ class RequestRequest(models.Model):
                     error_msg.append(_(f"Dòng {row+1}: Email người thực hiện chưa tồn tại!"))
                     common.import_error(error_content, row, f"Email người thực hiện chưa tồn tại!")
 
-                default_urgency = False
-                if row_normal_urgency == 'x':
-                    default_urgency = '1'
-                elif row_urgency == 'x':
-                    if type_id and not type_id.allow_urgent:
-                        error_msg.append(_(f"Dòng {row + 1}: Mã chủ đề {row_type} không được phép ghi khẩn!"))
-                        common.import_error(error_content, row, f"Mã chủ đề {row_type} không được phép ghi khẩn!")
-
-                    default_urgency = '2'
+                default_urgency = '1'
+                # if row_normal_urgency == 'x':
+                #     default_urgency = '1'
+                # elif row_urgency == 'x':
+                #     if type_id and not type_id.allow_urgent:
+                #         error_msg.append(_(f"Dòng {row + 1}: Mã chủ đề {row_type} không được phép ghi khẩn!"))
+                #         common.import_error(error_content, row, f"Mã chủ đề {row_type} không được phép ghi khẩn!")
+                #
+                #     default_urgency = '2'
 
                 default_impact = False
                 if row_normal_impact == 'x':
                     default_impact = '1'
                 elif row_importance_impact == 'x':
                     default_impact = '2'
-                elif row_very_importance_impact == 'x':
-                    default_impact = '3'
 
                 try:
                     if not row_from_date:

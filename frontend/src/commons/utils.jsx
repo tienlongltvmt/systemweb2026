@@ -719,7 +719,8 @@ export const showDefaultImpact = (key) => {
             return {
                 label: 'Mức độ quan trọng - Rất quan trọng',
                 shortLabel: 'Rất quan trọng',
-                icon: 'iconImportant',
+                // icon: 'iconImportant',
+                icon: 'shieldRed',
                 value: '3'
             };
         default:
