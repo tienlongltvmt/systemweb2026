@@ -8,21 +8,25 @@ import {
     exportExcelPlanActionSuccess,
     exportExcelPlanActionFailed,
     getDetailPlanActionSuccess,
-    getDetailPlanActionFailed
+    getDetailPlanActionFailed,
+    getObjectiveMonthItemDetailSuccess,
+    getObjectiveMonthItemDetailFailed
 } from '@services/actions/planList';
 import {
     getPlanListApi,
     getListUnitApi,
     exportExcelApi,
     getDetailPlanApi,
-    deletePlanApi
+    deletePlanApi,
+    fetchObjectiveMonthItemDetail
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
     FETCH_UNIT_LIST,
     EXPORT_EXCEL,
     GET_DETAIL_PLAN,
-    DELETE_PLAN
+    DELETE_PLAN,
+    GET_OBJECTIVE_MONTH_ITEM_DETAIL
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -149,6 +153,24 @@ function* actionDeletePlan(action) {
     }
 }
 
+// Chi tiết mục tiêu trong tháng
+function* actionGetObjectiveMonthItemDetail(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(fetchObjectiveMonthItemDetail, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getObjectiveMonthItemDetailSuccess(data.result));
+            } else {
+                yield put(getObjectiveMonthItemDetailFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
 
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
@@ -156,5 +178,5 @@ export function* watchPlanList() {
     yield takeLatest(EXPORT_EXCEL, actionExport);
     yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
     yield takeLatest(DELETE_PLAN, actionDeletePlan);
-    
+    yield takeLatest(GET_OBJECTIVE_MONTH_ITEM_DETAIL, actionGetObjectiveMonthItemDetail);
 }

@@ -100,3 +100,22 @@ export const deletePlanActionFailed = (error) => ({
     },
 });
 
+// Chi tiết mục tiêu trong tháng
+export const getObjectiveMonthItemDetail = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveMonthItemDetailSuccess = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveMonthItemDetailFailed = (error) => ({
+    type: planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});

@@ -104,7 +104,6 @@
                     }
 
                     .arrow-icon {
-                        cursor: pointer;
                         width: 24px;
                         height: 24px;
                     }
@@ -117,7 +116,7 @@
                             font-weight: 600;
                             background: #F2F6FA;
                             border-radius: 12px;
-
+                            cursor: pointer;
                         }
 
                         .child-list {
@@ -128,6 +127,7 @@
                             .child-item {
                                 padding: 11px 0;
                                 font-weight: 500;
+                                cursor: pointer;
                             }
                         }
 
@@ -136,6 +136,7 @@
                             gap: 12px;
                             align-items: center;
                             padding: 11px;
+                            cursor: pointer;
 
                             .grand-child-title {
                                 display: flex;

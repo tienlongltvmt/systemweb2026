@@ -8,7 +8,7 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
 export default function Mainleft(props) {
-    const { dataTree, onDropToMonth, isDetail } = props;
+    const { dataTree, onDropToMonth, isDetail, onToggleMonthItemDetail } = props;
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
 
@@ -36,9 +36,14 @@ export default function Mainleft(props) {
         const hasRequests = Array.isArray(child?.requests) && child.requests.length > 0;
         if (!hasRequests) return;
         const id = child.id;
-        setExpandedMonthItems((prev) =>
-            prev.includes(id) ? prev.filter((itemId) => itemId !== id) : [...prev, id]
-        );
+        setExpandedMonthItems((prev) => {
+            const isCurrentlyOpen = prev.includes(id);
+            const next = isCurrentlyOpen ? prev.filter((itemId) => itemId !== id) : [...prev, id];
+            if (!isCurrentlyOpen && typeof onToggleMonthItemDetail === 'function') {
+                onToggleMonthItemDetail(child);
+            }
+            return next;
+        });
     };
 
     return (
@@ -63,11 +68,11 @@ export default function Mainleft(props) {
                     dataTree?.map((item, index) => {
                         return (
                             <Box className='parent-item'>
-                                <Typography className='title flex-title'>
+                                <Typography className='title flex-title' key={item.id} onClick={() => toggleCategory(item)}>
                                     {expandedCategories.includes(item.id) ? (
-                                        <img src={icons?.ArrowDownBlack} className='arrow-icon' alt="arrow down" key={item.id} onClick={() => toggleCategory(item)}/>
+                                        <img src={icons?.ArrowDownBlack} className='arrow-icon' alt="arrow down" />
                                     ) : (
-                                        <img src={icons?.altArrowRight} className='arrow-icon' alt="arrow right" key={item.id} onClick={() => toggleCategory(item)}/>
+                                        <img src={icons?.altArrowRight} className='arrow-icon' alt="arrow right" />
                                     )}
                                     {item.name}
                                 </Typography>
@@ -88,11 +93,12 @@ export default function Mainleft(props) {
                                                         >
                                                         <Typography
                                                             className='child-item flex-title'
+                                                            onClick={() => toggleMonthItem(child)}
                                                         >
                                                             {isOpen ? (
-                                                                <img src={icons?.ArrowDownBlack} className='arrow-icon' alt="arrow down" onClick={() => toggleMonthItem(child)}/>
+                                                                <img src={icons?.ArrowDownBlack} className='arrow-icon' alt="arrow down" />
                                                             ) : (
-                                                                <img src={icons?.altArrowRight} className='arrow-icon' alt="arrow right" onClick={() => toggleMonthItem(child)}/>
+                                                                <img src={icons?.altArrowRight} className='arrow-icon' alt="arrow right" />
                                                             )}
                                                             {child.name}
                                                         </Typography>

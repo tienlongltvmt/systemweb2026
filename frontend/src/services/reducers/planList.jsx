@@ -11,7 +11,8 @@ const initialState = {
     childData: [],
     planId: null,
     file: null,
-    detailData: null
+    detailData: null,
+    objectiveMonthItemDetail: {}
 };
 const statusDefault = {
     isLoading: false,
@@ -135,6 +136,35 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+
+        // Chi tiết mục tiêu trong tháng
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                objectiveMonthItemDetail: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
         default:
             return state;
     }

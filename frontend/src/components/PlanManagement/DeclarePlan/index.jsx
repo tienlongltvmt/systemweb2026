@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect  } from 'react';
 import { Box, Button } from '@material-ui/core';
 
 import MainLayout from '@commons/MainLayout';
@@ -16,14 +16,26 @@ import { COMPONENT_TYPE } from '../constant';
 
 import './index.scss';
 
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+    getObjectiveMonthItemDetail,
+} from '@services/actions/planList';
+
 export default function DeclarePlan() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+
+    const objectiveMonthItemDetail = useSelector((state) => state?.planList?.objectiveMonthItemDetail);
+    console.log('objectiveMonthItemDetail">', objectiveMonthItemDetail)
+    
     const initialTree = [
         {
             id: 1001,
             name: 'Quản lý Hoạt động CNTT TĐ',
             month_items: [
                 {
-                    id: 102,
+                    id: 1,
                     name: 'Golive hệ sinh thái SUPPER APP EWH',
                     requests: [
                         {
@@ -280,6 +292,19 @@ export default function DeclarePlan() {
         setAddWork(false); // Quay lại ListWork
     };
 
+    // Toggle month item detail (expand) -> place to call API detail
+    const handleToggleMonthItemDetail = (monthItem) => {
+        const itemId = monthItem?.id;
+        if (!itemId) return;
+        const params = {
+            login: userInfo?.login,
+            params: {
+                item_id: itemId,
+            },
+        };
+        dispatch(getObjectiveMonthItemDetail(params));
+    };
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
@@ -295,6 +320,7 @@ export default function DeclarePlan() {
                             dataTree={dataTree} 
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
+                            onToggleMonthItemDetail={handleToggleMonthItemDetail}
                         />
 
                         <Box className='main-right rounded'>
@@ -319,7 +345,10 @@ export default function DeclarePlan() {
                             {   // Xem mục tiêu 
                                 mode === COMPONENT_TYPE.VIEW_TARGET && (
                                     !addWork ? (
-                                        <ViewTarget onAddWork={handleAddWork}/>
+                                        <ViewTarget 
+                                            onAddWork={handleAddWork}
+                                            dataDetail={objectiveMonthItemDetail}
+                                        />
                                     ) : (
                                         <FormAddWork 
                                             onSave={handleSaveWork}
