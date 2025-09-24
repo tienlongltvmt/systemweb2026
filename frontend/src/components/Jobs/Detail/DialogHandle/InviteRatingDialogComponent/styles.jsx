@@ -5,14 +5,14 @@ const text = {
     fontSize:14,
     lineHeight:'20px',
     fontWeight:400,
-}
+};
 
 export default makeStyles((theme) => ({
     rootInvite:{
         display:'flex',
         flexDirection:'column',
-        width:"100%",
-        "& .MuiFormControlLabel-root":{
+        width:'100%',
+        '& .MuiFormControlLabel-root':{
             margin:0
         }
     },
@@ -21,43 +21,44 @@ export default makeStyles((theme) => ({
         maxWidth:'498px',
         alignSelf:'center',
         width:'100%',
-        "& .MuiInputBase-root":{
+        '& .MuiInputBase-root':{
             maxWidth:498,
             height:'37px !important',
         }
     },
     listStaff: {
-        margin: "48px 0",
-        display:"flex",
+        margin: '16px 0 20px 0',
+        display:'flex',
         flexDirection:'column',
-        gap:12,
+        gap: 8,
     },
     staffInfo: {
-        width: "100%",
-        height: 60,
-        display: "flex",
-        alignItems: "center",
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
         borderRadius: 5,
-        justifyContent: "space-between",
+        justifyContent: 'space-between',
+        padding: 12,
+        border: `1px solid ${colors.white}`,
     },
     checkCircleIcon: {
-        width:36,height:36
+        width:24,height:24
     },
     txtNameStaff: {
-        fontSize:18,
+        fontSize:16,
         fontWeight:'500',
-        lineHeight: "20px",
-        color: "#292D32"
+        lineHeight: '150%',
+        color: colors.systemBlack
     },
     disabledText:{
-        fontSize:18,
+        fontSize:12,
         fontWeight:'500',
-        lineHeight: "20px",
-        color: "#8D9298"
+        lineHeight: '150%',
+        color: colors.brandMainC600
     },
     txtDepartmentName: {
         fontSize: 14, fontWeight: '400',
-        color: "#888888"
+        color: '#888888'
     },
     formInfoStaff: {
         paddingLeft: 14,
@@ -80,7 +81,7 @@ export default makeStyles((theme) => ({
         margin: 0,
     },
     imgAvatar: {
-        width: 64, height: 64, borderRadius: "50%",
+        width: 49, height: 49, borderRadius: '50%',
         resize:'center'
     },
     listStaffSearch:{
@@ -95,8 +96,8 @@ export default makeStyles((theme) => ({
     boxUserChoose:{
         display:'flex',
         gap:10,
-        padding: "20px 0",
-        borderBottom: "1px solid #ECECEC",
+        padding: '20px 0',
+        borderBottom: '1px solid #ECECEC',
     },
     textLeft:{
         ...text,
@@ -104,6 +105,10 @@ export default makeStyles((theme) => ({
     },
     textRight:{
         ...text,
-        color: "#000000",
+        color: '#000000',
+    },
+    activeBoxStyle: {
+      border: `1px solid ${colors.brandSecondC1000}`,
+      borderRadius: 16
     }
 }));

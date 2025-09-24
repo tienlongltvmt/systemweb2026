@@ -8,17 +8,17 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
 export default function Mainleft(props) {
-    const { dataTree, onDropToMonth } = props;
+    const { dataTree, onDropToMonth, isDetail } = props;
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
 
     const dynamicListHeight = useDynamicTaskListHeight({
-        headerHeight: 100,          // chiều cao header chung toàn website
-        pageTitleHeight: 146,        // phần Header page
-        searchHeight: 60,           // thanh search trong Mainleft
-        footerHeight: 101,           // khu vực footer (zone-bottom)
+        headerHeight: 100, // chiều cao header chung toàn website
+        pageTitleHeight: isDetail ? 178 : 146, // phần Header page
+        searchHeight: 60, // thanh search trong Mainleft
+        footerHeight: 101, // khu vực footer (zone-bottom)
         showFooter: true,
-        padding: 60,                // tổng padding/margin dọc
+        padding: 60, // tổng padding/margin dọc
         minHeight: 200,
     });
     

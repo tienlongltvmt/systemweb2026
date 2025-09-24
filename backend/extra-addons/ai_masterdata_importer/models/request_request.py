@@ -160,7 +160,7 @@ class RequestRequest(models.Model):
                                            style_dict)
         col = self.insert_value_into_sheet(sheet, row, col, record['create_uid']['name'], style_dict)
         col = self.insert_value_into_sheet(sheet, row, col, record['user_id']['name'], style_dict)
-        col = self.insert_value_into_sheet(sheet, row, col, record['default_urgency']['name'], style_dict)
+        # col = self.insert_value_into_sheet(sheet, row, col, record['default_urgency']['name'], style_dict)
         col = self.insert_value_into_sheet(sheet, row, col, record['default_impact']['name'], style_dict)
 
     def create_request_request_file(self, data_request, data_attribute, hidden_columns, sheet, style_dict):
@@ -201,7 +201,7 @@ class RequestRequest(models.Model):
         sheet.set_column(n + 8, n + 8, 25)
         sheet.set_column(n + 9, n + 9, 25)
         sheet.set_column(n + 10, n + 10, 25)
-        sheet.set_column(n + 11, n + 11, 25)
+        # sheet.set_column(n + 11, n + 11, 25)
 
         sheet.write(3, n + 1, 'Phòng ban yêu cầu', style_dict['table_header_center'])
         sheet.write(3, n + 2, 'Deadline', style_dict['table_header_center'])
@@ -212,8 +212,8 @@ class RequestRequest(models.Model):
         sheet.write(3, n + 7, 'Thời gian tạo', style_dict['table_header_center'])
         sheet.write(3, n + 8, 'Người yêu cầu', style_dict['table_header_center'])
         sheet.write(3, n + 9, 'Người nhận', style_dict['table_header_center'])
-        sheet.write(3, n + 10, 'Mức độ ưu tiên', style_dict['table_header_center'])
-        sheet.write(3, n + 11, 'Mức độ quan trọng', style_dict['table_header_center'])
+        # sheet.write(3, n + 10, 'Mức độ ưu tiên', style_dict['table_header_center'])
+        sheet.write(3, n + 10, 'Mức độ quan trọng', style_dict['table_header_center'])
 
         row = 4
         col = 1
@@ -253,8 +253,8 @@ class RequestRequest(models.Model):
             'create_date': col + 7,
             'create_uid': col + 8,
             'user_id': col + 9,
-            'default_urgency': col + 10,
-            'default_impact': col + 11
+            # 'default_urgency': col + 10,
+            'default_impact': col + 10
         }
 
 

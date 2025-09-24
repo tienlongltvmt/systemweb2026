@@ -1,31 +1,20 @@
-import * as React from 'react';
+import icons from '@assets/icon';
+import { colors } from '@constants/colors';
 import {
     Box,
-    Typography,
-    FormHelperText,
-    Popover,
     Divider,
-    Tooltip,
-    Zoom,
+    FormHelperText,
+    Typography
 } from '@material-ui/core';
-import { Rating } from '@material-ui/lab';
-import iconInfo from '@assets/icon/iconInfo.svg';
-import useStyles from './styles';
-import { useController } from 'react-hook-form';
-import iconRatingVerySatisfied from '@assets/icon/iconRatingVerySatisfied.svg';
-import iconRatingVeryDissatisfied from '@assets/icon/iconRatingVeryDissatisfied.svg';
-import iconRatingSatisfiedAlt from '@assets/icon/iconRatingSatisfiedAlt.svg';
-import iconRatingSatisfied from '@assets/icon/iconRatingSatisfied.svg';
-import iconRatingDissatisfied from '@assets/icon/iconRatingDissatisfied.svg';
-import iconStarActive from '@assets/icon/iconStarActive.svg';
-import iconStarInactive from '@assets/icon/iconStarInactive.svg';
 import Icon from '@material-ui/core/Icon';
-import StarIcon from '@material-ui/icons/Star';
+import { Rating } from '@material-ui/lab';
+import CommonDialog from '@newCommon/Dialog';
 import clsx from 'clsx';
-import { dataSample } from './dataSample';
-import { colors } from '@constants/colors';
-import icons from '@assets/icon';
+import * as React from 'react';
+import { useController } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { dataSample } from './dataSample';
+import useStyles from './styles';
 
 const RatingStartHelper = (props) => {
     const classes = useStyles();
@@ -60,10 +49,69 @@ const RatingStartHelper = (props) => {
     });
     const isError = Boolean(error);
     const { t } = useTranslation();
-    const handleChange = () => {};
+    const handleChange = () => { };
+
+    function ratingProgressJob(level) {
+        switch (level) {
+            case 1:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '1')
+                        : handelChangeValue(name, '1')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#F31212' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 1:  Dịch vụ tồi tệ</div>
+                </div>;
+            case 2:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '2')
+                        : handelChangeValue(name, '2')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#EE6300' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 2:  Dịch vụ kém</div>
+                </div>;
+            case 3:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '3')
+                        : handelChangeValue(name, '3')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#005FAF' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 3: Dịch vụ tiêu chuẩn</div>
+                </div>;
+            case 4:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '4')
+                        : handelChangeValue(name, '4')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#27C6D7' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 4: Dịch vụ tốt</div>
+                </div>;
+            case 5:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '5')
+                        : handelChangeValue(name, '5')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#00CD66' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 5: Dịch vụ xuất sắc/Vượt trội</div>
+                </div>;
+            default:
+                return <div className={classes.containerRatingProgress} onClick={() =>
+                    readOnly
+                        ? handleChange(name, '5')
+                        : handelChangeValue(name, '5')
+                }>
+                    <div className={classes.ratingProgressColor} style={{ background: '#00CD66' }}></div>
+                    <div className={classes.ratingProgressText}>Mức 5: Dịch vụ xuất sắc/Vượt trội</div>
+                </div>;
+        }
+    }
 
     function RatingCusomizeIcon(props) {
-        const { icon, value, ...otherprops } = props;
+        const { icon, value, label, ...otherprops } = props;
 
         const checkClasses = (value) => {
             switch (value) {
@@ -78,166 +126,24 @@ const RatingStartHelper = (props) => {
         return (
             <React.Fragment>
                 {attribute && (
-                    <Tooltip
-                        arrow
-                        placement="bottom"
-                        TransitionComponent={Zoom}
-                        title={
-                            <React.Fragment>
-                                <Box className={classes.hover}>
-                                    {
-                                        <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>
-                                                    <img
-                                                        src={
-                                                            dataSample.attribute.dataItems[
-                                                                value - 1
-                                                            ].icon
-                                                        }
-                                                        alt=""
-                                                    />
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {
-                                                        dataSample.attribute.dataItems[value - 1]
-                                                            .detail.title
-                                                    }
-                                                </Box>
-                                            </Box>
-                                            {dataSample.attribute.dataItems[
-                                                value - 1
-                                            ].detail.list.map((detailItem) => (
-                                                <Box className={classes.itemDetail}>
-                                                    <Box className={classes.label}>
-                                                        {detailItem.title}
-                                                    </Box>
-                                                    {detailItem.reasons.map((reason) => (
-                                                        <li>{reason}</li>
-                                                    ))}
-                                                </Box>
-                                            ))}
-                                        </React.Fragment>
-                                    }
-                                </Box>
-                            </React.Fragment>
-                        }
-                    >
-                        <Icon className={classes.customIcon} {...otherprops}>
-                            <img src={icon} alt="" />
-                        </Icon>
-                    </Tooltip>
+                    <Icon  {...otherprops}>
+                        <div className={classes.attributeIcon}>
+                            <img src={icon} width={48} height={48} alt="" />
+                            <p>{label}</p>
+                        </div>
+                    </Icon>
                 )}
                 {process && (
-                    <Tooltip
-                        arrow
-                        placement="bottom"
-                        TransitionComponent={Zoom}
-                        title={
-                            <React.Fragment>
-                                <Box className={classes.hover}>
-                                    {
-                                        <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box
-                                                    className={classes.itemAlt}
-                                                    style={{ marginLeft: 0 }}
-                                                >
-                                                    {
-                                                        dataSample.process.dataItems[value - 1]
-                                                            .detail.progess
-                                                    }
-                                                </Box>
-                                            </Box>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>
-                                                    {dataSample.process.dataItems[value - 1].icon}
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {
-                                                        dataSample.process.dataItems[value - 1]
-                                                            .detail.title
-                                                    }
-                                                </Box>
-                                            </Box>
-                                            {!_.isEmpty(
-                                                dataSample.process.dataItems[value - 1].detail.list
-                                            ) &&
-                                                dataSample.process.dataItems[
-                                                    value - 1
-                                                ].detail.list.map((detailItem) => (
-                                                    <Box className={classes.itemDetail}>
-                                                        <Box className={classes.label}>
-                                                            {detailItem.title}
-                                                        </Box>
-                                                        {!_.isEmpty(detailItem.reasons) &&
-                                                            detailItem.reasons.map((reason) => (
-                                                                <li>{reason}</li>
-                                                            ))}
-                                                    </Box>
-                                                ))}
-                                        </React.Fragment>
-                                    }
-                                </Box>
-                            </React.Fragment>
-                        }
-                    >
-                        <Box
-                            height={10}
-                            bgcolor={otherprops.color}
-                            className={checkClasses(value)}
-                        ></Box>
-                    </Tooltip>
+                    <Box
+                        height={10}
+                        bgcolor={otherprops.color}
+                        className={checkClasses(value)}
+                    ></Box>
                 )}
                 {quality && (
-                    <Tooltip
-                        arrow
-                        placement="bottom"
-                        TransitionComponent={Zoom}
-                        title={
-                            <React.Fragment>
-                                <Box className={classes.hover}>
-                                    {
-                                        <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>
-                                                    <img
-                                                        src={
-                                                            dataSample.quality.dataItems[value - 1]
-                                                                .icon
-                                                        }
-                                                        alt=""
-                                                    />
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {
-                                                        dataSample.quality.dataItems[value - 1]
-                                                            .detail.title
-                                                    }
-                                                </Box>
-                                            </Box>
-                                            {dataSample.quality.dataItems[
-                                                value - 1
-                                            ].detail.list.map((detailItem) => (
-                                                <Box className={classes.itemDetail}>
-                                                    <Box className={classes.label}>
-                                                        {detailItem.title}
-                                                    </Box>
-                                                    {detailItem.reasons.map((reason) => (
-                                                        <li>{reason}</li>
-                                                    ))}
-                                                </Box>
-                                            ))}
-                                        </React.Fragment>
-                                    }
-                                </Box>
-                            </React.Fragment>
-                        }
-                    >
-                        <Icon className={classes.customIcon} {...otherprops}>
-                            <img src={icon} alt="" />
-                        </Icon>
-                    </Tooltip>
+                    <Icon className={classes.customIcon} {...otherprops}>
+                        <img src={icon} alt="" />
+                    </Icon>
                 )}
             </React.Fragment>
         );
@@ -271,51 +177,56 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={1}
-                        icon={iconRatingVeryDissatisfied}
+                        icon={icons.Star1}
                         color={defaultValue >= 1 ? color : colors.smokeWhite}
+                        label='Rất không hài lòng'
                     />
                 ),
-                label: 'Very Dissatisfied',
+                label: 'Rất không hài lòng',
             },
             2: {
                 icon: (
                     <RatingCusomizeIcon
                         value={2}
-                        icon={iconRatingDissatisfied}
+                        icon={icons.Star2}
                         color={defaultValue >= 2 ? color : colors.smokeWhite}
+                        label='Không hài lòng'
                     />
                 ),
-                label: 'Dissatisfied',
+                label: 'Không hài lòng',
             },
             3: {
                 icon: (
                     <RatingCusomizeIcon
                         value={3}
-                        icon={iconRatingSatisfied}
+                        icon={icons.Star3}
                         color={defaultValue >= 3 ? color : colors.smokeWhite}
+                        label='Bình thường'
                     />
                 ),
-                label: 'Neutral',
+                label: 'Bình thường',
             },
             4: {
                 icon: (
                     <RatingCusomizeIcon
                         value={4}
-                        icon={iconRatingSatisfiedAlt}
+                        icon={icons.Star4}
                         color={defaultValue >= 4 ? color : colors.smokeWhite}
+                        label='Hài lòng'
                     />
                 ),
-                label: 'Satisfied',
+                label: 'Hài lòng',
             },
             5: {
                 icon: (
                     <RatingCusomizeIcon
                         value={5}
-                        icon={iconRatingVerySatisfied}
+                        icon={icons.Star5}
                         color={defaultValue === 5 ? color : colors.smokeWhite}
+                        label='Rất hài lòng'
                     />
                 ),
-                label: 'Very Satisfied',
+                label: 'Rất hài lòng',
             },
         };
     };
@@ -326,7 +237,7 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={1}
-                        icon={defaultValue >= 1 ? iconStarActive : iconStarInactive}
+                        icon={defaultValue >= 1 ? icons.enabledStar : icons.disabledStar}
                     />
                 ),
                 label: 'Very Dissatisfied',
@@ -335,7 +246,7 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={2}
-                        icon={defaultValue >= 2 ? iconStarActive : iconStarInactive}
+                        icon={defaultValue >= 2 ? icons.enabledStar : icons.disabledStar}
                     />
                 ),
                 label: 'Dissatisfied',
@@ -344,7 +255,7 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={3}
-                        icon={defaultValue >= 3 ? iconStarActive : iconStarInactive}
+                        icon={defaultValue >= 3 ? icons.enabledStar : icons.disabledStar}
                     />
                 ),
                 label: 'Neutral',
@@ -353,7 +264,7 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={4}
-                        icon={defaultValue >= 4 ? iconStarActive : iconStarInactive}
+                        icon={defaultValue >= 4 ? icons.enabledStar : icons.disabledStar}
                     />
                 ),
                 label: 'Satisfied',
@@ -362,7 +273,7 @@ const RatingStartHelper = (props) => {
                 icon: (
                     <RatingCusomizeIcon
                         value={5}
-                        icon={defaultValue === 5 ? iconStarActive : iconStarInactive}
+                        icon={defaultValue === 5 ? icons.enabledStar : icons.disabledStar}
                     />
                 ),
                 label: 'Very Satisfied',
@@ -378,7 +289,8 @@ const RatingStartHelper = (props) => {
                     classes.icon,
                     { [classes.disableIcon]: !quality && !process && defaultValue < value },
                     { [classes.disableIconProcess]: !quality && process && defaultValue < value },
-                    { [classes.disableIcon]: attribute && defaultValue !== value ? true : false }
+                    { [classes.disableIcon]: attribute && defaultValue !== value ? true : false },
+                    { [classes.enableIcon]: attribute && defaultValue === value ? true : false },
                 )}
             >
                 {quality ? customStarIcons(value)[value].icon : customIcons(value)[value].icon}
@@ -417,28 +329,13 @@ const RatingStartHelper = (props) => {
                             onClick={handleClickPopover}
                             aria-describedby={id}
                         >
-                            <img src={icons.dashiconsInfo} alt="info" />
+                            <img src={icons.InfoCircle} alt="info" />
                         </Box>
                     )}
                 </Box>
                 <Box className={clsx(classes.root, { [classes.ratingbar]: process })}>
                     {process && (
-                        <Rating
-                            {...inputProps}
-                            inputRef={ref}
-                            ref={register}
-                            size={size}
-                            defaultValue={defaultValue}
-                            name={name}
-                            control={control}
-                            style={{ alignSelf: 'center' }}
-                            onChange={(event, newValue) =>
-                                readOnly
-                                    ? handleChange(name, newValue)
-                                    : handelChangeValue(name, newValue)
-                            }
-                            IconContainerComponent={IconContainer}
-                        />
+                        ratingProgressJob(defaultValue)
                     )}
                     {attribute && (
                         <Rating
@@ -449,7 +346,7 @@ const RatingStartHelper = (props) => {
                             defaultValue={defaultValue}
                             name={name}
                             control={control}
-                            style={{ alignSelf: 'center' }}
+                            style={{ justifyContent: 'space-between', gap: 20, marginTop: 16 }}
                             onChange={(event, newValue) =>
                                 readOnly
                                     ? handleChange(name, newValue)
@@ -468,7 +365,6 @@ const RatingStartHelper = (props) => {
                             defaultValue={defaultValue}
                             name={name}
                             control={control}
-                            style={{ alignSelf: 'center' }}
                             onChange={(event, newValue) =>
                                 readOnly
                                     ? handleChange(name, newValue)
@@ -478,91 +374,48 @@ const RatingStartHelper = (props) => {
                         />
                     )}
                 </Box>
-
-                <FormHelperText className={classes.textErrorForm}>
-                    {isError && t(error.message)}
-                </FormHelperText>
+                {
+                    isError &&
+                    <FormHelperText className={classes.textErrorForm}>
+                        {isError && t(error.message)}
+                    </FormHelperText>
+                }
 
                 <Box>
-                    <Popover
+                    <CommonDialog
                         id={id}
                         open={open}
                         anchorEl={anchorEl}
                         onClose={handleClosePopover}
-                        anchorOrigin={{
-                            vertical: 'bottom',
-                            horizontal: 'right',
-                        }}
-                        transformOrigin={{
-                            vertical: 'top',
-                            horizontal: 'right',
+                        maxWidth={'sm2'}
+                        title=''
+                        nameDialog={dataSample.attribute.title}
+                        secondaryButton={{
+                            text: 'Hủy',
+                            variant: 'outlined',
+                            onClick: handleClosePopover,
+                            width: '180px',
                         }}
                     >
                         {process && (
                             <Box className={classes.helper}>
                                 <Box className={classes.helperItem}>
-                                    <Box className={classes.itemTitle}>
-                                        {dataSample.process.title}
-                                    </Box>
                                     {dataSample.process.dataItems.map((item, index) => (
                                         <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>{item.icon}</Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {item.detail?.progess}
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {item.detail?.title}
+                                            <Box className={classes.itemProgress}>
+                                                <Box className={classes.itemIcon}
+                                                    style={{ background: item?.color }}></Box>
+                                                <Box className={classes.detailProgress}>
+                                                    <p className={classes.titleProgress}>
+                                                        {item?.title}
+                                                    </p>
+                                                    <p className={classes.desProgress}>
+                                                        {item?.description}
+                                                    </p>
                                                 </Box>
                                             </Box>
-                                            {!_.isEmpty(item.detail.list) &&
-                                                item.detail.list.map((detailItem) => (
-                                                    <Box className={classes.itemDetail}>
-                                                        <Box className={classes.label}>
-                                                            {detailItem.title}
-                                                        </Box>
-                                                        {!_.isEmpty(detailItem.reasons) &&
-                                                            detailItem.reasons.map((reason) => (
-                                                                <li>{reason}</li>
-                                                            ))}
-                                                    </Box>
-                                                ))}
                                             {index !== dataSample.process.dataItems.length - 1 && (
-                                                <Divider style={{ marginTop: 16 }} />
-                                            )}
-                                        </React.Fragment>
-                                    ))}
-                                </Box>
-                            </Box>
-                        )}
-                        {quality && (
-                            <Box className={classes.helper}>
-                                <Box className={classes.helperItem}>
-                                    <Box className={classes.itemTitle}>
-                                        {dataSample.quality.title}
-                                    </Box>
-                                    {dataSample.quality.dataItems.map((item, index) => (
-                                        <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>
-                                                    <img src={item.icon} alt="" />
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {item.detail.title}
-                                                </Box>
-                                            </Box>
-                                            {item.detail.list.map((detailItem) => (
-                                                <Box className={classes.itemDetail}>
-                                                    <Box className={classes.label}>
-                                                        {detailItem.title}
-                                                    </Box>
-                                                    {detailItem.reasons.map((reason) => (
-                                                        <li>{reason}</li>
-                                                    ))}
-                                                </Box>
-                                            ))}
-                                            {index !== dataSample.quality.dataItems.length - 1 && (
-                                                <Divider style={{ marginTop: 16 }} />
+                                                <Divider style={{ margin: '12px 0' }} />
                                             )}
                                         </React.Fragment>
                                     ))}
@@ -572,39 +425,40 @@ const RatingStartHelper = (props) => {
                         {attribute && (
                             <Box className={classes.helper}>
                                 <Box className={classes.helperItem}>
-                                    <Box className={classes.itemTitle}>
-                                        {dataSample.attribute.title}
-                                    </Box>
                                     {dataSample.attribute.dataItems.map((item, index) => (
-                                        <React.Fragment>
-                                            <Box className={classes.item}>
-                                                <Box className={classes.itemIcon}>
-                                                    <img src={item.icon} alt="" />
-                                                </Box>
-                                                <Box className={classes.itemAlt}>
-                                                    {item.detail.title}
-                                                </Box>
-                                            </Box>
-                                            {item.detail.list.map((detailItem) => (
-                                                <Box className={classes.itemDetail}>
-                                                    <Box className={classes.label}>
-                                                        {detailItem.title}
+                                        <>
+                                            <div key={index} className={classes.attitudeContainer}>
+                                                <Box className={classes.itemAttitude}>
+                                                    <Box className={classes.itemIcon}>
+                                                        <img src={item.icon} alt="" />
                                                     </Box>
-                                                    {detailItem.reasons.map((reason) => (
-                                                        <li>{reason}</li>
-                                                    ))}
+                                                    <Box className={classes.itemAlt}>
+                                                        {item.detail.title}
+                                                    </Box>
                                                 </Box>
-                                            ))}
+                                                <div>
+                                                    {item.detail.list.map((detailItem) => (
+                                                        <Box className={classes.itemDetail}>
+                                                            <Box className={classes.label}>
+                                                                {detailItem.title}
+                                                            </Box>
+                                                            {detailItem.reasons.map((reason) => (
+                                                                <li>{reason}</li>
+                                                            ))}
+                                                        </Box>
+                                                    ))}
+                                                </div>
+                                            </div>
                                             {index !==
                                                 dataSample.attribute.dataItems.length - 1 && (
-                                                <Divider style={{ marginTop: 16 }} />
-                                            )}
-                                        </React.Fragment>
+                                                    <Divider style={{ margin: '12px 0' }} />
+                                                )}
+                                        </>
                                     ))}
                                 </Box>
                             </Box>
                         )}
-                    </Popover>
+                    </CommonDialog>
                 </Box>
             </Box>
         </React.Fragment>

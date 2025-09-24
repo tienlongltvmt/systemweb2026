@@ -3,7 +3,6 @@ import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
   root: {
-    marginTop: 23,
     display: 'flex',
     flexDirection: 'column',
     gap: 12
@@ -33,5 +32,34 @@ export default makeStyles((theme) => ({
     padding: '0 40px',
     marginLeft: 0,
     width: '100%'
+  },
+  changePassword: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    flexDirection: 'column',
+    gap: 8,
+    '& .titleChangePassword': {
+      color: colors.systemBlack,
+      fontWeight: 600,
+      fontSize: 24,
+      lineHeight: '150%',
+      letterSpacing: '0px',
+    },
+    '& .subTitleChangePassword': {
+      color: colors.systemBlack,
+      fontWeight: 400,
+      fontSize: 16,
+      lineHeight: '150%',
+      letterSpacing: '0px',
+    }
+  },
+  titleContainer: {
+     color: colors.systemBlack,
+     fontWeight: 600,
+     fontSize: 20,
+     lineHeight: '140%',
+     letterSpacing: '0px',
+     marginBottom: 8,
   }
 }));

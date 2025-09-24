@@ -270,7 +270,7 @@ const Tabs = (props, ref) => {
             {tabSelect && tabSelect.key === tabKeys.cms_content_block && (
                 <div>cms_content_block</div>
             )}
-            {tabSelect && tabSelect.key === tabKeys.fund_tab && (
+            {/* {tabSelect && tabSelect.key === tabKeys.fund_tab && (
                 <BudgetInfomation
                     control={control}
                     setValue={setValue}
@@ -279,7 +279,7 @@ const Tabs = (props, ref) => {
                     setDataForEdit={setDataForEdit}
                     isDisabled={!isDisabled}
                 />
-            )}
+            )} */}
             {tabSelect && tabSelect.key === tabKeys.history_SLA_tab && (
                 <HistorySLAComponent
                     handleButtonApproveHistorySLA={handleButtonApproveHistorySLA}

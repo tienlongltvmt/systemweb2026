@@ -8,14 +8,14 @@ const styles = () => createStyles({
     dialogTitle: {
         justifyContent: 'space-between',
         alignItems: 'center',
-        background: '#F5F5F5',
-        height: '45px',
-        paddingLeft: '30px'
+        background: 'white',
+        height: '70px',
+        paddingLeft: '30px',
     },
     title: {
-        fontSize: 18,
-        fontWeight: 500,
-        color: '#000000'
+        fontSize: 24,
+        fontWeight: 600,
+        color: colors.systemBlack
         
     },
     btnButton: {
@@ -28,12 +28,19 @@ const styles = () => createStyles({
         },
     },
     dialogActionStyle: {
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
+        gap: 10,
     },
     dialogActionRatingStyle: {
-        justifyContent: 'flex-end',
+        justifyContent: 'center',
         paddingRight: 32,
         marginBottom: 20,
+        '& >div': {
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 10
+        }
     },
     btnSave: {
         borderRadius: 30,
@@ -64,10 +71,11 @@ const styles = () => createStyles({
             },
             '& .MuiDialogContent-root': {
                 width: '100%',
-                maxHeight:window.innerHeight < 700 ? 420 : 550,
+                maxHeight:window.innerHeight < 800 ? 550 : 700,
             },
             '& .MuiPaper-root': {
                 position: 'static',
+                borderRadius: 20
             },
             '& .MuiDialogTitle-root': {
                 padding: '0 !important'
@@ -86,7 +94,7 @@ const styles = () => createStyles({
                 width: 1600,
                 '& .MuiDialogContent-root': {
                     width: '100%',
-                    maxHeight:window.innerHeight < 700 ? 500 : 600,
+                    maxHeight:window.innerHeight < 800 ? 600 : 700,
                 },
             },
             '& .MuiDialog-paper': {
@@ -106,7 +114,7 @@ const styles = () => createStyles({
     },
     dialogButtonClose:{
         color: colors.colorText,
-        top: 0
+        top: 8
     },
     dialogButtonHelp:{
         color: colors.colorPlaceHolder,

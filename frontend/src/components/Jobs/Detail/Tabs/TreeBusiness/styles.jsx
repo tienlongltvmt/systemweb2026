@@ -530,9 +530,9 @@ export default makeStyles((theme) => ({
     TextDropList: {
         fontStyle: 'normal;',
         fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
+        fontSize: '14px',
+        lineHeight: '150%',
+        color: colors.systemBlack,
     },
     groupAvatarFollower: {
         display: 'flex',
@@ -566,13 +566,6 @@ export default makeStyles((theme) => ({
         fontSize: '10px',
         lineHeight: '14px',
         color: '#007FFF',
-    },
-    TextDropList: {
-        fontStyle: 'normal;',
-        fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
     },
     addtional: {
         display: 'flex',

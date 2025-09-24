@@ -7,6 +7,11 @@ import Mainleft from './Mainleft';
 import ListWork from './ListWork';
 import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
+import ViewTarget from './ViewTarget';
+import ViewWork from './ViewWork';
+import ViewDetail from './ViewDetail';
+
+import { COMPONENT_TYPE } from '../constant';
 
 import './index.scss';
 
@@ -139,6 +144,27 @@ export default function DeclarePlan() {
         },
     ];
 
+    const mode = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
+
+    const getHeaderTitle = () => {
+        switch (mode) {
+            case COMPONENT_TYPE.CREATE:
+                return 'Khai báo kế hoạch công việc';
+            case COMPONENT_TYPE.VIEW_TARGET:
+                return 'Xem mục tiêu';
+            case COMPONENT_TYPE.VIEW_WORK:
+                return 'Xem công việc';
+            case COMPONENT_TYPE.VIEW_DETAIL:
+                return 'Xem chi tiết';
+            default:
+                return 'Khai báo kế hoạch công việc';
+        }
+    };
+
+    const getIsDetail = () => {
+        return mode === COMPONENT_TYPE.VIEW_DETAIL;
+    };
+
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
 
@@ -194,26 +220,8 @@ export default function DeclarePlan() {
                 });
                 setOpenPopup(true);
             } else if (source === 'month') {
-                if (sourceMonthId === targetMonthId) return;
-                setDataTree((prev) =>
-                    addToMonth(
-                        removeFromMonth(prev, sourceMonthId, request.id),
-                        targetMonthId,
-                        request
-                    )
-                );
-                
-                // Tìm tên mục tiêu tháng từ targetMonthId
-                const targetMonth = dataTree
-                    .flatMap(cat => cat.month_items || [])
-                    .find(m => m.id === targetMonthId);
-                
-                setSelectedItem({
-                    request: request,
-                    nameMonthItems: targetMonth?.name || '',
-                    monthId: targetMonthId
-                });
-                setOpenPopup(true);
+                // Disallow moving between different month_items
+                return;
             }
         } catch (err) {
             console.log('drop error', err);
@@ -257,14 +265,48 @@ export default function DeclarePlan() {
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
-                <Header title='Khai báo kế hoạch công việc' />
+                <Header 
+                    title={getHeaderTitle()} 
+                    isDetail={getIsDetail()}
+                    status={'waiting_done'}
+                />
 
                 <Box className='wrap-rounded rounded'>
                     <Box className='wrap-drag-drop'>
-                        <Mainleft dataTree={dataTree} onDropToMonth={handleDropToMonth} />
+                        <Mainleft 
+                            dataTree={dataTree} 
+                            onDropToMonth={handleDropToMonth}
+                            isDetail={getIsDetail()}
+                        />
 
                         <Box className='main-right rounded'>
-                            <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                            {
+                                // Khai báo kế hoạch
+                                mode === COMPONENT_TYPE.CREATE && (
+                                    <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                                )
+                            }
+
+                            {   // Xem mục tiêu 
+                                mode === COMPONENT_TYPE.VIEW_TARGET && (
+                                    <ViewTarget/>
+                                )
+                            }
+
+                            {
+                                // Xem công việc
+                                mode === COMPONENT_TYPE.VIEW_WORK && (
+                                    <ViewWork/>
+                                )
+                            }
+
+                            {
+                                // Xem chi tiết
+                                mode === COMPONENT_TYPE.VIEW_DETAIL && (
+                                    <ViewDetail/>
+                                )
+                            }
+                            
                         </Box>
                     </Box>
 

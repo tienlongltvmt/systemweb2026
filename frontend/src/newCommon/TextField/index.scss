@@ -48,6 +48,9 @@
             &.has-search-icon {
                 padding-left: 40px;
             }
+            &.has-search-icon-right {
+                padding-right: 40px;
+            }
 
             &:disabled {
                 background-color: #f0f0f0;
@@ -65,6 +68,19 @@
             justify-content: center;
             z-index: 1;
             pointer-events: none;
+        }
+
+        .search-icon-right {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            pointer-events: auto;
+            cursor: pointer;
         }
 
         .clear-icon {
