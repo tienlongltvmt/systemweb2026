@@ -10,7 +10,8 @@ const initialState = {
     planList: [],
     childData: [],
     planId: null,
-    file: null
+    file: null,
+    detailData: null
 };
 const statusDefault = {
     isLoading: false,
@@ -104,6 +105,34 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 file: null,
+            };
+        }
+
+        //get detail
+        case planListTypes.GET_DETAIL_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+
+        case planListTypes.GET_DETAIL_PLAN_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                detailData: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.GET_DETAIL_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
         default:
