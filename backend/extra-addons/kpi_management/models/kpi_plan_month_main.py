@@ -185,6 +185,16 @@ class KpiPlanMonthMain(models.Model):
             [('id', '=', item_id)])
         if not objective_month_item:
             raise ValidationError('Không tồn tại bản ghi!')
+        objective_request = []
+        for line in objective_month_item.plan_item_ids:
+            objective_request.append({
+                'id': line.request_id.id or 0,
+                'name': line.request_id.name or '',
+                'type': line.request_id.type or '',
+                'name_request': line.request_id.name_request or '',
+                'execution_start_date': line.request_id.execution_start_date or '',
+                'execution_end_date': line.request_id.execution_end_date or '',
+            })
         return {
             'id': objective_month_item.id,
             'name': objective_month_item.month_objective_name or '',
@@ -200,6 +210,7 @@ class KpiPlanMonthMain(models.Model):
                 objective_month_item.kpi_objective_year_item_id.type_id),
             'parent_type_id': self.get_request_type_data(
                 objective_month_item.kpi_objective_year_item_id.type_id.parent_id),
+            'requests': objective_request
         }
 
     # Bổ sung thông tin (gán công việc/KPI cho kế hoạch cụ thể trong tháng)
