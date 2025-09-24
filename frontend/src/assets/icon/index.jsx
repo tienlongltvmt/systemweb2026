@@ -374,6 +374,9 @@ import settings from '@assets/icon/settings.svg';
 import folderWithFiles from '@assets/icon/folder-with-files.svg';
 import checklist from '@assets/icon/checklist.svg';
 
+import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
+import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
+
 const icons = {
     settings,
     folderWithFiles,
@@ -742,6 +745,8 @@ const icons = {
     normalUrgency,
     highUrgency,
     veryHighUrgency,
+    arrowDropUpIcon,
+    arrowDropDownIcon,
 };
 
 export default icons;

@@ -12,6 +12,7 @@ const InputSearchComponent = (props) => {
         // custom styles
         labelMarginBottom = 0,
         style = {},
+        maxLengthInput = 255,
     } = props;
     const classes = useStyles();
 
@@ -99,6 +100,9 @@ const InputSearchComponent = (props) => {
                                     />
                                 </InputAdornment>
                             ) : null,
+                        }}
+                        inputProps={{
+                            maxLength: maxLengthInput,
                         }}
                         onChange={(val) => {
                             handleChange(val);

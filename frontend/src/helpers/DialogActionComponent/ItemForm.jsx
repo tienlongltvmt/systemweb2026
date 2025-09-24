@@ -186,6 +186,7 @@ const ItemForm = (props) => {
                             error={_.get(errors, 'reason_validate', '')}
                             handleOnChange={handleOnChangeTextArea}
                             rows={4}
+                            maxRows={10}
                             multiline
                         />
                     </div>
