@@ -27,6 +27,12 @@ import {
     getChildTargetActionFailed,
     createObjectiveSuccess,
     createObjectiveFalse,
+    getTargetMonthFalse,
+    getTargetMonthSuccess,
+    getCloneTargetFalse,
+    getCloneTargetSuccess,
+    exportExcelTargetSuccess,
+    exportExcelTargetFalse,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -42,6 +48,10 @@ import {
     getObjectiveYearByRequestType,
     getChildTargetApi,
     createObjectiveApi,
+    getTargetMonthApi,
+    getCloneTargetApi,
+    exportExcelApi,
+    searchTargetApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -57,8 +67,12 @@ import {
     GET_REQUEST_TYPES_FOR_OBJECTTIVE,
     GET_CHILD_TARGET,
     CREATE_OBJECTIVE,
+    GET_TARGET_MONTH,
+    GET_CLONE_TARGET,
+    EXPORT_EXCEL,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
+import { downloadBase64Excel } from '@components/GoalManagement/helper';
 
 //Unit
 function* actionGetUnitList(action) {
@@ -138,11 +152,12 @@ function* actionGetListMissionFunction(action) {
 
 function* actionCreateObjective(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(createObjectiveApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(createObjectiveSuccess(data.result));
             } else {
                 yield put(createObjectiveFalse(data.result));
@@ -199,11 +214,12 @@ function* actionAddTargetTree(action) {
 //APPLY_WITH_MONTH
 function* actionApplyWithMonth(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(applyWithMonthApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(applyWithMonthActionSuccess(data.result));
             } else {
                 yield put(applyWithMonthActionFailed(data.result));
@@ -218,13 +234,16 @@ function* actionApplyWithMonth(action) {
 //ADD_TARGET_FOR_MONTH
 function* actionAddTargetForMonth(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(addTargetForMonthApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                toastSuccess('Thêm mới mục tiêu tháng thành công!');
                 yield put(addTargetForMonthActionSuccess(data.result));
             } else {
+                toastSuccess('Thêm mới mục tiêu tháng thất bại!');
                 yield put(addTargetForMonthActionFailed(data.result));
                 yield put(fetchError(data.result));
             }
@@ -256,11 +275,12 @@ function* actionSubmitTarget(action) {
 //get detail
 function* actionGetDetailTarget(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(getDetailTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
                 yield put(getDetailTargetActionSuccess(data.result));
             } else {
                 yield put(getDetailTargetActionFailed(data.result));
@@ -295,17 +315,76 @@ function* actionDeleteTarget(action) {
     }
 }
 
-//get child target
+//get child target searchTargetApi
 function* actionGetChildTarget(action) {
     try {
         const { params } = action.payload;
-        const response = yield call(getChildTargetApi, params);
+        const response = yield call(searchTargetApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getChildTargetActionSuccess(data.result));
             } else {
                 yield put(getChildTargetActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//get target month
+function* actionGetTargetMonth(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getTargetMonthApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getTargetMonthSuccess(data.result));
+            } else {
+                yield put(getTargetMonthFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//get Get Clone
+function* actionGetCloneTarget(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getCloneTargetApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                yield put(getCloneTargetSuccess(data.result));
+            } else {
+                yield put(getCloneTargetFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//export excel
+function* actionExportExcelTarget(action) {
+    try {
+        const { params, fileName } = action.payload.params;
+        const response = yield call(exportExcelApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                downloadBase64Excel(data.result.DATA.file, `${fileName}.xlsx`);
+                yield put(exportExcelTargetSuccess(data.result));
+            } else {
+                yield put(exportExcelTargetFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -328,4 +407,7 @@ export function* watchTargetList() {
     yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
     yield takeLatest(GET_CHILD_TARGET, actionGetChildTarget);
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
+    yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
+    yield takeLatest(GET_CLONE_TARGET, actionGetCloneTarget);
+    yield takeLatest(EXPORT_EXCEL, actionExportExcelTarget);
 }

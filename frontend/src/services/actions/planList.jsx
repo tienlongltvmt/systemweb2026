@@ -1,0 +1,102 @@
+import * as planListTypes from '@types/planList';
+
+
+export const getPlanListAction = (params) => ({
+    type: planListTypes.FETCH_PLAN_LIST,
+    payload: {
+        params,
+    },
+});
+export const getPlanListSuccess = (params) => ({
+    type: planListTypes.FETCH_PLAN_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getPlanListFailed = (error) => ({
+    type: planListTypes.FETCH_PLAN_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+
+export const getUnitListAction = (params) => ({
+    type: planListTypes.FETCH_UNIT_LIST,
+    payload: {
+        params,
+    },
+});
+export const getUnitListSuccess = (params) => ({
+    type: planListTypes.FETCH_UNIT_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getUnitListFailed = (error) => ({
+    type: planListTypes.FETCH_UNIT_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const exportExcelPlanAction = (params) => ({
+    type: planListTypes.EXPORT_EXCEL,
+    payload: {
+        params,
+    },
+});
+export const exportExcelPlanActionSuccess = (params) => ({
+    type: planListTypes.EXPORT_EXCEL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const exportExcelPlanActionFailed = (error) => ({
+    type: planListTypes.EXPORT_EXCEL_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//get detail
+export const getDetailPlanAction = (params) => ({
+    type: planListTypes.GET_DETAIL_PLAN,
+    payload: {
+        params,
+    },
+});
+export const getDetailPlanActionSuccess = (params) => ({
+    type: planListTypes.GET_DETAIL_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getDetailPlanActionFailed = (error) => ({
+    type: planListTypes.GET_DETAIL_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//delete
+export const deletePlanAction = (params) => ({
+    type: planListTypes.DELETE_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const deletePlanActionSuccess = (params) => ({
+    type: planListTypes.DELETE_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deletePlanActionFailed = (error) => ({
+    type: planListTypes.DELETE_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+

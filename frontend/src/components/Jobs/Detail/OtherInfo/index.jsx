@@ -36,7 +36,7 @@ function OtherInfo({ dataSource }) {
                     </Grid>
                 </Grid>
             </CollapseDetail>
-            <CollapseDetail defaultShow={true} title='Trình vượt cấp'>
+            {/* <CollapseDetail defaultShow={true} title='Trình vượt cấp'>
                 <Grid className={classes.gridContainer} container>
                     <Grid item xs={12} md={12}>
                         <Box className={classes.containerItem}>
@@ -49,7 +49,7 @@ function OtherInfo({ dataSource }) {
                         </Box>
                     </Grid>
                 </Grid>
-            </CollapseDetail>
+            </CollapseDetail> */}
             {
                 dataSource?.fund_lines?.length > 0 && (
                     <CollapseDetail defaultShow={true} title='Bổ sung ngân sách'>

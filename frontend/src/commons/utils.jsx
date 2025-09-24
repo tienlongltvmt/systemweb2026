@@ -719,7 +719,8 @@ export const showDefaultImpact = (key) => {
             return {
                 label: 'Mức độ quan trọng - Rất quan trọng',
                 shortLabel: 'Rất quan trọng',
-                icon: 'iconImportant',
+                // icon: 'iconImportant',
+                icon: 'shieldRed',
                 value: '3'
             };
         default:
@@ -781,6 +782,45 @@ export const showTargetStatus = (key) => {
                 bgr: '#FFEDED',
                 color: '#EE0000',
                 value: '3'
+            };
+        default:
+            break;
+    }
+};
+
+
+export const showPlanStatus = (key) => {
+    switch (key) {
+        case 'draft':
+            return {
+                label: 'Đang soạn thảo',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: 'draft'
+            };
+
+        case 'wait':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'wait'
+            };
+
+        case 'active':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'active'
+            };
+
+        case 'inactive':
+            return {
+                label: 'Hết hiệu lực',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: 'inactive'
             };
         default:
             break;

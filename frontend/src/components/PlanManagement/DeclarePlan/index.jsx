@@ -6,6 +6,12 @@ import Header from './Header';
 import Mainleft from './Mainleft';
 import ListWork from './ListWork';
 import FooterCpn from './Footer';
+import PopupAddInfor from './PopupAddInfor';
+import ViewTarget from './ViewTarget';
+import ViewWork from './ViewWork';
+import ViewDetail from './ViewDetail';
+
+import { COMPONENT_TYPE } from '../constant';
 
 import './index.scss';
 
@@ -123,6 +129,8 @@ export default function DeclarePlan() {
             type: 'cms',
             execution_start_date: '2025-09-22',
             execution_end_date: '2025-09-22',
+            kip: '',
+            required_outcome: ''
         },
         {
             id: 22222,
@@ -131,8 +139,31 @@ export default function DeclarePlan() {
             type: 'task',
             execution_start_date: '2025-09-22',
             execution_end_date: '2025-09-22',
+            kip: '',
+            required_outcome: ''
         },
     ];
+
+    const mode = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
+
+    const getHeaderTitle = () => {
+        switch (mode) {
+            case COMPONENT_TYPE.CREATE:
+                return 'Khai báo kế hoạch công việc';
+            case COMPONENT_TYPE.VIEW_TARGET:
+                return 'Xem mục tiêu';
+            case COMPONENT_TYPE.VIEW_WORK:
+                return 'Xem công việc';
+            case COMPONENT_TYPE.VIEW_DETAIL:
+                return 'Xem chi tiết';
+            default:
+                return 'Khai báo kế hoạch công việc';
+        }
+    };
+
+    const getIsDetail = () => {
+        return mode === COMPONENT_TYPE.VIEW_DETAIL;
+    };
 
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
@@ -176,15 +207,21 @@ export default function DeclarePlan() {
             if (source === 'pool') {
                 setPoolRequests((prev) => prev.filter((r) => r.id !== request.id));
                 setDataTree((prev) => addToMonth(prev, targetMonthId, request));
+                
+                // Tìm tên mục tiêu tháng từ targetMonthId
+                const targetMonth = dataTree
+                    .flatMap(cat => cat.month_items || [])
+                    .find(m => m.id === targetMonthId);
+                
+                setSelectedItem({
+                    request: request,
+                    nameMonthItems: targetMonth?.name || '',
+                    monthId: targetMonthId
+                });
+                setOpenPopup(true);
             } else if (source === 'month') {
-                if (sourceMonthId === targetMonthId) return;
-                setDataTree((prev) =>
-                    addToMonth(
-                        removeFromMonth(prev, sourceMonthId, request.id),
-                        targetMonthId,
-                        request
-                    )
-                );
+                // Disallow moving between different month_items
+                return;
             }
         } catch (err) {
             console.log('drop error', err);
@@ -198,33 +235,91 @@ export default function DeclarePlan() {
             if (!payload || !payload.request) return;
             const { source, request, monthId: sourceMonthId } = payload;
             if (source === 'month') {
+                // Remove kip và required_outcome khi kéo về pool
+                const cleanedRequest = {
+                    ...request,
+                    kip: '',
+                    required_outcome: ''
+                };
+                
                 setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
                 setPoolRequests((prev) =>
-                    prev.some((r) => r.id === request.id) ? prev : [...prev, request]
+                    prev.some((r) => r.id === request.id) ? prev : [...prev, cleanedRequest]
                 );
+                
+                // Todo: Call API remove kip và required_outcome
             }
         } catch (err) {
             console.log('drop pool error', err);
         }
     };
 
+    const [openPopup, setOpenPopup] = useState(false);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const handleClosePopup = () => setOpenPopup(false);
+    const handleSave = (formData) => {
+        console.log('Handle save with form data:', formData);
+        // TODO: Gửi data lên BE
+    };
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
-                <Header title='Khai báo kế hoạch công việc' />
+                <Header 
+                    title={getHeaderTitle()} 
+                    isDetail={getIsDetail()}
+                    status={'waiting_done'}
+                />
 
                 <Box className='wrap-rounded rounded'>
                     <Box className='wrap-drag-drop'>
-                        <Mainleft dataTree={dataTree} onDropToMonth={handleDropToMonth} />
+                        <Mainleft 
+                            dataTree={dataTree} 
+                            onDropToMonth={handleDropToMonth}
+                            isDetail={getIsDetail()}
+                        />
 
                         <Box className='main-right rounded'>
-                            <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                            {
+                                // Khai báo kế hoạch
+                                mode === COMPONENT_TYPE.CREATE && (
+                                    <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                                )
+                            }
+
+                            {   // Xem mục tiêu 
+                                mode === COMPONENT_TYPE.VIEW_TARGET && (
+                                    <ViewTarget/>
+                                )
+                            }
+
+                            {
+                                // Xem công việc
+                                mode === COMPONENT_TYPE.VIEW_WORK && (
+                                    <ViewWork/>
+                                )
+                            }
+
+                            {
+                                // Xem chi tiết
+                                mode === COMPONENT_TYPE.VIEW_DETAIL && (
+                                    <ViewDetail/>
+                                )
+                            }
+                            
                         </Box>
                     </Box>
 
                     <FooterCpn/>
                 </Box>
             </Box>
+
+            <PopupAddInfor
+                open={openPopup}
+                onClose={handleClosePopup}
+                onSave={handleSave}
+                selectedItem={selectedItem}
+            />
         </MainLayout>
     );
 }

@@ -33,7 +33,6 @@
                                     <field name="target_kpi_id"/>
                                     <field name="ratio"/>
                                     <field name="target_amount"/>
-                                    <field name="measurement"/>
                                     <field name="note"/>
                                 </tree>
                             </field>

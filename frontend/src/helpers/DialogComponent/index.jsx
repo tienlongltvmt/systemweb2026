@@ -2,7 +2,7 @@
  */
 
 import {
-    Box, Dialog,Button,
+    Box, Dialog,
     DialogActions, DialogContent,
     DialogTitle, Divider, IconButton, Typography, Paper, CircularProgress
 } from '@material-ui/core';
@@ -13,6 +13,7 @@ import Draggable from 'react-draggable';
 import { compose } from 'redux';
 import styles from './styles';
 import clsx from 'clsx';
+import Button from '@newCommon/Button';
 
 const stylePopListFile = {
     title: {
@@ -24,7 +25,9 @@ const stylePopListFile = {
         padding: 8,
     },
     wrapperTitle: {
-        backgroundColor: '#F5F5F5',
+        backgroundColor: 'white',
+        borderRadiusTopRight: 20,
+        borderRadiusTopLeft: 20,
     },
     wrapperContent: {
       paddingTop: 12
@@ -48,7 +51,7 @@ function DialogComponent(props) {
         reset, dialogTitle, children, isDialogSize,actionExit, closeDialog,actionOnlySave,onClickAdd,
         onClickLeft,bottomLeftTitle,bottomRightTitle, componentChild, noDialogHeader,getStatisticalDetail,onClickRight,
         isDisableSubmit, isDraggable, actionWithoutSubmit,handleRating,styleButtonLeft,styleButtonRight,styleReRating,
-        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating
+        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating, maxWidth
     } = props;
     
     const handleCloseDialog = () => {
@@ -68,6 +71,11 @@ function DialogComponent(props) {
             PaperComponent={PaperComponent}
             aria-labelledby="scroll-dialog-title"
             aria-describedby="scroll-dialog-description"
+            sx={{
+                '& .MuiPaper-root': {
+                    maxWidth: maxWidth ? maxWidth : ''
+                }
+            }}
         >
             {
                 loading ? <>
@@ -147,7 +155,8 @@ function DialogComponent(props) {
                                 </Button>
                                 }
                                 {
-                                  openDialog == 'department_reviews' && rating &&  <Button
+                                  <Button
+                                    variant='outline'
                                     onClick={handleRating}
                                     className={classes.cancel}
                                     style={styleReRating}

@@ -1,0 +1,160 @@
+import { toastSuccess, toastFail } from '@commons/utils';
+import { fetchError } from '@services/actions/common';
+import {
+    getPlanListFailed,
+    getPlanListSuccess,
+    getUnitListSuccess,
+    getUnitListFailed,
+    exportExcelPlanActionSuccess,
+    exportExcelPlanActionFailed,
+    getDetailPlanActionSuccess,
+    getDetailPlanActionFailed
+} from '@services/actions/planList';
+import {
+    getPlanListApi,
+    getListUnitApi,
+    exportExcelApi,
+    getDetailPlanApi,
+    deletePlanApi
+} from '@services/apis/planListApi';
+import {
+    FETCH_PLAN_LIST,
+    FETCH_UNIT_LIST,
+    EXPORT_EXCEL,
+    GET_DETAIL_PLAN,
+    DELETE_PLAN
+} from '@services/types/planList';
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+
+//TargetList
+function* actionGetPlanList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getPlanListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getPlanListSuccess(data.result));
+            } else {
+                yield put(getPlanListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetUnitList(action) {
+    try {
+        const { params } = action.payload;
+
+        const response = yield call(getListUnitApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getUnitListSuccess(data.result));
+            } else {
+                yield put(getUnitListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+const base64ToBlob = (base64, mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') => {
+  const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
+  const byteChars = atob(b64);
+  const sliceSize = 1024;
+  const byteArrays = [];
+  for (let offset = 0; offset < byteChars.length; offset += sliceSize) {
+    const slice = byteChars.slice(offset, offset + sliceSize);
+    const byteNumbers = new Array(slice.length);
+    for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
+    byteArrays.push(new Uint8Array(byteNumbers));
+  }
+  return new Blob(byteArrays, { type: mime });
+};
+
+function* actionExport(action) {
+    try {
+        const { params } = action.payload;
+
+        const response = yield call(exportExcelApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                const { file } = data.result.DATA;
+                const blob = base64ToBlob(file);
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'export.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                yield put(exportExcelPlanActionSuccess(data.result));
+                
+            } else {
+                yield put(exportExcelPlanActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetDetailPlan(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getDetailPlanApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                console.log(data.result, 'data.result');
+                
+                yield put(getDetailPlanActionSuccess(data.result));
+            } else {
+                yield put(getDetailPlanActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionDeletePlan(action) {
+    try {
+        const { params, callback } = action.payload.params;
+
+        const response = yield call(deletePlanApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa kế hoạch thành công!');
+                callback && callback();
+            } else {
+                toastFail('Xóa kế hoạch thất bại!');
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+
+export function* watchPlanList() {
+    yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
+    yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
+    yield takeLatest(EXPORT_EXCEL, actionExport);
+    yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
+    yield takeLatest(DELETE_PLAN, actionDeletePlan);
+    
+}

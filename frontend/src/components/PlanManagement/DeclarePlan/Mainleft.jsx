@@ -5,12 +5,22 @@ import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
 
 import InputSearchOutline from '@commons/InputSearchOutline';
+import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
 export default function Mainleft(props) {
-    const { dataTree, onDropToMonth } = props;
+    const { dataTree, onDropToMonth, isDetail } = props;
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
 
+    const dynamicListHeight = useDynamicTaskListHeight({
+        headerHeight: 100, // chiều cao header chung toàn website
+        pageTitleHeight: isDetail ? 178 : 146, // phần Header page
+        searchHeight: 60, // thanh search trong Mainleft
+        footerHeight: 101, // khu vực footer (zone-bottom)
+        showFooter: true,
+        padding: 60, // tổng padding/margin dọc
+        minHeight: 200,
+    });
     
 
     const toggleCategory = (category) => {
@@ -41,7 +51,14 @@ export default function Mainleft(props) {
                 />
             </Box>
 
-            <Box className='list-item'>
+            <Box
+                className='list-item'
+                style={{
+                    maxHeight: `${dynamicListHeight}px`,
+                    height: `${dynamicListHeight}px`,
+                    overflowY: 'auto',
+                }}
+            >
                 {
                     dataTree?.map((item, index) => {
                         return (
@@ -62,11 +79,13 @@ export default function Mainleft(props) {
                                                 const requests = Array.isArray(child?.requests) ? child.requests : [];
                                                 const isOpen = expandedMonthItems.includes(child.id);
                                                 return (
-                                                    <Box
-                                                        key={child.id}
-                                                        onDragOver={(e) => e.preventDefault()}
-                                                        onDrop={(e) => onDropToMonth && onDropToMonth(e, child.id)}
-                                                    >
+                                                        <Box
+                                                            key={child.id}
+                                                            onDragOver={(e) => e.preventDefault()}
+                                                            onDrop={(e) => onDropToMonth && onDropToMonth(e, child.id)}
+                                                            onTouchStart={(e) => e.preventDefault()}
+                                                            onTouchMove={(e) => e.preventDefault()}
+                                                        >
                                                         <Typography
                                                             className='child-item flex-title'
                                                         >
@@ -80,17 +99,31 @@ export default function Mainleft(props) {
                                                         
                                                         <Collapse in={isOpen} className='grand-child-list'>
                                                             {requests.map((job, idx) => (
-                                                                <Box
-                                                                    className='grand-child-item flex-title'
-                                                                    key={job.id || idx}
-                                                                    draggable
-                                                                    onDragStart={(e) => {
-                                                                        e.dataTransfer.setData(
-                                                                            'application/json',
-                                                                            JSON.stringify({ source: 'month', request: job, monthId: child.id })
-                                                                        );
-                                                                    }}
-                                                                >
+                                                                        <Box
+                                                                            className='grand-child-item flex-title'
+                                                                            key={job.id || idx}
+                                                                            draggable
+                                                                            onDragStart={(e) => {
+                                                                                e.dataTransfer.setData(
+                                                                                    'application/json',
+                                                                                    JSON.stringify({ source: 'month', request: job, monthId: child.id })
+                                                                                );
+                                                                            }}
+                                                                            onTouchStart={(e) => {
+                                                                                e.preventDefault();
+                                                                                const touch = e.touches[0];
+                                                                                const dragData = JSON.stringify({ source: 'month', request: job, monthId: child.id });
+                                                                                e.target.setAttribute('data-drag', dragData);
+                                                                                e.target.style.opacity = '0.5';
+                                                                            }}
+                                                                            onTouchMove={(e) => {
+                                                                                e.preventDefault();
+                                                                            }}
+                                                                            onTouchEnd={(e) => {
+                                                                                e.preventDefault();
+                                                                                e.target.style.opacity = '1';
+                                                                            }}
+                                                                        >
                                                                     <img src={getIconByType(job?.type)} alt={job?.type || '#'} />
                                                                     <Typography className='grand-child-title'>
                                                                         <span className='txt-code'>{job?.code}</span>
