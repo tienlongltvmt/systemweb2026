@@ -1,5 +1,6 @@
 export const PATH_ROUTE = {
     planConfig: '/request/plan-config',
+    kpiBoardManagement: '/request/kpi-board-management',
     createPlanConfig: '/request/create-plan-config',
     targetList: '/request/objective-config',    
     createTarget: '/request/create-objective-config',
