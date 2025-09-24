@@ -3,6 +3,7 @@ export const COMPONENT_TYPE = {
     VIEW_TARGET: 'VIEW_TARGET',
     VIEW_WORK: 'VIEW_WORK',
     VIEW_DETAIL: 'VIEW_DETAIL',
+    CLONE: 'CLONE',
 };
 
 export const statusTarget = [

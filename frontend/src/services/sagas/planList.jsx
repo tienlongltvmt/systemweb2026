@@ -13,6 +13,8 @@ import {
     addPlanActionFailed,
     treeListPlanActionSuccess,
     treeListPlanActionFailed,
+    clonePlanActionFailed,
+    clonePlanActionSuccess,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -22,6 +24,7 @@ import {
     deletePlanApi,
     addPlanApi,
     treeListPlanApi,
+    clonePlanApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -31,6 +34,7 @@ import {
     DELETE_PLAN,
     ADD_PLAN,
     TREE_LIST_PLAN,
+    CLONE_PLAN,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -181,6 +185,7 @@ function* actionAddPlanSaga(action) {
     }
 }
 
+//tree
 function* actionTreeListPlanSaga(action) {
     try {
         const { params } = action.payload.params;
@@ -200,6 +205,28 @@ function* actionTreeListPlanSaga(action) {
     }
 }
 
+//clone
+function* actionClonePlanSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(clonePlanApi, params);
+        const { status, data } = response;
+        const id = data?.result?.DATA?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(id);
+                yield put(clonePlanActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(clonePlanActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -207,5 +234,5 @@ export function* watchPlanList() {
     yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
     yield takeLatest(DELETE_PLAN, actionDeletePlan);
     yield takeLatest(ADD_PLAN, actionAddPlanSaga);
-    yield takeLatest(TREE_LIST_PLAN, actionTreeListPlanSaga);
+    yield takeLatest(CLONE_PLAN, actionClonePlanSaga);
 }

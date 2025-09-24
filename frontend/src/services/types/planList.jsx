@@ -26,7 +26,12 @@ export const ADD_PLAN = 'ADD_PLAN';
 export const ADD_PLAN_SUCCESS = 'ADD_PLAN_SUCCESS';
 export const ADD_PLAN_FAILED = 'ADD_PLAN_FAILED';
 
-//search
+//TREE
 export const TREE_LIST_PLAN = 'TREE_LIST_PLAN';
 export const TREE_LIST_SUCCESS = 'TREE_LIST_SUCCESS';
 export const TREE_LIST_FAILED = 'TREE_LIST_FAILED';
+
+//TREE
+export const CLONE_PLAN = 'CLONE_PLAN';
+export const CLONE_PLAN_SUCCESS = 'CLONE_PLAN_SUCCESS';
+export const CLONE_PLAN_FAILED = 'CLONE_PLAN_FAILED';

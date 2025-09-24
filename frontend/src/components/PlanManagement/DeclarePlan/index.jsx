@@ -11,7 +11,7 @@ import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import ViewDetail from './ViewDetail';
 import { useLocation } from 'react-router-dom';
-import { COMPONENT_TYPE, statusTarget } from '../constant';
+import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import { useSelector } from 'react-redux';
@@ -270,20 +270,14 @@ export default function DeclarePlan() {
         // TODO: Gửi data lên BE
     };
 
-    const findBoxId = (key) => {
-        const boxes = statusTarget.find((item) => item.code === key);
-        return `${boxes?.value}`;
-    };
-
-    console.log('xx, ', findBoxId(rootElement?.state));
-
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
                 <Header
+                    componentType={componentType}
                     title={getHeaderTitle()}
                     isDetail={getIsDetail()}
-                    status={findBoxId(rootElement?.state)}
+                    status={rootElement?.state}
                 />
 
                 <Box className='wrap-rounded rounded'>

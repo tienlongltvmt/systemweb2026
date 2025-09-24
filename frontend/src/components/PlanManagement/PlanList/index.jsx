@@ -42,6 +42,8 @@ export default function PlanList() {
     const planList = useSelector((state) => state?.planList?.planList);
     const isLoadingCreate = useSelector((state) => state?.planList?.status?.isLoadingCreate);
     const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
+    const isLoadingClone = useSelector((state) => state?.planList?.status?.isLoadingClone);
+    const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
 
     const getRootElement = (data, id) => {
         return data.find((item) => item.id === id) || null;
@@ -124,7 +126,9 @@ export default function PlanList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={isLoadingCreate || isLoadingDetail} />
+            <LoadingHelper
+                openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
+            />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}

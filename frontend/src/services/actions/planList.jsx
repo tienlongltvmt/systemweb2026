@@ -119,7 +119,7 @@ export const addPlanActionFailed = (error) => ({
     },
 });
 
-//SEARCH
+//TREE
 export const treeListPlanAction = (params) => ({
     type: planListTypes.TREE_LIST_PLAN,
     payload: {
@@ -135,6 +135,27 @@ export const treeListPlanActionSuccess = (params) => ({
 });
 export const treeListPlanActionFailed = (error) => ({
     type: planListTypes.TREE_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//CLONE
+export const clonePlanAction = (params) => ({
+    type: planListTypes.CLONE_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const clonePlanActionSuccess = (params) => ({
+    type: planListTypes.CLONE_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const clonePlanActionFailed = (error) => ({
+    type: planListTypes.CLONE_PLAN_FAILED,
     payload: {
         error,
     },
