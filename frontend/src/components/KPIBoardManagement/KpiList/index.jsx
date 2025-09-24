@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 
 import MainLayout from '@commons/MainLayout';
-import FilterKpi from './FilterKpi'
-import ActionsComponent from './ActionsComponent'
+import FilterKpi from './FilterKpi';
+import ActionsComponent from './ActionsComponent';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
@@ -11,166 +11,177 @@ import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import {
-    getKpiListAction,
-} from '@services/actions/kpiList';
+import { getKpiListAction } from '@services/actions/kpiList';
 import PopupPlanningPeriod from './PopupPlanningPeriod';
 
 import './index.scss';
 
-
-
 export default function PlanList() {
-    const dispatch = useDispatch();
-    const userInfo = getUserInfoAruze();
+  const dispatch = useDispatch();
+  const userInfo = getUserInfoAruze();
 
-    
-    // Filter
-    const [searchParams, setSearchParams] = useState({
-        searchText: '',
-        unit: '',
-        status: '',
-        planning: new Date()
-    });
+  // -------- Filter --------
+  const [searchParams, setSearchParams] = useState({
+    searchText: '',
+    unit: '',
+    status: '',
+    planning: new Date(), // Date hiện tại
+  });
 
-    //Paging
-    const [limit, setLimit] = React.useState(20);
-    const [page, setPage] = React.useState(1);
+  // -------- Paging --------
+  const [limit, setLimit] = useState(20);
+  const [page, setPage] = useState(1);
 
+  // -------- Store selects --------
+  const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
+  const kpiList = useSelector((state) => state?.kpiList?.kpiList);
+  const loading = useSelector((state) => state?.kpiList?.status?.loading);
 
-    // Table
-    const cols = React.useMemo(() => columns(handleSearch), []);
-    const childrenColumns = React.useMemo(() => getChildrenColumns(), []);
-    const [selected, setSelected] = useState([]);
-
-    const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
-    const kpiList = useSelector((state) => state?.kpiList?.kpiList);
-    console.log(kpiList, kpiList);
-    
-    const loading = useSelector((state) => state?.kpiList?.status?.loading);
-
-    // Handle click row
-    const handleClickRow = (row) => {
-        console.log('row', row);
+  // -------- Helpers --------
+  // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa ra {year, month}
+  const getYearMonthFromPlanning = (planning) => {
+    if (planning instanceof Date && !isNaN(planning)) {
+      return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
     }
+    const str = String(planning || '').trim();
+    if (str.includes('/')) {
+      const [m, y] = str.split('/').map((x) => Number(x));
+      if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
+    }
+    // fallback: lấy theo thời điểm hiện tại
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() + 1 };
+  };
 
-    // Handle thêm mới
-    const [openApplyMonth, setOpenApplyMonth] = useState(false);
-    const handAddNew = () => setOpenApplyMonth(true);
-    const handleClosePopup = () => setOpenApplyMonth(false);
-    const handleContinueProcessing = ({ year, month }) => {
-        console.log('Selected:', { year, month });
-        setOpenApplyMonth(false);
+  // -------- Search --------
+  const handleSearch = useCallback(() => {
+    const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+
+    const req = {
+      login: userInfo.login,
+      params: {
+        filter_conditions: {
+          keyword: searchParams.searchText || '',
+          department_ids: searchParams.unit?.id ? [searchParams.unit.id] : null,
+          year,
+          month,
+          state_list: searchParams.status?.code
+            ? [String(searchParams.status.code)]
+            : null,
+        },
+        page,
+        limit,
+      },
     };
 
-    // Handle export
-    const handExportExcell = () => {
-        console.log('Export')
-    }
+    // LƯU Ý: saga đang đọc action.payload.params → phải bọc như dưới
+    dispatch(getKpiListAction(req));
+  }, [dispatch, userInfo.login, searchParams, page, limit]);
 
-    // Handle import
-    const handImportExcel = () => {
-        console.log('Import excel')
-    }
+  // Tạo cột: truyền callback đã memo
+  const cols = useMemo(() => columns(handleSearch), [handleSearch]);
 
-    // Handle filter
-    const handleSearch = () => {
-        const d = new Date(searchParams.planning);
-        const year = d.getFullYear();
-        const month = d.getMonth() + 1;
-        
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    keyword: searchParams.searchText,
-                    department_ids: searchParams.unit?.id
-                        ? [searchParams.unit?.id]
-                        : null,
-                    year: year,
-                    month: month,
-                    state_list: searchParams.status?.code
-                        ? [String(searchParams.status?.code || '')]
-                        : null,
+  // Cột con giữ nguyên (không phụ thuộc gì)
+  const childrenColumns = useMemo(() => getChildrenColumns(), []);
 
-                },
-                page,
-                limit,
-            },
-        };
+  const [selected, setSelected] = useState([]);
 
-        dispatch(getKpiListAction(params));
-    }
+  // Handle click row
+  const handleClickRow = (row) => {
+    console.log('row', row);
+  };
 
-    useEffect(() => {
-        handleSearch();
-    }, []);
+  // -------- Actions (add / export / import) --------
+  const [openApplyMonth, setOpenApplyMonth] = useState(false);
+  const handAddNew = () => setOpenApplyMonth(true);
+  const handleClosePopup = () => setOpenApplyMonth(false);
+  const handleContinueProcessing = ({ year, month }) => {
+    console.log('Selected:', { year, month });
+    setOpenApplyMonth(false);
+  };
 
-    // Set Breadcrumb
-    useEffect(() => {
-        // Set breadcrumb for news list page
-        dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/home-page' },
-            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
-            { label: 'Khai báo', path: PATH_ROUTE.planConfig }
-        ]));
-        return () => {
-            dispatch(settingCommonAction.clearBreadcrumb());
-        };
-    }, []);
+  const handExportExcell = () => {
+    console.log('Export');
+  };
 
-    return (
-        <MainLayout
-            showFooter={true}
-        >
-            <FilterKpi
-                handleSearch={handleSearch}
-                searchParams={searchParams}
-                setSearchParams={setSearchParams}
-            />
+  const handImportExcel = () => {
+    console.log('Import excel');
+  };
 
-            <ActionsComponent
-                handAddNew={handAddNew}
-                handExportExcell={handExportExcell}
-                handImportExcel={handImportExcel}
-            />
+  // -------- Initial load --------
+  useEffect(() => {
+    handleSearch();
+  }, []); // mount
 
-            <CustomizedGroupTable
-                defaultCollapse
-                handleClickRow={handleClickRow}
-                isHasCheckbox={false}
-                selected={selected}
-                setSelected={setSelected}
-                columns={cols}
-                childrenColumns={childrenColumns}
-                dataSource={kpiList}
-                checkboxHeaderAlign={'center'}
-                checkboxCellAlign={'center'}
-                checkboxHeaderWidth={'56px'}
-                checkboxCellWidth={'56px'}
-                checkboxHeaderStyle={{ padding: '0' }}
-                checkboxCellStyle={{ padding: '0' }}
-                height={420}
-                styleScrollX={{
-                    overflowX: 'auto',
-                    overflowY: 'auto',
-                    xl: { overflowX: 'hidden' },
-                }}
-            />
+  // Tải lại khi đổi trang / limit
+  useEffect(() => {
+    handleSearch();
+  }, [page, limit]); // eslint-disable-line react-hooks/exhaustive-deps
 
-            <CustomizePagination
-                limit={limit}
-                setLimit={setLimit}
-                setPage={setPage}
-                page={page}
-                total={totalDataTable}
-            />
+  // -------- Breadcrumb --------
+  useEffect(() => {
+    dispatch(
+      settingCommonAction.setBreadcrumb([
+        { label: 'EWH', path: '/home-page' },
+        { label: 'Bảng giao KPI', path: PATH_ROUTE.kpiBoardManagement },
+      ])
+    );
+    return () => {
+      dispatch(settingCommonAction.clearBreadcrumb());
+    };
+  }, [dispatch]);
 
-            <PopupPlanningPeriod
-                open={openApplyMonth}
-                onClose={handleClosePopup}
-                onContinue={handleContinueProcessing}
-            />
-        </MainLayout>
-    )
+  return (
+    <MainLayout showFooter>
+      <FilterKpi
+        handleSearch={handleSearch}
+        searchParams={searchParams}
+        setSearchParams={setSearchParams}
+      />
+
+      <ActionsComponent
+        handAddNew={handAddNew}
+        handExportExcell={handExportExcell}
+        handImportExcel={handImportExcel}
+      />
+
+      <CustomizedGroupTable
+        defaultCollapse
+        handleClickRow={handleClickRow}
+        isHasCheckbox={false}
+        selected={selected}
+        setSelected={setSelected}
+        columns={cols}
+        childrenColumns={childrenColumns}
+        dataSource={kpiList}
+        checkboxHeaderAlign="center"
+        checkboxCellAlign="center"
+        checkboxHeaderWidth="56px"
+        checkboxCellWidth="56px"
+        checkboxHeaderStyle={{ padding: 0 }}
+        checkboxCellStyle={{ padding: 0 }}
+        height={420}
+        styleScrollX={{
+          overflowX: 'auto',
+          overflowY: 'auto',
+          xl: { overflowX: 'hidden' },
+        }}
+        loading={loading}
+      />
+
+      <CustomizePagination
+        limit={limit}
+        setLimit={setLimit}
+        setPage={setPage}
+        page={page}
+        total={totalDataTable}
+      />
+
+      <PopupPlanningPeriod
+        open={openApplyMonth}
+        onClose={handleClosePopup}
+        onContinue={handleContinueProcessing}
+      />
+    </MainLayout>
+  );
 }

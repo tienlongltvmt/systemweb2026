@@ -138,7 +138,9 @@ function* actionDeletePlan(action) {
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 toastSuccess('Xóa kế hoạch thành công!');
-                callback && callback();
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
             } else {
                 toastFail('Xóa kế hoạch thất bại!');
                 yield put(fetchError(data.result));

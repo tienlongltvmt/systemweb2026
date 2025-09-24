@@ -80,10 +80,11 @@ export const getDetailPlanActionFailed = (error) => ({
 });
 
 //delete
-export const deletePlanAction = (params) => ({
+export const deletePlanAction = (params, callback) => ({
     type: planListTypes.DELETE_PLAN,
     payload: {
         params,
+        callback
     },
 });
 
