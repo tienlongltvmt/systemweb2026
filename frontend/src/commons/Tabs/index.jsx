@@ -4,6 +4,7 @@ import Tabs from '@material-ui/core/Tabs';
 import Tab from '@material-ui/core/Tab';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@constants/colors';
+import icons from '@assets/icon';
 
 const useStyles = makeStyles((theme) => ({
     tabStyles: {
@@ -61,7 +62,7 @@ export default function CustomizedTabs(props) {
         setValueTab(newValue);
         handleChange && handleChange(newValue);
     };
-
+    console.log(labels,'labels');
     return (
         <Tabs
             variant="scrollable"
@@ -70,7 +71,18 @@ export default function CustomizedTabs(props) {
             className={classes.TabsStyles}
         >
             {labels.map((label) => {
+              if(label == 'File đính kèm') {
+                return <Tab key={label} label={<div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8
+                }}>
+                  <p>{label}</p>
+                  <img src={icons.dangerTriangle} width={20} height={20} />
+                </div>} className={classes.buttonTabStyles} />;
+              } else {
                 return <Tab key={label} label={t(label)} className={classes.buttonTabStyles} />;
+              }
             })}
         </Tabs>
     );
