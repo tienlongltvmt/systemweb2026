@@ -14,8 +14,7 @@
         .header-title {
             font-size: 24px;
             font-weight: 600;
-            color: '#151515';
-            margin-bottom: 22px;
+            color: #151515;
         }
 
         .flex-elm {
@@ -32,7 +31,8 @@
             gap: 24px;
             max-width: 834px;
             width: 100%;
-            > div {
+
+            >div {
                 flex: 1;
             }
         }
@@ -169,6 +169,7 @@
                 width: 603px;
                 padding: 18px 18px 18px 16px;
                 background: #fff;
+
                 @media (max-width: 991.8px) {
                     width: 100%;
                 }
@@ -257,6 +258,53 @@
                     transform: translateY(10px);
                 }
             }
+        }
+    }
+
+    .vh-flex {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px,
+    }
+
+    .wrap-view-info {
+        margin-bottom: 24px;
+
+        .view-info-elm {
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #E3E3E3;
+
+            &:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+                margin-bottom: 0;
+            }
+
+            .info-elm {
+                flex: 1;
+            }
+
+            .text-key {
+                font-size: 12px;
+                color: #64768B;
+                margin-bottom: 6px;
+            }
+
+            .text-value {
+                color: #151515;
+            }
+        }
+
+        .title-info {
+            color: #151515;
+            font-weight: 500;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 8px;
         }
     }
 

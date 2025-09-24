@@ -8,9 +8,9 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelPlanAction } from '@services/actions/planList';
+import { exportExcelPlanAction, getDetailPlanAction, deletePlanAction } from '@services/actions/planList';
 
-export const columns = () => [
+export const columns = (handleSearch) => [
     {
         id: 1,
         title: '',
@@ -29,22 +29,37 @@ export const columns = () => [
                 dispatch(exportExcelPlanAction(params));
             };
 
+            const getDetailPlanList = (id) => {
+                const params = {
+                    login: userInfo.login,
+                    id,
+                };
+                dispatch(getDetailPlanAction(params));
+            };
+
             const handleClonePlan = (event) => {
-               console.log('Clone ', event.id);
+               getDetailPlanList(event.id);
+            };
+
+            const handleEditPlan = (event) => {
+                getDetailPlanList(event.id);
+            };
+
+            const handleDeletePlan = (event) => {
+                console.log('Delete', event.id)
+                const params = {
+                    login: userInfo.login,
+                    params: {
+                        plan_id: event.id,
+                    },
+                };
+                dispatch(deletePlanAction({ params, callback: handleSearch }));
             };
 
             const handleExportExcel = (event) => {
                 exportExcelPlan(event.id);
             };
-
-            const handleEditPlan = (event) => {
-                console.log('Edit ', event.id)
-            };
-
-            const handleDeletePlan = (event) => {
-                console.log('Delete', event.id)
-            };
-
+            
             const isDisabled = row.state === 'draft' ? false : true;
             return (
                 <>
