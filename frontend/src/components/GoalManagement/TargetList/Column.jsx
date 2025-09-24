@@ -1,17 +1,17 @@
 import React from 'react';
-
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
-
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { deleteTargetAction, getDetailTargetAction } from '@services/actions/targetList';
+import { getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { DELETE_TYPE } from '../constant';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton) => [
     {
         id: 1,
         title: '',
@@ -21,32 +21,46 @@ export const columns = (handleSearch) => [
         render: (row) => {
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
+            const history = useHistory();
 
-            const getDetailTargetList = (id) => {
+            const cloneTarget = (id) => {
                 const params = {
                     login: userInfo.login,
                     id,
                 };
-                dispatch(getDetailTargetAction(params));
+                const callback = () => {
+                    history.push({
+                        pathname: PATH_ROUTE.createTarget,
+                        state: {
+                            componentType: COMPONENT_TYPE.COPPY,
+                        },
+                    });
+                };
+                dispatch(getCloneTarget({ params, callback }));
             };
 
             const handleCloneTarget = (event) => {
-                getDetailTargetList(event.id);
+                cloneTarget(event.id);
             };
 
             const handleEditTarget = (event) => {
-                getDetailTargetList(event.id);
+                const params = {
+                    login: userInfo.login,
+                    id: event.id,
+                };
+                const callback = () => {
+                    history.push({
+                        pathname: PATH_ROUTE.createTarget,
+                        state: {
+                            componentType: COMPONENT_TYPE.EDIT,
+                        },
+                    });
+                };
+                dispatch(getDetailTargetAction({ params, callback }));
             };
 
             const handleDeleteTarget = (event) => {
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        ids: event.id,
-                        model_env: DELETE_TYPE.TARGET_NODE,
-                    },
-                };
-                dispatch(deleteTargetAction({ params, callback: handleSearch }));
+                clickDeleteButton(event.id);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
