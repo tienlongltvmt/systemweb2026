@@ -187,7 +187,8 @@ const TextFieldCustom = (props) => {
           { [classes.contentInputError]: !disabled && isError },
           { [classes.contentInputDisable]: disabled },
           { [classes.clearBorder]: noBorder },
-          { [classes.contentInputTel]: isTel }
+          { [classes.contentInputTel]: isTel },
+          { 'multiline': multiline }
         )}
         defaultValue={defaultValue}
         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}

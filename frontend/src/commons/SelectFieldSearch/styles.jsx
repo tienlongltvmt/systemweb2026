@@ -3,8 +3,7 @@ import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
         marginTop: 0,
     },
@@ -24,7 +23,7 @@ export default makeStyles((theme) => ({
         fontStyle: 'normal',
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     formControlDisable: {
         '& .select__indicator': {

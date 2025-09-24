@@ -4,13 +4,14 @@ import DatePicker from 'react-multi-date-picker';
 import DatePanel from 'react-multi-date-picker/plugins/date_panel';
 import useStyles from './styles';
 import { icons } from '@assets/index';
-import { Box, Input } from '@material-ui/core';
+import { Box, Typography, FormHelperText } from '@material-ui/core';
 
-const RangeDatePicker = ({ onChange, value, placeHolder }) => {
+const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBottom = 8, require = false, titleStyle = {}, error }) => {
     const datepickerRef = React.useRef(null);
     const classes = useStyles();
 
     const [internalValue, setInternalValue] = useState(value || []);
+    const isError = Boolean(error);
 
     useEffect(() => {
         setInternalValue(value || []);
@@ -27,32 +28,52 @@ const RangeDatePicker = ({ onChange, value, placeHolder }) => {
     };
 
     return (
-        <Box display='flex'>
-            <DatePicker
-                ref={datepickerRef}
-                containerStyle={{
-                    color: 'black',
-                    width: '100%',
-                }}
-                format='DD/MM/YYYY'
-                inputClass={classes?.containerSelect}
-                value={internalValue}
-                onChange={handleChange}
-                placeholder={placeHolder}
-                range
-                closeOnSelect={false}
-                stayOpen
-                plugins={[<DatePanel sort='date' />]}
-            />
-            <img
-                className={classes?.iconCalender}
-                src={icons?.dateIcon}
-                onClick={() => {
-                    if (datepickerRef.current) {
-                        datepickerRef.current.openCalendar();
-                    }
-                }}
-            />
+        <Box>
+            {title && (
+                <Typography
+                    style={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                        marginBottom: labelMarginBottom,
+                        ...titleStyle,
+                    }}
+                >
+                    {title}
+                    {require && <span style={{ color: '#EE0000' }}> *</span>}
+                </Typography>
+            )}
+            <Box display='flex'>
+                <Box style={{position: 'relative', width: '100%'}}>
+                    <DatePicker
+                        ref={datepickerRef}
+                        containerStyle={{
+                            width: '100%',
+                        }}
+                        format='DD/MM/YYYY'
+                        inputClass={`${classes?.containerSelect} ${isError ? classes?.containerSelectError : ''}`}
+                        value={internalValue}
+                        onChange={handleChange}
+                        placeholder={placeHolder}
+                        range
+                        closeOnSelect={false}
+                        stayOpen
+                        plugins={[<DatePanel sort='date' />]}
+                    />
+                    <img
+                        className={classes?.iconCalender}
+                        src={icons?.CalendarMinimalistic}
+                        onClick={() => {
+                            if (datepickerRef.current) {
+                                datepickerRef.current.openCalendar();
+                            }
+                        }}
+                    />
+                </Box>
+            </Box>
+            <FormHelperText className={classes?.textErrorForm}>
+                {isError && (error?.message || error)}
+            </FormHelperText>
         </Box>
     );
 };
