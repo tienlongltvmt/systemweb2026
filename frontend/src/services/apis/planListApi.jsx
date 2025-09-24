@@ -4,7 +4,9 @@ import {
     API_GET_UNIT_LIST,
     API_EXPORT_EXCEL_PLAN,
     API_GET_DETAIL_PLAN_LIST,
-    API_GET_DELETE_PLAN_LIST
+    API_GET_DELETE_PLAN_LIST,
+    API_ADD_PLAN,
+    API_TREE_LIST_PLAN,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -27,4 +29,14 @@ export const getDetailPlanApi = (data) => {
 //DELETE TARGET
 export const deletePlanApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_DELETE_PLAN_LIST, data);
+};
+
+//DELETE plan
+export const addPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_ADD_PLAN, data);
+};
+
+//search plan
+export const treeListPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_TREE_LIST_PLAN, data);
 };

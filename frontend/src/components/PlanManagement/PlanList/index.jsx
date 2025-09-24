@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
-
 import MainLayout from '@commons/MainLayout';
-import FilterPlan from './FilterPlan'
-import ActionsComponent from './ActionsComponent'
+import FilterPlan from './FilterPlan';
+import ActionsComponent from './ActionsComponent';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
@@ -11,32 +10,28 @@ import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import {
-    getPlanListAction,
-} from '@services/actions/planList';
-import PopupPlanningPeriod from './PopupPlanningPeriod';
-
+import { getDetailPlanAction, getPlanListAction } from '@services/actions/planList';
+import { LoadingHelper } from '@helpers/index';
 import './index.scss';
-
-
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
 
 export default function PlanList() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const history = useHistory();
 
-    
     // Filter
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
         status: '',
-        planning: new Date()
+        planning: new Date(),
     });
 
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
-
 
     // Table
     const cols = React.useMemo(() => columns(handleSearch), []);
@@ -45,52 +40,60 @@ export default function PlanList() {
 
     const totalDataTable = useSelector((state) => state?.planList?.totalData);
     const planList = useSelector((state) => state?.planList?.planList);
-    const loading = useSelector((state) => state?.planList?.status?.loading);
+    const isLoadingCreate = useSelector((state) => state?.planList?.status?.isLoadingCreate);
+    const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
+
+    const getRootElement = (data, id) => {
+        return data.find((item) => item.id === id) || null;
+    };
 
     // Handle click row
-    const handleClickRow = (row) => {
-        console.log('row', row);
-    }
+    const handleClickRow = (id) => {
+        const params = {
+            login: userInfo.login,
+            id,
+        };
 
-    // Handle thêm mới
-    const [openApplyMonth, setOpenApplyMonth] = useState(false);
-    const handAddNew = () => setOpenApplyMonth(true);
-    const handleClosePopup = () => setOpenApplyMonth(false);
-    const handleContinueProcessing = ({ year, month }) => {
-        console.log('Selected:', { year, month });
-        setOpenApplyMonth(false);
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                    rootElement: getRootElement(planList, id),
+                },
+            });
+        };
+
+        dispatch(getDetailPlanAction({ params, callback }));
     };
 
     // Handle export
     const handExportExcell = () => {
-        console.log('Export')
-    }
+        console.log('Export');
+    };
 
     // Handle import
     const handImportExcel = () => {
-        console.log('Import excel')
-    }
+        console.log('Import excel');
+    };
 
     // Handle filter
     const handleSearch = () => {
         const d = new Date(searchParams.planning);
         const year = d.getFullYear();
         const month = d.getMonth() + 1;
-        
+
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
                     keyword: searchParams.searchText,
-                    department_ids: searchParams.unit?.id
-                        ? [searchParams.unit?.id]
-                        : null,
+                    department_ids: searchParams.unit?.id ? [searchParams.unit?.id] : null,
                     year: year,
                     month: month,
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
                         : null,
-
                 },
                 page,
                 limit,
@@ -98,7 +101,7 @@ export default function PlanList() {
         };
 
         dispatch(getPlanListAction(params));
-    }
+    };
 
     useEffect(() => {
         handleSearch();
@@ -107,20 +110,21 @@ export default function PlanList() {
     // Set Breadcrumb
     useEffect(() => {
         // Set breadcrumb for news list page
-        dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/home-page' },
-            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
-            { label: 'Khai báo', path: PATH_ROUTE.planConfig }
-        ]));
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+                { label: 'Khai báo', path: PATH_ROUTE.planConfig },
+            ])
+        );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, []);
 
     return (
-        <MainLayout
-            showFooter={true}
-        >
+        <MainLayout showFooter={true}>
+            <LoadingHelper openDialog={isLoadingCreate || isLoadingDetail} />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}
@@ -128,7 +132,6 @@ export default function PlanList() {
             />
 
             <ActionsComponent
-                handAddNew={handAddNew}
                 handExportExcell={handExportExcell}
                 handImportExcel={handImportExcel}
             />
@@ -163,12 +166,6 @@ export default function PlanList() {
                 page={page}
                 total={totalDataTable}
             />
-
-            <PopupPlanningPeriod
-                open={openApplyMonth}
-                onClose={handleClosePopup}
-                onContinue={handleContinueProcessing}
-            />
         </MainLayout>
-    )
+    );
 }

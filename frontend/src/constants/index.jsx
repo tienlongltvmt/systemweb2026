@@ -114,8 +114,6 @@ import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
 
-
-
 export const ADMIN_ROUTES = [
     {
         id: 1002,
@@ -127,7 +125,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 1003,
-        pathRoute: PATH_ROUTE.createPlanConfig,
+        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id`,
         name: 'Khai báo kế hoạch',
         exact: true,
         module: 'admin',

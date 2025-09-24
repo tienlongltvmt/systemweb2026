@@ -8,24 +8,31 @@ import {
     exportExcelPlanActionSuccess,
     exportExcelPlanActionFailed,
     getDetailPlanActionSuccess,
-    getDetailPlanActionFailed
+    getDetailPlanActionFailed,
+    addPlanActionSuccess,
+    addPlanActionFailed,
+    treeListPlanActionSuccess,
+    treeListPlanActionFailed,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
     getListUnitApi,
     exportExcelApi,
     getDetailPlanApi,
-    deletePlanApi
+    deletePlanApi,
+    addPlanApi,
+    treeListPlanApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
     FETCH_UNIT_LIST,
     EXPORT_EXCEL,
     GET_DETAIL_PLAN,
-    DELETE_PLAN
+    DELETE_PLAN,
+    ADD_PLAN,
+    TREE_LIST_PLAN,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
-
 
 //TargetList
 function* actionGetPlanList(action) {
@@ -65,18 +72,21 @@ function* actionGetUnitList(action) {
     }
 }
 
-const base64ToBlob = (base64, mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') => {
-  const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
-  const byteChars = atob(b64);
-  const sliceSize = 1024;
-  const byteArrays = [];
-  for (let offset = 0; offset < byteChars.length; offset += sliceSize) {
-    const slice = byteChars.slice(offset, offset + sliceSize);
-    const byteNumbers = new Array(slice.length);
-    for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
-    byteArrays.push(new Uint8Array(byteNumbers));
-  }
-  return new Blob(byteArrays, { type: mime });
+const base64ToBlob = (
+    base64,
+    mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+) => {
+    const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
+    const byteChars = atob(b64);
+    const sliceSize = 1024;
+    const byteArrays = [];
+    for (let offset = 0; offset < byteChars.length; offset += sliceSize) {
+        const slice = byteChars.slice(offset, offset + sliceSize);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
+        byteArrays.push(new Uint8Array(byteNumbers));
+    }
+    return new Blob(byteArrays, { type: mime });
 };
 
 function* actionExport(action) {
@@ -98,7 +108,6 @@ function* actionExport(action) {
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 yield put(exportExcelPlanActionSuccess(data.result));
-                
             } else {
                 yield put(exportExcelPlanActionFailed(data.result));
                 yield put(fetchError(data.result));
@@ -111,13 +120,13 @@ function* actionExport(action) {
 
 function* actionGetDetailPlan(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 console.log(data.result, 'data.result');
-                
+                callback && callback();
                 yield put(getDetailPlanActionSuccess(data.result));
             } else {
                 yield put(getDetailPlanActionFailed(data.result));
@@ -149,6 +158,47 @@ function* actionDeletePlan(action) {
     }
 }
 
+function* actionAddPlanSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(addPlanApi, params);
+        const { status, data } = response;
+        const id = data.result.DATA.record.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Thêm kế hoạch thành công!');
+                callback && callback(id);
+                yield put(addPlanActionSuccess(data.result));
+            } else {
+                toastFail('Thêm kế hoạch thất bại!');
+                yield put(fetchError(data.result));
+                yield put(addPlanActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionTreeListPlanSaga(action) {
+    try {
+        const { params } = action.payload.params;
+        const response = yield call(treeListPlanApi, params);
+        const { status, data } = response;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(treeListPlanActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(treeListPlanActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
 
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
@@ -156,5 +206,6 @@ export function* watchPlanList() {
     yield takeLatest(EXPORT_EXCEL, actionExport);
     yield takeLatest(GET_DETAIL_PLAN, actionGetDetailPlan);
     yield takeLatest(DELETE_PLAN, actionDeletePlan);
-    
+    yield takeLatest(ADD_PLAN, actionAddPlanSaga);
+    yield takeLatest(TREE_LIST_PLAN, actionTreeListPlanSaga);
 }

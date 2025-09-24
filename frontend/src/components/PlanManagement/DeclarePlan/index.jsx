@@ -10,12 +10,20 @@ import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import ViewDetail from './ViewDetail';
-
-import { COMPONENT_TYPE } from '../constant';
-
+import { useLocation } from 'react-router-dom';
+import { COMPONENT_TYPE, statusTarget } from '../constant';
 import './index.scss';
+import useToggle from '@newCommon/useToggle';
+import { useSelector } from 'react-redux';
 
 export default function DeclarePlan() {
+    // const { componentType = COMPONENT_TYPE.DETAIL, planId = 1 } = location?.state;
+    const location = useLocation();
+    const componentType = location?.state?.componentType || COMPONENT_TYPE.DETAIL;
+    const rootElement = location?.state?.rootElement || 1;
+    console.log('componentType, ', componentType);
+    console.log('rootElement, ', rootElement);
+
     const initialTree = [
         {
             id: 1001,
@@ -130,7 +138,7 @@ export default function DeclarePlan() {
             execution_start_date: '2025-09-22',
             execution_end_date: '2025-09-22',
             kip: '',
-            required_outcome: ''
+            required_outcome: '',
         },
         {
             id: 22222,
@@ -140,33 +148,17 @@ export default function DeclarePlan() {
             execution_start_date: '2025-09-22',
             execution_end_date: '2025-09-22',
             kip: '',
-            required_outcome: ''
+            required_outcome: '',
         },
     ];
 
-    const mode = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
-
-    const getHeaderTitle = () => {
-        switch (mode) {
-            case COMPONENT_TYPE.CREATE:
-                return 'Khai báo kế hoạch công việc';
-            case COMPONENT_TYPE.VIEW_TARGET:
-                return 'Xem mục tiêu';
-            case COMPONENT_TYPE.VIEW_WORK:
-                return 'Xem công việc';
-            case COMPONENT_TYPE.VIEW_DETAIL:
-                return 'Xem chi tiết';
-            default:
-                return 'Khai báo kế hoạch công việc';
-        }
-    };
-
-    const getIsDetail = () => {
-        return mode === COMPONENT_TYPE.VIEW_DETAIL;
-    };
+    // const componentType = COMPONENT_TYPE.VIEW_WORK; // FAKE MODE
 
     const [dataTree, setDataTree] = useState(initialTree);
     const [poolRequests, setPoolRequests] = useState(initialPool);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [openPopup, setOpenPopup] = useToggle();
+    const [sidebarType, setSidebarType] = useState(null);
 
     const removeFromMonth = (tree, monthId, requestId) => {
         return tree.map((cat) => ({
@@ -207,16 +199,16 @@ export default function DeclarePlan() {
             if (source === 'pool') {
                 setPoolRequests((prev) => prev.filter((r) => r.id !== request.id));
                 setDataTree((prev) => addToMonth(prev, targetMonthId, request));
-                
+
                 // Tìm tên mục tiêu tháng từ targetMonthId
                 const targetMonth = dataTree
-                    .flatMap(cat => cat.month_items || [])
-                    .find(m => m.id === targetMonthId);
-                
+                    .flatMap((cat) => cat.month_items || [])
+                    .find((m) => m.id === targetMonthId);
+
                 setSelectedItem({
                     request: request,
                     nameMonthItems: targetMonth?.name || '',
-                    monthId: targetMonthId
+                    monthId: targetMonthId,
                 });
                 setOpenPopup(true);
             } else if (source === 'month') {
@@ -239,14 +231,14 @@ export default function DeclarePlan() {
                 const cleanedRequest = {
                     ...request,
                     kip: '',
-                    required_outcome: ''
+                    required_outcome: '',
                 };
-                
+
                 setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
                 setPoolRequests((prev) =>
                     prev.some((r) => r.id === request.id) ? prev : [...prev, cleanedRequest]
                 );
-                
+
                 // Todo: Call API remove kip và required_outcome
             }
         } catch (err) {
@@ -254,27 +246,51 @@ export default function DeclarePlan() {
         }
     };
 
-    const [openPopup, setOpenPopup] = useState(false);
-    const [selectedItem, setSelectedItem] = useState(null);
-    const handleClosePopup = () => setOpenPopup(false);
+    const getHeaderTitle = () => {
+        switch (componentType) {
+            case COMPONENT_TYPE.CREATE:
+                return 'Khai báo kế hoạch công việc';
+            case COMPONENT_TYPE.VIEW_TARGET:
+                return 'Xem mục tiêu';
+            case COMPONENT_TYPE.VIEW_WORK:
+                return 'Xem công việc';
+            case COMPONENT_TYPE.VIEW_DETAIL:
+                return 'Xem chi tiết';
+            default:
+                return 'Khai báo kế hoạch công việc';
+        }
+    };
+
+    const getIsDetail = () => {
+        return componentType === COMPONENT_TYPE.VIEW_DETAIL;
+    };
+
     const handleSave = (formData) => {
         console.log('Handle save with form data:', formData);
         // TODO: Gửi data lên BE
     };
 
+    const findBoxId = (key) => {
+        const boxes = statusTarget.find((item) => item.code === key);
+        return `${boxes?.value}`;
+    };
+
+    console.log('xx, ', findBoxId(rootElement?.state));
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
-                <Header 
-                    title={getHeaderTitle()} 
+                <Header
+                    title={getHeaderTitle()}
                     isDetail={getIsDetail()}
-                    status={'waiting_done'}
+                    status={findBoxId(rootElement?.state)}
                 />
 
                 <Box className='wrap-rounded rounded'>
                     <Box className='wrap-drag-drop'>
-                        <Mainleft 
-                            dataTree={dataTree} 
+                        <Mainleft
+                            componentType={componentType}
+                            rootElement={rootElement}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
                         />
@@ -282,41 +298,38 @@ export default function DeclarePlan() {
                         <Box className='main-right rounded'>
                             {
                                 // Khai báo kế hoạch
-                                mode === COMPONENT_TYPE.CREATE && (
-                                    <ListWork requests={poolRequests} onDropToPool={handleDropToPool} />
+                                componentType === COMPONENT_TYPE.CREATE && (
+                                    <ListWork
+                                        requests={poolRequests}
+                                        onDropToPool={handleDropToPool}
+                                    />
                                 )
                             }
 
-                            {   // Xem mục tiêu 
-                                mode === COMPONENT_TYPE.VIEW_TARGET && (
-                                    <ViewTarget/>
-                                )
+                            {
+                                // Xem mục tiêu
+                                componentType === COMPONENT_TYPE.VIEW_TARGET && <ViewTarget />
                             }
 
                             {
                                 // Xem công việc
-                                mode === COMPONENT_TYPE.VIEW_WORK && (
-                                    <ViewWork/>
-                                )
+                                componentType === COMPONENT_TYPE.VIEW_WORK && <ViewWork />
                             }
 
                             {
                                 // Xem chi tiết
-                                mode === COMPONENT_TYPE.VIEW_DETAIL && (
-                                    <ViewDetail/>
-                                )
+                                componentType === COMPONENT_TYPE.VIEW_DETAIL && <ViewDetail />
                             }
-                            
                         </Box>
                     </Box>
 
-                    <FooterCpn/>
+                    <FooterCpn />
                 </Box>
             </Box>
 
             <PopupAddInfor
                 open={openPopup}
-                onClose={handleClosePopup}
+                onClose={setOpenPopup}
                 onSave={handleSave}
                 selectedItem={selectedItem}
             />
