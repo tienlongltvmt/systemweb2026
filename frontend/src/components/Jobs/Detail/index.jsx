@@ -204,7 +204,7 @@ function Detail(props) {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
             setLoadingGetDetail(false);
         } else {
-          if(res?.data?.result?.MESSAGE == 'request_password') {
+          if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
             toastFail('Thông tin mật khẩu không đúng');
             setOpenDialogPassword(true);
             } else {

@@ -449,7 +449,7 @@ const FilterJobLookup = props => {
                                 error=''
                                 control={control}
                                 title={t('ten_cong_viec')}
-                                placeholder={t('tu_khoa_tim_kiem')}
+                                placeholder={t('nhap_ten_cong_viec')}
                                 value={filters.contentSearch}
                                 setValue={(val) => updateFilter('contentSearch', val)}
                                 dataOption={[]}
@@ -494,7 +494,7 @@ const FilterJobLookup = props => {
                                 dataOption={dataOptionsState}
                                 listSelected={filters.state}
                                 setListSelected={(value, item) => handleSetState(value, item)}
-                                placeholder={t('chon_trang_thai')}
+                                placeholder={'Nhập để chọn trạng thái'}
                                 handleChangeSearch={() => {}}
                             />
                         </Grid>
@@ -562,7 +562,7 @@ const FilterJobLookup = props => {
                             <RangeDateCustomize
                                 value={filters.createDate}
                                 onChange={(val) => updateFilter('createDate', val)}
-                                placeHolder={t('chon_ngay_tao')}
+                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
                             />
                         </Box>
                     </Grid>
@@ -573,7 +573,7 @@ const FilterJobLookup = props => {
                             <RangeDateCustomize
                                 value={filters.processDate}
                                 onChange={(val) => updateFilter('processDate', val)}
-                                placeHolder={t('chon_ngay_xu_ly')}
+                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
                             />
                         </Box>
                     </Grid>
@@ -584,7 +584,7 @@ const FilterJobLookup = props => {
                             <RangeDateCustomize
                                 value={filters.deadline}
                                 onChange={(val) => updateFilter('deadline', val)}
-                                placeHolder={t('chon_deadline')}
+                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
                             />
                         </Box>
                     </Grid>
@@ -679,7 +679,7 @@ const FilterJobLookup = props => {
                             error=''
                             control={control}
                             label={t('chuc_nang_nhiem_vu')}
-                            placeholder={t('chon_chuc_nang_nhiem_vu')}
+                            placeholder={t('tat_ca')}
                             value={filters.typeId}
                             setValue={(val) => updateFilter('typeId', val)}
                             dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
@@ -713,8 +713,11 @@ const FilterJobLookup = props => {
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
-                    <Button size='small' variant='outline' width={105}
+                    <Button size='small'
+                            variant='outline'
+                            width={105}
                             onClick={resetFilters}
+                            disabled={getActiveFilterCount() === 0}
                     >
                         <p className={classes.textSearchButton}>Làm mới</p>
                     </Button>
@@ -722,10 +725,8 @@ const FilterJobLookup = props => {
                         size='small'
                         width={105}
                         backgroundColor={'#669FCF'}
-                        onClick={() => {
-                            handSearch();
-                            handleFilterClose();
-                        }}
+                        onClick={handleFilterClose}
+                        disabled={getActiveFilterCount() === 0}
                     >
                         <p className={classes.textSearchButton}>Áp dụng</p>
                     </Button>

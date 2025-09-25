@@ -40,6 +40,7 @@ import { watchNewsDetail } from './newsDetail';
 import { watchVideos } from './videos';
 import { watchTargetList } from './targetList';
 import { watchPlanList } from './planList';
+import { watchKpiList } from './kpiList';
 
 function* rootSaga() {
     yield fork(watchForgot);
@@ -81,7 +82,7 @@ function* rootSaga() {
     yield fork(watchVideos);
     yield fork(watchTargetList);
     yield fork(watchPlanList);
-    
+    yield fork(watchKpiList);
 }
 
 export default rootSaga;

@@ -233,7 +233,6 @@ const ReassignDialogComponent = (props) => {
             login: userInfo.login,
             request_id: id
         };
-        console.log('data reassign ==> ', data);
         if (data?.user_id && data?.assign_department) {
             dispatch(
                 workReassign({

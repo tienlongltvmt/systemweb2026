@@ -32,7 +32,6 @@ export default function ActionsComponent(props) {
                 },
             },
         };
-
         const callback = (id) => {
             history.push({
                 pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,

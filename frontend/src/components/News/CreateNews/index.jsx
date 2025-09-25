@@ -944,7 +944,7 @@ const CreateNewsComponent = (props) => {
                             <Grid container spacing={3} className={classes.contentContainer}>
                                 <Grid item xs={12} md={8} spacing={6}
                                     style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
-                                    <p className={classes.titleInfoNews}>Thông tin bài viêt</p>
+                                    <p className={classes.titleInfoNews}>Thông tin bài viết</p>
                                     <div style={{ display: 'flex', gap: '24px' }}>
                                         {
                                             isView &&

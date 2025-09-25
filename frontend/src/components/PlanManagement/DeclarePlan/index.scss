@@ -170,6 +170,8 @@
                 width: 603px;
                 padding: 18px 18px 18px 16px;
                 background: #fff;
+                overflow: hidden;
+                transition: width 220ms ease, opacity 220ms ease, padding 220ms ease;
 
                 @media (max-width: 991.8px) {
                     width: 100%;

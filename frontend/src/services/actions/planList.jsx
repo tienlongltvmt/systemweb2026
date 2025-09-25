@@ -78,10 +78,11 @@ export const getDetailPlanActionFailed = (error) => ({
 });
 
 //delete
-export const deletePlanAction = (params) => ({
+export const deletePlanAction = (params, callback) => ({
     type: planListTypes.DELETE_PLAN,
     payload: {
         params,
+        callback,
     },
 });
 
@@ -117,6 +118,20 @@ export const getObjectiveMonthItemDetailFailed = (error) => ({
         error,
     },
 });
+
+export const addPlanAction = (params) => ({
+    type: planListTypes.ADD_PLAN,
+    payload: {
+        params,
+    },
+});
+export const addPlanActionSuccess = (params) => ({
+    type: planListTypes.ADD_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
 export const addPlanActionFailed = (error) => ({
     type: planListTypes.ADD_PLAN_FAILED,
     payload: {
@@ -124,7 +139,7 @@ export const addPlanActionFailed = (error) => ({
     },
 });
 
-//SEARCH
+//TREE
 export const treeListPlanAction = (params) => ({
     type: planListTypes.TREE_LIST_PLAN,
     payload: {
@@ -140,6 +155,27 @@ export const treeListPlanActionSuccess = (params) => ({
 });
 export const treeListPlanActionFailed = (error) => ({
     type: planListTypes.TREE_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//CLONE
+export const clonePlanAction = (params) => ({
+    type: planListTypes.CLONE_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const clonePlanActionSuccess = (params) => ({
+    type: planListTypes.CLONE_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const clonePlanActionFailed = (error) => ({
+    type: planListTypes.CLONE_PLAN_FAILED,
     payload: {
         error,
     },

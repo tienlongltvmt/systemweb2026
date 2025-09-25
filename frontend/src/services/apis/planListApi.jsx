@@ -8,6 +8,7 @@ import {
     API_GET_OBJECTIVE_MONTH_ITEM_DETAIL,
     API_ADD_PLAN,
     API_TREE_LIST_PLAN,
+    API_CLONE_PLAN,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -44,4 +45,9 @@ export const addPlanApi = (data) => {
 //search plan
 export const treeListPlanApi = (data) => {
     return axiosBodyToAPI('POST', API_TREE_LIST_PLAN, data);
+};
+
+//clone plan
+export const clonePlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_CLONE_PLAN, data);
 };

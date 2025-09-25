@@ -15,6 +15,8 @@ import {
     addPlanActionFailed,
     treeListPlanActionSuccess,
     treeListPlanActionFailed,
+    clonePlanActionFailed,
+    clonePlanActionSuccess,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -25,6 +27,7 @@ import {
     fetchObjectiveMonthItemDetail,
     addPlanApi,
     treeListPlanApi,
+    clonePlanApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -35,6 +38,7 @@ import {
     GET_OBJECTIVE_MONTH_ITEM_DETAIL,
     ADD_PLAN,
     TREE_LIST_PLAN,
+    CLONE_PLAN,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -151,7 +155,9 @@ function* actionDeletePlan(action) {
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 toastSuccess('Xóa kế hoạch thành công!');
-                callback && callback();
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
             } else {
                 toastFail('Xóa kế hoạch thất bại!');
                 yield put(fetchError(data.result));
@@ -204,6 +210,7 @@ function* actionAddPlanSaga(action) {
     }
 }
 
+//tree
 function* actionTreeListPlanSaga(action) {
     try {
         const { params } = action.payload.params;
@@ -223,6 +230,28 @@ function* actionTreeListPlanSaga(action) {
     }
 }
 
+//clone
+function* actionClonePlanSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(clonePlanApi, params);
+        const { status, data } = response;
+        const id = data?.result?.DATA?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(id);
+                yield put(clonePlanActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(clonePlanActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -231,5 +260,5 @@ export function* watchPlanList() {
     yield takeLatest(DELETE_PLAN, actionDeletePlan);
     yield takeLatest(GET_OBJECTIVE_MONTH_ITEM_DETAIL, actionGetObjectiveMonthItemDetail);
     yield takeLatest(ADD_PLAN, actionAddPlanSaga);
-    yield takeLatest(TREE_LIST_PLAN, actionTreeListPlanSaga);
+    yield takeLatest(CLONE_PLAN, actionClonePlanSaga);
 }

@@ -6,7 +6,8 @@ import BoxStatusWork from '@helpers/BoxStatusWork';
 
 import { convertDateStringToLocal } from '@constants/shared';
 
-export default function ViewWork() {
+export default function ViewWork(props) {
+    const { dataDetail } = props;
     return (
         <Box className='view-target'>
             <Typography
@@ -17,7 +18,7 @@ export default function ViewWork() {
                     marginBottom: '12px',
                 }}
             >
-                Công việc / <span style={{color: '#005FAF'}}>HS.25.10.20.005</span>
+                Công việc / <span style={{ color: '#005FAF' }}>{dataDetail?.name}</span>
             </Typography>
 
             <Box className='view-header' mb={3}>
@@ -30,7 +31,7 @@ export default function ViewWork() {
                         marginBottom: 8,
                     }}
                 >
-                    Triển khai giai đoạn 1 của dự án
+                    {dataDetail?.name_request}
                 </Typography>
 
                 <Box className='vh-flex'>
@@ -42,16 +43,16 @@ export default function ViewWork() {
                                 fontWeight: '600',
                             }}
                         >
-                            HCNS.25.001
+                            {dataDetail?.name}
                         </Typography>
 
-                        <BoxStatusWork status={'waiting_done'} />
+                        <BoxStatusWork status={dataDetail?.code} />
                     </Box>
                 </Box>
             </Box>
 
             <Box className='wrap-view-info' mb={0}>
-                <Box className='view-info' style={{marginBottom: '20px'}}>
+                <Box className='view-info' style={{ marginBottom: '20px' }}>
                     <Typography component={'h3'} className='title-info'>
                         Thông tin chung
                     </Typography>
@@ -59,13 +60,15 @@ export default function ViewWork() {
                     <Box className='view-info-elm'>
                         <Box className='info-elm'>
                             <Typography className='text-key'>Nhóm chức năng</Typography>
-                            <Typography className='text-value'>HCNS</Typography>
+                            <Typography className='text-value'>
+                                {dataDetail?.service_id?.name}
+                            </Typography>
                         </Box>
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>Chức năng/Nhiệm vụ</Typography>
                             <Typography className='text-value'>
-                                Xây dựng CNNV của EWH và CTTV
+                                {dataDetail?.request_type?.name}
                             </Typography>
                         </Box>
                     </Box>
@@ -74,14 +77,14 @@ export default function ViewWork() {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Dự án</Typography>
                             <Typography className='text-value'>
-                                Tổ chức họp giữa các phòng ban và
+                                {dataDetail?.project_id?.code}
                             </Typography>
                         </Box>
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>Loại công việc</Typography>
                             <Typography className='text-value'>
-                                Tổ chức họp giữa các phòng ban và
+                                {dataDetail?.category_id?.name}
                             </Typography>
                         </Box>
 
@@ -97,7 +100,12 @@ export default function ViewWork() {
                                     color: '#EE0000',
                                 }}
                                 listIconCell={[
-                                    showDefaultImpact(String(3))
+                                    showDefaultImpact(
+                                        String(
+                                            dataDetail?.default_impact?.find((item) => item?.active)
+                                                ?.name
+                                        )
+                                    ),
                                 ]}
                             />
                         </Box>
@@ -107,23 +115,25 @@ export default function ViewWork() {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian bắt đầu</Typography>
                             <Typography className='text-value'>
-                                {
-                                    convertDateStringToLocal('2025-08-13T09:36:00.000Z')
-                                }
+                                {dataDetail?.bas_from_date
+                                    ? convertDateStringToLocal(dataDetail?.bas_from_date)
+                                    : ''}
                             </Typography>
                         </Box>
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>SLA</Typography>
                             <Typography className='text-value'>
-                                51h30
+                                {dataDetail?.bas_limit_time}
                             </Typography>
                         </Box>
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>Deadline</Typography>
                             <Typography className='text-value'>
-                                {convertDateStringToLocal('2025-08-13T09:36:00.000Z')}
+                                {dataDetail?.deadline_date
+                                    ? convertDateStringToLocal(dataDetail?.deadline_date)
+                                    : ''}
                             </Typography>
                         </Box>
                     </Box>
@@ -132,9 +142,11 @@ export default function ViewWork() {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian thực hiện</Typography>
                             <Typography className='text-value'>
-                                {
-                                    convertDateStringToLocal('2025-08-13T09:36:00.000Z') + ' ' + '-' + ' ' + convertDateStringToLocal('2025-12-13T09:36:00.000Z')
-                                }
+                                {convertDateStringToLocal('2025-08-13T09:36:00.000Z') +
+                                    ' ' +
+                                    '-' +
+                                    ' ' +
+                                    convertDateStringToLocal('2025-12-13T09:36:00.000Z')}
                             </Typography>
                         </Box>
                     </Box>
@@ -156,12 +168,16 @@ export default function ViewWork() {
 
                     <Box className='view-info-elm'>
                         <Box className='info-elm'>
-                            <Typography className='text-key'>KPI theo mục tiêu công việc</Typography>
+                            <Typography className='text-key'>
+                                KPI theo mục tiêu công việc
+                            </Typography>
                             <Typography className='text-value'>HCNS</Typography>
                         </Box>
 
                         <Box className='info-elm'>
-                            <Typography className='text-key'>Tiêu chí kết quả cần đạt được</Typography>
+                            <Typography className='text-key'>
+                                Tiêu chí kết quả cần đạt được
+                            </Typography>
                             <Typography className='text-value'>
                                 Xây dựng CNNV của EWH và CTTV
                             </Typography>

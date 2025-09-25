@@ -8,6 +8,7 @@ const initialState = {
         isLoadingCreate: false,
         isLoadingDetail: false,
         isLoadingTree: false,
+        isLoadingClone: false,
     },
     totalData: 0,
     planList: [],
@@ -20,6 +21,7 @@ const initialState = {
     //max
     createPlanData: [],
     treeData: [],
+    cloneData: {},
 };
 const statusDefault = {
     isLoading: false,
@@ -27,6 +29,7 @@ const statusDefault = {
     isLoadingChild: false,
     isLoadingCreate: false,
     isLoadingTree: false,
+    isLoadingClone: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -213,7 +216,6 @@ const reducer = (state = initialState, action) => {
 
         case planListTypes.TREE_LIST_SUCCESS: {
             console.log('TREE_LIST_SUCCESS, ', action.payload.params.DATA);
-
             return {
                 ...state,
                 status: statusDefault,
@@ -226,6 +228,42 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //clone
+        case planListTypes.CLONE_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.CLONE_PLAN_SUCCESS: {
+            console.log('CLONE_PLAN_SUCCESS, ', action.payload.params.DATA);
+            return {
+                ...state,
+                status: statusDefault,
+                cloneData: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.CLONE_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case 'RESET_PLAN': {
+            return {
+                state: initialState,
                 status: statusDefault,
             };
         }

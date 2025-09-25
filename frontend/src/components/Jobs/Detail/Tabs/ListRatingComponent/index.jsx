@@ -13,6 +13,7 @@ import useStyles from './styles';
 import { convertDateStringToLocal } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
 import { useTranslation } from 'react-i18next';
+import icons from '@assets/icon';
 
 function ListRating(props) {
     const userInfo = getUserInfoAruze();
@@ -97,9 +98,8 @@ function ListRating(props) {
                             contentCell={rate?.reviewer.name}
                             iconCell={
                                 rate?.reviewer && rate?.reviewer.avatar
-                                    ? `${
-                                          rate?.reviewer.avatar
-                                      }?login=${getUserLoginForUrl()}&token=${getTokenAzure()}`
+                                    ? `${rate?.reviewer.avatar
+                                    }?login=${getUserLoginForUrl()}&token=${getTokenAzure()}`
                                     : null
                             }
                         />
@@ -123,12 +123,85 @@ function ListRating(props) {
             </>
         );
     };
+    console.log('dataRow', dataRow);
+    console.log('data', data);
+
+    const renderRatingText = (score) => {
+        if (score === 1) {
+            return <p className={classes.boxRatingItemTitleTextRating} style={{
+                color: '#EE0000'
+            }}>Rất kém</p>;
+        } else if (score === 2) {
+            return <p className={classes.boxRatingItemTitleTextRating} style={{
+                color: '#EE0000'
+            }}>Kém</p>;
+        }
+        else if (score === 3) {
+            return <p className={classes.boxRatingItemTitleTextRating} style={{
+                color: '#EE6300'
+            }}>Trung bình</p>;
+        }
+        else if (score === 4) {
+            return <p className={classes.boxRatingItemTitleTextRating} style={{
+                color: '#00CD66'
+            }}>Tốt</p>;
+        }
+        else if (score === 5) {
+            return <p className={classes.boxRatingItemTitleTextRating} style={{
+                color: '#00CD66'
+            }}>Rất tốt</p>;
+        }
+    };
+
+    const renderRatingAttitude = (score) => {
+        if (score === 1) {
+            return {
+                icon: icons.Star1,
+                text: 'Rất không hài lòng'
+            };
+        } else if (score === 2) {
+            return {
+                icon: icons.Star2,
+                text: 'Không hài lòng'
+            };
+        }
+        else if (score === 3) {
+            return {
+                icon: icons.Star3,
+                text: 'Bình thường'
+            };
+        }
+        else if (score === 4) {
+            return {
+                icon: icons.Star4,
+                text: 'Hài lòng'
+            };
+        }
+        else if (score === 5) {
+            return {
+                icon: icons.Star5,
+                text: 'Rất hài lòng'
+            };
+        }
+    };
+
+    const renderRatingQuality = (score) => {
+        const list = [];
+        for(let i = 0; i < 5; i++) {
+            if(i < score) {
+                list.push(<img src={icons.enabledStar} width={28} height={28}/>)
+            } else {
+                list.push(<img src={icons.disabledStar} width={28} height={28}/>)
+            }
+        }
+        return list;
+    }
 
     return (
         <>
             {dataRow && dataRow.length > 0 ? (
                 <div>
-                    <TableConfiguration
+                    {/* <TableConfiguration
                         isLoading={isLoading}
                         hasCheckBox={false}
                         dataTable={dataRow}
@@ -140,7 +213,43 @@ function ListRating(props) {
                             selected: true,
                             totalRecord: data?.total_record,
                         }}
-                    />
+                    /> */}
+                    {
+                        dataRow?.map(rating => {
+                            return rating?.rates?.map(rate => (
+                                <div className={classes.boxRating}>
+                                    <div className={classes.boxRatingName}>
+                                        <div className={classes.boxRatingNameDetail}>
+                                            <p className={classes.boxRatingNameDetailTitle}>{rate?.reviewer?.name}</p>
+                                            <p className={classes.boxRatingNameDetailTime}>
+                                                {convertDateStringToLocal(rate?.rating_datetime)}</p>
+                                        </div>
+                                        <p>{renderRatingText(rate?.rating_progress_score)}</p>
+                                    </div>
+                                    <div className={classes.boxRatingItem}>
+                                        <div className={classes.boxRatingItemTitle}>
+                                            <p className={classes.boxRatingItemTitleText}>Tiến độ</p>
+                                            <p>{renderRatingText(rate?.rating_progress_score)}</p>
+                                        </div>
+                                        <div className={classes.boxRatingItemTitle}>
+                                            <p className={classes.boxRatingItemTitleText}>Thái độ</p>
+                                            <div className={classes.boxRatingItemTitleAttitudeRating}>
+                                                <img src={renderRatingAttitude(rate?.rating_attitude_score)?.icon} width={28} height={28} />
+                                                <p>{renderRatingAttitude(rate?.rating_attitude_score)?.text}</p>
+                                            </div>
+                                            <p>{rate?.rating_attitude_comment}</p>
+                                        </div>
+                                        <div className={classes.boxRatingItemTitle}>
+                                            <p className={classes.boxRatingItemTitleText}>Chất lượng công việc</p>
+                                            <div className={classes.boxRatingItemTitleQualityRating}>
+                                                {renderRatingQuality(rate?.rating_quality_score)}</div>
+                                            <p>{rate?.rating_quality_comment}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))
+                        })
+                    }
                 </div>
             ) : (
                 <div className={classes.noDataBox}>
