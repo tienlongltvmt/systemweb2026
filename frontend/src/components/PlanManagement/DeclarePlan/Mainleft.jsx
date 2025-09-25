@@ -9,14 +9,120 @@ import { useDispatch, useSelector } from 'react-redux';
 import { treeListPlanAction } from '@services/actions/planList';
 
 export default function Mainleft(props) {
-    const { onDropToMonth, isDetail, onToggleMonthItemDetail, rootElement } = props;
+    const initialTree = [
+        {
+            id: 1001,
+            name: 'Quản lý Hoạt động CNTT TĐ',
+            month_items: [
+                {
+                    id: 1,
+                    name: 'Golive hệ sinh thái SUPPER APP EWH',
+                    requests: [
+                        {
+                            id: 1,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 2,
+                            code: 'HS.25.10.20.003',
+                            name_request: 'Mở thầu dự án',
+                            type: 'task',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 3,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Trình duyệt dự án',
+                            type: 'service_desk',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+                {
+                    id: 1032,
+                    name: 'Triển lãm quân sự',
+                    requests: [
+                        {
+                            id: 195,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 203,
+                            code: 'HS.25.10.20.003',
+                            name_request: 'Mở thầu dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 361,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Trình duyệt dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            id: 101,
+            name: 'Quản lý Hoạt động CNTT',
+            month_items: [
+                {
+                    id: 1062,
+                    name: 'Golive hệ sinh thái SUPPER APP EWH',
+                    requests: [
+                        {
+                            id: 194,
+                            code: 'HS.25.10.20.005',
+                            name: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 262,
+                            code: 'HS.25.10.20.003',
+                            name: 'Mở thầu dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 356,
+                            code: 'HS.25.10.20.005',
+                            name: 'Trình duyệt dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+            ],
+        },
+    ];
+
+    const { onDropToMonth, isDetail, onToggleMonthItemDetail, rootElement, onGetDetailWork } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [searchText, setSearchText] = useState('');
-    const treeData = useSelector((state) => state?.planList?.treeData);
+    // const treeData = useSelector((state) => state?.planList?.treeData);
+    const treeData =  initialTree;
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
@@ -65,6 +171,12 @@ export default function Mainleft(props) {
             return next;
         });
     };
+
+    const getDetailWork = (job) => {
+        if (typeof onGetDetailWork === 'function') {
+            onGetDetailWork(job);
+        }
+    }
 
     return (
         <Box className='main-left rounded'>
@@ -158,6 +270,7 @@ export default function Mainleft(props) {
                                                         e.preventDefault();
                                                         e.target.style.opacity = '1';
                                                     }}
+                                                    onClick={() => getDetailWork(job)}
                                                 >
                                                     <img src={getIconByType(job?.type)} alt={job?.type || '#'} />
                                                     <Typography className='grand-child-title'>

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import MainLayout from '@commons/MainLayout';
 import FilterPlan from './FilterPlan';
 import ActionsComponent from './ActionsComponent';
@@ -14,7 +14,7 @@ import {
     getDetailPlanAction,
     getPlanListAction,
 } from '@services/actions/planList';
-import { LoadingHelper } from '@helpers/index';
+import  {LoadingHelper}  from '@helpers/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
@@ -23,6 +23,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
+import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -165,8 +166,25 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
+    // Ref để đo chiều cao footer thực tế
+    const footerRef = useRef(null);
+
+    // Sử dụng custom hook để tính toán chiều cao linh động cho table
+    const dynamicTableHeight = useDynamicTableHeight({
+        headerHeight: 100, // Chiều cao header của MainLayout
+        filterHeight: 130, // Chiều cao của Filter
+        actionHeight: 60, // Chiều cao của Action
+        paginationHeight: 52, // Chiều cao của CustomizePagination
+        footerHeight: 100, // Fallback height nếu không đo được
+        showFooter: true, // MainLayout có showFooter={true}
+        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
+        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
+        minHeight: 200, // Chiều cao tối thiểu
+        // maxHeight: null,     // Không giới hạn chiều cao tối đa
+    });
+
     return (
-        <MainLayout showFooter>
+        <MainLayout showFooter footerRef={footerRef}>
             <LoadingHelper
                 openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
             />
@@ -196,7 +214,7 @@ export default function PlanList() {
                 checkboxCellWidth='56px'
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                height={420}
+                height={dynamicTableHeight}
                 styleScrollX={{
                     overflowX: 'auto',
                     overflowY: 'auto',

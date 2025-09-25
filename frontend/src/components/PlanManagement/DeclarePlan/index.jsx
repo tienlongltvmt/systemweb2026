@@ -9,9 +9,9 @@ import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
-import ViewDetail from './ViewDetail';
-import { useLocation } from 'react-router-dom';
 import FormAddWork from './FormAddWork';
+
+import { useLocation } from 'react-router-dom';
 import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
@@ -19,8 +19,12 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
-import { getObjectiveMonthItemDetail } from '@services/actions/planList';
+import {
+    getObjectiveMonthItemDetail
+} from '@services/actions/planList';
+
 import { PATH_ROUTE } from '@constants/pathRoute';
+
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -173,6 +177,24 @@ export default function DeclarePlan() {
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(null);
+    const [isRightOpen, setIsRightOpen] = useState(
+        componentType !== COMPONENT_TYPE.VIEW_DETAIL
+    );
+    const [informationWork, setInformationWork] = useState(null);
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Xem chi tiết' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [dispatch]);
 
     useEffect(() => {
         dispatch(
@@ -316,7 +338,6 @@ export default function DeclarePlan() {
     // Toggle month item detail (expand) -> place to call API detail
     const handleToggleMonthItemDetail = (monthItem) => {
         const itemId = monthItem?.id;
-        if (!itemId) return;
         const params = {
             login: userInfo?.login,
             params: {
@@ -324,7 +345,19 @@ export default function DeclarePlan() {
             },
         };
         dispatch(getObjectiveMonthItemDetail(params));
+        if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
+            setIsRightOpen(true);
+        }
     };
+
+    const handleGetDetailWork = async (work) => {
+        console.log('work', work)
+       
+        // if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
+        //     setIsRightOpen(true);
+        // }
+        // TODO: set lại mode để hiển thị nội dung chi tiết công việc
+    }
 
     return (
         <MainLayout>
@@ -337,16 +370,28 @@ export default function DeclarePlan() {
                 />
 
                 <Box className='wrap-rounded rounded'>
-                    <Box className='wrap-drag-drop'>
+                    <Box
+                        className='wrap-drag-drop'
+                        style={{ gap: (componentType !== COMPONENT_TYPE.VIEW_DETAIL || isRightOpen) ? 12 : 0 }}
+                    >
                         <Mainleft
                             componentType={componentType}
                             rootElement={rootElement}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
+                            onGetDetailWork={handleGetDetailWork}
                         />
 
-                        <Box className='main-right rounded'>
+                        <Box
+                            className='main-right rounded'
+                            style={{
+                                width: (componentType !== COMPONENT_TYPE.VIEW_DETAIL || isRightOpen) ? '603px' : '0px',
+                                opacity: (componentType !== COMPONENT_TYPE.VIEW_DETAIL || isRightOpen) ? 1 : 0,
+                                pointerEvents: (componentType !== COMPONENT_TYPE.VIEW_DETAIL || isRightOpen) ? 'auto' : 'none',
+                                padding: (componentType !== COMPONENT_TYPE.VIEW_DETAIL || isRightOpen) ? '18px 18px 18px 16px' : '0px',
+                            }}
+                        >
                             {
                                 // Khai báo kế hoạch
                                 componentType === COMPONENT_TYPE.CREATE &&
@@ -382,12 +427,7 @@ export default function DeclarePlan() {
 
                             {
                                 // Xem công việc
-                                componentType === COMPONENT_TYPE.VIEW_WORK && <ViewWork />
-                            }
-
-                            {
-                                // Xem chi tiết
-                                componentType === COMPONENT_TYPE.VIEW_DETAIL && <ViewDetail />
+                                componentType === COMPONENT_TYPE.VIEW_WORK && <ViewWork dataDetail={informationWork} />
                             }
                         </Box>
                     </Box>

@@ -255,6 +255,7 @@ const CustomizedGroupTable = (props) => {
                         dataSource={dataSource}
                         columnRefs={columnRefs}
                         onClickResizeColumn={onClickResizeColumn}
+                        showExpandCollapse={showExpandCollapse}
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
@@ -288,15 +289,24 @@ const CustomizedGroupTable = (props) => {
                                             >
                                                 {showExpandCollapse && (
                                                     <TableCell>
-                                                        {isOpen ? (
-                                                            <ExpandLessIcon
-                                                                fontSize="24"
-                                                                onClick={() => handleToggle(row)}
-                                                            />
+                                                        {isChildren ? (
+                                                            isOpen ? (
+                                                                <ExpandLessIcon
+                                                                    fontSize="24"
+                                                                    onClick={() => handleToggle(row)}
+                                                                    style={{ cursor: 'pointer' }}
+                                                                />
+                                                            ) : (
+                                                                <ExpandMoreIcon
+                                                                    fontSize="24"
+                                                                    onClick={() => handleToggle(row)}
+                                                                    style={{ cursor: 'pointer' }}
+                                                                />
+                                                            )
                                                         ) : (
                                                             <ExpandMoreIcon
                                                                 fontSize="24"
-                                                                onClick={() => handleToggle(row)}
+                                                                style={{ cursor: 'default', opacity: 0.3 }}
                                                             />
                                                         )}
                                                     </TableCell>
