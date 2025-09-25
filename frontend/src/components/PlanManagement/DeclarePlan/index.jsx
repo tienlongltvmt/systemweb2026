@@ -20,7 +20,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-    getObjectiveMonthItemDetail, getObjectiveWorkItemDetail
+    getObjectiveMonthItemDetail
 } from '@services/actions/planList';
 
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -351,12 +351,8 @@ export default function DeclarePlan() {
     };
 
     const handleGetDetailWork = async (work) => {
-        const workId = work?.id;
-        const params = {
-            login: userInfo?.login,
-            id: +workId
-        };
-        dispatch(getObjectiveWorkItemDetail(params));
+        console.log('work', work)
+       
         // if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
         //     setIsRightOpen(true);
         // }

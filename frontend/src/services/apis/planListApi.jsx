@@ -9,7 +9,6 @@ import {
     API_ADD_PLAN,
     API_TREE_LIST_PLAN,
     API_CLONE_PLAN,
-    API_GET_OBJECTIVE_WORK_DETAIL
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -37,10 +36,6 @@ export const deletePlanApi = (data) => {
 // Chi tiết mục tiêu trong tháng
 export const fetchObjectiveMonthItemDetail = (data) => {
     return axiosBodyToAPI('POST', API_GET_OBJECTIVE_MONTH_ITEM_DETAIL, data);
-};
-// Chi tiết công việc
-export const fetchObjectiveWorkDetail = (data) => {
-    return axiosBodyToAPI('POST', API_GET_OBJECTIVE_WORK_DETAIL, data);
 };
 //DELETE plan
 export const addPlanApi = (data) => {

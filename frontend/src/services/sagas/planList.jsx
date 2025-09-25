@@ -11,8 +11,6 @@ import {
     getDetailPlanActionFailed,
     getObjectiveMonthItemDetailSuccess,
     getObjectiveMonthItemDetailFailed,
-    getObjectiveWorkItemDetailSuccess,
-    getObjectiveWorkItemDetailFailed,
     addPlanActionSuccess,
     addPlanActionFailed,
     treeListPlanActionSuccess,
@@ -27,7 +25,6 @@ import {
     getDetailPlanApi,
     deletePlanApi,
     fetchObjectiveMonthItemDetail,
-    fetchObjectiveWorkDetail,
     addPlanApi,
     treeListPlanApi,
     clonePlanApi,
@@ -190,25 +187,6 @@ function* actionGetObjectiveMonthItemDetail(action) {
     }
 }
 
-// Chi tiết công việc
-function* actionGetObjectiveWorkDetail(action) {
-    try {
-        const { params } = action.payload;
-        const response = yield call(fetchObjectiveWorkDetail, params);
-        const { status, data } = response;
-        if (status === 200) {
-            if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getObjectiveWorkItemDetailSuccess(data.result));
-            } else {
-                yield put(getObjectiveWorkItemDetailFailed(data.result));
-                yield put(fetchError(data.result));
-            }
-        }
-    } catch (error) {
-        yield put(fetchError(error));
-    }
-}
-
 function* actionAddPlanSaga(action) {
     try {
         const { params, callback } = action.payload.params;
@@ -283,5 +261,4 @@ export function* watchPlanList() {
     yield takeLatest(GET_OBJECTIVE_MONTH_ITEM_DETAIL, actionGetObjectiveMonthItemDetail);
     yield takeLatest(ADD_PLAN, actionAddPlanSaga);
     yield takeLatest(CLONE_PLAN, actionClonePlanSaga);
-    yield takeLatest(CLONE_PLAN, actionGetObjectiveWorkDetail);
 }
