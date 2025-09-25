@@ -13,3 +13,17 @@ class KpiPlanMonthItemTargetKPI(models.Model):
     kpi_id = fields.Many2one('kpi.masterdata.kpi', 'KPI', related='kpi_criteria_id.kpi_id')
     kpi_criteria_id = fields.Many2one('kpi.masterdata.kpi.criteria',
                                       'Tiêu chí KPI')
+
+    def get_detail(self):
+        return {
+            'kpi_id': {
+                'id': self.kpi_id.id or 0,
+                'name': self.kpi_id.kpi_name or '',
+                'code': self.kpi_id.kpi_code or '',
+            },
+            'kpi_criteria_id': {
+                'id': self.kpi_criteria_id.id or 0,
+                'name': self.kpi_criteria_id.kpi_criteria_code or '',
+                'code': self.kpi_criteria_id.kpi_criteria_name or '',
+            }
+        }
