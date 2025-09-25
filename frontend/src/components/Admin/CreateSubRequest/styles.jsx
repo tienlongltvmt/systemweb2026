@@ -31,13 +31,14 @@ export default makeStyles((theme) => ({
         justifyContent:'space-between',
     },
     heading: {
-        fontWeight: 600,
-        color: "#000000",
-        fontSize:16
+      fontWeight: 600,
+      color: '#151515',
+      fontSize: 24,
+      lineHeight: '1.5',
     },
     boxFirst: {
-      
-    },
+      marginTop: '16px',
+  },
     listBoxFirst: {
     },
     boxSecond: {
@@ -46,6 +47,10 @@ export default makeStyles((theme) => ({
     boxMargin: {
         padding: 4
     },
+    headerBox1: {
+      display: 'flex',
+      marginBottom: '24px'
+  },
     fieldsetCustom: {
         border: '1px solid #CCCCCC',
         borderRadius: 20,
@@ -90,13 +95,13 @@ export default makeStyles((theme) => ({
     iconClose: {
         marginLeft: 20
     },
-    checkedCustom: {
-        '& .MuiTypography-body1': {
-            fontSize: 14,
-            fontWeight: 400,
-            color: '#000000',
-        },
-    },
+    // checkedCustom: {
+    //     '& .MuiTypography-body1': {
+    //         fontSize: 14,
+    //         fontWeight: 400,
+    //         color: '#000000',
+    //     },
+    // },
     contentInput: {
         width: '100%',
         marginTop: -10
@@ -156,8 +161,8 @@ export default makeStyles((theme) => ({
     },
     footer: {
         zIndex:100,
-        position: "fixed",
-        width: "100%",
+        position: 'fixed',
+        width: '100%',
         bottom: 0,
         left: 0,
         padding: '18px 16px',
@@ -195,7 +200,7 @@ export default makeStyles((theme) => ({
     },
     filedAttributes:{
         display:'flex',
-        width:"100%",
+        width:'100%',
     },
     listInfomationAttributes:{
         display: 'flex',
@@ -208,14 +213,14 @@ export default makeStyles((theme) => ({
         justifyContent:'flex-end',
         gap:8,
         color: '#000000',
-        "& .MuiButtonBase-root ":{
+        '& .MuiButtonBase-root ':{
             padding:0
         },
-        "& .MuiIconButton-label":{
-            "& input":{
+        '& .MuiIconButton-label':{
+            '& input':{
                 padding:0
             },
-            "& svg":{
+            '& svg':{
                 width:20,
                 height:20
             }
@@ -226,17 +231,17 @@ export default makeStyles((theme) => ({
             display: 'flex',
             alignItems: 'center',
             borderRadius: 10,
-            background: "#FFFFFF",
-            border: "1px solid #D8D8D8",
+            background: '#FFFFFF',
+            border: '1px solid #D8D8D8',
             height:36,
-            "& .MuiInputBase-root":{
+            '& .MuiInputBase-root':{
                 height:36,
             },
-            "&::placeholder":{
+            '&::placeholder':{
                 fontWeight: 400,
                 fontSize: 14,
-                lineHeight: "16px",
-                color: "#646464",
+                lineHeight: '16px',
+                color: '#646464',
             }
         }
     },
@@ -254,4 +259,61 @@ export default makeStyles((theme) => ({
             }
         },
     },
+    columnItemChild: {
+      background: '#FFFFFF',
+      padding: '12px',
+      borderRadius: '16px',
+    },
+    columnItem: {
+      background: '#F8F8F8',
+      padding: '16px',
+      marginBottom: '12px',
+      marginTop: '12px',
+      borderRadius: '16px',
+      fontSize: 16,
+      fontWeight: 600,
+      lineHeight: '24px',
+    },
+    checkedCustom: {
+      '& .MuiTypography-body1': {
+          fontSize: 16,
+          fontWeight: 600,
+          lineHeight: '24px',
+          color: '#151515',
+      },
+    },
+    title: {
+      lineHeight: '24px !important',
+      fontSize: '20px !important',
+      fontWeight: 600,
+      color: 'rgb(21, 21, 21)',
+      cursor: 'pointer',
+  },
+  title_1: {
+      lineHeight: '150%',
+      fontSize: '16px !important',
+      fontWeight: 500,
+      color: '#151515',
+      marginTop: 21
+      // cursor: 'pointer',
+  },
+  Button: {
+    minWidth: 107,
+    height: 40,
+    borderRadius: '8px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '14px',
+    lineHeight: '150%',
+    padding: '12px 20px 12px 12px',
+    fontWeight: 400,
+    letterSpacing: '0px',
+    boxShadow: 'unset',
+  },
+  group: {
+    gap: '12px',
+    display: 'flex',
+    marginTop: '10px',
+  },
 }));

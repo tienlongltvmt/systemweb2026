@@ -194,11 +194,9 @@ function Detail(props) {
             org_level: 4,
             type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
         };
-        if(params?.required) {
             payload.params = {
                 request_password: enterPassword?.value
             };
-        }
         const res = await apiGetDetailRequestV2(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
