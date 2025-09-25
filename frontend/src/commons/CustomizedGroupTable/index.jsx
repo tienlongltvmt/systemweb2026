@@ -286,7 +286,7 @@ const CustomizedGroupTable = (props) => {
                                                     [classes.evenRow]: showIsEven && !isEven,
                                                 }, isOpen ? 'open' : '')}
                                             >
-                                                {isHasChildren && showExpandCollapse && (
+                                                {showExpandCollapse && (
                                                     <TableCell>
                                                         {isOpen ? (
                                                             <ExpandLessIcon

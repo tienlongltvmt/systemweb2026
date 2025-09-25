@@ -196,6 +196,20 @@ export default function DeclarePlan() {
         };
     }, [dispatch]);
 
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Xem chi tiết' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [dispatch]);
+
     const removeFromMonth = (tree, monthId, requestId) => {
         return tree.map((cat) => ({
             ...cat,
