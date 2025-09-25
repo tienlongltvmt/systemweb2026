@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Typography } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
@@ -9,17 +9,60 @@ import { TextFieldDefault } from '@helpers/index';
 
 import { icons } from '@assets/index';
 import BoxStatusWork from '@helpers/BoxStatusWork';
+import { useSelector } from 'react-redux';
+import { COMPONENT_TYPE } from '../constant';
+import { toSystemDateStringFromMoment } from '../helper';
 
 export default function Header(props) {
-    const { title, isDetail = false, status } = props;
+    const { title, isDetail = false, status, componentType } = props;
+    const cloneData = useSelector((state) => state?.planList?.cloneData);
+    const detailData = useSelector((state) => state?.planList?.detailData);
+    console.log('cloneData, ', cloneData);
 
     const {
         formState: { errors },
         control,
+        setValue,
+        getValues,
         clearErrors,
     } = useForm({
         resolver: yupResolver(),
     });
+
+    const [localCloneData, setLocalCloneData] = useState(null);
+
+    // Khi cloneData có giá trị => lưu vào localCloneData
+    useEffect(() => {
+        if (cloneData || detailData) {
+            // || targetObjectCaseAdd || dataTargetSubmenu
+            if (componentType === COMPONENT_TYPE.COPPY) {
+                setLocalCloneData(cloneData);
+                setValue(
+                    'planning',
+                    toSystemDateStringFromMoment(cloneData?.create_date) || new Date()
+                );
+                setValue('oldVersion', cloneData?.version);
+                setValue('cloneVersion', cloneData.old_version_id.version);
+            }
+            if ([COMPONENT_TYPE.VIEW_DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
+                setLocalCloneData(detailData);
+                setValue(
+                    'planning',
+                    toSystemDateStringFromMoment(detailData?.create_date) || new Date()
+                );
+                setValue('oldVersion', cloneData?.version);
+            }
+            if (componentType === COMPONENT_TYPE.CREATE) {
+                // setLocalCloneData(targetObjectCaseAdd);
+            }
+            if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+                // setLocalCloneData(dataTargetSubmenu);
+            }
+        }
+    }, [cloneData, detailData]); //targetObjectCaseAdd, dataTargetSubmenu
+
+    // create_date
+    console.log('localCloneData, ', localCloneData);
 
     return (
         <Box className='header-area'>
@@ -41,9 +84,9 @@ export default function Header(props) {
                         placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
-                        defaultValue={''}
                         onlyMonthPicker
                         isShowIcon={true}
+                        minDate={new Date()}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
                             borderRadius: '8px',
@@ -54,12 +97,14 @@ export default function Header(props) {
                             color: '#151515',
                             lineHeight: 1.5,
                         }}
+                        value={getValues('planning')}
                     />
 
                     <TextFieldDefault
                         title='Version đã sao chép'
                         control={control}
-                        name='oldVersion'
+                        name='cloneVersion'
+                        value={getValues('cloneVersion')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -72,15 +117,16 @@ export default function Header(props) {
                             padding: '1px 12px',
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
-                        error={''}
-                        value={''}
                         disabled
                     />
 
+                    {console.log('localCloneData?.version,. ', localCloneData?.version)}
+
                     <TextFieldDefault
-                        title='Mã version'
+                        title='Mã version 11'
                         control={control}
                         name='oldVersion'
+                        value={getValues('oldVersion')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -94,8 +140,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         error={''}
-                        value={''}
-                        disabled
+                        // disabled
                     />
                 </Box>
 

@@ -29,14 +29,15 @@ export default function DeclarePlan() {
     const objectiveMonthItemDetail = useSelector(
         (state) => state?.planList?.objectiveMonthItemDetail
     );
-    console.log('objectiveMonthItemDetail >', objectiveMonthItemDetail);
+    const detailData = useSelector((state) => state?.planList?.detailData);
 
-    // const { componentType = COMPONENT_TYPE.DETAIL, planId = 1 } = location?.state;
+    // console.log('objectiveMonthItemDetail >', objectiveMonthItemDetail);
+
     const location = useLocation();
     const componentType = location?.state?.componentType || COMPONENT_TYPE.DETAIL;
     const rootElement = location?.state?.rootElement || 1;
-    console.log('componentType, ', componentType);
-    console.log('rootElement, ', rootElement);
+    // console.log('componentType, ', componentType);
+    // console.log('rootElement, ', rootElement);
 
     const initialTree = [
         {

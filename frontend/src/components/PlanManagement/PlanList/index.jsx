@@ -23,6 +23,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
+import { getYearMonthFromPlanning } from '../helper';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -80,18 +81,6 @@ export default function PlanList() {
     };
 
     // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
-    const getYearMonthFromPlanning = (planning) => {
-        if (planning instanceof Date && !isNaN(planning)) {
-            return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
-        }
-        const str = String(planning || '').trim();
-        if (str.includes('/')) {
-            const [m, y] = str.split('/').map((x) => Number(x));
-            if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
-        }
-        const now = new Date();
-        return { year: now.getFullYear(), month: now.getMonth() + 1 };
-    };
 
     // -------- Search --------
     const handleSearch = useCallback(() => {
