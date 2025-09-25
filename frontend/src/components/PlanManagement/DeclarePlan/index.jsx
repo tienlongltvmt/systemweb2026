@@ -9,12 +9,8 @@ import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
-<<<<<<< HEAD
 import FormAddWork from './FormAddWork';
 
-=======
-import ViewDetail from './ViewDetail';
->>>>>>> c1f305737049a97303ef8f3be194f413637bebe2
 import { useLocation } from 'react-router-dom';
 import FormAddWork from './FormAddWork';
 import { COMPONENT_TYPE } from '../constant';
@@ -24,7 +20,6 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
-<<<<<<< HEAD
 import {
     getObjectiveMonthItemDetail,
 } from '@services/actions/planList';
@@ -34,10 +29,6 @@ import {
 import { toastFail } from '@commons/utils';
 import { useTranslation } from 'react-i18next';
 
-=======
-import { getObjectiveMonthItemDetail } from '@services/actions/planList';
-import { PATH_ROUTE } from '@constants/pathRoute';
->>>>>>> c1f305737049a97303ef8f3be194f413637bebe2
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -350,7 +341,6 @@ export default function DeclarePlan() {
             setIsRightOpen(true);
         }
     };
-<<<<<<< HEAD
 
     const handleGetDetailWork = async (work) => {
         try {
@@ -382,8 +372,6 @@ export default function DeclarePlan() {
     };
 
     console.log('xx, ', findBoxId(rootElement?.state));
-=======
->>>>>>> c1f305737049a97303ef8f3be194f413637bebe2
 
     return (
         <MainLayout>
