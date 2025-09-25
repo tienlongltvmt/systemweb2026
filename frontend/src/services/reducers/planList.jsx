@@ -17,6 +17,7 @@ const initialState = {
     file: null,
     detailData: null,
     objectiveMonthItemDetail: {},
+    objectiveWorkDetail: {},
 
     //max
     createPlanData: [],
@@ -178,6 +179,34 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.GET_OBJECTIVE_MONTH_ITEM_DETAIL_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        // chi tiết công việc
+        case planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: true,
+                },
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                objectiveWorkDetail: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,

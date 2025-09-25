@@ -119,6 +119,26 @@ export const getObjectiveMonthItemDetailFailed = (error) => ({
     },
 });
 
+// Chi tiết công việc
+export const getObjectiveWorkItemDetail = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveWorkItemDetailSuccess = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveWorkItemDetailFailed = (error) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
 export const addPlanAction = (params) => ({
     type: planListTypes.ADD_PLAN,
     payload: {

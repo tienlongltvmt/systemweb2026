@@ -12,7 +12,6 @@ import ViewWork from './ViewWork';
 import FormAddWork from './FormAddWork';
 
 import { useLocation } from 'react-router-dom';
-import FormAddWork from './FormAddWork';
 import { COMPONENT_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
@@ -21,19 +20,15 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-    getObjectiveMonthItemDetail,
+    getObjectiveMonthItemDetail, getObjectiveWorkItemDetail
 } from '@services/actions/planList';
-import {
-    apiGetDetailRequestV2
-} from '@services/apis/work';
-import { toastFail } from '@commons/utils';
-import { useTranslation } from 'react-i18next';
+
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
-    const { t } = useTranslation();
 
     const objectiveMonthItemDetail = useSelector(
         (state) => state?.planList?.objectiveMonthItemDetail
@@ -329,7 +324,6 @@ export default function DeclarePlan() {
     // Toggle month item detail (expand) -> place to call API detail
     const handleToggleMonthItemDetail = (monthItem) => {
         const itemId = monthItem?.id;
-        if (!itemId) return;
         const params = {
             login: userInfo?.login,
             params: {
@@ -343,35 +337,17 @@ export default function DeclarePlan() {
     };
 
     const handleGetDetailWork = async (work) => {
-        try {
-            const payload = {
-                login: userInfo?.login,
-                id: 685418,
-            };
-            const res = await apiGetDetailRequestV2(payload);
-            if (res?.data?.result?.RESULT === 'SUCCESS') {
-                const data = res?.data?.result?.DATA?.DATA;
-                console.log('get detail work success', data);
-                setInformationWork(data);
-                if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
-                    setIsRightOpen(true);
-                }
-            } else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
-                );
-            }
-        } catch (err) {
-            console.log('get detail work error', err);
-        }
+        const workId = work?.id;
+        const params = {
+            login: userInfo?.login,
+            id: +workId
+        };
+        dispatch(getObjectiveWorkItemDetail(params));
+        // if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
+        //     setIsRightOpen(true);
+        // }
+        // TODO: set lại mode để hiển thị nội dung chi tiết công việc
     }
-    const findBoxId = (key) => {
-        const boxes = statusTarget.find((item) => item.code === key);
-        return `${boxes?.value}`;
-    };
-
-    console.log('xx, ', findBoxId(rootElement?.state));
 
     return (
         <MainLayout>
