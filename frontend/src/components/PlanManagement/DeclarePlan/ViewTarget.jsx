@@ -7,7 +7,7 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import { convertDateStringToLocal } from '@constants/shared';
 
 export default function ViewTarget(props) {
-    const { onAddWork, dataDetail } = props;
+    const { onAddWork, dataDetail, isReadOnly } = props;
     return (
         <Box className='view-target'>
             <Typography
@@ -71,6 +71,7 @@ export default function ViewTarget(props) {
                         }}
                         title='Thêm công việc'
                         className='btn-add-work'
+                        disabled={isReadOnly}
                         onClick={() => onAddWork && onAddWork()}
                     />
                 </Box>

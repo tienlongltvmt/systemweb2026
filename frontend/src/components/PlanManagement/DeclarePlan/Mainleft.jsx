@@ -9,7 +9,112 @@ import { useDispatch, useSelector } from 'react-redux';
 import { treeListPlanAction } from '@services/actions/planList';
 
 export default function Mainleft(props) {
-    const { onDropToMonth, isDetail, onToggleMonthItemDetail, rootElement } = props;
+    const initialTree = [
+        {
+            id: 1001,
+            name: 'Quản lý Hoạt động CNTT TĐ',
+            month_items: [
+                {
+                    id: 1,
+                    name: 'Golive hệ sinh thái SUPPER APP EWH',
+                    requests: [
+                        {
+                            id: 1,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 2,
+                            code: 'HS.25.10.20.003',
+                            name_request: 'Mở thầu dự án',
+                            type: 'task',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 3,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Trình duyệt dự án',
+                            type: 'service_desk',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+                {
+                    id: 1032,
+                    name: 'Triển lãm quân sự',
+                    requests: [
+                        {
+                            id: 195,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 203,
+                            code: 'HS.25.10.20.003',
+                            name_request: 'Mở thầu dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 361,
+                            code: 'HS.25.10.20.005',
+                            name_request: 'Trình duyệt dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            id: 101,
+            name: 'Quản lý Hoạt động CNTT',
+            month_items: [
+                {
+                    id: 1062,
+                    name: 'Golive hệ sinh thái SUPPER APP EWH',
+                    requests: [
+                        {
+                            id: 194,
+                            code: 'HS.25.10.20.005',
+                            name: 'Triển khai giai đoạn 1 của dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 262,
+                            code: 'HS.25.10.20.003',
+                            name: 'Mở thầu dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                        {
+                            id: 356,
+                            code: 'HS.25.10.20.005',
+                            name: 'Trình duyệt dự án',
+                            type: 'cms',
+                            execution_start_date: '2025-09-22',
+                            execution_end_date: '2025-09-22',
+                        },
+                    ],
+                },
+            ],
+        },
+    ];
+
+    const { onDropToMonth, isDetail, onToggleMonthItemDetail, id = 0, onGetDetailWork } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
@@ -17,6 +122,10 @@ export default function Mainleft(props) {
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [searchText, setSearchText] = useState('');
     const treeData = useSelector((state) => state?.planList?.treeData);
+    console.log('treeData, ', treeData);
+    console.log('id, ', id);
+
+    // const treeData =  initialTree;
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
@@ -37,7 +146,7 @@ export default function Mainleft(props) {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    objective_month_main_id: rootElement?.id,
+                    objective_month_main_id: Number(id),
                     keyword: val || '',
                 },
             },
@@ -66,6 +175,12 @@ export default function Mainleft(props) {
         });
     };
 
+    const getDetailWork = (job) => {
+        if (typeof onGetDetailWork === 'function') {
+            onGetDetailWork(job);
+        }
+    };
+
     return (
         <Box className='main-left rounded'>
             <Box style={{ marginBottom: 12 }}>
@@ -87,18 +202,31 @@ export default function Mainleft(props) {
             >
                 {treeData?.map((item) => (
                     <Box className='parent-item' key={item.id}>
-                        <Typography className='title flex-title' onClick={() => toggleCategory(item)}>
+                        <Typography
+                            className='title flex-title'
+                            onClick={() => toggleCategory(item)}
+                        >
                             {expandedCategories.includes(item.id) ? (
-                                <img src={icons?.ArrowDownBlack} className='arrow-icon' alt="arrow down" />
+                                <img
+                                    src={icons?.ArrowDownBlack}
+                                    className='arrow-icon'
+                                    alt='arrow down'
+                                />
                             ) : (
-                                <img src={icons?.altArrowRight} className='arrow-icon' alt="arrow right" />
+                                <img
+                                    src={icons?.altArrowRight}
+                                    className='arrow-icon'
+                                    alt='arrow right'
+                                />
                             )}
                             {item.name}
                         </Typography>
 
                         <Collapse in={expandedCategories.includes(item.id)} className='child-list'>
                             {item?.month_items?.map((child) => {
-                                const requests = Array.isArray(child?.requests) ? child.requests : [];
+                                const requests = Array.isArray(child?.requests)
+                                    ? child.requests
+                                    : [];
                                 const isOpen = expandedMonthItems.includes(child.id);
                                 return (
                                     <Box
@@ -108,7 +236,10 @@ export default function Mainleft(props) {
                                         onTouchStart={(e) => e.preventDefault()}
                                         onTouchMove={(e) => e.preventDefault()}
                                     >
-                                        <Typography className='child-item flex-title' onClick={() => toggleMonthItem(child)}>
+                                        <Typography
+                                            className='child-item flex-title'
+                                            onClick={() => toggleMonthItem(child)}
+                                        >
                                             {isOpen ? (
                                                 <img
                                                     src={icons?.ArrowDownBlack}
@@ -148,7 +279,10 @@ export default function Mainleft(props) {
                                                             request: job,
                                                             monthId: child.id,
                                                         });
-                                                        e.target.setAttribute('data-drag', dragData);
+                                                        e.target.setAttribute(
+                                                            'data-drag',
+                                                            dragData
+                                                        );
                                                         e.target.style.opacity = '0.5';
                                                     }}
                                                     onTouchMove={(e) => {
@@ -158,10 +292,16 @@ export default function Mainleft(props) {
                                                         e.preventDefault();
                                                         e.target.style.opacity = '1';
                                                     }}
+                                                    onClick={() => getDetailWork(job)}
                                                 >
-                                                    <img src={getIconByType(job?.type)} alt={job?.type || '#'} />
+                                                    <img
+                                                        src={getIconByType(job?.type)}
+                                                        alt={job?.type || '#'}
+                                                    />
                                                     <Typography className='grand-child-title'>
-                                                        <span className='txt-code'>{job?.code}</span>
+                                                        <span className='txt-code'>
+                                                            {job?.code}
+                                                        </span>
                                                         <span className='dot'></span>
                                                         <span>{job?.name_request}</span>
                                                     </Typography>

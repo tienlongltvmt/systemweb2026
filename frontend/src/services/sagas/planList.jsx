@@ -17,6 +17,10 @@ import {
     treeListPlanActionFailed,
     clonePlanActionFailed,
     clonePlanActionSuccess,
+    kpiListPlanActionSuccess,
+    kpiListPlanActionFailed,
+    kpiFollowActionSuccess,
+    kpiFollowActionFailed,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -28,6 +32,8 @@ import {
     addPlanApi,
     treeListPlanApi,
     clonePlanApi,
+    getKpiListPlanApi,
+    getKpiFollowApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -39,6 +45,8 @@ import {
     ADD_PLAN,
     TREE_LIST_PLAN,
     CLONE_PLAN,
+    KPI_LIST_PLAN,
+    KPI_FOLLOW,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -252,6 +260,50 @@ function* actionClonePlanSaga(action) {
     }
 }
 
+//kpi
+function* actionKpiListPlanSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getKpiListPlanApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(kpiListPlanActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(kpiListPlanActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//kpi follow
+function* actionKpiFollowSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getKpiFollowApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(kpiFollowActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(kpiFollowActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -261,4 +313,7 @@ export function* watchPlanList() {
     yield takeLatest(GET_OBJECTIVE_MONTH_ITEM_DETAIL, actionGetObjectiveMonthItemDetail);
     yield takeLatest(ADD_PLAN, actionAddPlanSaga);
     yield takeLatest(CLONE_PLAN, actionClonePlanSaga);
+    yield takeLatest(TREE_LIST_PLAN, actionTreeListPlanSaga);
+    yield takeLatest(KPI_LIST_PLAN, actionKpiListPlanSaga);
+    yield takeLatest(KPI_FOLLOW, actionKpiFollowSaga);
 }

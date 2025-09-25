@@ -1,12 +1,13 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Box, Button } from '@material-ui/core';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import { getUserInfoAruze } from '@commons/storage';
 import CommonDialog from '@newCommon/Dialog';
 import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
+import { useDispatch } from 'react-redux';
+import { kpiFollowAction } from '@services/actions/planList';
 
 export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
     console.log('selectedItem', selectedItem);
@@ -21,12 +22,14 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
         defaultValues: {
             kip: selectedItem?.request?.kip || '',
             result: selectedItem?.request?.required_outcome || '',
-        }
+        },
     });
 
     // Watch form values để lấy giá trị hiện tại
     const kipValue = watch('kip');
     const resultValue = watch('result');
+    const userInfo = getUserInfoAruze();
+    const dispatch = useDispatch();
 
     // Fake data cho KPI và Result
     const kpiOptions = [
@@ -45,6 +48,44 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
         { value: 'result5', label: 'Kết quả - Đáp ứng deadline' },
     ];
 
+    useEffect(() => {
+        onLoadDataKpi();
+    }, []);
+
+    const onLoadDataKpi = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                filter_conditions: {
+                    // "kpi_category_id": 4,
+                    // "valid_from": "2025-08-25",
+                    // "valid_to": "2025-08-26",
+                    // "kpi_unit_id": 3,
+                    // "active": false,
+                    keyword: '',
+                },
+            },
+        };
+        dispatch(kpiFollowAction(params));
+    };
+
+    const onLoadKipFollow = (kpi_id) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                filter_conditions: {
+                    kpi_id,
+                    keyword: '',
+                },
+            },
+        };
+        dispatch(kpiFollowAction(params));
+    };
+
     const handleSaveClick = () => {
         const formData = {
             monthlyGoals: selectedItem?.nameMonthItems || '',
@@ -53,7 +94,7 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
             result: resultValue || '',
             monthId: selectedItem?.monthId || '',
             requestId: selectedItem?.request?.id || '',
-            selectedItem: selectedItem
+            selectedItem: selectedItem,
         };
         onSave && onSave(formData);
     };

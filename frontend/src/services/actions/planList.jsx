@@ -180,3 +180,45 @@ export const clonePlanActionFailed = (error) => ({
         error,
     },
 });
+
+//KPI
+export const kpiListPlanAction = (params) => ({
+    type: planListTypes.KPI_LIST_PLAN,
+    payload: {
+        params,
+    },
+});
+
+export const kpiListPlanActionSuccess = (params) => ({
+    type: planListTypes.KPI_LIST_PLAN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const kpiListPlanActionFailed = (error) => ({
+    type: planListTypes.KPI_LIST_PLAN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//KPI follow
+export const kpiFollowAction = (params) => ({
+    type: planListTypes.KPI_FOLLOW,
+    payload: {
+        params,
+    },
+});
+
+export const kpiFollowActionSuccess = (params) => ({
+    type: planListTypes.KPI_FOLLOW_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const kpiFollowActionFailed = (error) => ({
+    type: planListTypes.KPI_FOLLOW_FAILED,
+    payload: {
+        error,
+    },
+});

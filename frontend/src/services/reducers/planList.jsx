@@ -22,6 +22,8 @@ const initialState = {
     createPlanData: [],
     treeData: [],
     cloneData: {},
+    kpiListPlan: [],
+    kpiFollow: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -253,6 +255,64 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.CLONE_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //kpi
+        case planListTypes.KPI_LIST_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.KPI_LIST_PLAN_SUCCESS: {
+            console.log('KPI_LIST_PLAN_SUCCESS, ', action.payload.params.DATA);
+            return {
+                ...state,
+                status: statusDefault,
+                kpiListPlan: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.KPI_LIST_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //kpi follow
+        case planListTypes.KPI_FOLLOW: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.KPI_FOLLOW_SUCCESS: {
+            console.log('KPI_FOLLOW_SUCCESS, ', action.payload.params.DATA);
+            return {
+                ...state,
+                status: statusDefault,
+                kpiFollow: action.payload.params.DATA,
+            };
+        }
+
+        case planListTypes.KPI_FOLLOW_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,

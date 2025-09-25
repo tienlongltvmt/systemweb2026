@@ -9,22 +9,25 @@ import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
-import ViewDetail from './ViewDetail';
-import { useLocation } from 'react-router-dom';
 import FormAddWork from './FormAddWork';
-import { COMPONENT_TYPE } from '../constant';
+import { useLocation } from 'react-router-dom';
+import { COMPONENT_TYPE, SIDEBAR_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-
+import { useParams } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import { getObjectiveMonthItemDetail } from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { apiGetDetailRequestV2 } from '@services/apis/work';
+import { toastFail } from '@commons/utils';
+import { useTranslation } from 'react-i18next';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const { t } = useTranslation();
 
     const objectiveMonthItemDetail = useSelector(
         (state) => state?.planList?.objectiveMonthItemDetail
@@ -34,8 +37,13 @@ export default function DeclarePlan() {
     // console.log('objectiveMonthItemDetail >', objectiveMonthItemDetail);
 
     const location = useLocation();
-    const componentType = location?.state?.componentType || COMPONENT_TYPE.DETAIL;
+    const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
     const rootElement = location?.state?.rootElement || 1;
+    const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
+        componentType
+    );
+    // id lấy từ url
+    const { id } = useParams();
     // console.log('componentType, ', componentType);
     // console.log('rootElement, ', rootElement);
 
@@ -158,7 +166,7 @@ export default function DeclarePlan() {
         {
             id: 22222,
             code: 'HS.25.10.20.006',
-            name_request: 'Phỏng vấn các vị trí còn thiếu trong dự án Phỏng vấn thay thế  ',
+            name_request: 'Phỏng vấn các vị trí còn thiếu trong dự án Phỏng vấn thay thế',
             type: 'task',
             execution_start_date: '2025-09-22',
             execution_end_date: '2025-09-22',
@@ -173,7 +181,9 @@ export default function DeclarePlan() {
     const [poolRequests, setPoolRequests] = useState(initialPool);
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
-    const [sidebarType, setSidebarType] = useState(null);
+    const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
+    // const [isRightOpen, setIsRightOpen] = useState(componentType !== COMPONENT_TYPE.VIEW_DETAIL);
+    const [informationWork, setInformationWork] = useState(null);
 
     useEffect(() => {
         dispatch(
@@ -301,17 +311,20 @@ export default function DeclarePlan() {
 
     // Sang form thêm mới công việc
     const handleAddWork = () => {
-        setAddWork(true);
+        // setAddWork(true);
+        setSidebarType(SIDEBAR_TYPE.ADD);
     };
 
     const handleSaveWork = (formData) => {
         console.log('Save work form data:', formData);
         // TODO: Gửi data lên BE
-        //setAddWork(false); // Quay lại ListWork sau khi lưu
+        // setAddWork(false); // Quay lại ListWork sau khi lưu
+        // save thanhf coong thì chuyển sidebarType === SIDEBAR_TYPE.SECOND_FLOOR
     };
 
     const handleCancelWork = () => {
-        setAddWork(false); // Quay lại ListWork
+        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+        // setAddWork(false); // Quay lại ListWork
     };
 
     // Toggle month item detail (expand) -> place to call API detail
@@ -325,6 +338,40 @@ export default function DeclarePlan() {
             },
         };
         dispatch(getObjectiveMonthItemDetail(params));
+        console.log('monthItem, ', monthItem);
+
+        // if (componentType === COMPONENT_TYPE.VIEW_TARGET && !isRightOpen) {
+        //     setIsRightOpen(true);
+        // }
+        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+    };
+
+    const handleGetDetailWork = async (work) => {
+        console.log('work, ', work);
+        setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
+
+        try {
+            const payload = {
+                login: userInfo?.login,
+                id: 685418,
+            };
+            const res = await apiGetDetailRequestV2(payload);
+            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                const data = res?.data?.result?.DATA?.DATA;
+                console.log('get detail work success', data);
+                setInformationWork(data);
+                // if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
+                //     setIsRightOpen(true);
+                // }
+            } else {
+                toastFail(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                        t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                );
+            }
+        } catch (err) {
+            console.log('get detail work error', err);
+        }
     };
 
     return (
@@ -338,57 +385,90 @@ export default function DeclarePlan() {
                 />
 
                 <Box className='wrap-rounded rounded'>
-                    <Box className='wrap-drag-drop'>
+                    <Box
+                        className='wrap-drag-drop'
+                        style={{
+                            gap:
+                                componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                sidebarType === SIDEBAR_TYPE.HIDE
+                                    ? 0
+                                    : 12,
+                        }}
+                    >
                         <Mainleft
                             componentType={componentType}
-                            rootElement={rootElement}
+                            id={id}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
+                            onGetDetailWork={handleGetDetailWork}
                         />
 
-                        <Box className='main-right rounded'>
+                        <Box
+                            className='main-right rounded'
+                            style={{
+                                width:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '603px',
+                                opacity:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 0
+                                        : 1,
+                                pointerEvents:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 'none'
+                                        : 'auto',
+                                padding:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '18px 18px 18px 16px',
+                            }}
+                        >
                             {
                                 // Khai báo kế hoạch
-                                componentType === COMPONENT_TYPE.CREATE &&
-                                    (!addWork ? (
+                                [
+                                    COMPONENT_TYPE.CREATE,
+                                    COMPONENT_TYPE.CLONE,
+                                    COMPONENT_TYPE.EDIT,
+                                ].includes(componentType) &&
+                                    (sidebarType === SIDEBAR_TYPE.ADD ? (
+                                        <FormAddWork
+                                            onSave={handleSaveWork}
+                                            onCancel={handleCancelWork}
+                                        />
+                                    ) : (
                                         <ListWork
                                             requests={poolRequests}
                                             onDropToPool={handleDropToPool}
                                             onAddWork={handleAddWork}
-                                        />
-                                    ) : (
-                                        <FormAddWork
-                                            onSave={handleSaveWork}
-                                            onCancel={handleCancelWork}
                                         />
                                     ))
                             }
 
                             {
                                 // Xem mục tiêu
-                                componentType === COMPONENT_TYPE.VIEW_TARGET &&
-                                    (!addWork ? (
+                                [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
+                                    componentType
+                                ) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
                                         <ViewTarget
                                             onAddWork={handleAddWork}
                                             dataDetail={objectiveMonthItemDetail}
+                                            isReadOnly={isReadOnly}
                                         />
-                                    ) : (
-                                        <FormAddWork
-                                            onSave={handleSaveWork}
-                                            onCancel={handleCancelWork}
-                                        />
-                                    ))
+                                    )
                             }
 
                             {
                                 // Xem công việc
-                                componentType === COMPONENT_TYPE.VIEW_WORK && <ViewWork />
-                            }
-
-                            {
-                                // Xem chi tiết
-                                componentType === COMPONENT_TYPE.VIEW_DETAIL && <ViewDetail />
+                                sidebarType === SIDEBAR_TYPE.THIRD_FLOOR && (
+                                    <ViewWork dataDetail={informationWork} />
+                                )
                             }
                         </Box>
                     </Box>

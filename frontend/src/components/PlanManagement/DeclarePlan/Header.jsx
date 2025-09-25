@@ -17,7 +17,6 @@ export default function Header(props) {
     const { title, isDetail = false, status, componentType } = props;
     const cloneData = useSelector((state) => state?.planList?.cloneData);
     const detailData = useSelector((state) => state?.planList?.detailData);
-    console.log('cloneData, ', cloneData);
 
     const {
         formState: { errors },
@@ -62,7 +61,6 @@ export default function Header(props) {
     }, [cloneData, detailData]); //targetObjectCaseAdd, dataTargetSubmenu
 
     // create_date
-    console.log('localCloneData, ', localCloneData);
 
     return (
         <Box className='header-area'>
@@ -120,10 +118,8 @@ export default function Header(props) {
                         disabled
                     />
 
-                    {console.log('localCloneData?.version,. ', localCloneData?.version)}
-
                     <TextFieldDefault
-                        title='Mã version 11'
+                        title='Mã version'
                         control={control}
                         name='oldVersion'
                         value={getValues('oldVersion')}
@@ -140,7 +136,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         error={''}
-                        // disabled
+                        disabled
                     />
                 </Box>
 
