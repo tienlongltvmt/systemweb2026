@@ -7,11 +7,8 @@ const initialState = {
         isLoading: false,
         isLoadingDetail: false,
         isLoadingChild: false,
-        isLoadingCreate: false,
         isLoadingTree: false,
-        isLoadingClone: false,
         isLoadingSecondFloor: false,
-        isLoadingThirdFloor: false,
         isLoadingWork: false,
         isLoadingAfterAddWork: false,
     },
@@ -32,11 +29,8 @@ const statusDefault = {
     isLoading: false,
     isLoadingDetail: false,
     isLoadingChild: false,
-    isLoadingCreate: false,
     isLoadingTree: false,
-    isLoadingClone: false,
     isLoadingSecondFloor: false,
-    isLoadingThirdFloor: false,
     isLoadingWork: false,
     isLoadingAfterAddWork: false,
 };
@@ -137,6 +131,8 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.GET_DETAIL_PLAN_SUCCESS: {
+            console.log('GET_DETAIL_PLAN_SUCCESS');
+
             return {
                 ...state,
                 status: statusDefault,
@@ -187,7 +183,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingCreate: true,
+                    isLoadingDetail: true,
                 },
             };
         }
@@ -299,7 +295,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingClone: true,
+                    isLoadingDetail: true,
                 },
             };
         }

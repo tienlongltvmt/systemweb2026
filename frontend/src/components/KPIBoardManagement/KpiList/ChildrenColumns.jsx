@@ -65,12 +65,12 @@ export const getChildrenColumns = (renderMonthCell) => {
         {
             id: 'c6',
             title: 'Trọng số',
-            key: 'ratio',
+            key: 'assign_ratio',
             minWidth: 220,
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => {
-                return <>{row?.ratio ?? ''}</>;
+                return <>{row?.assign_ratio ?? ''}</>;
             },
         },
         {
@@ -80,7 +80,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             minWidth: 250,
             render: (row) => (
                 <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.target_amount ?? ''}
+                    {row?.assign_amount ?? ''}
                 </Typography>
             ),
         },

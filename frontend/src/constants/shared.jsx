@@ -44,7 +44,7 @@ export const checkTypeFile = (nameFile) => {
     return endingFile;
 };
 // global func show type file
-export const handleShowTypeFile = (type) => {
+export const handleShowTypeFile = (type, defaultIcon) => {
     switch (type) {
         case 'xlsx' || 'xls':
             return iconExcelFile;
@@ -57,7 +57,7 @@ export const handleShowTypeFile = (type) => {
         case 'gif':
             return iconGIF;
         default:
-            return iconFile;
+            return defaultIcon ? defaultIcon : iconFile;
     }
 };
 

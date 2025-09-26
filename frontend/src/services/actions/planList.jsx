@@ -304,3 +304,23 @@ export const getDetailAfterAddActionFailed = (error) => ({
         error,
     },
 });
+
+//DELETE JOBS
+export const deleteJobsAction = (params) => ({
+    type: planListTypes.DELETE_JOBS,
+    payload: {
+        params,
+    },
+});
+export const deleteJobsActionActionSuccess = (params) => ({
+    type: planListTypes.DELETE_JOBS_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deleteJobsActionActionFailed = (error) => ({
+    type: planListTypes.DELETE_JOBS_FAILED,
+    payload: {
+        error,
+    },
+});

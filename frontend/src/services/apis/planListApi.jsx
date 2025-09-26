@@ -13,6 +13,7 @@ import {
     API_KPI_FOLLOW_PLAN,
     API_GET_WORK_LIST,
     API_UPDATE_REQUEST,
+    API_DELETE_JOBS,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -74,4 +75,9 @@ export const getWorkListApi = (data) => {
 //update request
 export const updateRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_REQUEST, data);
+};
+
+//delete Jobs
+export const deleteJobsApi = (data) => {
+    return axiosBodyToAPI('POST', API_DELETE_JOBS, data);
 };

@@ -14,10 +14,8 @@ import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, isDetail = false, status, componentType, pageRoot } = props;
+    const { title, componentType, pageRoot } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
-
-    console.log('componentType, ', componentType);
 
     const {
         formState: { errors },
@@ -30,13 +28,17 @@ export default function Header(props) {
     });
 
     useEffect(() => {
-        console.log('createPlanData, ', detailData);
         if (detailData) {
             setValue('planning', convertMonthYearToDate(detailData?.create_date) || new Date());
             setValue('oldVersion', detailData?.version);
-            setValue('cloneVersion', detailData?.old_version_id?.version);
+            setValue(
+                'cloneVersion',
+                componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
+            );
         }
     }, [detailData, componentType, pageRoot]);
+
+    const isShowBoxStt = [COMPONENT_TYPE.VIEW_DETAIL].includes(componentType);
 
     return (
         <Box className='header-area'>
@@ -45,7 +47,7 @@ export default function Header(props) {
                     {title}
                 </Typography>
 
-                {isDetail && <BoxStatusWork status={status} />}
+                {isShowBoxStt && <BoxStatusWork status={detailData?.state} />}
             </Box>
 
             <Box className='flex-elm'>

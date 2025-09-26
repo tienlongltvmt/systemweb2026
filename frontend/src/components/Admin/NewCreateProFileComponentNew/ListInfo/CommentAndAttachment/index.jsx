@@ -41,6 +41,7 @@ const CommentAndAttachComponent = (props) => {
     const [valueTab, setValueTab] = useState(0);
     const [errorMessage,setErrorMessage] = useState('')
     const [isDrag, setIsDrag] = useState(false)
+    const [resetEditor, setResetEditor] = useState(false);
     // const [dataAttachFile, setDataAttachFile] = useState([]);
     // const [dragging,setDragging] = useState(false)
     // const [fileUpload,setFileUpload] = useState([])
@@ -78,10 +79,14 @@ const CommentAndAttachComponent = (props) => {
         return handleDataComment('files', tmpArray, true);
     };
 
-    const handleChange =(fielName, content, contentLengt)=>{
-            handleDataComment('comment', content);
-            return setDisable(Boolean(content));
-    }
+    // Sửa lại handleChange: chỉ cập nhật nội dung bình luận, không reset file
+    const handleChange = (fielName, content, contentLengt) => {
+        console.log('66666666666', fielName, content, contentLengt);
+        
+        handleDataComment('comment', content);
+        setDisable(Boolean(content));
+    };
+
     const {getRootProps, getInputProps, fileRejections ,isDragActive} = useDropzone({
         accept: acceptFileUpload,
         onDrop: acceptedFiles => {
@@ -147,31 +152,40 @@ const CommentAndAttachComponent = (props) => {
             }
             return;
         }
-
-        onClickUploadComment()
+        console.log("stateComment",stateComment);
+        
+        onClickUploadComment();
+        setResetEditor(true);
     }
-        return (
+
+    useEffect(() => {
+        if (resetEditor) {
+            setResetEditor(false);
+        }
+    }, [resetEditor]);
+
+    return (
         <React.Fragment>
-                <Box style={{position:'relative'}}>
-                    <TinyMCEFieldCustom 
-			                isHighLight={isDrag}
-                            require={false}
-                            requireSignal={false}
-                            value={statusComment.isCreateComment || isReload? '' : false}
-                            title ='Bình luận'
-                            placeholder='Bình luận'
-                            control={control}
-                            handleOnChange={handleChange}
-                            multiline
-                            rows={4}
-                            name='comment'
-                            minHeight={200}
-                    />
-                    {/* sử dụng drop zone file xử lí thao tác kéo thả file đăng bình luận */}
-                </Box>
-                <Dropzone  onDrop={ acceptedFiles => { handleSetFile(acceptedFiles) } }  accept={acceptFileUpload} >
-                    {({getRootProps, getInputProps,isDragActive}) => 
-                       { 
+            <Box style={{position:'relative'}}>
+                <TinyMCEFieldCustom 
+                    isHighLight={isDrag}
+                    require={false}
+                    requireSignal={false}
+                    title ='Bình luận'
+                    placeholder='Bình luận'
+                    control={control}
+                    handleOnChange={handleChange}
+                    multiline
+                    rows={4}
+                    name='comment'
+                    minHeight={200}
+                    defaultValue={resetEditor ? "" : undefined}
+                />
+                {/* sử dụng drop zone file xử lí thao tác kéo thả file đăng bình luận */}
+            </Box>
+            <Dropzone  onDrop={ acceptedFiles => { handleSetFile(acceptedFiles) } }  accept={acceptFileUpload} >
+                {({getRootProps, getInputProps,isDragActive}) => 
+                   { 
 			        if (isDragActive) setIsDrag(true)
                     return(
                         <>

@@ -1,115 +1,133 @@
-import { makeStyles } from '@material-ui/styles';
-import { colors } from '@constants/colors';
+import { makeStyles } from "@material-ui/styles";
+import { colors } from "@constants/colors";
 
-export default makeStyles((theme) => ({
-    formContainer: {
-        '& .tox-tinymce': {
-            height: '309px !important',
-            borderRadius: 16
-        },
-        '& .tox-statusbar': {
-            height: '40px !important',
-        }
+export default makeStyles(() => ({
+  formContainer: {
+    width: "100%",
+    backgroundColor: "transparent",
+    position: "relative",
+  },
+
+  editorShell: {
+    position: "relative",
+    borderRadius: 16,
+    overflow: "visible",
+    zIndex: 100,
+    "&::after": {
+      content: '""',
+      position: "absolute",
+      inset: 0,
+      border: `1px solid ${colors.borderGray}`,
+      borderRadius: 16,
+      pointerEvents: "none",
+      zIndex: 10,
     },
-    formContainerShowBorderErrorSubmit: {
-        '& .tox-tinymce': {
-            border: '1px solid red !important',
-        }
+
+    // SunEditor main wrapper
+    "& .sun-editor": {
+      border: "none !important",
+      boxShadow: "none !important",
+      width: "100%",
+      background: "transparent",
+      fontFamily: "Inter, sans-serif",
+      fontSize: 14,
+      color: "#151515",
     },
-    formContainerShowBorderHightlight: {
-        '& .tox-tinymce': {
-            border: '1px solid #007aff !important',
-        }
+
+    // Toolbar
+    "& .se-toolbar": {
+      border: "none !important",
+      background: "#f7f7f7",
+      borderTopLeftRadius: 16,
+      borderTopRightRadius: 16,
+      zIndex: 2,
+      fontFamily: "Inter, sans-serif",
+      fontSize: 14,
     },
-    contentInput: {
-        width: '100%',
-        padding: '0px 8px',
-        border: '1px solid',
-        borderColor: colors.borderGray,
-        backgroundColor: colors.white,
-        borderRadius: 10,
-        minHeight: 40,
-        color: 'inherit',
+
+    // Content area
+    "& .se-wrapper": {
+      border: "none !important",
+      minHeight: 300,
+      borderBottomLeftRadius: 16,
+      borderBottomRightRadius: 16,
+      background: colors.white,
+      zIndex: 1,
+      fontFamily: "Inter, sans-serif",
+      fontSize: 14,
+      color: "#151515",
+      // SunEditor uses .se-wrapper-inner for the editable area
+      "& .se-wrapper-inner": {
+        fontFamily: "Inter, sans-serif",
         fontSize: 14,
-        '& .MuiInputBase-root': {
-            minHeight: 38,
-            color: 'inherit',
-        }
-    },
-    contentInputError: {
-        borderColor: colors.pink,
-        width: '100%',
-        padding: '0px 8px',
-        border: '1px solid',
-        borderRadius: 10,
-        backgroundColor: colors.white,
-        minHeight: 40,
+        color: "#151515",
+      },
+      "&[contenteditable='true']": {
+        fontFamily: "Inter, sans-serif",
         fontSize: 14,
-        '& .MuiInputBase-root': {
-            minHeight: 37,
-            color: 'inherit',
-        }
+        color: "#151515",
+      },
     },
-    contentInputDisable: {
-        width: '100%',
-        padding: '0px 8px',
-        border: '1px solid',
-        borderColor: colors.borderGray,
-        backgroundColor: colors.smokeWhite,
-        borderRadius: 10,
-        minHeight: 40,
-        fontSize: 14,
-        color: 'inherit',
-        '& .MuiInputBase-root': {
-            minHeight: 38,
-            color: 'inherit',
-        },
+
+    "& .se-resizing-bar": {
+      border: "none !important",
+      background: "#fafafa",
+      borderBottomLeftRadius: 16,
+      borderBottomRightRadius: 16,
+      display: "flex",
+      justifyContent: "flex-end",
+      alignItems: "center",
+      paddingRight: 12,
+      minHeight: 24,
+      gap: 8,
+      zIndex: 1,
     },
-    placeHolder: {
-        color: colors?.colorPlaceHolder, fontStyle: 'italic'
+
+    // Dropdowns, popups, etc.
+    "& .se-list-layer, & .se-submenu, & .se-list-default": {
+      position: "absolute !important",
+      zIndex: 99999,
+      background: "#fff",
+      boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+      maxHeight: "60vh",
+      overflow: "auto",
     },
-    placeHolderDisable: {
-        color: colors?.mediumGray, fontStyle: 'italic'
-    },
-    titleVertical: {
-        fontWeight: 500,
-        fontSize: 16,
-        lineHeight: '150%',
-        letterSpacing: 0,
-        color: colors.systemBlack,
-        marginBottom: 12,
-    },
-    textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
-        fontSize: 12,
-        marginTop: 0,
-    },
-    required: {
-        color: colors.redC1,
-    },
-    require: {
-        backgroundColor: '#FFF0ED',
-        borderRadius: 4,
-        padding: '4px 8px 4px 8px',
-        color: '#FF6650',
-        fontSize: 10,
-        fontWeight: 500,
-        width: 56,
-        height: 20,
-        marginLeft: 16,
-        marginBottom: 3,
-    },
-    titleField: {
-        display: 'flex',
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 8,
-        justifyContent: 'space-between',
-        fontWeight: 400,
-        color: '#000000'
-    },
-    title: {
-        fontSize: 14, fontWeight: '400'
+    '& .se-dialog-content.se-dialog-image': {
+      marginTop: '120px !important'
     }
+  },
+
+  editorShellError: {
+    "& $editorShell::after": { borderColor: "red !important" },
+  },
+
+  editorShellHighlight: {
+    "& $editorShell::after": { borderColor: "#007aff !important" },
+  },
+
+  textErrorForm: {
+    fontStyle: "italic",
+    color: colors.pink,
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  titleField: {
+    display: "flex",
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 8,
+    justifyContent: "space-between",
+    fontWeight: 400,
+    color: colors.systemBlack,
+  },
+
+  titleVertical: {
+    fontWeight: 500,
+    fontSize: 16,
+    lineHeight: "150%",
+    color: colors.systemBlack,
+    marginBottom: 8,
+  },
 }));
+

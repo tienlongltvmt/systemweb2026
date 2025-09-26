@@ -8,7 +8,6 @@ import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
-import FormAddWork from './FormAddWork';
 import { useLocation } from 'react-router-dom';
 import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
 import './index.scss';
@@ -24,23 +23,18 @@ import {
     treeListPlanAction,
 } from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { apiGetDetailRequestV2 } from '@services/apis/work';
-import { toastFail } from '@commons/utils';
-import { useTranslation } from 'react-i18next';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
-    const { t } = useTranslation();
     const location = useLocation();
     const history = useHistory();
 
     const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
     const pageRoot = location?.state?.pageRoot || '';
     const monthItemId = location?.state?.monthItemId || '';
-    const rootElement = location?.state?.rootElement || 1;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentType
     );
@@ -69,9 +63,6 @@ export default function DeclarePlan() {
     const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
 
     useEffect(() => {
-        console.log('componentType, ', componentType);
-        console.log('pageRoot, ', pageRoot);
-
         if (componentType === COMPONENT_TYPE.CREATE && pageRoot === PAGE_ROOT.PLAN) {
             const params = {
                 login: userInfo.login,
@@ -85,6 +76,13 @@ export default function DeclarePlan() {
 
     useEffect(() => {
         getWorkList('');
+        if (
+            [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
+                componentType
+            )
+        ) {
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+        }
     }, []);
 
     const getWorkList = (keyword) => {
@@ -136,38 +134,7 @@ export default function DeclarePlan() {
         };
     }, [dispatch]);
 
-    const removeFromMonth = (tree, monthId, requestId) => {
-        return tree.map((cat) => ({
-            ...cat,
-            month_items: (cat.month_items || []).map((m) =>
-                m.id === monthId
-                    ? { ...m, requests: (m.requests || []).filter((r) => r.id !== requestId) }
-                    : m
-            ),
-        }));
-    };
-
-    const addToMonth = (tree, monthId, request) => {
-        return tree.map((cat) => ({
-            ...cat,
-            month_items: (cat.month_items || []).map((m) =>
-                m.id === monthId
-                    ? {
-                          ...m,
-                          requests: Array.isArray(m.requests)
-                              ? m.requests.some((r) => r.id === request.id)
-                                  ? m.requests
-                                  : [...m.requests, request]
-                              : [request],
-                      }
-                    : m
-            ),
-        }));
-    };
-
     const handleDropToMonth = (e, targetMonthId) => {
-        console.log('drop');
-
         e.preventDefault();
         try {
             const payload = JSON.parse(e.dataTransfer.getData('application/json'));
@@ -218,30 +185,22 @@ export default function DeclarePlan() {
     };
 
     // Sang form thêm mới công việc
-    const handleAddWork = () => {
-        // setAddWork(true);
-        setSidebarType(SIDEBAR_TYPE.ADD);
-        // setOpenPopup(true);
+    // const handleAddWork = () => {
+    // setAddWork(true);
+    // setSidebarType(SIDEBAR_TYPE.ADD);
+    // setOpenPopup(true);
 
-        // sang trình hồ sơ chơi
-        history.push({
-            pathname: PATH_ROUTE.newCreateProfile,
-            state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                pageRoot: PAGE_ROOT.PLAN,
-                planId: id,
-                rootElement,
-                monthItemId: selectedMonthItemId,
-            },
-        });
-    };
-
-    const handleSaveWork = (formData) => {
-        console.log('Save work form data:', formData);
-        // TODO: Gửi data lên BE
-        // setAddWork(false); // Quay lại ListWork sau khi lưu
-        // save thanhf coong thì chuyển sidebarType === SIDEBAR_TYPE.SECOND_FLOOR
-    };
+    // sang trình hồ sơ chơi
+    // history.push({
+    //     pathname: PATH_ROUTE.newCreateProfile,
+    //     state: {
+    //         componentType: COMPONENT_TYPE.CREATE,
+    //         pageRoot: PAGE_ROOT.PLAN,
+    //         planId: id,
+    //         rootElement,
+    //     },
+    // });
+    // };
 
     const handleCancelWork = () => {
         setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
@@ -267,8 +226,6 @@ export default function DeclarePlan() {
     };
 
     const handleGetDetailWork = async (work) => {
-        console.log('work, ', work);
-        console.log('objectiveMonthItemDetail, ', objectiveMonthItemDetail);
         setInformationWork(work);
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
@@ -281,7 +238,6 @@ export default function DeclarePlan() {
                     componentType={componentType}
                     title={getHeaderTitle()}
                     isDetail={getIsDetail()}
-                    status={rootElement?.state}
                 />
 
                 <Box className='wrap-rounded rounded'>
@@ -340,12 +296,13 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CREATE,
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
-                                    COMPONENT_TYPE.VIEW_DETAIL, //dung xong thi xoa di
                                 ].includes(componentType) &&
                                     sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
                                         <ListWork
                                             getWorkList={getWorkList}
-                                            onAddWork={handleAddWork}
+                                            componentType={componentType}
+                                            id={id}
+                                            isReadOnly={isReadOnly}
                                         />
                                     )
                             }
@@ -357,7 +314,6 @@ export default function DeclarePlan() {
                                 ) &&
                                     sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
                                         <ViewTarget
-                                            onAddWork={handleAddWork}
                                             dataDetail={objectiveMonthItemDetail}
                                             isReadOnly={isReadOnly}
                                         />
@@ -386,6 +342,7 @@ export default function DeclarePlan() {
                     open={openPopup}
                     onClose={setOpenPopup}
                     selectedItem={selectedItem}
+                    handleGetDataTreeList={handleGetDataTreeList}
                 />
             )}
         </MainLayout>

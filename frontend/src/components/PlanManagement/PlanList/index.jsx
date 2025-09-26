@@ -51,9 +51,7 @@ export default function PlanList() {
 
     const totalDataTable = useSelector((state) => state?.planList?.totalData);
     const planList = useSelector((state) => state?.planList?.planList);
-    const isLoadingCreate = useSelector((state) => state?.planList?.status?.isLoadingCreate);
     const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
-    const isLoadingClone = useSelector((state) => state?.planList?.status?.isLoadingClone);
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
 
     const getRootElement = (data, id) => {
@@ -146,13 +144,9 @@ export default function PlanList() {
     };
     const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
-    const handExportExcell = () => {
-        console.log('Export');
-    };
+    const handExportExcell = () => {};
 
-    const handImportExcel = () => {
-        console.log('Import excel');
-    };
+    const handImportExcel = () => {};
 
     useEffect(() => {
         handleSearch();
@@ -185,17 +179,12 @@ export default function PlanList() {
         minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,     // Không giới hạn chiều cao tối đa
     });
-
     console.log('isLoadingSearch, ', isLoadingSearch);
-    console.log('isLoadingCreate, ', isLoadingCreate);
     console.log('isLoadingDetail, ', isLoadingDetail);
-    console.log('isLoadingClone, ', isLoadingClone);
 
     return (
         <MainLayout showFooter footerRef={footerRef}>
-            <LoadingHelper
-                openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
-            />
+            <LoadingHelper openDialog={isLoadingSearch || isLoadingDetail} />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}

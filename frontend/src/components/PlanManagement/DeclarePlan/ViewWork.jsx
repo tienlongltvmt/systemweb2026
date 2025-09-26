@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
-import { showDefaultImpact } from '@commons/utils';
-import TableCellIcon from '@helpers/TableCellIcon';
 import BoxStatusWork from '@helpers/BoxStatusWork';
 
 import { convertDateStringToLocal } from '@constants/shared';
@@ -101,24 +99,6 @@ export default function ViewWork(props) {
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>Mức độ quan trọng</Typography>
-                            {/* <TableCellIcon
-                                isStatusWork
-                                iconStyles={{
-                                    width: 24,
-                                    height: 24,
-                                }}
-                                txtStyles={{
-                                    color: '#EE0000',
-                                }}
-                                listIconCell={[
-                                    showDefaultImpact(
-                                        String(
-                                            dataDetail?.default_impact?.find((item) => item?.active)
-                                                ?.name
-                                        )
-                                    ),
-                                ]}
-                            /> */}
                             <ImpactComponent type={dataDetail?.default_impact?.code} />
                         </Box>
                     </Box>
@@ -127,8 +107,8 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian bắt đầu</Typography>
                             <Typography className='text-value'>
-                                {dataDetail?.bas_from_date
-                                    ? convertDateStringToLocal(dataDetail?.bas_from_date)
+                                {dataDetail?.assign_date
+                                    ? convertDateStringToLocal(dataDetail?.assign_date)
                                     : ''}
                             </Typography>
                         </Box>
@@ -154,23 +134,13 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian thực hiện</Typography>
                             <Typography className='text-value'>
-                                {convertDateStringToLocal('2025-08-13T09:36:00.000Z') +
-                                    ' ' +
-                                    '-' +
-                                    ' ' +
-                                    convertDateStringToLocal('2025-12-13T09:36:00.000Z')}
+                                {[
+                                    dataDetail?.execution_start_date && convertDateStringToLocal(dataDetail?.execution_start_date),
+                                    dataDetail?.execution_end_date && convertDateStringToLocal(dataDetail?.execution_end_date),
+                                ].filter(Boolean).join(' - ')}
                             </Typography>
                         </Box>
                     </Box>
-
-                    {/* <Box className='view-info-elm'>
-                        <Box className='info-elm'>
-                            <Typography className='text-key'>Kết quả đạt được</Typography>
-                            <Typography className='text-value'>
-                                Hoàn thành công việc, Nhận đánh giá tốt từ các phòng ban liên quan
-                            </Typography>
-                        </Box>
-                    </Box> */}
                 </Box>
 
                 {/* kpi_data có thể trả về length > 1 ++ chuỗi kpiId.name} */}
@@ -186,6 +156,7 @@ export default function ViewWork(props) {
                             <Typography className='text-key'>
                                 KPI theo mục tiêu công việc
                             </Typography>
+
                             <Typography className='text-value'>
                                 {concatKpiNames('kpi_id')}
                             </Typography>
@@ -195,6 +166,7 @@ export default function ViewWork(props) {
                             <Typography className='text-key'>
                                 Tiêu chí kết quả cần đạt được
                             </Typography>
+
                             <Typography className='text-value'>
                                 {concatKpiNames('kpi_criteria_id')}
                             </Typography>

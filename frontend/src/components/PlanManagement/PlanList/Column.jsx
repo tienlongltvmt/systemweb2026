@@ -8,12 +8,7 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import {
-    exportExcelPlanAction,
-    getDetailPlanAction,
-    deletePlanAction,
-    clonePlanAction,
-} from '@services/actions/planList';
+import { exportExcelPlanAction, clonePlanAction } from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';

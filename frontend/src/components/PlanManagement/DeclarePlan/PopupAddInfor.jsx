@@ -16,12 +16,12 @@ import * as _ from 'lodash';
 import * as Yup from 'yup';
 import { convertKpiList, convertKpiListFollow } from '../constant';
 
-export default function PopupAddInfor({ open, onClose, selectedItem }) {
-    console.log('selectedItem', selectedItem);
+export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDataTreeList }) {
+    const detailData = useSelector((state) => state?.planList?.detailData);
 
     const schema = Yup.object().shape({
-        kip: Yup.object().nullable().required('Chọn KPI'),
-        result: Yup.object().nullable().required('Chọn tiêu chí'),
+        kpi: Yup.object().nullable().required('Chọn KPI'),
+        result: Yup.array().min(1, 'Chọn ít nhất một tiêu chí').required('Chọn tiêu chí'),
     });
 
     const {
@@ -33,13 +33,13 @@ export default function PopupAddInfor({ open, onClose, selectedItem }) {
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
-            kip: selectedItem?.request?.kip || '',
+            kpi: selectedItem?.request?.kpi || '',
             result: selectedItem?.request?.required_outcome || '',
         },
     });
 
     // Watch form values để lấy giá trị hiện tại
-    const kipValue = watch('kip');
+    const kpiValue = watch('kpi');
     const resultValue = watch('result');
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
@@ -90,23 +90,25 @@ export default function PopupAddInfor({ open, onClose, selectedItem }) {
         setValue(name, val);
     };
 
-    const handleSaveClick = (values) => {
+    const handleSaveClick = () => {
+        if (resultValue?.length <= 0) return;
+        const resulArr = resultValue.map((item) => item.id);
         const params = {
             login: userInfo.login,
             params: {
                 item_id: selectedItem?.monthId || '',
-                plan_id: selectedItem?.request?.id || '',
+                plan_id: detailData?.id || '',
                 data: {
-                    request_id: kipValue,
-                    kpi_criteria_ids: [resultValue],
+                    request_id: selectedItem?.request?.id,
+                    kpi_criteria_ids: resulArr,
                 },
             },
         };
 
         const callback = () => {
-            //sau khi theem thanh cong cong viec, thi xoa cong viec cu ben sidebar di
+            handleGetDataTreeList();
+            onClose();
         };
-
         dispatch(updateRequestAction({ params, callback }));
     };
 
@@ -172,17 +174,17 @@ export default function PopupAddInfor({ open, onClose, selectedItem }) {
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     error={''}
-                    defaultValue={selectedItem?.request?.name_request || 'xxxxx'}
+                    defaultValue={selectedItem?.request?.name_request}
                     disabled
                 />
 
                 <SelectFieldSearch
-                    name='kip'
-                    error={_.get(errors, 'kip', '')}
+                    name='kpi'
+                    error={_.get(errors, 'kpi', '')}
                     control={control}
                     label='KPI theo mục tiêu công việc'
                     placeholder='Chọn KPI theo mục tiêu công việc'
-                    value={kipValue}
+                    value={kpiValue}
                     dataOption={kpiListConvert}
                     labelMarginBottom={8}
                     require
@@ -195,6 +197,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem }) {
                     control={control}
                     label='Tiêu chí kết quả cần đạt được'
                     placeholder='Chọn tiêu chí kết quả cần đạt được'
+                    isMulti
                     value={resultValue}
                     dataOption={kpiFollowConvert}
                     labelMarginBottom={8}

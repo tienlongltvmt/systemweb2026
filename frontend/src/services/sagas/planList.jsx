@@ -58,6 +58,7 @@ import {
     GET_WORK_LIST,
     UPDATE_REQUEST,
     GET_DETAIL_AFTER_ADD,
+    DELETE_JOBS,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -149,12 +150,9 @@ function* actionGetDetailPlan(action) {
     try {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
-        console.log(response, 'response');
-
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                console.log(data.result, 'data.result');
                 callback && callback();
                 yield put(getDetailPlanActionSuccess(data.result));
             } else {
@@ -381,6 +379,27 @@ function* actionGetDetailAfterAddPlan(action) {
     }
 }
 
+//GET DETAIL AFTER ADD
+function* actionDeleteJobs(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getDetailPlanApi, params);
+        const { status, data } = response;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                toastSuccess('Xóa công việc thành công!');
+            } else {
+                toastSuccess('Xóa công việc thất bại!');
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -396,4 +415,5 @@ export function* watchPlanList() {
     yield takeLatest(GET_WORK_LIST, actionGetWorkListSaga);
     yield takeLatest(UPDATE_REQUEST, actionUpdateRequestSaga);
     yield takeLatest(GET_DETAIL_AFTER_ADD, actionGetDetailAfterAddPlan);
+    yield takeLatest(DELETE_JOBS, actionDeleteJobs);
 }

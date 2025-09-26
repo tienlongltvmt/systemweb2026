@@ -6,7 +6,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useDispatch, useSelector } from 'react-redux';
-import { treeListPlanAction } from '@services/actions/planList';
+import { deleteJobsAction, treeListPlanAction } from '@services/actions/planList';
 import { PAGE_ROOT } from '../constant';
 
 export default function Mainleft(props) {
@@ -32,7 +32,7 @@ export default function Mainleft(props) {
     const [searchText, setSearchText] = useState('');
     const treeData = useSelector((state) => state?.planList?.treeData);
     console.log('treeData, ', treeData);
-    console.log('id, ', id);
+    // console.log('id, ', id);
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
@@ -89,6 +89,15 @@ export default function Mainleft(props) {
         if (typeof onGetDetailWork === 'function') {
             onGetDetailWork(job);
         }
+    };
+
+    const onDeleteJob = (job) => {
+        const params = {
+            objective_month_item_id: selectedMonthItemId,
+            plan_id: id,
+            request_id: job?.id,
+        };
+        dispatch(deleteJobsAction({ params, callback: handleGetDataTreeList }));
     };
 
     return (
@@ -202,19 +211,39 @@ export default function Mainleft(props) {
                                                         e.preventDefault();
                                                         e.target.style.opacity = '1';
                                                     }}
-                                                    onClick={() => getDetailWork(job)}
                                                 >
-                                                    <img
-                                                        src={getIconByType(job?.type)}
-                                                        alt={job?.type || '#'}
-                                                    />
-                                                    <Typography className='grand-child-title'>
-                                                        <span className='txt-code'>
-                                                            {job?.code}
-                                                        </span>
-                                                        <span className='dot'></span>
-                                                        <span>{job?.name_request}</span>
-                                                    </Typography>
+                                                    <Box
+                                                        onClick={() => getDetailWork(job)}
+                                                        style={{
+                                                            position: 'relative',
+                                                            display: 'flex',
+                                                            gap: '12px',
+                                                            alignItems: 'center',
+                                                        }}
+                                                    >
+                                                        <img
+                                                            src={getIconByType(job?.type)}
+                                                            alt={job?.type || '#'}
+                                                        />
+                                                        <Typography className='grand-child-title'>
+                                                            <span className='txt-code'>
+                                                                {job?.code}
+                                                            </span>
+                                                            <span className='dot'></span>
+                                                            <span>{job?.name_request}</span>
+                                                        </Typography>
+                                                    </Box>
+                                                    {!isReadOnly && (
+                                                        <img
+                                                            className='trash-icon'
+                                                            src={icons.trashBinMini}
+                                                            alt='Xóa'
+                                                            onClick={() => {
+                                                                onDeleteJob(job);
+                                                            }}
+                                                            disabled={isReadOnly}
+                                                        />
+                                                    )}
                                                 </Box>
                                             ))}
                                         </Collapse>

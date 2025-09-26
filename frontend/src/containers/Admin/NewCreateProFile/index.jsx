@@ -914,7 +914,6 @@ const NewCreateProFileContainer = (props) => {
                             componentType: state.componentType,
                             pageRoot: state.pageRoot,
                             planId: state.planId,
-                            rootElement: state.rootElement,
                             monthItemId: state.monthItemId,
                             typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                         },
