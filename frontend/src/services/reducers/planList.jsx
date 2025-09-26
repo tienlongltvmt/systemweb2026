@@ -17,7 +17,6 @@ const initialState = {
     file: null,
     detailData: null,
     objectiveMonthItemDetail: {},
-
     //max
     createPlanData: [],
     treeData: [],
@@ -215,7 +214,6 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.TREE_LIST_SUCCESS: {
-            console.log('TREE_LIST_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,

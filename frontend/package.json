@@ -122,6 +122,8 @@
     "sass": "^1.35.2",
     "slick-carousel": "^1.8.1",
     "stream-browserify": "^3.0.0",
+    "suneditor": "^2.47.8",
+    "suneditor-react": "^2.16.5",
     "swiper": "^8.1.5",
     "util": "^0.12.4",
     "ws": "^8.2.2",

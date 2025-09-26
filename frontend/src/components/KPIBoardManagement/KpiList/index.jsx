@@ -55,11 +55,13 @@ export default function PlanList() {
         const now = new Date();
         return { year: now.getFullYear(), month: now.getMonth() + 1 };
     };
-
+    const [month, setMonth] = useState();
+    const [year, setYear] = useState();
     // -------- Search --------
     const handleSearch = useCallback(() => {
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
-
+        setMonth(month);
+        setYear(year)
         const req = {
             login: userInfo.login,
             params: {
@@ -161,7 +163,7 @@ export default function PlanList() {
         <MainLayout showFooter>
             <FilterKpi handleSearch={handleSearch} searchParams={searchParams} setSearchParams={setSearchParams} />
 
-            <ActionsComponent handAddNew={handAddNew} handExportExcell={handExportExcell} handImportExcel={handImportExcel} />
+            <ActionsComponent handAddNew={handAddNew} handExportExcell={handExportExcell} handImportExcel={handImportExcel} month={month} year={year} />
 
             <CustomizedGroupTable
                 defaultCollapse

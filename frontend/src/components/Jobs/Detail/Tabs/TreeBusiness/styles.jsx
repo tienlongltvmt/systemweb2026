@@ -575,9 +575,8 @@ export default makeStyles((theme) => ({
         borderRadius: '10px',
         position: 'relative',
         padding: '0 16px',
-        boxShadow:
-            ' 0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
         width: '100%',
+        marginTop: 12
     },
     wrap: {
         '& .MuiCollapse-wrapperInner': {

@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError
 import xlsxwriter
 from io import BytesIO
 import base64
+from odoo.tools.misc import get_lang
 
 
 class KpiPlanMonthMain(models.Model):
@@ -138,9 +139,28 @@ class KpiPlanMonthMain(models.Model):
         objective_month_items = self.env[
             'kpi.objective.year.month.item'].search(domain, order=sort)
         month_items_dict = {}  # key là ID mục tiêu năm, value là obj dữ liệu đi kèm
+        lang = get_lang(self.env)
         for item in objective_month_items:
             objective_request = []
             for line in item.plan_item_ids:
+                kpi_data = []
+                for target in line.target_kpi_ids:
+                    kpi_data.append(target.get_detail())
+                deadline_date = lang.get_format_datetime_for_api(
+                    line.request_id.deadline_date,
+                    type='datetime_format') if line.request_id.deadline_date else ''
+                assign_date = lang.get_format_datetime_for_api(
+                    line.request_id.date_assigned,
+                    type='datetime_format') if line.request_id.date_assigned else ''
+                default_impact_label_dict = dict(
+                    line.request_id._fields['default_impact']._description_selection(
+                        line.request_id.env))
+                default_impact_label = default_impact_label_dict.get(
+                    line.request_id.default_impact, '') or ''
+                default_impact = {
+                    'code': line.request_id.default_impact,
+                    'name': default_impact_label,
+                }
                 objective_request.append({
                     'id': line.request_id.id or 0,
                     'name': line.request_id.name or '',
@@ -148,6 +168,28 @@ class KpiPlanMonthMain(models.Model):
                     'name_request': line.request_id.name_request or '',
                     'execution_start_date': line.request_id.execution_start_date or '',
                     'execution_end_date': line.request_id.execution_end_date or '',
+                    'bas_limit_time': line.request_id.get_bas_limit_time_format(),
+                    'state': line.request_id.get_style_by_status(),
+                    'deadline_date': deadline_date,
+                    'assign_date': assign_date,
+                    'default_impact': default_impact,
+                    'kpi_data': kpi_data,
+                    'category_id': {
+                        'id': line.request_id.category_id.id or 0,
+                        'name': line.request_id.category_id.name or '',
+                    },
+                    'project_management_id': {
+                        'id': line.request_id.project_management_id.id or 0,
+                        'name': line.request_id.project_management_id.name or '',
+                    },
+                    'type_id': {
+                        'id': line.request_id.type_id.id or 0,
+                        'name': line.request_id.type_id.name or '',
+                    },
+                    'service_id': {
+                        'id': line.request_id.service_id.id or 0,
+                        'name': line.request_id.service_id.name or '',
+                    },
                 })
             item_data = {
                 'id': item.id,
@@ -216,8 +258,8 @@ class KpiPlanMonthMain(models.Model):
     # Bổ sung thông tin (gán công việc/KPI cho kế hoạch cụ thể trong tháng)
     def update_request_kpi_for_plan(self, item_id, plan_id, data):
         request_id = data.get('request_id', False)
-        kpi_criteria_id = data.get('kpi_criteria_id', False)
-        if not item_id or not request_id or not plan_id or not kpi_criteria_id:
+        kpi_criteria_ids = data.get('kpi_criteria_ids', [])
+        if not item_id or not request_id or not plan_id or not kpi_criteria_ids:
             raise ValidationError('Thiếu thông tin!')
         plan = self.search([('id', '=', plan_id)])
         if not plan:
@@ -231,7 +273,7 @@ class KpiPlanMonthMain(models.Model):
             'request_id': request_id,
             'target_kpi_ids': [(0, 0, {
                 'kpi_criteria_id': kpi_criteria_id
-            })]}
+            }) for kpi_criteria_id in kpi_criteria_ids]}
         self.env['kpi.plan.month.item'].create(plan_item_vals)
         return item_id
 
