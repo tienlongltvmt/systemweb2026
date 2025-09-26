@@ -6,8 +6,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useDispatch, useSelector } from 'react-redux';
-import { deleteJobsAction, treeListPlanAction } from '@services/actions/planList';
-import { PAGE_ROOT } from '../constant';
+import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
 
@@ -16,7 +15,6 @@ export default function Mainleft(props) {
         onDropToMonth,
         onToggleMonthItemDetail,
         id = 0,
-        jobId = '',
         onGetDetailWork,
         handleGetDataTreeList,
         componentType,
@@ -33,10 +31,7 @@ export default function Mainleft(props) {
     const [searchText, setSearchText] = useState('');
     const [jobSelected, setJobSelected] = useState('');
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
-
     const treeData = useSelector((state) => state?.planList?.treeData);
-    console.log('treeData, ', treeData);
-    // console.log('id, ', id);
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website

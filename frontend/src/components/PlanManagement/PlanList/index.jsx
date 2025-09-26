@@ -178,8 +178,6 @@ export default function PlanList() {
         minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,     // Không giới hạn chiều cao tối đa
     });
-    console.log('isLoadingSearch, ', isLoadingSearch);
-    console.log('isLoadingDetail, ', isLoadingDetail);
 
     return (
         <MainLayout showFooter footerRef={footerRef}>

@@ -80,9 +80,6 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
         setShowFormName(!showFormName);
     }
 
-    console.log('showFormName, ', showFormName);
-
-
     return (
         <Box className='wrap-bottom'>
             <Box display={'flex'} style={{ gap: '12px' }}>

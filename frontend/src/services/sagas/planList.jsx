@@ -152,15 +152,9 @@ function* actionGetDetailPlan(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
-        console.log('status,', status);
-
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                console.log('data saga,');
-
                 callback && callback();
-                console.log('callback saga,');
-
                 yield put(getDetailPlanActionSuccess(data.result));
             } else {
                 yield put(getDetailPlanActionFailed(data.result));
@@ -305,11 +299,8 @@ function* actionKpiFollowSaga(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getKpiFollowApi, params);
         const { status, data } = response;
-        // const id = data?.result?.DATA?.id;
-
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // callback && callback(id);
                 yield put(kpiFollowActionSuccess(data.result));
             } else {
                 yield put(fetchError(data.result));
@@ -330,7 +321,6 @@ function* actionGetWorkListSaga(action) {
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // callback && callback();
                 yield put(getWorkListActionSuccess(data.result));
             } else {
                 yield put(fetchError(data.result));
@@ -369,8 +359,6 @@ function* actionGetDetailAfterAddPlan(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
-        console.log('saga');
-
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 callback && callback();

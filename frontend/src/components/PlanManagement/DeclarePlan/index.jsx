@@ -53,9 +53,7 @@ export default function DeclarePlan() {
     const isLoadingAfterAddWork = useSelector(
         (state) => state?.planList?.status?.isLoadingAfterAddWork
     );
-
     const treeData = useSelector((state) => state?.planList?.treeData);
-
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
@@ -180,30 +178,6 @@ export default function DeclarePlan() {
         }
     };
 
-
-    // Sang form thêm mới công việc
-    // const handleAddWork = () => {
-    // setAddWork(true);
-    // setSidebarType(SIDEBAR_TYPE.ADD);
-    // setOpenPopup(true);
-
-    // sang trình hồ sơ chơi
-    // history.push({
-    //     pathname: PATH_ROUTE.newCreateProfile,
-    //     state: {
-    //         componentType: COMPONENT_TYPE.CREATE,
-    //         pageRoot: PAGE_ROOT.PLAN,
-    //         planId: id,
-    //     },
-    // });
-    // };
-
-    const handleCancelWork = () => {
-        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
-        // setAddWork(false); // Quay lại ListWork
-    };
-
-    // Toggle month item detail (expand) -> place to call API detail
     const handleToggleMonthItemDetail = (monthItem) => {
         const itemId = monthItem?.id;
         const params = {
@@ -213,11 +187,7 @@ export default function DeclarePlan() {
             },
         };
         dispatch(getObjectiveMonthItemDetail(params));
-        console.log('monthItem, ', monthItem);
 
-        // if (componentType === COMPONENT_TYPE.VIEW_TARGET && !isRightOpen) {
-        //     setIsRightOpen(true);
-        // }
         setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
     };
 
@@ -225,9 +195,6 @@ export default function DeclarePlan() {
         setInformationWork(work);
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
-
-    console.log('loading states', { isLoadingSecondFloor, isLoadingWork, isLoadingAfterAddWork });
-
 
     return (
         <MainLayout>

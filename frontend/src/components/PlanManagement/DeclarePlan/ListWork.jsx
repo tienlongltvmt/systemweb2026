@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import ReactDOM from 'react-dom';
-
 import getIconByType from '@helpers/DisplayIconByType';
-
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import InputSearchOutline from '@commons/InputSearchOutline';
@@ -16,7 +14,6 @@ export default function ListWork(props) {
     const { getWorkList, componentType, id, isReadOnly } = props;
 
     const workListStore = useSelector((state) => state?.planList?.workList);
-
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
