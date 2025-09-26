@@ -1002,7 +1002,7 @@ const CreateNewsComponent = (props) => {
                                         maxLength={500}
                                     />
                                     <Grid item xs={12} md={12}>
-                                        <TinyMCEFieldCustom
+                                        {/* <TinyMCEFieldCustom
                                             require
                                             // requireSignal
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
@@ -1083,6 +1083,50 @@ const CreateNewsComponent = (props) => {
                                                     };
                                                     input.click();
                                                 },
+                                            }}
+                                        /> */}
+                                        <TinyMCEFieldCustom
+                                            require
+                                            handleOnChange={_.debounce(handleOnChangeContent, 300)}
+                                            title="Nội dung"
+                                            placeholder={t("nhap_noi_dung_bai_dang")}
+                                            control={control}
+                                            name="content_preview"
+                                            error={_.get(errors, "content_preview", "")}
+                                            defaultValue={dataDetail?.DATA?.content}
+                                            disabled={isView}
+                                            minHeight={600}
+                                            showImageUpdate={true}
+                                            onImageUploadBefore={async (files, info, uploadHandler) => {
+                                                const formData = new FormData();
+                                                formData.append('login', userInfo.login);
+                                                for (let i = 0; i < files.length; i++) {
+                                                    formData.append('file', files[i]);
+                                                }
+                                                try {
+                                                    const response = await uploadFileToBlobAuze(formData);
+                                                    const { data = {} } = response || {};
+                                                    const { RESULT = '', MESSAGE = '', DATA, STATUS_CODE = '' } = data;
+                                                    if (
+                                                        STATUS_CODE === '00' &&
+                                                        RESULT === 'SUCCESS' &&
+                                                        DATA?.length >= 1
+                                                    ) {
+                                                        // SunEditor expects an array of { url, name }
+                                                        uploadHandler({
+                                                            result: DATA.map(f => ({
+                                                                url: f.url,
+                                                                name: f.file,
+                                                            })),
+                                                        });
+                                                    } else {
+                                                        toastFail(MESSAGE ? MESSAGE : t('da_co_loi_khi_upload_anh'));
+                                                        uploadHandler(); // call with no args to cancel
+                                                    }
+                                                } catch (error) {
+                                                    toastFail(t('da_co_loi_khi_upload_anh'));
+                                                    uploadHandler();
+                                                }
                                             }}
                                         />
                                     </Grid>
