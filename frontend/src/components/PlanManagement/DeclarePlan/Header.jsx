@@ -1,20 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Button, Typography } from '@material-ui/core';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
-
+import BoxStatus from '@helpers/BoxStatus';
 import { icons } from '@assets/index';
-import BoxStatusWork from '@helpers/BoxStatusWork';
 import { useSelector } from 'react-redux';
 import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, componentType, pageRoot } = props;
+    const { title, componentType, pageRoot, isReadOnly } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const {
@@ -47,7 +44,8 @@ export default function Header(props) {
                     {title}
                 </Typography>
 
-                {isShowBoxStt && <BoxStatusWork status={detailData?.state} />}
+
+                {isShowBoxStt && <BoxStatus status={detailData?.state} />}
             </Box>
 
             <Box className='flex-elm'>
@@ -74,6 +72,7 @@ export default function Header(props) {
                             lineHeight: 1.5,
                         }}
                         defaultValue={getValues('planning')}
+                        disabled={isReadOnly}
                     />
 
                     <TextFieldDefault

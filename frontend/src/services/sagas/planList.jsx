@@ -42,6 +42,7 @@ import {
     getKpiFollowApi,
     getWorkListApi,
     updateRequestApi,
+    deleteJobsApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -151,9 +152,15 @@ function* actionGetDetailPlan(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
+        console.log('status,', status);
+
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                console.log('data saga,');
+
                 callback && callback();
+                console.log('callback saga,');
+
                 yield put(getDetailPlanActionSuccess(data.result));
             } else {
                 yield put(getDetailPlanActionFailed(data.result));
@@ -211,7 +218,7 @@ function* actionAddPlanSaga(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(addPlanApi, params);
         const { status, data } = response;
-        const id = data.result.DATA.record.id;
+        const id = data?.result?.DATA?.record?.id;
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
@@ -220,7 +227,6 @@ function* actionAddPlanSaga(action) {
                 yield put(addPlanActionSuccess(data.result));
             } else {
                 toastFail('Thêm kế hoạch thất bại!');
-                yield put(fetchError(data.result));
                 yield put(addPlanActionFailed(data.result));
             }
         }
@@ -379,11 +385,11 @@ function* actionGetDetailAfterAddPlan(action) {
     }
 }
 
-//GET DETAIL AFTER ADD
+//actionDeleteJobs
 function* actionDeleteJobs(action) {
     try {
         const { params, callback } = action.payload.params;
-        const response = yield call(getDetailPlanApi, params);
+        const response = yield call(deleteJobsApi, params);
         const { status, data } = response;
 
         if (status === 200) {

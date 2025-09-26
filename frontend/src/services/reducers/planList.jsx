@@ -55,9 +55,9 @@ const reducer = (state = initialState, action) => {
                     children:
                         item.items.length > 0
                             ? item.items.map((child) => ({
-                                  ...child,
-                                  department_id: item.department_id.name,
-                              }))
+                                ...child,
+                                department_id: item.department_id.name,
+                            }))
                             : [],
                 })),
                 totalData: action.payload.params.DATA.total_record,
@@ -135,7 +135,10 @@ const reducer = (state = initialState, action) => {
 
             return {
                 ...state,
-                status: statusDefault,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: false,
+                },
                 detailData: action.payload.params.DATA,
             };
         }
@@ -145,7 +148,10 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 errors: error,
-                status: statusDefault,
+                status: {
+                    ...statusDefault,
+                    isLoadingDetail: false,
+                },
             };
         }
 
@@ -197,6 +203,8 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.ADD_PLAN_FAILED: {
+            console.log('ADD_PLAN_FAILED,');
+
             const { error } = action.payload;
             return {
                 ...state,

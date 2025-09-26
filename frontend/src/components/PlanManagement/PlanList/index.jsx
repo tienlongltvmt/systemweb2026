@@ -55,6 +55,7 @@ export default function PlanList() {
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
 
     const getRootElement = (data, id) => {
+        if (data?.length <= 0) return 0;
         return data.find((item) => item.id === id) || null;
     };
 
@@ -70,7 +71,6 @@ export default function PlanList() {
                 pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
                 state: {
                     componentType: COMPONENT_TYPE.VIEW_DETAIL,
-                    rootElement: getRootElement(planList, id),
                 },
             });
         };
@@ -89,7 +89,6 @@ export default function PlanList() {
                 pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
-                    rootElement: getRootElement(planList, id),
                 },
             });
         };
@@ -144,9 +143,9 @@ export default function PlanList() {
     };
     const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
-    const handExportExcell = () => {};
+    const handExportExcell = () => { };
 
-    const handImportExcel = () => {};
+    const handImportExcel = () => { };
 
     useEffect(() => {
         handleSearch();
