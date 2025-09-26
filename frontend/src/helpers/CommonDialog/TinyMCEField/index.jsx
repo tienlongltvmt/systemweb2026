@@ -171,7 +171,7 @@ const RichTextEditor = (props) => {
                   "bold", "underline", "italic", "strike", "subscript", "superscript",
                   "fontColor", "hiliteColor", "align", "list", "table", "link",
                   ...(showImageUpdate === true ? ["image"] : []),
-                  "codeView", "fullScreen"
+                  "codeView"
                 ]
               ],
               font: [
