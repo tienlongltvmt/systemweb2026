@@ -8,6 +8,7 @@ import { useParams } from 'react-router';
 import * as workActions from '@actions/work';
 import UploadFile from '@components/Admin/NewCreateProject/ListInfoProject/UploadFile';
 import { useTranslation } from 'react-i18next';
+import UploadFileCustom from './UploadFile'
 
 const ListInfoWork = (props) => {
     const {
@@ -158,7 +159,7 @@ const ListInfoWork = (props) => {
                         checkTabRender() === 'isShowUploadFile' || tab === 1 ? 'block' : 'none',
                 }}
             >
-                {' '}
+                {/* {' '}
                 <UploadFile
                     isDisabled={isDisabled}
                     handleChangeFile={handleChangeFile}
@@ -167,7 +168,11 @@ const ListInfoWork = (props) => {
                     uploadFileId={'sub_request'}
                     errorField={errors}
                     control={control}
-                />{' '}
+                />{' '} */}
+              <UploadFileCustom 
+                handleChangeFilterProfile={handleChangeFile}
+                dataCreateProfile={fileUpload}
+              />
             </div>
         </Box>
     );
