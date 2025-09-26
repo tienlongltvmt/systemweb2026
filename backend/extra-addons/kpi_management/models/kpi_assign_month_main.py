@@ -104,22 +104,26 @@ class KPIAssignMonthMain(models.Model):
 
     # Tạo bảng giao
     def create_assign(self, data):
-        kpi_plan_id = data.get('kpi_plan_id', False)
+        year = data.get('year', False)
+        month = data.get('month', False)
+        department_id = data.get('department_id', False)
         assign_target = data.get('assign_target', False)
-        if not kpi_plan_id or assign_target not in ['department', 'employee']:
+        if not year or not month or not department_id or assign_target not in [
+            'department', 'employee']:
             raise ValidationError('Dữ liệu không hợp lệ!')
         kpi_plan = self.env['kpi.plan.month.main'].search(
-            [('id', '=', kpi_plan_id), ('state', '=', 'active')])
+            [('kpi_objective_month_main_id.kpi_objective_year_main_id.year',
+              '=', year),
+             ('kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
+              '=', department_id), ('state', '=', 'active'),
+             ('kpi_objective_month_main_id.month', '=', month)], limit=1)
         if not kpi_plan:
             raise ValidationError(
                 'Bản ghi kế hoạch tháng không tồn tại hoặc chưa được active!')
-        year = kpi_plan.kpi_objective_month_main_id.kpi_objective_year_main_id.year
-        department_id = kpi_plan.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id
-        month = kpi_plan.kpi_objective_month_main_id.month
         self._validate_record_by_time(year, month)
         # Mục tiêu
         assign_vals = {
-            'kpi_plan_id': kpi_plan_id,
+            'kpi_plan_id': kpi_plan.id,
             'assign_target': assign_target,
             'version': self._generate_assign_code(department_id, year,
                                                   str(month), assign_target),
@@ -489,6 +493,13 @@ class KPIAssignMonthMain(models.Model):
         return {
             'id': self.id,
             'assign_target': self.assign_target,
+            'year': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year or 0,
+            'month': self.kpi_plan_id.kpi_objective_month_main_id.month or '',
+            'department_id': {
+                'id': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id or 0,
+                'name': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '',
+                'code': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.code or '',
+            },
             'kpi_plan_id': {
                 'id': self.kpi_plan_id.id or 0,
                 'version': self.kpi_plan_id.version or '',
