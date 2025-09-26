@@ -92,6 +92,9 @@ export default makeStyles(() => ({
       maxHeight: "60vh",
       overflow: "auto",
     },
+    '& .se-dialog-content.se-dialog-image': {
+      marginTop: '120px !important'
+    }
   },
 
   editorShellError: {
