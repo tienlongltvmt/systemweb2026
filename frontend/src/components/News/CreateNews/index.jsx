@@ -246,19 +246,20 @@ const CreateNewsComponent = (props) => {
     const handleChangefileRejections = (item) => {
         setlistfileRejections([...listfileRejections, ...item]);
     };
-    var listFiles = [];
+    let listAgree = [];
+
     const handleDataComment = (key, value, remove) => {
-        let listAgree = [];
         let listError = [];
+        // Đảm bảo listAgree luôn được tạo mới trong scope này
+        // let listAgree = [];
         if (key === 'files') {
             if (!_.isEmpty(value)) {
-                value.map((item) => {
+                value.forEach((item) => {
                     if (item.size > 10485760) {
                         listError = [...listError, item];
                         setTxtMaxFile(t('file_se_khong_duoc_gui_do_vuot_qua_10mb'));
                     } else {
                         listAgree = [...listAgree, item];
-                        listFiles = [...listFiles, item];
                     }
                 });
                 if (remove) {
@@ -267,32 +268,33 @@ const CreateNewsComponent = (props) => {
                     setlistfileRejections([]);
                     setDataComment({
                         ...dataComment,
+                        files: [...listAgree],
                         isCheckfileMax: false,
                         isCheckTypeFileNotSupported: false,
                     });
                 } else {
-                    // const data = {
-                    //   ...dataComment
-                    // }
-                    // data.files = [...dataComment.files, ...listAgree]
-                    // setDataComment(data)
                     setlistErrorFiles([...listErrorFiles, ...listError]);
                     setlistAcceptFiles([...listAcceptFiles, ...listAgree]);
+                    setDataComment({
+                        ...dataComment,
+                        files: [...dataComment.files, ...listAgree],
+                        errorFiles: [...listErrorFiles, ...listError],
+                    });
                 }
             } else {
                 setDataComment({
                     ...dataComment,
-                    files: value,
+                    files: [],
                     errorFiles: [],
                     isCheckfileMax: false,
                 });
             }
         }
         if (key === 'comment') {
-            setDataComment({
-                ...dataComment,
+            setDataComment(prev => ({
+                ...prev,
                 comment: value,
-            });
+            }));
         }
     };
     const onClickUploadComment = () => {
