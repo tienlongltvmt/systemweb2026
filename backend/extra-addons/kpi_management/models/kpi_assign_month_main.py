@@ -52,6 +52,8 @@ class KPIAssignMonthMain(models.Model):
             'create_assign',
             'assign_kpi',
             'unassign_kpi',
+            'delete_assign',
+            'clone_assign',
             'get_master_data_kpi',
             'get_detail',
             'get_list',
@@ -67,6 +69,10 @@ class KPIAssignMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'delete_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'clone_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'assign_kpi': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
@@ -125,6 +131,40 @@ class KPIAssignMonthMain(models.Model):
                 'assign_target': assign.assign_target,
                 'kpi_plan_id': assign.kpi_plan_id.id,
                 'version': assign.version or '',
+            }
+        }
+
+    def clone_assign(self):
+        year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
+        department_id = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id
+        month = self.kpi_plan_id.kpi_objective_month_main_id.month
+        assign_vals = {
+            'kpi_plan_id': self.kpi_plan_id.id,
+            'assign_target': self.assign_target,
+            'version': self._generate_assign_code(department_id, year,
+                                                  str(month),
+                                                  self.assign_target),
+        }
+        items_vals = []
+        for item in self.item_ids:
+            item_val = {
+                'kpi_id': item.kpi_id.id if item.kpi_id else False,
+                'objective_month_item_id': item.objective_month_item_id.id if item.objective_month_item_id else False,
+                'assign_ratio': item.assign_ratio,
+                'assign_amount': item.assign_amount,
+                'note': item.note,
+                'employee_id': item.employee_id.id if item.employee_id else False,
+                'department_id': item.department_id.id if item.department_id else False,
+            }
+            items_vals.append((0, 0, item_val))
+        assign_vals['item_ids'] = items_vals
+        new_assign = self.create(assign_vals)
+        return {
+            'record': {
+                'id': new_assign.id,
+                'assign_target': new_assign.assign_target,
+                'kpi_plan_id': new_assign.kpi_plan_id.id,
+                'version': new_assign.version or '',
             }
         }
 
