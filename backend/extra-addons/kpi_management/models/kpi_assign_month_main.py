@@ -500,6 +500,13 @@ class KPIAssignMonthMain(models.Model):
                 'name': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '',
                 'code': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.code or '',
             },
+            'create_date': self.create_date or '',
+            'create_uid': {
+                'id': self.create_uid.id or 0,
+                'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
             'kpi_plan_id': {
                 'id': self.kpi_plan_id.id or 0,
                 'version': self.kpi_plan_id.version or '',
