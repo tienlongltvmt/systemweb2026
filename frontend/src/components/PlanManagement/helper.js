@@ -13,9 +13,13 @@ export const getYearMonthFromPlanning = (planning) => {
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
 };
 
-export const toSystemDateStringFromMoment = (dateString = '') => {
-    if (!dateString) return '';
-    const m = moment(dateString, 'YYYY-MM-DD HH:mm:ss');
-    if (!m.isValid()) return '';
-    return m.toDate().toString();
-};
+export function convertMonthYearToDate(dateStr) {
+    if (typeof dateStr !== 'string') return null;
+    const parts = dateStr.split('/');
+    if (parts.length !== 2) return null;
+
+    const month = parseInt(parts[0], 10);
+    const year = parseInt(parts[1], 10);
+    if (isNaN(month) || isNaN(year) || month < 1 || month > 12) return null;
+    return new Date(year, month - 1, 1);
+}

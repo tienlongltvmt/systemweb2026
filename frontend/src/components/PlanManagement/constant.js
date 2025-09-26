@@ -21,3 +21,29 @@ export const SIDEBAR_TYPE = {
     SECOND_FLOOR: 'SECOND_FLOOR',
     HIDE: 'HIDE',
 };
+
+export const WORK_STATUS = ['started'];
+
+export const convertKpiList = (listData, kpi_noneCode = false) => {
+    if (listData?.length <= 0) return [];
+    const newData = listData.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: kpi_noneCode ? `${item?.kpi_name}` : `[${item.kpi_code}] - ${item?.kpi_name}`,
+        detail: item,
+    }));
+    return newData;
+};
+
+export const convertKpiListFollow = (listData, kpi_criteria_name_noneCode = false) => {
+    if (listData?.length <= 0) return [];
+    const newData = listData.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: kpi_criteria_name_noneCode
+            ? `${item?.kpi_criteria_name}`
+            : `[${item.kpi_criteria_code}] - ${item?.kpi_criteria_name}`,
+        detail: item,
+    }));
+    return newData;
+};

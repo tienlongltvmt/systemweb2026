@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
-
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import Mainleft from './Mainleft';
@@ -11,39 +10,54 @@ import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import FormAddWork from './FormAddWork';
 import { useLocation } from 'react-router-dom';
-import { COMPONENT_TYPE, SIDEBAR_TYPE } from '../constant';
+import { COMPONENT_TYPE, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useParams } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
-import { getObjectiveMonthItemDetail } from '@services/actions/planList';
+import {
+    getObjectiveMonthItemDetail,
+    getWorkListAction,
+    treeListPlanAction,
+} from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { apiGetDetailRequestV2 } from '@services/apis/work';
 import { toastFail } from '@commons/utils';
 import { useTranslation } from 'react-i18next';
+import { LoadingHelper } from '@helpers/index';
+import { useHistory } from 'react-router-dom';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const { t } = useTranslation();
-
-    const objectiveMonthItemDetail = useSelector(
-        (state) => state?.planList?.objectiveMonthItemDetail
-    );
-    const detailData = useSelector((state) => state?.planList?.detailData);
-
-    // console.log('objectiveMonthItemDetail >', objectiveMonthItemDetail);
-
     const location = useLocation();
+    const history = useHistory();
+
     const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
     const rootElement = location?.state?.rootElement || 1;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentType
     );
+
     // id lấy từ url
     const { id } = useParams();
+
+    const objectiveMonthItemDetail = useSelector(
+        (state) => state?.planList?.objectiveMonthItemDetail
+    );
+    const detailData = useSelector((state) => state?.planList?.detailData);
+    const isLoadingSecondFloor = useSelector(
+        (state) => state?.planList?.status?.isLoadingSecondFloor
+    );
+    const isLoadingWork = useSelector((state) => state?.planList?.status?.isLoadingWork);
+
+    const treeData = useSelector((state) => state?.planList?.treeData);
+    const workListStore = useSelector((state) => state?.planList?.workList);
+
+    // workList
     // console.log('componentType, ', componentType);
     // console.log('rootElement, ', rootElement);
 
@@ -175,15 +189,56 @@ export default function DeclarePlan() {
         },
     ];
 
-    const [addWork, setAddWork] = useState(false);
-
-    const [dataTree, setDataTree] = useState(initialTree);
-    const [poolRequests, setPoolRequests] = useState(initialPool);
+    const [workList, setWorkList] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
-    // const [isRightOpen, setIsRightOpen] = useState(componentType !== COMPONENT_TYPE.VIEW_DETAIL);
     const [informationWork, setInformationWork] = useState(null);
+
+    useEffect(() => {
+        getWorkList('');
+    }, []);
+
+    useEffect(() => {
+        if (workListStore?.length > 0) setWorkList(workListStore);
+    }, [workListStore]);
+
+    const getWorkList = (keyword) => {
+        console.log('keyword, ', keyword);
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                sort: 'create_date desc',
+                filter_conditions: {
+                    active_to_noti: true,
+                    group_parent: true,
+                    status: WORK_STATUS,
+                    keyword,
+                },
+            },
+        };
+        dispatch(getWorkListAction({ params }));
+    };
+
+    useEffect(() => {
+        handleGetDataTreeList();
+    }, []);
+
+    const handleGetDataTreeList = (val) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    objective_month_main_id: Number(id),
+                    keyword: val || '',
+                },
+            },
+        };
+        dispatch(treeListPlanAction({ params }));
+    };
 
     useEffect(() => {
         dispatch(
@@ -229,6 +284,8 @@ export default function DeclarePlan() {
     };
 
     const handleDropToMonth = (e, targetMonthId) => {
+        console.log('drop');
+
         e.preventDefault();
         try {
             const payload = JSON.parse(e.dataTransfer.getData('application/json'));
@@ -236,11 +293,11 @@ export default function DeclarePlan() {
             const { source, request, monthId: sourceMonthId } = payload;
 
             if (source === 'pool') {
-                setPoolRequests((prev) => prev.filter((r) => r.id !== request.id));
-                setDataTree((prev) => addToMonth(prev, targetMonthId, request));
+                setWorkList((prev) => prev.filter((r) => r.id !== request.id));
+                // setDataTree((prev) => addToMonth(prev, targetMonthId, request));
 
                 // Tìm tên mục tiêu tháng từ targetMonthId
-                const targetMonth = dataTree
+                const targetMonth = treeData
                     .flatMap((cat) => cat.month_items || [])
                     .find((m) => m.id === targetMonthId);
 
@@ -260,6 +317,7 @@ export default function DeclarePlan() {
     };
 
     const handleDropToPool = (e) => {
+        console.log('Pool');
         e.preventDefault();
         try {
             const payload = JSON.parse(e.dataTransfer.getData('application/json'));
@@ -273,8 +331,8 @@ export default function DeclarePlan() {
                     required_outcome: '',
                 };
 
-                setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
-                setPoolRequests((prev) =>
+                // setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
+                setWorkList((prev) =>
                     prev.some((r) => r.id === request.id) ? prev : [...prev, cleanedRequest]
                 );
 
@@ -304,15 +362,20 @@ export default function DeclarePlan() {
         return componentType === COMPONENT_TYPE.VIEW_DETAIL;
     };
 
-    const handleSave = (formData) => {
-        console.log('Handle save with form data:', formData);
-        // TODO: Gửi data lên BE
-    };
-
     // Sang form thêm mới công việc
     const handleAddWork = () => {
         // setAddWork(true);
         setSidebarType(SIDEBAR_TYPE.ADD);
+        // setOpenPopup(true);
+
+        // sang trình hồ sơ chơi
+        history.push({
+            pathname: PATH_ROUTE.newCreateProfile,
+            state: {
+                componentType: COMPONENT_TYPE.CREATE,
+                testState: 'khanh',
+            },
+        });
     };
 
     const handleSaveWork = (formData) => {
@@ -330,7 +393,6 @@ export default function DeclarePlan() {
     // Toggle month item detail (expand) -> place to call API detail
     const handleToggleMonthItemDetail = (monthItem) => {
         const itemId = monthItem?.id;
-        if (!itemId) return;
         const params = {
             login: userInfo?.login,
             params: {
@@ -348,30 +410,9 @@ export default function DeclarePlan() {
 
     const handleGetDetailWork = async (work) => {
         console.log('work, ', work);
+        console.log('objectiveMonthItemDetail, ', objectiveMonthItemDetail);
+        setInformationWork(work);
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
-
-        try {
-            const payload = {
-                login: userInfo?.login,
-                id: 685418,
-            };
-            const res = await apiGetDetailRequestV2(payload);
-            if (res?.data?.result?.RESULT === 'SUCCESS') {
-                const data = res?.data?.result?.DATA?.DATA;
-                console.log('get detail work success', data);
-                setInformationWork(data);
-                // if (componentType === COMPONENT_TYPE.VIEW_DETAIL && !isRightOpen) {
-                //     setIsRightOpen(true);
-                // }
-            } else {
-                toastFail(
-                    res?.data?.result?.MESSAGE?.[0] ||
-                        t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
-                );
-            }
-        } catch (err) {
-            console.log('get detail work error', err);
-        }
     };
 
     return (
@@ -398,6 +439,7 @@ export default function DeclarePlan() {
                         <Mainleft
                             componentType={componentType}
                             id={id}
+                            handleGetDataTreeList={handleGetDataTreeList}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
@@ -435,22 +477,18 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CREATE,
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
-                                ].includes(componentType) &&
-                                    (sidebarType === SIDEBAR_TYPE.ADD ? (
-                                        <FormAddWork
-                                            onSave={handleSaveWork}
-                                            onCancel={handleCancelWork}
-                                        />
-                                    ) : (
-                                        <ListWork
-                                            requests={poolRequests}
-                                            onDropToPool={handleDropToPool}
-                                            onAddWork={handleAddWork}
-                                        />
-                                    ))
+                                    COMPONENT_TYPE.VIEW_DETAIL, //dung xong thi xoa di
+                                ].includes(componentType) && (
+                                    <ListWork
+                                        workList={workList}
+                                        getWorkList={getWorkList}
+                                        onDropToPool={handleDropToPool}
+                                        onAddWork={handleAddWork}
+                                    />
+                                )
                             }
 
-                            {
+                            {/* {
                                 // Xem mục tiêu
                                 [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
                                     componentType
@@ -462,7 +500,7 @@ export default function DeclarePlan() {
                                             isReadOnly={isReadOnly}
                                         />
                                     )
-                            }
+                            } */}
 
                             {
                                 // Xem công việc
@@ -477,12 +515,15 @@ export default function DeclarePlan() {
                 </Box>
             </Box>
 
-            <PopupAddInfor
-                open={openPopup}
-                onClose={setOpenPopup}
-                onSave={handleSave}
-                selectedItem={selectedItem}
-            />
+            <LoadingHelper openDialog={isLoadingSecondFloor || isLoadingWork} />
+
+            {openPopup && (
+                <PopupAddInfor
+                    open={openPopup}
+                    onClose={setOpenPopup}
+                    selectedItem={selectedItem}
+                />
+            )}
         </MainLayout>
     );
 }

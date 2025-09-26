@@ -5,10 +5,14 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
-        isLoadingCreate: false,
         isLoadingDetail: false,
+        isLoadingChild: false,
+        isLoadingCreate: false,
         isLoadingTree: false,
         isLoadingClone: false,
+        isLoadingSecondFloor: false,
+        isLoadingThirdFloor: false,
+        isLoadingWork: false,
     },
     totalData: 0,
     planList: [],
@@ -17,13 +21,13 @@ const initialState = {
     file: null,
     detailData: null,
     objectiveMonthItemDetail: {},
-
     //max
     createPlanData: [],
     treeData: [],
     cloneData: {},
     kpiListPlan: [],
     kpiFollow: [],
+    workList: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -32,6 +36,9 @@ const statusDefault = {
     isLoadingCreate: false,
     isLoadingTree: false,
     isLoadingClone: false,
+    isLoadingSecondFloor: false,
+    isLoadingThirdFloor: false,
+    isLoadingWork: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -102,8 +109,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case planListTypes.EXPORT_EXCEL_SUCCESS: {
-            console.log(action.payload.params.DATA, 'action.payload.params.DATA');
-
             return {
                 ...state,
                 status: statusDefault,
@@ -111,7 +116,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case planListTypes.EXPORT_EXCEL_FAILED: {
-            console.log(action.payload);
             const { error } = action.payload;
             return {
                 ...state,
@@ -155,18 +159,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
-                },
-            };
-        }
-        //add plan
-        case planListTypes.ADD_PLAN: {
-            return {
-                ...state,
-                status: {
-                    ...statusDefault,
-                    isLoadingDetail: true,
-                    isLoadingCreate: true,
+                    isLoadingSecondFloor: true,
                 },
             };
         }
@@ -185,6 +178,17 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
+            };
+        }
+
+        //add plan
+        case planListTypes.ADD_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreate: true,
+                },
             };
         }
 
@@ -217,7 +221,6 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.TREE_LIST_SUCCESS: {
-            console.log('TREE_LIST_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
@@ -246,7 +249,6 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.CLONE_PLAN_SUCCESS: {
-            console.log('CLONE_PLAN_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
@@ -275,11 +277,10 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.KPI_LIST_PLAN_SUCCESS: {
-            console.log('KPI_LIST_PLAN_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
-                kpiListPlan: action.payload.params.DATA,
+                kpiListPlan: action.payload.params.DATA.records,
             };
         }
 
@@ -304,11 +305,10 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.KPI_FOLLOW_SUCCESS: {
-            console.log('KPI_FOLLOW_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
-                kpiFollow: action.payload.params.DATA,
+                kpiFollow: action.payload.params.DATA.records,
             };
         }
 
@@ -320,7 +320,33 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+        // workList
+        case planListTypes.GET_WORK_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingWork: true,
+                },
+            };
+        }
 
+        case planListTypes.GET_WORK_LIST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                workList: action.payload.params.DATA.data,
+            };
+        }
+
+        case planListTypes.GET_WORK_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
         case 'RESET_PLAN': {
             return {
                 state: initialState,

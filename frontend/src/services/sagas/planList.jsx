@@ -21,6 +21,10 @@ import {
     kpiListPlanActionFailed,
     kpiFollowActionSuccess,
     kpiFollowActionFailed,
+    getWorkListActionSuccess,
+    getWorkListActionFailed,
+    updateRequestActionSuccess,
+    updateRequestActionFailed,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -34,6 +38,8 @@ import {
     clonePlanApi,
     getKpiListPlanApi,
     getKpiFollowApi,
+    getWorkListApi,
+    updateRequestApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -47,6 +53,8 @@ import {
     CLONE_PLAN,
     KPI_LIST_PLAN,
     KPI_FOLLOW,
+    GET_WORK_LIST,
+    UPDATE_REQUEST,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -138,6 +146,8 @@ function* actionGetDetailPlan(action) {
     try {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
+        console.log(response, 'response');
+
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
@@ -304,6 +314,48 @@ function* actionKpiFollowSaga(action) {
     }
 }
 
+//kpi follow
+function* actionGetWorkListSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getWorkListApi, params);
+        const { status, data } = response;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback();
+                yield put(getWorkListActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(getWorkListActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+//Update Request
+function* actionUpdateRequestSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(updateRequestApi, params);
+        const { status, data } = response;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                yield put(updateRequestActionSuccess(data.result));
+            } else {
+                yield put(fetchError(data.result));
+                yield put(updateRequestActionFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -316,4 +368,6 @@ export function* watchPlanList() {
     yield takeLatest(TREE_LIST_PLAN, actionTreeListPlanSaga);
     yield takeLatest(KPI_LIST_PLAN, actionKpiListPlanSaga);
     yield takeLatest(KPI_FOLLOW, actionKpiFollowSaga);
+    yield takeLatest(GET_WORK_LIST, actionGetWorkListSaga);
+    yield takeLatest(UPDATE_REQUEST, actionUpdateRequestSaga);
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import MainLayout from '@commons/MainLayout';
 import FilterPlan from './FilterPlan';
 import ActionsComponent from './ActionsComponent';
@@ -24,6 +24,7 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { getYearMonthFromPlanning } from '../helper';
+import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -45,7 +46,6 @@ export default function PlanList() {
     // -------- Store selects --------
 
     // Table
-    const cols = useMemo(() => columns(clickDeleteButton), []);
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
@@ -80,7 +80,24 @@ export default function PlanList() {
         dispatch(getDetailPlanAction({ params, callback }));
     };
 
-    // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
+    const handleClickEdit = (id) => {
+        const params = {
+            login: userInfo.login,
+            id,
+        };
+
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.EDIT,
+                    rootElement: getRootElement(planList, id),
+                },
+            });
+        };
+
+        dispatch(getDetailPlanAction({ params, callback }));
+    };
 
     // -------- Search --------
     const handleSearch = useCallback(() => {
@@ -127,6 +144,7 @@ export default function PlanList() {
         setItemIdToDelete(selectedId);
         setOpenDeletePlanModal();
     };
+    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
     const handExportExcell = () => {
         console.log('Export');
@@ -136,12 +154,10 @@ export default function PlanList() {
         console.log('Import excel');
     };
 
-    // Tải lại khi đổi trang / limit
     useEffect(() => {
         handleSearch();
     }, [page, limit]);
 
-    // -------- Breadcrumb --------
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
@@ -154,8 +170,24 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
+    const footerRef = useRef(null);
+
+    // Sử dụng custom hook để tính toán chiều cao linh động cho table
+    const dynamicTableHeight = useDynamicTableHeight({
+        headerHeight: 100, // Chiều cao header của MainLayout
+        filterHeight: 130, // Chiều cao của Filter
+        actionHeight: 60, // Chiều cao của Action
+        paginationHeight: 52, // Chiều cao của CustomizePagination
+        footerHeight: 100, // Fallback height nếu không đo được
+        showFooter: true, // MainLayout có showFooter={true}
+        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
+        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
+        minHeight: 200, // Chiều cao tối thiểu
+        // maxHeight: null,     // Không giới hạn chiều cao tối đa
+    });
+
     return (
-        <MainLayout showFooter>
+        <MainLayout showFooter footerRef={footerRef}>
             <LoadingHelper
                 openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
             />
@@ -185,7 +217,7 @@ export default function PlanList() {
                 checkboxCellWidth='56px'
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                height={420}
+                height={dynamicTableHeight}
                 styleScrollX={{
                     overflowX: 'auto',
                     overflowY: 'auto',

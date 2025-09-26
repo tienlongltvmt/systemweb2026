@@ -11,6 +11,8 @@ import {
     API_CLONE_PLAN,
     API_GET_KPI_LIST_PLAN,
     API_KPI_FOLLOW_PLAN,
+    API_GET_WORK_LIST,
+    API_UPDATE_REQUEST,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -62,4 +64,14 @@ export const getKpiListPlanApi = (data) => {
 //kpi follow
 export const getKpiFollowApi = (data) => {
     return axiosBodyToAPI('POST', API_KPI_FOLLOW_PLAN, data);
+};
+
+//GET WORK
+export const getWorkListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_WORK_LIST, data);
+};
+
+//update request
+export const updateRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_REQUEST, data);
 };

@@ -6,11 +6,24 @@ import { getUserInfoAruze } from '@commons/storage';
 import CommonDialog from '@newCommon/Dialog';
 import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
-import { useDispatch } from 'react-redux';
-import { kpiFollowAction } from '@services/actions/planList';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+    kpiFollowAction,
+    kpiListPlanAction,
+    updateRequestAction,
+} from '@services/actions/planList';
+import * as _ from 'lodash';
+import * as Yup from 'yup';
+import { convertKpiList, convertKpiListFollow } from '../constant';
 
-export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
+export default function PopupAddInfor({ open, onClose, selectedItem }) {
     console.log('selectedItem', selectedItem);
+
+    const schema = Yup.object().shape({
+        kip: Yup.object().nullable().required('Chọn KPI'),
+        result: Yup.object().nullable().required('Chọn tiêu chí'),
+    });
+
     const {
         formState: { errors },
         handleSubmit,
@@ -18,7 +31,7 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
         setValue,
         watch,
     } = useForm({
-        resolver: yupResolver({}),
+        resolver: yupResolver(schema),
         defaultValues: {
             kip: selectedItem?.request?.kip || '',
             result: selectedItem?.request?.required_outcome || '',
@@ -31,22 +44,10 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
-    // Fake data cho KPI và Result
-    const kpiOptions = [
-        { value: 'kpi1', label: 'KPI - Tăng trưởng doanh thu 20%' },
-        { value: 'kpi2', label: 'KPI - Giảm chi phí vận hành 15%' },
-        { value: 'kpi3', label: 'KPI - Tăng hiệu suất làm việc 30%' },
-        { value: 'kpi4', label: 'KPI - Cải thiện chất lượng dịch vụ' },
-        { value: 'kpi5', label: 'KPI - Tăng số lượng khách hàng 25%' },
-    ];
-
-    const resultOptions = [
-        { value: 'result1', label: 'Kết quả - Hoàn thành 100% tiến độ' },
-        { value: 'result2', label: 'Kết quả - Đạt chất lượng yêu cầu' },
-        { value: 'result3', label: 'Kết quả - Tiết kiệm chi phí 10%' },
-        { value: 'result4', label: 'Kết quả - Tăng hiệu quả 20%' },
-        { value: 'result5', label: 'Kết quả - Đáp ứng deadline' },
-    ];
+    const kpiListPlan = useSelector((state) => state?.planList?.kpiListPlan);
+    const kpiListConvert = !_.isEmpty(kpiListPlan) ? convertKpiList(kpiListPlan, true) : [];
+    const kpiFollow = useSelector((state) => state?.planList?.kpiFollow);
+    const kpiFollowConvert = !_.isEmpty(kpiFollow) ? convertKpiListFollow(kpiFollow, true) : [];
 
     useEffect(() => {
         onLoadDataKpi();
@@ -59,16 +60,11 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
                 limit: 20,
                 page: 1,
                 filter_conditions: {
-                    // "kpi_category_id": 4,
-                    // "valid_from": "2025-08-25",
-                    // "valid_to": "2025-08-26",
-                    // "kpi_unit_id": 3,
-                    // "active": false,
                     keyword: '',
                 },
             },
         };
-        dispatch(kpiFollowAction(params));
+        dispatch(kpiListPlanAction({ params }));
     };
 
     const onLoadKipFollow = (kpi_id) => {
@@ -83,20 +79,35 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
                 },
             },
         };
-        dispatch(kpiFollowAction(params));
+        dispatch(kpiFollowAction({ params }));
     };
 
-    const handleSaveClick = () => {
-        const formData = {
-            monthlyGoals: selectedItem?.nameMonthItems || '',
-            workName: selectedItem?.request?.name_request || '',
-            kip: kipValue || '',
-            result: resultValue || '',
-            monthId: selectedItem?.monthId || '',
-            requestId: selectedItem?.request?.id || '',
-            selectedItem: selectedItem,
+    const handleChangeKpi = (val, name) => {
+        setValue(name, val);
+        onLoadKipFollow(val.id);
+    };
+    const handleChangeKpiFollow = (val, name) => {
+        setValue(name, val);
+    };
+
+    const handleSaveClick = (values) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                item_id: selectedItem?.monthId || '',
+                plan_id: selectedItem?.request?.id || '',
+                data: {
+                    request_id: kipValue,
+                    kpi_criteria_ids: [resultValue],
+                },
+            },
         };
-        onSave && onSave(formData);
+
+        const callback = () => {
+            //sau khi theem thanh cong cong viec, thi xoa cong viec cu ben sidebar di
+        };
+
+        dispatch(updateRequestAction({ params, callback }));
     };
 
     return (
@@ -112,7 +123,7 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
             primaryButton={{
                 text: 'Lưu',
                 variant: 'contained',
-                onClick: handleSaveClick,
+                onClick: handleSubmit(handleSaveClick),
                 width: '128px',
             }}
             secondaryButton={{
@@ -161,32 +172,34 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     error={''}
-                    defaultValue={selectedItem?.request?.name_request || ''}
+                    defaultValue={selectedItem?.request?.name_request || 'xxxxx'}
                     disabled
                 />
 
                 <SelectFieldSearch
                     name='kip'
-                    error=''
+                    error={_.get(errors, 'kip', '')}
                     control={control}
                     label='KPI theo mục tiêu công việc'
                     placeholder='Chọn KPI theo mục tiêu công việc'
                     value={kipValue}
-                    dataOption={kpiOptions}
+                    dataOption={kpiListConvert}
                     labelMarginBottom={8}
                     require
+                    handleChange={handleChangeKpi}
                 />
 
                 <SelectFieldSearch
                     name='result'
-                    error=''
+                    error={_.get(errors, 'result', '')}
                     control={control}
                     label='Tiêu chí kết quả cần đạt được'
                     placeholder='Chọn tiêu chí kết quả cần đạt được'
                     value={resultValue}
-                    dataOption={resultOptions}
+                    dataOption={kpiFollowConvert}
                     labelMarginBottom={8}
                     require
+                    handleChange={handleChangeKpiFollow}
                 />
             </Box>
         </CommonDialog>

@@ -18,7 +18,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton) => [
+export const columns = (clickDeleteButton, handleClickEdit) => [
     {
         id: 1,
         title: '',
@@ -38,17 +38,7 @@ export const columns = (clickDeleteButton) => [
                 dispatch(exportExcelPlanAction(params));
             };
 
-            const getDetailPlanList = (id) => {
-                const params = {
-                    login: userInfo.login,
-                    id,
-                };
-                dispatch(getDetailPlanAction(params));
-            };
-
             const handleClonePlan = (event) => {
-                console.log('clone');
-
                 const params = {
                     login: userInfo.login,
                     id: event.id,
@@ -67,7 +57,7 @@ export const columns = (clickDeleteButton) => [
             };
 
             const handleEditPlan = (event) => {
-                getDetailPlanList(event.id);
+                handleClickEdit(event.id);
             };
 
             const handleDeletePlan = (event) => {
@@ -80,35 +70,33 @@ export const columns = (clickDeleteButton) => [
 
             const isDisabled = row.state === 'draft' ? false : true;
             return (
-                <>
-                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
-                            titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditPlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                        titleTooltip='Sửa bản ghi'
+                        onClick={() => handleEditPlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
-                            titleTooltip='Xóa bản ghi'
-                            onClick={() => handleDeletePlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                        titleTooltip='Xóa bản ghi'
+                        onClick={() => handleDeletePlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.iconDuplicate}
-                            titleTooltip='Sao chép'
-                            onClick={() => handleClonePlan(row)}
-                        />
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Sao chép'
+                        onClick={() => handleClonePlan(row)}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.ExportExcelV2}
-                            titleTooltip='Xuất Excel'
-                            onClick={() => handleExportExcel(row)}
-                        />
-                    </Box>
-                </>
+                    <ButtonIcon
+                        iconSvg={icons?.ExportExcelV2}
+                        titleTooltip='Xuất Excel'
+                        onClick={() => handleExportExcel(row)}
+                    />
+                </Box>
             );
         },
     },

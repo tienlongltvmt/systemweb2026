@@ -9,112 +9,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { treeListPlanAction } from '@services/actions/planList';
 
 export default function Mainleft(props) {
-    const initialTree = [
-        {
-            id: 1001,
-            name: 'Quản lý Hoạt động CNTT TĐ',
-            month_items: [
-                {
-                    id: 1,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 1,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 2,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'task',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 3,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'service_desk',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-                {
-                    id: 1032,
-                    name: 'Triển lãm quân sự',
-                    requests: [
-                        {
-                            id: 195,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 203,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 361,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            id: 101,
-            name: 'Quản lý Hoạt động CNTT',
-            month_items: [
-                {
-                    id: 1062,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 194,
-                            code: 'HS.25.10.20.005',
-                            name: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 262,
-                            code: 'HS.25.10.20.003',
-                            name: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 356,
-                            code: 'HS.25.10.20.005',
-                            name: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-    ];
-
-    const { onDropToMonth, isDetail, onToggleMonthItemDetail, id = 0, onGetDetailWork } = props;
+    const {
+        onDropToMonth,
+        isDetail,
+        onToggleMonthItemDetail,
+        id = 0,
+        onGetDetailWork,
+        handleGetDataTreeList,
+    } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
@@ -125,8 +27,6 @@ export default function Mainleft(props) {
     console.log('treeData, ', treeData);
     console.log('id, ', id);
 
-    // const treeData =  initialTree;
-
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
         pageTitleHeight: isDetail ? 178 : 146, // phần Header page
@@ -136,23 +36,6 @@ export default function Mainleft(props) {
         padding: 60, // tổng padding/margin dọc
         minHeight: 200,
     });
-
-    useEffect(() => {
-        handleGetDataTreeList();
-    }, []);
-
-    const handleGetDataTreeList = (val) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    objective_month_main_id: Number(id),
-                    keyword: val || '',
-                },
-            },
-        };
-        dispatch(treeListPlanAction({ params }));
-    };
 
     const toggleCategory = (category) => {
         const hasChildren = Array.isArray(category?.month_items) && category.month_items.length > 0;

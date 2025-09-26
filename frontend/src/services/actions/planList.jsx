@@ -119,6 +119,26 @@ export const getObjectiveMonthItemDetailFailed = (error) => ({
     },
 });
 
+// Chi tiết công việc
+export const getObjectiveWorkItemDetail = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveWorkItemDetailSuccess = (params) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getObjectiveWorkItemDetailFailed = (error) => ({
+    type: planListTypes.GET_OBJECTIVE_WORK_ITEM_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
 export const addPlanAction = (params) => ({
     type: planListTypes.ADD_PLAN,
     payload: {
@@ -218,6 +238,48 @@ export const kpiFollowActionSuccess = (params) => ({
 });
 export const kpiFollowActionFailed = (error) => ({
     type: planListTypes.KPI_FOLLOW_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//KPI follow
+export const getWorkListAction = (params) => ({
+    type: planListTypes.GET_WORK_LIST,
+    payload: {
+        params,
+    },
+});
+
+export const getWorkListActionSuccess = (params) => ({
+    type: planListTypes.GET_WORK_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getWorkListActionFailed = (error) => ({
+    type: planListTypes.GET_WORK_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//UPDATE_REQUEST
+export const updateRequestAction = (params) => ({
+    type: planListTypes.UPDATE_REQUEST,
+    payload: {
+        params,
+    },
+});
+
+export const updateRequestActionSuccess = (params) => ({
+    type: planListTypes.UPDATE_REQUEST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const updateRequestActionFailed = (error) => ({
+    type: planListTypes.UPDATE_REQUEST_FAILED,
     payload: {
         error,
     },
