@@ -214,7 +214,7 @@ class KPIAssignMonthMain(models.Model):
                 'id': objective_month_item_id,
                 'name': kpi_dict_data[objective_month_item_id]['name'],
                 'code': kpi_dict_data[objective_month_item_id]['code'],
-                'kpi_list': kpi_dict_data[objective_month_item_id]['kpi_list'],
+                'children': kpi_dict_data[objective_month_item_id]['kpi_list'],
             })
         return {
             'records': data_group_by,
