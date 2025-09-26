@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Typography } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
@@ -9,17 +9,48 @@ import { TextFieldDefault } from '@helpers/index';
 
 import { icons } from '@assets/index';
 import BoxStatusWork from '@helpers/BoxStatusWork';
+import { useSelector } from 'react-redux';
+import { COMPONENT_TYPE } from '../constant';
+import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, isDetail = false, status } = props;
+    const { title, isDetail = false, status, componentType } = props;
+    const cloneData = useSelector((state) => state?.planList?.cloneData);
+    const detailData = useSelector((state) => state?.planList?.detailData);
 
     const {
         formState: { errors },
         control,
+        setValue,
+        getValues,
         clearErrors,
     } = useForm({
         resolver: yupResolver(),
     });
+
+    // Khi cloneData có giá trị => lưu vào localCloneData
+    useEffect(() => {
+        if (cloneData || detailData) {
+            // || targetObjectCaseAdd || dataTargetSubmenu
+            if (componentType === COMPONENT_TYPE.CLONE) {
+                setValue('planning', convertMonthYearToDate(cloneData?.create_date) || new Date());
+                setValue('oldVersion', cloneData?.version);
+                setValue('cloneVersion', cloneData?.old_version_id?.version);
+            }
+            if ([COMPONENT_TYPE.VIEW_DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
+                setValue('planning', convertMonthYearToDate(detailData?.create_date) || new Date());
+                setValue('oldVersion', detailData?.version);
+            }
+            if (componentType === COMPONENT_TYPE.CREATE) {
+                // setLocalCloneData(targetObjectCaseAdd);
+            }
+            if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
+                // setLocalCloneData(dataTargetSubmenu);
+            }
+        }
+    }, [cloneData, detailData]); //targetObjectCaseAdd, dataTargetSubmenu
+
+    // create_date
 
     return (
         <Box className='header-area'>
@@ -41,9 +72,9 @@ export default function Header(props) {
                         placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
-                        defaultValue={''}
                         onlyMonthPicker
                         isShowIcon={true}
+                        minDate={new Date()}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
                             borderRadius: '8px',
@@ -54,12 +85,14 @@ export default function Header(props) {
                             color: '#151515',
                             lineHeight: 1.5,
                         }}
+                        defaultValue={getValues('planning')}
                     />
 
                     <TextFieldDefault
                         title='Version đã sao chép'
                         control={control}
-                        name='oldVersion'
+                        name='cloneVersion'
+                        defaultValue={getValues('cloneVersion')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -72,8 +105,6 @@ export default function Header(props) {
                             padding: '1px 12px',
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
-                        error={''}
-                        value={''}
                         disabled
                     />
 
@@ -81,6 +112,7 @@ export default function Header(props) {
                         title='Mã version'
                         control={control}
                         name='oldVersion'
+                        defaultValue={getValues('oldVersion')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -94,7 +126,6 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         error={''}
-                        value={''}
                         disabled
                     />
                 </Box>

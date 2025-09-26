@@ -5,10 +5,14 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
-        isLoadingCreate: false,
         isLoadingDetail: false,
+        isLoadingChild: false,
+        isLoadingCreate: false,
         isLoadingTree: false,
         isLoadingClone: false,
+        isLoadingSecondFloor: false,
+        isLoadingThirdFloor: false,
+        isLoadingWork: false,
     },
     totalData: 0,
     planList: [],
@@ -21,6 +25,9 @@ const initialState = {
     createPlanData: [],
     treeData: [],
     cloneData: {},
+    kpiListPlan: [],
+    kpiFollow: [],
+    workList: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -29,6 +36,9 @@ const statusDefault = {
     isLoadingCreate: false,
     isLoadingTree: false,
     isLoadingClone: false,
+    isLoadingSecondFloor: false,
+    isLoadingThirdFloor: false,
+    isLoadingWork: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -99,8 +109,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case planListTypes.EXPORT_EXCEL_SUCCESS: {
-            console.log(action.payload.params.DATA, 'action.payload.params.DATA');
-
             return {
                 ...state,
                 status: statusDefault,
@@ -108,7 +116,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case planListTypes.EXPORT_EXCEL_FAILED: {
-            console.log(action.payload);
             const { error } = action.payload;
             return {
                 ...state,
@@ -152,18 +159,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
-                },
-            };
-        }
-        //add plan
-        case planListTypes.ADD_PLAN: {
-            return {
-                ...state,
-                status: {
-                    ...statusDefault,
-                    isLoadingDetail: true,
-                    isLoadingCreate: true,
+                    isLoadingSecondFloor: true,
                 },
             };
         }
@@ -182,6 +178,17 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
+            };
+        }
+
+        //add plan
+        case planListTypes.ADD_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreate: true,
+                },
             };
         }
 
@@ -242,7 +249,6 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.CLONE_PLAN_SUCCESS: {
-            console.log('CLONE_PLAN_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
@@ -251,6 +257,116 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.CLONE_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //kpi
+        case planListTypes.KPI_LIST_PLAN: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.KPI_LIST_PLAN_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                kpiListPlan: action.payload.params.DATA.records,
+            };
+        }
+
+        case planListTypes.KPI_LIST_PLAN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        //kpi follow
+        case planListTypes.KPI_FOLLOW: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingClone: true,
+                },
+            };
+        }
+
+        case planListTypes.KPI_FOLLOW_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                kpiFollow: action.payload.params.DATA.records,
+            };
+        }
+
+        case planListTypes.KPI_FOLLOW_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+        // workList
+        case planListTypes.GET_WORK_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingWork: true,
+                },
+            };
+        }
+
+        case planListTypes.GET_WORK_LIST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                workList: action.payload.params.DATA.data,
+            };
+        }
+
+        case planListTypes.GET_WORK_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        // GET_DETAIL_AFTER_ADD
+        case planListTypes.GET_DETAIL_AFTER_ADD: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                },
+            };
+        }
+
+        case planListTypes.GET_DETAIL_AFTER_ADD_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                createPlanData: action.payload.params.DATA.data,
+            };
+        }
+
+        case planListTypes.GET_DETAIL_AFTER_ADD_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,

@@ -14,7 +14,7 @@ import {
     getDetailPlanAction,
     getPlanListAction,
 } from '@services/actions/planList';
-import  {LoadingHelper}  from '@helpers/index';
+import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
@@ -23,6 +23,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
+import { getYearMonthFromPlanning } from '../helper';
 import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
@@ -45,7 +46,6 @@ export default function PlanList() {
     // -------- Store selects --------
 
     // Table
-    const cols = useMemo(() => columns(clickDeleteButton), []);
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
@@ -80,18 +80,23 @@ export default function PlanList() {
         dispatch(getDetailPlanAction({ params, callback }));
     };
 
-    // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
-    const getYearMonthFromPlanning = (planning) => {
-        if (planning instanceof Date && !isNaN(planning)) {
-            return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
-        }
-        const str = String(planning || '').trim();
-        if (str.includes('/')) {
-            const [m, y] = str.split('/').map((x) => Number(x));
-            if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
-        }
-        const now = new Date();
-        return { year: now.getFullYear(), month: now.getMonth() + 1 };
+    const handleClickEdit = (id) => {
+        const params = {
+            login: userInfo.login,
+            id,
+        };
+
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.EDIT,
+                    rootElement: getRootElement(planList, id),
+                },
+            });
+        };
+
+        dispatch(getDetailPlanAction({ params, callback }));
     };
 
     // -------- Search --------
@@ -139,6 +144,7 @@ export default function PlanList() {
         setItemIdToDelete(selectedId);
         setOpenDeletePlanModal();
     };
+    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
     const handExportExcell = () => {
         console.log('Export');
@@ -148,12 +154,10 @@ export default function PlanList() {
         console.log('Import excel');
     };
 
-    // Tải lại khi đổi trang / limit
     useEffect(() => {
         handleSearch();
     }, [page, limit]);
 
-    // -------- Breadcrumb --------
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
@@ -166,7 +170,6 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
-    // Ref để đo chiều cao footer thực tế
     const footerRef = useRef(null);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho table
@@ -182,6 +185,11 @@ export default function PlanList() {
         minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,     // Không giới hạn chiều cao tối đa
     });
+
+    console.log('isLoadingSearch, ', isLoadingSearch);
+    console.log('isLoadingCreate, ', isLoadingCreate);
+    console.log('isLoadingDetail, ', isLoadingDetail);
+    console.log('isLoadingClone, ', isLoadingClone);
 
     return (
         <MainLayout showFooter footerRef={footerRef}>

@@ -901,11 +901,23 @@ const NewCreateProFileContainer = (props) => {
             if (dataCreateProfile?.default_impact === '3') {
                 payload.data.request_password = params?.password_document;
             }
-            // console.log('payload, ', payload);
+
             if (id) {
                 workActionCreators.actionUpdateProfile(payload);
             } else {
                 setIsLoading(true);
+                const callback = () => {
+                    history.push({
+                        pathname: `${PATH_ROUTE.createPlanConfig}/${state.planId}`,
+                        state: {
+                            componentType: state.componentType,
+                            pageRoot: state.pageRoot,
+                            planId: state.planId,
+                            rootElement: state.rootElement,
+                        },
+                    });
+                };
+                payload.callback = callback;
                 workActionCreators.creatWork(payload);
             }
         }

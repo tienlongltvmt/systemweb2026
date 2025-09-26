@@ -5,9 +5,20 @@ import TableCellIcon from '@helpers/TableCellIcon';
 import BoxStatusWork from '@helpers/BoxStatusWork';
 
 import { convertDateStringToLocal } from '@constants/shared';
+import ImpactComponent from '@newCommon/ImpactComponent';
 
 export default function ViewWork(props) {
     const { dataDetail } = props;
+
+    const concatKpiNames = (field) => {
+        if (!Array.isArray(dataDetail?.kpi_data)) return '';
+
+        const names = dataDetail?.kpi_data.map((item) => item?.[field]?.name).filter(Boolean);
+        if (names.length === 0) return '';
+        if (names.length === 1) return names[0];
+
+        return names.join('; ');
+    };
     return (
         <Box className='view-target'>
             <Typography
@@ -46,7 +57,7 @@ export default function ViewWork(props) {
                             {dataDetail?.name}
                         </Typography>
 
-                        <BoxStatusWork status={dataDetail?.code} />
+                        <BoxStatusWork status={dataDetail?.state?.code} />
                     </Box>
                 </Box>
             </Box>
@@ -68,7 +79,7 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Chức năng/Nhiệm vụ</Typography>
                             <Typography className='text-value'>
-                                {dataDetail?.request_type?.name}
+                                {dataDetail?.type_id?.name}
                             </Typography>
                         </Box>
                     </Box>
@@ -77,7 +88,7 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Dự án</Typography>
                             <Typography className='text-value'>
-                                {dataDetail?.project_id?.code}
+                                {dataDetail?.project_management_id?.name}
                             </Typography>
                         </Box>
 
@@ -90,7 +101,7 @@ export default function ViewWork(props) {
 
                         <Box className='info-elm'>
                             <Typography className='text-key'>Mức độ quan trọng</Typography>
-                            <TableCellIcon
+                            {/* <TableCellIcon
                                 isStatusWork
                                 iconStyles={{
                                     width: 24,
@@ -107,7 +118,8 @@ export default function ViewWork(props) {
                                         )
                                     ),
                                 ]}
-                            />
+                            /> */}
+                            <ImpactComponent type={dataDetail?.default_impact?.code} />
                         </Box>
                     </Box>
 
@@ -151,15 +163,18 @@ export default function ViewWork(props) {
                         </Box>
                     </Box>
 
-                    <Box className='view-info-elm'>
+                    {/* <Box className='view-info-elm'>
                         <Box className='info-elm'>
                             <Typography className='text-key'>Kết quả đạt được</Typography>
                             <Typography className='text-value'>
                                 Hoàn thành công việc, Nhận đánh giá tốt từ các phòng ban liên quan
                             </Typography>
                         </Box>
-                    </Box>
+                    </Box> */}
                 </Box>
+
+                {/* kpi_data có thể trả về length > 1 ++ chuỗi kpiId.name} */}
+                {/* kpi_data có thể trả về length > 1 ++ chuỗi kpi_criteria_id.name} */}
 
                 <Box className='view-info'>
                     <Typography component={'h3'} className='title-info'>
@@ -171,7 +186,9 @@ export default function ViewWork(props) {
                             <Typography className='text-key'>
                                 KPI theo mục tiêu công việc
                             </Typography>
-                            <Typography className='text-value'>HCNS</Typography>
+                            <Typography className='text-value'>
+                                {concatKpiNames('kpi_id')}
+                            </Typography>
                         </Box>
 
                         <Box className='info-elm'>
@@ -179,7 +196,7 @@ export default function ViewWork(props) {
                                 Tiêu chí kết quả cần đạt được
                             </Typography>
                             <Typography className='text-value'>
-                                Xây dựng CNNV của EWH và CTTV
+                                {concatKpiNames('kpi_criteria_id')}
                             </Typography>
                         </Box>
                     </Box>
