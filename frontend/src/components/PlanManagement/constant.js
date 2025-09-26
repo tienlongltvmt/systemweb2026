@@ -47,3 +47,10 @@ export const convertKpiListFollow = (listData, kpi_criteria_name_noneCode = fals
     }));
     return newData;
 };
+
+export const PAGE_ROOT = {
+    PLAN: 'create-plan-config',
+    NEW_CMS: 'new-cms',
+    NEW_TASK: 'new-task',
+    NEW_SERVICE: 'new-service',
+};

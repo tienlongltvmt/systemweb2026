@@ -284,3 +284,23 @@ export const updateRequestActionFailed = (error) => ({
         error,
     },
 });
+
+//get detail case add trinh ho so
+export const getDetailAfterAddAction = (params) => ({
+    type: planListTypes.GET_DETAIL_AFTER_ADD,
+    payload: {
+        params,
+    },
+});
+export const getDetailAfterAddActionSuccess = (params) => ({
+    type: planListTypes.GET_DETAIL_AFTER_ADD_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getDetailAfterAddActionFailed = (error) => ({
+    type: planListTypes.GET_DETAIL_AFTER_ADD_FAILED,
+    payload: {
+        error,
+    },
+});

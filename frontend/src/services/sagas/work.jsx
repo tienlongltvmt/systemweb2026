@@ -1,45 +1,70 @@
 import { fetchError } from '@actions/common';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { MESSAGE_DFFAULT } from '@constants/mesage';
-import { cloneWorkFailed,
+import _ from 'lodash';
+
+import {
+    cloneWorkFailed,
     cloneWorkSuccess,
-    creatWorkFailed, 
+    creatWorkFailed,
     creatWorkSuccess,
-    getListWaitingRateFailed, 
+    getListWaitingRateFailed,
     getListWaitingRateSuccess,
     getStatisticalRatingDetailFailed,
-    getStatisticalRatingDetailSuccess, 
+    getStatisticalRatingDetailSuccess,
     getWorkDetailFailed,
-    getWorkDetailSuccess, listWorkCreatedFailed, 
-    listWorkCreatedSuccess, 
+    getWorkDetailSuccess,
+    listWorkCreatedFailed,
+    listWorkCreatedSuccess,
     listWorkReceiveFailed,
-    listWorkReceiveSuccess, 
-    updateWorkListFailed, 
-    updateWorkListSuccess, 
-    updateWorkResultFailed, 
-    updateWorkResultSuccess, 
-    uploadFileWorkResultFailed, 
-    uploadFileWorkResultSuccess, 
-    waitRateFailed,  waitRateSuccess, 
-    workCancelFailed, workCancelSuccess, 
-    workDetailContentFailed,  workDetailContentSuccess, 
-    workEvaluateFailed,   workEvaluateSuccess,
-    workReassignFailed, workReassignSuccess,
-    workRefuseFailed, workRefuseSuccess,
-    workStartFailed, workStartSuccess,
-    inviteRateTaskFailed,  inviteRateTaskSuccess, 
-    actionDoneWorkSuccess,actionDoneWorkFailed,
-    actionContinueWorkSuccess,actionContinueWorkFailed,
-    actionActiveWorkSuccess,actionActiveWorkFailed,
-    actionValidationWorkSuccess,actionValidationWorkFailed,
-    actionRefuseDoneWorkSuccess,actionRefuseDoneWorkFailed,
-    actionSlaRequestManagementSuccess,actionSlaRequestManagementFailed,
-    getDetailProposeSlaSuccess,getDetailProposeSlaFailed,
-    handleProposeSlaSuccess,handleProposeSlaFailed,
-    getProcessInfoSuccess, getProcessInfoFailed,
-    getDetailApprovedInfoSuccess,getDetailApprovedInfoFailed,
-    workStartNoNotificationSuccess,workStartNoNotificationFailed,
-    logOutUserSuccess,logOutUserFailed,deleteTokenAzureSuccess,
+    listWorkReceiveSuccess,
+    updateWorkListFailed,
+    updateWorkListSuccess,
+    updateWorkResultFailed,
+    updateWorkResultSuccess,
+    uploadFileWorkResultFailed,
+    uploadFileWorkResultSuccess,
+    waitRateFailed,
+    waitRateSuccess,
+    workCancelFailed,
+    workCancelSuccess,
+    workDetailContentFailed,
+    workDetailContentSuccess,
+    workEvaluateFailed,
+    workEvaluateSuccess,
+    workReassignFailed,
+    workReassignSuccess,
+    workRefuseFailed,
+    workRefuseSuccess,
+    workStartFailed,
+    workStartSuccess,
+    inviteRateTaskFailed,
+    inviteRateTaskSuccess,
+    actionDoneWorkSuccess,
+    actionDoneWorkFailed,
+    actionContinueWorkSuccess,
+    actionContinueWorkFailed,
+    actionActiveWorkSuccess,
+    actionActiveWorkFailed,
+    actionValidationWorkSuccess,
+    actionValidationWorkFailed,
+    actionRefuseDoneWorkSuccess,
+    actionRefuseDoneWorkFailed,
+    actionSlaRequestManagementSuccess,
+    actionSlaRequestManagementFailed,
+    getDetailProposeSlaSuccess,
+    getDetailProposeSlaFailed,
+    handleProposeSlaSuccess,
+    handleProposeSlaFailed,
+    getProcessInfoSuccess,
+    getProcessInfoFailed,
+    getDetailApprovedInfoSuccess,
+    getDetailApprovedInfoFailed,
+    workStartNoNotificationSuccess,
+    workStartNoNotificationFailed,
+    logOutUserSuccess,
+    logOutUserFailed,
+    deleteTokenAzureSuccess,
     deleteTokenAzureFailed,
     getNewListSubtaskFailed,
     getNewListSubtaskSuccess,
@@ -76,10 +101,14 @@ import { cloneWorkFailed,
     actionSearchingListFundSeasonSuccess,
     actionSearchingListFundSeasonFailed,
     actionApprovedAllSuccess,
-    actionApprovedAllFailed
+    actionApprovedAllFailed,
 } from '@services/actions/work';
-import { cloneWorkApi, createWorkApi, getWorkDetailApi, listWorkCreatedApi, 
-    listWorkReceiveApi, 
+import {
+    cloneWorkApi,
+    createWorkApi,
+    getWorkDetailApi,
+    listWorkCreatedApi,
+    listWorkReceiveApi,
     getWorkEvaluateApi,
     getWorkDetailContentApi,
     getWorkStartApi,
@@ -90,11 +119,20 @@ import { cloneWorkApi, createWorkApi, getWorkDetailApi, listWorkCreatedApi,
     workRefuseApi,
     updateWorkListApi,
     waitRateApi,
-    getListWaitingRateApi,getDetailProposeSlaApi,handleProposeSlaApi,
-    inviteRateTaskApi,actionDoneWorkApi,actionContinueWorkApi,
-    actionActiveWorkApi,actionValidationWorkApi,actionRefuseDoneWorkApi,
-    getStatisticalRatingDetailApi,actionSlaRequestManagementApi,
-    getProcessInfoApi,getDetailApprovedInfoApi,logOutApi,
+    getListWaitingRateApi,
+    getDetailProposeSlaApi,
+    handleProposeSlaApi,
+    inviteRateTaskApi,
+    actionDoneWorkApi,
+    actionContinueWorkApi,
+    actionActiveWorkApi,
+    actionValidationWorkApi,
+    actionRefuseDoneWorkApi,
+    getStatisticalRatingDetailApi,
+    actionSlaRequestManagementApi,
+    getProcessInfoApi,
+    getDetailApprovedInfoApi,
+    logOutApi,
     deleteTokenApi,
     rejectWorkApi,
     getWorkDetailApiV2,
@@ -112,19 +150,22 @@ import { cloneWorkApi, createWorkApi, getWorkDetailApi, listWorkCreatedApi,
     bypassRejectionApi,
     getListFundReason,
     apiApprovedAll,
-    createWorkFrequenceApi
+    createWorkFrequenceApi,
 } from '@services/apis/work';
-import { FETCH_CLONE_WORK, FETCH_CREATE_WORK,
-    FETCH_GET_LIST_WAITING_RATE, 
-    FETCH_LIST_WORK_CREATED, FETCH_LIST_WORK_RECEIVE,
+import {
+    FETCH_CLONE_WORK,
+    FETCH_CREATE_WORK,
+    FETCH_GET_LIST_WAITING_RATE,
+    FETCH_LIST_WORK_CREATED,
+    FETCH_LIST_WORK_RECEIVE,
     FETCH_STATISTICAL_RATING_DETAIL,
     FETCH_UPDATE_WORK_LIST,
     FETCH_UPDATE_WORK_RESULT,
     FETCH_UPLOAD_FILE_WORK_RESULT,
     FETCH_WAIT_RATE,
     FETCH_WORK_CANCEL,
-    FETCH_WORK_DETAIL, 
-    FETCH_WORK_DETAIL_CONTENT, 
+    FETCH_WORK_DETAIL,
+    FETCH_WORK_DETAIL_CONTENT,
     FETCH_WORK_EVALUATE,
     FETCH_WORK_REASSIGN,
     FETCH_WORK_REFUSE,
@@ -132,48 +173,64 @@ import { FETCH_CLONE_WORK, FETCH_CREATE_WORK,
     FETCH_ACTION_DONE_WORK,
     FETCH_ACTION_CONTINUE_WORK,
     FETCH_ACTION_ACTIVE_WORK,
-    FETCH_WORK_START,FETCH_WORK_START_NO_NOTIFICATION,
-    FETCH_ACTION_VALIDATION_WORK,FETCH_ACTION_REFUSE_DONE_WORK,
-    FETCH_SLA_REQUEST_MANAGEMENT,FETCH_DETAIL_PROPOSE_SLA,
+    FETCH_WORK_START,
+    FETCH_WORK_START_NO_NOTIFICATION,
+    FETCH_ACTION_VALIDATION_WORK,
+    FETCH_ACTION_REFUSE_DONE_WORK,
+    FETCH_SLA_REQUEST_MANAGEMENT,
+    FETCH_DETAIL_PROPOSE_SLA,
     FETCH_HANDLE_PROPOSE_SLA,
-    FETCH_GET_PROCESS_INFO,FETCH_DETAIL_APPROVED_INFO, FETCH_REJECT_WORK, FETCH_WORK_DETAIL_V2,FETCH_WORK_DETAIL_NEW_V2,
-    FETCH_ACTION_GET_LIST_FUND, FETCH_ACTION_SEARCH_LIST_FUND_CODE, FETCH_UPDATE_PROFILE,
-    FETCH_REQUEST_DEPARTMENT,FETCH_WORK_LIST_SUBTASK_V2, FETCH_REQUEST_ATTCHMENT_FILES_UPLOAD,
-    FETCH_GET_EVALUATION_DEPARTMENT, FETCH_GET_EVALUATION_BY_REQUEST_ID, FETCH_ACTION_GET_DONE_ATTCHMENT_FILES, FETCH_ACTION_CREATE_DONE_ATTCHMENT_FILES,
+    FETCH_GET_PROCESS_INFO,
+    FETCH_DETAIL_APPROVED_INFO,
+    FETCH_REJECT_WORK,
+    FETCH_WORK_DETAIL_V2,
+    FETCH_WORK_DETAIL_NEW_V2,
+    FETCH_ACTION_GET_LIST_FUND,
+    FETCH_ACTION_SEARCH_LIST_FUND_CODE,
+    FETCH_UPDATE_PROFILE,
+    FETCH_REQUEST_DEPARTMENT,
+    FETCH_WORK_LIST_SUBTASK_V2,
+    FETCH_REQUEST_ATTCHMENT_FILES_UPLOAD,
+    FETCH_GET_EVALUATION_DEPARTMENT,
+    FETCH_GET_EVALUATION_BY_REQUEST_ID,
+    FETCH_ACTION_GET_DONE_ATTCHMENT_FILES,
+    FETCH_ACTION_CREATE_DONE_ATTCHMENT_FILES,
     FETCH_GET_PARENT_DETAIL,
     FETCH_BYPASS_REJECTION,
     FETCH_GET_LIST_FUND_REASON,
     FETCH_SEARCHING_LIST_FUND_REASON,
     FETCH_ACTION_APPROVED_ALL,
-    FETCH_CREATE_WORK_FREQUENCE
+    FETCH_CREATE_WORK_FREQUENCE,
 } from '@services/types/work';
-import {
-    call, put,
-    takeLatest
-} from 'redux-saga/effects';
+import { call, put, takeLatest } from 'redux-saga/effects';
 
 function* actionCreateWork(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
+        const clonedVal = _.cloneDeep(params);
+        delete params.callback;
+        const { callback } = clonedVal;
+
         const response = yield call(createWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 //if(params.start !== 'start'){
-                    toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
+                callback && callback();
+                toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
                 //}
                 yield put(creatWorkSuccess(data?.result));
             } else {
                 //if(params.start !== 'start'){
-                    toastFail(data?.result?.MESSAGE || 'Tạo mới không thành công');
+                toastFail(data?.result?.MESSAGE || 'Tạo mới không thành công');
                 //}
                 yield put(creatWorkFailed(data?.result));
                 yield put(fetchError(data?.result));
             }
         } else {
-            if(params.start !== 'start'){
+            if (params.start !== 'start') {
                 toastFail(data?.result?.MESSAGE || 'Tạo mới không thành công');
             }
             yield put(creatWorkFailed(data?.error?.message || 'Tạo mới không thành công'));
@@ -191,7 +248,7 @@ function* actionCreatefrequenceWork(action) {
         const { params } = payload;
 
         const response = yield call(createWorkFrequenceApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
@@ -217,8 +274,8 @@ function* actionCloneWork(action) {
         const { params } = payload;
 
         const response = yield call(cloneWorkApi, params);
-        const {status, data} = response;
-        if (status === 200 && _.isEmpty(data.error) ) {
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess('Lấy thông tin thành công');
                 yield put(cloneWorkSuccess(data?.result));
@@ -243,7 +300,7 @@ function* actionListWorkCreated(action) {
         const { params } = payload;
 
         const response = yield call(listWorkCreatedApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(listWorkCreatedSuccess(data?.result));
@@ -265,7 +322,7 @@ function* actionListWorkReceive(action) {
         const { params } = payload;
 
         const response = yield call(listWorkReceiveApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(listWorkReceiveSuccess(data?.result));
@@ -287,7 +344,7 @@ function* actionWorkDetail(action) {
         const { params } = payload;
 
         const response = yield call(getWorkDetailApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getWorkDetailSuccess(data?.result));
@@ -310,7 +367,7 @@ function* actionWorkDetailV2(action) {
         const { params } = payload;
 
         const response = yield call(getWorkDetailApiV2, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getWorkDetailSuccessV2(data?.result));
@@ -334,7 +391,7 @@ function* actionWorkDetailNewV2(action) {
         const { params } = payload;
 
         const response = yield call(getWorkDetailNewApiV2, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getWorkDetailSuccessNewV2(data?.result));
@@ -343,7 +400,7 @@ function* actionWorkDetailNewV2(action) {
                 yield put(fetchError(data?.result));
             }
         } else {
-             // !!!!! remember to revert.
+            // !!!!! remember to revert.
             yield put(getWorkDetailFailedNewV2(data?.result));
             // yield put(getWorkDetailSuccessNewV2(dataRequestDetailFake?.result));
         }
@@ -360,7 +417,7 @@ function* actionWorkEvaluate(action) {
         const { params } = payload;
 
         const response = yield call(getWorkEvaluateApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(data?.result?.MESSAGE);
@@ -385,7 +442,7 @@ function* actionWorkDetailContent(action) {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(getWorkDetailContentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(workDetailContentSuccess(data?.result));
@@ -404,9 +461,9 @@ function* actionWorkDetailContent(action) {
 function* actionWorkStart(action) {
     try {
         const { payload, history } = action;
-        const { params } = payload;        
+        const { params } = payload;
         const response = yield call(getWorkStartApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(workStartSuccess(data?.result));
@@ -430,7 +487,7 @@ function* actionWorkStartNoNotification(action) {
         const { params } = payload;
 
         const response = yield call(getWorkStartApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(workStartNoNotificationSuccess(data?.result));
@@ -454,13 +511,13 @@ function* actionWorkReassign(action) {
 
         const response = yield call(getWorkAssignApi, params);
 
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(data?.result?.MESSAGE);
                 yield put(workReassignSuccess(data?.result));
             } else {
-                toastFail(data?.result?.MESSAGE || 'Phân công lại không thành công' );
+                toastFail(data?.result?.MESSAGE || 'Phân công lại không thành công');
                 yield put(workReassignFailed(data?.result));
                 yield put(fetchError(data?.result));
             }
@@ -480,7 +537,7 @@ function* actionWorkCancel(action) {
         const { params } = payload;
 
         const response = yield call(getWorkCancelApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(workCancelSuccess(data?.result));
@@ -502,7 +559,7 @@ function* actionUpdateWorkResult(action) {
         const { params } = payload;
 
         const response = yield call(updateWorkResultApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(data?.result?.MESSAGE);
@@ -528,7 +585,7 @@ function* actionUploadFileWorkResult(action) {
 
         const response = yield call(uploadFileWorkResultApi, params);
 
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(uploadFileWorkResultSuccess(data?.result));
@@ -550,7 +607,7 @@ function* actionWorkRefuse(action) {
         const { params } = payload;
 
         const response = yield call(workRefuseApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
 
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
@@ -577,7 +634,7 @@ function* actionUpdateWorkList(action) {
         const { params } = payload;
 
         const response = yield call(updateWorkListApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(updateWorkListSuccess(data?.result));
@@ -599,7 +656,7 @@ function* actionWaitRate(action) {
         const { params } = payload;
 
         const response = yield call(waitRateApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
 
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
@@ -622,7 +679,7 @@ function* actionInviteRateTask(action) {
         const { params } = payload;
 
         const response = yield call(inviteRateTaskApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
 
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
@@ -649,7 +706,7 @@ function* actionGetListWaitingRate(action) {
         const { params } = payload;
 
         const response = yield call(getListWaitingRateApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getListWaitingRateSuccess(data?.result));
@@ -671,7 +728,7 @@ function* actionStatisticalRatingDetail(action) {
         const { params } = payload;
 
         const response = yield call(getStatisticalRatingDetailApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getStatisticalRatingDetailSuccess(data?.result));
@@ -695,7 +752,7 @@ function* actionDoneWork(action) {
         const { params } = payload;
 
         const response = yield call(actionDoneWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(data?.result?.MESSAGE);
@@ -723,7 +780,7 @@ function* actionContinueWork(action) {
         const { params } = payload;
 
         const response = yield call(actionContinueWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionContinueWorkSuccess(data?.result));
@@ -747,7 +804,7 @@ function* actionActiveWork(action) {
         const { params } = payload;
 
         const response = yield call(actionActiveWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionActiveWorkSuccess(data?.result));
@@ -770,7 +827,7 @@ function* actionValidationWork(action) {
         const { params } = payload;
 
         const response = yield call(actionValidationWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionValidationWorkSuccess(data?.result));
@@ -787,14 +844,14 @@ function* actionValidationWork(action) {
     }
 }
 
-// action réue done 
+// action réue done
 function* actionRefuseDoneWork(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(actionRefuseDoneWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionRefuseDoneWorkSuccess(data?.result));
@@ -810,14 +867,14 @@ function* actionRefuseDoneWork(action) {
         yield put(fetchError(error));
     }
 }
-//list sla 
+//list sla
 function* actionSlaRequestManagement(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(actionSlaRequestManagementApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionSlaRequestManagementSuccess(data?.result));
@@ -834,14 +891,14 @@ function* actionSlaRequestManagement(action) {
     }
 }
 
-//detail propose sla 
+//detail propose sla
 function* getDetailProposeSla(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(getDetailProposeSlaApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getDetailProposeSlaSuccess(data?.result));
@@ -865,7 +922,7 @@ function* handleSlaPropose(action) {
         const { params } = payload;
 
         const response = yield call(handleProposeSlaApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(handleProposeSlaSuccess(data?.result));
@@ -890,7 +947,7 @@ function* actionGetProcessInfo(action) {
         const { params } = payload;
 
         const response = yield call(getProcessInfoApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 // toastSuccess(data?.result?.MESSAGE);
@@ -918,7 +975,7 @@ function* actionGetDetailApprovedInfo(action) {
         const { params } = payload;
 
         const response = yield call(getDetailApprovedInfoApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 // toastSuccess(data?.result?.MESSAGE);
@@ -943,27 +1000,27 @@ function* actionGetNewListSubTask(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
-    const response = yield call(getListSubTaskNewV2, params);
-    const {status, data} = response;
-    if (status === 200 && _.isEmpty(data.error)) {
-        if (data && data?.result?.RESULT === 'SUCCESS') {
-            // toastSuccess(data?.result?.MESSAGE);
-            yield put(getNewListSubtaskSuccess(data?.result));
-            // yield put(getNewListSubtaskSuccess(dataFake.result));
+        const response = yield call(getListSubTaskNewV2, params);
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
+            if (data && data?.result?.RESULT === 'SUCCESS') {
+                // toastSuccess(data?.result?.MESSAGE);
+                yield put(getNewListSubtaskSuccess(data?.result));
+                // yield put(getNewListSubtaskSuccess(dataFake.result));
+            } else {
+                // toastFail(data?.result?.MESSAGE);
+                yield put(getNewListSubtaskFailed(data?.result));
+                yield put(fetchError(data?.result));
+            }
         } else {
-            // toastFail(data?.result?.MESSAGE);
+            // toastFail(data?.error?.message);
             yield put(getNewListSubtaskFailed(data?.result));
-            yield put(fetchError(data?.result));
         }
-    } else {
-        // toastFail(data?.error?.message);
-        yield put(getNewListSubtaskFailed(data?.result));
+    } catch (error) {
+        toastFail(error);
+        yield put(getNewListSubtaskFailed(error));
+        yield put(fetchError(error));
     }
-} catch (error) {
-    toastFail(error);
-    yield put(getNewListSubtaskFailed(error));
-    yield put(fetchError(error));
-}
 }
 
 //reject work
@@ -972,10 +1029,10 @@ function* actionRejectWork(action) {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(rejectWorkApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
-                toastSuccess(data?.result?.MESSAGE ? data?.result?.MESSAGE  : 'Từ chối thành công');
+                toastSuccess(data?.result?.MESSAGE ? data?.result?.MESSAGE : 'Từ chối thành công');
                 yield put(rejectWorkSuccessAction(data?.result));
             } else {
                 toastFail(data?.result?.MESSAGE ? data?.result?.MESSAGE : 'Từ chối thất bại');
@@ -993,14 +1050,13 @@ function* actionRejectWork(action) {
     }
 }
 
-
 function* actionGetListRequestDepartment(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(getRequestListDeparmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getRequestDeparmentActionSuccess(data?.result));
@@ -1017,17 +1073,14 @@ function* actionGetListRequestDepartment(action) {
     }
 }
 
-
-
-
 function* actionGetListAttchmentFiles(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(getListFile, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(getAttchmentFilesSuccess(data?.result));
             } else {
@@ -1043,15 +1096,13 @@ function* actionGetListAttchmentFiles(action) {
     }
 }
 
-
 function* actionGetListFundCodeSaga(action) {
     try {
-  
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(getListFundCode, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionGetListFundCodeSuccess(data?.result));
             } else {
@@ -1071,8 +1122,8 @@ function* actionGetEvalutionByDepartmentSaga(action) {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(getEvaluationByDepartment, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionGetEvalutionByDepartmentSuccess(data?.result));
             } else {
@@ -1088,14 +1139,13 @@ function* actionGetEvalutionByDepartmentSaga(action) {
     }
 }
 
-function* actionSearchListFundCodeSaga(action){
+function* actionSearchListFundCodeSaga(action) {
     try {
-  
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(getListFundCode, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionSearchListFundCodeSuccess(data?.result));
             } else {
@@ -1107,7 +1157,6 @@ function* actionSearchListFundCodeSaga(action){
         }
     } catch (error) {
         yield put(actionSearchListFundCodeFailed(error));
-
     }
 }
 function* actionGetListEvalutionByRequestIdSaga(action) {
@@ -1116,8 +1165,8 @@ function* actionGetListEvalutionByRequestIdSaga(action) {
         const { params } = payload;
 
         const response = yield call(getListEvaluationByRequestId, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionGetEvalutionByRequestIdSuccess(data?.result));
             } else {
@@ -1133,50 +1182,53 @@ function* actionGetListEvalutionByRequestIdSaga(action) {
     }
 }
 
-
-function* actionUpdateProfile(action){
+function* actionUpdateProfile(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(updateProfileApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
-            if (data && data.result.RESULT === "SUCCESS") {
-              toastSuccess(
-                data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                  ? "Tạo mới thành công"
-                  : "Lưu thành công"
-              );
-              yield put(actionUpdateProfileSuccess(data.result));
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    data?.result?.MESSAGE
+                        ? data?.result?.MESSAGE
+                        : !params?.request_id
+                        ? 'Tạo mới thành công'
+                        : 'Lưu thành công'
+                );
+                yield put(actionUpdateProfileSuccess(data.result));
             } else {
-              toastFail( data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                  ? "Tạo mới không thành công"
-                  : "Lưu không thành công"
-              );
-              yield put(actionUpdateProfileFailed(data.result));
-              yield put(fetchError(data.result));
+                toastFail(
+                    data?.result?.MESSAGE
+                        ? data?.result?.MESSAGE
+                        : !params?.request_id
+                        ? 'Tạo mới không thành công'
+                        : 'Lưu không thành công'
+                );
+                yield put(actionUpdateProfileFailed(data.result));
+                yield put(fetchError(data.result));
             }
-          }else{
-            toastFail(data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                ? "Tạo mới không thành công"
-                : "Lưu không thành công");
+        } else {
+            toastFail(
+                data?.result?.MESSAGE
+                    ? data?.result?.MESSAGE
+                    : !params?.request_id
+                    ? 'Tạo mới không thành công'
+                    : 'Lưu không thành công'
+            );
             yield put(actionUpdateProfileFailed(data?.result || 'error'));
-          }
-        } catch (error) { 
-          toastFail(
-            data?.error?.data?.message ||
-            !params?.request_id
-              ? "Tạo mới không thành công"
-              : "Lưu không thành công"
-          );
-          yield put(actionUpdateProfileFailed(error));
-          yield put(fetchError(error));
         }
+    } catch (error) {
+        toastFail(
+            data?.error?.data?.message || !params?.request_id
+                ? 'Tạo mới không thành công'
+                : 'Lưu không thành công'
+        );
+        yield put(actionUpdateProfileFailed(error));
+        yield put(fetchError(error));
+    }
 }
-
 
 function* actionGetListFilesDoneAttchment(action) {
     try {
@@ -1184,8 +1236,8 @@ function* actionGetListFilesDoneAttchment(action) {
         const { params } = payload;
 
         const response = yield call(getFileDoneAttchment, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionGetListFileAttchmentDoneSuccess(data?.result));
             } else {
@@ -1206,8 +1258,8 @@ function* actionCreateDoneAttchmentFile(action) {
         const { params } = payload;
 
         const response = yield call(createAttchmentFileDone, params);
-        const {status, data} = response;
-        if (status === 200 ) {
+        const { status, data } = response;
+        if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
                 yield put(actionCreateDoneFileAttachmentSuccess(data?.result));
             } else {
@@ -1228,124 +1280,127 @@ function* actionGetParentDetailById(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
-        console.log("actionGetParentDetailById", params);
-    const response = yield call(getListSubTaskV2, params);
-    const {status, data} = response;
-    if (status === 200 && _.isEmpty(data.error)) {
-        if (data && data?.result?.RESULT === 'SUCCESS') {
-            // toastSuccess(data?.result?.MESSAGE);
-            yield put(actionGetParentSuccess(data?.result));
+        console.log('actionGetParentDetailById', params);
+        const response = yield call(getListSubTaskV2, params);
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
+            if (data && data?.result?.RESULT === 'SUCCESS') {
+                // toastSuccess(data?.result?.MESSAGE);
+                yield put(actionGetParentSuccess(data?.result));
+            } else {
+                // toastFail(data?.result?.MESSAGE);
+                yield put(actionGetParentFailed(data?.result));
+                yield put(fetchError(data?.result));
+            }
         } else {
-            // toastFail(data?.result?.MESSAGE);
+            // toastFail(data?.error?.message);
             yield put(actionGetParentFailed(data?.result));
-            yield put(fetchError(data?.result));
         }
-    } else {
-        // toastFail(data?.error?.message);
-        yield put(actionGetParentFailed(data?.result));
+    } catch (error) {
+        toastFail(error);
+        yield put(actionGetParentFailed(error));
+        yield put(fetchError(error));
     }
-} catch (error) {
-    toastFail(error);
-    yield put(actionGetParentFailed(error));
-    yield put(fetchError(error));
-}
 }
 
-
-
-function* actionBypassRejectionSaga(action){
+function* actionBypassRejectionSaga(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(bypassRejectionApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
-            if (data && data.result.RESULT === "SUCCESS") {
-              toastSuccess(
-                data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                  ? "Trình vượt cấp thành công"
-                  : "Trình vượt cấp thành công"
-              );
-              yield put(actionBypassRejectionSuccess(data.result));
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess(
+                    data?.result?.MESSAGE
+                        ? data?.result?.MESSAGE
+                        : !params?.request_id
+                        ? 'Trình vượt cấp thành công'
+                        : 'Trình vượt cấp thành công'
+                );
+                yield put(actionBypassRejectionSuccess(data.result));
             } else {
-              toastFail( data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                  ? "Trình vượt cấp không thành công"
-                  : "Trình vượt cấp không thành công"
-              );
-              yield put(actionBypassRejectionFailed(data.result));
-              yield put(fetchError(data.result));
+                toastFail(
+                    data?.result?.MESSAGE
+                        ? data?.result?.MESSAGE
+                        : !params?.request_id
+                        ? 'Trình vượt cấp không thành công'
+                        : 'Trình vượt cấp không thành công'
+                );
+                yield put(actionBypassRejectionFailed(data.result));
+                yield put(fetchError(data.result));
             }
-          }else{
-            toastFail(data?.result?.MESSAGE ? data?.result?.MESSAGE :
-                !params?.request_id
-                ? "Trình vượt cấp không thành công"
-                : "Trình vượt cấp không thành công");
+        } else {
+            toastFail(
+                data?.result?.MESSAGE
+                    ? data?.result?.MESSAGE
+                    : !params?.request_id
+                    ? 'Trình vượt cấp không thành công'
+                    : 'Trình vượt cấp không thành công'
+            );
             yield put(actionBypassRejectionFailed(data?.result || 'error'));
-          }
-        } catch (error) { 
-          toastFail(
-            data?.error?.data?.message ||
-            !params?.request_id
-              ? "Trình vượt cấp không thành công"
-              : "Trình vượt cấp không thành công"
-          );
-          yield put(actionBypassRejectionFailed(error));
-          yield put(fetchError(error));
         }
+    } catch (error) {
+        toastFail(
+            data?.error?.data?.message || !params?.request_id
+                ? 'Trình vượt cấp không thành công'
+                : 'Trình vượt cấp không thành công'
+        );
+        yield put(actionBypassRejectionFailed(error));
+        yield put(fetchError(error));
+    }
 }
 
 function* actionGetListFundReasonSaga(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
-    const response = yield call(getListFundReason, params);
-    const {status, data} = response;
-    if (status === 200 && _.isEmpty(data.error)) {
-        if (data && data?.result?.RESULT === 'SUCCESS') {
-            // toastSuccess(data?.result?.MESSAGE);
-            yield put(actionGetListFundReasonSuccess(data?.result));
+        const response = yield call(getListFundReason, params);
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
+            if (data && data?.result?.RESULT === 'SUCCESS') {
+                // toastSuccess(data?.result?.MESSAGE);
+                yield put(actionGetListFundReasonSuccess(data?.result));
+            } else {
+                // toastFail(data?.result?.MESSAGE);
+                yield put(actionGetListFundReasonFailed(data?.result));
+                yield put(fetchError(data?.result));
+            }
         } else {
-            // toastFail(data?.result?.MESSAGE);
+            // toastFail(data?.error?.message);
             yield put(actionGetListFundReasonFailed(data?.result));
-            yield put(fetchError(data?.result));
         }
-    } else {
-        // toastFail(data?.error?.message);
-        yield put(actionGetListFundReasonFailed(data?.result));
+    } catch (error) {
+        toastFail(error);
+        yield put(actionGetListFundReasonFailed(error));
+        yield put(fetchError(error));
     }
-} catch (error) {
-    toastFail(error);
-    yield put(actionGetListFundReasonFailed(error));
-    yield put(fetchError(error));
-}
 }
 
 function* actionSearchListFundReasonSaga(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
-    const response = yield call(getListFundReason, params);
-    const {status, data} = response;
-    if (status === 200 && _.isEmpty(data.error)) {
-        if (data && data?.result?.RESULT === 'SUCCESS') {
-            // toastSuccess(data?.result?.MESSAGE);
-            yield put(actionSearchingListFundSeasonSuccess(data?.result));
+        const response = yield call(getListFundReason, params);
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
+            if (data && data?.result?.RESULT === 'SUCCESS') {
+                // toastSuccess(data?.result?.MESSAGE);
+                yield put(actionSearchingListFundSeasonSuccess(data?.result));
+            } else {
+                // toastFail(data?.result?.MESSAGE);
+                yield put(actionSearchingListFundSeasonFailed(data?.result));
+                yield put(fetchError(data?.result));
+            }
         } else {
-            // toastFail(data?.result?.MESSAGE);
+            // toastFail(data?.error?.message);
             yield put(actionSearchingListFundSeasonFailed(data?.result));
-            yield put(fetchError(data?.result));
         }
-    } else {
-        // toastFail(data?.error?.message);
-        yield put(actionSearchingListFundSeasonFailed(data?.result));
+    } catch (error) {
+        toastFail(error);
+        yield put(actionSearchingListFundSeasonFailed(error));
+        yield put(fetchError(error));
     }
-} catch (error) {
-    toastFail(error);
-    yield put(actionSearchingListFundSeasonFailed(error));
-    yield put(fetchError(error));
-}
 }
 
 function* actionApprovedAll(action) {
@@ -1354,29 +1409,29 @@ function* actionApprovedAll(action) {
         const { params } = payload;
 
         const response = yield call(apiApprovedAll, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
-                toastSuccess(data?.result?.MESSAGE || "Phê duyệt thành công");
+                toastSuccess(data?.result?.MESSAGE || 'Phê duyệt thành công');
                 yield put(actionApprovedAllSuccess(data?.result));
             } else {
-                toastFail(data?.result?.MESSAGE || "Phê duyệt không thành công");
+                toastFail(data?.result?.MESSAGE || 'Phê duyệt không thành công');
                 yield put(actionApprovedAllFailed(data?.result));
                 yield put(fetchError(data?.result));
             }
         } else {
-            toastFail(data?.result?.MESSAGE || "Phê duyệt không thành công");
+            toastFail(data?.result?.MESSAGE || 'Phê duyệt không thành công');
             yield put(actionApprovedAllFailed(data?.result));
         }
     } catch (error) {
-        toastFail(data?.result?.MESSAGE || "Phê duyệt không thành công");
+        toastFail(data?.result?.MESSAGE || 'Phê duyệt không thành công');
         yield put(actionApprovedAllFailed(error));
         yield put(fetchError(error));
     }
 }
 export function* watchWork() {
     yield takeLatest(FETCH_CREATE_WORK, actionCreateWork);
-    yield takeLatest(FETCH_CREATE_WORK_FREQUENCE, actionCreatefrequenceWork)
+    yield takeLatest(FETCH_CREATE_WORK_FREQUENCE, actionCreatefrequenceWork);
     yield takeLatest(FETCH_ACTION_GET_LIST_FUND, actionGetListFundCodeSaga);
     yield takeLatest(FETCH_CLONE_WORK, actionCloneWork);
     yield takeLatest(FETCH_LIST_WORK_CREATED, actionListWorkCreated);

@@ -10,7 +10,7 @@ import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import FormAddWork from './FormAddWork';
 import { useLocation } from 'react-router-dom';
-import { COMPONENT_TYPE, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
+import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
@@ -18,6 +18,7 @@ import { useParams } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+    getDetailAfterAddAction,
     getObjectiveMonthItemDetail,
     getWorkListAction,
     treeListPlanAction,
@@ -37,6 +38,7 @@ export default function DeclarePlan() {
     const history = useHistory();
 
     const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
+    const pageRoot = location?.state?.pageRoot || '';
     const rootElement = location?.state?.rootElement || 1;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentType
@@ -49,6 +51,7 @@ export default function DeclarePlan() {
         (state) => state?.planList?.objectiveMonthItemDetail
     );
     const detailData = useSelector((state) => state?.planList?.detailData);
+    const createPlanData = useSelector((state) => state?.planList?.createPlanData);
     const isLoadingSecondFloor = useSelector(
         (state) => state?.planList?.status?.isLoadingSecondFloor
     );
@@ -57,143 +60,24 @@ export default function DeclarePlan() {
     const treeData = useSelector((state) => state?.planList?.treeData);
     const workListStore = useSelector((state) => state?.planList?.workList);
 
-    // workList
-    // console.log('componentType, ', componentType);
-    // console.log('rootElement, ', rootElement);
-
-    const initialTree = [
-        {
-            id: 1001,
-            name: 'Quản lý Hoạt động CNTT TĐ',
-            month_items: [
-                {
-                    id: 1,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 1,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 2,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'task',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 3,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'service_desk',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-                {
-                    id: 1032,
-                    name: 'Triển lãm quân sự',
-                    requests: [
-                        {
-                            id: 195,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 203,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 361,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            id: 101,
-            name: 'Quản lý Hoạt động CNTT',
-            month_items: [
-                {
-                    id: 1062,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 194,
-                            code: 'HS.25.10.20.005',
-                            name: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 262,
-                            code: 'HS.25.10.20.003',
-                            name: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 356,
-                            code: 'HS.25.10.20.005',
-                            name: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-    ];
-
-    const initialPool = [
-        {
-            id: 1111,
-            code: 'HS.25.10.20.009',
-            name_request: 'Xin chào',
-            type: 'cms',
-            execution_start_date: '2025-09-22',
-            execution_end_date: '2025-09-22',
-            kip: '',
-            required_outcome: '',
-        },
-        {
-            id: 22222,
-            code: 'HS.25.10.20.006',
-            name_request: 'Phỏng vấn các vị trí còn thiếu trong dự án Phỏng vấn thay thế',
-            type: 'task',
-            execution_start_date: '2025-09-22',
-            execution_end_date: '2025-09-22',
-            kip: '',
-            required_outcome: '',
-        },
-    ];
-
     const [workList, setWorkList] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
     const [informationWork, setInformationWork] = useState(null);
+
+    useEffect(() => {
+        console.log('componentType, ', componentType);
+        console.log('pageRoot, ', pageRoot);
+
+        if (componentType === COMPONENT_TYPE.CREATE && pageRoot === PAGE_ROOT.PLAN) {
+            const params = {
+                login: userInfo.login,
+                id,
+            };
+            dispatch(getDetailAfterAddAction({ params }));
+        }
+    }, [pageRoot]);
 
     useEffect(() => {
         getWorkList('');
@@ -204,8 +88,6 @@ export default function DeclarePlan() {
     }, [workListStore]);
 
     const getWorkList = (keyword) => {
-        console.log('keyword, ', keyword);
-
         const params = {
             login: userInfo.login,
             params: {
@@ -316,33 +198,6 @@ export default function DeclarePlan() {
         }
     };
 
-    const handleDropToPool = (e) => {
-        console.log('Pool');
-        e.preventDefault();
-        try {
-            const payload = JSON.parse(e.dataTransfer.getData('application/json'));
-            if (!payload || !payload.request) return;
-            const { source, request, monthId: sourceMonthId } = payload;
-            if (source === 'month') {
-                // Remove kip và required_outcome khi kéo về pool
-                const cleanedRequest = {
-                    ...request,
-                    kip: '',
-                    required_outcome: '',
-                };
-
-                // setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
-                setWorkList((prev) =>
-                    prev.some((r) => r.id === request.id) ? prev : [...prev, cleanedRequest]
-                );
-
-                // Todo: Call API remove kip và required_outcome
-            }
-        } catch (err) {
-            console.log('drop pool error', err);
-        }
-    };
-
     const getHeaderTitle = () => {
         switch (componentType) {
             case COMPONENT_TYPE.CREATE:
@@ -373,7 +228,9 @@ export default function DeclarePlan() {
             pathname: PATH_ROUTE.newCreateProfile,
             state: {
                 componentType: COMPONENT_TYPE.CREATE,
-                testState: 'khanh',
+                pageRoot: PAGE_ROOT.PLAN,
+                planId: id,
+                rootElement,
             },
         });
     };
@@ -482,7 +339,6 @@ export default function DeclarePlan() {
                                     <ListWork
                                         workList={workList}
                                         getWorkList={getWorkList}
-                                        onDropToPool={handleDropToPool}
                                         onAddWork={handleAddWork}
                                     />
                                 )

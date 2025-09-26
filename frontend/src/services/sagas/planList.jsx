@@ -25,6 +25,8 @@ import {
     getWorkListActionFailed,
     updateRequestActionSuccess,
     updateRequestActionFailed,
+    getDetailAfterAddActionFailed,
+    getDetailAfterAddActionSuccess,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -55,6 +57,7 @@ import {
     KPI_FOLLOW,
     GET_WORK_LIST,
     UPDATE_REQUEST,
+    GET_DETAIL_AFTER_ADD,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -356,6 +359,26 @@ function* actionUpdateRequestSaga(action) {
     }
 }
 
+//GET DETAIL AFTER ADD
+function* actionGetDetailAfterAddPlan(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getDetailPlanApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                yield put(getDetailAfterAddActionSuccess(data.result));
+            } else {
+                yield put(getDetailAfterAddActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -370,4 +393,5 @@ export function* watchPlanList() {
     yield takeLatest(KPI_FOLLOW, actionKpiFollowSaga);
     yield takeLatest(GET_WORK_LIST, actionGetWorkListSaga);
     yield takeLatest(UPDATE_REQUEST, actionUpdateRequestSaga);
+    yield takeLatest(GET_DETAIL_AFTER_ADD, actionGetDetailAfterAddPlan);
 }

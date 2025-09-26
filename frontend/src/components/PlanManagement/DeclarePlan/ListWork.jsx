@@ -13,7 +13,7 @@ import { getWorkListAction } from '@services/actions/planList';
 import { getUserInfoAruze } from '@commons/storage';
 
 export default function ListWork(props) {
-    const { workList = [], onDropToPool, onAddWork, getWorkList } = props;
+    const { workList = [], onAddWork, getWorkList } = props;
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
 
@@ -37,7 +37,6 @@ export default function ListWork(props) {
         <Box
             className='list-work'
             onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => onDropToPool && onDropToPool(e)}
             onTouchStart={(e) => e.preventDefault()}
             onTouchMove={(e) => e.preventDefault()}
         >
@@ -118,7 +117,6 @@ export default function ListWork(props) {
             <Box
                 className='display-list'
                 onDragOver={(e) => e.preventDefault()}
-                onDrop={(e) => onDropToPool && onDropToPool(e)}
                 style={{
                     minHeight: 180,
                     maxHeight: `${dynamicListHeight}px`,

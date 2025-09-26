@@ -347,6 +347,34 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+
+        // GET_DETAIL_AFTER_ADD
+        case planListTypes.GET_DETAIL_AFTER_ADD: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                },
+            };
+        }
+
+        case planListTypes.GET_DETAIL_AFTER_ADD_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                createPlanData: action.payload.params.DATA.data,
+            };
+        }
+
+        case planListTypes.GET_DETAIL_AFTER_ADD_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
         case 'RESET_PLAN': {
             return {
                 state: initialState,
