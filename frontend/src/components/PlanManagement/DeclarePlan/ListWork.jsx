@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect , useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
+import ReactDOM from 'react-dom';
 
 import getIconByType from '@helpers/DisplayIconByType';
 
@@ -13,10 +14,12 @@ import { getWorkListAction } from '@services/actions/planList';
 import { getUserInfoAruze } from '@commons/storage';
 
 export default function ListWork(props) {
-    const { workList = [], onAddWork, getWorkList } = props;
+    const { workList = [], getWorkList } = props;
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
-
+    const [openDropdown, setOpenDropdown] = useState(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+    const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
 
     const dynamicListHeight = useDynamicTaskListHeight({
@@ -33,7 +36,62 @@ export default function ListWork(props) {
         getWorkList(searchText);
     };
 
+    const onAddWork = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const top = rect.bottom + window.scrollY + 8;
+        const left = rect.left + window.scrollX;
+
+        setDropdownPosition({ top, left });
+        setOpenDropdown((prev) => !prev);
+    }
+
+    // focus ra ngoài ẩn DropdownPortal
+    useEffect(() => {
+        if (!openDropdown) return;
+
+        const handleClickOutside = (e) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                setOpenDropdown(false);
+            }
+        };
+
+        const handleKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                setOpenDropdown(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        document.addEventListener('keydown', handleKeyDown);
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [openDropdown]);
+
+    const DropdownPortal = ({ isOpen, position, children }) => {
+        if (!isOpen) return null;
+        if (typeof document === 'undefined' || !document.body) return null;
+
+        return ReactDOM.createPortal(
+            <Box
+                ref={dropdownRef}
+                style={{
+                    position: 'absolute',
+                    top: position.top,
+                    left: position.left,
+                    zIndex: 1000,
+                }}
+            >
+                {children}
+            </Box>,
+            document.body
+        );
+    };
+
     return (
+        <>
         <Box
             className='list-work'
             onDragOver={(e) => e.preventDefault()}
@@ -71,7 +129,7 @@ export default function ListWork(props) {
                     }}
                     title='Thêm công việc'
                     className='btn-add-work'
-                    onClick={() => onAddWork && onAddWork()}
+                    onClick={(e) => onAddWork(e)}
                 />
             </Box>
 
@@ -205,6 +263,79 @@ export default function ListWork(props) {
                         </Box>
                     ))}
             </Box>
-        </Box>
+            </Box>
+
+            {/* Dropdown Portal - render ra ngoài DOM tree */}
+                <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
+                {openDropdown && (
+                    <Box
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '16px',
+                            backgroundColor: '#fff',
+                            borderRadius: '8px',
+                            boxShadow: '0px 12px 40px 0px #0000001A',
+                            padding: '16px',
+                            minWidth: '160px',
+                        }}
+                    >
+                        <ButtonIconText
+                            onClick={() => handleEditTarget(openDropdown)}
+                            iconSvg={icons?.folderWithFiles}
+                            style={{
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '0',
+                                background: 'transparent',
+                            }}
+                            styleTitle={{
+                                color: '#151515',
+                                fontSize: '12px',
+                                fontWeight: '400',
+                            }}
+                            title='Trình hồ sơ'
+                            className='btn-in-dropdown'
+                        />
+
+                        <ButtonIconText
+                            onClick={() => handleDeleteTarget(openDropdown)}
+                            iconSvg={icons?.checklist}
+                            style={{
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '0',
+                                background: 'transparent',
+                            }}
+                            styleTitle={{
+                                color: '#151515',
+                                fontSize: '12px',
+                                fontWeight: '400',
+                            }}
+                            title='Giao việc'
+                            className='btn-in-dropdown'
+                        />
+
+                        <ButtonIconText
+                            onClick={() => handleDeleteTarget(openDropdown)}
+                            iconSvg={icons?.settings}
+                            style={{
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '0',
+                                background: 'transparent',
+                            }}
+                            styleTitle={{
+                                color: '#151515',
+                                fontSize: '12px',
+                                fontWeight: '400',
+                            }}
+                            title='Dịch vụ hỗ trợ'
+                            className='btn-in-dropdown'
+                        />
+                    </Box>
+                )}
+            </DropdownPortal>
+        </>
     );
 }

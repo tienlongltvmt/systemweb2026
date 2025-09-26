@@ -175,19 +175,34 @@ export default function Mainleft(props) {
                                                         e.preventDefault();
                                                         e.target.style.opacity = '1';
                                                     }}
-                                                    onClick={() => getDetailWork(job)}
                                                 >
+                                                    <Box 
+                                                        onClick={() => getDetailWork(job)}
+                                                        style={{
+                                                            position: 'relative',
+                                                            display: 'flex',
+                                                            gap: '12px',
+                                                            alignItems: 'center'
+                                                        }}
+                                                    >
+                                                        <img
+                                                            src={getIconByType(job?.type)}
+                                                            alt={job?.type || '#'}
+                                                        />
+                                                        <Typography className='grand-child-title'>
+                                                            <span className='txt-code'>
+                                                                {job?.code}
+                                                            </span>
+                                                            <span className='dot'></span>
+                                                            <span>{job?.name_request}</span>
+                                                        </Typography>
+                                                    </Box>
+
                                                     <img
-                                                        src={getIconByType(job?.type)}
-                                                        alt={job?.type || '#'}
+                                                        className='trash-icon'
+                                                        src={icons.trashBinMini}
+                                                        alt='Xóa'
                                                     />
-                                                    <Typography className='grand-child-title'>
-                                                        <span className='txt-code'>
-                                                            {job?.code}
-                                                        </span>
-                                                        <span className='dot'></span>
-                                                        <span>{job?.name_request}</span>
-                                                    </Typography>
                                                 </Box>
                                             ))}
                                         </Collapse>

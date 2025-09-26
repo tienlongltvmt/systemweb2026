@@ -218,22 +218,22 @@ export default function DeclarePlan() {
     };
 
     // Sang form thêm mới công việc
-    const handleAddWork = () => {
+    // const handleAddWork = () => {
         // setAddWork(true);
-        setSidebarType(SIDEBAR_TYPE.ADD);
+        // setSidebarType(SIDEBAR_TYPE.ADD);
         // setOpenPopup(true);
 
         // sang trình hồ sơ chơi
-        history.push({
-            pathname: PATH_ROUTE.newCreateProfile,
-            state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                pageRoot: PAGE_ROOT.PLAN,
-                planId: id,
-                rootElement,
-            },
-        });
-    };
+        // history.push({
+        //     pathname: PATH_ROUTE.newCreateProfile,
+        //     state: {
+        //         componentType: COMPONENT_TYPE.CREATE,
+        //         pageRoot: PAGE_ROOT.PLAN,
+        //         planId: id,
+        //         rootElement,
+        //     },
+        // });
+    // };
 
     const handleSaveWork = (formData) => {
         console.log('Save work form data:', formData);
@@ -266,8 +266,6 @@ export default function DeclarePlan() {
     };
 
     const handleGetDetailWork = async (work) => {
-        console.log('work, ', work);
-        console.log('objectiveMonthItemDetail, ', objectiveMonthItemDetail);
         setInformationWork(work);
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
@@ -339,7 +337,7 @@ export default function DeclarePlan() {
                                     <ListWork
                                         workList={workList}
                                         getWorkList={getWorkList}
-                                        onAddWork={handleAddWork}
+                                        // onAddWork={handleAddWork}
                                     />
                                 )
                             }
