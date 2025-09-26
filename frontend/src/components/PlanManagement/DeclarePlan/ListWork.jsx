@@ -13,9 +13,10 @@ import { getWorkListAction } from '@services/actions/planList';
 import { getUserInfoAruze } from '@commons/storage';
 
 export default function ListWork(props) {
-    const { workList = [], onAddWork, getWorkList } = props;
+    const { onAddWork, getWorkList } = props;
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const workListStore = useSelector((state) => state?.planList?.workList);
 
     const [searchText, setSearchText] = useState('');
 
@@ -124,8 +125,8 @@ export default function ListWork(props) {
                     overflowY: 'auto',
                 }}
             >
-                {workList?.length > 0 &&
-                    workList.map((item, index) => (
+                {workListStore?.length > 0 &&
+                    workListStore.map((item, index) => (
                         <Box
                             className='t-row'
                             key={item.id}

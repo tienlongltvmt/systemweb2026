@@ -39,6 +39,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
+import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
 
 const NewCreateProFileContainer = (props) => {
     const {
@@ -914,6 +915,8 @@ const NewCreateProFileContainer = (props) => {
                             pageRoot: state.pageRoot,
                             planId: state.planId,
                             rootElement: state.rootElement,
+                            monthItemId: state.monthItemId,
+                            typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                         },
                     });
                 };

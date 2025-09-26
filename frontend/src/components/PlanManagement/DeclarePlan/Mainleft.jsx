@@ -7,6 +7,7 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useDispatch, useSelector } from 'react-redux';
 import { treeListPlanAction } from '@services/actions/planList';
+import { PAGE_ROOT } from '../constant';
 
 export default function Mainleft(props) {
     const {
@@ -14,8 +15,14 @@ export default function Mainleft(props) {
         isDetail,
         onToggleMonthItemDetail,
         id = 0,
+        jobId = '',
         onGetDetailWork,
         handleGetDataTreeList,
+        componentType,
+        isReadOnly,
+        pageRoot,
+        setSelectedMonthItemId,
+        selectedMonthItemId,
     } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
@@ -37,6 +44,25 @@ export default function Mainleft(props) {
         minHeight: 200,
     });
 
+    useEffect(() => {
+        if (!selectedMonthItemId || !treeData?.length) return;
+
+        for (const category of treeData) {
+            const foundMonthItem = category.month_items?.find(
+                (item) => item.id === selectedMonthItemId
+            );
+            if (foundMonthItem) {
+                setExpandedCategories((prev) =>
+                    prev.includes(category.id) ? prev : [...prev, category.id]
+                );
+                setExpandedMonthItems((prev) =>
+                    prev.includes(selectedMonthItemId) ? prev : [...prev, selectedMonthItemId]
+                );
+                break;
+            }
+        }
+    }, [selectedMonthItemId, treeData]);
+
     const toggleCategory = (category) => {
         const hasChildren = Array.isArray(category?.month_items) && category.month_items.length > 0;
         if (!hasChildren) return;
@@ -48,6 +74,7 @@ export default function Mainleft(props) {
 
     const toggleMonthItem = (child) => {
         const id = child?.id;
+        setSelectedMonthItemId(child?.id);
         setExpandedMonthItems((prev) => {
             const isCurrentlyOpen = prev.includes(id);
             const next = isCurrentlyOpen ? prev.filter((itemId) => itemId !== id) : [...prev, id];

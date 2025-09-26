@@ -365,6 +365,8 @@ function* actionGetDetailAfterAddPlan(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
+        console.log('saga');
+
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 callback && callback();

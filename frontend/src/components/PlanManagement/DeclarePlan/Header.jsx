@@ -14,9 +14,10 @@ import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, isDetail = false, status, componentType } = props;
-    const cloneData = useSelector((state) => state?.planList?.cloneData);
+    const { title, isDetail = false, status, componentType, pageRoot } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
+
+    console.log('componentType, ', componentType);
 
     const {
         formState: { errors },
@@ -28,29 +29,14 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-    // Khi cloneData có giá trị => lưu vào localCloneData
     useEffect(() => {
-        if (cloneData || detailData) {
-            // || targetObjectCaseAdd || dataTargetSubmenu
-            if (componentType === COMPONENT_TYPE.CLONE) {
-                setValue('planning', convertMonthYearToDate(cloneData?.create_date) || new Date());
-                setValue('oldVersion', cloneData?.version);
-                setValue('cloneVersion', cloneData?.old_version_id?.version);
-            }
-            if ([COMPONENT_TYPE.VIEW_DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
-                setValue('planning', convertMonthYearToDate(detailData?.create_date) || new Date());
-                setValue('oldVersion', detailData?.version);
-            }
-            if (componentType === COMPONENT_TYPE.CREATE) {
-                // setLocalCloneData(targetObjectCaseAdd);
-            }
-            if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
-                // setLocalCloneData(dataTargetSubmenu);
-            }
+        console.log('createPlanData, ', detailData);
+        if (detailData) {
+            setValue('planning', convertMonthYearToDate(detailData?.create_date) || new Date());
+            setValue('oldVersion', detailData?.version);
+            setValue('cloneVersion', detailData?.old_version_id?.version);
         }
-    }, [cloneData, detailData]); //targetObjectCaseAdd, dataTargetSubmenu
-
-    // create_date
+    }, [detailData, componentType, pageRoot]);
 
     return (
         <Box className='header-area'>

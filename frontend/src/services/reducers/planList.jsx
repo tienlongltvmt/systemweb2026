@@ -13,18 +13,17 @@ const initialState = {
         isLoadingSecondFloor: false,
         isLoadingThirdFloor: false,
         isLoadingWork: false,
+        isLoadingAfterAddWork: false,
     },
     totalData: 0,
     planList: [],
     childData: [],
     planId: null,
     file: null,
-    detailData: null,
     objectiveMonthItemDetail: {},
     //max
-    createPlanData: [],
+    detailData: {},
     treeData: [],
-    cloneData: {},
     kpiListPlan: [],
     kpiFollow: [],
     workList: [],
@@ -39,6 +38,7 @@ const statusDefault = {
     isLoadingSecondFloor: false,
     isLoadingThirdFloor: false,
     isLoadingWork: false,
+    isLoadingAfterAddWork: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -196,7 +196,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                createPlanData: action.payload.params.DATA,
+                detailData: action.payload.params.DATA,
             };
         }
 
@@ -252,7 +252,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                cloneData: action.payload.params.DATA,
+                detailData: action.payload.params.DATA,
             };
         }
 
@@ -354,6 +354,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
+                    isLoadingAfterAddWork: true,
                 },
             };
         }
@@ -362,7 +363,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                createPlanData: action.payload.params.DATA.data,
+                detailData: action.payload.params.DATA,
             };
         }
 

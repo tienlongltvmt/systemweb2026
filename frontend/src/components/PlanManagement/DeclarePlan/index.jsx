@@ -39,6 +39,7 @@ export default function DeclarePlan() {
 
     const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
     const pageRoot = location?.state?.pageRoot || '';
+    const monthItemId = location?.state?.monthItemId || '';
     const rootElement = location?.state?.rootElement || 1;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentType
@@ -51,20 +52,21 @@ export default function DeclarePlan() {
         (state) => state?.planList?.objectiveMonthItemDetail
     );
     const detailData = useSelector((state) => state?.planList?.detailData);
-    const createPlanData = useSelector((state) => state?.planList?.createPlanData);
     const isLoadingSecondFloor = useSelector(
         (state) => state?.planList?.status?.isLoadingSecondFloor
     );
     const isLoadingWork = useSelector((state) => state?.planList?.status?.isLoadingWork);
+    const isLoadingAfterAddWork = useSelector(
+        (state) => state?.planList?.status?.isLoadingAfterAddWork
+    );
 
     const treeData = useSelector((state) => state?.planList?.treeData);
-    const workListStore = useSelector((state) => state?.planList?.workList);
 
-    const [workList, setWorkList] = useState([]);
     const [selectedItem, setSelectedItem] = useState(null);
     const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
     const [informationWork, setInformationWork] = useState(null);
+    const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
 
     useEffect(() => {
         console.log('componentType, ', componentType);
@@ -76,16 +78,14 @@ export default function DeclarePlan() {
                 id,
             };
             dispatch(getDetailAfterAddAction({ params }));
+            setSelectedMonthItemId(monthItemId);
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
         }
     }, [pageRoot]);
 
     useEffect(() => {
         getWorkList('');
     }, []);
-
-    useEffect(() => {
-        if (workListStore?.length > 0) setWorkList(workListStore);
-    }, [workListStore]);
 
     const getWorkList = (keyword) => {
         const params = {
@@ -175,7 +175,7 @@ export default function DeclarePlan() {
             const { source, request, monthId: sourceMonthId } = payload;
 
             if (source === 'pool') {
-                setWorkList((prev) => prev.filter((r) => r.id !== request.id));
+                // setWorkList((prev) => prev.filter((r) => r.id !== request.id));
                 // setDataTree((prev) => addToMonth(prev, targetMonthId, request));
 
                 // Tìm tên mục tiêu tháng từ targetMonthId
@@ -231,6 +231,7 @@ export default function DeclarePlan() {
                 pageRoot: PAGE_ROOT.PLAN,
                 planId: id,
                 rootElement,
+                monthItemId: selectedMonthItemId,
             },
         });
     };
@@ -276,6 +277,7 @@ export default function DeclarePlan() {
         <MainLayout>
             <Box className='wrap-declare-plan'>
                 <Header
+                    pageRoot={pageRoot}
                     componentType={componentType}
                     title={getHeaderTitle()}
                     isDetail={getIsDetail()}
@@ -295,7 +297,11 @@ export default function DeclarePlan() {
                     >
                         <Mainleft
                             componentType={componentType}
+                            isReadOnly={isReadOnly}
+                            selectedMonthItemId={selectedMonthItemId}
+                            setSelectedMonthItemId={setSelectedMonthItemId}
                             id={id}
+                            pageRoot={pageRoot}
                             handleGetDataTreeList={handleGetDataTreeList}
                             onDropToMonth={handleDropToMonth}
                             isDetail={getIsDetail()}
@@ -335,16 +341,16 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
                                     COMPONENT_TYPE.VIEW_DETAIL, //dung xong thi xoa di
-                                ].includes(componentType) && (
-                                    <ListWork
-                                        workList={workList}
-                                        getWorkList={getWorkList}
-                                        onAddWork={handleAddWork}
-                                    />
-                                )
+                                ].includes(componentType) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ListWork
+                                            getWorkList={getWorkList}
+                                            onAddWork={handleAddWork}
+                                        />
+                                    )
                             }
 
-                            {/* {
+                            {
                                 // Xem mục tiêu
                                 [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
                                     componentType
@@ -356,7 +362,7 @@ export default function DeclarePlan() {
                                             isReadOnly={isReadOnly}
                                         />
                                     )
-                            } */}
+                            }
 
                             {
                                 // Xem công việc
@@ -371,7 +377,9 @@ export default function DeclarePlan() {
                 </Box>
             </Box>
 
-            <LoadingHelper openDialog={isLoadingSecondFloor || isLoadingWork} />
+            <LoadingHelper
+                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork}
+            />
 
             {openPopup && (
                 <PopupAddInfor
