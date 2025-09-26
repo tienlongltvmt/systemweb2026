@@ -40,8 +40,8 @@ const reducer = (state = initialState, action) => {
                 kpiList: action.payload.params.DATA?.records?.map((item) => ({
                     ...item,
                     children:
-                        item.details.length > 0
-                            ? item.details.map((child) => ({
+                        item.items.length > 0
+                            ? item.items.map((child) => ({
                                   ...child,
                               }))
                             : [],
