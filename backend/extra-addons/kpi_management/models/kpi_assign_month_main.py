@@ -241,18 +241,14 @@ class KPIAssignMonthMain(models.Model):
         return data
 
     # danh sách nhân viên
-    def get_employee_list_data(self, filter_conditions, limit=20, page=1,
-                               sort='name ASC'):
+    def get_employee_list_data(self, filter_conditions, sort='name ASC'):
         keyword = filter_conditions.get('keyword', False)
-        offset = limit * (page - 1)
         domain = [('department_id', '=',
                    self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('barcode', 'ilike', keyword.strip())])
-        employee_list = self.env['hr.employee'].search(domain, offset=offset,
-                                                       limit=limit, order=sort)
-        total_record = self.env['hr.employee'].search_count(domain)
+        employee_list = self.env['hr.employee'].search(domain, order=sort)
         data = []
         for employee in employee_list:
             data.append({
@@ -262,23 +258,16 @@ class KPIAssignMonthMain(models.Model):
             })
         return {
             'records': data,
-            'total_record': total_record,
         }
 
-    def get_department_list_data(self, filter_conditions, limit=20, page=1,
-                                 sort='name ASC'):
+    def get_department_list_data(self, filter_conditions, sort='name ASC'):
         keyword = filter_conditions.get('keyword', False)
-        offset = limit * (page - 1)
         domain = [('parent_id', '=',
                    self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip())])
-        department_list = self.env['hr.department'].search(domain,
-                                                           offset=offset,
-                                                           limit=limit,
-                                                           order=sort)
-        total_record = self.env['hr.department'].search_count(domain)
+        department_list = self.env['hr.department'].search(domain, order=sort)
         data = []
         for department in department_list:
             data.append({
@@ -288,7 +277,6 @@ class KPIAssignMonthMain(models.Model):
             })
         return {
             'records': data,
-            'total_record': total_record,
         }
 
     # Giao KPI cho cá nhân, đơn vị/phòng ban
