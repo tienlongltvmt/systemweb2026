@@ -263,12 +263,12 @@ export const tabExtendChat = [
 
 export const dataProFife = [
     {
-        text: 'Chọn vị trí',
-        link: 'selectPosition',
+        text: 'Hồ sơ của tôi',
+        link: 'information',
     },
     {
-        text: 'Thông tin tài khoản',
-        link: 'information',
+        text: 'Chọn vị trí',
+        link: 'selectPosition',
     },
     {
         text: 'Đăng xuất',
