@@ -381,6 +381,10 @@ class KPIAssignMonthMain(models.Model):
             'id': rec.id,
             'name': rec.kpi_name or '',
             'code': rec.kpi_code or '',
+            'formula': rec.formula or '',
+            'frequency': rec.frequency or '',
+            'ratio': rec.ratio,
+            'kpi_type': rec.kpi_type or '',
             'assignments': assignment_data,
         }
 
