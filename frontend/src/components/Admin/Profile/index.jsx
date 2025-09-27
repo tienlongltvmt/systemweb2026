@@ -174,10 +174,20 @@ const ProfileComponent = (props) => {
                     <div className={classes.P16}>{dataUserProfile?.work_email}</div>
                   </div>
 
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Thường trú</div>
-                    <div className={classes.P16}>{dataUserProfile?.address}</div>
-                  </div>
+                  {
+                    dataUserProfile?.user_code && 
+                    <div className={classes.infoCard}>
+                      <div className={classes.P14}>Mã nhân viên</div>
+                      <div className={classes.P16}>{dataUserProfile?.user_code}</div>
+                    </div>
+                  }
+                  {
+                    dataUserProfile?.address && 
+                    <div className={classes.infoCard}>
+                      <div className={classes.P14}>Thường trú</div>
+                      <div className={classes.P16}>{dataUserProfile?.address}</div>
+                    </div>
+                  }
                 </div>
 
                 {/* Cột phải */}

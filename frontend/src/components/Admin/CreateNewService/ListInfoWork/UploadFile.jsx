@@ -6,7 +6,7 @@ import moment from 'moment';
 import { useParams } from 'react-router';
 import { downloadFileRequest } from '@services/apis/work';
 import { useSelector } from 'react-redux';
-import { convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
+import { checkTypeFile, convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
 import ItemFileError from '@components/Jobs/Detail/Tabs/UploadFileRequestComponent/ItemFileError';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@material-ui/core/styles';
@@ -200,7 +200,6 @@ const UploadFileCustom = (props) => {
     
     
     const handleChangeFile = async (e) => {
-        console.log('eee, ', e);
         
         const files = Array.from(e.target.files);
         handleChangeFilterProfile([...dataCreateProfile, ...files]);
@@ -210,15 +209,25 @@ const UploadFileCustom = (props) => {
     };
 
     const handleRemove = (indexToRemove) => {
-        // const newList = [...dataCreateProfile.files];
-        const fileToRemove = newList[dataCreateProfile];
-        URL.revokeObjectURL(fileToRemove.preview);
-        newList.splice(indexToRemove, 1);
-        handleChangeFilterProfile(newList);
-        // setFileUpload(newList);
-        if (fileInputRef.current) {
-            fileInputRef.current.value = null;
-        }
+      // copy mảng ban đầu
+      const newList = [...dataCreateProfile];
+  
+      // nếu bạn có tạo objectURL trước thì revoke ở đây
+      const fileToRemove = newList[indexToRemove];
+      if (fileToRemove?.preview) {
+          URL.revokeObjectURL(fileToRemove.preview);
+      }
+  
+      // xóa file tại index
+      newList.splice(indexToRemove, 1);
+  
+      // cập nhật lại state/props cha
+      handleChangeFilterProfile(newList);
+  
+      // reset input file để chọn lại
+      if (fileInputRef.current) {
+          fileInputRef.current.value = null;
+      }
     };
 
     function formatFileSize(bytes) {
@@ -276,7 +285,7 @@ const UploadFileCustom = (props) => {
                                 }}
                             >
                                 <img
-                                    src={URL.createObjectURL(image)}
+                                    src={handleShowTypeFile(checkTypeFile(image?.name), URL.createObjectURL(image))}
                                     alt={image.name}
                                     className={classes.thumbnail}
                                 />

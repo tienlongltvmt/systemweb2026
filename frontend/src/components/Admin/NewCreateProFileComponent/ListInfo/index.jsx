@@ -165,7 +165,7 @@ const ListInfo = (props) => {
     const handleSetValueDetail = (data) => {
         setValue('name_request', data?.name_request);
         setValue('request_text', data?.request_text);
-        setValue('request_text_validate', data?.request_text);
+        setValue('request_text_validate', data?.request_text || data?.request_text_validate);
         if (id) {
             setValue('partner_name', data?.partner_name ? data?.partner_name : '');
             setValue(

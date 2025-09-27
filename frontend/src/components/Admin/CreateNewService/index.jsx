@@ -514,7 +514,7 @@ const NewServiceComponent = (props) => {
             setIsDisabledDateAssign(false);
             setValue('date_assigned', '');
         }
-    }, [statusConfig]);
+    }, [statusConfig, dataDeadline]);
 
     useEffect(() => {
         if (
@@ -904,7 +904,7 @@ const NewServiceComponent = (props) => {
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
-                                                        defaultValue={getValues().date_assigned}
+                                                        defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
                                                         textFieldStyle={{
                                                             marginTop: 12,
                                                             minHeight: 40,

@@ -64,7 +64,7 @@ const Content = (props) => {
                 placeholder={t("them_mo_ta")}
                 name="request_text_validate"
                 control={control}
-                defaultValue={dataContentProfile}
+                defaultValue={dataContentProfile || getValues('request_text')}
                 maxLength={35000}
                 minHeight={300}
                 require
