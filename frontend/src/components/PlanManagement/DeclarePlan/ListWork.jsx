@@ -9,9 +9,11 @@ import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useSelector } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { PAGE_ROOT } from '../constant';
+import { useHistory } from 'react-router-dom';
 
 export default function ListWork(props) {
     const { getWorkList, componentType, id, isReadOnly } = props;
+    const history = useHistory();
 
     const workListStore = useSelector((state) => state?.planList?.workList);
     const [openDropdown, setOpenDropdown] = useState(null);
@@ -87,9 +89,10 @@ export default function ListWork(props) {
         );
     };
 
-    const handleAddWork = (type) => {
+    const handleAddWork = (route) => {
         history.push({
-            pathname: PATH_ROUTE.newCreateProfile,
+            pathname: route,
+            search: `?idPlanConfig=${id}`,
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
@@ -298,7 +301,7 @@ export default function ListWork(props) {
                         }}
                     >
                         <ButtonIconText
-                            onClick={() => handleAddWork(openDropdown)}
+                            onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
                             iconSvg={icons?.folderWithFiles}
                             style={{
                                 width: 'unset',
@@ -316,7 +319,7 @@ export default function ListWork(props) {
                         />
 
                         <ButtonIconText
-                            onClick={() => handleAddWork(openDropdown)}
+                            onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                             iconSvg={icons?.checklist}
                             style={{
                                 width: 'unset',
@@ -334,7 +337,7 @@ export default function ListWork(props) {
                         />
 
                         <ButtonIconText
-                            onClick={() => handleAddWork(openDropdown)}
+                            onClick={() => handleAddWork(PATH_ROUTE.createServices)}
                             iconSvg={icons?.settings}
                             style={{
                                 width: 'unset',

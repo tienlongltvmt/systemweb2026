@@ -179,6 +179,7 @@ const NewCreateProFileContainer = (props) => {
 
     const location = useLocation();
     const { state } = location;
+    const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
 
     useEffect(() => {
         if (id) {
@@ -909,11 +910,11 @@ const NewCreateProFileContainer = (props) => {
                 setIsLoading(true);
                 const callback = () => {
                     history.push({
-                        pathname: `${PATH_ROUTE.createPlanConfig}/${state.planId}`,
+                        pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
                         state: {
                             componentType: state.componentType,
                             pageRoot: state.pageRoot,
-                            planId: state.planId,
+                            planId: idPlanConfig,
                             monthItemId: state.monthItemId,
                             typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                         },
