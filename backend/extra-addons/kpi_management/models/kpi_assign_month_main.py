@@ -50,6 +50,7 @@ class KPIAssignMonthMain(models.Model):
                                        self)._get_published_model_action()
         published_model_action.extend([
             'create_assign',
+            'create_request',
             'assign_kpi',
             'unassign_kpi',
             'delete_assign',
@@ -69,6 +70,8 @@ class KPIAssignMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'create_request': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'delete_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
@@ -572,6 +575,9 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def _generate_assign_code(self, department_id, year, month, assign_target):
+        code_prefix = 'DV'
+        if assign_target == 'employee':
+            code_prefix = 'CN'
         department_code = ''
         department = self.env['hr.department'].search(
             [('id', '=', department_id)])
@@ -596,9 +602,9 @@ class KPIAssignMonthMain(models.Model):
             exist_record_sequence = int(exist_record.version.split('.')[-1])
         index = exist_record_sequence + 1
         if month in [10, 11, 12, '10', '11', '12']:
-            return f"BG.{str(year)[-2:]}{month}.{department_code}.{str(index).zfill(3)}"
+            return f"BG.{code_prefix}.{str(year)[-2:]}{month}.{department_code}.{str(index).zfill(3)}"
         else:
-            return f"BG.{str(year)[-2:]}0{month}.{department_code}.{str(index).zfill(3)}"
+            return f"BG.{code_prefix}.{str(year)[-2:]}0{month}.{department_code}.{str(index).zfill(3)}"
 
     def _validate_record_by_time(self, year, month):
         current_month = fields.Date.today().month
@@ -606,3 +612,31 @@ class KPIAssignMonthMain(models.Model):
         if year < current_year or (
                 year == current_year and int(month) < current_month):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
+
+    # Tạo trình hồ sơ
+    def create_request(self):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
+        author_department = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
+        year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
+        month = self.kpi_plan_id.kpi_objective_month_main_id.month
+        create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
+            author_department.id, self.env.user.employee_id.id, year, month,
+            'assign')
+        create_request_rule = create_request_rule_env.search(
+            create_request_rule_domain, limit=1)
+        if not create_request_rule:
+            raise ValidationError('Chưa cấu hình quy tắc tạo trình hồ sơ!')
+        request_vals = create_request_rule._prepare_base_request_vals()
+        name_request = create_request_rule.get_name_request(year, month,
+                                                            self.version)
+        request_vals['name_request'] = name_request
+        request_vals['kpi_assign_id'] = self.id
+        request = self.env['request.request'].action_create(request_vals)
+        attachment_file_data = self._create_export_excel_file()
+        attachment_file_b64data = base64.b64encode(
+            attachment_file_data.read())
+        request.create_attachment_request(f"{name_request}.xlsx",
+                                          attachment_file_b64data, None)
+        return request.id

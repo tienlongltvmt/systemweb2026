@@ -55,6 +55,7 @@ class KpiObjectiveYearMain(models.Model):
             'get_objective_year_by_request_type',
             'create_update_objective_year_item',
             'create_objective',
+            'create_request',
             'get_objective_year_item_list',
             'get_list',
             'apply_objective_year_for_month',
@@ -72,39 +73,41 @@ class KpiObjectiveYearMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'get_request_types_for_objective': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'get_objective_year_by_request_type': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'create_update_objective_year_item': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'create_objective': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_setting'],
+            'create_request': [
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'get_objective_year_item_list': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'get_list': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'apply_objective_year_for_month': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'get_objective_month_by_objective_year': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'create_update_objective_month_item': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'delete_objective': [
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'get_detail': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'export_objective': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
             'clone_objective': [
-                'kpi_management.res_permissions_kpi_masterdata_user',
-                'kpi_management.res_permissions_kpi_masterdata_setting'],
+                'kpi_management.res_permissions_kpi_objective_user',
+                'kpi_management.res_permissions_kpi_objective_setting'],
         })
         return published_action_permissions
 
@@ -705,3 +708,30 @@ class KpiObjectiveYearMain(models.Model):
 
     def check_editable(self):
         return self.state == 'draft' and self.year >= fields.Date.today().year
+
+    # Tạo trình hồ sơ
+    def create_request(self):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
+        author_department = self.department_id
+        year = self.year
+        create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
+            author_department.id, self.env.user.employee_id.id, year, False,
+            'objective')
+        create_request_rule = create_request_rule_env.search(
+            create_request_rule_domain, limit=1)
+        if not create_request_rule:
+            raise ValidationError('Chưa cấu hình quy tắc tạo trình hồ sơ!')
+        request_vals = create_request_rule._prepare_base_request_vals()
+        name_request = create_request_rule.get_name_request(year, False,
+                                                            self.version)
+        request_vals['name_request'] = name_request
+        request_vals['kpi_objective_year_main_id'] = self.id
+        request = self.env['request.request'].action_create(request_vals)
+        attachment_file_data = self._create_export_excel_file()
+        attachment_file_b64data = base64.b64encode(
+            attachment_file_data.read())
+        request.create_attachment_request(f"{name_request}.xlsx",
+                                          attachment_file_b64data, None)
+        return request.id
