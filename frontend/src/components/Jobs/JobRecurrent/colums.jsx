@@ -58,7 +58,7 @@ export const columns = [
 
     {
         id: 4,
-        title: 'ma_cong_viec',
+        title: 'ma_ho_so_cong_viec',
         key: 'code',
         minWidth: 218,
         isSortable: true,
@@ -95,17 +95,6 @@ export const columns = [
     },
 
     {
-        id: 7,
-        title: 'ngay_tao',
-        key: 'create_date',
-        minWidth: 177,
-        render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
-        },
-        isSortable: true,
-    },
-
-    {
         id: 8,
         title: 'phan_loai_thong_tin',
         key: 'default_impact',
@@ -132,6 +121,17 @@ export const columns = [
                     </Box>
                 </>
             );
+        },
+        isSortable: true,
+    },
+
+    {
+        id: 7,
+        title: 'ngay_tao',
+        key: 'create_date',
+        minWidth: 177,
+        render: (row) => {
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
         },
         isSortable: true,
     },

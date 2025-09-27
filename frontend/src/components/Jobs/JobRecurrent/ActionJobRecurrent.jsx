@@ -131,7 +131,7 @@ const ActionJobRecurrent = (props) => {
                             fontSize: '16px',
                             marginLeft: '8px',
                         }}
-                        title={t('xuat_file_excel')}
+                        title={t('xuat_file')}
                     ></ButtonIconText>
                 </Grid>
             </Box>

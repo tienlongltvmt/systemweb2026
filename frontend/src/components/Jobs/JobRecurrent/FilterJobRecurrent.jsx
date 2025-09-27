@@ -501,7 +501,7 @@ const FilterJobRecurrent = props => {
                         <ButtonIcon 
                             iconSvg={icons.iconFilterHl} 
                             onClick={handleClick} 
-                            titleTooltip={t('lua_chon_tieu_chi')}
+                            titleTooltip='Bộ lọc nâng cao'
                             buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
                             iconStyles={{ width: 20, height: 20 }}
                             total={activeFiltersTotal}

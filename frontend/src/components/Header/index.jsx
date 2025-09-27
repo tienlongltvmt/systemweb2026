@@ -286,15 +286,31 @@ function Header(props) {
     });
 
     const [word, setWord] = useState('');
-    const handleChangeSearch = (e) => setWord(e.target.value);
+    const [isSearchError, setIsSearchError] = useState(false);
+    const handleChangeSearch = (e) => {
+        const inputValue = e.target.value;
+        
+        // Ngăn chặn hoàn toàn nếu vượt quá 10 ký tự
+        if (inputValue.length > 10) {
+            return; // Không cập nhật value
+        }
+        
+        setWord(inputValue);
+        // Reset error state when user types
+        if (isSearchError) {
+            setIsSearchError(false);
+        }
+    };
 
     const handleClickSearch = () => {
         // Trim whitespace and check if empty or only spaces
         const trimmedWord = word?.trim();
         if (!trimmedWord) {
+            setIsSearchError(true);
             return; // Don't search if empty or only spaces
         }
         
+        setIsSearchError(false);
         history.push({
             pathname: PATH_ROUTE.searchNews,
             search: '?keyword=' + trimmedWord,
@@ -369,6 +385,36 @@ function Header(props) {
             return handleClickSearch();
         }
         return null;
+    };
+
+    const handlePaste = (event) => {
+        const pastedText = event.clipboardData.getData('text');
+        const currentValue = event.target.value;
+        const selectionStart = event.target.selectionStart;
+        const selectionEnd = event.target.selectionEnd;
+        
+        // Tính toán giá trị mới sau khi paste
+        const newValue = currentValue.substring(0, selectionStart) + 
+                        pastedText + 
+                        currentValue.substring(selectionEnd);
+        
+        // Ngăn chặn paste nếu vượt quá 10 ký tự
+        if (newValue.length > 10) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        }
+    };
+
+    const handleInput = (event) => {
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn mọi thay đổi nếu vượt quá 10 ký tự
+        if (inputValue.length > 10) {
+            // Cắt bớt về 10 ký tự
+            const truncatedValue = inputValue.substring(0, 10);
+            setWord(truncatedValue);
+        }
     };
 
     const onShowMenuLeft = () => {
@@ -447,6 +493,7 @@ function Header(props) {
                                                 <TextField
                                                     placeholder='Tìm kiếm'
                                                     InputProps={{
+                                                        maxLength: 10,
                                                         endAdornment: (
                                                             <img
                                                                 position='start'
@@ -456,9 +503,11 @@ function Header(props) {
                                                             />
                                                         ),
                                                     }}
-                                                    className={classes.searchBtn}
+                                                    className={`${classes.searchBtn} ${isSearchError ? classes.searchBtnError : ''}`}
                                                     onChange={handleChangeSearch}
                                                     onKeyPress={handlePressKey}
+                                                    onPaste={handlePaste}
+                                                    onInput={handleInput}
                                                     value={word}
                                                 />
                                             )}
