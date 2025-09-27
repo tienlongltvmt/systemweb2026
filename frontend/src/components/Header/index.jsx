@@ -45,7 +45,7 @@ import MenuLeft from './MenuLeft';
 import firebase from '../../firebase';
 import ListApplication from './ListApplication';
 import { listKeyRidrect } from './contants';
-import { changeDocumentTitle, getListMenuLeft } from '@constants/shared';
+import { changeDocumentTitle, encodeSpecialChars, getListMenuLeft } from '@constants/shared';
 import clsx from 'clsx';
 import * as _ from 'lodash';
 import { isIOS } from '@constants/shared';
@@ -176,7 +176,7 @@ function Header(props) {
     }, []);
 
     useEffect(() => {
-      dispatch(actionExpandCollapse({ status: !isTablet }))
+      dispatch(actionExpandCollapse({ status: !isTablet }));
     }, [isTablet]);
 
     useEffect(() => {
@@ -257,25 +257,16 @@ function Header(props) {
             const xAccessToken = getTokenAzure() ? getTokenAzure() : '';
             handleDeleteToken(xAccessToken);
             logoutRocket({});
-            if (isAuthenticated) {
-                instance
-                    .logoutRedirect()
-                    .then((e) => {
-                        if (!e) {
-                            // logOutUser(ParamSend);
-                            cleanReducer();
-                            history.push(PATH_ROUTE.default);
-                            clearToken();
-                            clearSession();
-                            window.location.reload();
-                        }
-                    })
-                    .catch((e) => {
-                        console.error(e);
-                    })
-                    .finally(() => {
-                        deleteListApplication();
-                    });
+            try {
+                // logOutUser(ParamSend);
+                cleanReducer();
+                history.push(PATH_ROUTE.default);
+                clearToken();
+                clearSession();
+                deleteListApplication();
+                window.location.reload();
+            } catch (e) {
+                console.error(e);
             }
         }
     };
@@ -290,7 +281,7 @@ function Header(props) {
 
     const handleClickSearch = () => {
         // Trim whitespace and check if empty or only spaces
-        const trimmedWord = word?.trim();
+        const trimmedWord = encodeSpecialChars(word?.trim());
         if (!trimmedWord) {
             return; // Don't search if empty or only spaces
         }
@@ -374,8 +365,8 @@ function Header(props) {
     const onShowMenuLeft = () => {
         setIsVisibleDrawer(true);
     };
-    const isIpadPortrait = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: portrait)");
-    const isIpadLandscape = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: landscape)");
+    const isIpadPortrait = useMediaQuery('(min-width:768px) and (max-width:1080px) and (orientation: portrait)');
+    const isIpadLandscape = useMediaQuery('(min-width:768px) and (max-width:1080px) and (orientation: landscape)');
     const isIpad = isIpadPortrait || isIpadLandscape;
 
    const [padding, setPadding] = React.useState({});

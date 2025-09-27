@@ -476,7 +476,7 @@ const FilterJobRecurrent = props => {
                             setValue={setDepartmentImplement}
                             dataOption={departments}
                             isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            // onChangeSearch={_.debounce(onChangeSearch, 700)}
                             labelMarginBottom={12}
                         />
                     </Box>

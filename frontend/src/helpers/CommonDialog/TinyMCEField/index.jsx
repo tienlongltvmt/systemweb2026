@@ -13,7 +13,6 @@ const INTER_FALLBACK = "Inter, Arial, sans-serif";
 const DEFAULT_SIZE = "14px";
 
 const RichTextEditor = (props) => {
-  console.log('props', props);
   
   const {
     title,
