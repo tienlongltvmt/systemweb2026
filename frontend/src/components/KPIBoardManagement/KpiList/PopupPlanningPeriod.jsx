@@ -3,9 +3,10 @@ import { Box, Button } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import { statusMember } from '@constants/options';
 import CommonDialog from '@newCommon/Dialog';
 import { DatePickerHelper } from '@helpers/';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     const [planningPeriod, setPlanningPeriod] = useState(new Date());
@@ -14,6 +15,9 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     };
     const [selectedMonth, setSelectedMonth] = useState(null);
     const [focusedMonth, setFocusedMonth] = useState(null);
+    const [selectType, setSelectType] = useState({
+        status: 'department',
+    });
 
     const planningYear = useMemo(() => {
         const d = planningPeriod instanceof Date ? planningPeriod : new Date(planningPeriod);
@@ -26,6 +30,17 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     } = useForm({
         resolver: yupResolver({}),
     });
+
+    const onChangeStatus = (val) => {
+        console.log('val', val);
+        
+        setSelectType(prev => ({
+            ...prev,
+            status: val.key,
+        }));
+        console.log('selectType', selectType);
+        
+    };
 
     return (
         <CommonDialog
@@ -40,7 +55,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             primaryButton={{
                 text: 'Tạo',
                 variant: 'contained',
-                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth }),
+                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth, type: selectType.status }),
                 width: '128px',
             }}
             secondaryButton={{
@@ -120,6 +135,18 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         );
                     })}
                 </Box>        
+
+                <SelectFieldSearch
+                    name='selectType'
+                    error=''
+                    control={control}
+                    label='Loại bảng giao'
+                    placeholder='Tất cả'
+                    value={selectType}
+                    dataOption={statusMember}
+                    labelMarginBottom={12}
+                    handleChange={onChangeStatus}
+                />
             </Box>
         </CommonDialog>
     );

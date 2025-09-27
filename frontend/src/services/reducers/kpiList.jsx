@@ -1,5 +1,6 @@
 import { convertDataList } from '@constants/shared';
 import * as kpiListTypes from '@types/kpiList';
+import { detach } from 'redux-saga';
 
 const initialState = {
     errors: null,
@@ -9,9 +10,15 @@ const initialState = {
     totalData: 0,
     kpiList: [],
     childData: [],
+    kpiGroupList: [],
     planId: null,
     file: null,
-    detailData: null
+    detailData: null,
+    idCreateAssignmentTableObject: {},
+    personnel: [],
+    unitData: [],
+    detailKPI: {},
+    type: ''
 };
 const statusDefault = {
     isLoading: false,
@@ -19,7 +26,14 @@ const statusDefault = {
     isLoadingChild: false,
 };
 const reducer = (state = initialState, action) => {
+    
     switch (action.type) {
+        case kpiListTypes.SET_ASSIGN_TYPE: {
+            return {
+                ...state,
+                type: action.payload, // Lưu type từ route vào redux
+            };
+        }
         //target list
         case kpiListTypes.FETCH_KPI_LIST: {
             
@@ -32,8 +46,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.FETCH_KPI_LIST_SUCCESS: {
-            console.log(action.payload.params.DATA);
-            
             return {
                 ...state,
                 status: statusDefault,
@@ -90,8 +102,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.EXPORT_EXCEL_SUCCESS: {
-            console.log(action.payload.params.DATA, 'action.payload.params.DATA');
-
             return {
                 ...state,
                 status: statusDefault,
@@ -99,7 +109,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.EXPORT_EXCEL_FAILED: {
-            console.log(action.payload);
             const { error } = action.payload;
             return {
                 ...state,
@@ -125,10 +134,190 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: statusDefault,
                 detailData: action.payload.params.DATA,
+                idCreateAssignmentTableObject: action.payload.params.DATA,
             };
         }
 
         case kpiListTypes.GET_DETAIL_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.FETCH_GROUP_KPI_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.FETCH_GROUP_KPI_LIST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                kpiGroupList: action.payload.params.DATA?.records,
+            };
+        }
+        case kpiListTypes.FETCH_GROUP_KPI_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                kpiGroupList: [],
+            };
+        }
+
+
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_SUCCESS: {
+            return {
+                ...state,
+                idCreateAssignmentTableObject: action.payload.params.DATA.record,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_SUCCESS: {
+            return {
+                ...state,
+                idCreateAssignmentTableObject: action.payload.params.DATA.record,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST_SUCCESS: {
+            return {
+                ...state,
+                personnel: action.payload.params.DATA.records,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_SUCCESS: {
+            return {
+                ...state,
+                personnel: action.payload.params.DATA.records,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.DETAIL_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.DETAIL_KPI_SUCCESS: {
+            // console.log("action.payload", action.payload.params.DATA);
+            
+            return {
+                ...state,
+                detailKPI: action.payload.params.DATA,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.DETAIL_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.DELETE_V1_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.DELETE_V1_KPI_SUCCESS: {
+            
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.DELETE_V1_KPI_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,

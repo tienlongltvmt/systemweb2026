@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
@@ -8,9 +7,9 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelKpiAction, getDetailKpiAction, deleteKpiAction } from '@services/actions/kpiList';
+import { exportExcelKpiAction, getDetailKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton) => [
+export const columns = (clickDeleteButton, handleEdit) => [
     {
         id: 1,
         title: '',
@@ -34,19 +33,30 @@ export const columns = (clickDeleteButton) => [
                     login: userInfo.login,
                     id,
                 };
-                dispatch(getDetailKpiAction(params));
+                // Callback cho clone (giữ nguyên logic)
+                const callback = () => {
+                    console.log('Clone KPI thành công, id:', id);
+                };
+                dispatch(getDetailKpiAction(params, callback));
             };
 
             const handleCloneKpi = (event) => {
-               getDetailKpiList(event.id)
+                getDetailKpiList(event.id);
             };
 
             const handleExportExcel = (event) => {
                 exportExcelKpi(event.id);
             };
 
+            // ✅ Sửa lại: Edit sẽ push trực tiếp sang route
             const handleEditKpi = (event) => {
-                getDetailKpiList(event.id)
+                
+                handleEdit({
+                    year: event.year,
+                    month: event.month,
+                    type: event.assign_target, // lấy đúng biến trả về từ API
+                    id: event.id,
+                }); // truyền row cho PlanList
             };
 
             const handleDeletePlan = (event) => {
@@ -54,36 +64,35 @@ export const columns = (clickDeleteButton) => [
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+
             return (
-                <>
-                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
-                            titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditKpi(row)}
-                            isDisabled={isDisabled}
-                        />
+                <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                        titleTooltip="Sửa bản ghi"
+                        onClick={() => handleEditKpi(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
-                            titleTooltip='Xóa bản ghi'
-                            onClick={() => handleDeletePlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                        titleTooltip="Xóa bản ghi"
+                        onClick={() => handleDeletePlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.iconDuplicate}
-                            titleTooltip='Sao chép'
-                            onClick={() => handleCloneKpi(row)}
-                        />
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip="Sao chép"
+                        onClick={() => handleCloneKpi(row)}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.ExportExcelV2}
-                            titleTooltip='Xuất Excel'
-                            onClick={() => handleExportExcel(row)}
-                        />
-                    </Box>
-                </>
+                    <ButtonIcon
+                        iconSvg={icons?.ExportExcelV2}
+                        titleTooltip="Xuất Excel"
+                        onClick={() => handleExportExcel(row)}
+                    />
+                </Box>
             );
         },
     },
@@ -95,11 +104,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.version}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
         },
     },
 
@@ -110,11 +115,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.request_id?.name}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 
@@ -139,16 +140,9 @@ export const columns = (clickDeleteButton) => [
         isSortable: false,
         render: (row) => {
             return (
-                <>
-                    <Box
-                        display={'flex'}
-                        alignItems={'center'}
-                        justifyContent={'center'}
-                        style={{ gap: '12px' }}
-                    >
-                        <span>{row?.create_uid?.email ?? ''}</span>
-                    </Box>
-                </>
+                <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{ gap: '12px' }}>
+                    <span>{row?.create_uid?.email ?? ''}</span>
+                </Box>
             );
         },
     },

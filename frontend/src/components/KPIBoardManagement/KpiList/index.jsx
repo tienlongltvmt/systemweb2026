@@ -11,17 +11,20 @@ import { getUserInfoAruze } from "@commons/storage";
 import { useDispatch, useSelector } from "react-redux";
 import * as settingCommonAction from "@services/actions/settingCommon";
 import { PATH_ROUTE } from "@constants/pathRoute";
-import { getKpiListAction, deleteKpiAction } from "@services/actions/kpiList";
+import { getKpiListAction, deleteKpiAction, createAssignmentTableAction } from "@services/actions/kpiList";
 import PopupPlanningPeriod from "./PopupPlanningPeriod";
 import CommonDialog from "@newCommon/Dialog";
 import useToggle from "@newCommon/useToggle";
 import { icons } from "@assets/index";
+import { useHistory, useLocation } from 'react-router';
 
 import "./index.scss";
 
 export default function PlanList() {
+    const history = useHistory();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const idCreateAssignmentTableObject = useSelector((state) => state?.kpiList?.idCreateAssignmentTableObject);
 
     // -------- Filter --------
     const [searchParams, setSearchParams] = useState({
@@ -81,6 +84,16 @@ export default function PlanList() {
         dispatch(getKpiListAction(req));
     }, [dispatch, userInfo.login, searchParams, page, limit]);
 
+    const handleEdit = useCallback(({ year, month, type, id }) => {
+        console.log("Edit kpi", year, month, type, id);
+        
+        history.push({
+            pathname: `${PATH_ROUTE.createAssignConfig}`,
+            state: { year, month, type, id },
+        });
+    }, [history]);
+
+
     // Tạo cột: truyền callback đã memo
     // const cols = useMemo(() => columns(handleSearch), [handleSearch]);
 
@@ -112,7 +125,7 @@ export default function PlanList() {
         setOpenDeleteKpiModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton), []);
+    const cols = React.useMemo(() => columns(clickDeleteButton, handleEdit), [handleEdit]);
 
     // Handle click row
     const handleClickRow = (row) => {
@@ -123,9 +136,30 @@ export default function PlanList() {
     const [openApplyMonth, setOpenApplyMonth] = useState(false);
     const handAddNew = () => setOpenApplyMonth(true);
     const handleClosePopup = () => setOpenApplyMonth(false);
-    const handleContinueProcessing = ({ year, month }) => {
-        console.log("Selected:", { year, month });
+    const handleContinueProcessing = ({ year, month, type }) => {
         setOpenApplyMonth(false);
+
+        const req = {
+            login: userInfo.login,
+            params: {
+                data: {
+                    year,
+                    month,
+                    assign_target: type,
+                    department_id: userInfo.department_id
+                },
+            },
+        };
+
+        // Thêm callback để chuyển route sau khi API thành công
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createAssignConfig}`,
+                state: { year, month, type },
+            });
+        };
+
+        dispatch(createAssignmentTableAction(req, callback));
     };
 
     const handExportExcell = () => {

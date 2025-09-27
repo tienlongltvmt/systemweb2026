@@ -8,23 +8,48 @@ import {
     exportExcelKpiActionSuccess,
     exportExcelKpiActionFailed,
     getDetailKpiActionSuccess,
-    getDetailKpiActionFailed
+    getDetailKpiActionFailed,
+    getGroupKpiListSuccess,
+    getGroupKpiListFailed,
+    createAssignmentTableSuccess,
+    createAssignmentTableFailed,
+    getMemberGroupKpiListSuccess,
+    getMemberGroupKpiListFailed,
+    createAssignedTargetsSuccess,
+    createAssignedTargetsFailed,
+    detailKPISuccess,
+    detailKPIFailed,
+    deleteKPIV1Success,
+    deleteKPIV1Failed
 } from '@services/actions/kpiList';
 import {
     getKpiListApi,
     getListUnitApi,
     exportExcelApi,
     getDetailKpiApi,
-    deleteKpiApi
+    deleteKpiApi,
+    getGroupKpiListApi,
+    createAssignmentTableApi,
+    getMemberGroupKpiApi,
+    getDepartmentGroupKpiApi,
+    createAssignedTargetsApi,
+    detailApi,
+    deleteApi
 } from '@services/apis/kpiListApi';
 import {
     FETCH_KPI_LIST,
     FETCH_UNIT_LIST,
     EXPORT_EXCEL,
     GET_DETAIL_KPI,
-    DELETE_KPI
+    DELETE_KPI,
+    FETCH_GROUP_KPI_LIST,
+    CREATE_ASSIGNMENT_TABLE,
+    FETCH_MEMBER_GROUP_KPI_LIST,
+    CREATE_ASSIGNED_TARGETS,
+    DETAIL_KPI,
+    DELETE_V1_KPI
 } from '@services/types/kpiList';
-import { call, put, takeLatest } from 'redux-saga/effects';
+import { call, put, takeLatest, select } from 'redux-saga/effects';
 
 
 //TargetList
@@ -111,14 +136,15 @@ function* actionExport(action) {
 
 function* actionGetDetailKpi(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload;
         const response = yield call(getDetailKpiApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                console.log(data.result, 'data.result');
-                
                 yield put(getDetailKpiActionSuccess(data.result));
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
             } else {
                 yield put(getDetailKpiActionFailed(data.result));
                 yield put(fetchError(data.result));
@@ -151,6 +177,146 @@ function* actionDeleteKpi(action) {
     }
 }
 
+function* actionGetGroupKpiList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getGroupKpiListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getGroupKpiListSuccess(data.result));
+            } else {
+                yield put(getGroupKpiListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateAssignmentTable(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(createAssignmentTableApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(createAssignmentTableSuccess(data.result));
+                toastSuccess('Tạo bảng giao KPI thành công!');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(createAssignmentTableFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+
+function* actionGetMemberGroupKpiList(action) {
+    try {
+        const { params, callback } = action.payload;
+
+        // 👇 lấy type từ Redux state thay vì từ payload
+        const type = yield select((state) => state.kpiList.type);
+        console.log("Saga getMemberGroupKpiList → type:", type, "params:", params);
+
+        let response;
+        if (type === "employee") {
+            response = yield call(getMemberGroupKpiApi, params);
+        } else if (type === "department") {
+            response = yield call(getDepartmentGroupKpiApi, params);
+        } else {
+            throw new Error(`Invalid type in state: ${type}`);
+        }
+
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === "SUCCESS") {
+                yield put(getMemberGroupKpiListSuccess(data.result));
+                if (typeof callback === "function") {
+                    yield call(callback);
+                }
+            } else {
+                yield put(getMemberGroupKpiListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateAssigned(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(createAssignedTargetsApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(createAssignedTargetsSuccess(data.result));
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(createAssignedTargetsFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionDetailKpi(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(detailApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(detailKPISuccess(data.result));
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(detailKPIFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionDeleteV1Kpi(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(deleteApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(deleteKPIV1Success(data.result));
+                toastSuccess('Bỏ giao KPI thành công!');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(deleteKPIV1Failed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
@@ -158,5 +324,10 @@ export function* watchKpiList() {
     yield takeLatest(EXPORT_EXCEL, actionExport);
     yield takeLatest(GET_DETAIL_KPI, actionGetDetailKpi);
     yield takeLatest(DELETE_KPI, actionDeleteKpi);
-    
+    yield takeLatest(FETCH_GROUP_KPI_LIST, actionGetGroupKpiList);
+    yield takeLatest(CREATE_ASSIGNMENT_TABLE, actionCreateAssignmentTable);
+    yield takeLatest(FETCH_MEMBER_GROUP_KPI_LIST, actionGetMemberGroupKpiList);
+    yield takeLatest(CREATE_ASSIGNED_TARGETS, actionCreateAssigned);
+    yield takeLatest(DETAIL_KPI, actionDetailKpi);
+    yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
 }
