@@ -17,8 +17,16 @@ const InputSearchComponent = (props) => {
     const classes = useStyles();
 
     const handleChange = (event) => {
-        setValue && setValue(event.target.value)
-        handleOnChange && handleOnChange(event.target.value)
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn hoàn toàn nếu vượt quá maxLength
+        if (inputValue.length > maxLengthInput) {
+            // Không cập nhật value, giữ nguyên giá trị hiện tại
+            return;
+        }
+        
+        setValue && setValue(inputValue);
+        handleOnChange && handleOnChange(inputValue);
     };
 
     const handlePressKey = (event) => {
@@ -32,9 +40,40 @@ const InputSearchComponent = (props) => {
 
     const handleBlur = (event) => {
         const trimmedValue = event.target.value.trim();
-        if (trimmedValue !== value) {
+        if (trimmedValue !== value && trimmedValue.length <= maxLengthInput) {
             setValue && setValue(trimmedValue);
             handleOnChange && handleOnChange(trimmedValue);
+        }
+    };
+
+    const handlePaste = (event) => {
+        const pastedText = event.clipboardData.getData('text');
+        const currentValue = event.target.value;
+        const selectionStart = event.target.selectionStart;
+        const selectionEnd = event.target.selectionEnd;
+        
+        // Tính toán giá trị mới sau khi paste
+        const newValue = currentValue.substring(0, selectionStart) + 
+                        pastedText + 
+                        currentValue.substring(selectionEnd);
+        
+        // Ngăn chặn paste nếu vượt quá maxLength
+        if (newValue.length > maxLengthInput) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        }
+    };
+
+    const handleInput = (event) => {
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn mọi thay đổi nếu vượt quá maxLength
+        if (inputValue.length > maxLengthInput) {
+            // Cắt bớt về maxLength
+            const truncatedValue = inputValue.substring(0, maxLengthInput);
+            setValue && setValue(truncatedValue);
+            handleOnChange && handleOnChange(truncatedValue);
         }
     };
 
@@ -109,6 +148,8 @@ const InputSearchComponent = (props) => {
                         }}
                         onKeyPress={handlePressKey}
                         onBlur={handleBlur}
+                        onPaste={handlePaste}
+                        onInput={handleInput}
                     />
                 </Box>
             }

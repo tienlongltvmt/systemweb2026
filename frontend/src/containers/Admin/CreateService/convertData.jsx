@@ -40,7 +40,7 @@ export const convertData = (data) => {
             value: _.get(data, 's_user_id', false),
             label:  _.get(data, 's_user_name', ''),
         }) : false,  // nguoi chu tri 
-        date_assigned: '', // deadline 
+        date_assigned: `${_.get(data, 'deadline_date', '')}`, // deadline 
         partner_department_id: _.get(data, 'partner_department_id', false) ? ({
             id: _.get(data, 'partner_department_id', false),
             value: _.get(data, 'partner_department_id', false),
