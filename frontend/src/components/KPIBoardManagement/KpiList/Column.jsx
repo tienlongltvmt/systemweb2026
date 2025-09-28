@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
@@ -8,9 +7,9 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelKpiAction, getDetailKpiAction, deleteKpiAction } from '@services/actions/kpiList';
+import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion) => [
     {
         id: 1,
         title: '',
@@ -29,16 +28,27 @@ export const columns = (clickDeleteButton) => [
                 dispatch(exportExcelKpiAction(params));
             };
 
-            const getDetailKpiList = (id) => {
+            const getClonelKpiList = (events) => {
                 const params = {
                     login: userInfo.login,
-                    id,
+                    id: events.id,
                 };
-                dispatch(getDetailKpiAction(params));
+                // Callback cho clone (giữ nguyên logic)
+                const callback = (event) => {
+                    handleClone({
+                        month: events.month,
+                        year: events.year,
+                        type: event.record.assign_target,
+                        id: event.record.id,
+                        version: event.record.version,
+                        oldVersion: events.old_version_id.version
+                    });
+                };
+                dispatch(getCloneKpiAction(params, callback));
             };
 
             const handleCloneKpi = (event) => {
-               getDetailKpiList(event.id)
+                getClonelKpiList(event);
             };
 
             const handleExportExcel = (event) => {
@@ -46,7 +56,14 @@ export const columns = (clickDeleteButton) => [
             };
 
             const handleEditKpi = (event) => {
-                getDetailKpiList(event.id)
+                handleEdit({
+                    year: event.year,
+                    month: event.month,
+                    type: event.assign_target,
+                    id: event.id,
+                    version: event.version,
+                    oldVersion: event.old_version_id.version
+                });
             };
 
             const handleDeletePlan = (event) => {
@@ -54,36 +71,35 @@ export const columns = (clickDeleteButton) => [
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+
             return (
-                <>
-                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
-                            titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditKpi(row)}
-                            isDisabled={isDisabled}
-                        />
+                <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                        titleTooltip="Sửa bản ghi"
+                        onClick={() => handleEditKpi(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
-                            titleTooltip='Xóa bản ghi'
-                            onClick={() => handleDeletePlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                        titleTooltip="Xóa bản ghi"
+                        onClick={() => handleDeletePlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.iconDuplicate}
-                            titleTooltip='Sao chép'
-                            onClick={() => handleCloneKpi(row)}
-                        />
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip="Sao chép"
+                        onClick={() => handleCloneKpi(row)}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.ExportExcelV2}
-                            titleTooltip='Xuất Excel'
-                            onClick={() => handleExportExcel(row)}
-                        />
-                    </Box>
-                </>
+                    <ButtonIcon
+                        iconSvg={icons?.ExportExcelV2}
+                        titleTooltip="Xuất Excel"
+                        onClick={() => handleExportExcel(row)}
+                    />
+                </Box>
             );
         },
     },
@@ -95,11 +111,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.version}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }} onClick={() => handleVersion(row)}>{row?.version}</Box>;
         },
     },
 
@@ -110,11 +122,7 @@ export const columns = (clickDeleteButton) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.request_id?.name}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 
@@ -139,16 +147,9 @@ export const columns = (clickDeleteButton) => [
         isSortable: false,
         render: (row) => {
             return (
-                <>
-                    <Box
-                        display={'flex'}
-                        alignItems={'center'}
-                        justifyContent={'center'}
-                        style={{ gap: '12px' }}
-                    >
-                        <span>{row?.create_uid?.email ?? ''}</span>
-                    </Box>
-                </>
+                <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{ gap: '12px' }}>
+                    <span>{row?.create_uid?.email ?? ''}</span>
+                </Box>
             );
         },
     },

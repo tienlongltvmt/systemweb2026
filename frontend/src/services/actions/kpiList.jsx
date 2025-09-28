@@ -1,6 +1,9 @@
 import * as kpiListTypes from '@types/kpiList';
 
-
+export const setAssignTypeAction = (payload) => ({
+  type: kpiListTypes.SET_ASSIGN_TYPE,
+  payload,
+})
 export const getKpiListAction = (params) => ({
     type: kpiListTypes.FETCH_KPI_LIST,
     payload: {
@@ -60,10 +63,11 @@ export const exportExcelKpiActionFailed = (error) => ({
 });
 
 //get detail
-export const getDetailKpiAction = (params) => ({
+export const getDetailKpiAction = (params, callback) => ({
     type: kpiListTypes.GET_DETAIL_KPI,
     payload: {
         params,
+        callback
     },
 });
 export const getDetailKpiActionSuccess = (params) => ({
@@ -74,6 +78,26 @@ export const getDetailKpiActionSuccess = (params) => ({
 });
 export const getDetailKpiActionFailed = (error) => ({
     type: kpiListTypes.GET_DETAIL_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+//clone
+export const getCloneKpiAction = (params, callback) => ({
+    type: kpiListTypes.GET_CLONE_KPI,
+    payload: {
+        params,
+        callback
+    },
+});
+export const getCloneKpiActionSuccess = (params) => ({
+    type: kpiListTypes.GET_CLONE_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getCloneKpiActionFailed = (error) => ({
+    type: kpiListTypes.GET_CLONE_KPI_FAILED,
     payload: {
         error,
     },
@@ -100,4 +124,133 @@ export const deleteKpiActionFailed = (error) => ({
         error,
     },
 });
+
+//danh sách kpi theo nhóm mục tiêu
+export const getGroupKpiListAction = (params) => ({
+    type: kpiListTypes.FETCH_GROUP_KPI_LIST,
+    payload: {
+        params,
+    },
+});
+export const getGroupKpiListSuccess = (params) => ({
+    type: kpiListTypes.FETCH_GROUP_KPI_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getGroupKpiListFailed = (error) => ({
+    type: kpiListTypes.FETCH_GROUP_KPI_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//danh sách kpi theo nhóm mục tiêu
+export const getMemberGroupKpiListAction = (params, type) => ({
+    type: kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST,
+    payload: {
+        params,
+        type
+    },
+});
+export const getMemberGroupKpiListSuccess = (params) => ({
+    type: kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getMemberGroupKpiListFailed = (error) => ({
+    type: kpiListTypes.FETCH_MEMBER_GROUP_KPI_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+
+//tạo bảng giao
+export const createAssignmentTableAction = (params, callback) => ({
+    type: kpiListTypes.CREATE_ASSIGNMENT_TABLE,
+    payload: {
+        params,
+        callback
+    },
+});
+export const createAssignmentTableSuccess = (params) => ({
+    type: kpiListTypes.CREATE_ASSIGNMENT_TABLE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const createAssignmentTableFailed = (error) => ({
+    type: kpiListTypes.CREATE_ASSIGNMENT_TABLE_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//tạo chi tieu giao
+export const createAssignedTargetsAction = (params, callback) => ({
+    type: kpiListTypes.CREATE_ASSIGNED_TARGETS,
+    payload: {
+        params,
+        callback
+    },
+});
+export const createAssignedTargetsSuccess = (params) => ({
+    type: kpiListTypes.CREATE_ASSIGNED_TARGETS_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const createAssignedTargetsFailed = (error) => ({
+    type: kpiListTypes.CREATE_ASSIGNED_TARGETS_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//detailKPI
+export const detailKPIAction = (params, callback) => ({
+    type: kpiListTypes.DETAIL_KPI,
+    payload: {
+        params,
+        callback
+    },
+});
+export const detailKPISuccess = (params) => ({
+    type: kpiListTypes.DETAIL_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const detailKPIFailed = (error) => ({
+    type: kpiListTypes.DETAIL_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//deleteAction
+export const deleteKPIV1Action = (params, callback) => ({
+    type: kpiListTypes.DELETE_V1_KPI,
+    payload: {
+        params,
+        callback
+    },
+});
+export const deleteKPIV1Success = (params) => ({
+    type: kpiListTypes.DELETE_V1_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deleteKPIV1Failed = (error) => ({
+    type: kpiListTypes.DELETE_V1_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+
+
+
 

@@ -79,3 +79,8 @@ export const statusTarget = [
     { id: 3, value: 2, label: 'Hiệu lực', key: 'active', code: 'active' },
     { id: 4, value: 3, label: 'Hết hiệu lực', key: 'expire', code: 'inactive' },
 ];
+
+export const statusMember = [
+    { id: 1, value: 0, label: 'Cá nhân', key: 'employee', code: 'employee' },
+    { id: 2, value: 1, label: 'Đơn vị', key: 'department', code: 'department' },
+];

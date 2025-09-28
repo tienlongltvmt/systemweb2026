@@ -4,7 +4,15 @@ import {
     API_GET_UNIT_LIST,
     API_EXPORT_EXCEL_KPI,
     API_GET_DETAIL_KPI_LIST,
-    API_GET_DELETE_KPI_LIST
+    API_GET_DELETE_KPI_LIST,
+    API_GET_GROUP_KPI_LIST,
+    API_CREATE_ASSIGNMENT_TABLE,
+    API_MEMBER_GROUP_KPI_LIST,
+    API_CREATE_ASSIGNED_TARGET,
+    API_DETAIL_KPI,
+    API_DELETE_KPI,
+    API_DEPARTMENT_GROUP_KPI_LIST,
+    API_GET_CLONE_KPI_LIST
 } from '@services/types/apiEndPoint';
 
 export const getKpiListApi = (data) => {
@@ -24,7 +32,37 @@ export const getDetailKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_DETAIL_KPI_LIST, data);
 };
 
+//clone target
+export const getCloneKpiApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_CLONE_KPI_LIST, data);
+};
+
 //DELETE TARGET
 export const deleteKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_DELETE_KPI_LIST, data);
+};
+
+export const getGroupKpiListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_GROUP_KPI_LIST, data);
+};
+
+export const createAssignmentTableApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_ASSIGNMENT_TABLE, data);
+};
+export const createAssignedTargetsApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_ASSIGNED_TARGET, data);
+}
+export const getMemberGroupKpiApi = (data) => {
+    return axiosBodyToAPI('POST', API_MEMBER_GROUP_KPI_LIST, data);
+};
+export const getDepartmentGroupKpiApi = (data) => {
+    return axiosBodyToAPI('POST', API_DEPARTMENT_GROUP_KPI_LIST, data);
+};
+
+export const detailApi = (data) => {
+    return axiosBodyToAPI('POST', API_DETAIL_KPI, data);
+};
+
+export const deleteApi = (data) => {
+    return axiosBodyToAPI('POST', API_DELETE_KPI, data);
 };

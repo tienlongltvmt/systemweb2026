@@ -3,9 +3,10 @@ import { Box, Button } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import { statusMember } from '@constants/options';
 import CommonDialog from '@newCommon/Dialog';
 import { DatePickerHelper } from '@helpers/';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     const [planningPeriod, setPlanningPeriod] = useState(new Date());
@@ -14,6 +15,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     };
     const [selectedMonth, setSelectedMonth] = useState(null);
     const [focusedMonth, setFocusedMonth] = useState(null);
+    const [selectType, setSelectType] = useState(statusMember[0]);
 
     const planningYear = useMemo(() => {
         const d = planningPeriod instanceof Date ? planningPeriod : new Date(planningPeriod);
@@ -26,6 +28,11 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     } = useForm({
         resolver: yupResolver({}),
     });
+
+    const onChangeStatus = (val) => {
+        setSelectType(val);
+        
+    };
 
     return (
         <CommonDialog
@@ -40,8 +47,9 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             primaryButton={{
                 text: 'Tạo',
                 variant: 'contained',
-                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth }),
+                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth, type: selectType.code }),
                 width: '128px',
+                disabled: !selectedMonth || !selectType?.code
             }}
             secondaryButton={{
                 text: 'Hủy',
@@ -84,6 +92,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         display: 'grid',
                         gridTemplateColumns: 'repeat(4, 1fr)',
                         gap: 12,
+                        marginBottom: 24,
                     }}
                 >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
@@ -120,6 +129,23 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         );
                     })}
                 </Box>        
+
+                <SelectFieldSearch
+                    styles={{
+                        control: (base, state) => ({
+                            ...base,
+                        }),
+                    }}
+                    name='selectType'
+                    error=''
+                    control={control}
+                    label='Loại bảng giao'
+                    placeholder='Tất cả'
+                    value={selectType}
+                    dataOption={statusMember}
+                    labelMarginBottom={12}
+                    handleChange={onChangeStatus}
+                />
             </Box>
         </CommonDialog>
     );
