@@ -10,7 +10,7 @@ import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 
 export default function FooterCpn(props) {
-    const { handleEdit, isVersionMode, handleSubmitProfile } = props;
+    const { handleEdit, isVersionMode, handleSubmitProfile, state } = props;
     const {
         formState: { },
         control,
@@ -63,7 +63,7 @@ export default function FooterCpn(props) {
             </Box>
 
             <Box className='bottom-right'>
-            { isVersionMode && <ButtonIconText
+            { (isVersionMode && state == 'draft') && <ButtonIconText
                     style={{
                         alignTtems: 'center',
                         width: 'unset',
@@ -82,8 +82,7 @@ export default function FooterCpn(props) {
                     onClick={handleEdit}
                 />}
                 
-
-                <ButtonContainer
+                    {state == 'draft' && <ButtonContainer
                     styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                     style={{
                         backgroundColor: '#005FAF',
@@ -93,7 +92,8 @@ export default function FooterCpn(props) {
                     }}
                     title='Trình hiệu lực'
                     onClick={handleSubmitProfile}
-                />
+                />}
+                
 
             </Box>
         </Box>
