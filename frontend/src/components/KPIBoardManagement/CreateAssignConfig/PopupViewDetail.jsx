@@ -67,15 +67,25 @@ export default function PopupViewDetail({
     setIsEditing(false);
   };
 
+  // 🔑 Reset form và isEditing khi mở popup
   useEffect(() => {
-    if (detailKPI) {
-      reset({
-        assign_ratio: detailKPI.assign_ratio || "",
-        assign_amount: detailKPI.assign_amount || "",
-        note: detailKPI.note || "",
-      });
+    if (open) {
+      setIsEditing(false);   // luôn reset về false khi mở popup
+      if (detailKPI) {
+        reset({
+          assign_ratio: detailKPI.assign_ratio || "",
+          assign_amount: detailKPI.assign_amount || "",
+          note: detailKPI.note || "",
+        });
+      } else {
+        reset({
+          assign_ratio: "",
+          assign_amount: "",
+          note: "",
+        });
+      }
     }
-  }, [detailKPI, reset]);
+  }, [open, detailKPI, reset]);
 
   return (
     <CommonDialog
@@ -110,7 +120,7 @@ export default function PopupViewDetail({
               control={control}
               name='assign_ratio'
               labelMarginBottom={8}
-              error={errors.assign_ratio}   // 🔥 truyền object error
+              error={errors.assign_ratio}
               defaultValue={detailKPI?.assign_ratio || ''}
               disabled={!isEditing}
               require
@@ -122,7 +132,7 @@ export default function PopupViewDetail({
               control={control}
               name='assign_amount'
               labelMarginBottom={8}
-              error={errors.assign_amount}  // 🔥 truyền object error
+              error={errors.assign_amount}
               defaultValue={detailKPI?.assign_amount || ''}
               disabled={!isEditing}
               require
@@ -136,7 +146,7 @@ export default function PopupViewDetail({
             control={control}
             name='note'
             labelMarginBottom={8}
-            error={errors.note}             // 🔥 truyền object error
+            error={errors.note}
             defaultValue={detailKPI?.note || ''}
             disabled={!isEditing}
             multiline

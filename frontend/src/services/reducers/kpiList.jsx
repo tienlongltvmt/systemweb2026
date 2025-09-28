@@ -324,6 +324,31 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+
+        case kpiListTypes.SUBMIT_PROFILE_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case kpiListTypes.SUBMIT_PROFILE_KPI_SUCCESS: {
+            
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case kpiListTypes.SUBMIT_PROFILE_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
         default:
             return state;
     }

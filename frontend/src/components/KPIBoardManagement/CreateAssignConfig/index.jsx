@@ -14,7 +14,8 @@ import {
     createAssignedTargetsAction, 
     detailKPIAction, 
     deleteKPIV1Action,
-    setAssignTypeAction 
+    setAssignTypeAction,
+    submitProfileAction
 } from "@services/actions/kpiList";
 
 import { icons } from '@assets/index';
@@ -260,6 +261,19 @@ export default function CreateAssignConfig() {
     const handleEdit = () => {
         history.push(`${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&hook=edit`);
     };
+    // Khi bấm "Trình hồ sơ"
+    const handleSubmitProfile = () => {
+        const req = {
+            login: userInfo.login,
+            id: idCreateAssignmentTableObject?.id || id,
+        };
+        const callback = (data) => {
+            console.log("Trình hồ sơ thành công:", data);
+            
+            // history.push(PATH_ROUTE.kpiBoardManagement);
+        }
+        dispatch(submitProfileAction(req, callback));
+    }
 
     // Khi bấm "Bỏ giao" trong popup
     const onCacelDelivery = () => {
@@ -380,6 +394,7 @@ export default function CreateAssignConfig() {
                 <FooterCpn
                     isVersionMode={isVersionMode}
                     handleEdit={handleEdit}
+                    handleSubmitProfile={handleSubmitProfile}
                 />
             </Box>
 

@@ -1,9 +1,8 @@
-import React, { useMemo, useState, useEffect } from 'react';
-import { Box } from '@material-ui/core';
-
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
+import { Box } from '@material-ui/core';
 
 import CommonDialog from '@newCommon/Dialog';
 import { TextFieldDefault } from '@helpers/index';
@@ -31,7 +30,6 @@ export default function PopupDeliverKPI({
     formState: { errors },
     control,
     handleSubmit,
-    getValues,
     reset,
   } = useForm({
     resolver: yupResolver(schema),
@@ -42,9 +40,19 @@ export default function PopupDeliverKPI({
     },
   });
 
+  // 🔑 Reset form về rỗng khi mở popup
+  useEffect(() => {
+    if (open) {
+      reset({
+        assign_ratio: '',
+        assign_amount: '',
+        note: '',
+      });
+    }
+  }, [open, reset]);
+
   const handleDelivery = () => {
     handleSubmit((formData) => {
-      // Gọi callback function từ component cha
       onSave &&
         onSave({
           selectedPerson,
@@ -56,7 +64,7 @@ export default function PopupDeliverKPI({
   };
 
   const handleCancel = () => {
-    reset(); // Reset form về giá trị ban đầu
+    reset(); // Reset về defaultValues
     onClose && onClose();
   };
 
@@ -64,12 +72,12 @@ export default function PopupDeliverKPI({
     <CommonDialog
       open={open}
       onClose={onClose}
-      nameDialog='Bổ sung thông tin'
-      title=''
-      maxWidth='md'
-      paddingTitle='40px 44px 16px 44px'
-      contentPadding='16px 44px'
-      actionsPadding='0 44px 20px 44px'
+      nameDialog="Bổ sung thông tin"
+      title=""
+      maxWidth="md"
+      paddingTitle="40px 44px 16px 44px"
+      contentPadding="16px 44px"
+      actionsPadding="0 44px 20px 44px"
       primaryButton={{
         text: 'Giao',
         variant: 'contained',
@@ -89,9 +97,9 @@ export default function PopupDeliverKPI({
         <Box style={{ display: 'flex', gap: 20 }}>
           <Box flex={1}>
             <TextFieldDefault
-              title='Trọng số'
+              title="Trọng số"
               control={control}
-              name='assign_ratio'
+              name="assign_ratio"
               labelMarginBottom={8}
               customTitleStyle={{
                 fontWeight: 500,
@@ -110,9 +118,9 @@ export default function PopupDeliverKPI({
           </Box>
           <Box flex={1}>
             <TextFieldDefault
-              title='Chỉ tiêu giao'
+              title="Chỉ tiêu giao"
               control={control}
-              name='assign_amount'
+              name="assign_amount"
               labelMarginBottom={8}
               customTitleStyle={{
                 fontWeight: 500,
@@ -133,9 +141,9 @@ export default function PopupDeliverKPI({
 
         <Box flex={1}>
           <TextFieldDefault
-            title='Ghi chú'
+            title="Ghi chú"
             control={control}
-            name='note'
+            name="note"
             labelMarginBottom={8}
             customTitleStyle={{
               fontWeight: 500,
@@ -149,7 +157,7 @@ export default function PopupDeliverKPI({
             }}
             titleWrapperStyle={{ marginBottom: 8 }}
             error={errors.note}
-            defaultValue={''}
+            defaultValue=""
             multiline
             rows={4}
           />

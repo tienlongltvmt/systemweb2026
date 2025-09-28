@@ -12,7 +12,8 @@ import {
     API_DETAIL_KPI,
     API_DELETE_KPI,
     API_DEPARTMENT_GROUP_KPI_LIST,
-    API_GET_CLONE_KPI_LIST
+    API_GET_CLONE_KPI_LIST,
+    API_SUBMIT_PROFILE_KPI
 } from '@services/types/apiEndPoint';
 
 export const getKpiListApi = (data) => {
@@ -65,4 +66,7 @@ export const detailApi = (data) => {
 
 export const deleteApi = (data) => {
     return axiosBodyToAPI('POST', API_DELETE_KPI, data);
+};
+export const submitProfileApi = (data) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_PROFILE_KPI, data);
 };
