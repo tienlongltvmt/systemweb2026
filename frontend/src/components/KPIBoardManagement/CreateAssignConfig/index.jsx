@@ -268,9 +268,7 @@ export default function CreateAssignConfig() {
             id: idCreateAssignmentTableObject?.id || id,
         };
         const callback = (data) => {
-            console.log("Trình hồ sơ thành công:", data);
-            
-            // history.push(PATH_ROUTE.kpiBoardManagement);
+            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         }
         dispatch(submitProfileAction(req, callback));
     }
