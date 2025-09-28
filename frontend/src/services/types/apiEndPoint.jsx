@@ -373,3 +373,4 @@ export const API_MEMBER_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.
 export const API_DEPARTMENT_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_department_list_data`;
 export const API_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_assign_detail`;
 export const API_DELETE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/unassign_kpi`;
+export const API_SUBMIT_PROFILE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;

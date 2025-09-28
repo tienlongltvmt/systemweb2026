@@ -22,7 +22,9 @@ import {
     detailKPISuccess,
     detailKPIFailed,
     deleteKPIV1Success,
-    deleteKPIV1Failed
+    deleteKPIV1Failed,
+    submitProfileSuccess,
+    submitProfileFailed
 } from '@services/actions/kpiList';
 import {
     getKpiListApi,
@@ -37,7 +39,8 @@ import {
     getDepartmentGroupKpiApi,
     createAssignedTargetsApi,
     detailApi,
-    deleteApi
+    deleteApi,
+    submitProfileApi
 } from '@services/apis/kpiListApi';
 import {
     FETCH_KPI_LIST,
@@ -51,7 +54,8 @@ import {
     FETCH_MEMBER_GROUP_KPI_LIST,
     CREATE_ASSIGNED_TARGETS,
     DETAIL_KPI,
-    DELETE_V1_KPI
+    DELETE_V1_KPI,
+    SUBMIT_PROFILE_KPI
 } from '@services/types/kpiList';
 import { call, put, takeLatest, select } from 'redux-saga/effects';
 
@@ -342,6 +346,28 @@ function* actionDeleteV1Kpi(action) {
     }
 }
 
+function* asubmitProfileKpi(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(submitProfileApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(submitProfileSuccess(data.result));
+                if (typeof callback === 'function') {
+                    yield call(callback(data.result.DATA));
+                }
+            } else {
+                yield put(submitProfileFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
@@ -356,4 +382,5 @@ export function* watchKpiList() {
     yield takeLatest(CREATE_ASSIGNED_TARGETS, actionCreateAssigned);
     yield takeLatest(DETAIL_KPI, actionDetailKpi);
     yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
+    yield takeLatest(SUBMIT_PROFILE_KPI, asubmitProfileKpi);
 }

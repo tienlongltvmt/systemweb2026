@@ -251,6 +251,27 @@ export const deleteKPIV1Failed = (error) => ({
     },
 });
 
+// submitProfiletAction
+export const submitProfileAction = (params, callback) => ({
+    type: kpiListTypes.SUBMIT_PROFILE_KPI,
+    payload: {
+        params,
+        callback
+    },
+});
+export const submitProfileSuccess = (params) => ({
+    type: kpiListTypes.SUBMIT_PROFILE_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const submitProfileFailed = (error) => ({
+    type: kpiListTypes.SUBMIT_PROFILE_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+
 
 
 

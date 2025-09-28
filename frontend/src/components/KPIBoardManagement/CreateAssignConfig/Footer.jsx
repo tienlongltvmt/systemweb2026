@@ -10,7 +10,7 @@ import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 
 export default function FooterCpn(props) {
-    const { handleEdit, isVersionMode } = props;
+    const { handleEdit, isVersionMode, handleSubmitProfile } = props;
     const {
         formState: { },
         control,
@@ -92,6 +92,7 @@ export default function FooterCpn(props) {
                         height: 'auto',
                     }}
                     title='Trình hiệu lực'
+                    onClick={handleSubmitProfile}
                 />
 
             </Box>
