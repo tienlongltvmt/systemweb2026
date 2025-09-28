@@ -41,7 +41,8 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         type: event.record.assign_target,
                         id: event.record.id,
                         version: event.record.version,
-                        oldVersion: events.old_version_id.version
+                        oldVersion: events.old_version_id.version,
+                        state: events.state
                     });
                 };
                 dispatch(getCloneKpiAction(params, callback));
@@ -62,7 +63,8 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                     type: event.assign_target,
                     id: event.id,
                     version: event.version,
-                    oldVersion: event.old_version_id.version
+                    oldVersion: event.old_version_id.version,
+                    state: event.state
                 });
             };
 

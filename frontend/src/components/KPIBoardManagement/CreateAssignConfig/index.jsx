@@ -46,9 +46,10 @@ export default function CreateAssignConfig() {
     const id = query.get("id");
     const version = query.get("version");
     const oldVersion = query.get("oldVersion");
+    const state = query.get("state");
     const hook = query.get("hook");
 
-    console.log("Route query:", { year, month, type, id, version, oldVersion, hook });
+    console.log("Route query:", { year, month, type, id, version, oldVersion, state, hook });
 
     const isVersionMode = hook === "version";
 
@@ -393,6 +394,7 @@ export default function CreateAssignConfig() {
                     isVersionMode={isVersionMode}
                     handleEdit={handleEdit}
                     handleSubmitProfile={handleSubmitProfile}
+                    state={state}
                 />
             </Box>
 

@@ -101,23 +101,25 @@ export default function PlanList() {
     }, [dispatch, userInfo.login, searchParams, page, limit]);
 
     // ===================== EDIT KPI =====================
-    const handleEdit = useCallback(({ year, month, type, id, version, oldVersion }) => {
+    const handleEdit = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit`
+            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}`
         );
     }, [history]);
 
     // ===================== CLONE KPI =====================
-    const handleClone = useCallback(({ year, month, type, id, version, oldVersion }) => {
+    const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy`
+            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
         );
     }, [history]);
 
     // ===================== XEM VERSION KPI =====================
     const handleVersion = useCallback((event) => {
+        console.log("Xem version", event);
+        
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version`
+            `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
         );
     }, [history]);
 
@@ -163,7 +165,7 @@ export default function PlanList() {
         // Callback: chuyển route sang màn CreateAssignConfig
         const callback = (data) => {
             history.push(
-                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${data.record.assign_target}&id=${data.record.id}&version=${data.record.version}&hook=add`
+                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${data.record.assign_target}&id=${data.record.id}&version=${data.record.version}&hook=add&state=draft`
             );
         };
 
