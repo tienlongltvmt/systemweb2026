@@ -10,7 +10,7 @@ class KpiPlanMonthItemTargetKPI(models.Model):
 
     plan_item_id = fields.Many2one('kpi.plan.month.item',
                                    'Chi tiết công việc của Kế hoạch tháng')
-    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'KPI', related='kpi_criteria_id.kpi_id')
+    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'KPI', related='kpi_criteria_id.kpi_id', store=True)
     kpi_criteria_id = fields.Many2one('kpi.masterdata.kpi.criteria',
                                       'Tiêu chí KPI')
 
