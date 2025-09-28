@@ -364,6 +364,7 @@ export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/cl
 export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_list`;
 export const API_EXPORT_EXCEL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/export_assign`;
 export const API_GET_DETAIL_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
+export const API_GET_CLONE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/clone_assign`;
 export const API_GET_DELETE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
 export const API_GET_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_master_data_kpi`;
 export const API_CREATE_ASSIGNMENT_TABLE = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_assign`;

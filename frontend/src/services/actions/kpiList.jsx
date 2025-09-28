@@ -82,6 +82,26 @@ export const getDetailKpiActionFailed = (error) => ({
         error,
     },
 });
+//clone
+export const getCloneKpiAction = (params, callback) => ({
+    type: kpiListTypes.GET_CLONE_KPI,
+    payload: {
+        params,
+        callback
+    },
+});
+export const getCloneKpiActionSuccess = (params) => ({
+    type: kpiListTypes.GET_CLONE_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getCloneKpiActionFailed = (error) => ({
+    type: kpiListTypes.GET_CLONE_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
 
 //delete
 export const deleteKpiAction = (params, callback) => ({

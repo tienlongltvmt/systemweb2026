@@ -7,8 +7,10 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
+import { statusMember } from '@constants/options';
 
 export default function Header(props) {
+    const { value, version, month, year, oldVersion } = props;
     const {
         formState: { errors },
         control,
@@ -19,6 +21,11 @@ export default function Header(props) {
     });
 
     const { title } = props;
+    const [tableType, setTableType] = useState(statusMember.find(opt => opt.key === value));
+
+    const defaultPlanningDate = month && year 
+    ? new Date(year, month - 1, 1)   // month - 1 vì JS Date tính tháng từ 0
+    : new Date();
 
     return (
         <Box className='page-header' mb={3}>
@@ -38,18 +45,22 @@ export default function Header(props) {
             <Box className='zone-filter'>
                 <Box flex={1}>
                     <SelectFieldSearch
+                        isDisable
+                        value={tableType}
                         name='tableType'
                         error={''}
                         control={control}
                         label='Loại bảng giao'
                         placeholder='Chọn loại bảng giao'
-                        dataOption={[]}
+                        dataOption={statusMember}
+                        handleChange={setTableType}
                         labelMarginBottom={8}
                     />
                 </Box>
 
                 <Box flex={1}>
                     <DatePickerHelper
+                        disabled
                         title='Kỳ lập bảng giao'
                         control={control}
                         name='planning'
@@ -57,7 +68,7 @@ export default function Header(props) {
                         placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
-                        defaultValue={''}
+                        defaultValue={defaultPlanningDate}
                         onlyMonthPicker
                         isShowIcon={true}
                         textFieldStyle={{
@@ -78,6 +89,7 @@ export default function Header(props) {
                         title='Version sao chép'
                         control={control}
                         name='copyVersion'
+                        defaultValue={oldVersion}
                         labelMarginBottom={12}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -100,6 +112,7 @@ export default function Header(props) {
                         title='Mã version'
                         control={control}
                         name='versionCode'
+                        defaultValue={version}
                         labelMarginBottom={12}
                         customTitleStyle={{
                             fontWeight: 500,

@@ -4,7 +4,7 @@ import { makeStyles } from '@material-ui/core/styles';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import debounce from 'lodash/debounce';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { icons } from '@assets/index';
 
@@ -36,9 +36,18 @@ const useStyles = makeStyles({
     },
 });
 
+
+
 export default function PersonnelList(props) {
-    const { data, personnel, expandedCategories, handleAssignKPI, handleViewAssigned, dynamicListHeight } = props;
+    const { data, personnel, expandedCategories, handleAssignKPI, handleViewAssigned, dynamicListHeight, setSearchParams, type } = props;
     // console.log('data', data);
+
+    const onChangeTextSearch = (val) => {
+        setSearchParams(prev => ({
+            ...prev,
+            employeeName: val,
+        }));
+    };
 
     const classes = useStyles();
 
@@ -79,15 +88,17 @@ export default function PersonnelList(props) {
                         fontSize: 12,
                     }}
                 >
-                    Nhân sự
+                    {type == 'department' ? 'Phòng ban' : 'Nhân sự'}
                 </Typography>
 
                 <Box className='zone-right-top-right'>
                     <InputSearchComponent
+                        handleOnChange={debounce(onChangeTextSearch, 300)
+}
                         name='contentSearch'
                         error=''
                         control={control}
-                        placeholder='Tên hoặc mã nhân viên'
+                        placeholder={type == 'department' ? 'Tên hoặc mã phòng ban' : 'Tên hoặc mã nhân viên'}
                         isNoLabel
                         style={{
                             height: 34,

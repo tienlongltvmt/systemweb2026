@@ -1,22 +1,30 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Box, Typography } from "@material-ui/core";
+import { useDispatch, useSelector } from "react-redux";
+import { useHistory } from "react-router";
+
+// Layout / Components
 import MainLayout from "@commons/MainLayout";
 import FilterKpi from "./FilterKpi";
 import ActionsComponent from "./ActionsComponent";
 import CustomizedGroupTable from "@commons/CustomizedGroupTable";
-import { columns } from "./Column";
 import getChildrenColumns from "./ChildrenColumns";
 import CustomizePagination from "@commons/CustomizePagination";
-import { getUserInfoAruze } from "@commons/storage";
-import { useDispatch, useSelector } from "react-redux";
-import * as settingCommonAction from "@services/actions/settingCommon";
-import { PATH_ROUTE } from "@constants/pathRoute";
-import { getKpiListAction, deleteKpiAction, createAssignmentTableAction } from "@services/actions/kpiList";
 import PopupPlanningPeriod from "./PopupPlanningPeriod";
 import CommonDialog from "@newCommon/Dialog";
 import useToggle from "@newCommon/useToggle";
+
+// Assets / Helpers
 import { icons } from "@assets/index";
-import { useHistory, useLocation } from 'react-router';
+import { getUserInfoAruze } from "@commons/storage";
+import * as settingCommonAction from "@services/actions/settingCommon";
+import { PATH_ROUTE } from "@constants/pathRoute";
+import { 
+    getKpiListAction, 
+    deleteKpiAction, 
+    createAssignmentTableAction 
+} from "@services/actions/kpiList";
+import { columns } from "./Column";
 
 import "./index.scss";
 
@@ -24,27 +32,37 @@ export default function PlanList() {
     const history = useHistory();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
-    const idCreateAssignmentTableObject = useSelector((state) => state?.kpiList?.idCreateAssignmentTableObject);
 
-    // -------- Filter --------
+    // ===================== STATE LOCAL =====================
+    // Bộ lọc tìm kiếm
     const [searchParams, setSearchParams] = useState({
         searchText: "",
         unit: "",
         status: "",
-        planning: new Date(), // Date hiện tại
+        planning: new Date(), // mặc định: ngày hiện tại
     });
 
-    // -------- Paging --------
+    // Phân trang
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
 
-    // -------- Store selects --------
+    // Modal thêm mới kế hoạch
+    const [openApplyMonth, setOpenApplyMonth] = useState(false);
+
+    // Modal xác nhận xóa KPI
+    const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
+    const [itemIdToDelete, setItemIdToDelete] = useState("");
+
+    // Table chọn dòng
+    const [selected, setSelected] = useState([]);
+
+    // ===================== STATE REDUX =====================
     const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
     const kpiList = useSelector((state) => state?.kpiList?.kpiList);
     const loading = useSelector((state) => state?.kpiList?.status?.loading);
 
-    // -------- Helpers --------
-    // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa ra {year, month}
+    // ===================== HELPER =====================
+    // Chuẩn hóa "planning" -> {year, month}
     const getYearMonthFromPlanning = (planning) => {
         if (planning instanceof Date && !isNaN(planning)) {
             return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
@@ -54,17 +72,16 @@ export default function PlanList() {
             const [m, y] = str.split("/").map((x) => Number(x));
             if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
         }
-        // fallback: lấy theo thời điểm hiện tại
+        // fallback: ngày hiện tại
         const now = new Date();
         return { year: now.getFullYear(), month: now.getMonth() + 1 };
     };
-    const [month, setMonth] = useState();
-    const [year, setYear] = useState();
-    // -------- Search --------
+
+    const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+    // ===================== SEARCH LIST =====================
     const handleSearch = useCallback(() => {
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
-        setMonth(month);
-        setYear(year)
+
         const req = {
             login: userInfo.login,
             params: {
@@ -80,62 +97,54 @@ export default function PlanList() {
             },
         };
 
-        // LƯU Ý: saga đang đọc action.payload.params → phải bọc như dưới
         dispatch(getKpiListAction(req));
     }, [dispatch, userInfo.login, searchParams, page, limit]);
 
-    const handleEdit = useCallback(({ year, month, type, id }) => {
-        console.log("Edit kpi", year, month, type, id);
-        
-        history.push({
-            pathname: `${PATH_ROUTE.createAssignConfig}`,
-            state: { year, month, type, id },
-        });
+    // ===================== EDIT KPI =====================
+    const handleEdit = useCallback(({ year, month, type, id, version, oldVersion }) => {
+        history.push(
+            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit`
+        );
     }, [history]);
 
+    // ===================== CLONE KPI =====================
+    const handleClone = useCallback(({ year, month, type, id, version, oldVersion }) => {
+        history.push(
+            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy`
+        );
+    }, [history]);
 
-    // Tạo cột: truyền callback đã memo
-    // const cols = useMemo(() => columns(handleSearch), [handleSearch]);
+    // ===================== XEM VERSION KPI =====================
+    const handleVersion = useCallback((event) => {
+        history.push(
+            `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version`
+        );
+    }, [history]);
 
-    // Cột con giữ nguyên (không phụ thuộc gì)
-    const childrenColumns = useMemo(() => getChildrenColumns(), []);
-
-    const [selected, setSelected] = useState([]);
-
-    const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
-    const [itemIdToDelete, setItemIdToDelete] = useState("");
+    // ===================== DELETE KPI =====================
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeleteKpiModal();
+    };
 
     const handleConfirmDeleteKpi = () => {
         const params = {
             login: userInfo.login,
-            params: {
-                assign_id: itemIdToDelete,
-            },
+            params: { assign_id: itemIdToDelete },
         };
 
         const callback = () => {
             handleSearch();
             setOpenDeleteKpiModal();
         };
+
         dispatch(deleteKpiAction({ params, callback }));
     };
 
-    const clickDeleteButton = (selectedId) => {
-        setItemIdToDelete(selectedId);
-        setOpenDeleteKpiModal();
-    };
-
-    const cols = React.useMemo(() => columns(clickDeleteButton, handleEdit), [handleEdit]);
-
-    // Handle click row
-    const handleClickRow = (row) => {
-        console.log("row", row);
-    };
-
-    // -------- Actions (add / export / import) --------
-    const [openApplyMonth, setOpenApplyMonth] = useState(false);
+    // ===================== ADD NEW KPI =====================
     const handAddNew = () => setOpenApplyMonth(true);
     const handleClosePopup = () => setOpenApplyMonth(false);
+
     const handleContinueProcessing = ({ year, month, type }) => {
         setOpenApplyMonth(false);
 
@@ -146,62 +155,84 @@ export default function PlanList() {
                     year,
                     month,
                     assign_target: type,
-                    department_id: userInfo.department_id
+                    department_id: userInfo.department_id,
                 },
             },
         };
 
-        // Thêm callback để chuyển route sau khi API thành công
-        const callback = () => {
-            history.push({
-                pathname: `${PATH_ROUTE.createAssignConfig}`,
-                state: { year, month, type },
-            });
+        // Callback: chuyển route sang màn CreateAssignConfig
+        const callback = (data) => {
+            history.push(
+                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${data.record.assign_target}&id=${data.record.id}&version=${data.record.version}&hook=add`
+            );
         };
 
         dispatch(createAssignmentTableAction(req, callback));
     };
 
+    // ===================== EXPORT / IMPORT =====================
     const handExportExcell = () => {
-        console.log("Export");
+        console.log("Export excel");
     };
 
     const handImportExcel = () => {
         console.log("Import excel");
     };
 
-    // -------- Initial load --------
+    // ===================== TABLE COLUMNS =====================
+    const cols = useMemo(
+        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion),
+        [handleEdit, handleClone, handleVersion]
+    );
+    const childrenColumns = useMemo(() => getChildrenColumns(), []);
+
+    // ===================== LIFECYCLE =====================
+    // Load dữ liệu ban đầu
     useEffect(() => {
         handleSearch();
-    }, []); // mount
+    }, []); 
 
-    // Tải lại khi đổi trang / limit
+    // Load lại khi đổi page/limit
     useEffect(() => {
         handleSearch();
-    }, [page, limit]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [page, limit]); 
 
-    // -------- Breadcrumb --------
+    // Breadcrumb
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
                 { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
-            ]),
+            ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, [dispatch]);
 
+    // ===================== RENDER =====================
     return (
         <MainLayout showFooter>
-            <FilterKpi handleSearch={handleSearch} searchParams={searchParams} setSearchParams={setSearchParams} />
+            {/* Bộ lọc tìm kiếm */}
+            <FilterKpi 
+                handleSearch={handleSearch} 
+                searchParams={searchParams} 
+                setSearchParams={setSearchParams} 
+            />
 
-            <ActionsComponent handAddNew={handAddNew} handExportExcell={handExportExcell} handImportExcel={handImportExcel} month={month} year={year} />
+            {/* Action buttons: thêm, export, import */}
+            <ActionsComponent 
+                handAddNew={handAddNew} 
+                handExportExcell={handExportExcell} 
+                handImportExcel={handImportExcel} 
+                month={month} 
+                year={year}
+            />
 
+            {/* Bảng dữ liệu KPI */}
             <CustomizedGroupTable
                 defaultCollapse
-                handleClickRow={handleClickRow}
+                handleClickRow={(row) => console.log("row", row)}
                 isHasCheckbox={false}
                 selected={selected}
                 setSelected={setSelected}
@@ -223,10 +254,23 @@ export default function PlanList() {
                 loading={loading}
             />
 
-            <CustomizePagination limit={limit} setLimit={setLimit} setPage={setPage} page={page} total={totalDataTable} />
+            {/* Pagination */}
+            <CustomizePagination 
+                limit={limit} 
+                setLimit={setLimit} 
+                setPage={setPage} 
+                page={page} 
+                total={totalDataTable} 
+            />
 
-            <PopupPlanningPeriod open={openApplyMonth} onClose={handleClosePopup} onContinue={handleContinueProcessing} />
+            {/* Popup chọn tháng để tạo bảng KPI */}
+            <PopupPlanningPeriod 
+                open={openApplyMonth} 
+                onClose={handleClosePopup} 
+                onContinue={handleContinueProcessing} 
+            />
 
+            {/* Modal xác nhận xóa KPI */}
             <CommonDialog
                 open={openDeleteKpiModal}
                 onClose={setOpenDeleteKpiModal}
@@ -237,9 +281,7 @@ export default function PlanList() {
                 paddingTitle="16px 16px 0 16px"
                 contentPadding="0"
                 actionsPadding="0 24px 20px 24px"
-                titleStyle={{
-                    margin: "20px 0 10px 0",
-                }}
+                titleStyle={{ margin: "20px 0 10px 0" }}
                 primaryButton={{
                     text: "Xoá",
                     variant: "contained",

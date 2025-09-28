@@ -9,7 +9,8 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 
-export default function FooterCpn() {
+export default function FooterCpn(props) {
+    const { handleEdit, isVersionMode } = props;
     const {
         formState: { },
         control,
@@ -62,7 +63,7 @@ export default function FooterCpn() {
             </Box>
 
             <Box className='bottom-right'>
-                <ButtonIconText
+            { isVersionMode && <ButtonIconText
                     style={{
                         alignTtems: 'center',
                         width: 'unset',
@@ -78,7 +79,9 @@ export default function FooterCpn() {
                         fontWeight: '600',
                     }}
                     title='Chỉnh sửa'
-                />
+                    onClick={handleEdit}
+                />}
+                
 
                 <ButtonContainer
                     styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}

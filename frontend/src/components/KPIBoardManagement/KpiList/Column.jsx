@@ -7,9 +7,9 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelKpiAction, getDetailKpiAction } from '@services/actions/kpiList';
+import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton, handleEdit) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion) => [
     {
         id: 1,
         title: '',
@@ -28,35 +28,42 @@ export const columns = (clickDeleteButton, handleEdit) => [
                 dispatch(exportExcelKpiAction(params));
             };
 
-            const getDetailKpiList = (id) => {
+            const getClonelKpiList = (events) => {
                 const params = {
                     login: userInfo.login,
-                    id,
+                    id: events.id,
                 };
                 // Callback cho clone (giữ nguyên logic)
-                const callback = () => {
-                    console.log('Clone KPI thành công, id:', id);
+                const callback = (event) => {
+                    handleClone({
+                        month: events.month,
+                        year: events.year,
+                        type: event.record.assign_target,
+                        id: event.record.id,
+                        version: event.record.version,
+                        oldVersion: events.old_version_id.version
+                    });
                 };
-                dispatch(getDetailKpiAction(params, callback));
+                dispatch(getCloneKpiAction(params, callback));
             };
 
             const handleCloneKpi = (event) => {
-                getDetailKpiList(event.id);
+                getClonelKpiList(event);
             };
 
             const handleExportExcel = (event) => {
                 exportExcelKpi(event.id);
             };
 
-            // ✅ Sửa lại: Edit sẽ push trực tiếp sang route
             const handleEditKpi = (event) => {
-                
                 handleEdit({
                     year: event.year,
                     month: event.month,
-                    type: event.assign_target, // lấy đúng biến trả về từ API
+                    type: event.assign_target,
                     id: event.id,
-                }); // truyền row cho PlanList
+                    version: event.version,
+                    oldVersion: event.old_version_id.version
+                });
             };
 
             const handleDeletePlan = (event) => {
@@ -104,7 +111,7 @@ export const columns = (clickDeleteButton, handleEdit) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
+            return <Box style={{ color: '#005FAF' }} onClick={() => handleVersion(row)}>{row?.version}</Box>;
         },
     },
 

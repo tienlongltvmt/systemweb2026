@@ -199,7 +199,7 @@ const reducer = (state = initialState, action) => {
             };
         }
 
-        case kpiListTypes.CREATE_ASSIGNMENT_TABLE: {
+        case kpiListTypes.GET_CLONE_KPI: {
             return {
                 ...state,
                 status: {
@@ -208,14 +208,13 @@ const reducer = (state = initialState, action) => {
                 },
             };
         }
-        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_SUCCESS: {
+        case kpiListTypes.GET_CLONE_KPI_SUCCESS: {
             return {
                 ...state,
-                idCreateAssignmentTableObject: action.payload.params.DATA.record,
                 status: statusDefault,
             };
         }
-        case kpiListTypes.CREATE_ASSIGNMENT_TABLE_FAILED: {
+        case kpiListTypes.GET_CLONE_KPI_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,

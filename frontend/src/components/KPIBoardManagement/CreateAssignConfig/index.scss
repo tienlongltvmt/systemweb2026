@@ -93,6 +93,10 @@
 
                                 .child-name {
                                     color: #151515;
+
+                                    white-space: nowrap;
+                                    overflow: hidden;
+                                    text-overflow: ellipsis
                                 }
                             }
                         }
@@ -141,6 +145,11 @@
                             padding: 7.5px;
                             text-align: center;
                             border-right: 1px solid #e3e3e3;
+
+                            /* quan trọng để rút gọn text */
+                            white-space: nowrap;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
 
                             &:last-child {
                                 border-right: none;

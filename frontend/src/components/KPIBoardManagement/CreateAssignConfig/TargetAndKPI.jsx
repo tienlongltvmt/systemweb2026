@@ -4,6 +4,7 @@ import { Box, Typography, Collapse } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { icons } from '@assets/index';
+import debounce from 'lodash/debounce';
 
 import InputSearchComponent from '@commons/InputSearchComponent';
 
@@ -16,7 +17,7 @@ export const truncateText = (input, maxLength = 60, suffix = '…') => {
 };
 
 export default function TargetAndKPI(props) {
-    const { targetAndKPI, expandedCategories, toggleCategory, dynamicListHeight } = props;
+    const { targetAndKPI, expandedCategories, toggleCategory, dynamicListHeight, setSearchParams } = props;
     const {
         formState: { },
         control,
@@ -25,6 +26,14 @@ export default function TargetAndKPI(props) {
     } = useForm({
         resolver: yupResolver(),
     });
+
+
+    const onChangeTextSearch = (val) => {
+        setSearchParams(prev => ({
+            ...prev,
+            searchTextKpi: val,
+        }));
+    };
 
 
     return (
@@ -36,6 +45,7 @@ export default function TargetAndKPI(props) {
                 }}>Mục tiêu / KPI</Typography>
                 <Box className='zone-left-top-right'>
                     <InputSearchComponent
+                        handleOnChange={debounce(onChangeTextSearch, 300)}
                         name='contentSearch'
                         error=''
                         control={control}

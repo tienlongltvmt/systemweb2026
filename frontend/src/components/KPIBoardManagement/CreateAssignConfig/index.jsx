@@ -1,7 +1,13 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { useLocation } from "react-router-dom";
 import { Box, Typography } from '@material-ui/core';
+import { useDispatch, useSelector } from "react-redux";
+import { useHistory } from 'react-router';
+import * as settingCommonAction from "@services/actions/settingCommon";
+
+// Import helpers / constants / actions
 import { getUserInfoAruze } from "@commons/storage";
+import { PATH_ROUTE } from "@constants/pathRoute";
 import { 
     getGroupKpiListAction, 
     getMemberGroupKpiListAction, 
@@ -10,12 +16,12 @@ import {
     deleteKPIV1Action,
     setAssignTypeAction 
 } from "@services/actions/kpiList";
-import { useDispatch, useSelector } from "react-redux";
+
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
-
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
+// Import components con
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import TargetAndKPI from './TargetAndKPI';
@@ -29,69 +35,124 @@ import './index.scss';
 export default function CreateAssignConfig() {
     const location = useLocation();
     const dispatch = useDispatch();
+    const history = useHistory();
 
-    const { year, month, type, id } = location.state || {};
+    // ===================== LẤY PARAM TỪ ROUTE =====================
+    const query = new URLSearchParams(location.search);
+    const year = query.get("year");
+    const month = query.get("month");
+    const type = query.get("type");
+    const id = query.get("id");
+    const version = query.get("version");
+    const oldVersion = query.get("oldVersion");
+    const hook = query.get("hook");
 
-    console.log("Route state:", year, month, type, id);
-    
-  useEffect(() => {
-    if (type) {
-      dispatch(setAssignTypeAction(type));
+    console.log("Route query:", { year, month, type, id, version, oldVersion, hook });
+
+    const isVersionMode = hook === "version";
+
+    // Đặt tiêu đề theo hook (chế độ màn hình)
+    let title = '';
+    let titleBreadcrumb = '';
+    switch (hook) {
+        case 'add':
+            title = 'Thêm mới bảng giao KPI';
+            titleBreadcrumb = 'Khai báo';
+            break;
+        case 'edit':
+            title = 'Chỉnh sửa bảng giao KPI';
+            titleBreadcrumb = 'Chỉnh sửa';
+            break;
+        case 'version':
+            title = 'Chi tiết bảng giao KPI';
+            titleBreadcrumb = 'Chi tiết';
+            break;
+        case 'copy':
+            title = 'Copy bảng giao KPI';
+            titleBreadcrumb = 'Copy';
+            break;
+        default:
+            break;
     }
-  }, [type, dispatch]);
-    const idCreateAssignmentTableObject = useSelector((state) => state?.kpiList?.idCreateAssignmentTableObject );
-    
+
+    // ===================== INIT REDUX STATE =====================
+    useEffect(() => {
+        if (type) {
+            // Nếu có type trong route → set vào Redux
+            dispatch(setAssignTypeAction(type));
+        }
+    }, [type, dispatch]);
+
+    // Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: "EWH", path: "/home-page" },
+                { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
+                { label: `${titleBreadcrumb}`, path:  ""},
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
+    const idCreateAssignmentTableObject = useSelector((state) => state?.kpiList?.idCreateAssignmentTableObject);
     const kpiGroupList = useSelector((state) => state?.kpiList?.kpiGroupList);
     const personnel = useSelector((state) => state?.kpiList?.personnel);
     const detailKPI = useSelector((state) => state?.kpiList?.detailKPI);
 
     const userInfo = getUserInfoAruze();
 
+    // ===================== LOCAL STATE =====================
     const [searchParams, setSearchParams] = useState({
-        searchText: "",
-        unit: "",
-        status: "",
-        planning: new Date(),
+        searchTextKpi: "",   // tìm kiếm KPI
+        employeeName: "",    // tìm kiếm nhân sự
     });
 
+    const [expandedCategories, setExpandedCategories] = useState([]); // danh mục đang mở rộng
+    const [openPopup, setOpenPopup] = useState(false);                 // popup xem chi tiết KPI
+    const [openDeliverKPI, setOpenDeliverKPI] = useState(false);       // popup giao KPI
+    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false); // modal xác nhận xóa KPI
+
+    const [selectedPerson, setSelectedPerson] = useState(null); // Nhân sự đang chọn
+    const [selectedKPI, setSelectedKPI] = useState(null);       // KPI đang chọn
+
+    // ===================== LOAD DỮ LIỆU BAN ĐẦU =====================
     useEffect(() => {
         getGroupKpiList();
         getMemberList();
-    }, []);
+    }, [searchParams]); // load lại khi searchParams thay đổi
 
+    // ===================== CALL API =====================
     const getGroupKpiList = useCallback(() => {
-        
         const req = {
             login: userInfo.login,
             id: idCreateAssignmentTableObject?.id || id,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText || "",
+                    keyword: searchParams.searchTextKpi || "",
                 },
             },
         };
-        
         dispatch(getGroupKpiListAction(req));
-    }, [dispatch, idCreateAssignmentTableObject, searchParams, userInfo.login]);
+    }, [dispatch, idCreateAssignmentTableObject, searchParams, userInfo.login, id]);
 
-    
     const getMemberList = useCallback(() => {
         const req = {
             login: userInfo.login,
             id: idCreateAssignmentTableObject?.id || id,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText || "",
-                    department_id: userInfo.department_id || "",
+                    keyword: searchParams.employeeName || "",
                 },
             },
         };
-        
         dispatch(getMemberGroupKpiListAction(req));
-    }, [dispatch, idCreateAssignmentTableObject, searchParams, userInfo]);
+    }, [dispatch, idCreateAssignmentTableObject, searchParams, userInfo, id]);
 
-
-    // helper buildParams
+    // ===================== HELPER =====================
+    // Tạo params gửi API khi giao KPI
     const buildParams = (data = {}, selectedKPI, parentId) => {
         const base = {
             objective_month_item_id: parentId || "",
@@ -102,51 +163,36 @@ export default function CreateAssignConfig() {
         };
 
         if (type === "employee") {
-            return {
-                ...base,
-                employee_id: data.selectedPerson?.id || "",
-            };
+            return { ...base, employee_id: data.selectedPerson?.id || "" };
         } else if (type === "department") {
-            return {
-                ...base,
-                department_id: data.selectedPerson?.id || "",
-            };
-        } else {
-            return base;
+            return { ...base, department_id: data.selectedPerson?.id || "" };
         }
+        return base;
     };
 
-    // Tạo cấu trúc bảng
+    // Map lại dữ liệu KPI + trạng thái nhân sự
     const mergedList = kpiGroupList.map((kpi) => ({
         ...kpi,
         children: kpi.children.map((child) => ({
             ...child,
             persons: personnel.map((p) => {
                 const found = child.assignments?.some((a) => a.id === p.id);
-                return {
-                    ...p,
-                    status: found ? 1 : 0,
-                };
+                return { ...p, status: found ? 1 : 0 };
             }),
         })),
     }));
 
-    const [expandedCategories, setExpandedCategories] = useState([]);
-    const [openPopup, setOpenPopup] = useState(false);
-    const [selectedPerson, setSelectedPerson] = useState(null);
-    const [selectedKPI, setSelectedKPI] = useState(null);
-    const [openDeliverKPI, setOpenDeliverKPI] = useState(false);
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false);
-
+    // ===================== HANDLER =====================
+    // Toggle expand/collapse KPI cha
     const toggleCategory = (category) => {
-        const hasChildren = Array.isArray(category?.children) && category.children.length > 0;
-        if (!hasChildren) return;
+        if (!Array.isArray(category?.children) || category.children.length === 0) return;
         const id = category.id;
         setExpandedCategories((prev) =>
             prev.includes(id) ? prev.filter((pid) => pid !== id) : [...prev, id]
         );
     };
 
+    // Xem chi tiết KPI đã giao cho 1 nhân sự
     const kpiDetail = useCallback((person, kpi) => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -157,16 +203,8 @@ export default function CreateAssignConfig() {
         }
 
         const params = type === "employee" 
-            ? {
-                employee_id: person.id || "",
-                kpi_id: kpi?.id || "",
-                objective_month_item_id: parentId,
-            }
-            : {
-                department_id: person.id || "",
-                kpi_id: kpi?.id || "",
-                objective_month_item_id: parentId,
-            };
+            ? { employee_id: person.id || "", kpi_id: kpi?.id || "", objective_month_item_id: parentId }
+            : { department_id: person.id || "", kpi_id: kpi?.id || "", objective_month_item_id: parentId };
 
         const req = {
             login: userInfo.login,
@@ -175,13 +213,13 @@ export default function CreateAssignConfig() {
         };
 
         dispatch(detailKPIAction(req));
-    }, [dispatch, kpiGroupList, type, userInfo, idCreateAssignmentTableObject]);
+    }, [dispatch, kpiGroupList, type, userInfo, idCreateAssignmentTableObject, id]);
 
+    // Khi click vào cell KPI đã giao → mở popup chi tiết
     const handleViewAssigned = (personId, kpiId) => {
+        if (isVersionMode) return; // chế độ xem version thì không cho edit
         const person = personnel.find(p => p.id === personId);
-        const kpi = kpiGroupList
-            .flatMap(kpi => kpi.children)
-            .find(child => child.id === kpiId);
+        const kpi = kpiGroupList.flatMap(kpi => kpi.children).find(child => child.id === kpiId);
 
         if (person && kpi) {
             setSelectedPerson(person);
@@ -191,11 +229,11 @@ export default function CreateAssignConfig() {
         }
     };
 
+    // Khi click giao KPI → mở popup giao KPI
     const handleAssignKPI = (personId, kpiId) => {
+        if (isVersionMode) return;
         const person = personnel.find(p => p.id === personId);
-        const kpi = kpiGroupList
-            .flatMap(kpi => kpi.children)
-            .find(child => child.id === kpiId);
+        const kpi = kpiGroupList.flatMap(kpi => kpi.children).find(child => child.id === kpiId);
 
         if (person && kpi) {
             setSelectedPerson(person);
@@ -204,27 +242,32 @@ export default function CreateAssignConfig() {
         }
     };
 
+    // Close popup xem KPI
     const onClose = () => {
         setOpenPopup(false);
         setSelectedPerson(null);
         setSelectedKPI(null);
     };
 
+    // Close popup giao KPI
     const onCloseDeliverKPI = () => {
         setOpenDeliverKPI(false);
         setSelectedPerson(null);
         setSelectedKPI(null);
     };
 
-    const onEdit = () => {
-        console.log('Edit KPI assignment:', selectedPerson, selectedKPI);
+    // Khi bấm "Chỉnh sửa"
+    const handleEdit = () => {
+        history.push(`${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&hook=edit`);
     };
 
+    // Khi bấm "Bỏ giao" trong popup
     const onCacelDelivery = () => {
         setOpenPopup(false);
         setOpenDeleteTargetModal(true);
     };
 
+    // Khi bấm "Lưu" giao KPI
     const onSave = (data) => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -237,42 +280,22 @@ export default function CreateAssignConfig() {
         const req = {
             login: userInfo.login,
             id: idCreateAssignmentTableObject?.id || id,
-            params: {
-                data: buildParams(data, selectedKPI, parentId),
-            },
+            params: { data: buildParams(data, selectedKPI, parentId) },
         };
 
-        const callback = () => {
+        dispatch(createAssignedTargetsAction(req, () => {
             getMemberList();
             getGroupKpiList();
-        };
-        dispatch(createAssignedTargetsAction(req, callback));
+            setOpenPopup(false);   // đóng popup khi lưu thành công
+            setSelectedPerson(null);
+            setSelectedKPI(null);
+        }));
     };
 
-    const onSaveKPI = (data) => {
-        let parentId = "";
-        for (const parent of kpiGroupList) {
-            if ((parent.children || []).some(child => child.id === selectedKPI.id)) {
-                parentId = parent.id;
-                break;
-            }
-        }
+    // Alias để pass xuống popup giao KPI
+    const onSaveKPI = (data) => onSave(data);
 
-        const req = {
-            login: userInfo.login,
-            id: idCreateAssignmentTableObject?.id || id,
-            params: {
-                data: buildParams(data, selectedKPI, parentId),
-            },
-        };
-
-        const callback = () => {
-            getMemberList();
-            getGroupKpiList();
-        };
-        dispatch(createAssignedTargetsAction(req, callback));
-    };
-
+    // Xác nhận "Bỏ giao KPI"
     const handleConfirmDeleteTarget = () => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -282,17 +305,9 @@ export default function CreateAssignConfig() {
             }
         }
 
-        const params = type === "employee" 
-            ? {
-                employee_id: selectedPerson?.id || "",
-                objective_month_item_id: parentId,
-                kpi_id: selectedKPI?.id || "",
-            }
-            : {
-                department_id: selectedPerson?.id || "",
-                objective_month_item_id: parentId,
-                kpi_id: selectedKPI?.id || "",
-            };
+        const params = type === "employee"
+            ? { employee_id: selectedPerson?.id || "", objective_month_item_id: parentId, kpi_id: selectedKPI?.id || "" }
+            : { department_id: selectedPerson?.id || "", objective_month_item_id: parentId, kpi_id: selectedKPI?.id || "" };
 
         const req = {
             login: userInfo.login,
@@ -310,6 +325,7 @@ export default function CreateAssignConfig() {
         setSelectedKPI(null);
     };
 
+    // ===================== DYNAMIC HEIGHT =====================
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100,
         pageTitleHeight: 150,
@@ -320,19 +336,33 @@ export default function CreateAssignConfig() {
         minHeight: 200,
     });
 
+    // ===================== RENDER =====================
     return (
         <MainLayout>
             <Box className='create-assign-config'>
-                <Header title='Khai báo bảng giao' />
+                {/* Header */}
+                <Header 
+                    title={title} 
+                    value={type} 
+                    version={version} 
+                    oldVersion={oldVersion} 
+                    month={month} 
+                    year={year}
+                />
 
+                {/* Nội dung chính */}
                 <Box className='page-content'>
                     <Box className='inner-content'>
+                        {/* Danh sách KPI */}
                         <TargetAndKPI
                             targetAndKPI={kpiGroupList}
                             expandedCategories={expandedCategories}
                             toggleCategory={toggleCategory}
                             dynamicListHeight={dynamicListHeight}
+                            setSearchParams={setSearchParams}
                         />
+
+                        {/* Danh sách nhân sự */}
                         <PersonnelList
                             data={mergedList}
                             personnel={personnel}
@@ -340,17 +370,23 @@ export default function CreateAssignConfig() {
                             handleAssignKPI={handleAssignKPI}
                             handleViewAssigned={handleViewAssigned}
                             dynamicListHeight={dynamicListHeight}
+                            setSearchParams={setSearchParams}
+                            type={type}
                         />
                     </Box>
                 </Box>
 
-                <FooterCpn />
+                {/* Footer */}
+                <FooterCpn
+                    isVersionMode={isVersionMode}
+                    handleEdit={handleEdit}
+                />
             </Box>
 
+            {/* Popup xem chi tiết KPI */}
             <PopupViewDetail
                 open={openPopup}
                 onClose={onClose}
-                onEdit={onEdit}
                 onCacelDelivery={onCacelDelivery}
                 onSave={onSave}
                 selectedPerson={selectedPerson}
@@ -358,6 +394,7 @@ export default function CreateAssignConfig() {
                 detailKPI={detailKPI}
             />
 
+            {/* Popup giao KPI */}
             <PopupDeliverKPI
                 open={openDeliverKPI}
                 onClose={onCloseDeliverKPI}
@@ -366,6 +403,7 @@ export default function CreateAssignConfig() {
                 selectedKPI={selectedKPI}
             />
 
+            {/* Modal xác nhận xóa KPI */}
             <CommonDialog
                 open={openDeleteTargetModal}
                 onClose={setOpenDeleteTargetModal}
@@ -376,9 +414,7 @@ export default function CreateAssignConfig() {
                 paddingTitle='16px 16px 0 16px'
                 contentPadding='0'
                 actionsPadding='0 24px 20px 24px'
-                titleStyle={{
-                    margin: '20px 0 10px 0',
-                }}
+                titleStyle={{ margin: '20px 0 10px 0' }}
                 primaryButton={{
                     text: 'Xác nhận',
                     variant: 'contained',

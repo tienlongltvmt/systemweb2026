@@ -15,9 +15,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     };
     const [selectedMonth, setSelectedMonth] = useState(null);
     const [focusedMonth, setFocusedMonth] = useState(null);
-    const [selectType, setSelectType] = useState({
-        status: 'department',
-    });
+    const [selectType, setSelectType] = useState(statusMember[0]);
 
     const planningYear = useMemo(() => {
         const d = planningPeriod instanceof Date ? planningPeriod : new Date(planningPeriod);
@@ -32,13 +30,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     });
 
     const onChangeStatus = (val) => {
-        console.log('val', val);
-        
-        setSelectType(prev => ({
-            ...prev,
-            status: val.key,
-        }));
-        console.log('selectType', selectType);
+        setSelectType(val);
         
     };
 
@@ -55,8 +47,9 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             primaryButton={{
                 text: 'Tạo',
                 variant: 'contained',
-                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth, type: selectType.status }),
+                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth, type: selectType.code }),
                 width: '128px',
+                disabled: !selectedMonth || !selectType?.code
             }}
             secondaryButton={{
                 text: 'Hủy',
@@ -99,6 +92,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         display: 'grid',
                         gridTemplateColumns: 'repeat(4, 1fr)',
                         gap: 12,
+                        marginBottom: 24,
                     }}
                 >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
@@ -137,6 +131,11 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                 </Box>        
 
                 <SelectFieldSearch
+                    styles={{
+                        control: (base, state) => ({
+                            ...base,
+                        }),
+                    }}
                     name='selectType'
                     error=''
                     control={control}
