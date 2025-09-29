@@ -324,3 +324,23 @@ export const deleteJobsActionActionFailed = (error) => ({
         error,
     },
 });
+
+//CREATE_REQUEST
+export const createRequestAction = (params) => ({
+    type: planListTypes.CREATE_REQUEST,
+    payload: {
+        params,
+    },
+});
+export const createRequestActionSuccess = (params) => ({
+    type: planListTypes.CREATE_REQUEST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const createRequestActionFailed = (error) => ({
+    type: planListTypes.CREATE_REQUEST_FAILED,
+    payload: {
+        error,
+    },
+});

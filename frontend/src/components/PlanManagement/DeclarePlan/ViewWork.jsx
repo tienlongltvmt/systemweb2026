@@ -8,10 +8,12 @@ import ImpactComponent from '@newCommon/ImpactComponent';
 export default function ViewWork(props) {
     const { dataDetail } = props;
 
-    const concatKpiNames = (field) => {
-        if (!Array.isArray(dataDetail?.kpi_data)) return '';
+    const concatKpiNames = () => {
+        if (!Array.isArray(dataDetail?.kpi_data?.kpi_criteria_id)) return '';
 
-        const names = dataDetail?.kpi_data.map((item) => item?.[field]?.name).filter(Boolean);
+        const names = dataDetail?.kpi_data?.kpi_criteria_id
+            .map((item) => item?.name)
+            .filter(Boolean);
         if (names.length === 0) return '';
         if (names.length === 1) return names[0];
 
@@ -135,16 +137,17 @@ export default function ViewWork(props) {
                             <Typography className='text-key'>Thời gian thực hiện</Typography>
                             <Typography className='text-value'>
                                 {[
-                                    dataDetail?.execution_start_date && convertDateStringToLocal(dataDetail?.execution_start_date),
-                                    dataDetail?.execution_end_date && convertDateStringToLocal(dataDetail?.execution_end_date),
-                                ].filter(Boolean).join(' - ')}
+                                    dataDetail?.execution_start_date &&
+                                        convertDateStringToLocal(dataDetail?.execution_start_date),
+                                    dataDetail?.execution_end_date &&
+                                        convertDateStringToLocal(dataDetail?.execution_end_date),
+                                ]
+                                    .filter(Boolean)
+                                    .join(' - ')}
                             </Typography>
                         </Box>
                     </Box>
                 </Box>
-
-                {/* kpi_data có thể trả về length > 1 ++ chuỗi kpiId.name} */}
-                {/* kpi_data có thể trả về length > 1 ++ chuỗi kpi_criteria_id.name} */}
 
                 <Box className='view-info'>
                     <Typography component={'h3'} className='title-info'>
@@ -158,7 +161,7 @@ export default function ViewWork(props) {
                             </Typography>
 
                             <Typography className='text-value'>
-                                {concatKpiNames('kpi_id')}
+                                {dataDetail?.kpi_data?.kpi_id?.name}
                             </Typography>
                         </Box>
 
@@ -167,9 +170,7 @@ export default function ViewWork(props) {
                                 Tiêu chí kết quả cần đạt được
                             </Typography>
 
-                            <Typography className='text-value'>
-                                {concatKpiNames('kpi_criteria_id')}
-                            </Typography>
+                            <Typography className='text-value'>{concatKpiNames()}</Typography>
                         </Box>
                     </Box>
                 </Box>

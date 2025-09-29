@@ -9,9 +9,7 @@ import { TextFieldDefault } from '@helpers/index';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
-import {
-    deletePlanAction,
-} from '@services/actions/planList';
+import { createRequestAction, deletePlanAction } from '@services/actions/planList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 
@@ -35,13 +33,18 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
         history.push({
             pathname: `${PATH_ROUTE.planConfig}`,
         });
-    }
+    };
 
     if (isReadOnly) {
         return (
-            <Box className='footer-right' style={{
-                display: 'flex', justifyContent: 'flex-end', padding: '28px 20px',
-            }}>
+            <Box
+                className='footer-right'
+                style={{
+                    display: 'flex',
+                    justifyContent: 'flex-end',
+                    padding: '28px 20px',
+                }}
+            >
                 <Button
                     style={{
                         padding: '0',
@@ -57,7 +60,7 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                     Đóng
                 </Button>
             </Box>
-        )
+        );
     }
 
     const handleCancel = () => {
@@ -74,16 +77,35 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
             });
         };
         dispatch(deletePlanAction({ params, callback }));
-    }
+    };
 
     const onChangeCheckbox = () => {
         setShowFormName(!showFormName);
-    }
+    };
+
+    const onClickCreateRequest = () => {
+        const params = {
+            login: userInfo.login,
+            id: detailData?.id,
+        };
+
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.planConfig}`,
+            });
+        };
+        dispatch(createRequestAction({ params, callback }));
+    };
 
     return (
         <Box className='wrap-bottom'>
             <Box display={'flex'} style={{ gap: '12px' }}>
-                <Checkbox checked={showFormName} showLabel={showFormName} onChange={onChangeCheckbox} label={showFormName ? 'Lưu làm biểu mẫu' : undefined} />
+                <Checkbox
+                    checked={showFormName}
+                    showLabel={showFormName}
+                    onChange={onChangeCheckbox}
+                    label={showFormName ? 'Lưu làm biểu mẫu' : undefined}
+                />
                 {showFormName && (
                     <TextFieldDefault
                         isNoLabel
@@ -140,7 +162,6 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                         }}
                         title='Chỉnh sửa'
                     />
-
                 ) : (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
@@ -150,12 +171,13 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                             padding: '10px 24px',
                             height: 'auto',
                         }}
+                        onClick={onClickCreateRequest}
                         title='Trình hiệu lực'
                     />
                 )}
             </Box>
         </Box>
     );
-}
+};
 
-export default FooterCpn
+export default FooterCpn;

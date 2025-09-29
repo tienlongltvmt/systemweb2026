@@ -277,7 +277,10 @@ export default function ListWork(props) {
 
                                 <span className='dot'></span>
 
-                                <Typography className='txt-name-work'>
+                                <Typography
+                                    className='txt-name-work'
+                                    style={{ wordBreak: 'break-all' }}
+                                >
                                     {item.name_request}
                                 </Typography>
                             </Box>

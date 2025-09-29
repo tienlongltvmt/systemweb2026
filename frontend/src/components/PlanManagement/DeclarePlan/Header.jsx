@@ -11,7 +11,7 @@ import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, componentType, pageRoot, isReadOnly } = props;
+    const { title, componentType, isReadOnly } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const {
@@ -26,14 +26,14 @@ export default function Header(props) {
 
     useEffect(() => {
         if (detailData) {
-            setValue('planning', convertMonthYearToDate(detailData?.create_date) || new Date());
+            setValue('planning', convertMonthYearToDate(detailData?.month, detailData?.year));
             setValue('oldVersion', detailData?.version);
             setValue(
                 'cloneVersion',
                 componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
             );
         }
-    }, [detailData, componentType, pageRoot]);
+    }, [detailData, componentType]);
 
     const isShowBoxStt = [COMPONENT_TYPE.VIEW_DETAIL].includes(componentType);
 
@@ -43,7 +43,6 @@ export default function Header(props) {
                 <Typography component={'h1'} className='header-title'>
                     {title}
                 </Typography>
-
 
                 {isShowBoxStt && <BoxStatus status={detailData?.state} />}
             </Box>
@@ -72,7 +71,7 @@ export default function Header(props) {
                             lineHeight: 1.5,
                         }}
                         defaultValue={getValues('planning')}
-                        disabled={isReadOnly}
+                        disabled={true}
                     />
 
                     <TextFieldDefault

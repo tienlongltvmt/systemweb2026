@@ -19,7 +19,6 @@ export default function Mainleft(props) {
         handleGetDataTreeList,
         componentType,
         isReadOnly,
-        pageRoot,
         setSelectedMonthItemId,
         selectedMonthItemId,
     } = props;
@@ -97,22 +96,21 @@ export default function Mainleft(props) {
 
     const handleConfirmDeletePlan = () => {
         const params = {
-
             login: userInfo.login,
             params: {
                 objective_month_item_id: selectedMonthItemId,
                 plan_id: Number(id),
                 request_id: jobSelected?.id,
+                kpi_id: jobSelected?.kpi_data?.kpi?.id,
             },
         };
 
         const callback = () => {
             setOpenDeletePlanModal();
             handleGetDataTreeList();
-        }
+        };
         dispatch(deleteJobsAction({ params, callback }));
-
-    }
+    };
 
     return (
         <>
@@ -196,7 +194,10 @@ export default function Mainleft(props) {
                                 {item.name}
                             </Typography>
 
-                            <Collapse in={expandedCategories.includes(item.id)} className='child-list'>
+                            <Collapse
+                                in={expandedCategories.includes(item.id)}
+                                className='child-list'
+                            >
                                 {item?.month_items?.map((child) => {
                                     const requests = Array.isArray(child?.requests)
                                         ? child.requests
@@ -206,7 +207,9 @@ export default function Mainleft(props) {
                                         <Box
                                             key={child.id}
                                             onDragOver={(e) => e.preventDefault()}
-                                            onDrop={(e) => onDropToMonth && onDropToMonth(e, child.id)}
+                                            onDrop={(e) =>
+                                                onDropToMonth && onDropToMonth(e, child.id)
+                                            }
                                             onTouchStart={(e) => e.preventDefault()}
                                             onTouchMove={(e) => e.preventDefault()}
                                         >

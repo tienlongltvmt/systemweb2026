@@ -13,13 +13,25 @@ export const getYearMonthFromPlanning = (planning) => {
     return { year: now.getFullYear(), month: now.getMonth() + 1 };
 };
 
-export function convertMonthYearToDate(dateStr) {
-    if (typeof dateStr !== 'string') return null;
-    const parts = dateStr.split('/');
-    if (parts.length !== 2) return null;
+export function convertMonthYearToDate(month, year) {
+    if (
+        typeof month !== 'number' ||
+        typeof year !== 'number' ||
+        isNaN(month) ||
+        isNaN(year) ||
+        month < 1 ||
+        month > 12
+    ) {
+        return null;
+    }
 
-    const month = parseInt(parts[0], 10);
-    const year = parseInt(parts[1], 10);
-    if (isNaN(month) || isNaN(year) || month < 1 || month > 12) return null;
     return new Date(year, month - 1, 1);
 }
+
+export const truncateText = (input, maxLength = 60, suffix = '…') => {
+    const text = input == null ? '' : String(input);
+    if (typeof maxLength !== 'number' || maxLength <= 0) return '';
+    if (text.length <= maxLength) return text;
+    const trimmed = text.slice(0, maxLength).replace(/\s+$/u, '');
+    return trimmed + suffix;
+};

@@ -14,6 +14,7 @@ import {
     API_GET_WORK_LIST,
     API_UPDATE_REQUEST,
     API_DELETE_JOBS,
+    API_CREATE_REQUEST,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -80,4 +81,9 @@ export const updateRequestApi = (data) => {
 //delete Jobs
 export const deleteJobsApi = (data) => {
     return axiosBodyToAPI('POST', API_DELETE_JOBS, data);
+};
+
+//delete Jobs
+export const createRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_REQUEST, data);
 };

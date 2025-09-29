@@ -358,6 +358,7 @@ export const API_KPI_FOLLOW_PLAN = `${API_END_POINT}/v2/common/kpi.masterdata.kp
 export const API_GET_WORK_LIST = `${API_END_POINT}/v2/common/request.request/get_data_for_list_api`;
 export const API_UPDATE_REQUEST = `${API_END_POINT}/v2/common/kpi.plan.month.main/update_request_kpi_for_plan`;
 export const API_DELETE_JOBS = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan_item`;
+export const API_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_request`;
 
 //Chi tiết mục tiêu trong tháng
 export const API_GET_OBJECTIVE_MONTH_ITEM_DETAIL = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item_detail`;

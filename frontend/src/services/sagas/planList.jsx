@@ -43,6 +43,7 @@ import {
     getWorkListApi,
     updateRequestApi,
     deleteJobsApi,
+    createRequestApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -60,6 +61,7 @@ import {
     UPDATE_REQUEST,
     GET_DETAIL_AFTER_ADD,
     DELETE_JOBS,
+    CREATE_REQUEST,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -394,6 +396,27 @@ function* actionDeleteJobs(action) {
     }
 }
 
+//action
+function* actionCreateRequestSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(createRequestApi, params);
+        const { status, data } = response;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback();
+                toastSuccess('Trình hiệu lực thành công!');
+            } else {
+                toastSuccess('Trình hiệu lực thất bại!');
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -410,4 +433,5 @@ export function* watchPlanList() {
     yield takeLatest(UPDATE_REQUEST, actionUpdateRequestSaga);
     yield takeLatest(GET_DETAIL_AFTER_ADD, actionGetDetailAfterAddPlan);
     yield takeLatest(DELETE_JOBS, actionDeleteJobs);
+    yield takeLatest(CREATE_REQUEST, actionCreateRequestSaga);
 }

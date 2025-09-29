@@ -18,6 +18,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     getDetailAfterAddAction,
+    getDetailPlanAction,
     getObjectiveMonthItemDetail,
     getWorkListAction,
     treeListPlanAction,
@@ -61,7 +62,12 @@ export default function DeclarePlan() {
     const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
 
     useEffect(() => {
-        if (componentType === COMPONENT_TYPE.CREATE && pageRoot === PAGE_ROOT.PLAN) {
+        if (
+            [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT].includes(
+                componentType
+            ) &&
+            pageRoot === PAGE_ROOT.PLAN
+        ) {
             const params = {
                 login: userInfo.login,
                 id,
@@ -69,6 +75,9 @@ export default function DeclarePlan() {
             dispatch(getDetailAfterAddAction({ params }));
             setSelectedMonthItemId(monthItemId);
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+
+            //get detail after add work
+            dispatch(getDetailPlanAction({ params }));
         }
     }, [pageRoot]);
 
@@ -212,7 +221,7 @@ export default function DeclarePlan() {
                         style={{
                             gap:
                                 componentType === COMPONENT_TYPE.VIEW_DETAIL &&
-                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                sidebarType === SIDEBAR_TYPE.HIDE
                                     ? 0
                                     : 12,
                         }}
@@ -223,7 +232,6 @@ export default function DeclarePlan() {
                             selectedMonthItemId={selectedMonthItemId}
                             setSelectedMonthItemId={setSelectedMonthItemId}
                             id={id}
-                            pageRoot={pageRoot}
                             handleGetDataTreeList={handleGetDataTreeList}
                             onDropToMonth={handleDropToMonth}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
@@ -235,22 +243,22 @@ export default function DeclarePlan() {
                             style={{
                                 width:
                                     componentType === COMPONENT_TYPE.VIEW_DETAIL &&
-                                        sidebarType === SIDEBAR_TYPE.HIDE
+                                    sidebarType === SIDEBAR_TYPE.HIDE
                                         ? '0px'
                                         : '603px',
                                 opacity:
                                     componentType === COMPONENT_TYPE.VIEW_DETAIL &&
-                                        sidebarType === SIDEBAR_TYPE.HIDE
+                                    sidebarType === SIDEBAR_TYPE.HIDE
                                         ? 0
                                         : 1,
                                 pointerEvents:
                                     componentType === COMPONENT_TYPE.VIEW_DETAIL &&
-                                        sidebarType === SIDEBAR_TYPE.HIDE
+                                    sidebarType === SIDEBAR_TYPE.HIDE
                                         ? 'none'
                                         : 'auto',
                                 padding:
                                     componentType === COMPONENT_TYPE.VIEW_DETAIL &&
-                                        sidebarType === SIDEBAR_TYPE.HIDE
+                                    sidebarType === SIDEBAR_TYPE.HIDE
                                         ? '0px'
                                         : '18px 18px 18px 16px',
                             }}
@@ -262,14 +270,14 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
                                 ].includes(componentType) &&
-                                sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
-                                    <ListWork
-                                        getWorkList={getWorkList}
-                                        componentType={componentType}
-                                        id={id}
-                                        isReadOnly={isReadOnly}
-                                    />
-                                )
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ListWork
+                                            getWorkList={getWorkList}
+                                            componentType={componentType}
+                                            id={id}
+                                            isReadOnly={isReadOnly}
+                                        />
+                                    )
                             }
 
                             {
@@ -277,12 +285,12 @@ export default function DeclarePlan() {
                                 [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
                                     componentType
                                 ) &&
-                                sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
-                                    <ViewTarget
-                                        dataDetail={objectiveMonthItemDetail}
-                                        isReadOnly={isReadOnly}
-                                    />
-                                )
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ViewTarget
+                                            dataDetail={objectiveMonthItemDetail}
+                                            isReadOnly={isReadOnly}
+                                        />
+                                    )
                             }
 
                             {
@@ -294,8 +302,7 @@ export default function DeclarePlan() {
                         </Box>
                     </Box>
 
-                    <FooterCpn componentType={componentType}
-                        isReadOnly={isReadOnly} />
+                    <FooterCpn componentType={componentType} isReadOnly={isReadOnly} />
                 </Box>
             </Box>
 
