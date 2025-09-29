@@ -13,6 +13,7 @@ import CustomizePagination from "@commons/CustomizePagination";
 import PopupPlanningPeriod from "./PopupPlanningPeriod";
 import CommonDialog from "@newCommon/Dialog";
 import useToggle from "@newCommon/useToggle";
+import { LoadingHelper } from '@helpers/index';
 
 // Assets / Helpers
 import { icons } from "@assets/index";
@@ -60,7 +61,7 @@ export default function PlanList() {
     // ===================== STATE REDUX =====================
     const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
     const kpiList = useSelector((state) => state?.kpiList?.kpiList);
-    const loading = useSelector((state) => state?.kpiList?.status?.loading);
+    const loading = useSelector((state) => state?.kpiList?.status?.isLoading);
 
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
@@ -225,6 +226,7 @@ export default function PlanList() {
     // ===================== RENDER =====================
     return (
         <MainLayout showFooter>
+        <LoadingHelper openDialog={loading} />
             {/* Bộ lọc tìm kiếm */}
             <FilterKpi 
                 handleSearch={handleSearch} 

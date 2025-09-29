@@ -59,6 +59,9 @@ const reducer = (state = initialState, action) => {
                             : [],
                 })),
                 totalData: action.payload.params.DATA.total_record,
+                status: {
+                    ...statusDefault,
+                },
             };
         }
         case kpiListTypes.FETCH_KPI_LIST_FAILED: {
@@ -124,7 +127,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
+                    isLoading: true,
                 },
             };
         }
@@ -132,9 +135,11 @@ const reducer = (state = initialState, action) => {
         case kpiListTypes.GET_DETAIL_KPI_SUCCESS: {
             return {
                 ...state,
-                status: statusDefault,
                 detailData: action.payload.params.DATA,
                 idCreateAssignmentTableObject: action.payload.params.DATA,
+                status: {
+                    ...statusDefault,
+                },
             };
         }
 
@@ -211,7 +216,9 @@ const reducer = (state = initialState, action) => {
         case kpiListTypes.GET_CLONE_KPI_SUCCESS: {
             return {
                 ...state,
-                status: statusDefault,
+                status: {
+                    ...statusDefault,
+                },
             };
         }
         case kpiListTypes.GET_CLONE_KPI_FAILED: {
@@ -219,7 +226,9 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 errors: error,
-                status: statusDefault,
+                status: {
+                    ...statusDefault,
+                },
             };
         }
 

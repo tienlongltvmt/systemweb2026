@@ -4,6 +4,7 @@ import { Box, Typography } from '@material-ui/core';
 import { useDispatch, useSelector } from "react-redux";
 import { useHistory } from 'react-router';
 import * as settingCommonAction from "@services/actions/settingCommon";
+import { LoadingHelper } from '@helpers/index';
 
 // Import helpers / constants / actions
 import { getUserInfoAruze } from "@commons/storage";
@@ -103,7 +104,7 @@ export default function CreateAssignConfig() {
     const kpiGroupList = useSelector((state) => state?.kpiList?.kpiGroupList);
     const personnel = useSelector((state) => state?.kpiList?.personnel);
     const detailKPI = useSelector((state) => state?.kpiList?.detailKPI);
-
+    const loading = useSelector((state) => state?.kpiList?.status?.isLoading);
     const userInfo = getUserInfoAruze();
 
     // ===================== LOCAL STATE =====================
@@ -352,6 +353,7 @@ export default function CreateAssignConfig() {
     // ===================== RENDER =====================
     return (
         <MainLayout>
+            <LoadingHelper openDialog={loading} />
             <Box className='create-assign-config'>
                 {/* Header */}
                 <Header 
