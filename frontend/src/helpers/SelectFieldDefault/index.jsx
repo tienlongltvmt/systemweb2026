@@ -94,16 +94,24 @@ function SelectFieldDefault(props) {
         menu: (provided, state) => ({
             ...provided,
             border: '1px solid #D8D8D8',
-            borderRadius: 5,
+            borderRadius: 16,
+            marginTop: 8,
+            zIndex: 9999,
+            boxShadow: 'unset',
         }),
         option: (base, state) => ({
-            ...base,
-            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : 'white',
+          ...base,
+            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
             cursor: 'pointer',
             '&:hover': {
                 backgroundColor: 'rgba(0, 0, 0, 0.04)',
             },
-            color: '#000000',
+            color: colors.systemBlack,
+            fontWeight: 400,
+            paddingTop: 10,
+            paddingBottom: 10,
+            paddingLeft: 12,
+            paddingRight: 12,
         }),
         menuList: (base) => ({
             ...base,
@@ -111,11 +119,6 @@ function SelectFieldDefault(props) {
             overflowY: 'auto',
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-        menu: (provided, state) => ({
-            ...provided,
-            marginTop: 0,
-            zIndex: 9999,
-        }),
     };
     const classes = useStyles();
     const handleChangeSelect = (data) => {
