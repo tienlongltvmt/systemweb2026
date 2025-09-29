@@ -11,7 +11,7 @@ import { statusMember } from '@constants/options';
 import BoxStatus from '@helpers/BoxStatus';
 
 export default function Header(props) {
-    const { value, version, month, year, oldVersion } = props;
+    const { value, version, month, year, oldVersion, state } = props;
     const {
         formState: {},
         control,
@@ -43,8 +43,7 @@ export default function Header(props) {
                 >
                     {title}
                 </Typography>
-
-                <BoxStatus status='draft' style={{ marginTop: '6px' }}/>
+                {state !== 'draft' && <BoxStatus status={state} style={{ marginTop: '6px' }}/>}
             </Box>
 
             <Box className='zone-filter'>
