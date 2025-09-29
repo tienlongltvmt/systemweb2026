@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
@@ -8,14 +8,13 @@ import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { statusMember } from '@constants/options';
+import BoxStatus from '@helpers/BoxStatus';
 
 export default function Header(props) {
     const { value, version, month, year, oldVersion } = props;
     const {
-        formState: { errors },
+        formState: {},
         control,
-        clearErrors,
-        handleSubmit,
     } = useForm({
         resolver: yupResolver(),
     });
@@ -29,18 +28,24 @@ export default function Header(props) {
 
     return (
         <Box className='page-header' mb={3}>
-            <Typography
-                component={'h1'}
-                style={{
-                    fontSize: '24px',
-                    fontWeight: 600,
-                    color: '#151515',
-                    lineHeight: '1.2',
-                    marginBottom: '22px',
-                }}
-            >
-                {title}
-            </Typography>
+            <Box style={{
+                marginBottom: '22px',
+            }}>
+                <Typography
+                    component={'h1'}
+                    style={{
+                        fontSize: '24px',
+                        fontWeight: 600,
+                        color: '#151515',
+                        lineHeight: '1.2',
+                        marginBottom: 0
+                    }}
+                >
+                    {title}
+                </Typography>
+
+                <BoxStatus status='draft' style={{ marginTop: '6px' }}/>
+            </Box>
 
             <Box className='zone-filter'>
                 <Box flex={1}>
