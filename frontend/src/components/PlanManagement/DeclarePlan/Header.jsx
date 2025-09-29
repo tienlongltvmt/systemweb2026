@@ -26,7 +26,10 @@ export default function Header(props) {
 
     useEffect(() => {
         if (detailData) {
-            setValue('planning', convertMonthYearToDate(detailData?.month, detailData?.year));
+            setValue(
+                'planning',
+                convertMonthYearToDate(Number(detailData?.month), Number(detailData?.year))
+            );
             setValue('oldVersion', detailData?.version);
             setValue(
                 'cloneVersion',
