@@ -28,7 +28,7 @@ export default makeStyles((theme) => ({
     containerPageAll: {
         marginTop:  100,
         height:  'calc(100vh - 100px)',
-        backgroundColor: colors.brandMainC1000,
+        // backgroundColor: colors.brandMainC1000,
         overflow:'auto',
         position: 'relative',
         alignSelf: 'center',
