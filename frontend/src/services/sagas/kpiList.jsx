@@ -151,7 +151,7 @@ function* actionGetDetailKpi(action) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getDetailKpiActionSuccess(data.result));
                 if (typeof callback === 'function') {
-                    yield call(callback);
+                    yield call(callback(data.result.DATA));
                 }
             } else {
                 yield put(getDetailKpiActionFailed(data.result));

@@ -22,7 +22,8 @@ import { PATH_ROUTE } from "@constants/pathRoute";
 import { 
     getKpiListAction, 
     deleteKpiAction, 
-    createAssignmentTableAction 
+    createAssignmentTableAction,
+    getDetailKpiAction
 } from "@services/actions/kpiList";
 import { columns } from "./Column";
 
@@ -102,9 +103,18 @@ export default function PlanList() {
 
     // ===================== EDIT KPI =====================
     const handleEdit = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
-        history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}`
-        );
+        const req = {
+            login: userInfo.login,
+            id: id
+        };
+        const callback = (data) => {
+            history.push(
+                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${data.old_version_id.version}&hook=edit&state=${state}`
+            );
+        }
+        dispatch(getDetailKpiAction(req, callback));
+
+        
     }, [history]);
 
     // ===================== CLONE KPI =====================

@@ -582,7 +582,7 @@ class KpiObjectiveYearMain(models.Model):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
 
     # danh sách mục tiêu
-    def get_list(self, filter_conditions, limit=20, page=1, sort='year DESC'):
+    def get_list(self, filter_conditions, limit=20, page=1, sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         year = filter_conditions.get('year', False)
