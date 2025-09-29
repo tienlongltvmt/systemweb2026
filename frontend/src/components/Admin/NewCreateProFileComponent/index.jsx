@@ -793,7 +793,7 @@ function NewCreateProFile(props) {
                     onClick={() => handleCancel()}
                 />
                 <ButtonAccept
-                    title={t('luu_ban_nhap')}
+                    title={t('luu_nhap')}
                     styleCustom={styleCustomStartRequest}
                     type='submit'
                 />
