@@ -40,7 +40,8 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             primaryButton={{
                 text: 'Tạo',
                 variant: 'contained',
-                onClick: () => onContinue && onContinue({ year: planningYear, month: selectedMonth }),
+                onClick: () =>
+                    onContinue && onContinue({ year: planningYear, month: selectedMonth }),
                 width: '128px',
             }}
             secondaryButton={{
@@ -49,7 +50,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                 onClick: onClose,
                 width: '128px',
             }}
-        >   
+        >
             <Box>
                 <Box mb={3}>
                     <DatePickerHelper
@@ -79,7 +80,8 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                     />
                 </Box>
 
-                <Box className='grid-month'
+                <Box
+                    className='grid-month'
                     style={{
                         display: 'grid',
                         gridTemplateColumns: 'repeat(4, 1fr)',
@@ -88,12 +90,15 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                 >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
                         const now = new Date();
-                        const disabled = planningYear === now.getFullYear() && m < (now.getMonth() + 1);
+                        const disabled =
+                            planningYear === now.getFullYear() && m < now.getMonth() + 1;
                         const isSelected = selectedMonth === m;
                         const isFocused = focusedMonth === m;
                         const borderColor = disabled
                             ? '#E3E3E3'
-                            : (isSelected || isFocused) ? '#005FAF' : '#E3E3E3';
+                            : isSelected || isFocused
+                            ? '#005FAF'
+                            : '#E3E3E3';
                         const bgColor = disabled ? '#EAEBEE' : '#FFFFFF';
                         const textColor = disabled ? '#7C8694' : '#151515';
                         return (
@@ -119,7 +124,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                             </Button>
                         );
                     })}
-                </Box>        
+                </Box>
             </Box>
         </CommonDialog>
     );
