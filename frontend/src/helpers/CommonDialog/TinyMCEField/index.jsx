@@ -1,220 +1,211 @@
-import icons from '@assets/icon';
-import { Box, FormHelperText, Typography } from '@material-ui/core';
-import { Editor } from '@tinymce/tinymce-react';
-import clsx from 'clsx';
-import React from 'react';
-import { useController } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
-import useStyles from './styles';
+import React, { useRef, useEffect } from "react";
+import { Box, Typography, FormHelperText, Tooltip } from "@material-ui/core";
+import { useController } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+import SunEditor from "suneditor-react";
+import "./suneditor.min.css"
+import clsx from "clsx";
+import useStyles from "./styles";
 
-const TinyMCEFieldCustom = (props) => {
-    const {
-        title,
-        defaultValue,
-        placeholder,
-        disabled,
-        value,
-        name,
-        fullWidth,
-        type,
-        require,
-        maxLength,
-        isNoLabel,
-        requireSignal,
-        handleOnChange,
-        titleSuggest,
-        isSuggest,
-        isCountLength,
-        control,
-        error,
-        idError,
-        minHeight,
-        isHighLight,
-        onFocus,
-        initMCE = {},
-        titleNode,
-        subRequire = '',
-        typeShow = 'default',
-    } = props;
+const FONT_HREF =
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap";
+const INTER_FALLBACK = "Inter, Arial, sans-serif";
+const DEFAULT_SIZE = "14px";
 
-    const classes = useStyles();
-    const [length, setLength] = React.useState(0);
-    const {
-        field: { ref, ...inputProps },
-        fieldState,
-        formState,
-    } = useController({
-        name,
-        control,
-        value,
-        defaultValue: defaultValue || '',
-        rules: { required: require || requireSignal },
-    });
-    const isError = Boolean(error);
-    const { t } = useTranslation();
-    const editorRef = React.useRef(null);
+const RichTextEditor = (props) => {
+  
+  const {
+    title,
+    titleSuggest,
+    isSuggest,
+    titleNode,
+    isHighLight,
+    isNoLabel,
+    name,
+    control,
+    value,
+    defaultValue,
+    error,
+    idError,
+    require,
+    requireSignal,
+    disabled,
+    minHeight = 300,
+    maxLength,
+    placeholder,
+    handleOnChange,
+    onFocus,
+    initMCE = {},
+    onImageUploadBefore,
+    showImageUpdate,
+  } = props;
 
-    React.useEffect(() => {
-        if (!editorRef.current) return;
-        try {
-            const editor = editorRef.current;
-            const body = editor.getBody ? editor.getBody() : (editor.getDoc ? editor.getDoc().body : null);
-            if (body) {
-                body.style.cursor = disabled ? 'context-menu' : 'text';
-            }
-        } catch (e) {
-            // no-op
+  const classes = useStyles();
+  const { t } = useTranslation();
+  const editorRef = useRef(null);
+  const isError = Boolean(error);
+
+  const {
+    field: { ref, onBlur: rhfOnBlur, value: rhfValue = "", ...inputProps },
+  } = useController({
+    name,
+    control,
+    value,
+    defaultValue: defaultValue || "",
+    rules: { required: require || requireSignal },
+  });
+
+  // inject font
+  useEffect(() => {
+    if (!document.getElementById("font-inter-link")) {
+      const link = document.createElement("link");
+      link.id = "font-inter-link";
+      link.rel = "stylesheet";
+      link.href = FONT_HREF;
+      document.head.appendChild(link);
+    }
+  }, []);
+
+  // set defaultValue vào editor
+  useEffect(() => {
+    const ed = editorRef.current?.editor;
+    if (ed) ed.setContents(defaultValue || "");
+  }, [defaultValue]);
+
+  // LIFT dropdown ra body
+  useEffect(() => {
+    const liftDropdown = () => {
+      setTimeout(() => {
+        const layer = document.querySelector(".se-list-layer.on");
+        const activeBtn =
+          document.querySelector(".se-btn-select.se-btn-active") ||
+          document.activeElement;
+        if (!layer || !activeBtn?.getBoundingClientRect) return;
+
+        const rect = activeBtn.getBoundingClientRect();
+        layer.style.position = "fixed";
+        layer.style.left = `${rect.left}px`;
+        layer.style.top = `${rect.bottom + 4}px`;
+        layer.style.zIndex = "2147483647";
+        layer.style.maxHeight = "60vh";
+        layer.style.overflow = "auto";
+
+        if (layer.parentElement !== document.body) {
+          document.body.appendChild(layer);
         }
-    }, [disabled]);
-
-    const handleChange = (content, editor) => {
-        const contentLengt = editor.getContent({ format: 'text' }).length;
-        setLength(contentLengt);
-        if (handleOnChange) handleOnChange(editor.targetElm.name, content, contentLengt, editor);
-        return content;
+      }, 0);
     };
-    return (
-        <Box
-            className={clsx(
-                classes.formContainer,
-                {
-                    [classes.formContainerShowBorderErrorSubmit]: isError,
-                    [classes.formContainerShowBorderHightlight]: isHighLight,
-                },
-                { 'tiny-disabled': disabled }
-            )}
-        >
-            {!isNoLabel ? (
-                require ? (
-                    <Box display='flex' style={{ justifyContent: 'space-between' }}>
-                        <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
-                            <Typography className={classes.required}> &nbsp;*</Typography>
-                            &nbsp;
-                            {isSuggest && (
-                                <Tooltip title={titleSuggest} arrow placement='top'>
-                                    <img src={icons.iconSuggest} style={styleImg} />
-                                </Tooltip>
-                            )}
-                        </div>
-                        {isCountLength && (
-                            <Typography>
-                                {t('so_ky_tu')}:
-                                <span style={length > maxLength ? styleTextError : styleTextLength}>
-                                    {length ? length : 0}/{maxLength}
-                                </span>
-                            </Typography>
-                        )}
-                        {titleNode && titleNode}
-                    </Box>
-                ) : (
-                    <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
-                        <div style={styleDivTitle}>
-                            <Typography className={classes.titleVertical}>{title}</Typography>
-                            &nbsp;
-                            {isSuggest && (
-                                <Tooltip title={titleSuggest} arrow placement='top'>
-                                    <img src={icons.iconSuggest} style={styleImg} />
-                                </Tooltip>
-                            )}
-                        </div>
-                        {isCountLength && (
-                            <Typography>
-                                {t('so_ky_tu')}:
-                                <span style={length > maxLength ? styleTextError : styleTextLength}>
-                                    {length ? length : 0}/{maxLength}
-                                </span>
-                            </Typography>
-                        )}
-                        {titleNode && titleNode}
-                    </Box>
-                )
-            ) : null}
-            <Editor
-                apiKey={process.env.TINY_MCE_KEY}
-                value={value}
-                inputRef={ref}
-                initialValue={defaultValue || ''}
-                type={type}
-                fullWidth={fullWidth}
-                className={clsx(
-                    classes.contentInput,
-                    { [classes.contentInputError]: !disabled && isError },
-                    { [classes.contentInputDisable]: disabled }
-                )}
-                textareaName={name}
-                disabled={disabled}
-                placeholder={placeholder}
-                control={control}
-                style={{ resize: 'both' }}
-                init={{
-                    ...(typeShow !== 'dialog' && {
-                        height: '90vh',
-                    }),
-                    placeholder: placeholder,
-                    ...(typeShow === 'dialog' && {
-                        minHeight: minHeight ? Number(minHeight) : 450,
-                    }),
-                    menubar: false,
-                    branding: false,
-                    max_chars: maxLength,
-                    plugins: [
-                        'code',
-                        'advlist autolink lists link charmap preview anchor',
-                        'searchreplace visualblocks fullscreen',
-                        'insertdatetime media table help wordcount image',
-                    ],
-                    toolbar:
-                        'code | ' +
-                        'undo redo | formatselect | fontsizeselect | fontselect | ' +
-                        'bold italic backcolor | alignleft aligncenter ' +
-                        'alignright alignjustify | bullist numlist outdent indent | ' +
-                        'table | ' +
-                        'removeformat | help',
-                    font_formats:
-                        'Inter= Inter, Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
-                    content_style:
-                        '@import url(\'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap\'); body { font-family: Inter; font-size:14px; }',
-                    selector: 'textarea',
-                    setup: function (editor) {
-                        editor.on('focus', function (e) {
-                            onFocus && onFocus();
-                        });
-                    },
-                    paste_data_images: true,
-                    images_upload_credentials: true,
-                    ...initMCE,
-                }}
-                onInit={(evt, editor) => {
-                    editorRef.current = editor;
-                    try {
-                        const body = editor.getBody ? editor.getBody() : (editor.getDoc ? editor.getDoc().body : null);
-                        if (body) {
-                            body.style.cursor = disabled ? 'context-menu' : 'text';
-                        }
-                    } catch (e) {
-                        // no-op
-                    }
-                }}
-                onEditorChange={(content, editor) => {
-                    handleChange(content, editor);
-                    inputProps.onChange(editor.getContent({ format: 'text' }));
-                }}
-            />
-            <FormHelperText className={classes.textErrorForm} id={idError}>
-                {isError && t(error.message)}
-            </FormHelperText>
+
+    document.addEventListener("click", liftDropdown);
+    window.addEventListener("resize", liftDropdown);
+    window.addEventListener("scroll", liftDropdown, true);
+    return () => {
+      document.removeEventListener("click", liftDropdown);
+      window.removeEventListener("resize", liftDropdown);
+      window.removeEventListener("scroll", liftDropdown, true);
+    };
+  }, []);
+
+  const onEditorChange = (content) => {
+    const ed = editorRef.current?.editor;
+    const editorLikeTinyMCE = {
+      getContent: (opts) => {
+        if (!ed) return "";
+        if (opts?.format === "text") return ed.getText();
+        return ed.getContents();
+      },
+      targetElm: { name },
+      core: ed?.core,
+    };
+    const plain = editorLikeTinyMCE.getContent({ format: "text" });
+    const html = editorLikeTinyMCE.getContent();
+
+    handleOnChange?.(name, content, plain?.length ?? 0, editorLikeTinyMCE);
+
+    if (plain?.trim()) inputProps.onChange(plain);
+    else if (/<img\s/i.test(html)) inputProps.onChange("[image]");
+    else inputProps.onChange("");
+  };
+
+  return (
+    <Box
+      className={clsx(classes.formContainer, {
+        [classes.editorShellError]: isError,
+        [classes.editorShellHighlight]: isHighLight,
+      })}
+    >
+      {!isNoLabel && (
+        <Box className={classes.titleField}>
+          <Typography className={classes.titleVertical}>{title}</Typography>
+          {isSuggest && titleSuggest && (
+            <Tooltip title={titleSuggest} arrow placement="top">
+              <span />
+            </Tooltip>
+          )}
+          {titleNode && titleNode}
         </Box>
-    );
+      )}
+
+      <input ref={ref} name={name} type="hidden" value={rhfValue || ""} readOnly />
+
+      <div style={{ position: "relative", overflow: "visible" }}>
+        <div className={classes.editorShell}>
+          <SunEditor
+            ref={editorRef}
+            disable={disabled}
+            placeholder={placeholder}
+            height={`${minHeight}px`}
+            setOptions={{
+              attributesWhitelist: {
+                img: "src|alt|width|height|style",
+              },
+              tagsBlacklist: "script|style",
+              zIndex: 200000,
+              charCounter: !!maxLength,
+              ...(maxLength ? { maxCharCount: maxLength } : {}),
+              buttonList: [
+                [
+                  "undo", "redo", "removeFormat",
+                  "font", "fontSize", "formatBlock",
+                  "bold", "underline", "italic", "strike", "subscript", "superscript",
+                  "fontColor", "hiliteColor", "align", "list", "table", "link",
+                  ...(showImageUpdate === true ? ["image"] : []),
+                  "codeView"
+                ]
+              ],
+              font: [
+                "Inter",
+                "Arial",
+                "Georgia",
+                "Tahoma",
+                "Verdana",
+                "Times New Roman",
+                "Courier New",
+              ],
+              fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
+              defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`,
+              defaultTag: "p",
+              resizingBar: true,
+              enableToolbar: !disabled,
+              ...initMCE,
+            }}
+            onChange={onEditorChange}
+            onBlur={rhfOnBlur}
+            onFocus={onFocus}
+            enableToolbar={!disabled}
+            setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
+            setContents={defaultValue === undefined || defaultValue === null ? "" : defaultValue}
+            defaultValue={defaultValue === undefined || defaultValue === null ? "" : defaultValue}
+            onImageUploadBefore={onImageUploadBefore}
+          />
+        </div>
+      </div>
+
+      <FormHelperText className={classes.textErrorForm} id={idError}>
+        {isError && t(error?.message)}
+      </FormHelperText>
+    </Box>
+  );
 };
 
-export default TinyMCEFieldCustom;
-const styleDivTitle = { display: 'flex', alignItems: 'baseline' };
-const styleImg = { width: 16, height: 16, marginBottom: 2 };
-const styleTextLength = {
-    marginLeft: 2,
-};
-const styleTextError = {
-    ...styleTextLength,
-    color: '#F64E60',
-};
+export default RichTextEditor;

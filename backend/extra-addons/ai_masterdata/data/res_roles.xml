@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="res_roles_experience_job_user" model="res.roles">
+            <field name="name">Năng lực chuyên môn: Quyền xem dữ liệu</field>
+            <field name="code">EXPERIENCE_JOB_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_masterdata.res_permissions_experience_job_user'))]"/>
+        </record>
+    </data>
+</odoo>

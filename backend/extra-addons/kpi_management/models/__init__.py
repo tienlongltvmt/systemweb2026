@@ -13,4 +13,5 @@ from . import kpi_plan_month_main
 from . import kpi_plan_month_item
 from . import kpi_plan_month_item_target_kpi
 from . import kpi_assign_month_main
-from . import kpi_assign_month_main_detail
+from . import kpi_assign_month_item
+from . import kpi_masterdata_create_request_rule

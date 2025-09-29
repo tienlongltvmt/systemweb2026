@@ -10,18 +10,27 @@ import * as Yup from 'yup';
 import useToggle from '@newCommon/useToggle';
 import * as _ from 'lodash';
 import { TextFieldDefault } from '@helpers/index';
-import { addTargetTreeListAction, deleteTargetAction } from '@services/actions/targetList';
+import {
+    addTargetTreeListAction,
+    applyWithMonthAction,
+    deleteTargetAction,
+    getTargetMonth,
+} from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { DELETE_TYPE } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
+import Checkbox from '@newCommon/Checkbox';
 
 export default function NewAdditionList(props) {
     const {
-        onApplicableMonth,
+        handleClickTargetYear,
         listTarget = [],
         onTargetClick,
-        selectedTarget,
+        selectedTarget = {},
         getChildTarget,
+        componentType = COMPONENT_TYPE.DETAIL,
+        isReadOnly,
+        dataTargetSubmenu,
     } = props;
 
     const schema = Yup.object().shape({
@@ -45,25 +54,78 @@ export default function NewAdditionList(props) {
 
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
+    const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
+    const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
+    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
+
+    const year_props =
+        componentType === COMPONENT_TYPE.CREATE
+            ? targetObjectCaseAdd?.year
+            : componentType === COMPONENT_TYPE.COPPY
+            ? cloneData?.year
+            : detailData?.year || '2025';
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
+            handleTargetClick(dataTargetSubmenu);
+        }
+    }, [dataTargetSubmenu]);
+
+    useEffect(() => {
+        if (isOpenApplyMonthPopup) {
+            const initialMonths = initSelectedMonths(year_props);
+            setSelectedMonths(initialMonths);
+
+            const allSelected = Object.values(initialMonths).every((v) => v === true);
+            setSelectAll(allSelected);
+        }
+    }, [isOpenApplyMonthPopup]);
+
+    function isPastMonth(month, year) {
+        const now = new Date();
+        const currentMonth = now.getMonth() + 1;
+        const currentYear = now.getFullYear();
+        if (Number(year) < Number(currentYear)) return false;
+        if (Number(year) === Number(currentYear) && Number(currentMonth) > month) return false;
+        return true;
+    }
+
+    const initSelectedMonths = (year) => {
+        const result = {};
+        for (let month = 1; month <= 12; month++) {
+            result[month] = isPastMonth(month, year);
+        }
+        return result;
+    };
+
+    const [selectedMonths, setSelectedMonths] = useState({});
+
+    console.log('selectedMonths, ', selectedMonths);
+    console.log('cloneData, ', cloneData);
+
+    const [selectAll, setSelectAll] = useState(
+        Object.values(selectedMonths).every((value) => value === true)
+    );
 
     const handApplicableMonth = (itemId) => {
-        onApplicableMonth?.(itemId);
+        handleClickTargetYear(itemId);
+        setOpenApplyMonthPopup();
+        setValue('applyMonthItemId', itemId);
     };
 
     const handleTargetClick = (target) => {
-        console.log('Target clicked:', target);
+        if (!target) return;
+        setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
-        const targetWithInfo = {
-            ...target,
-            isExistingTarget: true, // Đánh dấu đây là target đã tồn tại
-        };
-        onTargetClick?.(targetWithInfo);
+        onTargetClick?.(target);
     };
 
     const toggleActions = (itemId) => {
@@ -71,6 +133,7 @@ export default function NewAdditionList(props) {
             setOpenDropdown(null);
         } else {
             const triggerElement = triggerRefs.current[itemId];
+            if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
                 setDropdownPosition({
@@ -92,7 +155,6 @@ export default function NewAdditionList(props) {
 
         //show popup
         setOpenEditTargetPopup();
-
         setOpenDropdown(null);
     };
 
@@ -106,6 +168,7 @@ export default function NewAdditionList(props) {
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
+            if (!event.target) return;
             if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
                 setOpenDropdown(null);
             }
@@ -120,6 +183,7 @@ export default function NewAdditionList(props) {
     // Component DropdownPortal để render dropdown ra ngoài DOM tree
     const DropdownPortal = ({ isOpen, position, children }) => {
         if (!isOpen) return null;
+        if (typeof document === 'undefined' || !document.body) return null; //
 
         return ReactDOM.createPortal(
             <Box
@@ -138,19 +202,18 @@ export default function NewAdditionList(props) {
     };
 
     const onSubmitEdit = (values) => {
-        const { targetCode, targetName, targetId } = values;
+        const { targetName } = values;
+        if (!isSelectedTargetYear) return;
         const params = {
             params: {
-                objective_year_id: targetId,
+                objective_year_id: isSelectedTargetYear?.id,
                 data: {
-                    year_objective_code: targetCode,
                     year_objective_name: targetName,
                 },
             },
         };
-
         const callback = () => {
-            getChildTarget(selectedTarget.id);
+            getChildTarget(selectedTarget?.id);
             setOpenEditTargetPopup();
         };
         dispatch(addTargetTreeListAction({ params, callback }));
@@ -165,10 +228,56 @@ export default function NewAdditionList(props) {
             },
         };
         const callback = () => {
-            getChildTarget(selectedTarget.id);
+            getChildTarget(selectedTarget?.id);
             setOpenDeleteTargetPopup();
         };
         dispatch(deleteTargetAction({ params, callback }));
+    };
+
+    const handleSelectAll = (checked) => {
+        setSelectAll(checked);
+        const newSelectedMonths = {};
+        for (let i = 1; i <= 12; i++) {
+            newSelectedMonths[i] = checked;
+        }
+        setSelectedMonths(newSelectedMonths);
+    };
+
+    const handleSelectMonth = (month, checked) => {
+        const newSelectedMonths = { ...selectedMonths, [month]: checked };
+        setSelectedMonths(newSelectedMonths);
+
+        // Kiểm tra xem có phải tất cả tháng đều được chọn không
+        const allSelected = Object.values(newSelectedMonths).every((value) => value === true);
+        setSelectAll(allSelected);
+    };
+
+    const handleConfirmApplicableMonth = () => {
+        // Lấy danh sách các tháng đã được chọn
+        const checkedMonths = Object.keys(selectedMonths)
+            .filter((month) => selectedMonths[month])
+            .map((month) => String(month));
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                objective_year_id: getValues('applyMonthItemId'),
+                months: checkedMonths,
+            },
+        };
+
+        const callback = () => {
+            setOpenApplyMonthPopup();
+            const params = {
+                login: userInfo.login,
+                params: {
+                    objective_year_id: isSelectedTargetYear?.id,
+                },
+            };
+            dispatch(getTargetMonth(params));
+        };
+
+        dispatch(applyWithMonthAction({ params, callback }));
     };
 
     return (
@@ -195,7 +304,7 @@ export default function NewAdditionList(props) {
                         {listTarget.map((item) => (
                             <Box
                                 key={item.id}
-                                className={`target-item`}
+                                className={'target-item'}
                                 onClick={() => handleTargetClick(item)}
                                 style={{ cursor: 'pointer' }}
                             >
@@ -210,7 +319,7 @@ export default function NewAdditionList(props) {
                                 {/* Nẩn nếu là bản nháp */}
                                 <Box className='g-action' onClick={(e) => e.stopPropagation()}>
                                     {/* todo btn này chỉ hiện nếu là target mới tạo */}
-                                    {!item.applied_for_months && (
+                                    {!item.applied_for_months && !isReadOnly && (
                                         <ButtonIconText
                                             onClick={() => handApplicableMonth(item.id)}
                                             style={{
@@ -263,6 +372,7 @@ export default function NewAdditionList(props) {
                         <ButtonIconText
                             onClick={() => handleEditTarget(openDropdown)}
                             iconSvg={icons?.pen2}
+                            disabled={isReadOnly}
                             style={{
                                 width: 'unset',
                                 height: 'unset',
@@ -281,6 +391,7 @@ export default function NewAdditionList(props) {
                         <ButtonIconText
                             onClick={() => handleDeleteTarget(openDropdown)}
                             iconSvg={icons?.trashBinMini}
+                            disabled={isReadOnly}
                             style={{
                                 width: 'unset',
                                 height: 'unset',
@@ -417,6 +528,87 @@ export default function NewAdditionList(props) {
                     >
                         Bạn có muốn xóa mục tiêu này không?
                     </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Popup áp dụng tháng */}
+            <CommonDialog
+                open={isOpenApplyMonthPopup}
+                onClose={setOpenApplyMonthPopup}
+                nameDialog='Áp dụng tháng'
+                title=''
+                maxWidth='md'
+                paddingTitle='24px 24px 16px 24px'
+                contentPadding='16px 28px'
+                actionsPadding='0 24px 20px 24px'
+                primaryButton={{
+                    text: 'Áp dụng',
+                    variant: 'contained',
+                    onClick: handleConfirmApplicableMonth,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Hủy',
+                    variant: 'outlined',
+                    onClick: setOpenApplyMonthPopup,
+                    width: '128px',
+                }}
+            >
+                <Box>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 500,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Vui lòng chọn các tháng để áp dụng mục tiêu
+                    </Typography>
+
+                    <Box
+                        className='wrap-checkbox-month'
+                        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                    >
+                        <Checkbox
+                            checked={selectAll}
+                            onChange={(e) => handleSelectAll(e.target.checked)}
+                            showLabel={true}
+                            label='Chọn tất cả'
+                            labelStyle={{
+                                fontSize: '16px',
+                                color: '#151515',
+                                fontWeight: 500,
+                            }}
+                        />
+
+                        <Box
+                            className='wrap-checkbox-month-item'
+                            style={{
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(3, 1fr)',
+                                gap: '7px',
+                            }}
+                        >
+                            {Array.from({ length: 12 }, (_, index) => {
+                                const month = index + 1;
+                                return (
+                                    <Checkbox
+                                        key={month}
+                                        checked={selectedMonths[month]}
+                                        onChange={(e) => handleSelectMonth(month, e.target.checked)}
+                                        showLabel={true}
+                                        label={`Tháng ${month}`}
+                                        labelStyle={{
+                                            fontSize: '16px',
+                                            color: '#151515',
+                                            fontWeight: 500,
+                                        }}
+                                    />
+                                );
+                            })}
+                        </Box>
+                    </Box>
                 </Box>
             </CommonDialog>
         </>

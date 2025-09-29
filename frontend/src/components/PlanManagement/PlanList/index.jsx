@@ -1,112 +1,193 @@
-import React, { useState } from 'react';
-
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import MainLayout from '@commons/MainLayout';
-import FilterPlan from './FilterPlan'
-import ActionsComponent from './ActionsComponent'
+import FilterPlan from './FilterPlan';
+import ActionsComponent from './ActionsComponent';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
-
+import { useDispatch, useSelector } from 'react-redux';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import {
+    deletePlanAction,
+    getDetailPlanAction,
+    getPlanListAction,
+} from '@services/actions/planList';
+import  {LoadingHelper}  from '@helpers/index';
 import './index.scss';
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
+import { getUserInfoAruze } from '@commons/storage';
+import useToggle from '@newCommon/useToggle';
+import { icons } from '@assets/index';
+import CommonDialog from '@newCommon/Dialog';
+import { Box, Typography } from '@material-ui/core';
+import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
-    // Filter
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const history = useHistory();
+
+    // -------- Filter --------
     const [searchParams, setSearchParams] = useState({
         searchText: '',
-        planning: null,
         unit: '',
-        status: ''
+        status: '',
+        planning: new Date(), // Date hiện tại
     });
 
-    //Paging
-    const [limit, setLimit] = React.useState(20);
-    const [page, setPage] = React.useState(1);
-    const totalDataTable = React.useState(20) // fake
+    // -------- Paging --------
+    const [limit, setLimit] = useState(20);
+    const [page, setPage] = useState(1);
 
+    // -------- Store selects --------
 
     // Table
-    const cols = React.useMemo(() => columns(handleSearch), []);
-    const childrenColumns = React.useMemo(() => getChildrenColumns(), []);
-
+    const cols = useMemo(() => columns(clickDeleteButton), []);
+    const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
+    const totalDataTable = useSelector((state) => state?.planList?.totalData);
+    const planList = useSelector((state) => state?.planList?.planList);
+    const isLoadingCreate = useSelector((state) => state?.planList?.status?.isLoadingCreate);
+    const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
+    const isLoadingClone = useSelector((state) => state?.planList?.status?.isLoadingClone);
+    const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
+
+    const getRootElement = (data, id) => {
+        return data.find((item) => item.id === id) || null;
+    };
+
     // Handle click row
-    const handleClickRow = (row) => {
-        console.log('row', row);
-    }
+    const handleClickRow = (id) => {
+        const params = {
+            login: userInfo.login,
+            id,
+        };
 
-    // Handle thêm mới
-    const handAddNew = () => {
-        console.log('Thêm mới kế hoạch')
-    }
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                    rootElement: getRootElement(planList, id),
+                },
+            });
+        };
 
-    // Handle export
-    const handExportExcell = () => {
-        console.log('Export')
-    }
+        dispatch(getDetailPlanAction({ params, callback }));
+    };
 
-    // Handle import
-    const handImportExcel = () => {
-        console.log('Import excel')
-    }
-
-    // Handle filter
-    const handleSearch = (searchData) => {
-        setSearchParams(searchData);
-        console.log('SearchData', searchData);
-    }
-
-    // Fake data table
-    const dummyData = [
-        {
-            id: 1,
-            version_code: "KH.2025.1001.001",
-            submission_code: "HS.25.10.20.005",
-            status: "0",
-            create_uid: {
-                name: "SangNQ",
-                avatar: "https://szapi-dev.systemzlabs.tech/api/image/user_avatar/1043",
-            },
-            create_date: "2025-09-10 10:07:54",
-            children: [
-                {
-                    id: 1,
-                    department_id: "Hạ tầng CNTT",
-                    month_objective_code: "HCNS.25.001",
-                    monthly_goal: "Chức năng nhiệm vụ được tư vấn hoàn thiện",
-                    work: "Đặt lịch họp với từng phòng ban",
-                    effect: "",
-                    year_objective_name: "Doanh thu sau thuế đạt 60%",
-                    result: "Chức năng nhiệm vụ được tư vấn hoàn thiện",
-                    list_job: [
-                        {
-                            id: 1,
-                            job_code: "HS.25.10.20.005",
-                            job_name: "Tên công việc",
-                        }
-                    ],
-                }
-            ]
-        },
-        {
-            id: 11,
-            version_code: "KH.2025.1001.001",
-            submission_code: "HS.25.10.20.005",
-            status: "1",
-            create_uid: {
-                name: "SangNQ",
-                avatar: "https://szapi-dev.systemzlabs.tech/api/image/user_avatar/1043",
-            },
-            create_date: "2025-09-10 10:07:54",
-            children: []
+    // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
+    const getYearMonthFromPlanning = (planning) => {
+        if (planning instanceof Date && !isNaN(planning)) {
+            return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
         }
-    ]
+        const str = String(planning || '').trim();
+        if (str.includes('/')) {
+            const [m, y] = str.split('/').map((x) => Number(x));
+            if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
+        }
+        const now = new Date();
+        return { year: now.getFullYear(), month: now.getMonth() + 1 };
+    };
+
+    // -------- Search --------
+    const handleSearch = useCallback(() => {
+        const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+        const req = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: searchParams.searchText || '',
+                    department_ids: searchParams?.unit?.id ? [searchParams.unit.id] : null,
+                    year,
+                    month,
+                    state_list: searchParams?.status?.code
+                        ? [String(searchParams.status.code)]
+                        : null,
+                },
+                page,
+                limit,
+            },
+        };
+
+        dispatch(getPlanListAction(req));
+    }, [page, limit, searchParams]);
+
+    const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
+
+    const handleConfirmDeletePlan = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                plan_id: itemIdToDelete,
+            },
+        };
+
+        const callback = () => {
+            handleSearch();
+            setOpenDeletePlanModal();
+        };
+        dispatch(deletePlanAction({ params, callback }));
+    };
+
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeletePlanModal();
+    };
+
+    const handExportExcell = () => {
+        console.log('Export');
+    };
+
+    const handImportExcel = () => {
+        console.log('Import excel');
+    };
+
+    // Tải lại khi đổi trang / limit
+    useEffect(() => {
+        handleSearch();
+    }, [page, limit]);
+
+    // -------- Breadcrumb --------
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
+    // Ref để đo chiều cao footer thực tế
+    const footerRef = useRef(null);
+
+    // Sử dụng custom hook để tính toán chiều cao linh động cho table
+    const dynamicTableHeight = useDynamicTableHeight({
+        headerHeight: 100, // Chiều cao header của MainLayout
+        filterHeight: 130, // Chiều cao của Filter
+        actionHeight: 60, // Chiều cao của Action
+        paginationHeight: 52, // Chiều cao của CustomizePagination
+        footerHeight: 100, // Fallback height nếu không đo được
+        showFooter: true, // MainLayout có showFooter={true}
+        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
+        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
+        minHeight: 200, // Chiều cao tối thiểu
+        // maxHeight: null,     // Không giới hạn chiều cao tối đa
+    });
 
     return (
-        <MainLayout
-            showFooter={true}
-        >
+        <MainLayout showFooter footerRef={footerRef}>
+            <LoadingHelper
+                openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
+            />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}
@@ -114,7 +195,6 @@ export default function PlanList() {
             />
 
             <ActionsComponent
-                handAddNew={handAddNew}
                 handExportExcell={handExportExcell}
                 handImportExcel={handImportExcel}
             />
@@ -122,19 +202,19 @@ export default function PlanList() {
             <CustomizedGroupTable
                 defaultCollapse
                 handleClickRow={handleClickRow}
-                isHasCheckbox={true}
+                isHasCheckbox={false}
                 selected={selected}
                 setSelected={setSelected}
                 columns={cols}
                 childrenColumns={childrenColumns}
-                dataSource={dummyData}
-                checkboxHeaderAlign={'center'}
-                checkboxCellAlign={'center'}
-                checkboxHeaderWidth={'56px'}
-                checkboxCellWidth={'56px'}
-                checkboxHeaderStyle={{ padding: '0' }}
-                checkboxCellStyle={{ padding: '0' }}
-                height={420}
+                dataSource={planList}
+                checkboxHeaderAlign='center'
+                checkboxCellAlign='center'
+                checkboxHeaderWidth='56px'
+                checkboxCellWidth='56px'
+                checkboxHeaderStyle={{ padding: 0 }}
+                checkboxCellStyle={{ padding: 0 }}
+                height={dynamicTableHeight}
                 styleScrollX={{
                     overflowX: 'auto',
                     overflowY: 'auto',
@@ -149,6 +229,46 @@ export default function PlanList() {
                 page={page}
                 total={totalDataTable}
             />
+
+            <CommonDialog
+                open={openDeletePlanModal}
+                onClose={setOpenDeletePlanModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeletePlan,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeletePlanModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
-    )
+    );
 }

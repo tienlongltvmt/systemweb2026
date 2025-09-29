@@ -445,6 +445,23 @@ export default makeStyles((theme) => ({
           color: colors.brandMainC300,
         },
     },
+    searchBtnError: {
+        '& .MuiOutlinedInput-root': {
+            border: `1px solid #F64E60 !important`,
+            '&:hover': {
+                border: `1px solid #F64E60 !important`,
+            },
+            '&.Mui-focused': {
+                border: `1px solid #F64E60 !important`,
+            },
+        },
+        '& fieldset': {
+            border: '1px solid #F64E60 !important',
+        },
+        '& .Mui-focused fieldset': {
+            border: '1px solid #F64E60 !important',
+        },
+    },
     boxHeader: {
       display: 'flex',
       alignItems: 'center',

@@ -43,7 +43,7 @@ const Content = (props) => {
           </Grid>
           <Grid md={12} xs={12} >
             <Box className={classes.boxMargin}>
-              <TinyMCEFieldCustom
+              {/* <TinyMCEFieldCustom
                 idError="request_text"
                 handleOnChange={handleOnChangeText}
                 placeholder={t('them_mo_ta')}
@@ -56,6 +56,21 @@ const Content = (props) => {
                 disabled={!isDisabled && id}
                 maxLength={35000}
                 minHeight={300}
+              /> */}
+
+              <TinyMCEFieldCustom
+                idError="request_text"
+                handleOnChange={handleOnChangeText}
+                placeholder={t("them_mo_ta")}
+                name="request_text_validate"
+                control={control}
+                defaultValue={dataContentProfile || getValues('request_text')}
+                maxLength={35000}
+                minHeight={300}
+                require
+                isCountLength
+                error={_.get(errors, "request_text_validate", "")}
+                disabled={!isDisabled && id}
               />
             </Box>
           </Grid>

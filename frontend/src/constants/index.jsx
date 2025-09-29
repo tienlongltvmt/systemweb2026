@@ -113,8 +113,8 @@ import CreateTarget from '@components/GoalManagement/CreateTarget';
 import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
-
-
+import KpiList from '@components/KPIBoardManagement/KpiList';
+import CreateAssignConfig from '@components/KPIBoardManagement/CreateAssignConfig';
 
 export const ADMIN_ROUTES = [
     {
@@ -125,9 +125,27 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: PlanConfig,
     },
+
+    {
+        id: 1010,
+        pathRoute: PATH_ROUTE.createAssignConfig,
+        name: 'Thêm mới bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: CreateAssignConfig,
+    },
+
+    {
+        id: 1009,
+        pathRoute: PATH_ROUTE.kpiBoardManagement,
+        name: 'Bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: KpiList,
+    },
     {
         id: 1003,
-        pathRoute: PATH_ROUTE.createPlanConfig,
+        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id`,
         name: 'Khai báo kế hoạch',
         exact: true,
         module: 'admin',

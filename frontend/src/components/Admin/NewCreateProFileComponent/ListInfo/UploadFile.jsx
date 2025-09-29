@@ -6,7 +6,7 @@ import moment from 'moment';
 import { useParams } from 'react-router';
 import { downloadFileRequest } from '@services/apis/work';
 import { useSelector } from 'react-redux';
-import { convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
+import { convertTimeStampUTCToLocal, convertTimeUTCToLocalOld, handlePreviewFile, handleShowTypeFile } from '@constants/shared';
 import ItemFileError from '@components/Jobs/Detail/Tabs/UploadFileRequestComponent/ItemFileError';
 import { useTranslation } from 'react-i18next';
 import { makeStyles } from '@material-ui/core/styles';
@@ -485,6 +485,8 @@ const UploadFileCustom = (props) => {
         return `${formatted}${units[i]}`;
     }
 
+    
+
     return (
         <Box style={{ width: '100%', ...appendStyle }}>
             {/* <UploadFileHelper
@@ -548,7 +550,7 @@ const UploadFileCustom = (props) => {
                                 }}
                             >
                                 <img
-                                    src={URL.createObjectURL(image)}
+                                    src={handleShowTypeFile(checkTypeFile(image?.name), URL.createObjectURL(image))}
                                     alt={image.name}
                                     className={classes.thumbnail}
                                 />

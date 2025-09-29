@@ -11,8 +11,8 @@ import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
 import TextFieldDefault from '@commons/TextFieldDefault';
+import { icons } from '@assets/index';
 import useDynamicTableHeight from '@hook/useDynamicTableHeight';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import _ from 'lodash';
@@ -20,22 +20,25 @@ import * as yup from 'yup';
 
 import './index.scss';
 import {
+    createObjective,
+    deleteTargetAction,
+    exportExcelTarget,
     getDetailTargetAction,
     getTargetListAction,
-    getUnitListAction,
+    getTargetMonth,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE } from '../constant';
+import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
+import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 
 export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
-
+    const dispatch = useDispatch();
     const currentYear = new Date().getFullYear();
-
     const schema = yup.object().shape({
         yearlyGoal: yup
             .string()
@@ -62,13 +65,13 @@ export default function TargetList() {
         },
     });
 
-    // Set Breadcrumb
     useEffect(() => {
-        // Set breadcrumb for news list page
-        dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/home-page' },
-            { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList }
-        ]));
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+            ])
+        );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
@@ -77,10 +80,11 @@ export default function TargetList() {
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
-
     const [selected, setSelected] = useState([]);
 
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false);
+    const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -91,24 +95,24 @@ export default function TargetList() {
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
-    const loading = useSelector((state) => state?.targetList?.status?.loading);
-
-    const dispatch = useDispatch();
+    const loading = useSelector((state) => state?.targetList?.status?.isLoading);
+    const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
+    const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
 
     // Ref để đo chiều cao footer thực tế
     const footerRef = useRef(null);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho table
     const dynamicTableHeight = useDynamicTableHeight({
-        headerHeight: 100,      // Chiều cao header của MainLayout
-        filterHeight: 130,      // Chiều cao của FilterTargetList
-        actionHeight: 60,      // Chiều cao của ActionTargetList
-        paginationHeight: 52,  // Chiều cao của CustomizePagination
-        footerHeight: 100,     // Fallback height nếu không đo được
-        showFooter: true,      // MainLayout có showFooter={true}
-        footerRef: footerRef,  // Ref để đo chiều cao footer thực tế
+        headerHeight: 100, // Chiều cao header của MainLayout
+        filterHeight: 130, // Chiều cao của FilterTargetList
+        actionHeight: 60, // Chiều cao của ActionTargetList
+        paginationHeight: 52, // Chiều cao của CustomizePagination
+        footerHeight: 100, // Fallback height nếu không đo được
+        showFooter: true, // MainLayout có showFooter={true}
+        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
         //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
-        minHeight: 200,        // Chiều cao tối thiểu
+        minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,     // Không giới hạn chiều cao tối đa
     });
 
@@ -133,11 +137,16 @@ export default function TargetList() {
         dispatch(getTargetListAction(params));
     };
 
-    const cols = React.useMemo(() => columns(handleSearch), []);
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeleteTargetModal();
+    };
+
+    const cols = React.useMemo(() => columns(clickDeleteButton), []);
 
     useEffect(() => {
         handleSearch();
-    }, []);
+    }, [page, limit]);
 
     const renderMonthCell = (items = []) => {
         if (!Array.isArray(items) || items.length === 0) return <></>;
@@ -150,55 +159,123 @@ export default function TargetList() {
         );
     };
 
-    const childrenColumns = React.useMemo(() => getChildrenColumns(renderMonthCell), []);
+    const findParentIdByChildId = (data, childId) =>
+        data.find((item) => item.children?.some((child) => child.id === childId))?.id || null;
 
-    const handAddNew = () => {
-        setOpenDeleteTargetModal(true);
+    const getStateByRootId = (data, id) => {
+        return data.find((item) => item.id === id)?.state || null;
     };
 
-    const handleContinue = (data) => {
+    const getRootElement = (data, id) => {
+        return data.find((item) => item.id === id) || null;
+    };
+
+    const handleTargetSubmenu = (item) => {
+        if (targetList?.length <= 0) return;
+        const nodeRootId = findParentIdByChildId(targetList, item?.id);
+        const version = getRootElement(targetList, item?.id)?.version;
+        const year = getRootElement(targetList, item?.id)?.year;
+
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                yearlyGoal: data?.yearlyGoal,
+                componentType: COMPONENT_TYPE.TARGET_SUBMENU,
+                dataTargetSubmenu: { ...item, nodeRootId, version, year },
+                state: getStateByRootId(targetList, nodeRootId),
             },
         });
-        setOpenDeleteTargetModal(false);
     };
 
-    const handleCloseModal = () => {
-        setOpenDeleteTargetModal(false);
+    const childrenColumns = React.useMemo(
+        () => getChildrenColumns(renderMonthCell, handleTargetSubmenu),
+        [targetList]
+    );
+
+    const handleContinue = (data) => {
+        const callback = () => {
+            history.push({
+                pathname: PATH_ROUTE.createTarget,
+                state: {
+                    componentType: COMPONENT_TYPE.CREATE,
+                    yearlyGoal: data?.yearlyGoal,
+                    state: STATE.DRAFF,
+                },
+            });
+
+            setOpenNewTargetModal(false);
+        };
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                data: {
+                    year: Number(data?.yearlyGoal),
+                    department_id: userInfo.department_id,
+                },
+            },
+        };
+        dispatch(createObjective({ params, callback }));
     };
 
     const handExportExcell = () => {
-        console.log('handExportExcell');
+        if (selected?.length <= 0) return;
+
+        for (const element of selected) {
+            const el = getRootElement(targetList, element);
+            const fileName = `MucTieuCongViec_${el?.department_id?.code}_${el.year}`;
+            const params = {
+                login: userInfo.login,
+                id: element,
+            };
+            try {
+                dispatch(exportExcelTarget({ params, fileName }));
+            } catch (error) {
+                console.error('Lỗi khi tải file ', error);
+            }
+        }
+        setSelected([]);
     };
 
-    const handImportExcel = () => {
-        console.log('handImportExcel');
-    };
+    const handImportExcel = () => {};
 
     const handleClickRow = (id) => {
         const params = {
             login: userInfo.login,
             id,
         };
-        dispatch(getDetailTargetAction(params));
 
-        history.push({
-            pathname: PATH_ROUTE.createTarget,
-            state: {
-                targetIdFromState: id,
-                activeFromTargetCode: '',
-                componentType: COMPONENT_TYPE.DETAIL,
+        const callback = () => {
+            history.push({
+                pathname: PATH_ROUTE.createTarget,
+                state: {
+                    componentType: COMPONENT_TYPE.DETAIL,
+                    state: getStateByRootId(targetList, id),
+                },
+            });
+        };
+
+        dispatch(getDetailTargetAction({ params, callback }));
+    };
+
+    const handleConfirmDeleteTarget = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                ids: [Number(itemIdToDelete)],
+                model_env: DELETE_TYPE.TARGET_NODE,
             },
-        });
+        };
+
+        const callback = () => {
+            handleSearch();
+            setOpenDeleteTargetModal();
+        };
+        dispatch(deleteTargetAction({ params, callback }));
     };
 
     return (
         <MainLayout showFooter={true} footerRef={footerRef}>
-            <LoadingHelper openDialog={loading} />
+            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingDetail} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}
@@ -207,7 +284,7 @@ export default function TargetList() {
 
             <ActionTargetList
                 title='Danh sách mục tiêu'
-                handAddNew={handAddNew}
+                handAddNew={setOpenNewTargetModal}
                 handExportExcell={handExportExcell}
                 handImportExcel={handImportExcel}
             />
@@ -243,10 +320,10 @@ export default function TargetList() {
                 total={totalDataTable}
             />
 
-             {/* Modal xác nhận xóa mục tiêu */}
+            {/* Modal theem mục tiêu */}
             <CommonDialog
-                open={openDeleteTargetModal}
-                onClose={handleCloseModal}
+                open={openNewTargetModal}
+                onClose={setOpenNewTargetModal}
                 nameDialog='Năm lập kế hoạch'
                 title=''
                 maxWidth='sm'
@@ -265,7 +342,7 @@ export default function TargetList() {
                 secondaryButton={{
                     text: 'Đóng',
                     variant: 'outlined',
-                    onClick: handleCloseModal,
+                    onClick: setOpenNewTargetModal,
                     width: '128px',
                 }}
             >
@@ -289,6 +366,47 @@ export default function TargetList() {
                         }}
                         titleWrapperStyle={{ marginBottom: 12 }}
                     />
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận xóa mục tiêu */}
+            <CommonDialog
+                open={openDeleteTargetModal}
+                onClose={setOpenDeleteTargetModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeleteTarget,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteTargetModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
                 </Box>
             </CommonDialog>
         </MainLayout>

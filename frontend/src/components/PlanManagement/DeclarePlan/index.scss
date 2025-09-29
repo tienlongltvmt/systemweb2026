@@ -14,29 +14,36 @@
         .header-title {
             font-size: 24px;
             font-weight: 600;
-            color: '#151515';
-            margin-bottom: 22px;
+            color: #151515;
         }
 
         .flex-elm {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
             gap: 16px;
         }
 
         .flex-input {
-            display: grid;
-            grid-template-columns: repeat(3, 262px);
+            display: flex;
             align-items: start;
             gap: 24px;
+            max-width: 834px;
+            width: 100%;
+
+            >div {
+                flex: 1;
+            }
         }
 
         .flex-btn {
             align-self: end;
             display: flex;
             align-items: center;
+            justify-content: end;
             gap: 15px;
+            flex: 1;
 
             .btn-elm {
                 color: #005FAF;
@@ -74,6 +81,10 @@
             justify-content: space-between;
             flex: 1;
 
+            @media (max-width: 991.8px) {
+                flex-direction: column;
+            }
+
             .main-left {
                 flex: 1;
                 padding: 18px 18px 18px 16px;
@@ -93,7 +104,6 @@
                     }
 
                     .arrow-icon {
-                        cursor: pointer;
                         width: 24px;
                         height: 24px;
                     }
@@ -106,7 +116,7 @@
                             font-weight: 600;
                             background: #F2F6FA;
                             border-radius: 12px;
-
+                            cursor: pointer;
                         }
 
                         .child-list {
@@ -117,6 +127,7 @@
                             .child-item {
                                 padding: 11px 0;
                                 font-weight: 500;
+                                cursor: pointer;
                             }
                         }
 
@@ -125,6 +136,7 @@
                             gap: 12px;
                             align-items: center;
                             padding: 11px;
+                            cursor: pointer;
 
                             .grand-child-title {
                                 display: flex;
@@ -158,6 +170,12 @@
                 width: 603px;
                 padding: 18px 18px 18px 16px;
                 background: #fff;
+                overflow: hidden;
+                transition: width 220ms ease, opacity 220ms ease, padding 220ms ease;
+
+                @media (max-width: 991.8px) {
+                    width: 100%;
+                }
             }
         }
 
@@ -230,7 +248,7 @@
                 .txt-name-work {
                     flex: 1;
                     color: #677383;
-                    justify-self: end;
+                    align-self: start;
                 }
 
                 .dot {
@@ -246,6 +264,53 @@
         }
     }
 
+    .vh-flex {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px,
+    }
+
+    .wrap-view-info {
+        margin-bottom: 24px;
+
+        .view-info-elm {
+            display: flex;
+            gap: 24px;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #E3E3E3;
+
+            &:last-child {
+                border-bottom: none;
+                padding-bottom: 0;
+                margin-bottom: 0;
+            }
+
+            .info-elm {
+                flex: 1;
+            }
+
+            .text-key {
+                font-size: 12px;
+                color: #64768B;
+                margin-bottom: 6px;
+            }
+
+            .text-value {
+                color: #151515;
+            }
+        }
+
+        .title-info {
+            color: #151515;
+            font-weight: 500;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+    }
+
     .wrap-bottom {
         display: flex;
         align-items: center;
@@ -255,10 +320,34 @@
         background: #fff;
         border-top: 1px solid #e3e3e3;
 
+        @media (max-width: 991.8px) {
+            flex-direction: column;
+            align-items: start;
+        }
+
         .bottom-right {
             display: flex;
             align-items: center;
             gap: 18px;
+        }
+    }
+
+    .form-add-work {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+
+        .r-input {
+            display: flex;
+            gap: 16px;
+            align-items: start;
+        }
+
+        .b-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
     }
 }

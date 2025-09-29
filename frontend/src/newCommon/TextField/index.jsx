@@ -29,6 +29,8 @@ export default function TextField({
     textDefault,
     height,
     onBlur,
+    iconLeft,
+    iconRight,
     ...rest
 }) {
     const [touched, setTouched] = useState(false);
@@ -40,6 +42,7 @@ export default function TextField({
         rules: { required: require },
         defaultValue: textDefault || value || '',
     }) : null;
+    const [showPassword, setShowPassword] = useState(INPUT_TYPE.PASSWORD);
 
     const fieldValue = control ? controller?.field?.value : localValue;
     const fieldError = control ? controller?.fieldState?.error : error;
@@ -63,18 +66,18 @@ export default function TextField({
 
     const handleChange = (e) => {
         const newValue = e.target.value;
-        
+
         if (control && controller) {
             controller.field.onChange(newValue);
         } else {
             setLocalValue(newValue);
         }
-        
+
         // Call custom onChange handler
         if (handleOnChange) {
             handleOnChange(name, newValue);
         }
-        
+
         // Call original onChange if provided
         if (onChange) {
             onChange(newValue);
@@ -82,39 +85,47 @@ export default function TextField({
     };
 
     const handleBlur = () => {
-      const trimmedValue = fieldValue?.trim() || '';
-  
-      if (control && controller) {
-          controller.field.onChange(trimmedValue); // cập nhật lại vào form
-          controller.field.onBlur();
-      } else {
-          setLocalValue(trimmedValue); // cập nhật state local
-      }
-  
-      setTouched(true);
-      
-      if (onBlur) {
-          onBlur(trimmedValue);
-      }
-  };
+        const trimmedValue = fieldValue?.trim() || '';
+
+        if (control && controller) {
+            controller.field.onChange(trimmedValue); // cập nhật lại vào form
+            controller.field.onBlur();
+        } else {
+            setLocalValue(trimmedValue); // cập nhật state local
+        }
+
+        setTouched(true);
+
+        if (onBlur) {
+            onBlur(trimmedValue);
+        }
+    };
 
     const handleClear = () => {
         const emptyValue = '';
-        
+
         if (control && controller) {
             controller.field.onChange(emptyValue);
         } else {
             setLocalValue(emptyValue);
         }
-        
+
         if (handleOnChange) {
             handleOnChange(name, emptyValue);
         }
-        
+
         if (onChange) {
             onChange(emptyValue);
         }
     };
+
+    const handleShowPassword = () => {
+        if (showPassword == INPUT_TYPE.PASSWORD) {
+            setShowPassword(INPUT_TYPE.TEXT);
+        } else {
+            setShowPassword(INPUT_TYPE.PASSWORD);
+        }
+    }
 
     // Show error when: touched OR when there's an error (for immediate validation on submit)
     const shouldShowError = Boolean((touched || fieldError || error) && errorMessage);
@@ -135,6 +146,11 @@ export default function TextField({
                         <img src={icons.magnifer} alt='search' />
                     </span>
                 )}
+                {iconLeft && (
+                    <span className='search-icon'>
+                        <img src={iconLeft} alt='search' width={24} height={24} />
+                    </span>
+                )}
                 <input
                     id={name}
                     name={name}
@@ -142,13 +158,16 @@ export default function TextField({
                     onChange={handleChange}
                     onBlur={handleBlur}
                     placeholder={placeholder}
-                    type={type}
+                    type={type == INPUT_TYPE.PASSWORD ? showPassword : type}
                     disabled={disabled}
                     maxLength={maxLength}
-                    className={clsx({ 'input-error': shouldShowError, 'has-search-icon': showSearchIcon })}
-                    style={{ 
-                      height: height ? `${height}px` : 'auto',
-                      width: customWidth ? `${customWidth}px` : '100%'
+                    className={clsx({
+                        'input-error': shouldShowError, 'has-search-icon': showSearchIcon ||
+                            iconLeft, 'has-search-icon-right': iconRight
+                    })}
+                    style={{
+                        height: height ? `${height}px` : 'auto',
+                        width: customWidth ? `${customWidth}px` : '100%'
                     }}
                     {...rest}
                 />
@@ -158,12 +177,18 @@ export default function TextField({
                         &#10006;
                     </span>
                 )}
+                {iconRight && (
+                    <span className='search-icon-right'
+                        onClick={type == INPUT_TYPE.PASSWORD ? handleShowPassword : undefined}>
+                        <img src={iconRight} alt='search' width={24} height={24} />
+                    </span>
+                )}
             </div>
 
             {shouldShowError && (
-                <div style={{ 
-                    color: colors.redC1, 
-                    fontSize: '12px', 
+                <div style={{
+                    color: colors.redC1,
+                    fontSize: '12px',
                     marginTop: '-4px',
                     lineHeight: '150%',
                     fontWeight: 500,

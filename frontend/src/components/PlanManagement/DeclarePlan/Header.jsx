@@ -6,13 +6,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
 
-import  {icons} from '@assets/index';
-
+import { icons } from '@assets/index';
+import BoxStatusWork from '@helpers/BoxStatusWork';
 
 export default function Header(props) {
-    const {title} = props
+    const { title, isDetail = false, status } = props;
 
     const {
         formState: { errors },
@@ -22,12 +21,15 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-
     return (
         <Box className='header-area'>
-            <Typography component={'h1'} className='header-title'>
-                {title}
-            </Typography>
+            <Box style={{ marginBottom: '22px' }}>
+                <Typography component={'h1'} className='header-title'>
+                    {title}
+                </Typography>
+
+                {isDetail && <BoxStatusWork status={status} />}
+            </Box>
 
             <Box className='flex-elm'>
                 <Box className='flex-input'>
@@ -56,7 +58,6 @@ export default function Header(props) {
 
                     <TextFieldDefault
                         title='Version đã sao chép'
-                        placeholder='Chọn version cũ'
                         control={control}
                         name='oldVersion'
                         labelMarginBottom={8}
@@ -76,17 +77,26 @@ export default function Header(props) {
                         disabled
                     />
 
-                    <SelectFieldSearch
-                        name='unit'
-                        error=''
+                    <TextFieldDefault
+                        title='Mã version'
                         control={control}
-                        label='Đơn vị'
-                        placeholder='Tất cả'
-                        value={''}
-                        dataOption={[]}
+                        name='oldVersion'
                         labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={''}
+                        value={''}
+                        disabled
                     />
-
                 </Box>
 
                 <Box className='flex-btn'>
@@ -94,11 +104,9 @@ export default function Header(props) {
                         <img src={icons?.widget4} alt='widget' />
                     </Button>
 
-                    <Button className='btn-elm'>
-                        Xem chart
-                    </Button>
+                    <Button className='btn-elm'>Xem chart</Button>
                 </Box>
             </Box>
         </Box>
-    )
+    );
 }

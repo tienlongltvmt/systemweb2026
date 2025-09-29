@@ -6,15 +6,28 @@ import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import InputSearchOutline from '@commons/InputSearchOutline';
+import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
 export default function ListWork(props) {
-    const { requests = [], onDropToPool } = props;
+    const { requests = [], onDropToPool, onAddWork } = props;
+
+    const dynamicListHeight = useDynamicTaskListHeight({
+        headerHeight: 100,          // header chung
+        pageTitleHeight: 146,       // phần Header page
+        searchHeight: 128, // header-action + note + head table
+        footerHeight: 101,          // zone-bottom
+        showFooter: true,
+        padding: 60,                // khoảng đệm
+        minHeight: 200,
+    });
 
     return (
         <Box
             className='list-work'
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => onDropToPool && onDropToPool(e)}
+            onTouchStart={(e) => e.preventDefault()}
+            onTouchMove={(e) => e.preventDefault()}
         >
             <Box className='header-action'>
                 <InputSearchOutline value={''} setValue={''} placeholder='Công việc' />
@@ -42,6 +55,7 @@ export default function ListWork(props) {
                     }}
                     title='Thêm công việc'
                     className="btn-add-work"
+                    onClick={() => onAddWork && onAddWork()}
                 />
             </Box>
 
@@ -88,7 +102,12 @@ export default function ListWork(props) {
                 className='display-list'
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => onDropToPool && onDropToPool(e)}
-                style={{ minHeight: 180 }}
+                style={{
+                    minHeight: 180,
+                    maxHeight: `${dynamicListHeight}px`,
+                    height: `${dynamicListHeight}px`,
+                    overflowY: 'auto',
+                }}
             >
                 {
                     requests && requests.length > 0 && (
@@ -98,9 +117,22 @@ export default function ListWork(props) {
                                 onDragStart={(e) => {
                                     e.dataTransfer.setData('application/json', JSON.stringify({ source: 'pool', request: item }));
                                 }}
+                                onTouchStart={(e) => {
+                                    e.preventDefault();
+                                    const dragData = JSON.stringify({ source: 'pool', request: item });
+                                    e.target.setAttribute('data-drag', dragData);
+                                    e.target.style.opacity = '0.5';
+                                }}
+                                onTouchMove={(e) => {
+                                    e.preventDefault();
+                                }}
+                                onTouchEnd={(e) => {
+                                    e.preventDefault();
+                                    e.target.style.opacity = '1';
+                                }}
                             >
                                 <Box className='col-code-work' key={item.id}>
-                                    <svg width="15" height="22" viewBox="0 0 15 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <svg width="15" height="22" viewBox="0 0 15 22" fill="none" xmlns="http://www.w3.org/2000/svg" style={{cursor: 'move'}}>
                                         <path d="M4.8383 0.52124H4.79762C4.21904 0.52124 3.75 0.990275 3.75 1.56886C3.75 2.14744 4.21904 2.61648 4.79762 2.61648H4.8383C5.41689 2.61648 5.88592 2.14744 5.88592 1.56886C5.88592 0.990275 5.41689 0.52124 4.8383 0.52124Z" fill="#87909C"/>
                                         <path d="M10.1777 0.52124H10.137C9.55839 0.52124 9.08936 0.990275 9.08936 1.56886C9.08936 2.14744 9.55839 2.61648 10.137 2.61648H10.1777C10.7562 2.61648 11.2253 2.14744 11.2253 1.56886C11.2253 0.990275 10.7562 0.52124 10.1777 0.52124Z" fill="#87909C"/>
                                         <path d="M4.8383 6.80615H4.79762C4.21904 6.80615 3.75 7.27519 3.75 7.85377C3.75 8.43236 4.21904 8.90139 4.79762 8.90139H4.8383C5.41689 8.90139 5.88592 8.43236 5.88592 7.85377C5.88592 7.27519 5.41689 6.80615 4.8383 6.80615Z" fill="#87909C"/>

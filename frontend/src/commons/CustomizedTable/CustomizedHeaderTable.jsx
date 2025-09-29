@@ -10,6 +10,8 @@ import clsx from 'clsx';
 import './style.scss';
 import { useTranslation } from 'react-i18next';
 import icons from '@assets/icon';
+import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
+import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
 
 const CustomizedHeaderTable = (props) => {
     const {
@@ -66,10 +68,36 @@ const CustomizedHeaderTable = (props) => {
         return dataSourceAll.length;
     }, [dataSourceAll]);
 
+    // Click lần 1: sort A-> Z
+    // Click lần 2: sort Z-> A
+    // Click lần 3: trở về mặc định, không sort
     const handleRequestSort = (property) => {
-        const isAsc = orderBy === property && order === 'asc';
-        setOrder(isAsc ? 'desc' : 'asc');
-        setOrderBy(property);
+        if (orderBy !== property) {
+            setOrder('asc');
+            setOrderBy(property);
+        } else {
+            if (order === 'asc') {
+                setOrder('desc');
+            } else if (order === 'desc') {
+                setOrder(null);
+                setOrderBy(null);
+            } else {
+                setOrder('asc');
+                setOrderBy(property);
+            }
+        }
+    };
+
+    // custom sort icon
+    const CustomSortIcon = ({ direction }) => {
+        if (direction === 'asc') {
+            return <img src={icons.arrowDropUpIcon} alt="arrowDropUpIcon" style={{ marginLeft: 6 }}/>;
+        }
+        if (direction === 'desc') {
+            return <img src={icons.arrowDropDownIcon} alt="arrowDropDownIcon" style={{ marginLeft: 6 }}/>;
+        }
+        // trạng thái none
+        return null;
     };
 
     const handleSelectAllClick = (event) => {
@@ -142,10 +170,13 @@ const CustomizedHeaderTable = (props) => {
                                           {isSortable ? (
                                               <TableSortLabel
                                                   style={{ width: '100%' }}
-                                                  active={orderBy === key}
-                                                  direction={orderBy === key ? order : 'desc'}
+                                                  active={orderBy === key && !!order}  // chỉ active khi có sort
+                                                  direction={orderBy === key ? order || 'asc' : 'asc'}
                                                   onClick={() => handleRequestSort(key)}
                                                   className={classes.cellTableSort}
+                                                  IconComponent={(props) => (
+                                                      <CustomSortIcon direction={orderBy === key ? order || 'none' : 'none'} {...props} />
+                                                  )}
                                               >
                                                   <Typography>
                                                       {typeof title === 'string' ? t(title) : title}

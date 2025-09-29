@@ -28,13 +28,14 @@
                     </group>
                     <notebook>
                         <page name="detail" string="Chi tiết">
-                            <field name="detail_ids">
+                            <field name="item_ids">
                                 <tree editable="bottom">
-                                    <field name="target_kpi_id"/>
-                                    <field name="ratio"/>
-                                    <field name="target_amount"/>
-                                    <field name="measurement"/>
+                                    <field name="kpi_id"/>
+                                    <field name="assign_ratio"/>
+                                    <field name="assign_amount"/>
                                     <field name="note"/>
+                                    <field name="employee_id"/>
+                                    <field name="department_id"/>
                                 </tree>
                             </field>
                         </page>

@@ -45,7 +45,7 @@ import MenuLeft from './MenuLeft';
 import firebase from '../../firebase';
 import ListApplication from './ListApplication';
 import { listKeyRidrect } from './contants';
-import { changeDocumentTitle, getListMenuLeft } from '@constants/shared';
+import { changeDocumentTitle, encodeSpecialChars, getListMenuLeft } from '@constants/shared';
 import clsx from 'clsx';
 import * as _ from 'lodash';
 import { isIOS } from '@constants/shared';
@@ -176,7 +176,7 @@ function Header(props) {
     }, []);
 
     useEffect(() => {
-      dispatch(actionExpandCollapse({ status: !isTablet }))
+      dispatch(actionExpandCollapse({ status: !isTablet }));
     }, [isTablet]);
 
     useEffect(() => {
@@ -257,25 +257,16 @@ function Header(props) {
             const xAccessToken = getTokenAzure() ? getTokenAzure() : '';
             handleDeleteToken(xAccessToken);
             logoutRocket({});
-            if (isAuthenticated) {
-                instance
-                    .logoutRedirect()
-                    .then((e) => {
-                        if (!e) {
-                            // logOutUser(ParamSend);
-                            cleanReducer();
-                            history.push(PATH_ROUTE.default);
-                            clearToken();
-                            clearSession();
-                            window.location.reload();
-                        }
-                    })
-                    .catch((e) => {
-                        console.error(e);
-                    })
-                    .finally(() => {
-                        deleteListApplication();
-                    });
+            try {
+                // logOutUser(ParamSend);
+                cleanReducer();
+                history.push(PATH_ROUTE.default);
+                clearToken();
+                clearSession();
+                deleteListApplication();
+                window.location.reload();
+            } catch (e) {
+                console.error(e);
             }
         }
     };
@@ -286,15 +277,31 @@ function Header(props) {
     });
 
     const [word, setWord] = useState('');
-    const handleChangeSearch = (e) => setWord(e.target.value);
+    const [isSearchError, setIsSearchError] = useState(false);
+    const handleChangeSearch = (e) => {
+        const inputValue = e.target.value;
+        
+        // Ngăn chặn hoàn toàn nếu vượt quá 10 ký tự
+        if (inputValue.length > 10) {
+            return; // Không cập nhật value
+        }
+        
+        setWord(inputValue);
+        // Reset error state when user types
+        if (isSearchError) {
+            setIsSearchError(false);
+        }
+    };
 
     const handleClickSearch = () => {
         // Trim whitespace and check if empty or only spaces
-        const trimmedWord = word?.trim();
+        const trimmedWord = encodeSpecialChars(word?.trim());
         if (!trimmedWord) {
+            setIsSearchError(true);
             return; // Don't search if empty or only spaces
         }
         
+        setIsSearchError(false);
         history.push({
             pathname: PATH_ROUTE.searchNews,
             search: '?keyword=' + trimmedWord,
@@ -371,11 +378,41 @@ function Header(props) {
         return null;
     };
 
+    const handlePaste = (event) => {
+        const pastedText = event.clipboardData.getData('text');
+        const currentValue = event.target.value;
+        const selectionStart = event.target.selectionStart;
+        const selectionEnd = event.target.selectionEnd;
+        
+        // Tính toán giá trị mới sau khi paste
+        const newValue = currentValue.substring(0, selectionStart) + 
+                        pastedText + 
+                        currentValue.substring(selectionEnd);
+        
+        // Ngăn chặn paste nếu vượt quá 10 ký tự
+        if (newValue.length > 10) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        }
+    };
+
+    const handleInput = (event) => {
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn mọi thay đổi nếu vượt quá 10 ký tự
+        if (inputValue.length > 10) {
+            // Cắt bớt về 10 ký tự
+            const truncatedValue = inputValue.substring(0, 10);
+            setWord(truncatedValue);
+        }
+    };
+
     const onShowMenuLeft = () => {
         setIsVisibleDrawer(true);
     };
-    const isIpadPortrait = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: portrait)");
-    const isIpadLandscape = useMediaQuery("(min-width:768px) and (max-width:1080px) and (orientation: landscape)");
+    const isIpadPortrait = useMediaQuery('(min-width:768px) and (max-width:1080px) and (orientation: portrait)');
+    const isIpadLandscape = useMediaQuery('(min-width:768px) and (max-width:1080px) and (orientation: landscape)');
     const isIpad = isIpadPortrait || isIpadLandscape;
 
    const [padding, setPadding] = React.useState({});
@@ -447,6 +484,7 @@ function Header(props) {
                                                 <TextField
                                                     placeholder='Tìm kiếm'
                                                     InputProps={{
+                                                        maxLength: 10,
                                                         endAdornment: (
                                                             <img
                                                                 position='start'
@@ -456,9 +494,11 @@ function Header(props) {
                                                             />
                                                         ),
                                                     }}
-                                                    className={classes.searchBtn}
+                                                    className={`${classes.searchBtn} ${isSearchError ? classes.searchBtnError : ''}`}
                                                     onChange={handleChangeSearch}
                                                     onKeyPress={handlePressKey}
+                                                    onPaste={handlePaste}
+                                                    onInput={handleInput}
                                                     value={word}
                                                 />
                                             )}

@@ -19,6 +19,14 @@
         background-color: #005faf;
         color: #fff;
     }
+    &--error {
+      border: 1px solid #EE0000;
+      color: #EE0000;
+      background: white;
+      &:hover {
+        background-color: rgba(0, 95, 175, 0.1);
+    }
+    }
 
     &--outline {
         background-color: transparent;

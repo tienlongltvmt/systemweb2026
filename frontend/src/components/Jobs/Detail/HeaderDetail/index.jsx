@@ -10,6 +10,7 @@ import CustomizedCheckedLabel from '@commons/Checked/CustomizedCheckedLabel';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
 import StateComponent from '../StateComponent';
 import { colors } from '@constants/colors';
+import Button from '@newCommon/Button';
 
 const HeaderDetail = (props) => {
   const {
@@ -21,6 +22,9 @@ const HeaderDetail = (props) => {
     setCheckProcessWorkFlow,
     isEdit,
     loading,
+    listActions,
+    setTypeDialog,
+    setVisibleDialog
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -67,13 +71,13 @@ const HeaderDetail = (props) => {
     );
   };
 
-  const isShowStateComponent = [
-    'approved_request_request',
-    'approved_request_request',
-    'refuse_request_request',
-    'save_request_request',
-    'refuse_after_approved_request_request',
-  ].includes(dataSource?.state?.code);
+  // const isShowStateComponent = [
+  //   'approved_request_request',
+  //   'approved_request_request',
+  //   'refuse_request_request',
+  //   'save_request_request',
+  //   'refuse_after_approved_request_request',
+  // ].includes(dataSource?.state?.code);
   if (loading)
     return (
       <div
@@ -104,24 +108,20 @@ const HeaderDetail = (props) => {
         </Typography>
         {id && (
           <Box className={classes.rootStatus}>
-            {isShowStateComponent ? (
-              <StateComponent state={dataSource?.state} />
-            ) : (
-              <div style={{
-                backgroundColor: dataSource?.state?.light_mode?.bg_color,
-                color: dataSource?.state?.light_mode?.label_color,
-                borderRadius: 8,
-                padding: '6px 12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-                <p style={{
-                  fontSize: 14,
-                  lineHeight: '150%'
-                }}>{dataSource?.state?.name}</p>
-              </div>
-            )}
+            <div style={{
+              backgroundColor: dataSource?.state?.light_mode?.bg_color,
+              color: dataSource?.state?.light_mode?.label_color,
+              borderRadius: 8,
+              padding: '6px 12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+              <p style={{
+                fontSize: 14,
+                lineHeight: '150%'
+              }}>{dataSource?.state?.name}</p>
+            </div>
             <Box className={classes.headingCreateUser}>
               {dataSource?.parent_id?.id && (
                 <Box style={{ display: 'flex' }}>
@@ -151,7 +151,7 @@ const HeaderDetail = (props) => {
                 </Box>
               )}
             </Box>
-            <Box  style={{ display: 'flex', alignItems: 'center' }}>
+            <Box style={{ display: 'flex', alignItems: 'center' }}>
               {dataSource?.follower_ids && (
                 <DropListFollower
                   control={control}
@@ -168,13 +168,27 @@ const HeaderDetail = (props) => {
         {isEdit && dataSource?.is_private ? (
           <CustomizedCheckedLabel label='Private' readOnly checked={true} />
         ) : null}
+        {
+          listActions?.find(ele => ele.key == 'download_report') && (
+            <Button
+              variant='outline'
+              onClick={() => {
+                setTypeDialog('download_report');
+                setVisibleDialog(true);
+              }}
+              icon={icons.printerMinimalistic}
+            >
+              In tờ trình
+            </Button>
+          )
+        }
         {id && dataSource?.state?.code === 'draft' && (
-          <ButtonAccept
-            title={'Luồng xử lý'}
-            styleCustom={styleCustom}
+          <Button
             type={isEdit ? '' : 'submit'}
             onClick={() => setCheckProcessWorkFlow(true)}
-          />
+          >
+            {'Luồng xử lý'}
+          </Button>
         )}
       </Box>
     </Box>

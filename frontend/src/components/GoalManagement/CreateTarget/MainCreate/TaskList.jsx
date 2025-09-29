@@ -1,25 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import './index.scss';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 
-const TaskList = ({ onSubItemClick, dataSrc, footerRef, filterVersionsRef }) => {
+const TaskList = ({
+    onSubItemClick,
+    dataSrc,
+    footerRef,
+    filterVersionsRef,
+    componentType = COMPONENT_TYPE.CREATE,
+    selectedParentId = '',
+    selectedSubItemId = '',
+    dataTargetSubmenu,
+}) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
-    const [activeSubItem, setActiveSubItem] = useState(null);
+    const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
+            setExpandedCategories([selectedParentId]);
+            setActiveSubItem(selectedSubItemId);
+
+            const subItemData = {
+                children: [],
+                code: dataTargetSubmenu?.type_id?.code,
+                id: dataTargetSubmenu?.type_id?.id,
+                name: dataTargetSubmenu?.type_id?.name,
+                parent_id: dataTargetSubmenu?.parent_type_id,
+            };
+            handleSubItemClick(dataTargetSubmenu?.type_id?.id, subItemData);
+        }
+    }, [selectedParentId, selectedSubItemId]);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({
-        headerHeight: 100,           // Chiều cao header của MainLayout
-        pageTitleHeight: 60,         // Chiều cao của page-title
-        filterVersionsHeight: 90,    // Fallback height nếu không đo được
+        headerHeight: 100, // Chiều cao header của MainLayout
+        pageTitleHeight: 60, // Chiều cao của page-title
+        filterVersionsHeight: 90, // Fallback height nếu không đo được
         filterVersionsRef: filterVersionsRef, // Ref để đo chiều cao FilterVersions thực tế
-        searchHeight: 60,            // Chiều cao của search bar
-        footerHeight: 85,            // Fallback height nếu không đo được
-        showFooter: true,            // Zone-bottom luôn hiển thị
-        footerRef: footerRef,        // Ref để đo chiều cao zone-bottom thực tế
-        padding: 60,                // Padding tổng cộng
-        minHeight: 200,              // Chiều cao tối thiểu
+        searchHeight: 60, // Chiều cao của search bar
+        footerHeight: 85, // Fallback height nếu không đo được
+        showFooter: true, // Zone-bottom luôn hiển thị
+        footerRef: footerRef, // Ref để đo chiều cao zone-bottom thực tế
+        padding: 60, // Padding tổng cộng
+        minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,         // Không giới hạn chiều cao tối đa
     });
 
@@ -32,55 +58,62 @@ const TaskList = ({ onSubItemClick, dataSrc, footerRef, filterVersionsRef }) => 
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
-        setActiveSubItem(activeSubItem === subItemId ? null : subItemId);
+        setActiveSubItem(subItemId);
         onSubItemClick?.(subItemId, subItemData);
     };
 
     return (
-        <Box 
+        <Box
             className='task-list-container'
             style={{
                 maxHeight: `${dynamicTaskListHeight}px`,
                 height: `${dynamicTaskListHeight}px`,
             }}
         >
-            {dataSrc.map((category) => (
-                <Box key={category.id}>
-                    {/* Category Header */}
-                    <Box className='category-item' onClick={() => toggleCategory(category.id)}>
-                        <Typography className='category-title'>{category.name}</Typography>
-                        <Typography
-                            className={`expand-icon ${
-                                expandedCategories.includes(category.id) ? 'expanded' : ''
-                            }`}
-                        >
-                            {expandedCategories.includes(category.id) ? (
-                                <img src={icons?.ArrowDownBlack} alt="arrow down" />
-                            ) : (
-                                <img src={icons?.altArrowRight} alt="arrow right" />
-                            )}
-                        </Typography>
-                    </Box>
+            {dataSrc?.length > 0 &&
+                dataSrc.map((category) => (
+                    <Box key={category.id}>
+                        {/* Category Header */}
+                        <Box className='category-item' onClick={() => toggleCategory(category.id)}>
+                            <Typography className='category-title'>{category.name}</Typography>
+                            <Typography
+                                className={`expand-icon ${
+                                    expandedCategories.includes(category.id) ? 'expanded' : ''
+                                }`}
+                            >
+                                {expandedCategories.includes(category.id) ? (
+                                    <img src={icons?.ArrowDownBlack} alt='arrow down' />
+                                ) : (
+                                    <img src={icons?.altArrowRight} alt='arrow right' />
+                                )}
+                            </Typography>
+                        </Box>
 
-                    {   /* Sub Items */
-                        category?.children?.length > 0 && (
-                            <Collapse className='collapse-item' in={expandedCategories.includes(category.id)}>
-                                {category.children.map((subItem) => (
-                                    <Box
-                                        key={subItem.id}
-                                        className={`sub-item ${activeSubItem === subItem.id ? 'active' : ''}`}
-                                        onClick={() => handleSubItemClick(subItem.id, subItem)}
-                                    >
-                                        <Typography className='sub-item-title'>
-                                            {subItem.name}
-                                        </Typography>
-                                    </Box>
-                                ))}
+                        {/* Sub Items */}
+                        {category?.children?.length > 0 && (
+                            <Collapse
+                                className='collapse-item'
+                                in={expandedCategories.includes(category.id)}
+                            >
+                                {category.children.map((subItem) => {
+                                    const isActive = activeSubItem === subItem.id;
+
+                                    return (
+                                        <Box
+                                            key={subItem.id}
+                                            className={`sub-item ${isActive ? 'active' : ''}`}
+                                            onClick={() => handleSubItemClick(subItem.id, subItem)}
+                                        >
+                                            <Typography className='sub-item-title'>
+                                                {subItem.name}
+                                            </Typography>
+                                        </Box>
+                                    );
+                                })}
                             </Collapse>
-                        )
-                    }
-                </Box>
-            ))}
+                        )}
+                    </Box>
+                ))}
         </Box>
     );
 };

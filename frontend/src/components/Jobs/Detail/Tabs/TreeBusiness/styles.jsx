@@ -530,9 +530,9 @@ export default makeStyles((theme) => ({
     TextDropList: {
         fontStyle: 'normal;',
         fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
+        fontSize: '14px',
+        lineHeight: '150%',
+        color: colors.systemBlack,
     },
     groupAvatarFollower: {
         display: 'flex',
@@ -567,13 +567,6 @@ export default makeStyles((theme) => ({
         lineHeight: '14px',
         color: '#007FFF',
     },
-    TextDropList: {
-        fontStyle: 'normal;',
-        fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
-    },
     addtional: {
         display: 'flex',
         flexDirection: 'column',
@@ -582,9 +575,8 @@ export default makeStyles((theme) => ({
         borderRadius: '10px',
         position: 'relative',
         padding: '0 16px',
-        boxShadow:
-            ' 0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
         width: '100%',
+        marginTop: 12
     },
     wrap: {
         '& .MuiCollapse-wrapperInner': {

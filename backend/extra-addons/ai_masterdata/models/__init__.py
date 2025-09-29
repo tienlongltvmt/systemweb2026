@@ -16,3 +16,6 @@ from . import request_request
 # from . import resource_calendar
 from . import hr_employee
 from . import generic_assign_policy_rule_cron_job
+from . import experience_type
+from . import experience_definition
+from . import experience_job
