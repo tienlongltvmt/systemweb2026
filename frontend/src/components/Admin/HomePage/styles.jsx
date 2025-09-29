@@ -243,7 +243,6 @@ export default makeStyles((theme) => ({
     alignItems: "flex-start",
     gap: "48px",
     alignSelf: "stretch",
-    flexWrap: 'wrap',
   },
   dashboardCardWorkGroup: { 
     display: "flex", flexDirection: "column", gap: "60px", flex: 1,
@@ -383,7 +382,6 @@ export default makeStyles((theme) => ({
     display: "flex",
     flexDirection: "column", // mobile/tablet: 1 cột
     gap: 24,
-    flexWrap: 'wrap',
   },
 
   postMain: {
@@ -392,7 +390,7 @@ export default makeStyles((theme) => ({
     gap: "20px",
     width: "100%",
     maxWidth: "100%",
-    flex: "0 0 auto",
+    flex: "1",
     minWidth: 0,
   },
 
@@ -622,8 +620,8 @@ export default makeStyles((theme) => ({
   /* ======= Breakpoints: Desktop ≥1200 (chia 2 cột 832/416) ======= */
   "@media (min-width: 1200px)": {
     postContainer: { flexDirection: "row", gap: 48 },
-    postMain: { width: 832, maxWidth: 832, flex: "0 0 832px", flexShrink: 0 },
-    postList: { width: 416, flex: "0 0 410px", flexShrink: 0 },
+    // postMain: { width: 832, maxWidth: 832, flex: "0 0 832px", flexShrink: 0 },
+    postList: { width: 410, flex: "0 0 410px", flexShrink: 0 },
     mainPostImage: { aspectRatio: "auto", paddingTop: 0, height: "399.192px" },
   },
 

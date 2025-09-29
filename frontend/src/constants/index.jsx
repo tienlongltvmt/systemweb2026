@@ -115,7 +115,7 @@ import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
 import KpiList from '@components/KPIBoardManagement/KpiList';
 import CreateAssignConfig from '@components/KPIBoardManagement/CreateAssignConfig';
-
+import JobEvaluation from '@components/Admin/JobEvaluation';
 export const ADMIN_ROUTES = [
     {
         id: 1002,
@@ -124,6 +124,15 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: PlanConfig,
+    },
+
+    {
+        id: 1011,
+        pathRoute: PATH_ROUTE.jobEvaluation,
+        name: 'Đánh giá công việc',
+        exact: true,
+        module: 'admin',
+        component: JobEvaluation,
     },
 
     {
