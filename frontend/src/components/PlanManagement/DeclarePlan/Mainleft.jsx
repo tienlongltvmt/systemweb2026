@@ -101,7 +101,7 @@ export default function Mainleft(props) {
                 objective_month_item_id: selectedMonthItemId,
                 plan_id: Number(id),
                 request_id: jobSelected?.id,
-                kpi_id: jobSelected?.kpi_data?.kpi?.id,
+                kpi_id: jobSelected?.kpi_data?.kpi_id?.id,
             },
         };
 

@@ -147,7 +147,6 @@ function NewCreateProFile(props) {
     const history = useHistory();
     const location = useLocation();
     const { state } = location;
-    console.log('khanh, ', state);
 
     const { id } = useParams();
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;

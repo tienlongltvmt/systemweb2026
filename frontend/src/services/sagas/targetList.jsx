@@ -1,4 +1,4 @@
-import { toastSuccess, toastFail } from '@commons/utils';
+import { toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     addTargetForMonthActionFailed,
@@ -243,7 +243,6 @@ function* actionAddTargetForMonth(action) {
                 toastSuccess('Thêm mới mục tiêu tháng thành công!');
                 yield put(addTargetForMonthActionSuccess(data.result));
             } else {
-                toastSuccess('Thêm mới mục tiêu tháng thất bại!');
                 yield put(addTargetForMonthActionFailed(data.result));
                 yield put(fetchError(data.result));
             }
@@ -301,11 +300,9 @@ function* actionDeleteTarget(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Xóa mục tiêu thành công!');
                 callback && callback();
                 // yield put(deleteTargetActionSuccess(data.result));
             } else {
-                toastFail('Xóa mục tiêu thất bại!');
                 // yield put(deleteTargetActionFailed(data.result));
                 yield put(fetchError(data.result));
             }

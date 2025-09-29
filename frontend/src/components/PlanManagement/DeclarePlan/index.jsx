@@ -132,14 +132,14 @@ export default function DeclarePlan() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
                 { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
-                { label: 'Xem chi tiết' },
+                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo' },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
             dispatch({ type: 'RESET_PLAN' });
         };
-    }, [dispatch]);
+    }, [isReadOnly]);
 
     const handleDropToMonth = (e, targetMonthId) => {
         e.preventDefault();
@@ -173,18 +173,9 @@ export default function DeclarePlan() {
     };
 
     const getHeaderTitle = () => {
-        switch (componentType) {
-            case COMPONENT_TYPE.CREATE:
-                return 'Khai báo kế hoạch công việc';
-            case COMPONENT_TYPE.VIEW_TARGET:
-                return 'Xem mục tiêu';
-            case COMPONENT_TYPE.VIEW_WORK:
-                return 'Xem công việc';
-            case COMPONENT_TYPE.VIEW_DETAIL:
-                return 'Xem chi tiết';
-            default:
-                return 'Khai báo kế hoạch công việc';
-        }
+        return isReadOnly
+            ? `Kế hoạch công việc tháng ${detailData?.month}, ${detailData?.year}`
+            : 'Khai báo kế hoạch công việc';
     };
 
     const handleToggleMonthItemDetail = (monthItem) => {

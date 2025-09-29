@@ -143,9 +143,9 @@ export default function PlanList() {
     };
     const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
-    const handExportExcell = () => { };
+    const handExportExcell = () => {};
 
-    const handImportExcel = () => { };
+    const handImportExcel = () => {};
 
     useEffect(() => {
         handleSearch();
@@ -259,7 +259,7 @@ export default function PlanList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa mục tiêu này không?
+                        Bạn có muốn xóa công việc này không?
                     </Typography>
                 </Box>
             </CommonDialog>

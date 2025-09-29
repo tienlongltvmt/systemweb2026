@@ -1,4 +1,4 @@
-import { toastSuccess, toastFail } from '@commons/utils';
+import { toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     getPlanListFailed,
@@ -176,12 +176,10 @@ function* actionDeletePlan(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Xóa kế hoạch thành công!');
                 if (typeof callback === 'function') {
                     yield call(callback);
                 }
             } else {
-                toastFail('Xóa kế hoạch thất bại!');
                 yield put(fetchError(data.result));
             }
         }
@@ -222,7 +220,6 @@ function* actionAddPlanSaga(action) {
                 callback && callback(id);
                 yield put(addPlanActionSuccess(data.result));
             } else {
-                toastFail('Thêm kế hoạch thất bại!');
                 yield put(addPlanActionFailed(data.result));
             }
         }
@@ -387,7 +384,6 @@ function* actionDeleteJobs(action) {
                 callback && callback();
                 toastSuccess('Xóa công việc thành công!');
             } else {
-                toastSuccess('Xóa công việc thất bại!');
                 yield put(fetchError(data.result));
             }
         }
@@ -408,7 +404,6 @@ function* actionCreateRequestSaga(action) {
                 callback && callback();
                 toastSuccess('Trình hiệu lực thành công!');
             } else {
-                toastSuccess('Trình hiệu lực thất bại!');
                 yield put(fetchError(data.result));
             }
         }
