@@ -1,6 +1,6 @@
 // import { UploadFileHelper } from '@helpers/';
 import DialogComponent from '@helpers/DialogComponent';
-import { Box, Button, Grid } from '@material-ui/core';
+import { Box, Grid } from '@material-ui/core';
 import React, { useEffect, useState } from 'react';
 import useStyles from './styles';
 import ImportExcel from '@helpers/GroupButton/importExcel';
@@ -15,6 +15,9 @@ import ErrorIcon from '@assets/icon/ErrorIcon.svg';
 import { API_DOWNLOAD_ERROR_FILE } from '@types/apiEndPoint';
 import axios from 'axios';
 import { toastSuccess ,toastFail } from '@commons/utils';
+import icons from '@assets/icon';
+import { colors } from '@constants/colors';
+import Button from '@newCommon/Button';
 
 function PopupImportFile({
     handleSubmit,
@@ -274,6 +277,13 @@ function PopupImportFile({
                                     </div>
                               })}
                         </Box>
+                      <div style={{
+                        display: 'flex',
+                        gap: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: 32
+                      }}>
                         <Button className={classes.cancel} onClick={onCloseDialog}>
                             Hủy bỏ
                         </Button>
@@ -284,6 +294,7 @@ function PopupImportFile({
                         >
                             Import
                         </Button>
+                      </div>
                     </Grid>
                 </Grid>
             </DialogComponent>
@@ -291,70 +302,89 @@ function PopupImportFile({
               className={classes.Modal}
               openDialog={openPopupResult}
               // handleSubmit={handleSubmit}
-              dialogTitle="Import công việc"
+              dialogTitle="Import excel"
               onCloseDialog={onCloseDialog}
               actionBottom={false}
             >
               <Grid item container className={classes.formImport} spacing={1}>
-                <Grid md={12} xs={12} item className={classes.fileSelect}>
+                <Grid md={12} xs={12} item className={classes.fileSelect}
+                    style={{
+                        width: statusImport === 'success' ? '' : '100%'
+                    }}
+                >
                   {statusImport === 'success' ? (
                     <Box>
                       <img src={SuccessIcon} />
                       <h1 style={{ textAlign: 'center' }}>Import thành công</h1>
                       <p className={classes.errorDetail}>
                         <h3 className={classes.errorStatistic}>
-                          <Grid md={7}>Tổng số bản ghi</Grid>
-                          <Grid md={5}>{resultImport?.total_records ? resultImport?.total_records : 0}</Grid>
+                          <p>Tổng số bản ghi</p>
+                          <p>{resultImport?.total_records ? resultImport?.total_records : 0}</p>
                         </h3>
                       </p>
                     </Box>
                   ) : (
                     <Box>
-                      <img src={ErrorIcon} />
-                      <h1 style={{ textAlign: 'center' }}>Import thất bại</h1>
+                      <img src={icons.errorImport} width={74} height={74}/>
+                      <h1 style={{ textAlign: 'center', fontSize: 24, fontWeight: 600, color: colors.black }}>Tải file thất bại</h1>
                       <p className={classes.errorDetail}>
                         <h3 className={classes.errorStatistic}>
-                          <Grid md={7}>Tổng số bản ghi</Grid>
-                          <Grid md={5}>{resultImport?.total_records ? resultImport?.total_records : 0}</Grid>
+                          <p style={{fontWeight: 400}}>Tổng số bản ghi</p>
+                          <p style={{fontWeight: 600}}>
+                            {resultImport?.total_records ? resultImport?.total_records : 0}
+                            </p>
                         </h3>
                         <h3 className={classes.errorStatistic}>
-                          <Grid md={7}>Tổng số bản ghi hợp lệ</Grid>
-                          <Grid md={5}>{resultImport?.legal_records ? resultImport?.legal_records : 0}</Grid>
+                          <p style={{fontWeight: 400}}>Tổng số bản ghi hợp lệ</p>
+                          <p style={{fontWeight: 600}}>
+                            {resultImport?.legal_records ? resultImport?.legal_records : 0}
+                            </p>
                         </h3>
                         <h3 className={classes.errorStatistic}>
-                          <Grid md={7}>Tổng số bản ghi không hợp lệ</Grid>
-                          <Grid md={5}>{resultImport?.illegal_records ? resultImport?.illegal_records : 0}</Grid>
+                          <p style={{fontWeight: 400}}>Tổng số bản ghi không hợp lệ</p>
+                          <p style={{fontWeight: 600}}>
+                            {resultImport?.illegal_records ? resultImport?.illegal_records : 0}
+                            </p>
                         </h3>
                       </p>
-                      <h2 style={{ textAlign: 'left' }}> Chi tiết lỗi</h2>
-                      <p className={classes.errorDetail}>
+                      <p className={classes.errorDetailContent}>
+                        <p className={classes.errorTitle}>Chi tiết lỗi</p>
                         {Array.isArray(resultImport?.MESSAGE) ? (
                           resultImport?.MESSAGE?.map((item) => {
                             return (
-                              <h4 className={classes.errorLine}>{item}</h4> 
+                              <h4 className={classes.errorLine} style={{fontWeight: 400}}>{item}</h4> 
                             );
                           })
                         ) : (
-                          <h4 className={classes.errorLine}>
+                          <h4 className={classes.errorLine} style={{fontWeight: 400}}>
                             error
                           </h4>
                         )}
-                        
                       </p>
-                      <div className={classes.errorLine}>Vui lòng sửa dữ liệu và import lại</div>
-                      <Button
-                        className={classes.cancel}
-                        onClick={onCloseDialog}
-                      >
-                        Hủy bỏ
-                      </Button>
-                      <Button
-                        className={classes.submitDownloadErrorBottom}
-                        onClick={downloadErrorFile}
-                        disabled={resultImport?.error_id === undefined}
-                      >
-                        Tải file lỗi
-                      </Button>
+                      {/* <div className={classes.errorLine}>Vui lòng sửa dữ liệu và import lại</div> */}
+                      <div style={{
+                        display: 'flex',
+                        gap: 10,
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                        marginTop: 32
+                      }}>
+                        <Button
+                            className={classes.cancel}
+                            onClick={onCloseDialog}
+                            variant="outlined"
+                        >
+                            Hủy
+                        </Button>
+                        <Button
+                            className={classes.submitDownloadErrorBottom}
+                            onClick={downloadErrorFile}
+                            disabled={resultImport?.error_id === undefined}
+                        >
+                            Tải file lỗi
+                        </Button>
+                      </div>
+
                     </Box>
                   )}
                 </Grid>
