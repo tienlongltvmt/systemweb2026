@@ -85,8 +85,7 @@ const ItemField = (props) => {
                                 // handleChange={handleChange}
                                 require
                                 control={control}
-                                isSearching={isSearching}
-                                dataOption={isSearching ? [] : listConvertDataSearchFund}
+                                dataOption={listConvertDataSearchFund}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Đơn vị nhận ngân sách'
                                 placeholder={t('chon_don_vi_nhan_ngan_sach')}
@@ -110,8 +109,7 @@ const ItemField = (props) => {
                                 require
                                 // handleChange={handleChange}
                                 control={control}
-                                isSearching={isSearching}
-                                dataOption={isSearching ? [] : listConvertDataSearchCommitment}
+                                dataOption={listConvertDataSearchCommitment}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Nhóm phí'
                                 placeholder={t('chon_nhom_phi')}
@@ -140,9 +138,8 @@ const ItemField = (props) => {
                                 placeholder={t('chon_nguon')}
                                 // handleChange={handleChange}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                isSearching={isSearching}
                                 control={control}
-                                dataOption={isSearching ? [] : listConvertDataSearchDepartment}
+                                dataOption={listConvertDataSearchDepartment}
                                 label='Nguồn'
                                 name={`budget_lines.${index}.cost_department_id`}
                                 error={_.get(
@@ -169,9 +166,8 @@ const ItemField = (props) => {
                                 isNoLabel={false}
                                 placeholder={t('chon_don_vi_chiu_phi')}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                isSearching={isSearching}
                                 control={control}
-                                dataOption={isSearching ? [] : listConvertDepartmentPay}
+                                dataOption={listConvertDepartmentPay}
                                 label='Đơn vị chịu chi phí'
                                 name={`budget_lines.${index}.department_pay_id`}
                                 error={_.get(errors, `budget_lines.${index}.department_pay_id`, '')}
