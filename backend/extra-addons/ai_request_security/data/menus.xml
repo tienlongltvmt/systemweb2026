@@ -31,7 +31,7 @@
                eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
     </record>
     <record id="systemz_application_request" model="systemz.application">
-        <field name="name">Công việc</field>
+        <field name="name">Quản lý công việc &amp; hiệu suất</field>
         <field name="code">request</field>
         <field name="default" eval="False"/>
         <field name="sequence" eval="4"/>
@@ -69,7 +69,7 @@
         <field name="code">help</field>
         <field name="default" eval="False"/>
         <field name="sequence" eval="7"/>
-        <field name="is_active" eval="True"/>
+        <field name="is_active" eval="False"/>
         <field name="path">help</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
