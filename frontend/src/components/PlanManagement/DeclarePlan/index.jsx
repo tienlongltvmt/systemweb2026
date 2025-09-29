@@ -9,7 +9,7 @@ import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import { useLocation } from 'react-router-dom';
-import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
+import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE } from '../constant';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
@@ -102,7 +102,6 @@ export default function DeclarePlan() {
                 filter_conditions: {
                     active_to_noti: true,
                     group_parent: true,
-                    status: WORK_STATUS,
                     keyword,
                 },
             },
