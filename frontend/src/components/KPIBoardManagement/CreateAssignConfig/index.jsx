@@ -341,7 +341,7 @@ export default function CreateAssignConfig() {
     // ===================== DYNAMIC HEIGHT =====================
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100,
-        pageTitleHeight: 150, // check case nếu detail thì là 190
+        pageTitleHeight: (isVersionMode && state != 'draft') ? 190 : 150, // check case nếu detail thì là 190
         searchHeight: 90,
         footerHeight: 101,
         showFooter: true,
@@ -361,6 +361,7 @@ export default function CreateAssignConfig() {
                     oldVersion={oldVersion} 
                     month={month} 
                     year={year}
+                    state={state}
                 />
 
                 {/* Nội dung chính */}
