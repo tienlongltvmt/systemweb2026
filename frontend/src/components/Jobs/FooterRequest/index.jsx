@@ -26,7 +26,7 @@ const FooterRequest = (props) => {
         {/* Checkbox + label “Lưu lại làm biểu mẫu” */}
         <FormControlLabel
           className={classes.checkedCustom}
-          label={t('luu_lai_lam_bieu_mau')}
+          label={t('luu_lam_bieu_mau')}
           control={
             <Checkbox
               icon={<img src={borderCheckBox} alt="" />}

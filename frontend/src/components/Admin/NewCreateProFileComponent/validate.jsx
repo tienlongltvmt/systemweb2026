@@ -161,9 +161,8 @@ const validate = Yup.object().shape({
 
     short_name: Yup.mixed().when('collapseNganSach', {
         is: true,
-        then: Yup.object()
-            .nullable()
-            .test('not-empty', 'nhap_noi_dung', (val) => val && Object.keys(val).length > 0),
+        then: Yup.string().required('nhap_noi_dung').trim(),
+        otherwise: Yup.string().nullable(),
     }),
 
     budget_lines: Yup.array().when('collapseNganSach', {
