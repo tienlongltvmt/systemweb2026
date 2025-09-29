@@ -4,23 +4,20 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import useStyles from './styles';
 import React, { useState, useEffect, useMemo } from 'react';
-import ButtonContainer from '@commons/Button/ButtonContainer';
-import TextFieldDatePicker from '@commons/TextFieldDatePicker';
 import { commonApi } from '@services/apis/common';
 import { getUserInfoAruze } from '@commons/storage';
 import ColumnChart from '../ColumnChart';
 import PieChart from '../PieChart';
-import BlockUrgencyStatistical from '../ComponentsStatistical/BlockUrgencyStatistical';
-import BlockStatistical from '../ComponentsStatistical/BlockStatistical';
-import BlockRatingStatistical from '../ComponentsStatistical/BlockRatingStatistical';
 import * as _ from 'lodash';
 import icons from '@assets/icon';
-import BlockSummary from '../ComponentsStatistical/BlockSummary';
 import { convertDataListDescription, formatDataValueToId } from '@constants/shared';
 import AutoSelect from '@commons/AutoSelect';
 import { RangeDateCustomize } from '@commons/RangeDateSelect';
 import { DateObject } from 'react-multi-date-picker';
 import { useTranslation } from 'react-i18next';
+import Button from '@newCommon/Button';
+import WorkSummaryCard from '../ComponentsStatistical/WorkSummaryCard';
+import { EvaluationDashboard } from '../ComponentsStatistical/Evaluation';
 
 const jobOptions = [
     {
@@ -64,6 +61,33 @@ const typeWorks = [
     },
 ];
 
+function renderStars(count, srcIcon) {
+    return Array.from({ length: count }).map((_, idx) => (
+        <img
+            key={idx}
+            src={srcIcon}
+            style={{ width: 20, height: 20 }}
+            alt={`star-${idx}`}
+        />
+    ));
+}
+
+function renderStarIcon(value) {
+    if (value >= 0 && value <= 1) {
+        return <img src={icons.Star1} style={{ width: 30, height: 30 }} alt="Star1" />;
+    } else if (value > 1 && value <= 2) {
+        return <img src={icons.Star2} style={{ width: 30, height: 30 }} alt="Star2" />;
+    } else if (value > 2 && value <= 3) {
+        return <img src={icons.Star3} style={{ width: 30, height: 30 }} alt="Star3" />;
+    } else if (value > 3 && value <= 4) {
+        return <img src={icons.Star4} style={{ width: 30, height: 30 }} alt="Star4" />;
+    } else if (value > 4 && value <= 5) {
+        return <img src={icons.Star5} style={{ width: 30, height: 30 }} alt="Star5" />;
+    }
+
+    return null;
+}
+
 const DepartmentJob = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
@@ -105,45 +129,36 @@ const DepartmentJob = (props) => {
         type: groupWork ? groupWork.key : undefined,
         task_type: typeWork ? typeWork.key : undefined,
     };
+
     const dataPieChart = useMemo(() => {
+
+        const startedOverDeadline = dashboard?.state?.started?.line?.over_deadline?.total_records || 0;
+        const doingOverDeadline = dashboard?.state?.doing?.line?.over_deadline?.total_records || 0;
+        const refuseDoneOverDeadline = dashboard?.state?.refuse_done?.line?.over_deadline?.total_records || 0;
+        const waitingDoneOverDeadline = dashboard?.state?.waiting_done?.line?.over_deadline?.total_records || 0;
+        const closedOverDeadline = dashboard?.state?.closed?.line?.over_deadline?.total_records || 0;
+
+        const totalOverDeadline = startedOverDeadline + doingOverDeadline + refuseDoneOverDeadline + waitingDoneOverDeadline + closedOverDeadline;
+
+        const startedInDeadline = dashboard?.state?.started?.line?.in_deadline?.total_records || 0;
+        const doingInDeadline = dashboard?.state?.doing?.line?.in_deadline?.total_records || 0;
+        const refuseDoneInDeadline = dashboard?.state?.refuse_done?.line?.in_deadline?.total_records || 0;
+        const waitingDoneInDeadline = dashboard?.state?.waiting_done?.line?.in_deadline?.total_records || 0;
+        const closedInDeadline = dashboard?.state?.closed?.line?.in_deadline?.total_records || 0;
+
+        const totalInDeadline = startedInDeadline + doingInDeadline + refuseDoneInDeadline + waitingDoneInDeadline + closedInDeadline;
+
         return [
             {
-                type: t('can_tiep_nhan'),
-                value: dashboard?.state?.started?.percent,
-                records: dashboard?.state?.started?.total_records || 0,
+                type: 'in_deadline',
+                value: totalInDeadline,
             },
             {
-                type: t('dang_thuc_hien'),
-                value: dashboard?.state?.doing?.percent,
-                records: dashboard?.state?.doing?.total_records || 0,
-            },
-            {
-                type: t('thuc_hien_lai'),
-                value: dashboard?.state?.refuse_done?.percent,
-                records: dashboard?.state?.refuse_done?.total_records || 0,
-            },
-            {
-                type: t('cho_xac_nhan'),
-                value: dashboard?.state?.waiting_done?.percent,
-                records: dashboard?.state?.waiting_done?.total_records || 0,
-            },
-            {
-                type: t('hoan_thanh'),
-                value: dashboard?.state?.closed?.percent,
-                records: dashboard?.state?.closed?.total_records || 0,
-            },
-            {
-                type: t('huy'),
-                value: dashboard?.state?.flag_cancel?.percent,
-                records: dashboard?.state?.flag_cancel?.total_records || 0,
-            },
-            {
-                type: t('tu_choi'),
-                value: dashboard?.state?.flag_reject?.percent,
-                records: dashboard?.state?.flag_reject?.total_records || 0,
+                type: 'over_deadline',
+                value: totalOverDeadline,
             },
         ];
-    }, [dashboard, t]);
+    }, [dashboard]);
 
     const dataColums = useMemo(() => {
         const tmp = [];
@@ -300,6 +315,60 @@ const DepartmentJob = (props) => {
         setUnit(value);
     };
 
+    const statusList = [
+        { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE' },
+        { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0' },
+        { label: 'Đang thực hiện', value: dashboard?.state?.doing?.total_records || 0, color: '#006FEE' },
+        { label: 'Thực hiện lại', value: dashboard?.state?.refuse_done?.total_records || 0, color: '#005FAF' },
+        { label: 'Hoàn thành', value: dashboard?.state?.closed?.total_records || 0, color: '#00CD66' },
+        { label: 'Huỷ', value: dashboard?.state?.flag_cancel?.total_records || 0, color: '#EE0000' },
+        { label: 'Từ chối', value: dashboard?.state?.flag_reject?.total_records || 0, color: '#A60000' },
+    ];
+
+    const evaluationData  = [
+        {
+            title: 'Chất lượng công việc TB',
+            icon: <img src={icons.starPrimaryChecked} style={{ width: 30, height: 30 }} alt="starPrimaryChecked"/>,
+            score: dashboard?.rating?.aver_rating_quality_score?.toFixed(1) || 0,
+            items: (dashboard?.rating_detail?.quality || []).map(item => ({
+                label: '',
+                value: item.count,
+                icon: renderStars(item.scores, icons.starPrimaryUnChecked),
+            })),
+        },
+        {
+            title: 'Thái độ công việc',
+            icon: renderStarIcon(dashboard?.rating?.aver_rating_attitude_score?.toFixed(1) || 0),
+            score: dashboard?.rating?.aver_rating_attitude_score?.toFixed(1) || 0,
+            items: (dashboard?.rating_detail?.attitude || []).map(item => {
+                let label = '';
+                switch (item.scores) {
+                    case 1: label = 'Rất không hài lòng'; break;
+                    case 2: label = 'Không hài lòng'; break;
+                    case 3: label = 'Bình thường'; break;
+                    case 4: label = 'Hài lòng'; break;
+                    case 5: label = 'Rất hài lòng'; break;
+                    default: break;
+                }
+                return {
+                    label,
+                    value: item.count,
+                    icon: <img src={icons[`Star${item.scores}`]} style={{ width: 20, height: 20 }} alt={`Star${item.scores}`} />,
+                };
+            }),
+        },
+        {
+            title: 'Tiến độ công việc',
+            icon: <img src={icons.starYellow} style={{ width: 30, height: 30 }} alt="starYellow"/>,
+            score: dashboard?.rating?.aver_rating_progress_score?.toFixed(1) || 0,
+            items: (dashboard?.rating_detail?.progress || []).map(item => ({
+                label: '',
+                value: item.count,
+                icon: renderStars(item.scores, icons.starYellow),
+            })),
+        },
+    ];
+
     return isLoading ? (
         <div
             style={{
@@ -313,352 +382,139 @@ const DepartmentJob = (props) => {
             <CircularProgress />
         </div>
     ) : (
-        <Box
-            px={3}
-            pt={1}
-            overflow="auto"
-            height="calc(100vh - 39px - 65px)"
-            sx={{ pb: { xs: 10, md: 3 } }}
-        >
+        <Box style={{marginTop: 24}}>
             {/* Filter */}
-            <Grid container spacing={2}>
-                <Grid item>
-                    <Box width={220}>
-                        <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                            {t('thoi_gian')}
-                        </Typography>
-                        <RangeDateCustomize
-                            value={deadline}
-                            onChange={setDeadline}
-                            placeHolder={t('chon_deadline')}
-                        />
-                    </Box>
-                    {/* <Box width={190}>
-                            <SelectFieldSearch
-                                isClearable={false}
-                                label="Deadline"
-                                placeholder="Chọn deadline yêu cầu"
-                                control={control}
-                                name="deadline_date"
-                                error=''
-                                value={deadline}
-                                setValue={setDeadLine}
-                                dataOption={deadlineOptions}
-                            />
-                        </Box> */}
-                </Grid>
-                <Grid item>
-                    <Box width={220}>
-                        <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                            <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                                {t('don_vi_thuc_hien')}
-                            </Typography>
-                            <AutoSelect
-                                dataOption={isSearching ? units : defaultUnits}
-                                listSelected={unit}
-                                setListSelected={(value, item) => handleSetDepartment(value, item)}
-                                placeholder={t('tat_ca')}
-                                handleChangeSearch={_.debounce(onChangeSearch, 1000)}
-                            />
-                        </div>
-                        {/* <SelectFieldSearch
-                                isMulti
-                                name='unit'
-                                error=''
-                                control={control}
-                                label='Đơn vị thực hiện'
-                                placeholder='Tất cả'
-                                value={unit}
-                                setValue={setUnit}
-                                dataOption={units}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                            /> */}
-                    </Box>
-                </Grid>
-                <Grid item>
-                    <Box width={190}>
-                        <SelectFieldSearch
-                            label={t('nhom_cong_viec')}
-                            placeholder={t('chon_nhom_cong_viec')}
-                            control={control}
-                            name="group_work"
-                            error=""
-                            value={groupWork}
-                            setValue={setGroupWork}
-                            dataOption={jobOptions}
-                        />
-                    </Box>
-                </Grid>
-                <Grid item>
-                    <Box width={190}>
-                        <SelectFieldSearch
-                            label={t('loai_cong_viec')}
-                            placeholder={t('chon_loai_cong_viec')}
-                            control={control}
-                            name="type_work"
-                            error=""
-                            value={typeWork}
-                            setValue={setTypeWork}
-                            dataOption={typeWorks}
-                        />
-                    </Box>
-                </Grid>
-                {/* <Grid item>
-                        <Box width={300}>
-                            <SelectFieldSearch
-                                name='project'
-                                error=''
-                                control={control}
-                                label='Dự án'
-                                placeholder='Chọn dự án'
-                                value={project}
-                                setValue={setProject}
-                                dataOption={projectData}
-                            />
-                        </Box>
-                    </Grid> */}
-                <Grid item>
-                    <Box style={{ paddingTop: '20px' }}>
-                        <ButtonContainer
-                            onClick={handSearch}
-                            style={{
-                                backgroundColor: 'rgb(247, 194, 69)',
-                                width: 120,
-                                color: 'rgb(255, 255, 255)',
-                                fontWeight: 500,
-                                fontSize: '14px',
-                            }}
-                            title={t('xem_bao_cao')}
-                        ></ButtonContainer>
-                    </Box>
-                </Grid>
-            </Grid>
-            {/* Số lượng công việc theo chu kỳ */}
-            <Box pt={2} style={{ display: 'flex', gap: 16 }} className={classes.BoxState}>
-                <Box
-                    style={{
-                        flex: '1 1 60%',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <BlockSummary
-                        number={dashboard?.total_records?.total_records}
-                        ids={dashboard?.total_records?.ids}
-                    />
-                    <Box style={{ display: 'flex', gap: 16 }} className={classes.boxStarted}>
-                        <Box style={{ flex: '1 1 33.333%' }}>
-                            <BlockUrgencyStatistical
-                                idsState={dashboard?.state?.started?.ids}
-                                idsImportant={dashboard?.state?.started?.line?.normal?.ids}
-                                idsUrgency={dashboard?.state?.started?.line?.urgent?.ids}
-                                numberState={dashboard?.state?.started?.total_records || 0}
-                                numberImportant={
-                                    dashboard?.state?.started?.line?.normal?.total_records || 0
-                                }
-                                numberUrgency={
-                                    dashboard?.state?.started?.line?.urgent?.total_records || 0
-                                }
-                                idsOverDeadLine={
-                                    dashboard?.state?.started?.line?.over_deadline?.ids
-                                }
-                                numberOverDeadLine={
-                                    dashboard?.state?.started?.line?.over_deadline?.total_records ||
-                                    0
-                                }
-                                idsInDeadline={dashboard?.state?.started?.line?.in_deadline?.ids}
-                                numberInDeadline={
-                                    dashboard?.state?.started?.line?.in_deadline?.total_records || 0
-                                }
-                                state={t('can_tiep_nhan')}
-                                codeSvg="started_summary"
-                            />
-                        </Box>
-                        <Box style={{ flex: '1 1 33.333%' }}>
-                            <BlockUrgencyStatistical
-                                idsState={dashboard?.state?.doing?.ids}
-                                idsImportant={dashboard?.state?.doing?.line?.normal?.ids}
-                                idsUrgency={dashboard?.state?.doing?.line?.urgent?.ids}
-                                numberState={dashboard?.state?.doing?.total_records || 0}
-                                numberImportant={
-                                    dashboard?.state?.doing?.line?.normal?.total_records || 0
-                                }
-                                numberUrgency={
-                                    dashboard?.state?.doing?.line?.urgent?.total_records || 0
-                                }
-                                idsOverDeadLine={dashboard?.state?.doing?.line?.over_deadline?.ids}
-                                numberOverDeadLine={
-                                    dashboard?.state?.doing?.line?.over_deadline?.total_records || 0
-                                }
-                                idsInDeadline={dashboard?.state?.doing?.line?.in_deadline?.ids}
-                                numberInDeadline={
-                                    dashboard?.state?.doing?.line?.in_deadline?.total_records || 0
-                                }
-                                state={t('dang_thuc_hien')}
-                                codeSvg="doing_summary"
-                            />
-                        </Box>
-                        <Box style={{ flex: '1 1 33.333%' }}>
-                            <BlockUrgencyStatistical
-                                idsState={dashboard?.state?.refuse_done?.ids}
-                                idsImportant={dashboard?.state?.refuse_done?.line?.normal?.ids}
-                                idsUrgency={dashboard?.state?.refuse_done?.line?.urgent?.ids}
-                                numberState={dashboard?.state?.refuse_done?.total_records || 0}
-                                numberImportant={
-                                    dashboard?.state?.refuse_done?.line?.normal?.total_records || 0
-                                }
-                                numberUrgency={
-                                    dashboard?.state?.refuse_done?.line?.urgent?.total_records || 0
-                                }
-                                idsOverDeadLine={
-                                    dashboard?.state?.refuse_done?.line?.over_deadline?.ids
-                                }
-                                numberOverDeadLine={
-                                    dashboard?.state?.refuse_done?.line?.over_deadline
-                                        ?.total_records || 0
-                                }
-                                idsInDeadline={
-                                    dashboard?.state?.refuse_done?.line?.in_deadline?.ids
-                                }
-                                numberInDeadline={
-                                    dashboard?.state?.refuse_done?.line?.in_deadline
-                                        ?.total_records || 0
-                                }
-                                state={t('thuc_hien_lai')}
-                                codeSvg="refuse_done_summary"
-                            />
-                        </Box>
-                    </Box>
-                </Box>
-
-                <Box style={{ flex: '1 1 20%', display: 'flex', flexDirection: 'column' }}>
-                    <Box marginBottom={1}>
-                        <BlockStatistical
-                            ids={dashboard?.state?.waiting_done?.ids}
-                            number={dashboard?.state?.waiting_done?.total_records || 0}
-                            state={t('cho_xac_nhan')}
-                            codeSvg="waiting_done_summary"
-                            isShowStatusOver={true}
-                            idsOverDeadLine={
-                                dashboard?.state?.waiting_done?.line?.over_deadline?.ids
-                            }
-                            numberOverDeadLine={
-                                dashboard?.state?.waiting_done?.line?.over_deadline
-                                    ?.total_records || 0
-                            }
-                            idsInDeadline={dashboard?.state?.waiting_done?.line?.in_deadline?.ids}
-                            numberInDeadline={
-                                dashboard?.state?.waiting_done?.line?.in_deadline?.total_records ||
-                                0
-                            }
-                        />
-                    </Box>
-                    <BlockStatistical
-                        ids={dashboard?.state?.flag_cancel?.ids}
-                        number={dashboard?.state?.flag_cancel?.total_records || 0}
-                        state={t('huy')}
-                        codeSvg="flag_cancel_summary"
-                    />
-                </Box>
-                <Box style={{ flex: '1 1 20%', display: 'flex', flexDirection: 'column' }}>
-                    <Box marginBottom={1}>
-                        <BlockStatistical
-                            ids={dashboard?.state?.closed?.ids}
-                            number={dashboard?.state?.closed?.total_records || 0}
-                            state={t('hoan_thanh')}
-                            codeSvg="closed_summary"
-                            isShowStatusOver={true}
-                            idsOverDeadLine={dashboard?.state?.closed?.line?.over_deadline?.ids}
-                            numberOverDeadLine={
-                                dashboard?.state?.closed?.line?.over_deadline?.total_records || 0
-                            }
-                            idsInDeadline={dashboard?.state?.closed?.line?.in_deadline?.ids}
-                            numberInDeadline={
-                                dashboard?.state?.closed?.line?.in_deadline?.total_records || 0
-                            }
-                        />
-                    </Box>
-                    <BlockStatistical
-                        ids={dashboard?.state?.flag_reject?.ids}
-                        number={dashboard?.state?.flag_reject?.total_records || 0}
-                        state={t('tu_choi')}
-                        codeSvg="flag_reject_summary"
-                    />
-                </Box>
-            </Box>
-
-            {/* Tỉ lệ công việc theo trạn thái */}
-
-            <Grid container style={{ marginTop: 16 }}>
-                <Grid item md={8} xs={12} style={{ height: '100%' }}>
-                    <Box
-                        height="100%"
-                        style={{ backgroundColor: '#FFFFFF', borderRadius: 10 }}
-                        mb={3}
-                        p={2}
-                    >
-                        <Typography style={{ fontWeight: 700, fontSize: 16 }}>
-                            {t('ty_le_cong_viec_theo_trang_thai')}
-                        </Typography>
-                        <Box height="100%" pb={2} className={classes.PieChart}>
-                            <PieChart data={dataPieChart}></PieChart>
-                        </Box>
-                    </Box>
-                </Grid>
-                <Grid item md={4} xs={12} style={{ height: '100%', marginBottom: 16 }}>
-                    {/* <Box style={{ backgroundColor: '#FFFFFF', borderRadius: 10, height: '30vh' }} mb={3} p={2}> */}
-                    <Box
-                        style={{ display: 'flex', flexDirection: 'column' }}
-                        className={classes.boxScore}
-                    >
-                        <Box mb={2} width="100%" height="33.3333%">
-                            <BlockRatingStatistical
-                                numberRating={dashboard?.rating?.aver_rating_quality_score?.toFixed(
-                                    1
-                                )}
-                                title={t('chat_luong_cong_viec')}
-                                value={+dashboard?.rating?.aver_rating_quality_score?.toFixed(1)}
-                                state={t('cho_xac_nhan')}
-                            />
-                        </Box>
-                        <Box mb={2} width="100%" height="33.3333%">
-                            <BlockRatingStatistical
-                                numberRating={dashboard?.rating?.aver_rating_attitude_score?.toFixed(
-                                    1
-                                )}
-                                title={t('thai_do_nhan_su')}
-                                value={+dashboard?.rating?.aver_rating_attitude_score?.toFixed(1)}
-                                state={t('cho_xac_nhan')}
-                            />
-                        </Box>
-                        <Box mb={2} width="100%" height="33.3333%">
-                            <BlockRatingStatistical
-                                numberRating={dashboard?.rating?.aver_rating_progress_score?.toFixed(
-                                    1
-                                )}
-                                title={t('tien_do_cong_viec')}
-                                value={+dashboard?.rating?.aver_rating_progress_score?.toFixed(1)}
-                                state={t('cho_xac_nhan')}
-                            />
-                        </Box>
-                    </Box>
-                    {/* </Box> */}
-                </Grid>
-            </Grid>
-
-            <Box
-                style={{ backgroundColor: '#FFFFFF', borderRadius: 10, height: '300px' }}
-                my={2}
-                p={2}
+            <Grid container spacing={2}
+                  style={{
+                      marginBottom: 24,
+                      backgroundColor: '#fff',
+                      borderRadius: 20,
+                      padding: '12px 20px',
+                  }}
             >
-                <Typography style={{ fontWeight: 700, fontSize: 16 }}>
-                    {t('so_luong_cong_viec_theo_nhan_viên')}
-                </Typography>
-                <Box height="95%" pt={2}>
-                    <ColumnChart data={dataColums}></ColumnChart>
-                </Box>
-            </Box>
+                <Grid item xs={12} sm={12} md={12} lg={10}>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <SelectFieldSearch
+                                    label={t('loai_cong_viec')}
+                                    placeholder={t('chon_loai_cong_viec')}
+                                    control={control}
+                                    name="type_work"
+                                    error=""
+                                    value={typeWork}
+                                    setValue={setTypeWork}
+                                    dataOption={typeWorks}
+                                    labelMarginBottom={12}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                                    {t('thoi_gian')}
+                                </Typography>
+                                <RangeDateCustomize
+                                    value={deadline}
+                                    onChange={setDeadline}
+                                    placeHolder={t('chon_deadline')}
+                                />
+                            </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                                    <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                                        {t('don_vi_thuc_hien')}
+                                    </Typography>
+                                    <AutoSelect
+                                        dataOption={isSearching ? units : defaultUnits}
+                                        listSelected={unit}
+                                        setListSelected={(value, item) => handleSetDepartment(value, item)}
+                                        placeholder={t('tat_ca')}
+                                        handleChangeSearch={_.debounce(onChangeSearch, 1000)}
+                                    />
+                                </div>
+                            </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box >
+                                <SelectFieldSearch
+                                    label={t('nhom_cong_viec')}
+                                    placeholder={t('chon_nhom_cong_viec')}
+                                    control={control}
+                                    name="group_work"
+                                    error=""
+                                    value={groupWork}
+                                    setValue={setGroupWork}
+                                    dataOption={jobOptions}
+                                    labelMarginBottom={12}
+                                />
+                            </Box>
+                        </Grid>
+                    </Grid>
+                </Grid>
+
+                <Grid item xs={12} sm={12} md={12} lg={2}>
+                    <Box>
+                        <Typography style={{ marginBottom: 12 }}>&nbsp;</Typography>
+                        <Button
+                            size='small'
+                            width={150}
+                            height={40}
+                            backgroundColor={'#669FCF'}
+                            onClick={handSearch}
+                        >
+                            <p className={classes.textButton}>Xem báo cáo</p>
+                        </Button>
+                    </Box>
+
+                </Grid>
+            </Grid>
+
+            {/* Tổng công việc và trạng thái từng phần */}
+            <WorkSummaryCard
+                total={dashboard?.total_records?.total_records}
+                statusList={statusList}
+            />
+
+            {/* Số lượng công việc theo nhân viên, công việc hoàn thành */}
+            <Grid container spacing={3} className={classes.gridContainer}>
+                <Grid item xs={12} sm={12} md={12} lg={9}>
+                    <Box className={classes.gridItem}>
+                        <Box display="flex" justifyContent="space-between">
+                            <Typography style={{ fontWeight: 600, fontSize: 18, color: '#000000' }}>
+                                {'Số lượng công việc theo nhân viên'}
+                            </Typography>
+                        </Box>
+
+                        <Box height="95%" pt={2}>
+                            <ColumnChart data={dataColums}></ColumnChart>
+                        </Box>
+                    </Box>
+                </Grid>
+
+                <Grid item xs={12} sm={12} md={12} lg={3}>
+                    <Box className={classes.gridItem}>
+                        <Box display="flex" justifyContent="center" flexDirection='column'>
+                            <Typography style={{ fontWeight: 600, fontSize: 18, color: '#000000', textAlign: 'center' }}>
+                                {'Công việc đã hoàn thành'}
+                            </Typography>
+
+                            <Box height={50}></Box>
+                            <Box className={classes.PieChart}>
+                                <PieChart data={dataPieChart}></PieChart>
+                            </Box>
+                        </Box>
+                    </Box>
+                </Grid>
+            </Grid>
+
+            {/* Chất lượng công việc, thái độ công việc, tiến độ công việc */}
+            <EvaluationDashboard data={evaluationData} />
         </Box>
     );
 };

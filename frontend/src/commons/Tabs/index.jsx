@@ -10,15 +10,15 @@ const useStyles = makeStyles((theme) => ({
         width: 360,
     },
     TabsStyles: {
-        height: 39,
+        height: 41,
         width: 'auto',
         padding: 0,
-        color: '#7E7E7E',
+        color: '#677383',
         fontWeight: 600,
         borderBottom: '1px solid #F5F5F5',
         '& .MuiTabs-indicator': {
             height: 2,
-            backgroundColor: '#007FFF',
+            backgroundColor: '#005FAF',
         },
         '& .MuiTab-wrapper': {
             fontWeight: 600,
@@ -26,14 +26,22 @@ const useStyles = makeStyles((theme) => ({
             lineHeight: '140%',
             letterSpacing: '0px'
         },
-        '& .MuiTab-textColorInherit.Mui-selected': {
-            color: colors.systemBlack,
-            backgroundColor: colors.white,
-            borderBottom: `4px solid ${colors.brandSecondC1000}`,
-        },
         '& .MuiTab-root': {
+            position: 'relative',
             minWidth: 'unset',
-            margin: '0 20px'
+            margin: '0 20px',
+            '&.Mui-selected': {
+                color: '#151515',
+                backgroundColor: '#F8F8F8',
+                '&::after': {
+                    content: '""',
+                    position: 'absolute',
+                    bottom: 0,
+                    left: '25%',
+                    width: '50%',
+                    borderBottom: '3px solid #005FAF',
+                },
+            },
         },
         '& .MuiTab-root::first-child': {
             marginLeft: 0

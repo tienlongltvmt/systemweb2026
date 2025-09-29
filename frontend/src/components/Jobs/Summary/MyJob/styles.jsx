@@ -28,4 +28,18 @@ export default makeStyles((theme) => ({
             flexDirection:'column'
         }
     },
+    gridContainer:{
+        marginBottom: 24
+    },
+    gridItem: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        padding: 20,
+        height: 476,
+    },
+    textButton: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: 500,
+    },
 }));

@@ -394,6 +394,11 @@ import ExportExcelV2 from '@assets/icon/ExportExcelV2.svg';
 import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
 import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
 
+import starYellow from '@assets/icon/starYellow.svg';
+import closeCirclePrimary from '@assets/icon/closeCirclePrimary.svg';
+import checkedCirclePrimary from '@assets/icon/checkedCirclePrimary.svg';
+import smileCircle from '@assets/icon/smileCircle.svg';
+
 const icons = {
   iconChangePassword,
   printerMinimalistic,
@@ -781,6 +786,10 @@ const icons = {
   shieldRed,
   arrowDropUpIcon,
   arrowDropDownIcon,
+  starYellow,
+  closeCirclePrimary,
+  checkedCirclePrimary,
+  smileCircle,
 };
 
 export default icons;

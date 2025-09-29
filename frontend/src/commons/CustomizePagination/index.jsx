@@ -4,6 +4,7 @@ import useStyles from './styles';
 import Select from '@newCommon/Select';
 import { useTranslation } from 'react-i18next';
 import icons from '@assets/icon';
+import clsx from 'clsx';
 const CustomizePagination = (props) => {
     const {
         limit = 20,
@@ -24,6 +25,7 @@ const CustomizePagination = (props) => {
             value: 100,
         }],
         onChange,
+        classCustomRoot,
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -60,7 +62,7 @@ const CustomizePagination = (props) => {
 
     return (
         <>
-            <Box px={2} className={classes.root}>
+            <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
                 <div
                     style={{
                         display: 'flex',
