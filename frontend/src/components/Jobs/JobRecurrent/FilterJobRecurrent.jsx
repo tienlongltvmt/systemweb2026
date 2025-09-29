@@ -35,7 +35,7 @@ const FilterJobRecurrent = props => {
         resolver: yupResolver({}),
     });
     const [contentSearch, setContentSearch] = useState('');
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     //fitler
     const [workType, setWorkType] = useState('');
     const [createDate, setCreateDate] = useState([]);
@@ -157,18 +157,18 @@ const FilterJobRecurrent = props => {
                     return temp;
                 });
                 setUsersData(lstUsers);
-                
+
                 // Auto-select if only 1 result found
                 if (lstUsers.length === 1) {
                     setimplement(lstUsers[0]);
                 }
             })
-            .catch(err => {
-                console.error(err);
-            })
-            .finally(() => {
-                setIsSearching(false);
-            });
+                .catch(err => {
+                    console.error(err);
+                })
+                .finally(() => {
+                    setIsSearching(false);
+                });
         }
         if (fieldName === 'createUser' && !_.isEmpty(String(inputValue))) {
             setIsSearching(true);
@@ -194,18 +194,18 @@ const FilterJobRecurrent = props => {
                     return temp;
                 });
                 setCreateUsersData(lstUsers);
-                
+
                 // Auto-select if only 1 result found
                 if (lstUsers.length === 1) {
                     setCreateUser(lstUsers[0]);
                 }
             })
-            .catch(err => {
-                console.error(err);
-            })
-            .finally(() => {
-                setIsSearching(false);
-            });
+                .catch(err => {
+                    console.error(err);
+                })
+                .finally(() => {
+                    setIsSearching(false);
+                });
         }
         if (fieldName === 'departmentImplement' && !_.isEmpty(String(inputValue))) {
             setIsSearching(true);
@@ -224,9 +224,9 @@ const FilterJobRecurrent = props => {
             }).catch(err => {
                 console.error(err)
             })
-            .finally(() => {
-                setIsSearching(false)
-            })
+                .finally(() => {
+                    setIsSearching(false)
+                })
         }
         if ((fieldName === 'department' || fieldName === 'departmentImplement') && !_.isEmpty(String(inputValue))) {
             setIsSearching(true);
@@ -300,7 +300,7 @@ const FilterJobRecurrent = props => {
         window.addEventListener('resize', handleResize);
         return () => window.removeEventListener('resize', handleResize);
     }, [open]);
-    
+
 
     const handleClose = () => {
         setAnchorEl(null);
@@ -315,11 +315,11 @@ const FilterJobRecurrent = props => {
         setEffectiveDate([]);
         setimplement('');
         setCreateUser([]);
-        
+
         // Reset users data to original list
         setUsersData(createUsersData);
         setCreateUsersData(createUsersData);
-        
+
         // Reset departments data
         setDepartmentsSearch([]);
 
@@ -342,46 +342,45 @@ const FilterJobRecurrent = props => {
         if (Array.isArray(createUser) ? createUser.length > 0 : !!createUser) total += 1;
         return total;
     }, [contentSearch, workType, criticalLevel, createDate, effectiveDate, departmentImplement, implement, createUser]);
-    
 
-    console.log('implement, ', implement);
+    const handleClickApply = () => {
 
-    const handleClickApply = ()=>{
-            const condition = {
-                keyword: contentSearch,
-                default_impact: criticalLevel ? criticalLevel.key : undefined,
-                from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
-                to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
-                // effective date range for recurrent jobs
-                effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
-                effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
-                // department_id: department ? department.id : undefined,
-                user_id: implement ? implement.id : undefined,
-                create_uid: createUser ? createUser.id : undefined,
-                assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
-                    ? departmentImplement.map(d => d.id)
-                    : undefined,
-                value: {
-                    type_menu: workType ? workType.id : undefined,
-                    filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
-                    // filter_processing_department_id: department ? department.id : undefined,
-                },
-                category_id: workType ? workType.id : undefined,
-            }
-            handSearch(condition);
-            handleClose();
+        const params = {
+            keyword: contentSearch,
+            default_impact: criticalLevel ? criticalLevel.key : undefined,
+            from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
+            to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
+            // effective date range for recurrent jobs
+            effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
+            effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
+            // department_id: department ? department.id : undefined,
+            user_id: implement?.length > 0 ? implement?.map(item => item.id) : undefined,
+            create_uid: createUser?.length ? createUser?.map(item => item.id) : undefined,
+            assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
+                ? departmentImplement.map(d => d.id)
+                : undefined,
+            value: {
+                type_menu: workType ? workType.id : undefined,
+                filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
+                // filter_processing_department_id: department ? department.id : undefined,
+            },
+            category_id: workType ? workType?.id : undefined,
+        }
+        handSearch(params);
+        handleClose();
     }
 
     const Options = props => {
-        
+
         return (
-            <Box sx={{ width: '100%'}}>
-                <Box display={'flex'} alignItems={'start'} style={{gap: '16px'}}>
+            <Box sx={{ width: '100%' }}>
+                <Box display={'flex'} alignItems={'start'} style={{ gap: '16px' }}>
                     <Box flex={1}>
-                        <SelectFieldSearch 
+                        <SelectFieldSearch
                             name='implement'
                             error=''
                             control={control}
+                            isMulti
                             label={t('nguoi_thuc_hien')}
                             placeholder={t('tat_ca')}
                             value={implement}
@@ -396,6 +395,7 @@ const FilterJobRecurrent = props => {
                             name='createUser'
                             error=''
                             control={control}
+                            isMulti
                             label={t('nguoi_tao')}
                             placeholder={t('tat_ca')}
                             value={createUser}
@@ -430,21 +430,21 @@ const FilterJobRecurrent = props => {
                     </Box>
                 </Box>
 
-                <Box display={'flex'} alignItems={'start'} justifyContent={'center'} style={{marginTop: '28px', gap: '16px'}}>
+                <Box display={'flex'} alignItems={'start'} justifyContent={'center'} style={{ marginTop: '28px', gap: '16px' }}>
                     <Button size='small' variant='outline' width={105}
-                            onClick={resetFilters}
+                        onClick={resetFilters}
                     >
                         <p className={classes.textSearchButton}>Làm mới</p>
                     </Button>
-                    
-                     <Button
-                         size='small'
-                         width={105}
-                         backgroundColor={'#669FCF'}
-                         onClick={handleClickApply}
-                     >
-                         <p className={classes.textSearchButton}>Áp dụng</p>
-                     </Button>
+
+                    <Button
+                        size='small'
+                        width={105}
+                        backgroundColor={'#669FCF'}
+                        onClick={handleClickApply}
+                    >
+                        <p className={classes.textSearchButton}>Áp dụng</p>
+                    </Button>
                 </Box>
             </Box>
         )
@@ -465,7 +465,7 @@ const FilterJobRecurrent = props => {
                             value={contentSearch}
                             setValue={setContentSearch}
                             dataOption={[]}
-                            handleSearch={handSearch}
+                            // handleSearch={handSearch}
                             labelMarginBottom={12}
                         />
                     </Box>
@@ -518,27 +518,27 @@ const FilterJobRecurrent = props => {
 
                 <Box width={165} className={classes.actions}>
                     <Box display='flex'>
-                        <ButtonIcon 
-                            iconSvg={icons.iconFilterHl} 
-                            onClick={handleClick} 
+                        <ButtonIcon
+                            iconSvg={icons.iconFilterHl}
+                            onClick={handleClick}
                             titleTooltip='Bộ lọc nâng cao'
                             buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
                             iconStyles={{ width: 20, height: 20 }}
                             total={activeFiltersTotal}
                         ></ButtonIcon>
                     </Box>
-                    
+
 
                     <Box flex={1}>
                         <ButtonContainer
-                            onClick={handSearch}
-                            styleTitle={{fontWeight: 500, fontSize: '14px', color: '#fff'}}
-                            style={{ backgroundColor: '#669FCF',  borderRadius: '50px', padding: '9.5px 24px', height: 'auto', width: '100%' }}
+                            onClick={handleClickApply}
+                            styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                            style={{ backgroundColor: '#669FCF', borderRadius: '50px', padding: '9.5px 24px', height: 'auto', width: '100%' }}
                             title={t('tim_kiem')}></ButtonContainer>
                     </Box>
                 </Box>
             </Grid>
-            
+
             <Popover
                 id={id}
                 open={open}

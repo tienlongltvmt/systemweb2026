@@ -21,7 +21,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 
 const JobRecurrent = props => {
     const history = useHistory();
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const [loading, setLoading] = useState(false);
@@ -46,8 +46,7 @@ const JobRecurrent = props => {
     const [total, setTotal] = React.useState(0);
     ///////////////Filter//////////////////////////////////////////
     const handSearch = (condition) => {
-        console.log('condition, ', condition);
-        setFilterCondition({...filterCondition, ...condition });
+        setFilterCondition({ ...filterCondition, ...condition });
         setLoading(true)
         const param = {
             login: userInfo?.login,
@@ -146,10 +145,10 @@ const JobRecurrent = props => {
     }, [limit, page, orderBy, order])
     /////////////////////////////////////////////////////////////////////
     useEffect(() => {
-        if(!defaultColumnChecked[property]){
+        if (!defaultColumnChecked[property]) {
             handleSetListColumnChecked(colIds);
         }
-    },[])
+    }, [])
     return (
         <>
             <PageComponent
@@ -199,7 +198,7 @@ const JobRecurrent = props => {
                     checkboxHeaderStyle={{ padding: '8px 4px' }}
                 />
             </PageComponent>
-            
+
         </>
     )
 }
