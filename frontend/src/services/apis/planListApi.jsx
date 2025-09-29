@@ -9,6 +9,12 @@ import {
     API_ADD_PLAN,
     API_TREE_LIST_PLAN,
     API_CLONE_PLAN,
+    API_GET_KPI_LIST_PLAN,
+    API_KPI_FOLLOW_PLAN,
+    API_GET_WORK_LIST,
+    API_UPDATE_REQUEST,
+    API_DELETE_JOBS,
+    API_CREATE_REQUEST,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -50,4 +56,34 @@ export const treeListPlanApi = (data) => {
 //clone plan
 export const clonePlanApi = (data) => {
     return axiosBodyToAPI('POST', API_CLONE_PLAN, data);
+};
+
+//kpi plan
+export const getKpiListPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_KPI_LIST_PLAN, data);
+};
+
+//kpi follow
+export const getKpiFollowApi = (data) => {
+    return axiosBodyToAPI('POST', API_KPI_FOLLOW_PLAN, data);
+};
+
+//GET WORK
+export const getWorkListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_WORK_LIST, data);
+};
+
+//update request
+export const updateRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_REQUEST, data);
+};
+
+//delete Jobs
+export const deleteJobsApi = (data) => {
+    return axiosBodyToAPI('POST', API_DELETE_JOBS, data);
+};
+
+//delete Jobs
+export const createRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_REQUEST, data);
 };

@@ -147,6 +147,8 @@ function NewCreateProFile(props) {
     const history = useHistory();
     const location = useLocation();
     const { state } = location;
+    console.log('khanh, ', state);
+
     const { id } = useParams();
     const { ButtonOutLine, ButtonAccept, ButtonReject } = GroupButton;
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
@@ -1437,23 +1439,22 @@ function NewCreateProFile(props) {
                                             letterSpacing: '0px',
                                             color: '#151515',
                                             marginTop: '40px',
-                                            marginBottom: '-24px'
+                                            marginBottom: '-24px',
                                         }}
                                     >
-                                    <OtherInformation
-                                        id={id}
-                                        isDisabled={isDisabled}
-                                        control={control}
-                                        errors={errors}
-                                        setValue={setValue}
-                                        getValues={getValues}
-                                        watch={watch}
-                                        register={register}
-                                        handleChangeFilterProfile={handleChangeFilterProfile}
-                                    />
+                                        <OtherInformation
+                                            id={id}
+                                            isDisabled={isDisabled}
+                                            control={control}
+                                            errors={errors}
+                                            setValue={setValue}
+                                            getValues={getValues}
+                                            watch={watch}
+                                            register={register}
+                                            handleChangeFilterProfile={handleChangeFilterProfile}
+                                        />
                                     </CollapseTaskComponent>
                                 )}
-                                
 
                                 {id && processWork && processWork.last_approval_request && (
                                     <div style={{ padding: '16px 0' }}>
@@ -1478,7 +1479,6 @@ function NewCreateProFile(props) {
                                     padding: 0,
                                     marginTop: 40,
                                     paddingTop: 0,
-
                                 }}
                             >
                                 <ListInfo
