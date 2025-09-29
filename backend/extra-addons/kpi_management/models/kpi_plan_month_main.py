@@ -260,7 +260,7 @@ class KpiPlanMonthMain(models.Model):
 
     # danh sách kế hoạch
     def get_list(self, filter_conditions, limit=20, page=1,
-                 sort='version ASC'):
+                 sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         year = filter_conditions.get('year', False)
@@ -558,6 +558,8 @@ class KpiPlanMonthMain(models.Model):
         return {
             'id': self.id or 0,
             'version': self.version or '',
+            'year': self.kpi_objective_month_main_id.kpi_objective_year_main_id.year or 0,
+            'month': self.kpi_objective_month_main_id.month or '',
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',

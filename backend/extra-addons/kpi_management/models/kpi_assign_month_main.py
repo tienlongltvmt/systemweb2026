@@ -147,6 +147,7 @@ class KPIAssignMonthMain(models.Model):
         month = self.kpi_plan_id.kpi_objective_month_main_id.month
         assign_vals = {
             'kpi_plan_id': self.kpi_plan_id.id,
+            'old_version_id': self.id,
             'assign_target': self.assign_target,
             'version': self._generate_assign_code(department_id, year,
                                                   str(month),
@@ -534,7 +535,7 @@ class KPIAssignMonthMain(models.Model):
 
     # danh sách bảng giao
     def get_list(self, filter_conditions, limit=20, page=1,
-                 sort='version ASC'):
+                 sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         year = filter_conditions.get('year', False)
