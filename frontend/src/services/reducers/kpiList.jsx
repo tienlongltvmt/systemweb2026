@@ -157,7 +157,6 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: true,
                 },
             };
         }
@@ -237,7 +236,6 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: true,
                 },
             };
         }
