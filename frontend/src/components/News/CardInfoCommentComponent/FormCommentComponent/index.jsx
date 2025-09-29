@@ -30,7 +30,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
     const { t } = useTranslation();
     const userInfo = getUserInfoAruze();
     const dataUserInfo = getUserProfileLogin();
-    const [isInputCmt, setInputCmt] = useState(false);
+    const [inputCmt, setInputCmt] = useState('');
     const domComment = document.getElementById(`timeline-${idFocus}`);
     const inputRef = useRef();
     const onSubmit = (values) => {
@@ -153,7 +153,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
 
     const handleChangeInput = (e) => {
         setValue('name', e.target.value);
-        setInputCmt(true);
+        setInputCmt(e.target.value);
     };
     const handleKeyPress = (e) => {
         const dom = document.getElementById(`timeline-${idFocus}`);
@@ -219,6 +219,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
             <div className='div-chat' onClick={handleClickDiv}>
                 <input
                     className='root-chat'
+                    maxlength="250"
                     id={`timeline-${idFocus}`}
                     ref={inputRef}
                     contentEditable={true}
@@ -234,7 +235,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
                 /> */}
                 <Button
                     width='96px'
-                    disabled={!isInputCmt}
+                    disabled={!inputCmt?.trim()}
                     height='36px'
                     onClick={handleSubmit(onSubmit)}
                 >
