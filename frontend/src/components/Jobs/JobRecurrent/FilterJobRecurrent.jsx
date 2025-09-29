@@ -40,7 +40,6 @@ const FilterJobRecurrent = props => {
     const [workType, setWorkType] = useState('');
     const [createDate, setCreateDate] = useState([]);
     const [criticalLevel, setCriticalLevel] = useState('');
-    const [department, setDepartment] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [departmentsSearch, setDepartmentsSearch] = useState([]);
     const [works, setWorks] = useState([]);
@@ -52,30 +51,30 @@ const FilterJobRecurrent = props => {
     const [createUser, setCreateUser] = useState([]);
     const [departmentImplement, setDepartmentImplement] = useState([]);
 
-    useEffect(() => {
-        const condition = {
-            keyword: contentSearch,
-            default_impact: criticalLevel ? criticalLevel.key : undefined,
-            from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
-            to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
-            // effective date range for recurrent jobs
-            effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
-            effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
-            department_id: department ? department.id : undefined,
-            user_id: implement ? implement.id : undefined,
-            create_uid: createUser ? createUser.id : undefined,
-            assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
-                ? departmentImplement.map(d => d.id)
-                : (department && department.id ? [department.id] : undefined),
-            value: {
-                type_menu: workType ? workType.id : undefined,
-                filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
-                filter_processing_department_id: department ? department.id : undefined,
-            },
-            category_id: workType ? workType.id : undefined,
-        }
-        setFilterCondition(condition);
-    }, [contentSearch, criticalLevel, workType, createDate, effectiveDate, implement, createUser, department, departmentImplement])
+    // useEffect(() => {
+    //     const condition = {
+    //         keyword: contentSearch,
+    //         default_impact: criticalLevel ? criticalLevel.key : undefined,
+    //         from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
+    //         to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
+    //         // effective date range for recurrent jobs
+    //         effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
+    //         effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
+    //         department_id: department ? department.id : undefined,
+    //         user_id: implement ? implement.id : undefined,
+    //         create_uid: createUser ? createUser.id : undefined,
+    //         assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
+    //             ? departmentImplement.map(d => d.id)
+    //             : (department && department.id ? [department.id] : undefined),
+    //         value: {
+    //             type_menu: workType ? workType.id : undefined,
+    //             filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
+    //             filter_processing_department_id: department ? department.id : undefined,
+    //         },
+    //         category_id: workType ? workType.id : undefined,
+    //     }
+    //     setFilterCondition(condition);
+    // }, [contentSearch, criticalLevel, workType, createDate, effectiveDate, implement, createUser, department, departmentImplement])
 
 
     // Lấy thông tin 
@@ -314,7 +313,6 @@ const FilterJobRecurrent = props => {
         setCriticalLevel('');
         setCreateDate([]);
         setEffectiveDate([]);
-        setDepartment([]);
         setimplement('');
         setCreateUser([]);
         
@@ -344,6 +342,35 @@ const FilterJobRecurrent = props => {
         if (Array.isArray(createUser) ? createUser.length > 0 : !!createUser) total += 1;
         return total;
     }, [contentSearch, workType, criticalLevel, createDate, effectiveDate, departmentImplement, implement, createUser]);
+    
+
+    console.log('implement, ', implement);
+
+    const handleClickApply = ()=>{
+            const condition = {
+                keyword: contentSearch,
+                default_impact: criticalLevel ? criticalLevel.key : undefined,
+                from_date: createDate && createDate.length > 0 ? createDate[0].format('YYYY-MM-DD') : undefined,
+                to_date: createDate && createDate.length > 1 ? createDate[1].format('YYYY-MM-DD') : undefined,
+                // effective date range for recurrent jobs
+                effective_from_date: effectiveDate && effectiveDate.length > 0 ? effectiveDate[0]?.format('YYYY-MM-DD') : undefined,
+                effective_to_date: effectiveDate && effectiveDate.length > 1 ? effectiveDate[1]?.format('YYYY-MM-DD') : undefined,
+                // department_id: department ? department.id : undefined,
+                user_id: implement ? implement.id : undefined,
+                create_uid: createUser ? createUser.id : undefined,
+                assign_department_ids: Array.isArray(departmentImplement) && departmentImplement.length > 0
+                    ? departmentImplement.map(d => d.id)
+                    : undefined,
+                value: {
+                    type_menu: workType ? workType.id : undefined,
+                    filter_domain_important_id: criticalLevel ? criticalLevel.key : undefined,
+                    // filter_processing_department_id: department ? department.id : undefined,
+                },
+                category_id: workType ? workType.id : undefined,
+            }
+            handSearch(condition);
+            handleClose();
+    }
 
     const Options = props => {
         
@@ -360,8 +387,6 @@ const FilterJobRecurrent = props => {
                             value={implement}
                             setValue={setimplement}
                             dataOption={usersData}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
                             labelMarginBottom={12}
                         />
                     </Box>
@@ -376,8 +401,6 @@ const FilterJobRecurrent = props => {
                             value={createUser}
                             setValue={setCreateUser}
                             dataOption={createUsersData}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
                             labelMarginBottom={12}
                         />
                     </Box>
@@ -418,10 +441,7 @@ const FilterJobRecurrent = props => {
                          size='small'
                          width={105}
                          backgroundColor={'#669FCF'}
-                         onClick={() => {
-                             handSearch();
-                             handleClose();
-                         }}
+                         onClick={handleClickApply}
                      >
                          <p className={classes.textSearchButton}>Áp dụng</p>
                      </Button>

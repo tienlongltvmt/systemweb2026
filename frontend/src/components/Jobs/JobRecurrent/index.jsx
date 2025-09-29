@@ -45,7 +45,9 @@ const JobRecurrent = props => {
     const [page, setPage] = React.useState(1);
     const [total, setTotal] = React.useState(0);
     ///////////////Filter//////////////////////////////////////////
-    const handSearch = () => {
+    const handSearch = (condition) => {
+        console.log('condition, ', condition);
+        setFilterCondition({...filterCondition, ...condition });
         setLoading(true)
         const param = {
             login: userInfo?.login,
@@ -53,7 +55,7 @@ const JobRecurrent = props => {
             page: page,
             sort: order ? `${orderBy} ${order}` : "create_date desc",
             sort_by: orderBy ? orderBy : undefined,
-            ...filterCondition
+            ...condition
         }
         getListScheduleRequest(param).then(response => {
             const { status, data } = response;
@@ -158,7 +160,7 @@ const JobRecurrent = props => {
                     checkedOptionFilter={checkedOptionFilter}
                     setCheckedOptionFilter={setCheckedOptionFilter}
                     handSearch={handSearch}
-                    filterCondition={filterCondition}
+                    // filterCondition={filterCondition}
                     setFilterCondition={setFilterCondition}
                 />}
                 showGroupButtonAction
