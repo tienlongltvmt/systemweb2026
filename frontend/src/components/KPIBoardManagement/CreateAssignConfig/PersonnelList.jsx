@@ -1,12 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Typography, Button, Collapse } from '@material-ui/core';
+import React from 'react';
+import { Box, Typography, Button } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import debounce from 'lodash/debounce';
 import InputSearchComponent from '@commons/InputSearchComponent';
-import { icons } from '@assets/index';
 
 const useStyles = makeStyles({
     btnAssigned: {
@@ -40,7 +39,6 @@ const useStyles = makeStyles({
 
 export default function PersonnelList(props) {
     const { data, personnel, expandedCategories, handleAssignKPI, handleViewAssigned, dynamicListHeight, setSearchParams, type } = props;
-    // console.log('data', data);
 
     const onChangeTextSearch = (val) => {
         setSearchParams(prev => ({
@@ -119,7 +117,7 @@ export default function PersonnelList(props) {
                 {/* Header với tên nhân viên */}
                 <Box className='grid-person'>
                     {personnel.map((p) => (
-                        <Typography key={p.id} className='person-name'>
+                        <Typography key={p.id} className='person-name' title={p.name}>
                             {p.name}
                         </Typography>
                     ))}
