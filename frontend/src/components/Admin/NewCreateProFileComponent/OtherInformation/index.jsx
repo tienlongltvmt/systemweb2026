@@ -514,7 +514,6 @@ const OtherInformation = ({
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
                                 dataOption={listReason}
-                                isSearching={isSearching}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'
                                 styles={{
