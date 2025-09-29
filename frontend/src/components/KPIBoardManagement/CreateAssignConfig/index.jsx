@@ -261,7 +261,7 @@ export default function CreateAssignConfig() {
 
     // Khi bấm "Chỉnh sửa"
     const handleEdit = () => {
-        history.push(`${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&hook=edit`);
+        history.push(`${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}`);
     };
     // Khi bấm "Trình hồ sơ"
     const handleSubmitProfile = () => {
