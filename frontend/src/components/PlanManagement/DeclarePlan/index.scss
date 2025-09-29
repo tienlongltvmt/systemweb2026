@@ -132,9 +132,7 @@
                         }
 
                         .grand-child-item {
-                            display: flex;
-                            gap: 12px;
-                            align-items: center;
+                            justify-content: space-between;
                             padding: 11px;
                             cursor: pointer;
 
@@ -159,6 +157,13 @@
                                     height: 4px;
                                     background: #677383;
                                     border-radius: 50%;
+                                }
+                            }
+
+                            .trash-icon {
+                                cursor: pointer;
+                                &:hover {
+                                    opacity: 0.7;
                                 }
                             }
                         }

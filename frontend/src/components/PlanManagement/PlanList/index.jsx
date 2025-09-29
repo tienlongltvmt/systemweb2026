@@ -14,7 +14,7 @@ import {
     getDetailPlanAction,
     getPlanListAction,
 } from '@services/actions/planList';
-import  {LoadingHelper}  from '@helpers/index';
+import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
@@ -23,6 +23,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
+import { getYearMonthFromPlanning } from '../helper';
 import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
@@ -45,18 +46,16 @@ export default function PlanList() {
     // -------- Store selects --------
 
     // Table
-    const cols = useMemo(() => columns(clickDeleteButton), []);
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const [selected, setSelected] = useState([]);
 
     const totalDataTable = useSelector((state) => state?.planList?.totalData);
     const planList = useSelector((state) => state?.planList?.planList);
-    const isLoadingCreate = useSelector((state) => state?.planList?.status?.isLoadingCreate);
     const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
-    const isLoadingClone = useSelector((state) => state?.planList?.status?.isLoadingClone);
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
 
     const getRootElement = (data, id) => {
+        if (data?.length <= 0) return 0;
         return data.find((item) => item.id === id) || null;
     };
 
@@ -72,7 +71,6 @@ export default function PlanList() {
                 pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
                 state: {
                     componentType: COMPONENT_TYPE.VIEW_DETAIL,
-                    rootElement: getRootElement(planList, id),
                 },
             });
         };
@@ -80,18 +78,22 @@ export default function PlanList() {
         dispatch(getDetailPlanAction({ params, callback }));
     };
 
-    // planning có thể là Date hoặc chuỗi 'MM/YYYY' -> chuẩn hóa {year, month}
-    const getYearMonthFromPlanning = (planning) => {
-        if (planning instanceof Date && !isNaN(planning)) {
-            return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
-        }
-        const str = String(planning || '').trim();
-        if (str.includes('/')) {
-            const [m, y] = str.split('/').map((x) => Number(x));
-            if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
-        }
-        const now = new Date();
-        return { year: now.getFullYear(), month: now.getMonth() + 1 };
+    const handleClickEdit = (id) => {
+        const params = {
+            login: userInfo.login,
+            id,
+        };
+
+        const callback = () => {
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.EDIT,
+                },
+            });
+        };
+
+        dispatch(getDetailPlanAction({ params, callback }));
     };
 
     // -------- Search --------
@@ -139,21 +141,16 @@ export default function PlanList() {
         setItemIdToDelete(selectedId);
         setOpenDeletePlanModal();
     };
+    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
 
-    const handExportExcell = () => {
-        console.log('Export');
-    };
+    const handExportExcell = () => {};
 
-    const handImportExcel = () => {
-        console.log('Import excel');
-    };
+    const handImportExcel = () => {};
 
-    // Tải lại khi đổi trang / limit
     useEffect(() => {
         handleSearch();
     }, [page, limit]);
 
-    // -------- Breadcrumb --------
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
@@ -166,7 +163,6 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
-    // Ref để đo chiều cao footer thực tế
     const footerRef = useRef(null);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho table
@@ -185,9 +181,7 @@ export default function PlanList() {
 
     return (
         <MainLayout showFooter footerRef={footerRef}>
-            <LoadingHelper
-                openDialog={isLoadingSearch || isLoadingCreate || isLoadingDetail || isLoadingClone}
-            />
+            <LoadingHelper openDialog={isLoadingSearch || isLoadingDetail} />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}
@@ -265,7 +259,7 @@ export default function PlanList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa mục tiêu này không?
+                        Bạn có muốn xóa công việc này không?
                     </Typography>
                 </Box>
             </CommonDialog>

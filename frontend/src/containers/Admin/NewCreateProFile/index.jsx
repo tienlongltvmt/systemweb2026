@@ -39,6 +39,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
+import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
 
 const NewCreateProFileContainer = (props) => {
     const {
@@ -178,6 +179,7 @@ const NewCreateProFileContainer = (props) => {
 
     const location = useLocation();
     const { state } = location;
+    const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
 
     useEffect(() => {
         if (id) {
@@ -901,11 +903,24 @@ const NewCreateProFileContainer = (props) => {
             if (dataCreateProfile?.default_impact === '3') {
                 payload.data.request_password = params?.password_document;
             }
-            // console.log('payload, ', payload);
+
             if (id) {
                 workActionCreators.actionUpdateProfile(payload);
             } else {
                 setIsLoading(true);
+                const callback = () => {
+                    history.push({
+                        pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                        state: {
+                            componentType: state.componentType,
+                            pageRoot: state.pageRoot,
+                            planId: idPlanConfig,
+                            monthItemId: state.monthItemId,
+                            typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                        },
+                    });
+                };
+                payload.callback = callback;
                 workActionCreators.creatWork(payload);
             }
         }

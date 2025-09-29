@@ -12,6 +12,8 @@ import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { getUserInfoAruze } from '@commons/storage';
+import { toastFail } from '@commons/utils';
+import { isInvalidDate, isMonthYearInPast } from '../helper';
 
 export default function ActionsComponent(props) {
     const { handExportExcell, handImportExcel } = props;
@@ -22,30 +24,34 @@ export default function ActionsComponent(props) {
     const [openApplyMonth, setOpenApplyMonth] = useToggle();
 
     const handleCreate = ({ year, month }) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                data: {
-                    year,
-                    month: String(month),
-                    department_id: userInfo?.department_id,
+        if (isInvalidDate(Number(month), Number(year))) {
+            return toastFail('Tháng/năm không hợp lệ');
+        } else if (isMonthYearInPast(Number(month), Number(year))) {
+            return toastFail('Tháng/năm không hợp lệ');
+        } else {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    data: {
+                        year,
+                        month: String(month),
+                        department_id: userInfo?.department_id,
+                    },
                 },
-            },
-        };
-        const callback = (id) => {
-            history.push({
-                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
-                state: {
-                    componentType: COMPONENT_TYPE.CREATE,
-                    planId: id,
-                },
-            });
-        };
+            };
+            const callback = (id) => {
+                history.push({
+                    pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                    state: {
+                        componentType: COMPONENT_TYPE.CREATE,
+                        planId: id,
+                    },
+                });
+            };
 
-        dispatch(addPlanAction({ params, callback }));
-
-        //close popup
-        setOpenApplyMonth();
+            dispatch(addPlanAction({ params, callback }));
+            setOpenApplyMonth();
+        }
     };
 
     return (

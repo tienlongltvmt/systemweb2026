@@ -3,16 +3,14 @@ import { Box, Typography } from '@material-ui/core';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { TextFieldDefault } from '@helpers/index';
 import { DatePickerHelper } from '@helpers/';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
-
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 
 export default function FormAddWork({ onSave, onCancel }) {
-        const {
+    const {
         formState: { errors },
         control,
         clearErrors,
@@ -51,7 +49,7 @@ export default function FormAddWork({ onSave, onCancel }) {
 
     const handleSaveClick = () => {
         const formValues = getValues();
-        
+
         let formattedExecutionTime = null;
         if (Array.isArray(formValues.executionTime) && formValues.executionTime.length === 2) {
             const [start, end] = formValues.executionTime;
@@ -217,7 +215,7 @@ export default function FormAddWork({ onSave, onCancel }) {
                                 padding: '1px 12px',
                             }}
                             error={''}
-                            
+
                             placeholder='Nhập nội dung công việc cần thực hiện'
                             multiline
                             rows={4}
