@@ -82,7 +82,6 @@ const TreeBusiness = (props) => {
         loadingSubTaskDetail,
         loadingRequestDetail,
     } = props;
-    console.log('children', children);
     const { t } = useTranslation();
     const { id } = useParams();
     const [checkedType, setCheckedType] = useState([]);
@@ -102,8 +101,6 @@ const TreeBusiness = (props) => {
         });
         setReload(true);
     };
-
-    console.log(id, 'id');
 
     useEffect(() => {
         let subTaskIds = [];
@@ -140,7 +137,6 @@ const TreeBusiness = (props) => {
             setCheckedType(array);
         }
     };
-
     const handleExport = () => {
         setLoadingExportExcell(true);
         const formData = new FormData();
@@ -319,6 +315,9 @@ const TreeBusiness = (props) => {
                                                                                     loadingDetail={
                                                                                         loadingSubTaskDetail
                                                                                     }
+                                                                                    checkedType={
+                                                                                        checkedType
+                                                                                    }
                                                                                 />
                                                                             </>
                                                                         }
@@ -352,6 +351,9 @@ const TreeBusiness = (props) => {
                                                                                                     }
                                                                                                     ids={
                                                                                                         ids
+                                                                                                    }
+                                                                                                    checkedType={
+                                                                                                        checkedType
                                                                                                     }
                                                                                                     onClickShowListFile={
                                                                                                         onClickShowListFile

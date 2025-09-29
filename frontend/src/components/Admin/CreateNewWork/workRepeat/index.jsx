@@ -285,8 +285,8 @@ function WorkRepeat({
                 setListDaySelectInMonth(listDayNew)
                 setValue('selected_day_in_month', listDayNew);
             } else {
-                setListDaySelectInMonth([...listDaySelectInMonth, day.value]);
-                setValue('selected_day_in_month', [...listDaySelectInMonth, day.value]);
+                setListDaySelectInMonth([day.value]);
+                setValue('selected_day_in_month', [day.value]);
             }
         }
     }

@@ -44,7 +44,7 @@ export default function FilterPlan(props) {
     };
     // Handler search kế hoạch
     const onChangeTextSearch = (val) => {
-        setSearchParams(prev => ({
+        setSearchParams((prev) => ({
             ...prev,
             searchText: val,
         }));
@@ -52,7 +52,7 @@ export default function FilterPlan(props) {
 
     // Handler cho đơn vị
     const onChangeUnit = (val) => {
-        setSearchParams(prev => ({
+        setSearchParams((prev) => ({
             ...prev,
             unit: val,
         }));
@@ -60,7 +60,7 @@ export default function FilterPlan(props) {
 
     // Handler cho trạng thái
     const onChangeStatus = (val) => {
-        setSearchParams(prev => ({
+        setSearchParams((prev) => ({
             ...prev,
             status: val,
         }));
@@ -68,7 +68,7 @@ export default function FilterPlan(props) {
 
     // Handler cho kỳ khai báo
     const onChangePlanning = (date) => {
-        setSearchParams(prev => ({
+        setSearchParams((prev) => ({
             ...prev,
             planning: date,
         }));
@@ -81,10 +81,7 @@ export default function FilterPlan(props) {
     };
 
     return (
-        <Box
-            showFooter={true}
-            className='filter-plan-ctrl'
-        >
+        <Box showFooter={true} className='filter-plan-ctrl'>
             <Box className='group-input'>
                 <InputSearchComponent
                     name='contentSearch'
@@ -109,7 +106,7 @@ export default function FilterPlan(props) {
                     onlyMonthPicker
                     isShowIcon={true}
                     disablePast
-                    minDate={new Date()}
+                    minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
@@ -147,7 +144,7 @@ export default function FilterPlan(props) {
                     handleChange={onChangeStatus}
                 />
             </Box>
-            
+
             <ButtonContainer
                 onClick={handleSearchClick}
                 styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
@@ -162,5 +159,5 @@ export default function FilterPlan(props) {
                 title='Tìm kiếm'
             />
         </Box>
-    )
+    );
 }

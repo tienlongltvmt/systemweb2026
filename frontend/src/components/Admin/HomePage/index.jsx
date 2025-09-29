@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Slider from "react-slick";
 import useStyles from "./styles";
 import { useMediaQuery } from "@material-ui/core";
+import { useSelector } from "react-redux";
 import PageComponent from "@helpers/PageComponent";
 import { getUserInfoApi } from "@services/apis/user";
 import "./slick.css";
@@ -22,6 +23,9 @@ const ProfileComponent = (props) => {
     const classes = useStyles();
     const history = useHistory();
     const [isLoading, setIsLoading] = useState(false);
+    
+    // Get menu status from Redux store
+    const open = useSelector((state) => state.common.statusMenu);
 
     const [imagesHotNews, setImagesHotNews] = useState([]);
     const [birthDay, setBirthDay] = useState([]);
@@ -59,7 +63,7 @@ const ProfileComponent = (props) => {
         speed: 500,
         slidesToShow: 1,
         slidesToScroll: 1,
-        autoplay: true,
+        autoplay: false,
         autoplaySpeed: 3000,
         arrows: false,
         responsive: [
@@ -202,11 +206,21 @@ const ProfileComponent = (props) => {
     // ================== RENDER ==================
 
     return (
-        <PageComponent showAll onClickSave={onClickSave} paddingX={isIpad ? "0px 24px" : "0px 159px"}>
+        <PageComponent 
+            showAll 
+            onClickSave={onClickSave} 
+            paddingX={
+                isIpad 
+                    ? "0px 24px" 
+                    : open 
+                        ? "0px 159px" 
+                        : "0px 128px"
+            }
+        >
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
-            <div className={classes.container}>
-                <div className={classes.dashboardContainer}>
-                    <div className={classes.sliderWrapper}>
+            <div className={`${classes.container} container-root`}>
+                <div className={`${classes.dashboardContainer} dasboard-container`}>
+                    <div className={`${classes.sliderWrapper} slider-wrapper`}>
                         <Slider {...settings}>
                             {imagesHotNews.map((item, index) => (
                                 <div key={index} className={classes.slickSlide}>
@@ -318,8 +332,8 @@ const ProfileComponent = (props) => {
                         </Slider>
                     </div>
 
-                    <div className={classes.dashboardCardWork}>
-                        <div className={classes.dashboardCardWorkGroup}>
+                    <div className={`${classes.dashboardCardWork} dashboard-cardwork`}>
+                        <div className={`${classes.dashboardCardWorkGroup} card-work-group`}>
                             <div
                                 style={{
                                     display: "flex",
@@ -426,7 +440,7 @@ const ProfileComponent = (props) => {
                             </div>
                         </div>
 
-                        <div className={classes.dashboardCardBirthdayGroup}>
+                        <div className={`${classes.dashboardCardBirthdayGroup} card-brithday-group`}>
                             <div className={classes.birthdayHeader}>
                                 <div className={classes.heading4}>Sinh nhật tháng {new Date().getMonth() + 1}</div>
                                 <div
@@ -499,8 +513,9 @@ const ProfileComponent = (props) => {
                         </div>
                     </div>
                 </div>
-                <div className={classes.noticeContainer}>
-                    <div className={classes.noticeGroup}>
+
+                <div className={`${classes.noticeContainer} notice-container`}>
+                    <div className={`${classes.noticeGroup} notice-group`}>
                         <div className={classes.tabScroll}>
                             {listCategories.map((cat, index) => (
                                 <div
@@ -559,11 +574,11 @@ const ProfileComponent = (props) => {
                         </Link>
                     </div>
 
-                    <div className={classes.postContainer} style={{ marginTop: "20px" }}>
+                    <div className={`${classes.postContainer} post-container`} style={{ marginTop: "20px" }}>
                         {Array.isArray(tabData) && tabData.length > 0 ? (
                             <>
                                 {/* Main Post */}
-                                <div className={classes.postMain}>
+                                <div className={`${classes.postMain} post-main`}>
                                     {/* Ảnh: chỉ ảnh click được */}
                                     <Link
                                         to={`/news/news-detail/${tabData[0]?.id}`}

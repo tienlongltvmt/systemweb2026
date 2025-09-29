@@ -1,15 +1,29 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { Box, Button } from '@material-ui/core';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
+import { getUserInfoAruze } from '@commons/storage';
 import CommonDialog from '@newCommon/Dialog';
 import { TextFieldDefault } from '@helpers/index';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+    kpiFollowAction,
+    kpiListPlanAction,
+    updateRequestAction,
+} from '@services/actions/planList';
+import * as _ from 'lodash';
+import * as Yup from 'yup';
+import { convertKpiList, convertKpiListFollow } from '../constant';
 
-export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
-    console.log('selectedItem', selectedItem);
+export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDataTreeList }) {
+    const detailData = useSelector((state) => state?.planList?.detailData);
+
+    const schema = Yup.object().shape({
+        kpi: Yup.object().nullable().required('Chọn KPI'),
+        result: Yup.array().min(1, 'Chọn ít nhất một tiêu chí').required('Chọn tiêu chí'),
+    });
+
     const {
         formState: { errors },
         handleSubmit,
@@ -17,45 +31,85 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
         setValue,
         watch,
     } = useForm({
-        resolver: yupResolver({}),
+        resolver: yupResolver(schema),
         defaultValues: {
-            kip: selectedItem?.request?.kip || '',
+            kpi: selectedItem?.request?.kpi || '',
             result: selectedItem?.request?.required_outcome || '',
-        }
+        },
     });
 
     // Watch form values để lấy giá trị hiện tại
-    const kipValue = watch('kip');
+    const kpiValue = watch('kpi');
     const resultValue = watch('result');
+    const userInfo = getUserInfoAruze();
+    const dispatch = useDispatch();
 
-    // Fake data cho KPI và Result
-    const kpiOptions = [
-        { value: 'kpi1', label: 'KPI - Tăng trưởng doanh thu 20%' },
-        { value: 'kpi2', label: 'KPI - Giảm chi phí vận hành 15%' },
-        { value: 'kpi3', label: 'KPI - Tăng hiệu suất làm việc 30%' },
-        { value: 'kpi4', label: 'KPI - Cải thiện chất lượng dịch vụ' },
-        { value: 'kpi5', label: 'KPI - Tăng số lượng khách hàng 25%' },
-    ];
+    const kpiListPlan = useSelector((state) => state?.planList?.kpiListPlan);
+    const kpiListConvert = !_.isEmpty(kpiListPlan) ? convertKpiList(kpiListPlan, true) : [];
+    const kpiFollow = useSelector((state) => state?.planList?.kpiFollow);
+    const kpiFollowConvert = !_.isEmpty(kpiFollow) ? convertKpiListFollow(kpiFollow, true) : [];
 
-    const resultOptions = [
-        { value: 'result1', label: 'Kết quả - Hoàn thành 100% tiến độ' },
-        { value: 'result2', label: 'Kết quả - Đạt chất lượng yêu cầu' },
-        { value: 'result3', label: 'Kết quả - Tiết kiệm chi phí 10%' },
-        { value: 'result4', label: 'Kết quả - Tăng hiệu quả 20%' },
-        { value: 'result5', label: 'Kết quả - Đáp ứng deadline' },
-    ];
+    useEffect(() => {
+        onLoadDataKpi();
+    }, []);
+
+    const onLoadDataKpi = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                filter_conditions: {
+                    keyword: '',
+                },
+            },
+        };
+        dispatch(kpiListPlanAction({ params }));
+    };
+
+    const onLoadKipFollow = (kpi_id) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                filter_conditions: {
+                    kpi_id,
+                    keyword: '',
+                },
+            },
+        };
+        dispatch(kpiFollowAction({ params }));
+    };
+
+    const handleChangeKpi = (val, name) => {
+        setValue(name, val);
+        onLoadKipFollow(val.id);
+    };
+    const handleChangeKpiFollow = (val, name) => {
+        setValue(name, val);
+    };
 
     const handleSaveClick = () => {
-        const formData = {
-            monthlyGoals: selectedItem?.nameMonthItems || '',
-            workName: selectedItem?.request?.name_request || '',
-            kip: kipValue || '',
-            result: resultValue || '',
-            monthId: selectedItem?.monthId || '',
-            requestId: selectedItem?.request?.id || '',
-            selectedItem: selectedItem
+        if (resultValue?.length <= 0) return;
+        const resulArr = resultValue.map((item) => item.id);
+        const params = {
+            login: userInfo.login,
+            params: {
+                item_id: selectedItem?.monthId || '',
+                plan_id: detailData?.id || '',
+                data: {
+                    request_id: selectedItem?.request?.id,
+                    kpi_criteria_ids: resulArr,
+                },
+            },
         };
-        onSave && onSave(formData);
+
+        const callback = () => {
+            handleGetDataTreeList();
+            onClose();
+        };
+        dispatch(updateRequestAction({ params, callback }));
     };
 
     return (
@@ -71,7 +125,7 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
             primaryButton={{
                 text: 'Lưu',
                 variant: 'contained',
-                onClick: handleSaveClick,
+                onClick: handleSubmit(handleSaveClick),
                 width: '128px',
             }}
             secondaryButton={{
@@ -120,32 +174,35 @@ export default function PopupAddInfor({ open, onClose, onSave, selectedItem }) {
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     error={''}
-                    defaultValue={selectedItem?.request?.name_request || ''}
+                    defaultValue={selectedItem?.request?.name_request}
                     disabled
                 />
 
                 <SelectFieldSearch
-                    name='kip'
-                    error=''
+                    name='kpi'
+                    error={_.get(errors, 'kpi', '')}
                     control={control}
                     label='KPI theo mục tiêu công việc'
                     placeholder='Chọn KPI theo mục tiêu công việc'
-                    value={kipValue}
-                    dataOption={kpiOptions}
+                    value={kpiValue}
+                    dataOption={kpiListConvert}
                     labelMarginBottom={8}
                     require
+                    handleChange={handleChangeKpi}
                 />
 
                 <SelectFieldSearch
                     name='result'
-                    error=''
+                    error={_.get(errors, 'result', '')}
                     control={control}
                     label='Tiêu chí kết quả cần đạt được'
                     placeholder='Chọn tiêu chí kết quả cần đạt được'
+                    isMulti
                     value={resultValue}
-                    dataOption={resultOptions}
+                    dataOption={kpiFollowConvert}
                     labelMarginBottom={8}
                     require
+                    handleChange={handleChangeKpiFollow}
                 />
             </Box>
         </CommonDialog>

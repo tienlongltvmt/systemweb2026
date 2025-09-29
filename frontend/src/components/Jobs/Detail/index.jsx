@@ -194,17 +194,15 @@ function Detail(props) {
             org_level: 4,
             type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
         };
-        if(params?.required) {
             payload.params = {
                 request_password: enterPassword?.value
             };
-        }
         const res = await apiGetDetailRequestV2(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
             setLoadingGetDetail(false);
         } else {
-          if(res?.data?.result?.MESSAGE == 'request_password') {
+          if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
             toastFail('Thông tin mật khẩu không đúng');
             setOpenDialogPassword(true);
             } else {

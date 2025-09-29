@@ -39,6 +39,8 @@ import * as scheduleAction from '@actions/scheduleRequest';
 import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
 import { LoadingHelper } from '@helpers/';
+import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { useLocation } from 'react-router-dom';
 
 function CreateBusiness(props) {
     const {
@@ -60,6 +62,9 @@ function CreateBusiness(props) {
     } = props;
     const history = useHistory();
     const dispatch = useDispatch();
+    const location = useLocation();
+    const { state } = location;
+    const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
     const statusConfigGruation = useSelector((state) => state.configTopic.status);
     const [dataClone, setDataClone] = useState(null);
     const [serviceId, setServiceId] = useState(null);
@@ -227,6 +232,21 @@ function CreateBusiness(props) {
                 date_created: formatDateTimeToUTC(params.date_created),
             };
 
+            if(idPlanConfig) {
+              paramcreate.callback = () => {
+                history.push({
+                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                  state: {
+                      componentType: state.componentType,
+                      pageRoot: state.pageRoot,
+                      planId: idPlanConfig,
+                      monthItemId: state.monthItemId,
+                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                  },
+                });
+              };
+            }
+
             workActionCreators.creatWorkFrequence({
                 ...paramcreate,
                 list_attribute_id: arrAttr,
@@ -286,6 +306,22 @@ function CreateBusiness(props) {
                 paramCreate.request_password = params?.password_document;
             }
 
+            let callback = null;
+            if(idPlanConfig) {
+              callback = () => {
+                history.push({
+                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                  state: {
+                      componentType: state.componentType,
+                      pageRoot: state.pageRoot,
+                      planId: idPlanConfig,
+                      monthItemId: state.monthItemId,
+                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                  },
+                });
+              };
+            }
+
             workActionCreators.creatWork({
                 login: userInfoAruze?.login,
                 data: {
@@ -293,8 +329,10 @@ function CreateBusiness(props) {
                     list_attribute_id: arrAttr,
                     list_attribute_value_id: arrAttrValue,
                 },
+                callback: callback,
             });
         }
+
     };
     useEffect(() => {
         handleRefreshData();

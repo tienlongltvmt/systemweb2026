@@ -29,6 +29,8 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import * as getListRequestAction from '@actions/configurationTopic';
 import * as commonActions from '@actions/common';
 import { LoadingHelper } from '@helpers/';
+import { useLocation } from 'react-router-dom';
+import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
 
 function CreateService(props) {
     const {
@@ -113,6 +115,10 @@ function CreateService(props) {
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [label, setLabel] = React.useState('');
     const [requestId, setRequestId] = React.useState(null);
+    
+    const location = useLocation();
+    const { state } = location;
+    const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
 
     const onClickSave = (event) => {
         // todo
@@ -173,6 +179,23 @@ function CreateService(props) {
         if (event.default_impact.value === '3') {
             paramCreate.request_password = event?.password_document;
         }
+        
+        let callback = null;
+
+        if(idPlanConfig) {
+          callback = () => {
+            history.push({
+            pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+            state: {
+                componentType: state.componentType,
+                pageRoot: state.pageRoot,
+                planId: idPlanConfig,
+                monthItemId: state.monthItemId,
+                typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+              },
+             });
+          };
+        }
 
         workActionCreators.creatWork({
             login: userInfoAruze?.login,
@@ -181,7 +204,9 @@ function CreateService(props) {
                 list_attribute_id: arrAttr,
                 list_attribute_value_id: arrAttrValue,
             },
+            callback: callback,
         });
+
     };
 
     const getData = async () => {

@@ -241,12 +241,6 @@ export default makeStyles((theme) => ({
     blockHeader: {
         borderBottom: 'none',
     },
-    title: {
-        fontWeight: '500',
-        fontSize: '16px',
-        lineDeight: '150%',
-        letterSpacing: '0px',
-    },
     listInfomation: {
         gap: '24px',
         display: 'flex',
@@ -341,7 +335,6 @@ export default makeStyles((theme) => ({
         cursor: 'pointer',
     },
     title_1: {
-        marginTop: 16,
         lineHeight: '150%',
         fontSize: '16px !important',
         fontWeight: 500,

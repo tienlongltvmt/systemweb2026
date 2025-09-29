@@ -79,7 +79,7 @@ const Content = (props) => {
                                 defaultValue={
                                     typePage === 'schedule'
                                         ? dataDetail?.description
-                                        : processWork?.request_text
+                                        : processWork?.request_text || getValues('request_text')
                                 }
                                 disabled={id}
                                 maxLength={35000}

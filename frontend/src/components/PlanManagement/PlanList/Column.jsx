@@ -8,9 +8,12 @@ import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { exportExcelPlanAction, getDetailPlanAction, deletePlanAction } from '@services/actions/planList';
+import { exportExcelPlanAction, clonePlanAction } from '@services/actions/planList';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '../constant';
+import { useHistory } from 'react-router-dom';
 
-export const columns = (handleSearch) => [
+export const columns = (clickDeleteButton, handleClickEdit) => [
     {
         id: 1,
         title: '',
@@ -20,6 +23,7 @@ export const columns = (handleSearch) => [
         render: (row) => {
             const dispatch = useDispatch();
             const userInfo = getUserInfoAruze();
+            const history = useHistory();
 
             const exportExcelPlan = (id) => {
                 const params = {
@@ -29,68 +33,65 @@ export const columns = (handleSearch) => [
                 dispatch(exportExcelPlanAction(params));
             };
 
-            const getDetailPlanList = (id) => {
+            const handleClonePlan = (event) => {
                 const params = {
                     login: userInfo.login,
-                    id,
+                    id: event.id,
                 };
-                dispatch(getDetailPlanAction(params));
-            };
 
-            const handleClonePlan = (event) => {
-               getDetailPlanList(event.id);
+                const callback = (id) => {
+                    history.push({
+                        pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                        state: {
+                            componentType: COMPONENT_TYPE.CLONE,
+                        },
+                    });
+                };
+
+                dispatch(clonePlanAction({ params, callback }));
             };
 
             const handleEditPlan = (event) => {
-                getDetailPlanList(event.id);
+                handleClickEdit(event.id);
             };
 
             const handleDeletePlan = (event) => {
-                console.log('Delete', event.id)
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        plan_id: event.id,
-                    },
-                };
-                dispatch(deletePlanAction({ params, callback: handleSearch }));
+                clickDeleteButton(event.id);
             };
 
             const handleExportExcel = (event) => {
                 exportExcelPlan(event.id);
             };
-            
+
             const isDisabled = row.state === 'draft' ? false : true;
             return (
-                <>
-                    <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
-                            titleTooltip='Sửa bản ghi'
-                            onClick={() => handleEditPlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
+                        titleTooltip='Sửa bản ghi'
+                        onClick={() => handleEditPlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
-                            titleTooltip='Xóa bản ghi'
-                            onClick={() => handleDeletePlan(row)}
-                            isDisabled={isDisabled}
-                        />
+                    <ButtonIcon
+                        iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
+                        titleTooltip='Xóa bản ghi'
+                        onClick={() => handleDeletePlan(row)}
+                        isDisabled={isDisabled}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.iconDuplicate}
-                            titleTooltip='Sao chép'
-                            onClick={() => handleClonePlan(row)}
-                        />
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Sao chép'
+                        onClick={() => handleClonePlan(row)}
+                    />
 
-                        <ButtonIcon
-                            iconSvg={icons?.ExportExcelV2}
-                            titleTooltip='Xuất Excel'
-                            onClick={() => handleExportExcel(row)}
-                        />
-                    </Box>
-                </>
+                    <ButtonIcon
+                        iconSvg={icons?.ExportExcelV2}
+                        titleTooltip='Xuất Excel'
+                        onClick={() => handleExportExcel(row)}
+                    />
+                </Box>
             );
         },
     },
@@ -102,11 +103,7 @@ export const columns = (handleSearch) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.version}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
         },
     },
 
@@ -117,11 +114,7 @@ export const columns = (handleSearch) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box style={{ color: '#005FAF' }}>
-                    {row?.request_id?.name}
-                </Box>
-            );
+            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 
@@ -153,14 +146,7 @@ export const columns = (handleSearch) => [
                         justifyContent={'center'}
                         style={{ gap: '12px' }}
                     >
-                        <img
-                            src={row?.create_uid?.avatar}
-                            width={30}
-                            height={30}
-                            style={{ borderRadius: '50%' }}
-                            alt={row?.create_uid?.name}
-                        />
-                        <span>{row?.create_uid?.name}</span>
+                        <span>{row?.create_uid?.email}</span>
                     </Box>
                 </>
             );

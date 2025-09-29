@@ -321,6 +321,7 @@ const reducer = (state = initialState, action) => {
         return {
             ...state,
             dataWorkDetailNewV2: {},
+            request_text_validate: state.request_text,
             status: {
                 ...statusDefault,
                 isGetWorkDetail:true
@@ -346,6 +347,7 @@ const reducer = (state = initialState, action) => {
         return {
             ...state,
             dataWorkDetailNewV2: data,
+            request_text_validate: state.request_text,
             status:{
                 ...statusDefault,
                 isGetWorkDetail:false,

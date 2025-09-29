@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
-import { Box, Button } from '@material-ui/core';
-
+import React, { useEffect, useState } from 'react';
+import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import Mainleft from './Mainleft';
@@ -9,196 +8,138 @@ import FooterCpn from './Footer';
 import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
-import ViewDetail from './ViewDetail';
-import FormAddWork from './FormAddWork';
-
-import { COMPONENT_TYPE } from '../constant';
-
+import { useLocation } from 'react-router-dom';
+import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE, WORK_STATUS } from '../constant';
 import './index.scss';
+import useToggle from '@newCommon/useToggle';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { useParams } from 'react-router-dom';
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+    getDetailAfterAddAction,
+    getDetailPlanAction,
+    getObjectiveMonthItemDetail,
+    getWorkListAction,
+    treeListPlanAction,
+} from '@services/actions/planList';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { LoadingHelper } from '@helpers/index';
+import { useHistory } from 'react-router-dom';
 
 export default function DeclarePlan() {
-    const initialTree = [
-        {
-            id: 1001,
-            name: 'Quản lý Hoạt động CNTT TĐ',
-            month_items: [
-                {
-                    id: 102,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 1,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 2,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'task',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 3,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'service_desk',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-                {
-                    id: 1032,
-                    name: 'Triển lãm quân sự',
-                    requests: [
-                        {
-                            id: 195,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 203,
-                            code: 'HS.25.10.20.003',
-                            name_request: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 361,
-                            code: 'HS.25.10.20.005',
-                            name_request: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-        {
-            id: 101,
-            name: 'Quản lý Hoạt động CNTT',
-            month_items: [
-                {
-                    id: 1062,
-                    name: 'Golive hệ sinh thái SUPPER APP EWH',
-                    requests: [
-                        {
-                            id: 194,
-                            code: 'HS.25.10.20.005',
-                            name: 'Triển khai giai đoạn 1 của dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 262,
-                            code: 'HS.25.10.20.003',
-                            name: 'Mở thầu dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                        {
-                            id: 356,
-                            code: 'HS.25.10.20.005',
-                            name: 'Trình duyệt dự án',
-                            type: 'cms',
-                            execution_start_date: '2025-09-22',
-                            execution_end_date: '2025-09-22',
-                        },
-                    ],
-                },
-            ],
-        },
-    ];
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const location = useLocation();
+    const history = useHistory();
 
-    const initialPool = [
-        {
-            id: 1111,
-            code: 'HS.25.10.20.009',
-            name_request: 'Xin chào',
-            type: 'cms',
-            execution_start_date: '2025-09-22',
-            execution_end_date: '2025-09-22',
-            kip: '',
-            required_outcome: ''
-        },
-        {
-            id: 22222,
-            code: 'HS.25.10.20.006',
-            name_request: 'Phỏng vấn các vị trí còn thiếu trong dự án Phỏng vấn thay thế  ',
-            type: 'task',
-            execution_start_date: '2025-09-22',
-            execution_end_date: '2025-09-22',
-            kip: '',
-            required_outcome: ''
-        },
-    ];
+    const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
+    const pageRoot = location?.state?.pageRoot || '';
+    const monthItemId = location?.state?.monthItemId || '';
+    const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
+        componentType
+    );
 
-    const [addWork, setAddWork] = useState(false);
+    // id lấy từ url
+    const { id } = useParams();
 
-    const mode = COMPONENT_TYPE.VIEW_TARGET; // FAKE MODE
+    const objectiveMonthItemDetail = useSelector(
+        (state) => state?.planList?.objectiveMonthItemDetail
+    );
+    const detailData = useSelector((state) => state?.planList?.detailData);
+    const isLoadingSecondFloor = useSelector(
+        (state) => state?.planList?.status?.isLoadingSecondFloor
+    );
+    const isLoadingWork = useSelector((state) => state?.planList?.status?.isLoadingWork);
+    const isLoadingAfterAddWork = useSelector(
+        (state) => state?.planList?.status?.isLoadingAfterAddWork
+    );
+    const treeData = useSelector((state) => state?.planList?.treeData);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [openPopup, setOpenPopup] = useToggle();
+    const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
+    const [informationWork, setInformationWork] = useState(null);
+    const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
 
-    const getHeaderTitle = () => {
-        switch (mode) {
-            case COMPONENT_TYPE.CREATE:
-                return 'Khai báo kế hoạch công việc';
-            case COMPONENT_TYPE.VIEW_TARGET:
-                return 'Xem mục tiêu';
-            case COMPONENT_TYPE.VIEW_WORK:
-                return 'Xem công việc';
-            case COMPONENT_TYPE.VIEW_DETAIL:
-                return 'Xem chi tiết';
-            default:
-                return 'Khai báo kế hoạch công việc';
+    useEffect(() => {
+        if (
+            [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT].includes(
+                componentType
+            ) &&
+            pageRoot === PAGE_ROOT.PLAN
+        ) {
+            const params = {
+                login: userInfo.login,
+                id,
+            };
+            dispatch(getDetailAfterAddAction({ params }));
+            setSelectedMonthItemId(monthItemId);
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+
+            //get detail after add work
+            dispatch(getDetailPlanAction({ params }));
         }
+    }, [pageRoot]);
+
+    useEffect(() => {
+        getWorkList('');
+        if (
+            [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
+                componentType
+            )
+        ) {
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+        }
+    }, []);
+
+    const getWorkList = (keyword) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                sort: 'create_date desc',
+                filter_conditions: {
+                    active_to_noti: true,
+                    group_parent: true,
+                    status: WORK_STATUS,
+                    keyword,
+                },
+            },
+        };
+        dispatch(getWorkListAction({ params }));
     };
 
-    const getIsDetail = () => {
-        return mode === COMPONENT_TYPE.VIEW_DETAIL;
+    useEffect(() => {
+        handleGetDataTreeList();
+    }, []);
+
+    const handleGetDataTreeList = (val) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    objective_month_main_id: Number(id),
+                    keyword: val || '',
+                },
+            },
+        };
+        dispatch(treeListPlanAction({ params }));
     };
 
-    const [dataTree, setDataTree] = useState(initialTree);
-    const [poolRequests, setPoolRequests] = useState(initialPool);
-
-    const removeFromMonth = (tree, monthId, requestId) => {
-        return tree.map((cat) => ({
-            ...cat,
-            month_items: (cat.month_items || []).map((m) =>
-                m.id === monthId
-                    ? { ...m, requests: (m.requests || []).filter((r) => r.id !== requestId) }
-                    : m
-            ),
-        }));
-    };
-
-    const addToMonth = (tree, monthId, request) => {
-        return tree.map((cat) => ({
-            ...cat,
-            month_items: (cat.month_items || []).map((m) =>
-                m.id === monthId
-                    ? {
-                          ...m,
-                          requests: Array.isArray(m.requests)
-                              ? m.requests.some((r) => r.id === request.id)
-                                  ? m.requests
-                                  : [...m.requests, request]
-                              : [request],
-                      }
-                    : m
-            ),
-        }));
-    };
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [isReadOnly]);
 
     const handleDropToMonth = (e, targetMonthId) => {
         e.preventDefault();
@@ -208,18 +149,18 @@ export default function DeclarePlan() {
             const { source, request, monthId: sourceMonthId } = payload;
 
             if (source === 'pool') {
-                setPoolRequests((prev) => prev.filter((r) => r.id !== request.id));
-                setDataTree((prev) => addToMonth(prev, targetMonthId, request));
-                
+                // setWorkList((prev) => prev.filter((r) => r.id !== request.id));
+                // setDataTree((prev) => addToMonth(prev, targetMonthId, request));
+
                 // Tìm tên mục tiêu tháng từ targetMonthId
-                const targetMonth = dataTree
-                    .flatMap(cat => cat.month_items || [])
-                    .find(m => m.id === targetMonthId);
-                
+                const targetMonth = treeData
+                    .flatMap((cat) => cat.month_items || [])
+                    .find((m) => m.id === targetMonthId);
+
                 setSelectedItem({
                     request: request,
                     nameMonthItems: targetMonth?.name || '',
-                    monthId: targetMonthId
+                    monthId: targetMonthId,
                 });
                 setOpenPopup(true);
             } else if (source === 'month') {
@@ -231,132 +172,143 @@ export default function DeclarePlan() {
         }
     };
 
-    const handleDropToPool = (e) => {
-        e.preventDefault();
-        try {
-            const payload = JSON.parse(e.dataTransfer.getData('application/json'));
-            if (!payload || !payload.request) return;
-            const { source, request, monthId: sourceMonthId } = payload;
-            if (source === 'month') {
-                // Remove kip và required_outcome khi kéo về pool
-                const cleanedRequest = {
-                    ...request,
-                    kip: '',
-                    required_outcome: ''
-                };
-                
-                setDataTree((prev) => removeFromMonth(prev, sourceMonthId, request.id));
-                setPoolRequests((prev) =>
-                    prev.some((r) => r.id === request.id) ? prev : [...prev, cleanedRequest]
-                );
-                
-                // Todo: Call API remove kip và required_outcome
-            }
-        } catch (err) {
-            console.log('drop pool error', err);
-        }
+    const getHeaderTitle = () => {
+        return isReadOnly
+            ? `Kế hoạch công việc tháng ${detailData?.month}, ${detailData?.year}`
+            : 'Khai báo kế hoạch công việc';
     };
 
-    const [openPopup, setOpenPopup] = useState(false);
-    const [selectedItem, setSelectedItem] = useState(null);
-    const handleClosePopup = () => setOpenPopup(false);
-    const handleSave = (formData) => {
-        console.log('Handle save with form data:', formData);
-        // TODO: Gửi data lên BE
+    const handleToggleMonthItemDetail = (monthItem) => {
+        const itemId = monthItem?.id;
+        const params = {
+            login: userInfo?.login,
+            params: {
+                item_id: itemId,
+            },
+        };
+        dispatch(getObjectiveMonthItemDetail(params));
+
+        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
     };
 
-    // Sang form thêm mới công việc
-    const handleAddWork = () => {
-        setAddWork(true)
-    };
-
-    const handleSaveWork = (formData) => {
-        console.log('Save work form data:', formData);
-        // TODO: Gửi data lên BE
-        //setAddWork(false); // Quay lại ListWork sau khi lưu
-    };
-
-    const handleCancelWork = () => {
-        setAddWork(false); // Quay lại ListWork
+    const handleGetDetailWork = async (work) => {
+        setInformationWork(work);
+        setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
 
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
-                <Header 
-                    title={getHeaderTitle()} 
-                    isDetail={getIsDetail()}
-                    status={'waiting_done'}
+                <Header
+                    pageRoot={pageRoot}
+                    componentType={componentType}
+                    isReadOnly={isReadOnly}
+                    title={getHeaderTitle()}
                 />
 
                 <Box className='wrap-rounded rounded'>
-                    <Box className='wrap-drag-drop'>
-                        <Mainleft 
-                            dataTree={dataTree} 
+                    <Box
+                        className='wrap-drag-drop'
+                        style={{
+                            gap:
+                                componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                sidebarType === SIDEBAR_TYPE.HIDE
+                                    ? 0
+                                    : 12,
+                        }}
+                    >
+                        <Mainleft
+                            componentType={componentType}
+                            isReadOnly={isReadOnly}
+                            selectedMonthItemId={selectedMonthItemId}
+                            setSelectedMonthItemId={setSelectedMonthItemId}
+                            id={id}
+                            handleGetDataTreeList={handleGetDataTreeList}
                             onDropToMonth={handleDropToMonth}
-                            isDetail={getIsDetail()}
+                            onToggleMonthItemDetail={handleToggleMonthItemDetail}
+                            onGetDetailWork={handleGetDetailWork}
                         />
 
-                        <Box className='main-right rounded'>
+                        <Box
+                            className='main-right rounded'
+                            style={{
+                                width:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '603px',
+                                opacity:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 0
+                                        : 1,
+                                pointerEvents:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 'none'
+                                        : 'auto',
+                                padding:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '18px 18px 18px 16px',
+                            }}
+                        >
                             {
                                 // Khai báo kế hoạch
-                                mode === COMPONENT_TYPE.CREATE && (
-                                    !addWork ? (
-                                        <ListWork 
-                                            requests={poolRequests} 
-                                            onDropToPool={handleDropToPool} 
-                                            onAddWork={handleAddWork}
-                                        />
-                                    ) : (
-                                        <FormAddWork 
-                                            onSave={handleSaveWork}
-                                            onCancel={handleCancelWork}
+                                [
+                                    COMPONENT_TYPE.CREATE,
+                                    COMPONENT_TYPE.CLONE,
+                                    COMPONENT_TYPE.EDIT,
+                                ].includes(componentType) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ListWork
+                                            getWorkList={getWorkList}
+                                            componentType={componentType}
+                                            id={id}
+                                            isReadOnly={isReadOnly}
                                         />
                                     )
-                                )
                             }
 
-                            {   // Xem mục tiêu 
-                                mode === COMPONENT_TYPE.VIEW_TARGET && (
-                                    !addWork ? (
-                                        <ViewTarget onAddWork={handleAddWork}/>
-                                    ) : (
-                                        <FormAddWork 
-                                            onSave={handleSaveWork}
-                                            onCancel={handleCancelWork}
+                            {
+                                // Xem mục tiêu
+                                [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
+                                    componentType
+                                ) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ViewTarget
+                                            dataDetail={objectiveMonthItemDetail}
+                                            isReadOnly={isReadOnly}
                                         />
                                     )
-                                    
-                                )
                             }
 
                             {
                                 // Xem công việc
-                                mode === COMPONENT_TYPE.VIEW_WORK && (
-                                    <ViewWork/>
+                                sidebarType === SIDEBAR_TYPE.THIRD_FLOOR && (
+                                    <ViewWork dataDetail={informationWork} />
                                 )
                             }
-
-                            {
-                                // Xem chi tiết
-                                mode === COMPONENT_TYPE.VIEW_DETAIL && (
-                                    <ViewDetail/>
-                                )
-                            }
-                            
                         </Box>
                     </Box>
 
-                    <FooterCpn/>
+                    <FooterCpn componentType={componentType} isReadOnly={isReadOnly} />
                 </Box>
             </Box>
 
-            <PopupAddInfor
-                open={openPopup}
-                onClose={handleClosePopup}
-                onSave={handleSave}
-                selectedItem={selectedItem}
+            <LoadingHelper
+                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork}
             />
+
+            {openPopup && (
+                <PopupAddInfor
+                    open={openPopup}
+                    onClose={setOpenPopup}
+                    selectedItem={selectedItem}
+                    handleGetDataTreeList={handleGetDataTreeList}
+                />
+            )}
         </MainLayout>
     );
 }

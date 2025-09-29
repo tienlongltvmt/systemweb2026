@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import StateComponent from '../../StateComponent';
 
 const ItemTreeBusiness = (props) => {
-    const { checkedType = [], handleSelectedFileExport } = props;
+    const { checkedType, handleSelectedFileExport } = props;
     const classes = useStyles();
 
     const isActive = props?.item?.request_active === true ? true : false;
@@ -28,7 +28,7 @@ const ItemTreeBusiness = (props) => {
     const isHightLightText = isActive || unStepActive ? true : false;
     return (
         <Box display={'flex'}>
-            {/* <Box width='30px' marginTop='-8px'>
+            <Box width='30px' marginTop='-8px'>
                 <Box display={'flex'}>
                     <CustomizedCheckedLabel
                         checked={
@@ -39,7 +39,7 @@ const ItemTreeBusiness = (props) => {
                         setChecked={() => handleSelectedFileExport(props?.item)}
                     />
                 </Box>
-            </Box> */}
+            </Box>
             <Box
                 className={clsx(
                     classes.rootElementTree,

@@ -4,7 +4,7 @@ export default makeStyles((theme) => ({
   /* ======= SLIDER ======= */
   sliderWrapper: {
     width: "100%",
-    maxWidth: "1296px",
+    // maxWidth: "1296px",
     height: "470px",
     margin: "0 auto",
     borderRadius: "24px",
@@ -108,12 +108,13 @@ export default makeStyles((theme) => ({
   /* ======= SLIDER OVERLAY + IMAGE ======= */
   dashboardCardImage: {
     position: "relative",
-    maxWidth: "1296px",
+    // maxWidth: "1296px",
     height: "470px",
     borderRadius: "24px",
     overflow: "hidden",
     display: "flex",
-    width: "1296.066px",
+    // width: "1296.066px",
+    width: '100%',
     justifyContent: "center",
     alignItems: "center",
     alignSelf: "stretch",
@@ -142,7 +143,7 @@ export default makeStyles((theme) => ({
 
   /* ======= LAYOUT ROOT ======= */
   container: {
-    width: "1296px",
+    // width: "1296px",
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -152,7 +153,7 @@ export default makeStyles((theme) => ({
     marginBottom: "74px",
   },
   dashboardContainer: {
-    width: "1296px",
+    // width: "1296px",
     display: "flex",
     flexDirection: "column",
     alignItems: "flex-start",
@@ -243,7 +244,9 @@ export default makeStyles((theme) => ({
     gap: "48px",
     alignSelf: "stretch",
   },
-  dashboardCardWorkGroup: { display: "flex", flexDirection: "column", gap: "60px" },
+  dashboardCardWorkGroup: { 
+    display: "flex", flexDirection: "column", gap: "60px", flex: 1,
+  },
   heading4: { color: "#151515", fontSize: "20px", fontWeight: 600, lineHeight: "140%" },
   workGroup: { display: "flex", alignItems: "center", gap: "20px" },
   workItem: {
@@ -283,7 +286,7 @@ export default makeStyles((theme) => ({
   customP2: { color: "#151515", fontSize: "22px", lineHeight: "140%" },
 
   /* ======= BIRTHDAY ======= */
-  dashboardCardBirthdayGroup: { display: "flex", flexDirection: "column", width: "416px", gap: "16px" },
+  dashboardCardBirthdayGroup: { display: "flex", flexDirection: "column", width: "410px", gap: "16px" },
   birthdayHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" },
 
   birthdayScroll: {
@@ -354,7 +357,7 @@ export default makeStyles((theme) => ({
 
   p14Medium: { color: "#005FAF", textAlign: "right", fontSize: "14px", fontWeight: 500, lineHeight: "150%" },
   dashboardCardBirthdayCard: {
-    width: "416px",
+    width: "100%",
     height: "360px",
     flexShrink: 0,
     borderRadius: "16px",
@@ -363,11 +366,11 @@ export default makeStyles((theme) => ({
   },
   dashboardCardBirthdayCardActive: {
     position: "relative",
-    width: "416px",
+    width: "410px",
     height: "85px",
     borderRadius: "16px",
     background: "lightgray url('8588328 1.png') no-repeat center center / cover",
-    "& > div": { width: "416px", position: "absolute", bottom: "-0.177px", display: "flex", gap: "16px" },
+    "& > div": { width: "410px", position: "absolute", bottom: "-0.177px", display: "flex", gap: "16px" },
   },
   dashboardCardBirthdaySoon: { display: "flex", flexDirection: "column", gap: "16px", width: "359.401px", padding: "25.82px 28.3px 52.6px 28.3px" },
   p16Normal: { color: "#151515", fontSize: "16px", fontWeight: 500, lineHeight: "normal" },
@@ -387,7 +390,7 @@ export default makeStyles((theme) => ({
     gap: "20px",
     width: "100%",
     maxWidth: "100%",
-    flex: "0 0 auto",
+    flex: "1",
     minWidth: 0,
   },
 
@@ -535,7 +538,10 @@ export default makeStyles((theme) => ({
       gap: "8px",
     },
     dashboardCardWork: { flexDirection: "column", gap: "24px" },
-    dashboardCardWorkGroup: { gap: "24px", width: "100%" },
+    dashboardCardWorkGroup: { 
+      gap: "24px", 
+      width: "100%",
+     },
     dashboardCardThanksGroup: { padding: "16px", height: "112px", "& > div": { gap: "16px" } },
     imgCardThanksGroup: { width: "80px", height: "80px" },
     dashboardCardBirthdayCard: { width: "100%" },
@@ -614,8 +620,8 @@ export default makeStyles((theme) => ({
   /* ======= Breakpoints: Desktop ≥1200 (chia 2 cột 832/416) ======= */
   "@media (min-width: 1200px)": {
     postContainer: { flexDirection: "row", gap: 48 },
-    postMain: { width: 832, maxWidth: 832, flex: "0 0 832px", flexShrink: 0 },
-    postList: { width: 416, flex: "0 0 416px", flexShrink: 0 },
+    // postMain: { width: 832, maxWidth: 832, flex: "0 0 832px", flexShrink: 0 },
+    postList: { width: 410, flex: "0 0 410px", flexShrink: 0 },
     mainPostImage: { aspectRatio: "auto", paddingTop: 0, height: "399.192px" },
   },
 

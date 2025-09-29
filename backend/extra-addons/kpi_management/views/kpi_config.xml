@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_masterdata_create_request_rule_tree">
+        <field name="name">kpi_masterdata_create_request_rule_tree</field>
+        <field name="model">kpi.masterdata.create.request.rule</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="author_department_id"/>
+                <field name="responsible_department_id"/>
+                <field name="responsible_employee_id"/>
+                <field name="active"/>
+                <field name="valid_from"/>
+                <field name="valid_to"/>
+                <field name="year"/>
+                <field name="month"/>
+                <field name="type"/>
+                <field name="assign_department_id"/>
+                <field name="service_id"/>
+                <field name="type_id"/>
+                <field name="category_id"/>
+                <field name="document_type_id"/>
+                <field name="request_type"/>
+                <field name="request_name"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_masterdata_create_request_rule">
+        <field name="name">Cấu hình tạo tờ trình</field>
+        <field name="res_model">kpi.masterdata.create.request.rule</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <menuitem id="menu_kpi_config"
+              parent="kpi_management.menu_kpi_masterdata_kpi_root"
+              sequence="100"
+              name="Cấu hình"/>
+    <menuitem id="menu_kpi_masterdata_create_request_rule"
+              parent="kpi_management.menu_kpi_config"
+              action="action_kpi_masterdata_create_request_rule"
+              sequence="100"
+              name="Cấu hình tạo tờ trình"/>
+</odoo>
