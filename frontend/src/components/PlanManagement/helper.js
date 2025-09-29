@@ -28,10 +28,31 @@ export function convertMonthYearToDate(month, year) {
     return new Date(year, month - 1, 1);
 }
 
-export const truncateText = (input, maxLength = 60, suffix = '…') => {
-    const text = input == null ? '' : String(input);
-    if (typeof maxLength !== 'number' || maxLength <= 0) return '';
-    if (text.length <= maxLength) return text;
-    const trimmed = text.slice(0, maxLength).replace(/\s+$/u, '');
-    return trimmed + suffix;
-};
+export function isMonthYearInPast(month, year) {
+    if (
+        typeof month !== 'number' ||
+        typeof year !== 'number' ||
+        isNaN(month) ||
+        isNaN(year) ||
+        month < 1 ||
+        month > 12
+    ) {
+        return false;
+    }
+    const inputDate = new Date(year, month - 1, 1);
+    const currentDate = new Date();
+    const currentMonthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    return inputDate < currentMonthStart;
+}
+
+export function isInvalidDate(month, year) {
+    if (typeof month !== 'number' || typeof year !== 'number' || isNaN(month) || isNaN(year)) {
+        return true;
+    }
+
+    if (month < 1 || month > 12) {
+        return true;
+    }
+
+    return false;
+}
