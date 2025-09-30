@@ -394,6 +394,7 @@ import dangerTriangle from '@assets/icon/dangerTriangle.svg';
 
 import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
 import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
+import errorImport from '@assets/icon/errorImport.svg';
 
 import starYellow from '@assets/icon/starYellow.svg';
 import closeCirclePrimary from '@assets/icon/closeCirclePrimary.svg';
@@ -792,6 +793,7 @@ const icons = {
   closeCirclePrimary,
   checkedCirclePrimary,
   smileCircle,
+  errorImport
 };
 
 export default icons;

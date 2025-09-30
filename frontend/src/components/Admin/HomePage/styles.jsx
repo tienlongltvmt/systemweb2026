@@ -428,7 +428,7 @@ export default makeStyles((theme) => ({
     gap: "24px",
   },
 
-  noticeContainer: { display: "flex", flexDirection: "column", gap: "20px" },
+  noticeContainer: { display: "flex", flexDirection: "column", gap: "20px", width: "100%" },
 
   postImgItem: { width: "110px", height: "90px", borderRadius: "12px" },
   postItem: { display: "flex", flexDirection: "column", justifyContent: "center", gap: "12px", flex: 1, minWidth: 0 },

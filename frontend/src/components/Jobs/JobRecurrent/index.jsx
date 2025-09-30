@@ -21,7 +21,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 
 const JobRecurrent = props => {
     const history = useHistory();
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const [loading, setLoading] = useState(false);
@@ -45,7 +45,8 @@ const JobRecurrent = props => {
     const [page, setPage] = React.useState(1);
     const [total, setTotal] = React.useState(0);
     ///////////////Filter//////////////////////////////////////////
-    const handSearch = () => {
+    const handSearch = (condition) => {
+        setFilterCondition({ ...filterCondition, ...condition });
         setLoading(true)
         const param = {
             login: userInfo?.login,
@@ -53,7 +54,7 @@ const JobRecurrent = props => {
             page: page,
             sort: order ? `${orderBy} ${order}` : "create_date desc",
             sort_by: orderBy ? orderBy : undefined,
-            ...filterCondition
+            ...condition
         }
         getListScheduleRequest(param).then(response => {
             const { status, data } = response;
@@ -144,10 +145,10 @@ const JobRecurrent = props => {
     }, [limit, page, orderBy, order])
     /////////////////////////////////////////////////////////////////////
     useEffect(() => {
-        if(!defaultColumnChecked[property]){
+        if (!defaultColumnChecked[property]) {
             handleSetListColumnChecked(colIds);
         }
-    },[])
+    }, [])
     return (
         <>
             <PageComponent
@@ -158,7 +159,7 @@ const JobRecurrent = props => {
                     checkedOptionFilter={checkedOptionFilter}
                     setCheckedOptionFilter={setCheckedOptionFilter}
                     handSearch={handSearch}
-                    filterCondition={filterCondition}
+                    // filterCondition={filterCondition}
                     setFilterCondition={setFilterCondition}
                 />}
                 showGroupButtonAction
@@ -197,7 +198,7 @@ const JobRecurrent = props => {
                     checkboxHeaderStyle={{ padding: '8px 4px' }}
                 />
             </PageComponent>
-            
+
         </>
     )
 }

@@ -22,7 +22,6 @@ export const SIDEBAR_TYPE = {
     HIDE: 'HIDE',
 };
 
-export const WORK_STATUS = ['started'];
 
 export const convertKpiList = (listData, kpi_noneCode = false) => {
     if (listData?.length <= 0) return [];

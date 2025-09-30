@@ -133,12 +133,10 @@ export default makeStyles((theme) => ({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        paddingBottom: 50,
-        width: 600,
+        width: 500,
         minHeight: 80,
     },
     fileSelect: {
-        width: 500,
         marginTop: 20,
         textAlign: 'center',
     },
@@ -189,16 +187,22 @@ export default makeStyles((theme) => ({
         marginTop: '50px',
     },
     errorDetail: {
-        backgroundColor: '#dedad9',
         borderRadius: '0.25rem',
-        paddingTop: 10,
-        paddingBottom: 10,
-        paddingLeft: 15,
+    },
+    errorDetailContent: {
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
+      background: '#FFEDED',
+      padding: 16
     },
     errorLine: {
-        margin: 'auto',
-        color: colors.red,
+        color: colors.redC1,
         textAlign: 'left',
+        fontSize: 16,
+        lineHeight: '150%',
+        fonWeight: 400,
+        margin: 0
     },
     searchField: {
         height: '40px !important',
@@ -206,8 +210,9 @@ export default makeStyles((theme) => ({
     errorStatistic: {
         margin: 'auto',
         color: colors.black,
-        textAlign: 'left',
+        justifyContent: 'space-between',
         display: 'flex',
+        marginBottom: 10,
     },
     statusActionValidated: {
         backgroundColor: '#cbf5cd',
@@ -235,7 +240,8 @@ export default makeStyles((theme) => ({
     fieldsetCustom: {
         border: '1px solid #CCCCCC',
         borderRadius: 5,
-        height: 40
+        height: 40,
+        width: 350
     },
     titleLegend: {
         fontSize: 10,
@@ -277,6 +283,13 @@ export default makeStyles((theme) => ({
     },
     iconClose: {
         marginLeft: 20
+    },
+    errorTitle: {
+      fontSize: 18,
+      fontWeight: 500,
+      lineHeight: '150%',
+      color: colors.systemBlack,
+      textAlign: 'left'
     },
 
     '@media (max-width: 836px)': {
