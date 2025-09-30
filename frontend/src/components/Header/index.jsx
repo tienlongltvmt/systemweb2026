@@ -176,7 +176,7 @@ function Header(props) {
     }, []);
 
     useEffect(() => {
-      dispatch(actionExpandCollapse({ status: !isTablet }));
+        dispatch(actionExpandCollapse({ status: !isTablet }));
     }, [isTablet]);
 
     useEffect(() => {
@@ -280,12 +280,12 @@ function Header(props) {
     const [isSearchError, setIsSearchError] = useState(false);
     const handleChangeSearch = (e) => {
         const inputValue = e.target.value;
-        
-        // Ngăn chặn hoàn toàn nếu vượt quá 10 ký tự
-        if (inputValue.length > 10) {
+
+        // Ngăn chặn hoàn toàn nếu vượt quá 255 ký tự
+        if (inputValue.length > 255) {
             return; // Không cập nhật value
         }
-        
+
         setWord(inputValue);
         // Reset error state when user types
         if (isSearchError) {
@@ -300,7 +300,7 @@ function Header(props) {
             setIsSearchError(true);
             return; // Don't search if empty or only spaces
         }
-        
+
         setIsSearchError(false);
         history.push({
             pathname: PATH_ROUTE.searchNews,
@@ -347,7 +347,7 @@ function Header(props) {
                 fetchGetMenu(newCode?.code);
             }
             console.log(newCode, 'newCode');
-            
+
             setMenuActive(newCode);
             setListApplication(newCode);
         }
@@ -362,7 +362,7 @@ function Header(props) {
     };
     const isRouteNews =
         location.pathname?.split('/')[1] === 'news' ||
-        location.pathname?.split('/')[1] === 'album-15years'
+            location.pathname?.split('/')[1] === 'album-15years'
             ? true
             : false;
 
@@ -383,14 +383,14 @@ function Header(props) {
         const currentValue = event.target.value;
         const selectionStart = event.target.selectionStart;
         const selectionEnd = event.target.selectionEnd;
-        
+
         // Tính toán giá trị mới sau khi paste
-        const newValue = currentValue.substring(0, selectionStart) + 
-                        pastedText + 
-                        currentValue.substring(selectionEnd);
-        
+        const newValue = currentValue.substring(0, selectionStart) +
+            pastedText +
+            currentValue.substring(selectionEnd);
+
         // Ngăn chặn paste nếu vượt quá 10 ký tự
-        if (newValue.length > 10) {
+        if (newValue.length > 255) {
             event.preventDefault();
             event.stopPropagation();
             return false;
@@ -399,11 +399,11 @@ function Header(props) {
 
     const handleInput = (event) => {
         const inputValue = event.target.value;
-        
+
         // Ngăn chặn mọi thay đổi nếu vượt quá 10 ký tự
-        if (inputValue.length > 10) {
+        if (inputValue.length > 255) {
             // Cắt bớt về 10 ký tự
-            const truncatedValue = inputValue.substring(0, 10);
+            const truncatedValue = inputValue.substring(0, 255);
             setWord(truncatedValue);
         }
     };
@@ -415,21 +415,21 @@ function Header(props) {
     const isIpadLandscape = useMediaQuery('(min-width:768px) and (max-width:1080px) and (orientation: landscape)');
     const isIpad = isIpadPortrait || isIpadLandscape;
 
-   const [padding, setPadding] = React.useState({});
+    const [padding, setPadding] = React.useState({});
     React.useEffect(() => {
-    switch (location.pathname) {
-        case '/home-page':
-            setPadding({ padding: isIpad ? '0px 24px' : '0px 159px' });
-            break;
-        case '/news':
-            setPadding({ padding: isIpad ? '0px 24px' : '0px 180px 0 150px' });
-            break;
-        case '/request/new-cms':
-            setPadding({ padding: isIpad ? '0px 24px' : '0px 55px' });
-            break;
-        default:
-            setPadding({});
-    }
+        switch (location.pathname) {
+            case '/home-page':
+                setPadding({ padding: isIpad ? '0px 24px' : '0px 159px' });
+                break;
+            case '/news':
+                setPadding({ padding: isIpad ? '0px 24px' : '0px 180px 0 150px' });
+                break;
+            case '/request/new-cms':
+                setPadding({ padding: isIpad ? '0px 24px' : '0px 55px' });
+                break;
+            default:
+                setPadding({});
+        }
     }, [location.pathname, isIpad]);
 
     return (
@@ -441,7 +441,7 @@ function Header(props) {
                 >
                     <Toolbar
                         className={clsx(classes.toolbarContainer, { [classes.openAppbar]: open })}
-                        style={ padding }
+                        style={padding}
                     >
                         {isHelpOnline && (
                             <h2>
@@ -484,7 +484,7 @@ function Header(props) {
                                                 <TextField
                                                     placeholder='Tìm kiếm'
                                                     InputProps={{
-                                                        maxLength: 10,
+                                                        maxLength: 255,
                                                         endAdornment: (
                                                             <img
                                                                 position='start'
@@ -537,7 +537,7 @@ function Header(props) {
                                                         dataOptions={dataProFife}
                                                         showButtonDown
                                                         handleChangePage={handleChangePageHeader}
-                                                        // number={number}
+                                                    // number={number}
                                                     />
                                                 </div>
                                             </div>

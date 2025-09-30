@@ -428,7 +428,7 @@ function WorkRateHelper(props) {
         // styleReRating={{ width: '250px', color: '#E1AE34', background: '#fff', border: '1px solid #E1AE34' }}
         // styleButtonLeft={{ color: '#4C8BFF', background: '#fff', border: '1px solid #4C8BFF' }}
         maxWidth={586}
-
+        hideOverFlowY
       >
         <Grid item container className={classes.reAssignment} spacing={1}>
           <Grid md={12} xs={12} item>

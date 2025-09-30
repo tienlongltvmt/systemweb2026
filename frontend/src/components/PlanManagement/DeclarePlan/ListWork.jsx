@@ -353,7 +353,7 @@ export default function ListWork(props) {
                                 fontSize: '12px',
                                 fontWeight: '400',
                             }}
-                            title='Dịch vụ hỗ trợ'
+                            title='Dịch vụ nội bộ'
                             className='btn-in-dropdown'
                         />
                     </Box>

@@ -11,11 +11,7 @@ export default makeStyles((theme) => ({
         paddingLeft: 24,
     },
     PieChart: {
-        '& div': {
-            height: '100%',
-            maxHeight: 220,
-            minHeight: 220,
-        },
+
     },
     '@media (max-width:750px)': {
         boxScore: {
@@ -27,5 +23,19 @@ export default makeStyles((theme) => ({
         boxStarted:{
             flexDirection:'column'
         }
+    },
+    gridContainer:{
+        marginBottom: 24
+    },
+    gridItem: {
+        backgroundColor: '#FFFFFF',
+        borderRadius: 20,
+        padding: 20,
+        height: 476,
+    },
+    textButton: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: 500,
     },
 }));

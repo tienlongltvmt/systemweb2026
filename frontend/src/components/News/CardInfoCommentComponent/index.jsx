@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useState } from 'react';
+import React, { memo, useEffect, useRef, useState } from 'react';
 import { CONFIG_DOMPURIFY } from '@constants/shared';
 import './index.scss';
 import { Typography } from '@material-ui/core';
@@ -50,6 +50,9 @@ const CardInfoCommentComponent = (props) => {
     const [isLoadMore, setIsLoadMore] = useState(false);
     const history = useHistory();
     const userInfo = getUserInfoAruze();
+
+    //fix issue SUAP-613, ref undefined
+    const ref = useRef('news');
     // selector , dispatch redux history
     const dispatch = useDispatch();
     const historyData = useSelector((s) => s.history.dataHistory);
@@ -200,6 +203,7 @@ const CardInfoCommentComponent = (props) => {
                     </div>
                     <div className='card-comment__footer'>
                         <CommentNews
+                            ref={ref}
                             data={comments}
                             count_comment={
                                 data?.DATA?.count_comment

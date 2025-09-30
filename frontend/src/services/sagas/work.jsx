@@ -210,8 +210,11 @@ function* actionCreateWork(action) {
         const { params } = payload;
 
         const clonedVal = _.cloneDeep(params);
-        delete params.callback;
-        const { callback } = clonedVal;
+        if(params.callback){
+            delete params.callback;
+        }
+        
+        const callback = clonedVal?.callback;
 
         const response = yield call(createWorkApi, params);
         const { status, data } = response;

@@ -920,7 +920,9 @@ const NewCreateProFileContainer = (props) => {
                         },
                     });
                 };
-                payload.callback = callback;
+                if(state?.pageRoot) {
+                    payload.callback = callback;
+                }
                 workActionCreators.creatWork(payload);
             }
         }
