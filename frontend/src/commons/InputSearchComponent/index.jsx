@@ -27,6 +27,10 @@ const InputSearchComponent = (props) => {
         
         setValue && setValue(inputValue);
         handleOnChange && handleOnChange(inputValue);
+        if (props.onChange) {
+            // fallback cho react-hook-form
+            props.onChange(inputValue);
+        }
     };
 
     const handlePressKey = (event) => {
@@ -43,6 +47,10 @@ const InputSearchComponent = (props) => {
         if (trimmedValue !== value && trimmedValue.length <= maxLengthInput) {
             setValue && setValue(trimmedValue);
             handleOnChange && handleOnChange(trimmedValue);
+             if (props.onChange) {
+                // fallback cho react-hook-form
+                props.onChange(trimmedValue);
+            }
         }
     };
 
