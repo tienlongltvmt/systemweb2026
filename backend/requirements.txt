@@ -45,9 +45,9 @@ pyusb==1.0.2
 qrcode==6.1
 reportlab==3.5.13; python_version < '3.8'
 reportlab==3.5.55; python_version >= '3.8'
-requests==2.21.0
+requests==2.25.1
 zeep==3.2.0
-python-stdnum==1.8
+python-stdnum==1.16
 vobject==0.9.6.1
 Werkzeug==0.16.1
 XlsxWriter==1.1.2
@@ -57,3 +57,27 @@ xlrd==1.2.0; python_version >= '3.8'
 pypiwin32 ; sys_platform == 'win32'
 python-docx==0.8.10
 docxtpl==0.11.4
+setuptools==47.1.0
+cryptography==3.4.8 # require pip 24.0
+redis
+azure-core
+azure-storage-blob
+SharePlum==0.5.1
+# python-ldap==3.4.4 # https://github.com/cgohlke/python-ldap-build/releases
+mistletoe==0.8.2
+pyfcm==2.1.0
+rocket-python==1.3.4
+rocketchat-API==1.16.0
+rocketchat-async==4.2.0
+rocketchat-py-sdk==0.0.8
+PyJWT==2.6.0
+langcodes==3.3.0
+lessc==0.1.3
+python-magic==0.4.20 ; sys_platform != 'win32'
+python-magic-bin==0.4.14 ; sys_platform == 'win32'
+openpyxl==3.0.9
+pycryptodome==3.16.0
+grpcio==1.62.3
+grpcio-tools==1.48.2
+numpy
+zxcvbn

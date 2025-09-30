@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import StateComponent from '../../StateComponent';
 
 const ItemTreeBusiness = (props) => {
-    const { checkedType = [], handleSelectedFileExport } = props;
+    const { checkedType, handleSelectedFileExport } = props;
     const classes = useStyles();
 
     const isActive = props?.item?.request_active === true ? true : false;
@@ -58,40 +58,40 @@ const ItemTreeBusiness = (props) => {
                         >
                             {props?.item?.additional_request?.length > 0
                                 ? props?.item?.additional_request?.map((data) => {
-                                      const isActive = data?.request_active === true ? true : false;
-                                      const unStepActive =
-                                          data?.request_active === false ? true : false;
-                                      const unActive =
-                                          data?.state?.code === 'started' ||
-                                          data.state?.code === 'need_receive'
-                                              ? true
-                                              : false;
-                                      const isHightLightText =
-                                          isActive || unStepActive ? true : false;
-                                      return (
-                                          <Box
-                                              className={clsx(
-                                                  classes.addtional,
-                                                  { [classes.started]: isActive && !unStepActive },
-                                                  {
-                                                      [classes.unStarted]:
-                                                          unActive && !unStepActive,
-                                                  },
-                                                  {
-                                                      [classes.unStepStarted]:
-                                                          unStepActive && !isActive,
-                                                  }
-                                              )}
-                                          >
-                                              <Item
-                                                  {...props}
-                                                  addtional={true}
-                                                  item={data}
-                                                  isActive={isHightLightText}
-                                              />
-                                          </Box>
-                                      );
-                                  })
+                                    const isActive = data?.request_active === true ? true : false;
+                                    const unStepActive =
+                                        data?.request_active === false ? true : false;
+                                    const unActive =
+                                        data?.state?.code === 'started' ||
+                                            data.state?.code === 'need_receive'
+                                            ? true
+                                            : false;
+                                    const isHightLightText =
+                                        isActive || unStepActive ? true : false;
+                                    return (
+                                        <Box
+                                            className={clsx(
+                                                classes.addtional,
+                                                { [classes.started]: isActive && !unStepActive },
+                                                {
+                                                    [classes.unStarted]:
+                                                        unActive && !unStepActive,
+                                                },
+                                                {
+                                                    [classes.unStepStarted]:
+                                                        unStepActive && !isActive,
+                                                }
+                                            )}
+                                        >
+                                            <Item
+                                                {...props}
+                                                addtional={true}
+                                                item={data}
+                                                isActive={isHightLightText}
+                                            />
+                                        </Box>
+                                    );
+                                })
                                 : null}
                         </CollapseTaskComponent>
                     </Box>
@@ -125,7 +125,7 @@ const Item = (props) => {
             ? `1px solid ${dataViewStage.border_color}`
             : '';
     const typeWorkEnum = {
-        task: `${t('ma_cv')}:`,
+        task: 'Công việc',
         cms: `${t('ma_hs')}:`,
         service_desk: `${'ma_dv'}:`,
     };
@@ -136,17 +136,6 @@ const Item = (props) => {
     const typeWork =
         item && item?.display_type ? typeWorkEnum[item?.display_type] : typeWorkEnum['task'];
 
-    const isShowStateComponent = [
-        'approved_request_request',
-        'approved_request_request',
-        'refuse_request_request',
-        'save_request_request',
-        'refuse_after_approved_request_request',
-        'pending',
-        'continue',
-        'stopped',
-    ].includes(state?.code);
-
     const concatStringByTags = (string, tags) => {
         const tagLowCase = tags.toLowerCase();
         switch (tagLowCase) {
@@ -155,7 +144,6 @@ const Item = (props) => {
             case 'em':
             case 'li':
             case 'ul':
-            case 'p':
             case 'pre':
                 return `${string}</${tagLowCase}>`;
 
@@ -233,18 +221,12 @@ const Item = (props) => {
                                     placement='top'
                                     TransitionComponent={Zoom}
                                 >
-                                    <Typography
-                                        style={{
-                                            fontWeight: 500,
-                                            color: isActive ? '#A96E2D' : '',
-                                        }}
-                                        className={classes?.txtUsername}
-                                    >
+                                    <Typography className={classes?.txtUsername}>
                                         {item?.user_id?.name || ''}
                                     </Typography>
                                 </Tooltip>
                                 &nbsp;
-                                <Typography style={{ fontWeight: 500 }}>
+                                <Typography className={classes?.txtUsername}>
                                     {' '}
                                     - {item?.assign_department?.name}
                                 </Typography>
@@ -254,30 +236,30 @@ const Item = (props) => {
                                 item?.user_id?.name &&
                                 item?.user_id?.position?.name && (
                                     <Box>
-                                        <Typography
-                                            className={classes?.txtUsername}
-                                            style={{
-                                                fontWeight: 400,
-                                                fontSize: 12,
-                                                color: '#7E7E7E',
-                                            }}
-                                        >
+                                        <Typography className={classes?.departmentName}>
                                             {item?.user_id?.position?.name}
                                         </Typography>
                                     </Box>
                                 )}
 
-                            <Box style={{ display: 'flex' }}>
+                            <Box style={{ display: 'flex', alignItems: 'center', gap: 38 }}>
                                 <Typography
                                     style={{ fontSize: 12, cursor: 'pointer' }}
                                     onClick={() => changePageSubTask(id, false, name)}
                                 >
-                                    {name ? `${typeWork} ${name} ` : ''}
+                                    {name ? `${typeWork} ` : ''}
+                                    <span className={classes?.nameOfTask}>${name ? name : ''}</span>
                                 </Typography>
-                                <Box className={classes.roundch}></Box>
+                                <Typography className={classes?.txtClock}>
+                                    {t('deadline')}{' '}
+                                    {item?.deadline_date
+                                        ? convertDateStringToLocal(item?.deadline_date)
+                                        : ''}
+                                </Typography>
+                                {/* <Box className={classes.roundch}></Box>
                                 <Typography className={classes.categoryName}>
                                     {item.category_id?.name || ''}
-                                </Typography>
+                                </Typography> */}
                                 {attachments &&
                                     Array.isArray(attachments) &&
                                     attachments.length > 0 && (
@@ -300,19 +282,13 @@ const Item = (props) => {
                                     )}
                             </Box>
                             <Box style={{ display: 'flex' }}>
-                                <Typography className={classes?.txtClock}>
-                                    {t('deadline')}:{' '}
-                                    {item?.deadline_date
-                                        ? convertDateStringToLocal(item?.deadline_date)
-                                        : ''}
-                                </Typography>
-                                <Box className={classes.roundch}></Box>
-                                <Typography className={classes?.txtClock}>
+                                {/* <Box className={classes.roundch}></Box> */}
+                                {/* <Typography className={classes?.txtClock}>
                                     {t('ngay_hoan_thanh')}:{' '}
                                     {item?.date_modified
                                         ? convertDateStringToLocal(item?.date_modified)
                                         : ''}
-                                </Typography>
+                                </Typography> */}
                             </Box>
                             {/* <Box style={{ display: 'flex' }}>
                                 <Typography className={classes?.txtClock}>
@@ -334,7 +310,7 @@ const Item = (props) => {
                     </Box>
                     <Box display={'flex'} flexDirection='column' alignItems={'flex-end'}>
                         <Box>
-                            {isCurrentRequest && (
+                            {/* {isCurrentRequest && (
                                 <img
                                     src={icons.MarkStar}
                                     style={{
@@ -344,7 +320,7 @@ const Item = (props) => {
                                         height: '25px',
                                     }}
                                 />
-                            )}
+                            )} */}
                         </Box>
                         <Box
                             style={{
@@ -354,70 +330,30 @@ const Item = (props) => {
                             }}
                         >
                             <Box style={{ display: 'flex', alignItems: 'center' }}>
+                                <img src={icons.eyeBlack} width={24} height={24} />
                                 <Typography className={classes.TextDropList}>
-                                    {t('so_nguoi_theo_doi')}:
+                                    {item?.follower_ids?.length || 0}
                                 </Typography>
-                                <div className={classes.groupAvatarFollower}>
-                                    {item?.follower_ids?.map((i, index) => {
-                                        const right = `${10 + index * 10}px`;
-                                        return (
-                                            <>
-                                                {index < 3 && (
-                                                    <Tooltip
-                                                        title={
-                                                            <ShowToolTipInfo
-                                                                name={i.name}
-                                                                departmentName={
-                                                                    i?.main_department?.name
-                                                                }
-                                                            />
-                                                        }
-                                                        arrow
-                                                        placement='top-start'
-                                                        TransitionComponent={Zoom}
-                                                    >
-                                                        <div
-                                                            className={classes.userFollower}
-                                                            style={{ zIndex: 2 + index, right }}
-                                                        >
-                                                            <img
-                                                                src={
-                                                                    i?.avatar
-                                                                        ? i?.avatar
-                                                                        : images?.avatarDefault
-                                                                }
-                                                                width={24}
-                                                                height={24}
-                                                                className={classes.avatarFollower}
-                                                            />
-                                                        </div>
-                                                    </Tooltip>
-                                                )}
-                                            </>
-                                        );
-                                    })}
-                                    {item?.follower_ids?.length > 3 && (
-                                        <div
-                                            className={classes.userFollowerFisrt}
-                                            style={{ zIndex: 10, right: 40 }}
-                                            onClick={() => showListUser()}
-                                        >
-                                            <Typography className={classes.textCount}>
-                                                +{item?.follower_ids?.length - 3}
-                                            </Typography>
-                                        </div>
-                                    )}
-                                </div>
+
                             </Box>
                             <Typography
                                 className={classes?.statusWork}
                                 style={{ border: borderStatus }}
                             >
-                                {isShowStateComponent ? (
-                                    <StateComponent state={state} />
-                                ) : (
-                                    <img src={icons[state?.code]}></img>
-                                )}
+                                <div style={{
+                                    backgroundColor: state?.light_mode?.bg_color,
+                                    color: state?.light_mode?.label_color,
+                                    borderRadius: 8,
+                                    padding: '6px 12px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}>
+                                    <p style={{
+                                        fontSize: 14,
+                                        lineHeight: '150%'
+                                    }}>{state?.name}</p>
+                                </div>
                             </Typography>
                             <Tooltip
                                 title={'SLA'}
@@ -436,7 +372,7 @@ const Item = (props) => {
                     </Box>
                 </Grid>
             </Grid>
-            <Divider></Divider>
+            <hr className={classes?.dividerTask} />
             <Box className={classes.content}>
                 <Box className={classes.contentTree}>
                     <Box
@@ -451,22 +387,7 @@ const Item = (props) => {
                                 paddingTop: 4,
                             }}
                         >
-                            <Box
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: 8,
-                                }}
-                            >
-                                <Typography style={{ fontSize: 12, color: '#F29D41' }}>
-                                    {t('y_kien_nguoi_thuc_hien')}
-                                </Typography>
-
-                                <Typography style={{ fontSize: 12 }}>
-                                    {item?.action_date
-                                        ? convertDateStringToLocal(item?.action_date)
-                                        : ''}
-                                </Typography>
+                            <Box>
                             </Box>
                             <Box
                                 style={{

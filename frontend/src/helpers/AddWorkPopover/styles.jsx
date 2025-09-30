@@ -38,6 +38,11 @@ export default makeStyles((theme) => ({
     listText: {
         fontSize: 14, fontWeight: 400,
         color:colors?.lightBlack
+    },
+    iconInHeader: {
+      '& .MuiButtonBase-root': {
+        padding: 0
+      }
     }
     
 }));

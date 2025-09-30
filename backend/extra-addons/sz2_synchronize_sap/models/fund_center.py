@@ -18,8 +18,8 @@ class FundCenter(models.Model):
     def get_sap_fundcenter(self):
         result = []
         to_day = datetime.now().date().strftime('%Y-%m-%d')
-        user_name = "PIAPPLPO"
-        password = "Password@123"
+        user_name = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.proxy_user')
+        password = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.proxy_pass')
         auth = HTTPBasicAuth(username=user_name,
                              password=password)
 

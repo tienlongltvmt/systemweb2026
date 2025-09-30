@@ -1,24 +1,14 @@
+import { colors } from '@constants/colors';
 import  { makeStyles } from '@material-ui/core/styles';
 const flexCenter = {
     display:'flex',
     justifyContent:'center',
     alignItems:'center',
-}
+};
 export default makeStyles((theme)=>({
     root: {
-        // color: '#007FFF',
-        // '&:hover > $content': {
-        //     backgroundColor: '#007FFF',
-        // },
-        // '&:focus > $content, &$selected > $content': {
-        //     backgroundColor: '#007FFF',
-        //     color: '#007FFF',
-        // },
-        // '&:focus > $content $label, &:hover > $content $label, &$selected > $content $label': {
-        //     backgroundColor: '#007FFF',
-        // },
         '&: focus > &content &label':{
-            backgroundColor: '#007FFF',
+            backgroundColor: colors.brandC1,
         }
     },
     content: {
@@ -92,8 +82,9 @@ export default makeStyles((theme)=>({
         color:'white'
     },
     listItemChild:{
-        color: 'rgba(255, 255, 255, 0.5);',
+        color: colors.brandC1,
         textDecoration: 'none',
+        fontWeight: 500,
         display:'flex',
         justifyContent: 'center',
         // borderLeft: '1px solid rgba(255,255, 255, 0.4)',
@@ -120,7 +111,6 @@ export default makeStyles((theme)=>({
         marginLeft: 25,
     },
     buttonText:{
-        color: 'rgba(255, 255, 255, 0.5);',
         textDecoration: 'none',
         display:'flex',
         justifyContent: 'center',
@@ -133,26 +123,20 @@ export default makeStyles((theme)=>({
         display:'flex',
         justifyContent: 'center',
         position:'relative',
-        '&::before': {
-            height:44,
-            width:4,
-            content: '""',
-            display: 'block',
-            background: "#007FFF",
-            borderRadius: "0 10px 10px 0",
-            zIndex:2,
-            position:'absolute',
-            top: "50%",
-            transform: "translate(-50%, -50%)",
-            left: "-2px",
-        }
     },
-    listItemStyles:{
-        width: '90%',
-        borderRadius: '4px',
-        backgroundColor: 'transparent',
-        paddingLeft: '-10px',
-        height:54
+    listItemStyles: {
+      width: '90%',
+      backgroundColor: 'transparent',
+      height: 54,
+      borderBottom: '1px dashed transparent',
+      borderImage: `repeating-linear-gradient(
+        to right,
+        ${colors.brandMainC800} 0,
+        ${colors.brandMainC800} 8px,
+        transparent 8px,
+        transparent 16px
+      ) 1`,
+       paddingRight: 0,
     },
     '&:focus': {
         listItemStyles:{
@@ -163,58 +147,45 @@ export default makeStyles((theme)=>({
         },
     },
     listItemClose:{
-        width: 54,
+        width: 40,
         height: 54,
-        position:"relative",
+        position:'relative',
         zIndex:1,
         ...flexCenter,
+       paddingLeft: 0,
     },
     listItemCloseActive:{
-        width: 54,
+        width: 40,
         height: 54,
-        position:"relative",
-        '&::before': {
-            height:44,
-            content: '""',
-            display: 'block',
-            position: 'absolute',
-            top: "50%",
-            left: "50%",
-            transform:" translate(-50%, -50%)",
-            width:'80%',
-            background: "rgba(242, 245, 247, 0.2)",
-            borderRadius: 10,
-            zIndex:2,
-            background:"#646466"
-        }
+        position:'relative',
     },
     divImgActive:{
         position:'relative',
-        paddingRight: 24,
+        paddingRight: 20,
         '&::before': {
-            height:44,
-            width:44,
-            content: '""',
-            display: 'block',
-            position: 'absolute',
-            top: "50%",
-            left: "50%",
-            transform:" translate(-50%, -50%)",
-            background: "rgba(242, 245, 247, 0.2)",
-            borderRadius: 10,
-            zIndex:2,
-            background:"#646466"
-        }
+          height: 32,
+          width: 32,
+          content: '""',
+          display: 'block',
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: ' translate(-50%, -50%)',
+          borderRadius: 100,
+          zIndex: 2,
+          background: colors.white,
+          opacity: 0.6
+      },
     },
     imgActive:{
         position:'absolute',
         zIndex:10,
-        top: "50%",
-        left: "50%",
-        transform:" translate(-50%, -50%)",
+        top: '50%',
+        left: '50%',
+        transform:' translate(-50%, -50%)'
     },
     imgActiveOpen:{
-        marginLeft:"0 !important"
+        marginLeft:'0 !important'
     },
     listItemCloseHelp:{
         width:'100% !important',

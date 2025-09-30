@@ -2,60 +2,46 @@ import { makeStyles } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
 import FONT_CONST from '@constants/fontSize';
 const styleBoxStatus = {
-    borderRadius: '20px',
+    borderRadius: '8px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: '4px 8px',
-    height: 25,
-    minWidth: 149,
+    padding: '6px 12px',
     fontSize: '14px',
-    lineHeight: '16px',
+    lineHeight: '1.5',
     background: 'rgba(160, 160, 160, 0.16)',
 };
 export default makeStyles((theme) => ({
     root: {
         marginBottom: 64,
     },
-    rootHeader: {
-        gap: 8,
-        width: '100%',
-        display: 'flex',
-        paddingBottom: 8,
-        borderBottom: '1px solid #E6E8EC',
-        flexDirection: 'column',
-        '& .MuiBox-root-198': {
-            // width: '20%',
-        },
-        '& .MuiGrid-root': {
-            padding: 0,
-            borderBottom: 'unset',
-        },
-    },
     rootTitle: {
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        // flexDirection: 'column',
+        gap: '12px',
     },
     rootStatus: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'flex-end',
-        gap: 8,
+        gap: 24,
     },
     headingStatus: {
         color: '#FFFFFF',
         ...styleBoxStatus,
     },
     headingNameRequest: {
-        color: '#292D32',
-        fontWeight: 'bold',
-        ...styleBoxStatus,
+        color: '#151515',
+        fontSize: '14px',
+        lineHeight: '1.5',
     },
     heading: {
         fontWeight: 600,
         color: '#000000',
-        fontSize: 16,
+        fontSize: 24,
+        width: 'fit-content',
+        maxWidth: '751px',
     },
     footer: {
         zIndex: 100,
@@ -138,9 +124,37 @@ export default makeStyles((theme) => ({
                 width: '100% !important',
                 justifyContent: 'unset',
             },
-            '& .MuiGrid-root':{
+            '& .MuiGrid-root': {
                 justifyContent: 'start !important',
-            }
+            },
         },
+    },
+    wrapElm: {
+        display: 'flex',
+        gap: '12px',
+    },
+    wLeft: {
+        flex: '1',
+    },
+    wRight: {
+        width: '325px',
+        alignSelf: 'end',
+    },
+    eLine: {
+        display: 'block',
+        width: '1px',
+        height: '16px',
+        background: '#E3E3E3',
+    },
+    wrapLollower: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '11px',
+    },
+    wrapAvatar: {},
+    textFollower: {
+        fontSize: '14px',
+        lineHeight: '1.5',
+        color: '#151515',
     },
 }));

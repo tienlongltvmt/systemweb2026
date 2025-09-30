@@ -56,6 +56,37 @@ class HrJob(models.Model):
 
     _response_fields = ['id', 'name', 'code']
 
+    def _get_published_model_action(self):
+        published_model_action = super(HrJob, self)._get_published_model_action()
+        published_model_action.extend([
+            'get_contact_job_list',
+        ])
+        return published_model_action
+
+    def get_contact_job_list(self, keyword=None, department_id=None, limit=20, page=1, sort='name ASC', count=False):
+        offset = limit * (page - 1)
+        domain = [('active', '=', True)]
+        if department_id is not None:
+            domain.append(('department_id', '=', department_id))
+        if keyword is not None:
+            domain.append(('name', 'ilike', keyword))
+        jobs = self.env['hr.job'].search(domain, limit=limit, offset=offset, order=sort)
+        result = []
+        for job in jobs:
+            result.append({
+                'id': job.id,
+                'name': job.name,
+                'code': job.code,
+            })
+        if count:
+            jobs_count = self.env['hr.job'].search_count(domain)
+            return {
+                'records': result,
+                'total_records': jobs_count,
+            }
+        else:
+            return result
+
 
 class HrEmployee(models.Model):
     _inherit = "hr.employee"
@@ -66,13 +97,16 @@ class HrEmployee(models.Model):
     rank_group_id = fields.Many2one('hr.employee.rank.group', string="Cấp nhân sự")
     department_code = fields.Char(compute='_compute_department_code', store=True)
     date_birthday = fields.Char(compute='_compute_birthday', store=True)
+    month_birthday = fields.Integer(compute='_compute_birthday', store=True)
 
     def _get_published_model_action(self):
         published_model_action = super(HrEmployee, self)._get_published_model_action()
         published_model_action.extend([
             'get_organizational_chart',
+            'get_organizational_chart_v2',
             'get_contact_info',
             'get_contact_list',
+            'get_contact_list_by_birthday',
             'get_list',
         ])
         return published_model_action
@@ -85,8 +119,10 @@ class HrEmployee(models.Model):
             # 'get_contact_list': ['sz_user_roles.res_permissions_general_general','sz_user_roles.res_permissions_contact_get_list'],
             # 'get_list': ['sz_user_roles.res_permissions_general_general','sz_user_roles.res_permissions_contact_get_list'],
             'get_organizational_chart': ['sz2_servicedesk_customize.res_permissions_contact_get_organization_chart'],
+            'get_organizational_chart_v2': ['sz2_servicedesk_customize.res_permissions_contact_get_organization_chart'],
             'get_contact_info': ['sz2_servicedesk_customize.res_permissions_contact_get_info'],
             'get_contact_list': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
+            'get_contact_list_by_birthday': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
             'get_list': ['sz2_servicedesk_customize.res_permissions_contact_get_list'],
         })
         return published_action_permissions
@@ -105,8 +141,10 @@ class HrEmployee(models.Model):
         for rec in self:
             if not rec.birthday:
                 rec.date_birthday = ''
+                rec.month_birthday = False
                 continue
             rec.date_birthday = datetime.strftime(rec.birthday, '%m-%d')
+            rec.month_birthday = rec.birthday.month
 
     @api.onchange('rank_group_id')
     def _onchange_rank_group_id(self):
@@ -165,7 +203,8 @@ class HrEmployee(models.Model):
 
     def get_detail_data(self, employee_id, param_count_view=True):
         record = self.env['hr.employee'].search([('id', '=', employee_id)])
-        count_view = record.get_count_view_employee(increase=param_count_view)
+        # count_view = record.get_count_view_employee(increase=param_count_view)
+        count_view = 1 # default = 1 do không dùng tham số này, tránh gọi func get count view để sinh ra job queue
         list_department_id = record.get_parent_department(record.department_id)
         if list_department_id == '':
             list_parent_department_dict = []
@@ -195,14 +234,26 @@ class HrEmployee(models.Model):
             'code': record.rank_group_id.code or '',
             'name': record.rank_group_id.name or '',
         }
-
-        gender = ''
-        if record.gender == 'male':
-            gender = 'Nam'
-        elif record.gender == 'female':
-            gender = 'Nữ'
-        else:
-            gender = ''
+        positions = []
+        for position in record.employee_position_ids:
+            is_main = False
+            if position.job_id == record.job_id and position.department_id == record.department_id:
+                is_main = True
+            positions.append({
+                'id': position.id,
+                'job_id': position.job_id.id or 0,
+                'job_name': position.job_id.name or '',
+                'job_code': position.job_id.code or '',
+                'department_id': position.department_id.id or 0,
+                'department_name': position.department_id.name or '',
+                'department_code': position.department_id.code or '',
+                'manager_id': position.manager_id.id or 0,
+                'manager_name': position.manager_id.name or '',
+                'contract_type': position.contract_type or '',
+                'date_join_company': record.date_join_company or '',
+                'address_office': record.address_office or '',
+                'is_main': is_main,
+            })
 
         data = {
             "job": job,
@@ -211,15 +262,20 @@ class HrEmployee(models.Model):
             'code': record.barcode or '',
             'birthday': record.birthday or '',
             'date_join_company': record.date_join_company or '',
-            'gender': gender,
+            'gender': record.gender,
             'work_email': record.work_email or '',
             'private_email': record.private_email or '',
             'mobile_phone': record.mobile_phone or '',
             'work_phone': record.work_phone or '',
             'id': record.id,
+            'address_office': record.address_office or '',
+            'personal_address': record.personal_address or '',
+            'marital_status': record.marital_status or '',
+            'contract_type': record.contract_type or '',
             'rank': rank,
             'rankgroup': rank_group,
             'list_parent_department_dict': list_parent_department_dict,
+            'positions': positions,
             'avatar': record.user_id.get_avatar_url() if record.user_id else ''
         }
         if param_count_view:
@@ -309,24 +365,24 @@ class HrEmployee(models.Model):
         domain = [('employee_status', '=', 3)]
 
         # Only show active employee in the list
-
-        rank_group_id = filter_conditions.get('rank_group_id', False)
         department_id = filter_conditions.get('department_id', False)
-        name = filter_conditions.get('name', False)
+        job_id = filter_conditions.get('job_id', False)
+        keyword = filter_conditions.get('keyword', False)
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
         birthday = filter_conditions.get('birthday', False)
+        month_birthday = filter_conditions.get('month_birthday', False)
 
-        if rank_group_id:
-            domain.extend([('rank_group_id', '=', rank_group_id)])
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
         if department_id:
-            domain.extend([('department_id', 'child_of', department_id)])
-        if name:
-            domain.extend([('name', 'ilike', name.strip())])
-
+            domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
+        if job_id:
+            domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
-
+        if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
+            domain.extend([('month_birthday', '=', month_birthday)])
         if phone:
             domain.extend(['|', ('work_phone', 'ilike', phone.strip()), ('mobile_phone', 'ilike', phone.strip())])
         if email:
@@ -341,7 +397,7 @@ class HrEmployee(models.Model):
         offset = limit * (page - 1)
 
         #dùng query để order dữ liệu
-        sort_by = 'CAST (hr_employee.pin AS Decimal),"d"."name", "hr_employee"."date_join_company", "b"."code", "hr_employee"."barcode"'
+        sort_by = '"hr_employee"."name", CAST (hr_employee.pin AS Decimal),"d"."name", "hr_employee"."date_join_company", "b"."code", "hr_employee"."barcode"'
 
         query = f'''
         select hr_employee.id from hr_employee hr_employee
@@ -384,6 +440,168 @@ class HrEmployee(models.Model):
             'last_page': last_page,
         }
 
+    # API lấy danh sách sinh nhật theo tháng, order nhân viên có sinh nhật hôm nay lên đầu, tiếp theo là các nhân viên có
+    # sinh nhật gần nhất, không hiển thị danh sách nhân viên có sinh nhật đã qua
+    def get_contact_list_by_birthday(self, month, limit=20, page=1):
+        #validate month
+        if month not in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]:
+            raise ValidationError('Dữ liệu tháng không hợp lệ!')
+        offset = limit * (page - 1)
+
+        #dùng query để order dữ liệu
+        sort_by = f"""
+            CASE
+                WHEN EXTRACT(DAY FROM birthday) = EXTRACT(DAY FROM CURRENT_DATE) THEN 0
+                ELSE 1
+            END,
+            EXTRACT(DAY FROM birthday),
+            name ASC
+        """
+
+        #đếm số bản ghi
+        query_count = f"""
+            SELECT COUNT(id)
+            FROM hr_employee
+            WHERE birthday IS NOT NULL
+                AND month_birthday = {month}
+                AND employee_status = '3'
+                AND EXTRACT(DAY FROM birthday) >= EXTRACT(DAY FROM CURRENT_DATE)
+        """
+        self._cr.execute(query_count)
+        count_employee_result = self._cr.fetchone()
+        total_record = count_employee_result[0]
+
+        query = f"""
+            SELECT id
+            FROM hr_employee
+            WHERE birthday IS NOT NULL
+                AND month_birthday = {month}
+                AND employee_status = '3'
+                AND EXTRACT(DAY FROM birthday) >= EXTRACT(DAY FROM CURRENT_DATE)
+            ORDER BY {sort_by}
+            LIMIT {limit} OFFSET {offset};
+        """
+        self._cr.execute(query)
+        employee_id_list = self._cr.fetchall()
+        employee_ids = [data[0] for data in employee_id_list]
+        employees = self.env['hr.employee'].sudo().browse(employee_ids)
+
+        data = []
+        for record in employees:
+            result = {
+                'id': record.id,
+                'name': record.name or '',
+                'code': record.barcode or '',
+                'birthday': record.birthday or '',
+                "job": {
+                    'id': record.job_id.id or 0,
+                    'name': record.job_id.name or '',
+                    'code': record.job_id.code or ''
+                },
+                "department": {
+                    'id': record.department_id.id or 0,
+                    'name': record.department_id.name or '',
+                    'code': record.department_id.code or ''
+                },
+                'gender': record.gender,
+                'avatar': record.user_id.get_avatar_url() if record.user_id else ''
+            }
+            data.append(result)
+
+        last_page = total_record <= offset + limit
+        return {
+            'records': data,
+            'total_record': total_record,
+            'last_page': last_page,
+        }
+
+    # api lấy sơ đồ tổ chức của nhân viên (V2)
+    # lấy con dưới 1 cấp và cấp trên trực tiếp
+    # trường hợp kiêm nhiệm thì cấp trên trực tiếp lấy từ cấu hình kiêm nhiệm
+    # hiển thị:
+    #   1. cấp trên trực tiếp: tên + chức vụ (của phòng ban tương ứng với phòng ban đang hiển thị cho nhân viên hiện tại) + SL cấp dưới trực tiếp tương ứng theo phòng ban
+    #   2. cấp hiện tại: tên + chức vụ hiện tại (khi chọn chức vụ kiêm nhiệm thì hiển thị theo chức vụ kiêm nhiệm) + SL cấp dưới trực tiếp tương ứng theo phòng ban
+    #   3. cấp dưới trực tiếp: tên + chức vụ (của phòng ban tương ứng với phòng ban đang hiển thị cho nhân viên hiện tại) + SL cấp dưới trực tiếp tương ứng theo phòng ban
+    def get_organizational_chart_v2(self, position_id=None, employee_id=None):
+        if position_id is not None:
+            position = self.env['hr.employee.position'].search([('id', '=', position_id)])
+            if not position:
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
+            employee = position.employee_id
+            job = position.job_id
+            department_id = position.department_id.id
+            manager = position.manager_id
+            manager_job = position.manager_job_id
+            manager_department_id = position.manager_department_id.id
+        else:
+            employee = self.env['hr.employee.public'].search([('id', '=', employee_id)])
+            if not employee:
+                return {
+                    'data': {'self': {}, 'manager': {}, 'children': []}
+                }
+            job = employee.job_id
+            department_id = employee.department_id.id
+            manager = employee.parent_id
+            manager_job = manager.job_id
+            manager_department_id = manager.department_id.id
+        emp_child_count, children_data = self._get_direct_child_ids(employee, department_id)
+        mng_child_count = self._get_direct_employee_child_count(manager, manager_department_id)
+        data = {
+            "self": self._prepare_employee_data_v2(employee, job, emp_child_count),
+            "manager" : self._prepare_employee_data_v2(manager, manager_job, mng_child_count),
+            "children": children_data,
+        }
+        return {
+            'data': data
+        }
+
+    def _prepare_employee_data_v2(self, employee, job=None, sub_count=0):
+        if job is None or not job:
+            job = employee.sudo().job_id
+        return {
+            'id': employee.id or 0,
+            'name': employee.name or '',
+            'avatar': employee.user_id.get_avatar_url() if employee.user_id else '',
+            'job': {
+                'id': job.id or 0,
+                'name': job.name or '',
+                'code': job.code or ''
+            },
+            'sub_count': sub_count,
+        }
+
+    def _get_direct_child_ids(self, employee, department_id=None):
+        # Trả về dữ liệu cấp dưới trực tiếp
+        employee_child_domain, employee_child_position_domain = self._get_domain_direct_child_ids(employee, department_id)
+        employees_child = self.env['hr.employee'].search(employee_child_domain)
+        employees_position_child = self.env['hr.employee.position'].search(employee_child_position_domain)
+        children = []
+        for ec in employees_child:
+            ec_sub_count = self._get_direct_employee_child_count(ec, ec.department_id.id)
+            children.append(self._prepare_employee_data_v2(ec, ec.job_id, ec_sub_count))
+        for epc in employees_position_child:
+            epc_sub_count = self._get_direct_employee_child_count(epc, epc.department_id.id)
+            children.append(self._prepare_employee_data_v2(epc.employee_id, epc.job_id, epc_sub_count))
+        return len(employees_child) + len(employees_position_child), children
+
+    def _get_direct_employee_child_count(self, employee, department_id=None):
+        # Trả về số lượng nhân viên cấp dưới trực tiếp
+        employee_child_domain, employee_child_position_domain = self._get_domain_direct_child_ids(employee, department_id)
+        employee_child_count = self.env['hr.employee'].search_count(employee_child_domain)
+        employee_position_child_count = self.env['hr.employee.position'].search_count(employee_child_position_domain)
+        return employee_child_count + employee_position_child_count
+
+    def _get_domain_direct_child_ids(self, employee, department_id=None):
+        # Trả về domain lấy dữ liệu cấp dưới trực tiếp dựa theo trường parent_id & department_id ở hr.employee
+        # và manager_id & manager_department_id ở bảng hr.employee.position (bảng chức vụ kiêm nhiệm)
+        employee_child_domain = [('parent_id', '=', employee.id)]
+        employee_position_child_count = [('manager_id', '=', employee.id)]
+        if department_id is not None:
+            employee_child_domain.append(('department_id.parent_id', '=', department_id))
+            employee_position_child_count.append(('manager_department_id', '=', department_id))
+        return employee_child_domain, employee_position_child_count
 
 # api lấy sơ đồ tổ chức của nhân viên
 # lấy con dưới 1 cấp và tất cả những người to hơn

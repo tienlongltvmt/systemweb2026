@@ -5,11 +5,13 @@ import { convertDateToShow } from '@constants/shared';
 import { DatePickerHelper } from '@helpers/';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import { Box, Checkbox, Collapse, FormControlLabel, Grid, Typography } from '@material-ui/core';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
 import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import useStyles from '../styles';
+import * as _ from 'lodash';
 
 const listOptionAction = [
     {
@@ -80,7 +82,7 @@ for (let i = 0; i < 31; i++) {
         value: `${i + 1}`,
         label: i + 1
     });
-    if(i < 12){
+    if (i < 12) {
         months.push({
             value: `${i + 1}`,
             label: 'Tháng ' + (i + 1)
@@ -102,16 +104,16 @@ function WorkRepeat({
     isProject
 }) {
     // use location get type on state
-    const {t} = useTranslation();
+    const { t } = useTranslation();
     const location = useLocation();
-    const { state } = location
-    useEffect(()=>{
-        if(_.isEmpty(state)) return
-        if(state?.type === 'schedule' ){
+    const { state } = location;
+    useEffect(() => {
+        if (_.isEmpty(state)) return;
+        if (state?.type === 'schedule') {
             setIsCreateFrequence(true);
-            setValue('isFrequency',true);
+            setValue('isFrequency', true);
         }
-    },[state])
+    }, [state]);
     //
     const [isOpenFrequense, setIsOpenFrequense] = useState(hasInitValue);
     const [listDayOfWeekSelect, setListDayOfWeekSelect] = useState([]);
@@ -119,14 +121,47 @@ function WorkRepeat({
     const [typeFrequence, setTypeFreqence] = useState();
     const [typeDateStart, setTypeDateStart] = useState();
     const [listDaySelectInMonth, setListDaySelectInMonth] = useState([]);
-    const [minDate,setMinDate] = useState(null);
-    const [maxDate,setMaxDate] = useState(null);
+    const [selectedDayValue, setSelectedDayValue] = useState(null);
+    const [minDate, setMinDate] = useState(null);
+    const [maxDate, setMaxDate] = useState(null);
     const classes = useStyles();
-    useEffect(()=>{
-        if (hasInitValue && state?.type === 'schedule'  ) {
-            setIsOpenFrequense(true);  
+    const selectedMonthsOptions = useMemo(
+        () => months.filter(m => listMonthSelect.includes(m.value)),
+        [listMonthSelect]
+    );
+    const dayOptions = useMemo(
+        () => [
+            { value: listOptionSelectDay[1].value, label: t(listOptionSelectDay[1].label) },
+            { value: listOptionSelectDay[2].value, label: t(listOptionSelectDay[2].label) },
+            ...dayInMonth,
+        ],
+        [t]
+    );
+    const selectedDayOption = useMemo(
+        () => dayOptions.find(opt => opt.value === selectedDayValue) || null,
+        [dayOptions, selectedDayValue]
+    );
+    const weekOptions = useMemo(
+        () => [
+            { value: 'all', label: t('tat_ca_cac_ngay_trong_tuan') },
+            ...dayOfWeek,
+        ],
+        [t]
+    );
+    const selectedWeekOptions = useMemo(
+        () => {
+            if (listDayOfWeekSelect.includes('all')) {
+                return [weekOptions[0]];
+            }
+            return weekOptions.filter(d => listDayOfWeekSelect.includes(d.value));
+        },
+        [listDayOfWeekSelect, weekOptions]
+    );
+    useEffect(() => {
+        if (hasInitValue && state?.type === 'schedule') {
+            setIsOpenFrequense(true);
         }
-    },[hasInitValue,state])
+    }, [hasInitValue, state]);
     const handleChangeFrequence = (e) => {
         setValue('isFrequency', !isOpenFrequense);
         setIsOpenFrequense(!isOpenFrequense);
@@ -135,7 +170,7 @@ function WorkRepeat({
 
     const handleSelectDayOfWeek = (e, nameOfDay) => {
         const isChecked = e.target.checked;
-        if(!isDisable){
+        if (!isDisable) {
 
             if (nameOfDay === 'all') {
                 if (isChecked) {
@@ -144,7 +179,7 @@ function WorkRepeat({
                 } else {
                     setListDayOfWeekSelect([]);
                     setValue('selected_week_day', []);
-    
+
                 }
             } else {
                 if (isChecked) {
@@ -167,13 +202,13 @@ function WorkRepeat({
 
     const handleSelectMonth = (e, month) => {
         const isChecked = e.target.checked;
-        if(!isDisable){
+        if (!isDisable) {
             if (month === 'all') {
                 if (isChecked) {
                     setListMothSelect(months.map(item => item.value));
                 } else {
                     setListMothSelect([]);
-    
+
                 }
             } else {
                 if (isChecked) {
@@ -190,82 +225,95 @@ function WorkRepeat({
     useEffect(() => {
         setTypeFreqence(listOptionAction[0]);
         setTypeDateStart(listOptionSelectDay[0].value);
-    }, [])
+    }, []);
     useEffect(() => {
-        if(hasInitValue && dataInit){
-            if(dataInit.selected_week_day?.length > 0){
-                setListDayOfWeekSelect(dataInit.selected_week_day);
+        if (hasInitValue && dataInit) {
+            if (dataInit.selected_week_day?.length > 0) {
+                const allWeekValues = dayOfWeek.map(d => d.value);
+                const isAllWeek =
+                    dataInit.selected_week_day.length === allWeekValues.length &&
+                    allWeekValues.every(v => dataInit.selected_week_day.includes(v));
+                setListDayOfWeekSelect(isAllWeek ? ['all'] : dataInit.selected_week_day);
                 setValue('selected_week_day', dataInit.selected_week_day);
             } else {
                 setListDayOfWeekSelect([]);
             }
-            if(dataInit.selected_month?.length > 0){
+            if (dataInit.selected_month?.length > 0) {
                 setListMothSelect(dataInit.selected_month);
                 setValue('selected_month', dataInit.selected_month);
 
             } else {
                 setListMothSelect([]);
             }
-            if(dataInit.selected_day_in_month?.length > 0){
-                setListDaySelectInMonth(dataInit.selected_day_in_month)
+            if (dataInit.selected_day_in_month?.length > 0) {
+                setListDaySelectInMonth(dataInit.selected_day_in_month);
                 setValue('selected_day_in_month', dataInit.selected_day_in_month);
+                setSelectedDayValue(String(dataInit.selected_day_in_month[0]));
                 setValue('typeDateStart', listOptionSelectDay[0]);
                 setTypeDateStart(listOptionSelectDay[0].value);
-
-            } else {
-                setListDaySelectInMonth([]);
-            }
-            if(dataInit.last_working_day_of_month){
+                setValue('last_month_day', false);
+                setValue('last_working_day_of_month', false);
+            } else if (dataInit.last_working_day_of_month) {
+                setSelectedDayValue(listOptionSelectDay[2].value);
                 setValue('typeDateStart', listOptionSelectDay[2]);
                 setTypeDateStart(listOptionSelectDay[2].value);
-
-            } else if(dataInit.last_month_day){
+                setValue('last_working_day_of_month', true);
+                setValue('last_month_day', false);
+                setValue('selected_day_in_month', []);
+            } else if (dataInit.last_month_day) {
+                setSelectedDayValue(listOptionSelectDay[1].value);
                 setValue('typeDateStart', listOptionSelectDay[1]);
                 setTypeDateStart(listOptionSelectDay[1].value);
-        
+                setValue('last_month_day', true);
+                setValue('last_working_day_of_month', false);
+                setValue('selected_day_in_month', []);
             } else {
+                setListDaySelectInMonth([]);
                 setValue('typeDateStart', listOptionSelectDay[0]);
+                setTypeDateStart(listOptionSelectDay[0].value);
+                setValue('last_month_day', false);
+                setValue('last_working_day_of_month', false);
             }
-            if(dataInit.is_daily){
+            if (dataInit.is_daily) {
                 setTypeFreqence(listOptionAction[0]);
                 setValue('frequency', listOptionAction[0]);
-              } else {
-                  const type = listOptionAction.find(item => item.value === dataInit.type);
-                  setTypeFreqence(type);
-                  setValue('frequency', type);
-              }
-            setValue('start_date',convertDateToShow(dataInit.start_date));
+            } else {
+                const type = listOptionAction.find(item => item.value === dataInit.type);
+                setTypeFreqence(type);
+                setValue('frequency', type);
+            }
+            setValue('start_date', convertDateToShow(dataInit.start_date));
             setValue('end_date', dataInit.end_date ? moment(dataInit.end_date).format('DD/MM/YYYY') : false);
 
-        } 
-    }, [ dataInit, hasInitValue,listOptionSelectDay]);
+        }
+    }, [dataInit, hasInitValue, listOptionSelectDay]);
 
     useEffect(() => {
-        if(typeFrequence && !dataInit?.type){
+        if (typeFrequence && !dataInit?.type) {
             setValue('frequency', typeFrequence);
-        } 
+        }
         if (currentDate && !dataInit?.start_date) {
             setValue('start_date', moment(Date.now()).format('DD/MM/YYYY'));
         }
-    }, [currentDate, typeFrequence])
+    }, [currentDate, typeFrequence]);
 
     useEffect(() => {
         setListMothSelect(months.map(item => item.value));
-    }, [])
+    }, []);
     useEffect(() => {
         setValue('selected_month', listMonthSelect);
-    }, [listMonthSelect])
+    }, [listMonthSelect]);
 
     const handleChangeStartDate = (date) => {
         const dateCreate = moment(date).format('DD/MM/YYYY');
-        setValue('start_date', dateCreate)
-        setMinDate(date)
-    }
+        setValue('start_date', dateCreate);
+        setMinDate(date);
+    };
     const handleChangeEndDate = (date) => {
         const dateCreate = moment(date).format('DD/MM/YYYY');
-        setValue('end_date', dateCreate)
-        setMaxDate(date)
-    }
+        setValue('end_date', dateCreate);
+        setMaxDate(date);
+    };
 
     const handleChangeTypeDateStart = (type) => {
         setTypeDateStart(type.value);
@@ -276,20 +324,77 @@ function WorkRepeat({
             setValue('selected_day_in_month', []);
             setValue('last_working_day_of_month', true);
         }
-    }
+    };
 
     const handleSelectDayInMonth = (day) => {
-        if(!isDisable){
+        if (!isDisable) {
             if (listDaySelectInMonth.includes(day.value)) {
                 let listDayNew = listDaySelectInMonth.filter(item => item !== day.value);
-                setListDaySelectInMonth(listDayNew)
+                setListDaySelectInMonth(listDayNew);
                 setValue('selected_day_in_month', listDayNew);
             } else {
-                setListDaySelectInMonth([...listDaySelectInMonth, day.value]);
-                setValue('selected_day_in_month', [...listDaySelectInMonth, day.value]);
+                setListDaySelectInMonth([day.value]);
+                setValue('selected_day_in_month', [day.value]);
             }
         }
-    }
+    };
+    const handleChangeMonths = (selected) => {
+        const values = Array.isArray(selected) ? selected.map(item => item.value) : [];
+        setListMothSelect(values);
+    };
+    const handleChangeSelectedDay = (option) => {
+        if (!option) return;
+        const value = String(option.value);
+        if (value === listOptionSelectDay[2].value) {
+            // last working day of month
+            setSelectedDayValue(value);
+            setListDaySelectInMonth([]);
+            setValue('selected_day_in_month', []);
+            setValue('last_working_day_of_month', true);
+            setValue('last_month_day', false);
+            setValue('typeDateStart', listOptionSelectDay[2]);
+            setTypeDateStart(listOptionSelectDay[2].value);
+        } else if (value === listOptionSelectDay[1].value) {
+            // last day of month
+            setSelectedDayValue(value);
+            setListDaySelectInMonth([]);
+            setValue('selected_day_in_month', []);
+            setValue('last_month_day', true);
+            setValue('last_working_day_of_month', false);
+            setValue('typeDateStart', listOptionSelectDay[1]);
+            setTypeDateStart(listOptionSelectDay[1].value);
+        } else {
+            setSelectedDayValue(value);
+            setListDaySelectInMonth([value]);
+            setValue('selected_day_in_month', [value]);
+            setValue('last_working_day_of_month', false);
+            setValue('last_month_day', false);
+            setValue('typeDateStart', listOptionSelectDay[0]);
+            setTypeDateStart(listOptionSelectDay[0].value);
+        }
+    };
+    const handleChangeDays = (selected) => {
+        if (isDisable) return;
+        const values = Array.isArray(selected) ? selected.map(item => item.value) : [];
+        setListDaySelectInMonth(values);
+        setValue('selected_day_in_month', values);
+    };
+    const handleChangeWeekDays = (selected) => {
+        if (isDisable) return;
+        let values = Array.isArray(selected) ? selected.map(item => item.value) : [];
+        let uiValues = values;
+        if (values.includes('all')) {
+            uiValues = ['all'];
+            const submitValues = dayOfWeek.map(d => d.value);
+            setListDayOfWeekSelect(uiValues);
+            setValue('selected_week_day', submitValues);
+            return;
+        }
+        uiValues = values.filter(v => v !== 'all');
+        uiValues = Array.from(new Set(uiValues));
+        setListDayOfWeekSelect(uiValues);
+        setValue('selected_week_day', uiValues);
+    };
     return (
         <Box>
             <Box style={{ display: 'flex' }} className={isProject ? classes.disabled : ''}>
@@ -300,17 +405,18 @@ function WorkRepeat({
                     defaultChecked={hasInitValue}
                     name='isFrequency'
                     control={isProject ? <Checkbox disabled
-                    />:<Checkbox
+                    /> : <Checkbox
                         icon={<img src={borderCheckBox} alt='' />}
                         checkedIcon={<img src={iconChecked} alt='' />} />}
                     label={t('tao_cong_viec_dinh_ky')}
-                 
+
                 />}
             </Box>
+
             <Collapse in={isOpenFrequense} timeout={800} >
                 <Box className={classes.boxFirst}>
-                    <Grid item container >
-                        <Grid md={4} xs={12}>
+                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
+                        <Grid md={12} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <SelectFieldDefault
                                     name={'frequency'}
@@ -325,11 +431,99 @@ function WorkRepeat({
                                     isDisable={isDisable}
                                     error={_.get(errors, 'frequency', '')}
                                     isNoLabel={false}
+                                    styles={{
+                                        control: (base, state) => ({
+                                            ...base,
+                                            marginTop: 12,
+                                            borderRadius: 8,
+                                            minHeight: 40
+                                        }),
+                                    }}
                                 />
                             </Box>
                         </Grid>
 
-                        <Grid md={4} xs={12}>
+                        {
+                            typeFrequence?.value === 'week' &&
+                            <Grid item container style={{ borderRadius: 16, background: '#FFFF' }}>
+                                <Grid md={12} xs={12}>
+                                    <Box style={{ padding: 6 }}>
+                                        <Box display="flex">
+                                            <Typography className={classes.titleVertical}>
+                                                Chọn ngày trong tuần
+                                            </Typography>
+                                            <Typography className={classes.required}> &nbsp;*</Typography>
+                                        </Box>
+                                        <SelectFieldSearch
+                                            isMulti
+                                            name='selected_week_day'
+                                            error={_.get(errors, 'selected_week_day', '')}
+                                            control={control}
+                                            placeholder={'Chọn thứ'}
+                                            value={selectedWeekOptions}
+                                            setValue={handleChangeWeekDays}
+                                            dataOption={weekOptions}
+                                            labelMarginBottom={12}
+                                            isClearable={false}
+                                        />
+                                    </Box>
+                                </Grid>
+                            </Grid>
+                        }
+                        {
+                            typeFrequence?.value === 'month' &&
+                            <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
+                                <Grid md={6} xs={12} style={{ padding: 6 }}>
+                                    <Box display="flex">
+                                        <Typography
+                                            className={classes.titleVertical}
+                                        >{t('thang')}</Typography>
+                                        <Typography className={classes.required}> &nbsp;*</Typography>
+                                    </Box>
+                                    <Box>
+                                        <SelectFieldSearch
+                                            isMulti
+                                            name='selected_month'
+                                            error={_.get(errors, 'selected_month', '')}
+                                            control={control}
+                                            placeholder={t('tat_ca')}
+                                            value={selectedMonthsOptions}
+                                            setValue={handleChangeMonths}
+                                            dataOption={months}
+                                            labelMarginBottom={12}
+                                            isClearable={false}
+                                        />
+                                    </Box>
+                                    {/* {errors?.selected_month && (
+                                        <span style={{ color: 'red' }}>
+                                            {errors.selected_month?.message}
+                                        </span>
+                                    )} */}
+                                </Grid>
+                                <Grid md={6} xs={12}>
+                                    <Box style={{ padding: 6 }}>
+                                        <Box display="flex">
+                                            <Typography
+                                                className={classes.titleVertical}
+                                            >{t('ngay')}</Typography>
+                                            <Typography className={classes.required}> &nbsp;*</Typography>
+                                        </Box>
+                                        <SelectFieldSearch
+                                            name='selected_day_in_month'
+                                            error={_.get(errors, 'selected_day_in_month', '')}
+                                            control={control}
+                                            placeholder={t('chon_ngay')}
+                                            value={selectedDayOption}
+                                            setValue={handleChangeSelectedDay}
+                                            dataOption={dayOptions}
+                                            labelMarginBottom={12}
+                                            isClearable={false}
+                                        />
+                                    </Box>
+                                </Grid>
+                            </Grid>
+                        }
+                        <Grid md={6} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <DatePickerHelper
                                     require
@@ -349,11 +543,14 @@ function WorkRepeat({
                                     handleChangeDate={(e) => handleChangeStartDate(e)}
                                     disabled={isDisable}
                                     maxDate={maxDate}
+                                    isShowIcon={true}
+                                    styleTitle={{ marginBottom: 12 }}
+                                    textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                 />
                             </Box>
                         </Grid>
 
-                        <Grid md={4} xs={12}>
+                        <Grid md={6} xs={12}>
                             <Box style={{ padding: 6 }}>
                                 <DatePickerHelper
                                     id="end_date"
@@ -370,117 +567,18 @@ function WorkRepeat({
                                     handleChangeDate={(e) => handleChangeEndDate(e)}
                                     disabled={isDisable}
                                     customPosition='top'
-                                    minDate={minDate ? minDate: new Date()}
+                                    minDate={minDate ? minDate : new Date()}
                                     FormatDateConfig="DD/MM/YYYY"
                                     isTitleNotMarginBot={true}
+                                    isShowIcon={true}
+                                    styleTitle={{ marginBottom: 12 }}
+                                    textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                 />
                             </Box>
                         </Grid>
 
                     </Grid>
                 </Box>
-                <Collapse in={typeFrequence?.value === 'week'} timeout={800} >
-                    <Box>
-                        <FormControlLabel
-                            className={classes.checkedCustom}
-                            onClick={(e) => handleSelectDayOfWeek(e, 'all')}
-                            checked={listDayOfWeekSelect.length === dayOfWeek.length}
-                            name='isAllWeek'
-                            control={<Checkbox
-                                icon={<img src={borderCheckBox} alt='' />}
-                                checkedIcon={<img src={iconChecked} alt='' />} />}
-                            label={t('tat_ca_cac_ngay_trong_tuan')}
-                        />
-                    </Box>
-
-                    <Box style={{ display: 'flex', gap: '2rem' }}>
-                        {dayOfWeek.map(item => {
-                            return <FormControlLabel
-                                className={classes.checkedCustom}
-                                onClick={(e) => handleSelectDayOfWeek(e, item.value)}
-                                checked={listDayOfWeekSelect.includes(item.value)}
-                                name='selected_week_day'
-                                control={<Checkbox
-                                    icon={<img src={borderCheckBox} alt='' />}
-                                    checkedIcon={<img src={iconChecked} alt='' />} />}
-                                label={t(item.label)}
-                            />;
-                        })}
-                    </Box>
-                    {errors?.isAllWeek && <span style={{ color: 'red' }}>{errors.isAllWeek?.message}</span>}
-                </Collapse>
-                <Collapse in={typeFrequence?.value === 'month'} timeout={800} >
-                    <Grid item container >
-                        <Grid md={6} xs={12} style={{ paddingTop: 8 }}>
-                            <Box display="flex">
-                                <Typography
-                                    className={classes.titleVertical}
-                                >{t('thang')}</Typography>
-                                <Typography className={classes.required}> &nbsp;*</Typography>
-                            </Box>
-                            <Box>
-                                <FormControlLabel
-                                    className={classes.checkedCustom}
-                                    onClick={(e) => handleSelectMonth(e, 'all')}
-                                    checked={listMonthSelect.length === months.length}
-                                    name='isAllMonth'
-                                    control={<Checkbox
-                                        icon={<img src={borderCheckBox} alt='' />}
-                                        checkedIcon={<img src={iconChecked} alt='' />} />}
-                                    label={t('tat_ca')}
-                                />
-                            </Box>
-                            <Grid item container>
-                                {months.map(item => {
-                                    return <Grid md={3} xs={6}>
-                                        <FormControlLabel
-                                            className={classes.checkedCustom}
-                                            onClick={(e) => handleSelectMonth(e, item.value)}
-                                            checked={listMonthSelect.includes(item.value)}
-                                            name='selected_month'
-                                            control={<Checkbox
-                                                icon={<img src={borderCheckBox} alt='' />}
-                                                checkedIcon={<img src={iconChecked} alt='' />} />}
-                                            label={item.label}
-                                        />
-                                    </Grid>;
-                                })
-                                }
-                            </Grid>
-                            {errors?.selected_month && <span style={{ color: 'red' }}>{errors.selected_month?.message}</span>}
-                        </Grid>
-                        <Grid md={6} xs={12}>
-                            <Box style={{ padding: 6 }}>
-                                <SelectFieldDefault
-                                    name={'typeDateStart'}
-                                    label={t('ngay')}
-                                    require
-                                    control={control}
-                                    placeholder={t('chon_ngay')}
-                                    dataOption={listOptionSelectDay || []}
-                                    handleChange={handleChangeTypeDateStart
-                                    }
-                                    error={_.get(errors, 'typeDateStart', '')}
-                                    defaultValue={listOptionSelectDay[0]}
-                                    isDisable={isDisable}
-                                />
-                            </Box>
-                            <Collapse in={typeDateStart === listOptionSelectDay[0].value} timeout={800} >
-                                <div className={classes.groupSelectDay}>
-
-                                    {dayInMonth.map(item => {
-                                        return <Box className={listDaySelectInMonth?.includes(item.value) ?
-                                            classes.boxSelectDayActive : classes.boxSelectDay}
-                                            onClick={() => handleSelectDayInMonth(item)}>
-                                            {item.value}
-                                        </Box>
-                                    })}
-                                </div>
-                            </Collapse>
-
-                        </Grid>
-                    </Grid>
-                </Collapse>
             </Collapse>
         </Box>
     );

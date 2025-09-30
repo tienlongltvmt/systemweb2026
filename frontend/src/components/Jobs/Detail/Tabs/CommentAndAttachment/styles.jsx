@@ -8,34 +8,38 @@ export default makeStyles((theme) => ({
         height:'100%'
     },
     tabStyles:{
-        width: "100%",
+        width: '100%',
     },
     TabsStyles:{
-        backgroundColor: 'FBFBFB',
         height: 39,
         width: 'auto',
         padding: 0,
-        color: 'black',
-        marginBottom:"0 !important",
-        borderBottom: "1px solid #DCDCDC",
-        '& .MuiTabs-indicator':{
-            height: 2,
-            backgroundColor: '#007FFF',
+        marginBottom:'0 !important',
+        margin: 0,
+        textTransform: 'none',
+        minHeight: 'unset',
+        '& .MuiButtonBase-root':{
+          minWidth: 'unset',
+          minHeight: 'unset',
+          color: `${colors.systemBlack} !important`,
+          marginRight: 16
+        },
+        '& .MuiTab-textColorInherit':{
+          opacity: 0.4,
         },
         '& .MuiTab-textColorInherit.Mui-selected':{
-            color:'#007FFF',
-            background:'#F9F1DA',
-            borderBottom: "4px solid #007FFF",
+          opacity: 1,
+          borderBottom: 'none'
         },
+        '& .MuiTabs-indicator': {
+          display: 'none'
+        }
     },
     buttonTabStyles:{
-        marginRight: 16,
-        marginLeft:16,
-        fontSize: 14,
+        fontSize: 18,
         height: 39,
         padding: 0,
         zIndex: 1,
-        textTransform:'uppercase'
     },
     boxRight:{
         width:'90%',
@@ -98,7 +102,7 @@ export default makeStyles((theme) => ({
     btnUpComment:{
         width:126,height:32,
         display:'flex',alignItems:'center',justifyContent:'center'
-        , backgroundColor: '#949494', borderRadius: 4,
+        , borderRadius: 4,
         marginRight: 6,
     },
     txtMaxFile: {
@@ -136,8 +140,7 @@ export default makeStyles((theme) => ({
     },
     boxComment:{
         marginTop: 15,
-        background: "#FFFFFF",
-        border: "1px solid #C3C3C3",
+        background: '#FFFFFF',
         borderRadius: 10,
 
     },
@@ -147,10 +150,10 @@ export default makeStyles((theme) => ({
     },
     boxContainerComment:{
         width: '100%',
-        padding: '12px',
+        padding: '4px 8px',
     },
     txtUserComment:{
-        fontSize: 14, fontWeight: 700,
+        fontSize: 16, fontWeight: 700,
         lineHeight:'20px',
         color:colors?.black
     },
@@ -166,7 +169,6 @@ export default makeStyles((theme) => ({
         '& li':{
             fontSize:14,
             fontWeight:400,
-            fontFamily:'Roboto',
         },
         '& span':{
             fontSize:'unset !important'
@@ -233,50 +235,48 @@ export default makeStyles((theme) => ({
         
     },
     boxItemComment:{
-        padding: "8px 16px",
+        padding: '12px 20px',
         gap: 4,
-        background:" #FFFFFF",
-        boxShadow: "0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)",
-        borderRadius: 10,
-        width:"100%",
-        overflow: "hidden",
+        background:' #F6F6F6',
+        borderRadius: 16,
+        width:'100%',
+        overflow: 'hidden',
     },
     divReply:{
-        display: "flex",
+        display: 'flex',
         gap:12,
         marginTop: 8,
         marginLeft:48,        
     },
     reply:{
-        fontFamily: 'Roboto',
         fontWeight: 500,
         fontSize: 12,
-        lineHeight: "14px",
-        color: "#505050",
-        cursor: "pointer",
+        lineHeight: '14px',
+        color: '#505050',
+        cursor: 'pointer',
     },
     timeReply :{
-        fontFamily: 'Roboto',
         fontWeight: 400,
         fontSize: 12,
-        lineHeight: "14px",
-        color: "#7E7E7E",
+        lineHeight: '14px',
+        color: '#7E7E7E',
     },
     richTextDiv:{
-        wordBreak: "break-word",
+        wordBreak: 'break-word',
     },
     divTag:{
         display:'flex',
         justifyContent:'space-between'
     },
     titleComment:{
-        color: "#343434",
+        color: '#343434',
         fontSize: 14,
         fontWeight: 400,
     },
     boxTag:{
         display:'flex',
-        alignItems:'center'
+        alignItems:'center',
+        gap: 12
     },
     groupAvatarFollower:{
         display:'flex',
@@ -285,19 +285,18 @@ export default makeStyles((theme) => ({
     },
     userFollower:{
         position:'relative',
-        paddingTop:'5px'
     },
     avatarFollower:{
-        border: "1px solid #FFFFFF",
+        border: '1px solid #FFFFFF',
         borderRadius:'50%',
     },
     userFollowerFisrt:{
         position:'relative',
-        border: "1px solid #FFFFFF",
+        border: '1px solid black',
         borderRadius:'50%',
-        width:24,
-        height:24,
-        background: "#222222",
+        width:36,
+        height:36,
+        background: 'white',
         bottom:0,
         display:'flex',
         alignItems:'center',
@@ -305,18 +304,17 @@ export default makeStyles((theme) => ({
         cursor:'pointer',
     },
     textCount:{
-        fontWeight: "600",
-        fontSize: "10px",
-        lineHeight: "14px",
-        color: "#007FFF",
+        fontWeight: '600',
+        fontSize: '10px',
+        lineHeight: '14px',
+        color: 'black',
     },
     TextDropList:{
-        fontFamily: 'Roboto',
-        fontStyle: "normal;",
-        fontWeight: "400",
-        fontSize: "12px;",
-        lineHeight: "14px;",
-        color: "#F29D41"
+        fontStyle: 'normal;',
+        fontWeight: '400',
+        fontSize: '12px;',
+        lineHeight: '14px;',
+        color: '#F29D41'
     },
     boxShowTag:{
         display:'flex',
@@ -326,5 +324,84 @@ export default makeStyles((theme) => ({
         display:'flex',
         gap:12,
         alignItems:'center',
+    },
+    progress: {
+      background: 'linear-gradient(90deg, #006CC7 0%, #57B1FF 100%)',
+      minHeight: 4,
+      borderRadius: 9999,
+      width: '100%',
+    },
+    iconFile: {
+    },
+    fileName: {
+      color: '#005FAF',
+      fontSize: 16,
+      lineHeight: '180%',
+      fontWeight: 400,
+      marginLeft: 20
+    },
+    rootFileUpload: {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      width:'100%',
+      padding: '24px 20px',
+      background: '#F6F6F6',
+      borderRadius: 12,
+      marginBottom: 8,
+      marginTop: 8
+  },
+  iconFileView: {
+    width: 47,
+    height: 47,
+  },
+  groupNameView: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 2,
+    marginLeft: 15
+  },
+  titleFileNameView: {
+    fontSize: 16,
+    lineHeight: '150%',
+    color: '#1C2D44',
+    fontWeight:600,
+  },
+  groupInfo: {
+    display: 'flex',
+    gap: 18,
+  },
+  time: {
+    fontSize: 14,
+    lineHeight: '150%',
+    color: '#64768B',
+    fontWeight: 400
+  },
+  GroupAction: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    flex: 1,
+    gap: 16,
+  },
+  titleDowndload: {
+    fontSize: 14,
+    lineHeight: '20px',
+    color: '#343434',
+    fontWeight: 500,
+    background: '#007FFF',
+    borderRadius: 8,
+    width: 100,
+    height: 36,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems:'center',
+  },
+  closeButton: {
+    padding: 0,
+    cursor: 'pointer',
+    '& svg': {
+      width: 16,
+      height: 16
     }
+  }
 }));

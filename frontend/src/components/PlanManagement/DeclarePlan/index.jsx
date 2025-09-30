@@ -1,0 +1,313 @@
+import React, { useEffect, useState } from 'react';
+import { Box } from '@material-ui/core';
+import MainLayout from '@commons/MainLayout';
+import Header from './Header';
+import Mainleft from './Mainleft';
+import ListWork from './ListWork';
+import FooterCpn from './Footer';
+import PopupAddInfor from './PopupAddInfor';
+import ViewTarget from './ViewTarget';
+import ViewWork from './ViewWork';
+import { useLocation } from 'react-router-dom';
+import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE } from '../constant';
+import './index.scss';
+import useToggle from '@newCommon/useToggle';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { useParams } from 'react-router-dom';
+import { getUserInfoAruze } from '@commons/storage';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+    getDetailAfterAddAction,
+    getDetailPlanAction,
+    getObjectiveMonthItemDetail,
+    getWorkListAction,
+    treeListPlanAction,
+} from '@services/actions/planList';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { LoadingHelper } from '@helpers/index';
+import { useHistory } from 'react-router-dom';
+
+export default function DeclarePlan() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const location = useLocation();
+    const history = useHistory();
+
+    const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
+    const pageRoot = location?.state?.pageRoot || '';
+    const monthItemId = location?.state?.monthItemId || '';
+    const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
+        componentType
+    );
+
+    // id lấy từ url
+    const { id } = useParams();
+
+    const objectiveMonthItemDetail = useSelector(
+        (state) => state?.planList?.objectiveMonthItemDetail
+    );
+    const detailData = useSelector((state) => state?.planList?.detailData);
+    const isLoadingSecondFloor = useSelector(
+        (state) => state?.planList?.status?.isLoadingSecondFloor
+    );
+    const isLoadingWork = useSelector((state) => state?.planList?.status?.isLoadingWork);
+    const isLoadingAfterAddWork = useSelector(
+        (state) => state?.planList?.status?.isLoadingAfterAddWork
+    );
+    const treeData = useSelector((state) => state?.planList?.treeData);
+    const [selectedItem, setSelectedItem] = useState(null);
+    const [openPopup, setOpenPopup] = useToggle();
+    const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
+    const [informationWork, setInformationWork] = useState(null);
+    const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
+
+    useEffect(() => {
+        if (
+            [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT].includes(
+                componentType
+            ) &&
+            pageRoot === PAGE_ROOT.PLAN
+        ) {
+            const params = {
+                login: userInfo.login,
+                id,
+            };
+            dispatch(getDetailAfterAddAction({ params }));
+            setSelectedMonthItemId(monthItemId);
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+
+            //get detail after add work
+            dispatch(getDetailPlanAction({ params }));
+        }
+    }, [pageRoot]);
+
+    useEffect(() => {
+        getWorkList('');
+        if (
+            [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
+                componentType
+            )
+        ) {
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+        }
+    }, []);
+
+    const getWorkList = (keyword) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                sort: 'create_date desc',
+                filter_conditions: {
+                    active_to_noti: true,
+                    group_parent: true,
+                    keyword,
+                },
+            },
+        };
+        dispatch(getWorkListAction({ params }));
+    };
+
+    useEffect(() => {
+        handleGetDataTreeList();
+    }, []);
+
+    const handleGetDataTreeList = (val) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    objective_month_main_id: Number(id),
+                    keyword: val || '',
+                },
+            },
+        };
+        dispatch(treeListPlanAction({ params }));
+    };
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [isReadOnly]);
+
+    const handleDropToMonth = (e, targetMonthId) => {
+        e.preventDefault();
+        try {
+            const payload = JSON.parse(e.dataTransfer.getData('application/json'));
+            if (!payload || !payload.request) return;
+            const { source, request, monthId: sourceMonthId } = payload;
+
+            if (source === 'pool') {
+                // setWorkList((prev) => prev.filter((r) => r.id !== request.id));
+                // setDataTree((prev) => addToMonth(prev, targetMonthId, request));
+
+                // Tìm tên mục tiêu tháng từ targetMonthId
+                const targetMonth = treeData
+                    .flatMap((cat) => cat.month_items || [])
+                    .find((m) => m.id === targetMonthId);
+
+                setSelectedItem({
+                    request: request,
+                    nameMonthItems: targetMonth?.name || '',
+                    monthId: targetMonthId,
+                });
+                setOpenPopup(true);
+            } else if (source === 'month') {
+                // Disallow moving between different month_items
+                return;
+            }
+        } catch (err) {
+            console.log('drop error', err);
+        }
+    };
+
+    const getHeaderTitle = () => {
+        return isReadOnly
+            ? `Kế hoạch công việc tháng ${detailData?.month}, ${detailData?.year}`
+            : 'Khai báo kế hoạch công việc';
+    };
+
+    const handleToggleMonthItemDetail = (monthItem) => {
+        const itemId = monthItem?.id;
+        const params = {
+            login: userInfo?.login,
+            params: {
+                item_id: itemId,
+            },
+        };
+        dispatch(getObjectiveMonthItemDetail(params));
+
+        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+    };
+
+    const handleGetDetailWork = async (work) => {
+        setInformationWork(work);
+        setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
+    };
+
+    return (
+        <MainLayout>
+            <Box className='wrap-declare-plan'>
+                <Header
+                    pageRoot={pageRoot}
+                    componentType={componentType}
+                    isReadOnly={isReadOnly}
+                    title={getHeaderTitle()}
+                />
+
+                <Box className='wrap-rounded rounded'>
+                    <Box
+                        className='wrap-drag-drop'
+                        style={{
+                            gap:
+                                componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                sidebarType === SIDEBAR_TYPE.HIDE
+                                    ? 0
+                                    : 12,
+                        }}
+                    >
+                        <Mainleft
+                            componentType={componentType}
+                            isReadOnly={isReadOnly}
+                            selectedMonthItemId={selectedMonthItemId}
+                            setSelectedMonthItemId={setSelectedMonthItemId}
+                            id={id}
+                            handleGetDataTreeList={handleGetDataTreeList}
+                            onDropToMonth={handleDropToMonth}
+                            onToggleMonthItemDetail={handleToggleMonthItemDetail}
+                            onGetDetailWork={handleGetDetailWork}
+                        />
+
+                        <Box
+                            className='main-right rounded'
+                            style={{
+                                width:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '603px',
+                                opacity:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 0
+                                        : 1,
+                                pointerEvents:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? 'none'
+                                        : 'auto',
+                                padding:
+                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                    sidebarType === SIDEBAR_TYPE.HIDE
+                                        ? '0px'
+                                        : '18px 18px 18px 16px',
+                            }}
+                        >
+                            {
+                                // Khai báo kế hoạch
+                                [
+                                    COMPONENT_TYPE.CREATE,
+                                    COMPONENT_TYPE.CLONE,
+                                    COMPONENT_TYPE.EDIT,
+                                ].includes(componentType) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ListWork
+                                            getWorkList={getWorkList}
+                                            componentType={componentType}
+                                            id={id}
+                                            isReadOnly={isReadOnly}
+                                        />
+                                    )
+                            }
+
+                            {
+                                // Xem mục tiêu
+                                [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
+                                    componentType
+                                ) &&
+                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                        <ViewTarget
+                                            dataDetail={objectiveMonthItemDetail}
+                                            isReadOnly={isReadOnly}
+                                        />
+                                    )
+                            }
+
+                            {
+                                // Xem công việc
+                                sidebarType === SIDEBAR_TYPE.THIRD_FLOOR && (
+                                    <ViewWork dataDetail={informationWork} />
+                                )
+                            }
+                        </Box>
+                    </Box>
+
+                    <FooterCpn componentType={componentType} isReadOnly={isReadOnly} />
+                </Box>
+            </Box>
+
+            <LoadingHelper
+                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork}
+            />
+
+            {openPopup && (
+                <PopupAddInfor
+                    open={openPopup}
+                    onClose={setOpenPopup}
+                    selectedItem={selectedItem}
+                    handleGetDataTreeList={handleGetDataTreeList}
+                />
+            )}
+        </MainLayout>
+    );
+}

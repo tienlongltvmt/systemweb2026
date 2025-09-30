@@ -1,8 +1,11 @@
 import { fetchError } from '@actions/common';
 import { toastFail, toastSuccess } from '@commons/utils';
-import { getAssignDepartmentInfoFailed, getAssignDepartmentInfoSuccess, getListDepartmentFailed,
-    getListDepartmentSuccess, 
-    getUserDepartmentFailed, 
+import {
+    getAssignDepartmentInfoFailed,
+    getAssignDepartmentInfoSuccess,
+    getListDepartmentFailed,
+    getListDepartmentSuccess,
+    getUserDepartmentFailed,
     getUserDepartmentSuccess,
     getListDepartmentByServiceIdSuccess,
     getListDepartmentByServiceIdFailed,
@@ -13,27 +16,32 @@ import { getAssignDepartmentInfoFailed, getAssignDepartmentInfoSuccess, getListD
     getConcurrentlyDepartmentSuccess,
     getConcurrentlyDepartmentFailed,
     postConcurrentlyDepartmentSuccess,
-    postConcurrentlyDepartmentFailed
+    postConcurrentlyDepartmentFailed,
+    getDocumentTypeListSuccess,
+    getDocumentTypeListFailed,
 } from '@services/actions/department';
-import { 
-    assignDepartmentInfoApi, 
-    getListDepartmentApi, userDepartmentApi ,
+import {
+    assignDepartmentInfoApi,
+    getListDepartmentApi,
+    userDepartmentApi,
     listReceivedWorkDepartmentApi,
-    listCreatedWorkDepartmentApi, 
-    getConcurrentlyDepartmentApi, 
-    postConcurrentlyDepartmentApi
+    listCreatedWorkDepartmentApi,
+    getConcurrentlyDepartmentApi,
+    postConcurrentlyDepartmentApi,
+    getDocumentTypeListApi,
 } from '@services/apis/department';
-import { 
-    FETCH_GET_ASSIGN_DEPARTMENT_INFO, FETCH_GET_LIST_DEPARTMENT,FETCH_GET_LIST_DEPARTMENT_BY_SERVICE_ID,
-    FETCH_GET_USER_DEPARTMENT ,FETCH_GET_LIST_RECEIVED_WORK_DEPARTMENT,
+import {
+    FETCH_GET_ASSIGN_DEPARTMENT_INFO,
+    FETCH_GET_LIST_DEPARTMENT,
+    FETCH_GET_LIST_DEPARTMENT_BY_SERVICE_ID,
+    FETCH_GET_USER_DEPARTMENT,
+    FETCH_GET_LIST_RECEIVED_WORK_DEPARTMENT,
     FETCH_GET_LIST_CREATED_WORK_DEPARTMENT,
     FETCH_POST_CONCURRENTLY_DEPARTMENT,
-    FETCH_GET_CONCURRENTLY_DEPARTMENT
+    FETCH_GET_CONCURRENTLY_DEPARTMENT,
+    FETCH_DOCUMENT_TYPE_LIST,
 } from '@services/types/department';
-import {
-    call, put,
-    takeLatest
-} from 'redux-saga/effects';
+import { call, put, takeLatest } from 'redux-saga/effects';
 
 function* actionGetListDepartment(action) {
     try {
@@ -41,7 +49,7 @@ function* actionGetListDepartment(action) {
         const { params } = payload;
         const response = yield call(getListDepartmentApi, params);
 
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getListDepartmentSuccess(data.result));
@@ -62,7 +70,7 @@ function* actionAssignDepartmentInfo(action) {
         const { payload, history } = action;
         const { params } = payload;
         const response = yield call(assignDepartmentInfoApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getAssignDepartmentInfoSuccess(data.result));
@@ -84,7 +92,7 @@ function* actionGetListDepartmentByServiceId(action) {
         const { params } = payload;
 
         const response = yield call(getListDepartmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getListDepartmentByServiceIdSuccess(data.result));
@@ -106,7 +114,7 @@ function* actionListUserDepartment(action) {
         const { params } = payload;
 
         const response = yield call(userDepartmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getUserDepartmentSuccess(data.result));
@@ -130,7 +138,7 @@ function* actionListReceivedWorkDepartment(action) {
         const { params } = payload;
 
         const response = yield call(listReceivedWorkDepartmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getListReceivedWorkDepartmentSuccess(data.result));
@@ -147,14 +155,14 @@ function* actionListReceivedWorkDepartment(action) {
     }
 }
 
-//lisy created 
+//lisy created
 function* actionListCreatedWorkDepartment(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(listReceivedWorkDepartmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(listCreatedWorkDepartmentApi(data.result));
@@ -170,14 +178,14 @@ function* actionListCreatedWorkDepartment(action) {
         yield put(fetchError(error));
     }
 }
-//list phong ban user 
+//list phong ban user
 function* actionGetConcurrentlyDepartment(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(getConcurrentlyDepartmentApi, params);
-        const {status, data} = response;
+        const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getConcurrentlyDepartmentSuccess(data.result));
@@ -193,15 +201,15 @@ function* actionGetConcurrentlyDepartment(action) {
         yield put(fetchError(error));
     }
 }
-//lisy created 
+//lisy created
 function* actionPostConcurrentlyDepartment(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
 
         const response = yield call(postConcurrentlyDepartmentApi, params);
-        const {status, data} = response;
-        if (status === 200 && _.isEmpty(data.error) ) {
+        const { status, data } = response;
+        if (status === 200 && _.isEmpty(data.error)) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(postConcurrentlyDepartmentSuccess(data.result));
                 toastSuccess(data.result.MESSAGE);
@@ -221,7 +229,30 @@ function* actionPostConcurrentlyDepartment(action) {
     }
 }
 
-//
+//LOẠI HỒ SƠ
+function* actionGetDocumentList(action) {
+    try {
+        const { params } = action.payload;
+
+        const response = yield call(getDocumentTypeListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getDocumentTypeListSuccess(data.result));
+            } else {
+                yield put(getDocumentTypeListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            toastFail(data?.error?.message);
+            yield put(postConcurrentlyDepartmentFailed(data.result));
+        }
+    } catch (error) {
+        toastFail(error);
+        yield put(postConcurrentlyDepartmentFailed(error));
+        yield put(fetchError(error));
+    }
+}
 
 export function* watchDepartment() {
     yield takeLatest(FETCH_GET_LIST_DEPARTMENT, actionGetListDepartment);
@@ -232,4 +263,7 @@ export function* watchDepartment() {
     yield takeLatest(FETCH_GET_LIST_CREATED_WORK_DEPARTMENT, actionListCreatedWorkDepartment);
     yield takeLatest(FETCH_POST_CONCURRENTLY_DEPARTMENT, actionPostConcurrentlyDepartment);
     yield takeLatest(FETCH_GET_CONCURRENTLY_DEPARTMENT, actionGetConcurrentlyDepartment);
+
+    //loai ho so
+    yield takeLatest(FETCH_DOCUMENT_TYPE_LIST, actionGetDocumentList);
 }

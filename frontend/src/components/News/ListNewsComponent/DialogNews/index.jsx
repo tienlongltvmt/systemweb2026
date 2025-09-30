@@ -14,71 +14,40 @@ import {
     handleMessage,
 } from '@components/News/ListNewsComponent/contants';
 import { useTranslation } from 'react-i18next';
+import CommonDialog from '@newCommon/Dialog';
 
 const DialogNews = (props) => {
-    const { typeDialog, openDialog, closeDialog, param } = props;
+    const { typeDialog, openDialog, closeDialog, param, handleActionNews } = props;
     const { t } = useTranslation();
     const userInfoAruze = getUserInfoAruze();
     // ref
     const ref = useRef();
-    const handleActionNews = async () => {
-        const payload = {
-            data: {
-                login: userInfoAruze.login,
-                params: {
-                    ...param,
-                },
-            },
-            key: 'insider.news',
-            method: checkShowMethod(typeDialog),
-        };
-        commonApi(payload)
-            .then((response) => {
-                const { data = {} } = response;
-                const { result = {} } = data;
-                const { MESSAGE } = result;
-                if (response.status === 200 && result.RESULT === 'SUCCESS') {
-                    toastSuccess(
-                        MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('thanh_cong')
-                    );
-                    closeDialog(true);
-                } else {
-                    toastFail(
-                        MESSAGE ? MESSAGE : handleMessage(typeDialog) + ' ' + t('khong_thanh_cong')
-                    );
-                }
-            })
-            .catch((error) => {
-                toastFail(
-                    error?.result?.MESSAGE
-                        ? error.result.MESSAGE
-                        : `${t('da_co_loi_xay_ra_khi')} ${handleMessage(typeDialog)}`
-                );
-                console.log(error, '<<<------error');
-            })
-            .finally(() => {
-                ref.current.onVisible();
-            });
-    };
 
     return (
-        <DialogActionComponent
-            typeDialog={typeDialog}
-            openDialog={openDialog}
-            closeDialog={closeDialog}
-            showUpload={false}
-            handleAction={handleActionNews}
-            isNotSubmit={true}
-            titleButtonLeft={t('huy')}
-            titleButtonRight={t('dong_y')}
-            title={checkShowTitlePopup(typeDialog)}
-            ref={ref}
+        <CommonDialog
+            open={openDialog}
+            onClose={closeDialog}
+            title={'Thông báo'}
+            message={checkShowContentPopup(typeDialog)}
+            icon={icons.alertDialog}
+            maxWidth="xs"
+            primaryButton={{
+                text: t('dong_y'),
+                variant: 'fill',
+                onClick: () => handleActionNews(ref, typeDialog),
+                disabled: false
+            }}
+            secondaryButton={{
+                text: t('huy'),
+                variant: 'outline',
+                onClick: closeDialog,
+                disabled: false
+            }}
         >
             <div className='warning'>
-                <img src={icons.warningCancel} alt='' />
                 <Typography className='warningText'>{checkShowContentPopup(typeDialog)}</Typography>
             </div>
-        </DialogActionComponent>
+        </CommonDialog>
     );
 };
 

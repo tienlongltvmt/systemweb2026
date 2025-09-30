@@ -1,0 +1,604 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Box, FormControlLabel, Typography, Grid, Collapse } from '@material-ui/core';
+import { useTranslation } from 'react-i18next';
+import SelectFieldDefault from '@helpers/SelectFieldDefault';
+import { TextFieldDefault } from '@helpers/index';
+import './index.scss';
+import useStyles from './styles';
+import Checkbox from '@newCommon/Checkbox';
+import * as _ from 'lodash';
+import { useGetSUser } from '@hook/useGetSUser';
+import { getModelName, convertDataListDetail, convertDataList } from '@constants/shared';
+import { useSelector, useDispatch } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+import * as searchActions from '@actions/search';
+import * as commonActions from '@actions/common';
+import * as themeActions from '@actions/theme';
+import { getListDepartment } from '@services/actions/department';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import { getListFundCenter } from '@services/actions/fundCenter';
+import { getListCommitment } from '@services/actions/commitment';
+import { getListReason } from '@services/actions/reason';
+import Divider from '@newCommon/Divider';
+import ButtonIconText from '@commons/Button/ButtomIconText';
+import { parseMoney } from '@commons/utils';
+import { getListFundReason } from '@services/apis/work';
+import FieldArrays from '../Field/fieldArrays';
+
+const OtherInformation = ({
+    control,
+    id,
+    isDisabled,
+    errors,
+    setValue,
+    watch,
+    register,
+    getValues,
+    handleChangeFilterProfile,
+}) => {
+    const { t } = useTranslation();
+    const classes = useStyles();
+    const isReadOnly = id ? true : false;
+
+    const [searchKey, setSearchKey] = useState('');
+
+    const watch_budget_lines = watch('budget_lines');
+    const collapseTrinhHo = watch('collapseTrinhHo');
+    const collapseVuotcap = watch('collapseVuotcap');
+    const collapseGiaTri = watch('collapseGiaTri');
+    const collapseNganSach = watch('collapseNganSach');
+
+    const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
+    const [isSearching, setIsSearching] = useState(false);
+    const [listReason, setListReason] = useState([]);
+
+    const userInfoAruze = getUserInfoAruze();
+    const dispatch = useDispatch();
+    let paramsSearchDefault = {
+        login: userInfoAruze.login,
+        modelName: false,
+        key_word: '',
+        limit: 100,
+        type_menu: 'task',
+    };
+    const [paramsSearch, setParamsSearch] = useState(paramsSearchDefault);
+    const dataServiceId = watch('service_id');
+
+    const dataSearch = useSelector((state) => state.search.dataSearch);
+    const statusSearch = useSelector((state) => state.search.status);
+
+    const listDepartment = useSelector((state) => state.department.dataListDepartment);
+    const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
+    const listCommitment = useSelector((state) => state.commitment.dataListCommitment) || [];
+    const listUserDepartment = useSelector((state) => state.department.dataListUser);
+
+    const listConverDepartment = !_.isEmpty(listDepartment)
+        ? listDepartment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+              description: item?.name_grand_parent
+                  ? `${item?.name_parent} (${item?.name_grand_parent})`
+                  : `${item?.name_parent}`,
+          }))
+        : [];
+
+    const listConvertDataSearchDepartment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+                  description: item?.name_grand_parent
+                      ? `${item?.name_parent} (${item?.name_grand_parent})`
+                      : `${item?.name_parent}`,
+              }))
+            : listConverDepartment;
+
+    const listSourcePaid = [
+        { id: 1, value: 1, label: 'Trong ngân sách' },
+        { id: 2, value: 2, label: 'Ngoài ngân sách' },
+    ];
+
+    const listConverCommitment = !_.isEmpty(listCommitment)
+        ? listCommitment.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
+
+    const listConvertDataSearchCommitment =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchCommitment
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConverCommitment;
+
+    //nguoi chu tri
+    const listConvertUserDepartment = !_.isEmpty(listUserDepartment)
+        ? convertDataListDetail(listUserDepartment, true)
+        : [];
+
+    // search nguoi chu tri
+    const listConvertDataSearchPersonnelSUser =
+        !_.isEmpty(dataSearch) && statusSearch.isSearchUser
+            ? convertDataListDetail(dataSearch, true)
+            : listConvertUserDepartment;
+
+    const listConvertFundCenter = !_.isEmpty(listFundCenter)
+        ? listFundCenter.map((item) => ({
+              id: item.id,
+              value: item.id,
+              label: `[${item.code}] - ${item.name}`,
+          }))
+        : [];
+
+    const listConvertDataSearchFund =
+        !_.isEmpty(dataSearch) && statusSearch.iSearchFund
+            ? dataSearch.map((item) => ({
+                  id: item.id,
+                  value: item.id,
+                  label: `[${item.code}] - ${item.name}`,
+              }))
+            : listConvertFundCenter;
+
+    useEffect(() => {
+        const payload = {
+            login: userInfoAruze.login,
+            limit: 100, // todo next page select
+            page: 1,
+        };
+        dispatch(getListDepartment(payload));
+        dispatch(getListFundCenter(payload));
+        dispatch(getListCommitment(payload));
+        // dispatch(getListReason(payload));
+    }, []);
+
+    useEffect(() => {
+        getListFundReasonBudget();
+    }, []);
+    const getListFundReasonBudget = () => {
+        getListFundReason({
+            filter_condition: {},
+            limit: 100,
+            login: userInfoAruze.login,
+            page: 1,
+        })
+            .then((response) => {
+                const { DATA = [], RESULT = '', MESSAGE = '' } = response?.data?.result;
+                if (RESULT === 'SUCCESS') {
+                    const newData = convertDataList(DATA);
+                    setListReason(newData);
+                }
+            })
+            .catch((e) => {
+                console.error('error --->', e);
+            });
+    };
+
+    const total = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
+
+    const totalIn = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[0]?.id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalOut = watch_budget_lines?.reduce((sum, item) => {
+        const id = item?.cost_department_id?.id;
+        const value = Number(String(item?.amount_fund || '0').replace(/,/g, '')) || 0;
+        if (id === listSourcePaid[1].id) {
+            return sum + value;
+        }
+        return sum;
+    }, 0);
+
+    const totalAdvance = watch_budget_lines?.reduce((sum, item) => {
+        const value = Number(String(item?.advance_amount || '0').replace(/,/g, '')) || 0;
+        return sum + value;
+    }, 0);
+
+    const isShowCheckBox = useMemo(() => {
+        return dataServiceId?.label?.includes('08');
+    }, [dataServiceId]);
+
+    const dataItem = [];
+
+    const onChangeSearch = (params) => {
+        if (
+            !_.isEmpty(String(params.inputValue)) &&
+            !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
+        ) {
+            setIsSearching(true);
+            let filterSearch = {
+                ...paramsSearch,
+                modelName: getModelName(params.fieldName),
+                key_word: _.trim(params?.inputValue),
+            };
+            setParamsSearch({ ...filterSearch });
+            if (params.fieldName === 'type_id') {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_service: Number(getValues('service_id').value),
+                });
+            }
+            if (params.fieldName === 'category_id') {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_type: Number(getValues('type_id').value),
+                });
+            }
+            if (params.fieldName === 'assign_department_id' && getValues('service_id')?.value) {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_service: Number(getValues('service_id').value),
+                });
+            }
+            if (
+                // !isProject &&
+                params.fieldName === 'user_id' &&
+                getValues('assign_department_id')?.value
+            ) {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_ad: Number(getValues('assign_department_id').value),
+                });
+            }
+            if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
+                setParamsSearch({
+                    ...filterSearch,
+                    filter_domain_pbct: Number(getValues('partner_department_id').value),
+                });
+            }
+
+            setSearchKey(_.trim(String(params.inputValue)));
+        }
+        if (_.isEmpty(String(params.inputValue))) {
+            setIsSearching(false);
+            setSearchKey('');
+            dispatch(searchActions.resetSearch());
+            dispatch(commonActions.actionRestDataSearch());
+            dispatch(themeActions.resetSearchThemeGroupBy());
+        }
+    };
+
+    const handleClickSUserId = (data) => {
+        const findUser = listConvertDataSearchPersonnelSUser.find(
+            (u) => String(u?.id) === String(data?.id)
+        );
+        if (
+            findUser?.detail &&
+            String(findUser?.detail?.department_id) !== String(getValues('nguoi_chu_tri')?.id)
+        ) {
+            const departmentUser = findUser?.detail;
+            setValue('nguoi_chu_tri', {
+                id: departmentUser.department_id,
+                value: departmentUser.department_id,
+                label: (
+                    <>
+                        <div>{departmentUser.department_name}</div>
+                        {departmentUser.name_parent && (
+                            <div style={{ color: '#a29d9d' }}>{departmentUser.name_parent}</div>
+                        )}
+                    </>
+                ),
+            });
+        }
+    };
+
+    const handleClickPartnerDepartment = (data) => {
+        setParamsFilter({
+            ...paramsFilter,
+            params: {
+                ...paramsFilter.params,
+                partner_department_id: data?.id,
+            },
+        });
+        setValue('phong_ban_chu_tri', data?.id || null);
+        setValue('nguoi_chu_tri', null);
+    };
+
+    const handleOnChange = (e, val) => {
+        setValue('short_name', val);
+        // setChangeDataCustom('short_name', val);
+    };
+
+    return (
+        <Box mt={5}>
+            {/* <Typography
+                style={{
+                    fontWeight: '600',
+                    fontSize: '20px',
+                    lineHeight: '140%',
+                    letterSpacing: '0px',
+                    color: '#151515',
+                }}
+            >
+                {t('thong_tin_khac')}
+            </Typography> */}
+
+            {/* trinh_ho */}
+            <Box className={classes.columnItem}>
+                <FormControlLabel
+                    className={classes.checkedCustom}
+                    register='collapseTrinhHo'
+                    onClick={() => {
+                        setValue('collapseTrinhHo', !collapseTrinhHo);
+                    }}
+                    checked={collapseTrinhHo}
+                    control={<Checkbox checked={collapseTrinhHo} />}
+                    label={t('trinh_ho')}
+                />
+                <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
+                    <Grid container spacing={2}>
+                        <Grid md={6} item xs={12}>
+                            <SelectFieldDefault
+                                require
+                                isNoLabel={false}
+                                handleChange={handleClickPartnerDepartment}
+                                control={control}
+                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                dataOption={listConvertDataSearchDepartment}
+                                label={t('phong_ban_chu_tri')}
+                                placeholder={t('chon_phong_ban_chu_tri')}
+                                name='phong_ban_chu_tri'
+                                error={_.get(errors, 'phong_ban_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
+                            />
+                        </Grid>
+                        <Grid md={6} item xs={12}>
+                            <SelectFieldDefault
+                                require
+                                control={control}
+                                isNoLabel={false}
+                                handleChange={handleClickSUserId}
+                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                isSearching={isSearching}
+                                dataOption={isSearching ? [] : dataOptionUsers}
+                                label={t('nguoi_chu_tri')}
+                                placeholder={t('chon_nguoi_chu_tri')}
+                                name='nguoi_chu_tri'
+                                error={_.get(errors, 'nguoi_chu_tri', '')}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+                </Collapse>
+            </Box>
+
+            {/* vuot_cap */}
+            <Box className={classes.columnItem}>
+                <FormControlLabel
+                    className={classes.checkedCustom}
+                    register='collapseVuotcap'
+                    onClick={() => {
+                        setValue('collapseVuotcap', !collapseVuotcap);
+                    }}
+                    checked={collapseVuotcap}
+                    control={<Checkbox checked={collapseVuotcap} />}
+                    label={t('vuot_cap')}
+                />
+                <Collapse in={collapseVuotcap} timeout={200} className={classes.columnItemChild}>
+                    <Grid container spacing={2}>
+                        <Grid md={12} item xs={12}>
+                            <TextFieldDefault
+                                isNoLabel={false}
+                                title={t('ly_do_vuot_cap')}
+                                placeholder={t('ly_do_vuot_cap_place')}
+                                control={control}
+                                name='ly_do_vuot_cap'
+                                require
+                                error={_.get(errors, 'ly_do_vuot_cap', '')}
+                                inputProps={{
+                                    pattern: '[a-zA-Z0-9]*',
+                                    maxLength: 150,
+                                }}
+                                appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
+                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
+                            />
+                        </Grid>
+                    </Grid>
+                </Collapse>
+            </Box>
+
+            {/* gia_tri_truoc/sau_thue */}
+            {isShowCheckBox && (
+                <Box className={classes.columnItem}>
+                    <FormControlLabel
+                        className={classes.checkedCustom}
+                        register='collapseGiaTri'
+                        onClick={() => {
+                            setValue('collapseGiaTri', !collapseGiaTri);
+                        }}
+                        checked={collapseGiaTri}
+                        control={<Checkbox checked={collapseGiaTri} />}
+                        label={t('gia_tri_truoc_sau_thue')}
+                    />
+                    <Collapse in={collapseGiaTri} timeout={200} className={classes.columnItemChild}>
+                        <Grid container spacing={2}>
+                            <Grid md={6} item xs={12}>
+                                <NumericInputField
+                                    require
+                                    title={t('gia_tri_truoc_thue')}
+                                    placeholder={t('gia_tri_truoc_thue_place')}
+                                    requireSignal
+                                    control={control}
+                                    type='number'
+                                    name={'pre_tax_value'}
+                                    isInteger
+                                    decimalPlaces={0}
+                                    disabled={isReadOnly}
+                                    styleInput={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
+                                    error={_.get(errors, 'pre_tax_value', '')}
+                                />
+                            </Grid>
+                            <Grid md={6} item xs={12}>
+                                <NumericInputField
+                                    require
+                                    title={t('gia_tri_sau_thue')}
+                                    placeholder={t('gia_tri_sau_thue_place')}
+                                    requireSignal
+                                    control={control}
+                                    type='number'
+                                    name={'after_tax_value'}
+                                    isInteger
+                                    decimalPlaces={0}
+                                    disabled={isReadOnly}
+                                    styleInput={{
+                                        marginTop: 12,
+                                        minHeight: 40,
+                                        marginBottom: '8px',
+                                    }}
+                                    error={_.get(errors, 'after_tax_value', '')}
+                                />
+                            </Grid>
+                        </Grid>
+                    </Collapse>
+                </Box>
+            )}
+
+            {/* bo sung ngan sach */}
+            <Box className={classes.columnItem}>
+                <FormControlLabel
+                    className={classes.checkedCustom}
+                    register='collapseNganSach'
+                    onClick={() => {
+                        setValue('collapseNganSach', !collapseNganSach);
+                    }}
+                    checked={collapseNganSach}
+                    control={<Checkbox checked={collapseNganSach} />}
+                    label={t('bo_sung_ngan_sach')}
+                />
+                <Collapse in={collapseNganSach} timeout={200} className={classes.columnItemChild}>
+                    <Grid container spacing={2}>
+                        <Grid md={6} item xs={12}>
+                            <SelectFieldDefault
+                                require
+                                isNoLabel={false}
+                                label={t('ly_do_trinh_ngan_sach')}
+                                placeholder={t('chon_ly_do_trinh_ngan_sach')}
+                                control={control}
+                                name='fund_reason_id1'
+                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                handleChange={(event) => {
+                                    handleChangeFilterProfile('fund_reason_id1', event);
+                                }}
+                                dataOption={listReason}
+                                error={_.get(errors, 'fund_reason_id1', '')}
+                                id='fund_reason_id1'
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                    }),
+                                }}
+                            />
+                        </Grid>
+                        <Grid md={6} item xs={12}>
+                            <TextFieldDefault
+                                require
+                                isNoLabel={false}
+                                title={t('noi_dung')}
+                                placeholder={t('nhap_noi_dung')}
+                                control={control}
+                                handleOnChange={handleOnChange}
+                                name='short_name'
+                                error={_.get(errors, 'short_name', '')}
+                                disabled={isDisabled}
+                                isCountLength={false}
+                                maxLength={500}
+                                textDefault={getValues().short_name}
+                                idError='short_name'
+                                appendStyle={{ width: '100%' }}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                }}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                            />
+                        </Grid>
+                    </Grid>
+                    <FieldArrays
+                        listConvertDataSearchFund={listConvertDataSearchFund}
+                        listConvertDataSearchCommitment={listConvertDataSearchCommitment}
+                        fieldsName='budget_lines'
+                        watch_budget_lines={watch_budget_lines}
+                        isSearching={isSearching}
+                        listConvertDataSearchDepartment={listSourcePaid}
+                        onChangeSearch={onChangeSearch}
+                        {...{ control, register, dataItem, getValues, setValue, errors }}
+                    />
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box display='flex' alignItems='center' justifyContent='space-between'>
+                        <span className='normalText'>{t('tong_gia_tri_trong_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalIn)} đ</span>
+                    </Box>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_gia_tri_ngoai_ngan_sach')}</span>
+                        <span className='normalText'>{parseMoney(totalOut)} đ</span>
+                    </Box>
+                    <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('tong_ngan_sach_can_chi')}</span>
+                        <span className='largeText'>{parseMoney(total)} đ</span>
+                    </Box>
+                    <Box
+                        display='flex'
+                        alignItems='center'
+                        justifyContent='space-between'
+                        mt={1.75}
+                    >
+                        <span className='normalText'>{t('gia_tri_tam_ung_luy_ke')}</span>
+                        <span className='largeText'>{parseMoney(totalAdvance)} đ</span>
+                    </Box>
+                </Collapse>
+            </Box>
+        </Box>
+    );
+};
+export default OtherInformation;

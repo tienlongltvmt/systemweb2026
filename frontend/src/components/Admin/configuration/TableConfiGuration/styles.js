@@ -6,7 +6,9 @@ import { FONT_CONST } from '@constants/fontSize';
 export default makeStyles((theme) => ({
     container: {},
     customTableContainer: {
-        overflowX: 'auto'
+        overflowX: 'auto',
+        maxHeight: '800px',
+        overflowY: 'scroll'
     },
     headerContainer: {
         display: 'flex',
@@ -120,7 +122,8 @@ export default makeStyles((theme) => ({
     Table: {
         '& .MuiTableCell-root': {
             textAlgin: 'left',
-            paddingRight: 4
+            paddingRight: 8,
+            paddingLeft: 8,
         },
         '& .MuiPaginationItem-root': {
             background: '#007FFF !important',
@@ -169,14 +172,24 @@ export default makeStyles((theme) => ({
         },
     },
     TableHead: {
+        height: 68,
+        position: 'sticky',
+        top: 0,
+        zIndex: 1,
         '& .MuiTableCell-root': {
-            borderBottom: '1px dashed #E6E8EC !important',
+            backgroundColor: '#F2F6FA',
+            borderBottom: 'none',
+            backgroundImage: `linear-gradient(to right, ${colors.otherBorderC1} 0%, ${colors.otherBorderC1} 30%, transparent 30%, transparent 100%)`,
+            backgroundSize: '12px 1px',
+            backgroundRepeat: 'repeat-x',
+            backgroundPosition: '0 100%',
+            paddingBottom: '1px',
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
-            fontWeight: 'normal',
+            fontWeight: '600',
             fontSize: '14px',
-            // lineHeight: '20px',
-            color: '#6F7092',
+            lineHeight: '150%',
+            color: colors.systemBlack,
             padding: 0
         },
         '& .MuiCheckbox-indeterminate': {
@@ -185,7 +198,12 @@ export default makeStyles((theme) => ({
     },
     TableBody: {
         '& .MuiTableCell-root': {
-            borderBottom: '1px dashed #E6E8EC !important',
+            borderBottom: 'none',
+            backgroundImage: `linear-gradient(to right, ${colors.otherBorderC1} 0%, ${colors.otherBorderC1} 30%, transparent 30%, transparent 100%)`,
+            backgroundSize: '12px 1px',
+            backgroundRepeat: 'repeat-x',
+            backgroundPosition: '0 100%',
+            paddingBottom: '1px',
             fontFamily: FONT_CONST.fontFamily,
             fontStyle: 'normal',
             fontWeight: 'normal',

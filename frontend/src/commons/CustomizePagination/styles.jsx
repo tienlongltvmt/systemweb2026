@@ -21,6 +21,10 @@ export default makeStyles((theme) => ({
             border: '1px solid #D8D8D8',
             borderRadius: 10,
         },
+        '& .custom-select__menu':{
+            maxHeight: 120,
+            overflow:'auto'
+        }
     },
     rootPagination: {
         justifyContent: 'center',

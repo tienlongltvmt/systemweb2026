@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { colors } from '@constants/colors';
 import {
     FormControl,
@@ -17,10 +17,10 @@ import DatePicker, { DateObject } from 'react-multi-date-picker';
 import clsx from 'clsx';
 import { useState } from 'react';
 import TimePicker from 'react-multi-date-picker/plugins/time_picker';
-import iconDate from '@assets/icon/iconDate.svg';
 import { useController } from 'react-hook-form';
 import * as moment from 'moment';
 import { useTranslation } from 'react-i18next';
+import { icons } from '@assets/index';
 
 function DatePickerHelper(props) {
     const {
@@ -35,6 +35,7 @@ function DatePickerHelper(props) {
         isNoLabel,
         requireSignal,
         title,
+        labelMarginBottom = 0,
         customPosition,
         isDisableFullWidth,
         defaultValue,
@@ -45,11 +46,15 @@ function DatePickerHelper(props) {
         control,
         customFormat,
         onlyMonthPicker,
+        onlyYearPicker,
         valueInput,
         FormatDateConfig,
         hideOnScroll,
         id,
         isTitleNotMarginBot,
+        textFieldStyle,
+        isShowIcon,
+        styleTitle,
     } = props;
     const { t } = useTranslation();
 
@@ -87,6 +92,7 @@ function DatePickerHelper(props) {
     });
 
     const classes = useStyles();
+    const datePickerRef = useRef(null);
     const isError = Boolean(error);
 
     useEffect(() => {
@@ -101,12 +107,13 @@ function DatePickerHelper(props) {
                 require ? (
                     !requireSignal ? (
                         <Box className={classes.titleField}>
-                            <Box className={classes.title}>{title}</Box>
-                            <Box className={classes.require}>Bắt buộc</Box>
+                            <Box style={{ ...styleTitle }} className={classes.title}>{title}</Box>
+                            {/* <Box className={classes.require}>Bắt buộc</Box> */}
                         </Box>
                     ) : (
                         <Box display='flex'>
                             <Typography
+                                style={{ ...styleTitle }}
                                 className={
                                     isTitleNotMarginBot
                                         ? classes.titleVerticalNotMargin
@@ -119,8 +126,8 @@ function DatePickerHelper(props) {
                         </Box>
                     )
                 ) : (
-                    <Box className={classes.titleField}>
-                        <Box className={classes.title}>{title}</Box>
+                    <Box className={classes.titleField} style={{marginBottom: labelMarginBottom}}>
+                        <Box className={classes.title} style={{ ...styleTitle }}>{title}</Box>
                     </Box>
                 )
             ) : require && !requireSignal ? (
@@ -129,62 +136,85 @@ function DatePickerHelper(props) {
                     <Box className={classes.require}>Bắt buộc</Box>
                 </Box>
             ) : null}
-
-            <DatePicker
-                inputRef={ref}
-                placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
-                calendarPosition={customPosition || 'bottom-center'}
-                format={
-                    !onlyMonthPicker &&
-                    (customFormat || FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm')
-                }
-                value={valueDate}
-                plugins={plugIn()}
-                inputClass={clsx(
-                    classes.rootInput,
-                    { [classes.inputStyle]: disabled },
-                    { [classes.rootInputError]: isError }
-                )}
-                containerClassName={classes.container}
-                className={classes.calender}
-                minDate={minDate}
-                maxDate={maxDate || undefined}
-                arrow={false}
-                type={disabled ? 'input' : 'input-icon'}
-                inputMode='decimal'
-                disabled={disabled}
-                months={monthLanguage}
-                weekDays={weekLanguage}
-                weekStartDayIndex={1}
-                hideOnScroll={hideOnScroll}
-                fixRelativePosition={true}
-                onlyMonthPicker={onlyMonthPicker}
-                name={name}
-                control={control}
-                onOpenPickNewDate={false}
-                onChange={(date) => {
-                    if (date?.isValid) {
-                        setValueDate(date);
-                        handleChangeDate && handleChangeDate(date.toDate());
-                        inputProps.onChange(
-                            moment(date.toDate()).format(
-                                FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm'
-                            )
-                        );
-                    } else {
-                        setValueDate('');
-                        handleChangeDate && handleChangeDate('');
-                        inputProps.onChange('');
+        
+            <Box display='flex' style={{position: 'relative'}}>
+                <DatePicker
+                    ref={datePickerRef}
+                    inputRef={ref}
+                    placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
+                    calendarPosition={customPosition || 'bottom-center'}
+                    style={{ ...textFieldStyle }}
+                    format={
+                        !onlyMonthPicker &&
+                        (customFormat || FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm')
                     }
-                }}
-                // mapDays={({ date }) => {
-                //     console.log(date.toDate());
-                //     if (date.weekDay.index === 0) return {
-                //       disabled: true,
-                //       style: { color: "#ccc" }
-                //     }
-                // }}
-            />
+                    value={valueDate}
+                    plugins={plugIn()}
+                    inputClass={clsx(
+                        classes.rootInput,
+                        { [classes.inputStyle]: disabled },
+                        { [classes.rootInputError]: isError }
+                    )}
+                    containerClassName={classes.container}
+                    className={classes.calender}
+                    minDate={minDate}
+                    maxDate={maxDate || undefined}
+                    arrow={false}
+                    type={disabled ? 'input' : 'input-icon'}
+                    inputMode='decimal'
+                    disabled={disabled}
+                    months={monthLanguage}
+                    weekDays={weekLanguage}
+                    weekStartDayIndex={1}
+                    hideOnScroll={hideOnScroll}
+                    fixRelativePosition={true}
+                    onlyMonthPicker={onlyMonthPicker}
+                    onlyYearPicker={onlyYearPicker}
+                    name={name}
+                    control={control}
+                    onOpenPickNewDate={false}
+                    onChange={(date) => {
+                        if (date?.isValid) {
+                            setValueDate(date);
+                            handleChangeDate && handleChangeDate(date.toDate());
+                            inputProps.onChange(
+                                moment(date.toDate()).format(
+                                    FormatDateConfig ? FormatDateConfig : 'DD/MM/YYYY HH:mm'
+                                )
+                            );
+                        } else {
+                            setValueDate('');
+                            handleChangeDate && handleChangeDate('');
+                            inputProps.onChange('');
+                        }
+                    }}
+                    // mapDays={({ date }) => {
+                    //     console.log(date.toDate());
+                    //     if (date.weekDay.index === 0) return {
+                    //       disabled: true,
+                    //       style: { color: "#ccc" }
+                    //     }
+                    // }}
+                />
+                {isShowIcon && 
+                    <img
+                        src={icons?.CalendarMinimalistic}
+                        style={{
+                            position: 'absolute',
+                            right: '12px',
+                            top: '8px',
+                            cursor: 'pointer',
+                        }}
+                        onClick={() => {
+                            if (datePickerRef.current && typeof datePickerRef.current.openCalendar === 'function') {
+                                datePickerRef.current.openCalendar();
+                            }
+                        }}
+                    />
+                }
+                
+            </Box>
+
             <FormHelperText className={classes.textErrorForm}>
                 {isError && t(error.message)}
             </FormHelperText>

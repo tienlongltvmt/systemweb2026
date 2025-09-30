@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="systemz_menu_request_configuration_kpi" model="access.menu">
+        <field name="name">Danh mục KPI</field>
+        <field name="url">CONFIGURATION_KPI</field>
+        <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
+        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="140"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-kpi</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user')),
+               (4, ref('kpi_management.res_permissions_kpi_masterdata_setting'))]"/>
+    </record>
+</odoo>

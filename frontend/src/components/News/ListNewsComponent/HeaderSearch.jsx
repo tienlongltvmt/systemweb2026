@@ -1,87 +1,179 @@
-import React, { useState, useEffect } from 'react';
-import { Grid, Box, Typography } from '@material-ui/core';
-import {
-    SelectOptionsFilter,
-    SelectFieldNoSearch,
-    SelectField,
-    RangeDateSelect,
-} from '@helpers/index';
-import useStyles from './styles';
-import { colors } from '@constants/colors';
-import { useSelector } from 'react-redux';
 import { renderModelByKey } from '@commons/utils';
-import { InputSearchComponent } from '@helpers';
 import SearchButton from '@helpers/GroupButton/SearchButton';
-import GroupButton from './GroupButton';
-import { LoadingHelper } from '@helpers/index';
-import Button from '@material-ui/core/Button';
-import { useForm } from 'react-hook-form';
-import { getUserInfoAruze } from '@commons/storage';
-import { useHistory } from 'react-router';
-import { PATH_ROUTE } from '@constants/pathRoute';
+import {
+  RangeDateSelect,
+  SelectOptionsFilter
+} from '@helpers/index';
+import { Box, Grid, Typography } from '@material-ui/core';
+import Select from '@newCommon/Select';
+import TextField from '@newCommon/TextField';
+import Popover from '@newCommon/Popover';
 import * as _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { useSelector } from 'react-redux';
+import { useHistory } from 'react-router';
+import GroupButton from './GroupButton';
+import useStyles from './styles';
+import { icons } from '@assets/index';
+import Button from '@newCommon/Button';
+import { colors } from '@constants/colors';
+import { useGetWindowSize } from '@hook/useGetWindowSize';
 
 const HeaderSearchComponent = (props) => {
-    const {
-        handleChangeFilterWork,
-        filterWork,
-        handleSearchData,
-        onClickSearch,
-        initFilter,
-        handleAction,
-        dataButtons,
-        dataNewsState,
-        dataNewsStatus,
-        dataKindNews,
-        dataNewUser,
-        setCheckSaveFilter,
-    } = props;
-    const classes = useStyles();
-    const { t } = useTranslation();
-    // eslint-disable-next-line no-undef
-    const { innerWidth, innerHeight } = window;
-    const listHotNews = [
+  const {
+    handleChangeFilterWork,
+    filterWork,
+    handleSearchData,
+    onClickSearch,
+    initFilter,
+    handleAction,
+    dataButtons,
+    dataNewsState,
+    dataNewsStatus,
+    dataKindNews,
+    dataNewUser,
+    setCheckSaveFilter,
+    resetFilterWork,
+    selected,
+    setFilterWork
+  } = props;
+  const classes = useStyles();
+  const { t } = useTranslation();
+  // eslint-disable-next-line no-undef
+  const { innerWidth, innerHeight } = window;
+  const responseSelectMax1800 = window.innerWidth < 1800;
+  // State cho popup filter
+  const [anchorEl, setAnchorEl] = useState(null);
+  const [optionsSelectFieldListNews, setOptionsSelectFieldListNews] = useState([]);
+  const [optionsSelectFieldListNewsAdvanced, setOptionsSelectFieldListNewsAdvanced] = useState([]);
+  const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
+  const [flags, setFlags] = useState({
+    isExportExcel: false,
+    isDelete: false,
+    isCreate: false
+  });
+  const { isTablet } = useGetWindowSize();
+  const isSmTablet = window.innerWidth < 900;
+
+  function getFlags(data) {
+    const codes = data.map(item => item.code);
+
+    return {
+      isExportExcel: codes.includes('export_excel'),
+      isDelete: codes.includes('delete'),
+      isCreate: codes.includes('create')
+    };
+  }
+
+  useEffect(() => {
+    setFlags(getFlags(dataButtons));
+  }, [dataButtons]);
+
+  const listHotNews = [
+    {
+      id: 1,
+      value: '1',
+      label: t('noi_bat'),
+    },
+    {
+      id: 2,
+      value: '0',
+      label: t('khong_noi_bat'),
+    },
+  ];
+
+  useEffect(() => {
+    setOptionsSelectFieldListNews(isTablet ? []
+      :
+      [
         {
-            id: 1,
-            value: '1',
-            label: t('noi_bat'),
+          id: 1,
+          data: 'listkindNews',
+          label: t('nhom_tin'),
+          placeholder: t('tat_ca'),
+          key: 'filter_kind_of_news',
+          isSearch: true,
+          widthElement: 200,
         },
         {
-            id: 2,
-            value: '0',
-            label: t('khong_noi_bat'),
-        },
-    ];
-    const optionsSelectFieldListNews = [
-        {
-            id: 1,
-            data: 'listkindNews',
-            label: t('nhom_tin'),
-            placeholder: t('chon_nhom_tin'),
-            key: 'filter_kind_of_news',
-            isSearch: true,
-            widthElement: 200,
+          id: 2,
+          data: 'listStateNews',
+          label: t('trang_thai'),
+          placeholder: t('tat_ca'),
+          key: 'filter_state',
+          isSearch: true,
+          widthElement: 200,
         },
         {
-            id: 2,
-            data: 'listStateNews',
-            label: t('trang_thai'),
-            placeholder: t('chon_trang_thai'),
-            key: 'filter_state',
-            isSearch: true,
-            widthElement: 200,
+          id: 3,
+          data: 'listStatusNews',
+          label: t('tinh_trang'),
+          placeholder: t('tat_ca'),
+          key: 'filter_status',
+          isSearch: true,
+          widthElement: 200,
+        },
+      ]);
+    setOptionsSelectFieldListNewsAdvanced(
+      isTablet ? [
+        {
+          id: 1,
+          data: 'listkindNews',
+          label: t('nhom_tin'),
+          placeholder: t('tat_ca'),
+          key: 'filter_kind_of_news',
+          isSearch: true,
+          widthElement: 200,
         },
         {
-            id: 3,
-            data: 'listStatusNews',
-            label: t('tinh_trang'),
-            placeholder: t('chon_tinh_trang'),
-            key: 'filter_status',
-            isSearch: true,
-            widthElement: 200,
+          id: 2,
+          data: 'listStateNews',
+          label: t('trang_thai'),
+          placeholder: t('tat_ca'),
+          key: 'filter_state',
+          isSearch: true,
+          widthElement: 200,
         },
         {
+          id: 3,
+          data: 'listStatusNews',
+          label: t('tinh_trang'),
+          placeholder: t('tat_ca'),
+          key: 'filter_status',
+          isSearch: true,
+          widthElement: 200,
+        },
+        {
+          id: 4,
+          data: listHotNews,
+          label: t('trang_thai_noi_bat'),
+          placeholder: t('chon_trang_thai_noi_bat'),
+          key: 'filter_hot_news',
+          isSearch: false,
+          widthElement: 200,
+        },
+        {
+          id: 6,
+          data: [],
+          label: t('ngay_tao'),
+          placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+          isSearch: false,
+          key: 'date_created',
+        },
+        {
+          id: 7,
+          data: [],
+          label: t('ngay_dang'),
+          placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
+          isSearch: false,
+          key: 'date_submit',
+        },
+      ]
+        :
+        [
+          {
             id: 4,
             data: listHotNews,
             label: t('trang_thai_noi_bat'),
@@ -89,396 +181,748 @@ const HeaderSearchComponent = (props) => {
             key: 'filter_hot_news',
             isSearch: false,
             widthElement: 200,
-        },
-        {
-            id: 5,
-            data: 'listUserNews',
-            label: t('nguoi_tao'),
-            placeholder: t('chon_nguoi_tao'),
-            key: 'filter_user_created',
-            isSearch: true,
-            widthElement: 200,
-        },
-        {
+          },
+          {
             id: 6,
             data: [],
             label: t('ngay_tao'),
-            placeholder: t('chon_ngay_tao'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
             isSearch: false,
             key: 'date_created',
-        },
-        {
+          },
+          {
             id: 7,
             data: [],
             label: t('ngay_dang'),
-            placeholder: t('chon_ngay_dang'),
+            placeholder: 'dd/mm/yyyy - dd/mm/yyyy',
             isSearch: false,
             key: 'date_submit',
-        },
-    ];
+          },
+        ]);
+  }, [isTablet]);
 
-    //state
-    const [listSelect, setListSelect] = useState([]);
-    const [dataOptions, setDataOptions] = useState([]);
-    const [dataKindOfNews, setDataKindOfNews] = useState([]);
-    const [dataUser, setDataUser] = useState([]);
-    const [dataSearch, setDataSearch] = useState({
-        key: '',
-        model: '',
-        key_word: '',
+  //state
+  const [listSelect, setListSelect] = useState([]);
+  const [dataOptions, setDataOptions] = useState([]);
+  const [dataKindOfNews, setDataKindOfNews] = useState([]);
+  const [dataUser, setDataUser] = useState([]);
+  const [dataSearch, setDataSearch] = useState({
+    key: '',
+    model: '',
+    key_word: '',
+  });
+  // const [listDataSearch,setListDataSearch] =useState([]);
+  const { setValue } = useForm();
+  const [listNewsStateNoSearch, setListNewsStateNoSearch] = useState([]);
+  const [listNewsStatusNoSearch, setListNewsStatusNoSearch] = useState([]);
+  const [listKindNewsNoSearch, setListKindNewsNoSearch] = useState([]);
+  const [listUserNewsNoSearch, setListUserNewsNoSearch] = useState([]);
+  const [isShowAdvancedSearch, setIsShowAdvancedSearch] = useState(false);
+
+  // Hàm tính toán số lượng filter đã được áp dụng
+  const getActiveFilterCount = () => {
+    let count = 0;
+
+    // Kiểm tra filter_hot_news
+    if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '') {
+      count++;
+    }
+
+    // Kiểm tra date_created
+    if (filterWork?.date_created && filterWork.date_created !== '' && filterWork.date_created !== null) {
+      count++;
+    }
+
+    // Kiểm tra date_submit
+    if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+      count++;
+    }
+
+    // Kiểm tra date_submit
+    if (filterWork?.key_word && filterWork.key_word !== '' && filterWork.key_word !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_status
+    if (filterWork?.filter_status && filterWork.filter_status !== '' && filterWork.filter_status !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_state
+    if (filterWork?.filter_state && filterWork.filter_state !== '' && filterWork.filter_state !== null) {
+      count++;
+    }
+
+    // Kiểm tra filter_kind_of_news
+    if (filterWork?.filter_kind_of_news
+      && filterWork.filter_kind_of_news !== ''
+      && filterWork.filter_kind_of_news !== null) {
+      count++;
+    }
+
+    return count;
+  };
+
+  //selector
+  const listNewsState = dataNewsState;
+  const listNewsStatus = dataNewsStatus;
+  const listKindNews = dataKindNews;
+  const listUser = dataNewUser;
+  const isLoadingSearch = useSelector((state) => state?.project?.status?.isLoadingSearch);
+  // const [isLoadingExport, setIsLoadingExport] = useState(false);
+
+  useEffect(() => {
+    handleDefaultOption();
+  }, [optionsSelectFieldListNews]);
+
+  // useEffect(()=>{
+  //     handleDataSearchApi();
+  // },[dataSearchApi]);
+
+  useEffect(() => {
+    setValue('isDisable', false);
+  }, []);
+
+  useEffect(() => {
+    if (listNewsState && listNewsState.length > 0) {
+      if (_.isEmpty(String(dataSearch.key_word))) {
+        handleDataNewsStateNoSearch();
+      }
+    }
+  }, [listNewsState]);
+
+  useEffect(() => {
+    if (listNewsStatus && listNewsStatus.length > 0) {
+      if (_.isEmpty(String(dataSearch.key_word))) {
+        handleDataNewsStatusNoSearch();
+      }
+    }
+  }, [listNewsStatus]);
+
+  useEffect(() => {
+    if (listKindNews && listKindNews.length > 0) {
+      handleDataKindNews();
+      if (_.isEmpty(String(dataSearch.key_word))) {
+        handleDataKindNewsNoSearch();
+      }
+    }
+  }, [listKindNews]);
+
+  useEffect(() => {
+    if (listUser && listUser.length > 0) {
+      handleDataUser();
+      if (_.isEmpty(String(dataSearch.key_word))) {
+        handleDataUserNoSearch();
+      }
+    }
+  }, [listUser]);
+
+  useEffect(() => {
+    const timeOutId = setTimeout(() => {
+      if (dataSearch?.key_word) {
+        handleSearchData(dataSearch);
+      }
+    }, 1000);
+    return () => clearTimeout(timeOutId);
+  }, [dataSearch]);
+
+  /**
+   * Initializes default filter options by separating basic and advanced options
+   */
+  const handleDefaultOption = () => {
+    const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 4);
+    const optionLeftTmp = optionsSelectFieldListNews.filter((item) => item?.id > 4);
+    setCheckSaveFilter(optionTmp);
+    setListSelect(optionTmp);
+    setDataOptions(optionLeftTmp);
+  };
+
+  // const handleDataSearchApi=()=>{
+  //     const dataSearchTmp = [];
+  //     !_.isEmpty(dataSearchApi) && dataSearchApi.map(item=>{
+  //         dataSearchTmp.push({
+  //             label:item?.name,
+  //             value:item?.id
+  //         });
+  //     });
+  //     setListDataSearch(dataSearchTmp);
+  // };
+
+  /**
+   * Processes and formats news kind data for select options
+   */
+  const handleDataKindNews = () => {
+    const dataTmp = [];
+    listKindNews.map((item) => {
+      dataTmp.push({
+        label: item?.name,
+        value: item?.id,
+      });
     });
-    // const [listDataSearch,setListDataSearch] =useState([]);
-    const { setValue } = useForm();
-    const [listNewsStateNoSearch, setListNewsStateNoSearch] = useState([]);
-    const [listNewsStatusNoSearch, setListNewsStatusNoSearch] = useState([]);
-    const [listKindNewsNoSearch, setListKindNewsNoSearch] = useState([]);
-    const [listUserNewsNoSearch, setListUserNewsNoSearch] = useState([]);
-    //selector
-    const listNewsState = dataNewsState;
-    const listNewsStatus = dataNewsStatus;
-    const listKindNews = dataKindNews;
-    const listUser = dataNewUser;
-    const isLoadingSearch = useSelector((state) => state?.project?.status?.isLoadingSearch);
-    // const [isLoadingExport, setIsLoadingExport] = useState(false);
-    const history = useHistory();
+    setDataKindOfNews(dataTmp);
+  };
 
-    const isCheckScreen = innerWidth > 1024 ? 5 : innerWidth < 1024 && innerWidth > 900 ? 4 : 3;
+  /**
+   * Processes and formats user data for select options
+   */
+  const handleDataUser = () => {
+    const dataTmp = [];
+    listUser.map((item) => {
+      dataTmp.push({
+        label: item?.name,
+        value: item?.id,
+      });
+    });
+    setDataUser(dataTmp);
+  };
 
-    useEffect(() => {
-        handleDefaultOption();
-    }, []);
+  const handleDataKindNewsNoSearch = () => {
+    const dataTmp = [];
+    listKindNews.map((item) => {
+      dataTmp.push({
+        label: item?.name,
+        value: item?.id,
+      });
+    });
+    setListKindNewsNoSearch(dataTmp);
+  };
 
-    // useEffect(()=>{
-    //     handleDataSearchApi();
-    // },[dataSearchApi]);
+  const handleDataUserNoSearch = () => {
+    const dataTmp = [];
+    listUser.map((item) => {
+      dataTmp.push({
+        label: item?.name,
+        value: item?.id,
+      });
+    });
+    setListUserNewsNoSearch(dataTmp);
+  };
 
-    useEffect(() => {
-        setValue('isDisable', false);
-    }, []);
+  const handleDataNewsStatusNoSearch = () => {
+    const dataTmp = [];
+    listNewsStatus.map((item) => {
+      dataTmp.push({
+        label: item?.string,
+        value: item?.value,
+      });
+    });
+    setListNewsStatusNoSearch(dataTmp);
+  };
 
-    useEffect(() => {
-        if (listNewsState && listNewsState.length > 0) {
-            if (_.isEmpty(String(dataSearch.key_word))) {
-                handleDataNewsStateNoSearch();
-            }
+  const handleDataNewsStateNoSearch = () => {
+    const dataTmp = [];
+    listNewsState.map((item) => {
+      dataTmp.push({
+        label: item?.string,
+        value: item?.value,
+      });
+    });
+    setListNewsStateNoSearch(dataTmp);
+  };
+
+  /**
+   * Handles search input changes and updates search data
+   * @param {string} key - The search field key
+   * @param {string} value - The search input value
+   */
+  const handleSearch = (key, value) => {
+    const modelSearch = renderModelByKey(key);
+    setDataSearch({
+      key: key,
+      model: modelSearch,
+      key_word: value,
+    });
+  };
+
+  const handleChooseVisible = (value) => () => {
+    const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
+    let newChecked = [...listSelect];
+    if (currentIndex === -1) {
+      newChecked.push(value);
+    } else {
+      newChecked.splice(currentIndex, 1);
+    }
+    newChecked.sort(function (a, b) {
+      return a?.id - b?.id;
+    });
+    setListSelect(newChecked);
+    setCheckSaveFilter(newChecked);
+  };
+
+  /**
+   * Renders default values for form fields based on their type and current value
+   * @param {string} key - The field key
+   * @param {any} value - The current field value
+   * @returns {any} The formatted default value
+   */
+  const renderDefaultValue = (key, value) => {
+    // Only applies to Select components, not TextField or RangeDateSelect
+    if (key === 'key_word' || key === 'date_submit' || key === 'date_created') {
+      return value || '';
+    }
+
+    // If value is null/undefined or empty, return "All" option
+    if (!value || value === '') {
+      return { label: '', value: '' };
+    }
+    // If value is already an object with {label, value} format, return as is
+    if (typeof value === 'object' && value.label && value.value) {
+      return value;
+    }
+    // If value is string/number, find in options to return correct format object
+    const fieldConfig =
+      [...optionsSelectFieldListNews, ...optionsSelectFieldListNewsAdvanced].find(item => item.key === key);
+    if (fieldConfig) {
+      let options = [];
+      // Handle case where data is direct array (like filter_hot_news)
+      if (Array.isArray(fieldConfig.data)) {
+        options = [{ label: t('tat_ca'), value: 'all' }, ...fieldConfig.data];
+      } else {
+        options = handleThreadData(fieldConfig.data, key);
+      }
+      if (Array.isArray(options)) {
+        const foundOption = options.find(opt => opt.value === value);
+        if (foundOption) {
+          return foundOption;
         }
-    }, [listNewsState]);
+      }
+    }
+    return { label: '', value: '' };
+  };
 
-    useEffect(() => {
-        if (listNewsStatus && listNewsStatus.length > 0) {
-            if (_.isEmpty(String(dataSearch.key_word))) {
-                handleDataNewsStatusNoSearch();
-            }
+  /**
+   * Handles option selection from dropdown components
+   * @param {string} key - The field key
+   * @param {Object|null} selectedOption - The selected option object or null for clear
+   * @returns {any} Result from handleChangeFilterWork
+   */
+  const handleChooseOptions = (key, selectedOption) => {
+    // selectedOption can be null when clearing selection or selecting "All" option
+    if (selectedOption?.value && selectedOption?.value !== '') {
+      if (key == 'filter_state') {
+        const checkUnique = listNewsStateNoSearch.findIndex(
+          (item) => item?.value == selectedOption?.value
+        );
+        if (checkUnique == -1) {
+          const dataTmp = [...listNewsStateNoSearch];
+          dataTmp.push(selectedOption);
+          setListNewsStateNoSearch(dataTmp);
         }
-    }, [listNewsStatus]);
-
-    useEffect(() => {
-        if (listKindNews && listKindNews.length > 0) {
-            handleDataKindNews();
-            if (_.isEmpty(String(dataSearch.key_word))) {
-                handleDataKindNewsNoSearch();
-            }
+      }
+      if (key == 'filter_user_created') {
+        const checkUnique = listUserNewsNoSearch.findIndex(
+          (item) => item?.value == selectedOption?.value
+        );
+        if (checkUnique == -1) {
+          const dataTmp = [...listUserNewsNoSearch];
+          dataTmp.push(selectedOption);
+          setListUserNewsNoSearch(dataTmp);
         }
-    }, [listKindNews]);
+      }
+    }
+    // Pass complete selectedOption object to handleChangeFilterWork
+    // If selectedOption is null (clear selection) or "All" option, pass as is
+    return handleChangeFilterWork(key, selectedOption);
+  };
 
-    useEffect(() => {
-        if (listUser && listUser.length > 0) {
-            handleDataUser();
-            if (_.isEmpty(String(dataSearch.key_word))) {
-                handleDataUserNoSearch();
-            }
-        }
-    }, [listUser]);
+  /**
+   * Processes and returns data options for select components based on search state
+   * @param {string} key - The data key to process
+   * @param {string} keyField - The field key (unused but kept for compatibility)
+   * @returns {Array} Array of options with "All" option prepended
+   */
+  const handleThreadData = (key, keyField) => {
+    let options = [];
 
-    useEffect(() => {
-        const timeOutId = setTimeout(() => {
-            if (dataSearch?.key_word) {
-                handleSearchData(dataSearch);
-            }
-        }, 1000);
-        return () => clearTimeout(timeOutId);
-    }, [dataSearch]);
+    if (dataSearch?.key == 'filter_kind_of_news' && dataSearch?.key_word) {
+      options = dataKindOfNews;
+    } else if (dataSearch?.key == 'filter_user_created' && dataSearch?.key_word) {
+      options = dataUser;
+    } else {
+      switch (key) {
+        case 'listStateNews':
+          options = listNewsStateNoSearch;
+          break;
+        case 'listStatusNews':
+          options = listNewsStatusNoSearch;
+          break;
+        case 'listkindNews':
+          options = listKindNewsNoSearch;
+          break;
+        case 'listUserNews':
+          options = listUserNewsNoSearch;
+          break;
+        default:
+          options = [];
+      }
+    }
 
-    const handleDefaultOption = () => {
-        const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 5);
-        const optionLeftTmp = optionsSelectFieldListNews.filter((item) => item?.id > 4);
-        setCheckSaveFilter(optionTmp);
-        setListSelect(optionTmp);
-        setDataOptions(optionLeftTmp);
+    // Add "All" option at the beginning
+    const allOption = {
+      label: t('tat_ca'),
+      value: 'all'
     };
 
-    // const handleDataSearchApi=()=>{
-    //     const dataSearchTmp = [];
-    //     !_.isEmpty(dataSearchApi) && dataSearchApi.map(item=>{
-    //         dataSearchTmp.push({
-    //             label:item?.name,
-    //             value:item?.id
-    //         });
-    //     });
-    //     setListDataSearch(dataSearchTmp);
-    // };
+    return [allOption, ...options];
+  };
 
-    const handleDataKindNews = () => {
-        const dataTmp = [];
-        listKindNews.map((item) => {
-            dataTmp.push({
-                label: item?.name,
-                value: item?.id,
-            });
-        });
-        setDataKindOfNews(dataTmp);
-    };
+  useEffect(() => {
+    if (initFilter) {
+      setListSelect(initFilter?.checkSaveView);
+      setCheckSaveFilter(initFilter?.checkSaveView);
+    }
+  }, [initFilter]);
 
-    const handleDataUser = () => {
-        const dataTmp = [];
-        listUser.map((item) => {
-            dataTmp.push({
-                label: item?.name,
-                value: item?.id,
-            });
-        });
-        setDataUser(dataTmp);
-    };
+  /**
+   * Resets all filter states to their initial values
+   */
+  const onClickReset = () => {
+    // Reset local states
+    setDataSearch({
+      key: '',
+      model: '',
+      key_word: '',
+    });
 
-    const handleDataKindNewsNoSearch = () => {
-        const dataTmp = [];
-        listKindNews.map((item) => {
-            dataTmp.push({
-                label: item?.name,
-                value: item?.id,
-            });
-        });
-        setListKindNewsNoSearch(dataTmp);
-    };
+    // Reset to initial state of listSelect
+    const optionTmp = optionsSelectFieldListNews.filter((item) => item?.id < 8);
+    setCheckSaveFilter(optionTmp);
+    setListSelect(optionTmp);
 
-    const handleDataUserNoSearch = () => {
-        const dataTmp = [];
-        listUser.map((item) => {
-            dataTmp.push({
-                label: item?.name,
-                value: item?.id,
-            });
-        });
-        setListUserNewsNoSearch(dataTmp);
-    };
+    // Hide advanced search
+    setIsShowAdvancedSearch(false);
 
-    const handleDataNewsStatusNoSearch = () => {
-        const dataTmp = [];
-        listNewsStatus.map((item) => {
-            dataTmp.push({
-                label: item?.string,
-                value: item?.value,
-            });
-        });
-        setListNewsStatusNoSearch(dataTmp);
-    };
+    handleChangeFilterWork('date_created', '');
+    handleChangeFilterWork('date_submit', '');
+    // Call reset function from parent component to reset filterWork and call API
+    if (resetFilterWork) {
+      resetFilterWork();
+    }
+  };
 
-    const handleDataNewsStateNoSearch = () => {
-        const dataTmp = [];
-        listNewsState.map((item) => {
-            dataTmp.push({
-                label: item?.string,
-                value: item?.value,
-            });
-        });
-        setListNewsStateNoSearch(dataTmp);
-    };
+  /**
+   * Handles opening the filter popup
+   * @param {React.MouseEvent} event - The click event that triggered the popup
+   */
+  const handleFilterClick = (event) => {
+    setAnchorEl(event.currentTarget);
+    setIsFilterPopupOpen(true);
+  };
 
-    const handleSearch = (key, value) => {
-        const modelSearch = renderModelByKey(key);
-        setDataSearch({
-            key: key,
-            model: modelSearch,
-            key_word: value,
-        });
-    };
+  /**
+   * Handles closing the filter popup
+   */
+  const handleFilterClose = () => {
+    setAnchorEl(null);
+    setIsFilterPopupOpen(false);
+  };
 
-    const handleChooseVisible = (value) => () => {
-        const currentIndex = listSelect.findIndex((item) => item?.key == value?.key);
-        let newChecked = [...listSelect];
-        if (currentIndex === -1) {
-            newChecked.push(value);
-        } else {
-            newChecked.splice(currentIndex, 1);
-        }
-        newChecked.sort(function (a, b) {
-            return a?.id - b?.id;
-        });
-        setListSelect(newChecked);
-        setCheckSaveFilter(newChecked);
-    };
+  /**
+   * Toggles the advanced search visibility and closes the popup
+   */
+  const handleToggleAdvancedSearch = () => {
+    setIsShowAdvancedSearch(!isShowAdvancedSearch);
+    handleFilterClose();
+  };
 
-    const renderDefaultValue = (key, value) => {
-        switch (key) {
-            default:
-                return value;
-        }
-    };
-
-    //choose
-    const handleChooseOptions = (key, value) => {
-        if (value?.value) {
-            if (key == 'filter_state') {
-                const checkUnique = listNewsStateNoSearch.findIndex(
-                    (item) => item?.value == value?.value
-                );
-                if (checkUnique == -1) {
-                    const dataTmp = listNewsStateNoSearch;
-                    dataTmp.push(value);
-                    setListNewsStateNoSearch(dataTmp);
-                }
-            }
-            if (key == 'filter_user_created') {
-                const checkUnique = listUserNewsNoSearch.findIndex(
-                    (item) => item?.value == value?.value
-                );
-                if (checkUnique == -1) {
-                    const dataTmp = listUserNewsNoSearch;
-                    dataTmp.push(value);
-                    setListUserNewsNoSearch(dataTmp);
-                }
-            }
-        }
-        return handleChangeFilterWork(key, value);
-    };
-
-    const handleThreadData = (key, keyField) => {
-        if (dataSearch?.key == 'filter_kind_of_news' && dataSearch?.key_word) {
-            return dataKindOfNews;
-        }
-        if (dataSearch?.key == 'filter_user_created' && dataSearch?.key_word) {
-            return dataUser;
-        }
-        switch (key) {
-            case 'listStateNews':
-                return listNewsStateNoSearch;
-            case 'listStatusNews':
-                return listNewsStatusNoSearch;
-            case 'listkindNews':
-                return listKindNewsNoSearch;
-            case 'listUserNews':
-                return listUserNewsNoSearch;
-
-            default:
-                return key;
-        }
-    };
-
-    useEffect(() => {
-        if (initFilter) {
-            setListSelect(initFilter?.checkSaveView);
-            setCheckSaveFilter(initFilter?.checkSaveView);
-        }
-    }, [initFilter]);
-    return (
-        <div className={classes.headerContainer}>
-            <Typography className={classes.headerSearchTitle}>{t('danh_sach_bai_dang')}</Typography>
-            <Grid container className={classes.headerSelect}>
-                <Box style={{ paddingBottom: 15 }}>
-                    <SelectOptionsFilter
-                        handleChooseOptions={handleChooseVisible}
-                        dataOptions={dataOptions}
-                        checkListItem={listSelect}
-                        isShowIconFilter
-                    />
-                </Box>
-                <Box style={{ height: 35, display: 'flex', alignItems: 'centers' }}>
-                    <Typography style={{ fontSize: 16, fontWeight: '500', color: colors?.black }}>
-                        {t('bo_loc')}:&emsp;
-                    </Typography>
-                </Box>
-                {listSelect &&
-                    Array.isArray(listSelect) &&
-                    listSelect.map((item, index) =>
-                        item?.key === 'date_submit' || item?.key === 'date_created' ? (
-                            <div style={{ paddingBottom: 27, marginRight: 12 }}>
-                                <Typography style={{ paddingBottom: 7, paddingTop: 3 }}>
-                                    {item?.label}
-                                </Typography>
-                                <RangeDateSelect
-                                    sx={{ paddingTop: '5px' }}
-                                    keyField={item?.key}
-                                    getValueRangeDate={handleChangeFilterWork}
-                                    txtPlaceHolder={item?.placeholder}
-                                    valueDate={renderDefaultValue(item?.key, filterWork[item?.key])}
-                                />
-                            </div>
-                        ) : item?.isSearch ? (
-                            <div style={{ marginRight: 12, paddingBottom: 10 }}>
-                                <Typography>{item?.label}</Typography>
-                                <SelectField
-                                    name={item?.key}
-                                    length={isCheckScreen}
-                                    widthElement={item?.widthElement}
-                                    propStyles={{ marginRight: 12, paddingBottom: 10 }}
-                                    placeholder={item?.placeholder}
-                                    data={handleThreadData(item?.data, item?.key)}
-                                    handleOnChange={handleChooseOptions}
-                                    defaultValue={renderDefaultValue(
-                                        item?.key,
-                                        filterWork[item?.key]
-                                    )}
-                                    handleInputChange={handleSearch}
-                                    isSearching={isLoadingSearch}
-                                    stylePlaceHoler={classes.stylePlaceHoler}
-                                />
-                            </div>
-                        ) : (
-                            <div style={{ marginRight: 12, paddingBottom: 10 }}>
-                                <Typography>{item?.label}</Typography>
-                                <SelectFieldNoSearch
-                                    name={item?.key}
-                                    length={isCheckScreen}
-                                    widthElement={item?.widthElement}
-                                    propStyles={{ marginRight: 12, paddingBottom: 10 }}
-                                    placeholder={item?.placeholder}
-                                    data={item?.data}
-                                    handleOnChange={handleChangeFilterWork}
-                                    defaultValue={renderDefaultValue(
-                                        item?.key,
-                                        filterWork[item?.key]
-                                    )}
-                                    stylePlaceHoler={classes.stylePlaceHoler}
-                                />
-                            </div>
-                        )
-                    )}
-                <div style={{ width: 220, marginRight: 12, paddingBottom: 10 }}>
-                    <Box className={classes.BoxSearchInput} style={{ paddingTop: 14 }}>
-                        <InputSearchComponent
-                            isShowIconSearch={false}
-                            placeholder={t('nhap_noi_dung_tim_kiem')}
-                            onChangeSearch={(event) => handleChangeFilterWork('key_word', event)}
-                            value={renderDefaultValue('key_word', filterWork['key_word'])}
-                        />
-                    </Box>
-                </div>
-                <div style={{ paddingTop: 14 }} className={classes.boxSearchButton}>
-                    <SearchButton onClick={onClickSearch} style={{ padding: '0px !important' }} />
-                </div>
-            </Grid>
-            <Box
-                style={{
-                    display: 'flex',
-                    gap: 16,
-                    marginTop: 16,
-                    paddingBottom: 16,
-                }}
-            >
-                {dataButtons?.length > 0 &&
-                    dataButtons.map((item, index) => {
-                        return (
-                            <GroupButton
-                                title={item.name}
-                                styleButton={item.code}
-                                onClick={() => handleAction(item)}
-                            />
-                        );
-                    })}
-
-                {/* <LoadingHelper openDialog={isLoadingExport} /> */}
+  return (
+    <div className={classes.headerContainer}>
+      {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
+      <Grid container className={classes.headerSelect}>
+        <div className={classes.headerSelectContent}
+         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+          <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
+            <Box className={classes.BoxSearchInput}>
+              <TextField
+                label={isTablet ? '' : 'Tên bài viết'}
+                showSearchIcon={true}
+                placeholder={'Tên bài viết/ Tác giả '}
+                onChange={(event) => handleChangeFilterWork('key_word', event)}
+                value={filterWork['key_word'] || ''}
+                customWidth={responseSelectMax1800 ? 'auto' : 311.75}
+                height={40}
+              />
             </Box>
+          </div>
+          {listSelect &&
+            Array.isArray(listSelect) &&
+            listSelect.map((item, index) =>
+              (item?.key === 'date_submit' || item?.key === 'date_created') ? (
+                <div>
+                  {
+                    isShowAdvancedSearch ?
+                      <>
+                        <Typography className={classes.headerLabel}>
+                          {item?.label}
+                        </Typography>
+                        <RangeDateSelect
+                          sx={{ paddingTop: '5px' }}
+                          keyField={item?.key}
+                          getValueRangeDate={handleChangeFilterWork}
+                          txtPlaceHolder={item?.placeholder}
+                          valueDate={filterWork[item?.key] || null}
+                        />
+                      </>
+                      : null
+                  }
+
+                </div>
+              ) : item?.isSearch ? (
+                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
+                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                  <Select
+                    name={item?.key}
+                    placeholder={item?.placeholder}
+                    options={handleThreadData(item?.data, item?.key)}
+                    onChange={(selected) => handleChooseOptions(item?.key, selected)}
+                    value={renderDefaultValue(
+                      item?.key,
+                      filterWork[item?.key]
+                    )}
+                    onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
+                    isLoading={isLoadingSearch}
+                    isSearchable={true}
+                    width={responseSelectMax1800 ? 'unset' : 311.75}
+                    height={40}
+                  />
+                </div>
+              ) : (
+                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
+                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                  <Select
+                    key={`${item?.key}-${JSON.stringify(item?.data)}`}
+                    name={item?.key}
+                    placeholder={item?.placeholder}
+                    options={Array.isArray(item?.data) ? [
+                      { label: t('tat_ca'), value: 'all' },
+                      ...item?.data
+                    ] : [{ label: t('tat_ca'), value: 'all' }]}
+                    onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
+                    value={renderDefaultValue(
+                      item?.key,
+                      filterWork[item?.key]
+                    )}
+                    isSearchable={false}
+                    width={responseSelectMax1800 ? 'unset' : 311.75}
+                    height={40}
+                  />
+                </div>
+              )
+            )}
         </div>
-    );
+
+        <div className={classes.boxFilterSearch}>
+          <div className={classes.boxFilterSearchNumber}>{getActiveFilterCount()}</div>
+          <img
+            height={40}
+            width={40}
+            src={icons.filterList}
+            alt='filterList'
+            onClick={handleFilterClick}
+            style={{ cursor: 'pointer' }}
+          />
+          <Button onClick={() => {
+            onClickSearch();
+          }} size='large' width={109}>
+            <p className={classes.textSearchButton}>Tìm kiếm</p>
+          </Button>
+        </div>
+
+        {/* Popup Filter */}
+        <Popover
+          anchorReference={isSmTablet ? 'anchorPosition' : undefined}
+          open={isFilterPopupOpen}
+          anchorEl={anchorEl}
+          onClose={handleFilterClose}
+          anchorPosition={isSmTablet ? {
+            top: 137,
+            left: 80,
+          } : undefined}
+          anchorOrigin={isSmTablet ?
+            undefined
+            :
+            {
+              vertical: 'bottom',
+              horizontal: 'right',
+            }}
+          transformOrigin={{
+            vertical: 'top',
+            horizontal: isSmTablet ? 'left' : 'right',
+          }}
+          minWidth={200}
+          marginTop={8}
+          paperPadding={isTablet ? '16px' : '24px'}
+        >
+          <div className={classes.popoverContainer} style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 16,
+          }}>
+            {optionsSelectFieldListNewsAdvanced.map((item, index) =>
+              (item?.key === 'date_submit' || item?.key === 'date_created') ? (
+                <div key={item?.key}>
+                  <Typography className={classes.headerLabel}>
+                    {item?.label}
+                  </Typography>
+                  <RangeDateSelect
+                    sx={{ paddingTop: '5px' }}
+                    keyField={item?.key}
+                    getValueRangeDate={handleChangeFilterWork}
+                    txtPlaceHolder={item?.placeholder}
+                    valueDate={filterWork[item?.key] || null}
+                    width={isTablet ? 302 : 311.75}
+                  />
+                </div>
+              ) : item?.isSearch ? (
+                <div key={item?.key} className={classes.BoxSelectInput}>
+                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                  <Select
+                    name={item?.key}
+                    placeholder={item?.placeholder}
+                    options={handleThreadData(item?.data, item?.key)}
+                    onChange={(selected) => handleChooseOptions(item?.key, selected)}
+                    value={renderDefaultValue(
+                      item?.key,
+                      filterWork[item?.key]
+                    )}
+                    onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
+                    isLoading={isLoadingSearch}
+                    isSearchable={true}
+                    width={isTablet ? 302 : 311.75}
+                    height={40}
+                  />
+                </div>
+              ) : (
+                <div key={item?.key} className={classes.BoxSelectInput}>
+                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                  <Select
+                    key={`${item?.key}-${JSON.stringify(item?.data)}`}
+                    name={item?.key}
+                    placeholder={item?.placeholder}
+                    options={Array.isArray(item?.data) ? [
+                      { label: t('tat_ca'), value: 'all' },
+                      ...item?.data
+                    ] : [{ label: t('tat_ca'), value: 'all' }]}
+                    onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
+                    value={renderDefaultValue(
+                      item?.key,
+                      filterWork[item?.key]
+                    )}
+                    isSearchable={false}
+                    width={isTablet ? 302 : 311.75}
+                    height={40}
+                  />
+                </div>
+              )
+            )}
+            {
+              !isTablet && <div className={classes.boxButtonFilter}>
+                <Button size='small' variant='outline' width={105} onClick={onClickReset}>
+                  <p className={classes.textSearchButton}>Làm mới</p>
+                </Button>
+                <Button size='small' width={105} onClick={() => {
+                  onClickSearch();
+                  handleFilterClose();
+                }}>
+                  <p className={classes.textSearchButton}>Áp dụng</p>
+                </Button>
+              </div>
+            }
+          </div>
+          {
+            isTablet && <div className={classes.boxButtonFilter}>
+              <Button size='small' variant='outline' width={105} onClick={onClickReset}>
+                <p className={classes.textSearchButton}>Làm mới</p>
+              </Button>
+              <Button size='small' width={105} onClick={() => {
+                onClickSearch();
+                handleFilterClose();
+              }}>
+                <p className={classes.textSearchButton}>Áp dụng</p>
+              </Button>
+            </div>
+          }
+        </Popover>
+
+      </Grid>
+      <hr style={{ margin: '28px 0' }} color={colors.otherBorderC1} />
+      {/* <Box sx={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    paddingBottom: 32,
+                    borderBottom: `1px solid ${colors?.otherBorderC1}`,
+                    marginTop: isShowAdvancedSearch ? 20 : 0
+                  }}>
+                  <div className={classes.boxSearchButton}>
+                      <Button onClick={onClickReset} size='small' variant='outline' width={105}>
+                          <p className={classes.textSearchButton}>Làm mới</p>
+                      </Button>
+                  </div>
+                </Box> */}
+      <Box
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          paddingBottom: 16,
+        }}
+        className={classes.actionContainer}
+      >
+        <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+          <p
+            className={classes.textTitle}>Danh sách tin</p>
+          {
+            selected.length > 0 && <>
+              {flags.isDelete && (
+                <Button
+                  size={'xlarge'}
+                  variant='outline'
+                  backgroundColor={colors.brandMainC800}
+                  textColor={colors.white}
+                  onClick={() => handleAction(dataButtons.find(item => item.code === 'delete'))}
+                  width={isTablet ? 68 : 114}>
+                  <div className={classes.containerButton}>
+                    <img width={24} height={24} src={icons.trashBinTrash} alt='trashBinTrash' />
+                    {!isTablet && <p className={classes.textButton}>Xóa</p>}
+                  </div>
+                </Button>
+              )}
+
+              <Button
+                onClick={() => handleAction(dataButtons.find(item => item.code === 'approve'))}
+                size={'xlarge'}
+                textColor={colors.white}
+                backgroundColor={colors.brandSecondC800}
+                width={isTablet ? 68 : 210}>
+                <div className={classes.containerButton}>
+                  <img width={24} height={24} src={icons.checkRead} alt='checkRead' />
+                  {!isTablet && <p className={classes.textButton}>Phê duyệt tất cả</p>}
+                </div>
+              </Button>
+            </>
+          }
+
+        </div>
+        <div style={{ display: 'flex', gap: 16 }}>
+          {flags.isExportExcel && <Button size={'xlarge'} variant='outline' width={isTablet ? 68 : 148}
+            onClick={() => handleAction(dataButtons.find(item => item.code === 'export_excel'))}>
+            <div className={classes.containerButton}>
+              <img width={24} height={24} src={icons.fileXcel} alt='fileXcel' />
+              {!isTablet && <p className={classes.textButton}>Xuất excel</p>}
+            </div>
+          </Button>}
+          {flags.isCreate && <Button size={'xlarge'} width={isTablet ? 68 : 161}
+            onClick={() => handleAction(dataButtons.find(item => item.code === 'create'))}>
+            <div className={classes.containerButton}>
+              <img width={24} height={24} src={icons.plus} alt='plus' />
+              {!isTablet && <p className={classes.textButton}>Thêm mới</p>}
+            </div>
+          </Button>}
+        </div>
+        {/* <LoadingHelper openDialog={isLoadingExport} /> */}
+      </Box >
+    </div >
+  );
 };
 export default HeaderSearchComponent;

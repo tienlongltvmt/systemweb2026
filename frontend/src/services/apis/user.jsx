@@ -4,6 +4,7 @@ import {
     API_DELETE_DEVICE,
     API_DELETE_TOKEN,
     API_GET_USER_MENU,
+    API_UPDATE_USER_AVATAR
 } from '@types/apiEndPoint';
 
 /** change pass */
@@ -15,6 +16,9 @@ export const getAssignUserApi = (data) => {
 };
 export const getUserInfoApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_USER_INFO, data);
+};
+export const uploadAvatarApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_USER_AVATAR, data);
 };
 export const loginApi = (data) => {
     return axiosBodyToAPI('POST', API_LOGIN, data,true,true);

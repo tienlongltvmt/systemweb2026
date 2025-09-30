@@ -50,7 +50,6 @@ const DialogTitle = withStyles(styles)((props) => {
                     color: '#343434',
                     fontWeight: 'bold',
                     lineHeight: '32px',
-                    fontFamily: 'Roboto',
                 }}
             >
                 {children}

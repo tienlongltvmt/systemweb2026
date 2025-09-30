@@ -8,8 +8,8 @@ export default makeStyles((theme) => ({
         width: '100%',
         bottom: 0,
         left: 0,
-        padding: '18px 16px',
-        paddingLeft: 288,
+        padding: '18px 65px',
+        paddingLeft: 375,
         height: 60,
         display: 'flex',
         justifyContent: 'space-between',
@@ -51,5 +51,23 @@ export default makeStyles((theme) => ({
             fontWeight: 400,
             color: 'rgba(0, 0, 0, 0.38) !important',
         },
+    },
+
+    "@media ((max-width:768px) and (min-width: 426px))": { 
+        footer: {
+        zIndex: 100,
+        position: 'fixed',
+        width: '100%',
+        bottom: 0,
+        left: 0,
+        padding: '18px 65px',
+        paddingLeft: '129px !important',
+        height: 60,
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
+        background: '#ffffff',
+    },
     }
 }));

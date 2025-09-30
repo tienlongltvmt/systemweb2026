@@ -8,9 +8,12 @@ export default makeStyles((theme) => ({
         borderRadius: '10px',
         fontSize: 16,
         width: 'fit-content',
+        '&:hover': {
+            opacity: 0.8,
+        },
     },
     title: {
-        fontFamily: 'Roboto',
+        fontFamily: 'Inter',
         fontSize: 14,
         color: '#343434',
         fontWeight: 500,

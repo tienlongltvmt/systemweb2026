@@ -7,8 +7,36 @@ export default makeStyles((theme) => ({
     display: 'flex',
     flexDirection: 'column',
     gap: '8px 10px',
+    marginTop: 16
     // paddingTop: 40,
 
+  },
+  boxContainerRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    paddingBottom: 20,
+    borderBottom: '1px dashed #E3E3E3',
+  },
+  containerItem: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+    width: '100%',
+  },
+  titleItem: {
+    fontWeight: 400,
+    fontSize: '14px',
+    lineHeight: '150%',
+    letterSpacing: '0px',
+    color: colors.brandThirdC900,
+  },
+  valueItem: {
+    flexBasis: '55%',
+    fontWeight: 400,
+    fontSize: '16px',
+    lineHeight: '150%',
+    letterSpacing: '0px',
+    color: `${colors.systemBlack} !important`,
   },
   heading: {
     fontWeight: 500,
@@ -20,30 +48,30 @@ export default makeStyles((theme) => ({
   listInfomation: {
     display: 'flex',
     flexWrap: 'nowrap',
-    "& .MuiGrid-root":{
-      paddingRight:24,
+    "& .MuiGrid-root": {
+      paddingRight: 24,
     }
   },
-  listAttributes:{
+  listAttributes: {
     display: 'flex',
-  },GridFiled:{
-    '& .MuiTypography-root':{
-      margin:0
+  }, GridFiled: {
+    '& .MuiTypography-root': {
+      margin: 0
     }
   },
-  listInfomationAttributes:{
-    display: 'flex',
-    flexWrap: 'wrap',
-    "& .MuiGrid-root":{
-      paddingRight:24,
-      marginBottom:24,
-    }
-  },
-  listProjectInfo:{
+  listInfomationAttributes: {
     display: 'flex',
     flexWrap: 'wrap',
-    "& .MuiGrid-root":{
-      paddingRight:24,
+    "& .MuiGrid-root": {
+      paddingRight: 24,
+      marginBottom: 24,
+    }
+  },
+  listProjectInfo: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    "& .MuiGrid-root": {
+      paddingRight: 24,
     }
   },
   profileInfor: {
@@ -63,11 +91,11 @@ export default makeStyles((theme) => ({
     color: 'inherit',
     fontSize: 14,
     '& .MuiInputBase-root': {
-        minHeight: 32,
-        color: 'inherit',
+      minHeight: 32,
+      color: 'inherit',
     }
-},
-contentInputError: {
+  },
+  contentInputError: {
     borderColor: colors.pink,
     width: '100%',
     padding: '0px 8px',
@@ -78,11 +106,11 @@ contentInputError: {
     minHeight: 32,
     fontSize: 14,
     '& .MuiInputBase-root': {
-        minHeight: 37,
-        color: 'inherit',
+      minHeight: 37,
+      color: 'inherit',
     }
-},
-contentInputDisable: {
+  },
+  contentInputDisable: {
     width: '100%',
     padding: '0px 8px',
     border: '1px solid',
@@ -94,33 +122,32 @@ contentInputDisable: {
     fontSize: 14,
     color: 'inherit',
     '& .MuiInputBase-root': {
-        minHeight: 32,
-        color: 'inherit',
+      minHeight: 32,
+      color: 'inherit',
     }
-},
-boxTooltips:{
-  display:'flex', 
-  flexDirection:'column',
-  justifyContent:'center',
-  padding:"12px 8px",
-  background: "#FFFFFF",
-},
-boxPhone:{
-  display:'flex',alignItems: 'center',
-  marginBottom:6,
-  gap:4
-},
-tooltipsTitle:{
-  fontFamily: 'Roboto',
-  fontStyle: "normal",
-  fontWeight: 500,
-  fontSize: 14,
-  lineHeight: "20px",
-  textAlign: "center",
-  color: "#222222",
-},
-iconTooltips:{
-  width:20,
-  height:20,
-}
+  },
+  boxTooltips: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    padding: "12px 8px",
+    background: "#FFFFFF",
+  },
+  boxPhone: {
+    display: 'flex', alignItems: 'center',
+    marginBottom: 6,
+    gap: 4
+  },
+  tooltipsTitle: {
+    fontStyle: "normal",
+    fontWeight: 500,
+    fontSize: 14,
+    lineHeight: "20px",
+    textAlign: "center",
+    color: "#222222",
+  },
+  iconTooltips: {
+    width: 20,
+    height: 20,
+  }
 }));

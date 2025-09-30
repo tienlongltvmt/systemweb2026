@@ -5,73 +5,76 @@ const text = {
     fontSize:14,
     lineHeight:'20px',
     fontWeight:400,
-    fontFamily:'Roboto'
-}
+};
 
 export default makeStyles((theme) => ({
     rootInvite:{
         display:'flex',
         flexDirection:'column',
-        width:"100%",
-        "& .MuiFormControlLabel-root":{
+        width:'100%',
+        '& .MuiFormControlLabel-root':{
             margin:0
-        }
+        },
+        padding: '0 36px'
     },
     boxMargin:{
         display:'flex',
         alignSelf:'center',
         width:'100%',
-        "& .MuiInputBase-root":{
+        '& .MuiInputBase-root':{
             height:'37px !important',
-            borderRadius: "10px"
+            borderRadius: '10px'
         },
-        "& .MuiOutlinedInput-notchedOutline":{
-            border: "1px solid #D8D8D8",
+        '& .MuiOutlinedInput-notchedOutline':{
+            border: '1px solid #D8D8D8',
         }
     },
     listStaff: {
-        display:"flex",
+        display:'flex',
         flexDirection:'column',
         gap:12,
         marginBottom:12,
         maxHeight:300,
         overflowY:'auto',
         overflowX:'hidden',
+        marginTop: 24
     },
     staffInfo: {
-        width: "100%",
-        height: 64,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        borderBottom: "1px solid #DCDCDC;",
-        paddingRight: 8
+        width: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: 12,
+    },
+    activeBoxStyle: {
+      background: '#F2F6FA',
+      borderRadius: 16
     },
     checkCircleIcon: {
-        width:36,height:36
+        width:49,height:49
     },
     txtNameStaff: {
-        fontSize:14,
+        fontSize:16,
         fontWeight:'500',
-        lineHeight: "20px",
-        color: "#343434"
+        lineHeight: '150%',
+        color: colors.systemBlack
     },
     disabledText:{
         fontSize:14,
         fontWeight:'500',
-        lineHeight: "16px",
-        color: "#8D9298"
+        lineHeight: '16px',
+        color: '#8D9298'
     },
     txtDepartmentName: {
-        fontSize: 12, fontWeight: '400',
-        lineHeight: "14px",
-        color: "#7E7E7E"
+        fontSize: 14, fontWeight: '400',
+        lineHeight: '150%',
+        color: colors.brandMainC600
     },
     formInfoStaff: {
         paddingLeft: 14,
         display:'flex',
         flexDirection:'column',
-        gap:8
+        gap:4
     },
     inputField: {
         borderRadius: 20,
@@ -88,7 +91,7 @@ export default makeStyles((theme) => ({
         margin: 0,
     },
     imgAvatar: {
-        width: 36, height: 36, borderRadius: "50%",
+        width: 49, height: 49, borderRadius: '50%',
         resize:'center'
     },
     listStaffSearch:{
@@ -113,13 +116,12 @@ export default makeStyles((theme) => ({
     textRight:{
         ...text,
         fontWeight:500,
-        color: "#222222",
+        color: '#222222',
     },
     loadMore:{
         display:'flex',
         alignItems:'flex-end',
         justifyContent:'center',
         width:'100%',
-
     }
 }));

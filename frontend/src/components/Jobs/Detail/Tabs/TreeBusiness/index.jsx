@@ -20,6 +20,7 @@ import { toastFail } from '@commons/utils';
 import AddReasonDialogComponent from '../../DialogHandle/AddReasonDialogComponent';
 import ShowHistoryDialog from '../../DialogHandle/ShowHistoryDialog';
 import { useTranslation } from 'react-i18next';
+import CollapseDetail from '@newCommon/CollapseDetail';
 
 function TransitionComponent(props) {
     const style = useSpring({
@@ -101,8 +102,6 @@ const TreeBusiness = (props) => {
         setReload(true);
     };
 
-    console.log(id, 'id');
-
     useEffect(() => {
         let subTaskIds = [];
         if (children?.length > 0) {
@@ -138,7 +137,6 @@ const TreeBusiness = (props) => {
             setCheckedType(array);
         }
     };
-
     const handleExport = () => {
         setLoadingExportExcell(true);
         const formData = new FormData();
@@ -238,18 +236,22 @@ const TreeBusiness = (props) => {
                             <Typography className={classes.titleRootTree}>
                                 {t('luong_xu_ly')}
                             </Typography>
-                            <ButtonContainer
+                            <Typography onClick={loadingExportExcell ? undefined : handleExport}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              cursor: 'pointer',
+                            }}
+                            >
+                              <img src={icons?.exportExcel} alt="export" />
+                              <span>Xuất file</span>
+                            </Typography>
+                            {/* <ButtonContainer
                                 isLoading={loadingExportExcell}
                                 onClick={handleExport}
-                                style={{
-                                    backgroundColor: 'rgb(247, 194, 69)',
-                                    width: 150,
-                                    color: 'rgb(255, 255, 255)',
-                                    fontWeight: 500,
-                                    fontSize: '14px',
-                                }}
                                 title={t('xuat_file')}
-                            ></ButtonContainer>
+                            ></ButtonContainer> */}
                         </Box>
 
                         <Box style={{ paddingTop: '2px' }}>
@@ -274,11 +276,12 @@ const TreeBusiness = (props) => {
                                         children?.map((item, index) => {
                                             return (
                                                 <Box className={classes.styleTrees}>
-                                                    <StyledTreeItem
+                                                    {/* <StyledTreeItem
                                                         nodeId={index}
                                                         label={item?.department?.name || ''}
                                                         key={index}
-                                                    >
+                                                    > */}
+                                                      <CollapseDetail defaultShow={true} key={index} title={item?.department?.name || ''}>
                                                         {Array.isArray(item.subtask) &&
                                                             item?.subtask.length > 0 &&
                                                             item.subtask.map((child, index) => {
@@ -303,9 +306,6 @@ const TreeBusiness = (props) => {
                                                                                     onClickShowListFile={
                                                                                         onClickShowListFile
                                                                                     }
-                                                                                    checkedType={
-                                                                                        checkedType
-                                                                                    }
                                                                                     handleSelectedFileExport={
                                                                                         handleSelectedFileExport
                                                                                     }
@@ -314,6 +314,9 @@ const TreeBusiness = (props) => {
                                                                                     }
                                                                                     loadingDetail={
                                                                                         loadingSubTaskDetail
+                                                                                    }
+                                                                                    checkedType={
+                                                                                        checkedType
                                                                                     }
                                                                                 />
                                                                             </>
@@ -349,6 +352,9 @@ const TreeBusiness = (props) => {
                                                                                                     ids={
                                                                                                         ids
                                                                                                     }
+                                                                                                    checkedType={
+                                                                                                        checkedType
+                                                                                                    }
                                                                                                     onClickShowListFile={
                                                                                                         onClickShowListFile
                                                                                                     }
@@ -364,7 +370,7 @@ const TreeBusiness = (props) => {
                                                                     </StyledTreeItem>
                                                                 );
                                                             })}
-                                                    </StyledTreeItem>
+                                                    </CollapseDetail>
                                                 </Box>
                                             );
                                         })}

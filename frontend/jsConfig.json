@@ -30,6 +30,7 @@
             "@sagas/*": ["src/services/sagas/*"],
             "@types/*": ["src/services/types/*"],
             "@i18n/*": ["src/i18n/*"],
+            "@newCommon/*": ["src/newCommon/*"],
             "@locales/*": ["src/locales/*"]
         }
     },

@@ -1,8 +1,8 @@
 import { Typography } from '@material-ui/core';
 import React from 'react';
 import clsx from 'clsx';
-import Button from '@material-ui/core/Button';
 import './styles.scss';
+import Button from '@newCommon/Button';
 
 const GroupButton = (props) => {
     const { styleButton, title, onClick } = props;

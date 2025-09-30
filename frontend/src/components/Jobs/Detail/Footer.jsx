@@ -13,7 +13,7 @@ import { actionSaveTemplate, convertDateStringLocalToISOUTC } from '@constants/s
 import { stateTask } from '@constants/utils';
 import { LoadingHelper } from '@helpers/';
 import { ApproveSLADialog, ChangeTimeWorkComplete } from '@helpers/CommonDialog';
-import { Box, Button, CircularProgress } from '@material-ui/core';
+import { Box, CircularProgress } from '@material-ui/core';
 import { actionCommonRequest } from '@services/actions/common';
 import { approveSLA, infoSLA } from '@services/actions/SLA';
 import { cloneWork, getRequestDeparmentAction, workStart } from '@services/actions/work';
@@ -56,6 +56,7 @@ import { useGetWindowSize } from '@hook/useGetWindowSize';
 import { useTranslation } from 'react-i18next';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import Button from '@newCommon/Button';
 
 const Footer = (props) => {
     // class style
@@ -660,51 +661,43 @@ const Footer = (props) => {
 
     // check style
     const checkRenderStyle = (key) => {
-        if (key === 'add_file_attachments') {
-            return styles.btnAddUploadFile;
-        }
-        if (key === 'action_reassign') {
-            return styles.btnAssignment;
-        }
-        if (key === 'department_reviews') {
-            return styles.departmentReviews;
+        if (
+            key === 'department_reviews' ||
+            key === 'action_reassign' ||
+            key === 'confirm_done' ||
+            key === 'add_request' ||
+            key === 'adjust_sla' ||
+            key === 'action_wait_done'
+
+        ) {
+            return 'fill';
         }
         if (
+            key === 'add_file_attachments' ||
             key === 'start_request_receipt' ||
             key === 'completed10' ||
             key === 'start_request' ||
             key === 'action_done' ||
             key === 'cancel' ||
             key === 'edit' ||
-            key === 'download_report'
-        ) {
-            return styles.btnReceive;
-        }
-        if (key === 'action_validation') {
-            return styles.btnBack;
-        }
-        if (key === 'refuseApproved' || key === 'action_reject') {
-            return styles.btnReject;
-        }
-        if (key === 'reject_done') {
-            return styles.btnRefuseCompleted;
-        }
-        if (key === 'confirm_done') {
-            return styles.btnConfirmCompleted;
-        }
-        if (
+            key === 'download_report' ||
             key === 'invite_reviews' ||
             key === 'waittingRate' ||
             key === 'waitingApprove' ||
             key === 'personal_reviews'
         ) {
-            return styles.btnWaiting;
+            return 'outline';
         }
-        if (key === 'add_request') return styles.btnAddRequest;
-        if (key === 'adjust_sla') return styles.btnAdjustSla;
-        if (key === 'action_cancel') return styles.btnActionCancel;
-        if (key === 'action_wait_done') return styles.btnActionWaitDone;
-        return styles.btnDefault;
+        if (
+            key === 'action_validation' ||
+            key === 'refuseApproved' ||
+            key === 'action_reject' ||
+            key === 'action_cancel' ||
+            key === 'reject_done'
+        ) {
+            return 'error';
+        }
+        return 'fill';
     };
     // button normal
     const renderGroupButton = () => {
@@ -725,7 +718,7 @@ const Footer = (props) => {
                             display: listActions?.length > 0 ? 'flex' : 'none',
                             flexWrap: 'nowrap',
                             gap: '12px',
-                            justifyContent: (windowSize[0] < 1920 && listActions?.length > 7 ||  listActions?.length >  9) ? 'flex-start' : 'flex-end',
+                            justifyContent: (windowSize[0] < 1920 && listActions?.length > 7 || listActions?.length > 9) ? 'flex-start' : 'flex-end',
                             alignItems: 'center',
                             minWidth: 0,
                             width: '100%',
@@ -734,7 +727,7 @@ const Footer = (props) => {
                         {listActions &&
                             !isCheckProfilePage &&
                             // [...listActions]
-                           [...listActions]
+                            [...listActions]
                                 // Sắp xếp - đưa các action phê duyệt lên đầu
                                 .sort((a, b) => {
                                     // Các action ưu tiên hiển thị đầu tiên
@@ -758,63 +751,44 @@ const Footer = (props) => {
                                     ];
                                     const priorityA = priorityActions.indexOf(a.key);
                                     const priorityB = priorityActions.indexOf(b.key);
-                                    
+
                                     // Nếu cả hai đều là action ưu tiên, xếp theo thứ tự ưu tiên
                                     if (priorityA !== -1 && priorityB !== -1) {
                                         return priorityA - priorityB;
                                     }
-                                    
+
                                     // Nếu chỉ có một trong hai là action ưu tiên, action đó xếp trước
                                     if (priorityA !== -1) return -1;
                                     if (priorityB !== -1) return 1;
-                                    
+
                                     // Nếu không phải action ưu tiên, giữ nguyên thứ tự
                                     return 0;
                                 })
                                 .map((item, index) => {
                                     const styleButtonApi = {
-                                        color: item?.light_mode?.label_color,
-                                        backgroundColor: item?.light_mode?.bg_color,
-                                        border:
-                                            item?.light_mode?.border_color &&
-                                            item?.light_mode?.border_color !== ''
-                                                ? `1px solid ${item?.light_mode?.border_color}`
-                                                : '',
+                                        borderRadius: 50,
+                                        height: 48,
                                     };
-                                    
+
                                     // Thêm style đặc biệt cho các action phê duyệt trên mobile
-                                    const isPriorityAction = [
-                                        'action_approved_request_request',
-                                        'action_reject_approve',
-                                        'action_reject',
-                                        'action_refuse_request_request',
-                                        'action_refuse_after_approved_request_request',
-                                        'action_save_request_request',
-                                        'action_execute_done',
-                                        'confirm_done',
-                                        'reject_done',
-                                        'approveSLA',
-                                        'action_change_approve_SLA',
-                                        'action_change_reject_SLA'
+                                    const isHidden = [
+                                        'download_report',
                                     ].includes(item.key);
-                                    
+
                                     return (
-                                        <ButtonContainer
+                                        <Button
                                             key={`btn-action-${index}`}
-                                            title={item?.name}
-                                            style={{
-                                                ...checkRenderStyle(item.key),
-                                                ...styleButtonApi,
-                                                ...(isPriorityAction ? {
-                                                    fontWeight: 'bold',
-                                                    order: -1 // CSS order để hiển thị trước trong flexbox
-                                                } : {})
-                                            }}
-                                            showTooltip={true}
+                                            size={'xlarge'}
+                                            variant={checkRenderStyle(item.key)}
                                             onClick={() =>
                                                 handleActionNewButton(item.key, item.name)
                                             }
-                                        />
+                                            style={{
+                                              display: isHidden ? 'none' : '',
+                                            }}
+                                        >
+                                            {item?.name}
+                                        </Button>
                                     );
                                 })}
                     </Box>
@@ -836,7 +810,7 @@ const Footer = (props) => {
     // check tablet size
     const open = useSelector((state) => state.common.statusMenu);
     const { isTablet, windowSize } = useGetWindowSize();
-    
+
     // Hàm kiểm tra overflow
     const checkOverflow = (ref) => {
         if (ref && ref.current) {
@@ -844,22 +818,22 @@ const Footer = (props) => {
             ref.current.style.overflowX = hasHorizontalScrollbar ? 'auto' : 'hidden';
         }
     };
-    
+
     // Refs cho container chứa nút
     const groupButtonRef = React.useRef(null);
     const divBtnRef = React.useRef(null);
-    
+
     // Effect để kiểm tra overflow
     React.useEffect(() => {
         checkOverflow(groupButtonRef);
         checkOverflow(divBtnRef);
-        
+
         // Kiểm tra lại khi resize window
         const handleResize = () => {
             checkOverflow(groupButtonRef);
             checkOverflow(divBtnRef);
         };
-        
+
         window.addEventListener('resize', handleResize);
         return () => {
             window.removeEventListener('resize', handleResize);
@@ -867,11 +841,11 @@ const Footer = (props) => {
     }, [listActions]);
 
     return (
-        <div className={classes.footer} style={{ 
-            paddingLeft: isTablet ? 24 : !open ? 96 : '',
+        <div className={classes.footer} style={{
+            paddingLeft: isTablet ? 24 : !open ? 160 : '',
         }}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
-            
+
             <div className={classes.checkboxFooter} style={{ flexShrink: 0 }}>
                 <Box className={classes.boxMargin} style={{ flex: '1 1 auto', maxWidth: 240 }}>
                     <TextFieldDefault
@@ -898,10 +872,10 @@ const Footer = (props) => {
             ) : (
                 <Box
                     ref={groupButtonRef}
-                    className={classes.groupButton} 
-                    style={{ 
-                        overflow: 'auto', 
-                        flexShrink: 1, 
+                    className={classes.groupButton}
+                    style={{
+                        overflow: 'auto',
+                        flexShrink: 1,
                         minWidth: 0,
                         WebkitOverflowScrolling: 'touch',
                         width: '100%',
@@ -911,7 +885,7 @@ const Footer = (props) => {
                     {renderGroupButton()}
                 </Box>
             )}
-            
+
             {typeDialog === 'confirm_start_request' && (
                 <WarningDialogSLA
                     openDialog={visibleDialog}
@@ -928,13 +902,14 @@ const Footer = (props) => {
                     request_id={id}
                     onClickLeft={() => handleActionsWork('invite_reviews')}
                     typeDialog={typeDialog}
+                    setTypeDialog={setTypeDialog}
                     setReload={setReload}
                 />
             )}
             {dataSource?.created_by_id === userInfoAruze?.uid ? (
                 dataSource?.subtask?.length < 1 &&
-                checkUserCreateCanChangeDeadlineTask(dataSource?.type) &&
-                dataSource?.state !== stateTask[0] ? (
+                    checkUserCreateCanChangeDeadlineTask(dataSource?.type) &&
+                    dataSource?.state !== stateTask[0] ? (
                     <ChangeTimeWorkComplete // thay doi thoi gian hoan thanh
                         titleDialog={t('dieu_chinh_sla')}
                         openDialog={visibleDialog && typeDialog == 'approveSLA'}
@@ -974,6 +949,7 @@ const Footer = (props) => {
                     typeDialog={typeDialog}
                     id={+id}
                     setIsLoading={setIsLoading}
+                    isLoading={isLoading}
                 />
             )}
             {typeDialog == 'action_cancel' && (

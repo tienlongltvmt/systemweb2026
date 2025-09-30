@@ -2,24 +2,24 @@ import React, { useEffect, useState } from 'react';
 import * as _ from 'lodash';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 const AttributeValueSelect = (props) => {
-    const { dataOption,...other } = props;
+    const { dataOption, ...other } = props;
     const [data, setData] = useState([]);
     const [page, setPage] = useState(1);
     const [isLoading, setIsLoading] = useState(false);
     const LIMIT = 20;
     // fix crash page production
     const scrollHeight =
-    document.getElementsByClassName(`${other?.name}`) &&
-    document.getElementsByClassName(`${other?.name}`)?.length > 0
-        ? document.getElementsByClassName(`${other?.name}`)[0]?.scrollHeight
-        : 0;
+        document.getElementsByClassName(`${other?.name}`) &&
+        document.getElementsByClassName(`${other?.name}`)?.length > 0
+            ? document.getElementsByClassName(`${other?.name}`)[0]?.scrollHeight
+            : 0;
     // for search
     const [filterSearch, setFilterSearch] = useState({
         isSearching: false,
         dataSearch: [],
         isSearchSuccess: false,
         keySearch: '',
-        page:1,
+        page: 1,
     });
 
     const getTotalPage = (total, limit) => {
@@ -31,12 +31,16 @@ const AttributeValueSelect = (props) => {
     };
     const handleScrollAttribute = (__, distanceScroll) => {
         let totalPage = getTotalPage(dataOption.length, 20);
-        if(filterSearch.keySearch){
-            const data = dataOption.filter((i) => i.label.toLowerCase().includes(filterSearch.keySearch.toLowerCase()));
+        if (filterSearch.keySearch) {
+            const data = dataOption.filter((i) =>
+                i.label.toLowerCase().includes(filterSearch.keySearch.toLowerCase())
+            );
             totalPage = getTotalPage(data.length, 20);
-
         }
-        const isLastPage = filterSearch.keySearch && filterSearch.page ? filterSearch.page !== totalPage : page !== totalPage
+        const isLastPage =
+            filterSearch.keySearch && filterSearch.page
+                ? filterSearch.page !== totalPage
+                : page !== totalPage;
         const isLoadMore =
             (distanceScroll === 0 || distanceScroll <= 50) && !isLoading && isLastPage;
         if (isLoadMore) {
@@ -60,17 +64,15 @@ const AttributeValueSelect = (props) => {
                 clone?.length > 0
                     ? clone.slice((page - 1) * LIMIT, (page - 1) * LIMIT + LIMIT)
                     : [];
-            if(page === 1){
+            if (page === 1) {
                 setData(() => newData);
             }
             if (page > 1) {
-            setData((old) => _.uniqBy([...old, ...newData], 'id'));
-            setTimeout(() => {
-                setIsLoading(false);
-                    document
-                    .getElementsByClassName(other?.name)[0]
-                    .scrollTo(0,scrollHeight);
-            },700)
+                setData((old) => _.uniqBy([...old, ...newData], 'id'));
+                setTimeout(() => {
+                    setIsLoading(false);
+                    document.getElementsByClassName(other?.name)[0].scrollTo(0, scrollHeight);
+                }, 700);
             }
         }
     }, [dataOption, page]);
@@ -81,7 +83,7 @@ const AttributeValueSelect = (props) => {
                 ...filterSearch,
                 keySearch: params.inputValue,
                 isSearching: true,
-                page:1,
+                page: 1,
             });
         } else {
             setFilterSearch({
@@ -96,14 +98,19 @@ const AttributeValueSelect = (props) => {
     useEffect(() => {
         const timeOutId = setTimeout(() => {
             if (filterSearch.keySearch && filterSearch.page) {
-                const data = dataOption.filter((i) => i.label.toLowerCase().includes(filterSearch.keySearch.toLowerCase()));
+                const data = dataOption.filter((i) =>
+                    i.label.toLowerCase().includes(filterSearch.keySearch.toLowerCase())
+                );
                 const dataNextPage =
-                data?.length > 0
-                    ? data.slice((filterSearch.page - 1) * LIMIT, (filterSearch.page - 1) * LIMIT + LIMIT)
-                    : [];
-                let lastData = [...dataNextPage]
-                if(page > 1){
-                    lastData = _.uniqBy([...filterSearch.dataSearch,...dataNextPage],'id')
+                    data?.length > 0
+                        ? data.slice(
+                              (filterSearch.page - 1) * LIMIT,
+                              (filterSearch.page - 1) * LIMIT + LIMIT
+                          )
+                        : [];
+                let lastData = [...dataNextPage];
+                if (page > 1) {
+                    lastData = _.uniqBy([...filterSearch.dataSearch, ...dataNextPage], 'id');
                 }
                 setFilterSearch({
                     ...filterSearch,
@@ -114,9 +121,9 @@ const AttributeValueSelect = (props) => {
             }
         }, 700);
         return () => clearTimeout(timeOutId);
-    }, [filterSearch.keySearch,filterSearch.page]);
+    }, [filterSearch.keySearch, filterSearch.page]);
 
-    const options = 
+    const options =
         filterSearch.dataSearch?.length > 0 && filterSearch.isSearchSuccess
             ? filterSearch.dataSearch
             : data;
@@ -128,6 +135,14 @@ const AttributeValueSelect = (props) => {
             onChangeSearch={_.debounce(onChangeSearch, 700)}
             isSearching={filterSearch.isSearching}
             isLoadMore={isLoading}
+            styles={{
+                control: (base, state) => ({
+                    ...base,
+                    marginTop: 12,
+                    borderRadius: 8,
+                    minHeight: 40
+                }),
+            }}
         />
     );
 };

@@ -41,7 +41,7 @@ class RequestRequest(models.Model):
         allow_fields_update = ['type_id', 'category_id', 'attribute_ids', 'attribute_value_ids', 'default_impact',
                                'default_urgency', 'short_name', 'name_request', 'request_text', 'partner_name',
                                'contract_department_sign', 'fund_reason', 'fund_reason_id', 'note', 'type_undefined',
-                               'user_id', 'deadline_date', 'assign_department']
+                               'user_id', 'deadline_date', 'assign_department', 'request_password']
         res.extend(allow_fields_update)
         return res
 
@@ -49,8 +49,10 @@ class RequestRequest(models.Model):
         published_model_action = super(RequestRequest, self)._get_published_model_action()
         published_model_action.extend([
             'get_data_for_list_api',
+            'get_data_for_homepage',
             'get_data_for_parent_request',
             'get_data_for_detail_api',
+            'reset_request_password',
             'has_workflow',
             'preview_request_workflow_steps',
             'get_returned_requests',
@@ -69,9 +71,11 @@ class RequestRequest(models.Model):
         published_action_permissions = super(RequestRequest, self)._get_model_action_permissions()
         published_action_permissions.update({
             'get_data_for_list_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'get_data_for_homepage': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_parent_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'update_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_detail_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'reset_request_password': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_returned_requests': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'has_workflow': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'preview_request_workflow_steps': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -84,6 +88,33 @@ class RequestRequest(models.Model):
             'action_change_status_request_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
         })
         return published_action_permissions
+
+    def get_data_for_homepage(self):
+        # tổng SL công việc
+        all_request_domain = [('user_id', '=', self.env.user.id)]
+        all_request = self.env['request.request'].search_count(all_request_domain)
+
+        # tổng SL công việc quá hạn => chưa đóng, ko phải hủy và deadline < hiện tại
+        now = fields.datetime.now()
+        overdue_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False),
+                               ('flag_cancel', '=', False), ('deadline_date', '<', datetime.utcnow())]
+        overdue_task_count = self.env['request.request'].search_count(overdue_task_domain)
+
+        # tổng SL công việc đến hạn: chưa đóng, ko phải hủy và deadline trong ngày hôm nay và deadline > hiện tại
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        to_date = now.replace(hour=0, minute=0, second=0, microsecond=0) + relativedelta(days=1) - diff_tz
+        due_task_domain = [('user_id', '=', self.env.user.id), ('closed', '=', False), ('flag_cancel', '=', False),
+                           ('deadline_date', '<', to_date), ('deadline_date', '>', datetime.utcnow())]
+        due_task_count = self.env['request.request'].search_count(due_task_domain)
+
+        return {
+            'data': {
+                'all_request': all_request,
+                'due_task_count': due_task_count,
+                'overdue_task_count': overdue_task_count,
+            }
+        }
 
     def action_make_private(self):
         self.ensure_one()
@@ -332,6 +363,9 @@ class RequestRequest(models.Model):
         if 'request_ids' in filter_conditions.keys():
             request_ids = filter_conditions.get('request_ids', [])
             domain = expression.AND([domain, [('id', 'in', request_ids)]])
+        if 'service_ids' in filter_conditions.keys():
+            service_ids = filter_conditions.get('service_ids', [])
+            domain = expression.AND([domain, [('service_id', 'in', service_ids)]])
 
         r_type = filter_conditions.get('type', False)
         if r_type:
@@ -1320,12 +1354,13 @@ class RequestRequest(models.Model):
         lang = get_lang(self.env)
         if (self.waiting_done or self.closed or self.refuse_done) and not self.wkf_request:
             date_modified = lang.get_format_datetime_for_api(
-                self.wait_done_datetime if self.wait_done_datetime else self.date_moved, type='datetime_format')
+                self.wait_done_datetime if self.wait_done_datetime else self.date_moved, type='datetime_format') or ''
+
         elif self.closed and self.wkf_request:
-            date_modified = lang.get_format_datetime_for_api(self.actual_completion_date, type='datetime_format')
+            date_modified = lang.get_format_datetime_for_api(self.actual_completion_date, type='datetime_format') or ''
         elif self.flag_reject:
             date_modified = lang.get_format_datetime_for_api(
-                self.datetime_reject if self.datetime_reject else self.date_moved, type='datetime_format')
+                self.datetime_reject if self.datetime_reject else self.date_moved, type='datetime_format') or ''
         else:
             date_modified = ''
         return date_modified
@@ -1677,6 +1712,11 @@ class RequestRequest(models.Model):
                 "code": rec.author_department_id.code or '',
             }
 
+        current_task_type = ''
+        if self.env.user == rec.create_uid or self.env.user == rec.s_user_id:
+            current_task_type = 'created'
+        if self.env.user == rec.user_id:
+            current_task_type = 'received'
         res = {
             'attributes': attributes,
             'date_modified': rec._get_date_modified(),
@@ -1684,9 +1724,15 @@ class RequestRequest(models.Model):
             'state': rec.get_style_by_status(),
             "name": rec.name,
             "name_request": rec.name_request or '',
+            'bas_limit_time': rec.get_bas_limit_time_format(),
+            'current_task_type': current_task_type,
             'category_id': {
                 'id': rec.category_id.id or 0,
                 'name': rec.category_id.name or '',
+            },
+            'document_type_id': {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
             },
             'author_department': author_department_id,
             'assign_department': {
@@ -2124,6 +2170,10 @@ class RequestRequest(models.Model):
                 "name": rec.service_id.name,
                 "code": rec.service_id.code
             },
+            "document_type_id": {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
+            },
             'request_type': {
                 'id': rec.type_id.id or 0,
                 'name': rec.type_id.name or '',
@@ -2180,6 +2230,19 @@ class RequestRequest(models.Model):
             'root_request_id': {
                 'id': rec.root_request_id.id or 0,
                 'name': rec.root_request_id.name or '',
+            },
+            "personal_responsible_id": {
+                "id": rec.personal_responsible_id.id or 0,
+                "name": rec.personal_responsible_id.name or '',
+                "status": self._employee_status_info(rec.personal_responsible_id.employee_id.employee_status),
+                'avatar': rec.personal_responsible_id.get_avatar_url(),
+                'login': rec.personal_responsible_id.login or '',
+                'email': rec.personal_responsible_id.email or '',
+                'user_department_id': {
+                    'id': rec.personal_responsible_id.current_department_id.id or 0,
+                    'name': rec.personal_responsible_id.current_department_id.name or '',
+                    'code': rec.personal_responsible_id.current_department_id.code or '',
+                }
             },
             'original_request_id': {
                 'id': rec.original_request_id.id or 0,
@@ -2514,10 +2577,29 @@ class RequestRequest(models.Model):
         if not check_result and len(request_rating) == 0:
             raise AccessError('Bạn không có quyền nhìn bản ghi này!')
 
-    def get_data_for_detail_api(self, org_level=4, view_type='web'):
+    def reset_request_password(self, new_password):
+        if self.env.user.id != self.create_uid.id:
+            raise ValidationError('Bạn không có quyền thay đổi mật khẩu của bản ghi này!')
+        elif not new_password or new_password is None:
+            raise ValidationError('Vui lòng nhập mật khẩu mới cho bản ghi này!')
+        else:
+            new_encrypted_password = self.get_request_encrypted_password(new_password)
+            self.write({'request_password': new_encrypted_password})
+            if self.child_ids:
+                self.child_ids.write({'request_password': new_encrypted_password})
+            return self.id
+
+    def get_data_for_detail_api(self, org_level=4, view_type='web', request_password=None):
         rec = self
 
         rec.check_detail_request_security()
+        # check password
+        if rec.default_impact == '3':
+            if request_password is None or not request_password:
+                raise ValidationError('Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
+            else:
+                if not rec.check_request_password(request_password):
+                    raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
 
         # TODO: Move child request info to new API
         children, additional_request = self.with_context(current_request_id=self.id)._build_subtasks_group_info(rec, org_level)
@@ -2552,6 +2634,8 @@ class RequestRequest(models.Model):
                 fn = 'attribute_ids'
             if fn == 'list_attribute_value_id':
                 fn = 'attribute_value_ids'
+            if fn == 'request_password':
+                value = self.get_request_encrypted_password(data[fn])
             if fn not in self._allow_fields_update():
                 continue
             if self._fields[fn].type in ('one2many', 'many2many'):
@@ -2587,6 +2671,10 @@ class RequestRequest(models.Model):
 
         if request.status != 'started':
             raise ValidationError(f'Không thể chỉnh sửa hồ sơ {request.name} do đã/đang được xử lý')
+        if 'default_impact' in data and data.get('default_impact', False) == '3':
+            request_password = data.get('request_password', False)
+            if not request_password or request_password is None:
+                raise ValidationError('Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
         vals = request._prepare_vals_for_update(data)
         res = request.write(vals)
         self.env['request.fund'].action_update(request_id, data.get('fund_lines', []))

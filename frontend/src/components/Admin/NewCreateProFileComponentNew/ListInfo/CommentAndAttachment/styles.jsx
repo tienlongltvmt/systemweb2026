@@ -37,7 +37,9 @@ export default makeStyles((theme) => ({
         marginLeft: 16
     },
     groupFlex:{
-        display:'flex'
+        display:'flex',
+        alignItems: 'center',
+        gap: 12
     },
     groupFlexValue:{
         display:'flex',marginLeft:'5%'
@@ -62,8 +64,8 @@ export default makeStyles((theme) => ({
     },
     iconAccount:{
         borderRadius: '50%',
-        width: 34,
-        height: 34
+        width: 54,
+        height: 54
     },
     boxInputContainer:{
         padding: '20px 22px',
@@ -129,7 +131,16 @@ export default makeStyles((theme) => ({
         fontWeight: '400', fontSize: 14
     },
     boxComment:{
-        marginTop: 15, backgroundColor: '#FBFBFB'
+        marginTop: 40, backgroundColor: '#F6F6F6',
+        padding: 24,
+        borderRadius: 20
+    },
+    titleComment:{
+        fontSize: 24, fontWeight: 600,
+        lineHeight: '120%',
+        letterSpacing: 0,
+        color: '#151515',
+        marginBottom: 16
     },
     boxItemAttach:{
         marginTop: 30, width: '100%',
@@ -137,22 +148,32 @@ export default makeStyles((theme) => ({
     },
     boxContainerComment:{
         width: '100%',
-        padding: '12px 0px 12px 12px',
-        borderStyle:'solid',
-        borderWidth:0, borderBottomWidth:1,borderColor:colors?.lightWhite,
+        padding: '12px 0px 12px 50px',
     },
     txtUserComment:{
-        fontSize: 12, fontWeight: 500,
-        color:colors?.black
+        fontSize: 16, fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: '#005FAF'
     },
     txtWriteDate:{
-        paddingLeft: 6 , fontWeight: 400, fontSize:12, 
-        color:colors?.black, opacity: 0.5
+        fontWeight: 400,
+        fontSize: 14,
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: '#7C8694'
     },
     txtComment:{
         whiteSpace:'pre-wrap',
-        fontSize:12,fontWeight:400,
-        color:colors?.black
+        fontSize: 14, fontWeight: 400,
+        fontFamily: 'Inter',
+        fontWeight: 400,
+        fontStyle: 'Regular',
+        fontSize: 14,
+        leadingTrim: 'NONE',
+        lineHeight: '150%',
+        letterSpacing: 0,
+        color: '#151515'
     },
     txtStatus:{
         marginTop: 2 , fontSize: 12, fontWeight: 400, 
@@ -184,7 +205,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         // marginLeft: 46,
         marginTop: 6,
-        padding: '0px 14px'
+        padding: '0px'
     },
     btnAttach: {
         height: 20,

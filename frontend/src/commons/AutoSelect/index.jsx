@@ -24,7 +24,7 @@ const CustomAutoSelect = withStyles({
         '& input::placeholder': {
             color: '#646464 !important',
             fontStyle: 'normal',
-            fontFamily: 'Roboto',
+            fontFamily: 'Inter',
         },
         '& .MuiAutocomplete-tag': {
             maxWidth: '70%',

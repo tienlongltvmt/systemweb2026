@@ -9,3 +9,4 @@ from . import mail_thread
 from . import access_menu
 from . import res_config_settings
 from . import insider_news_comment_v2
+from . import insider_news_image

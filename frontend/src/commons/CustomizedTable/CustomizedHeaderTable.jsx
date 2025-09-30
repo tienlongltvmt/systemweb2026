@@ -9,6 +9,9 @@ import { Typography } from '@material-ui/core';
 import clsx from 'clsx';
 import './style.scss';
 import { useTranslation } from 'react-i18next';
+import icons from '@assets/icon';
+import arrowDropUpIcon from '@assets/icon/arrowDropUpIcon.svg';
+import arrowDropDownIcon from '@assets/icon/arrowDropDownIcon.svg';
 
 const CustomizedHeaderTable = (props) => {
     const {
@@ -24,6 +27,10 @@ const CustomizedHeaderTable = (props) => {
         columnRefs,
         onClickResizeColumn,
         customToolBar,
+        // Customizable props for the checkbox header cell
+        checkboxHeaderWidth = '80px',
+        checkboxHeaderAlign = '',
+        checkboxHeaderStyle = {},
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -61,10 +68,36 @@ const CustomizedHeaderTable = (props) => {
         return dataSourceAll.length;
     }, [dataSourceAll]);
 
+    // Click lần 1: sort A-> Z
+    // Click lần 2: sort Z-> A
+    // Click lần 3: trở về mặc định, không sort
     const handleRequestSort = (property) => {
-        const isAsc = orderBy === property && order === 'asc';
-        setOrder(isAsc ? 'desc' : 'asc');
-        setOrderBy(property);
+        if (orderBy !== property) {
+            setOrder('asc');
+            setOrderBy(property);
+        } else {
+            if (order === 'asc') {
+                setOrder('desc');
+            } else if (order === 'desc') {
+                setOrder(null);
+                setOrderBy(null);
+            } else {
+                setOrder('asc');
+                setOrderBy(property);
+            }
+        }
+    };
+
+    // custom sort icon
+    const CustomSortIcon = ({ direction }) => {
+        if (direction === 'asc') {
+            return <img src={icons.arrowDropUpIcon} alt="arrowDropUpIcon" style={{ marginLeft: 6 }}/>;
+        }
+        if (direction === 'desc') {
+            return <img src={icons.arrowDropDownIcon} alt="arrowDropDownIcon" style={{ marginLeft: 6 }}/>;
+        }
+        // trạng thái none
+        return null;
     };
 
     const handleSelectAllClick = (event) => {
@@ -82,15 +115,27 @@ const CustomizedHeaderTable = (props) => {
             <TableRow>
                 {isHasChildren && <TableCell width="50px">{/* collapse to do */}</TableCell>}
                 {isHasCheckbox ? (
-                    <TableCell width="80px">
+                    <TableCell width={checkboxHeaderWidth}
+                        align={checkboxHeaderAlign}
+                        style={{ ...checkboxHeaderStyle }}>
                         <Checkbox
-                            color="primary"
                             indeterminate={numSelected > 0 && numSelected < numRows}
                             checked={numRows > 0 && numSelected === numRows}
                             onChange={handleSelectAllClick}
                             inputProps={{
                                 'aria-label': 'select all desserts',
                             }}
+                            icon={<span className="cbx" />}
+                            checkedIcon={(
+                                <span className="cbx cbx--checked">
+                                    <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                </span>
+                            )}
+                            indeterminateIcon={(
+                                <span className="cbx cbx--checked">
+                                    <img src={icons.minusPrimary} alt="minusPrimary"/>
+                                </span>
+                            )}
                         />
                     </TableCell>
                 ) : null}
@@ -125,10 +170,13 @@ const CustomizedHeaderTable = (props) => {
                                           {isSortable ? (
                                               <TableSortLabel
                                                   style={{ width: '100%' }}
-                                                  active={orderBy === key}
-                                                  direction={orderBy === key ? order : 'desc'}
+                                                  active={orderBy === key && !!order}  // chỉ active khi có sort
+                                                  direction={orderBy === key ? order || 'asc' : 'asc'}
                                                   onClick={() => handleRequestSort(key)}
                                                   className={classes.cellTableSort}
+                                                  IconComponent={(props) => (
+                                                      <CustomSortIcon direction={orderBy === key ? order || 'none' : 'none'} {...props} />
+                                                  )}
                                               >
                                                   <Typography>
                                                       {typeof title === 'string' ? t(title) : title}

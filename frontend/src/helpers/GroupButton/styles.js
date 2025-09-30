@@ -2,10 +2,10 @@ import { colors } from '@constants/colors';
 import { FONT_CONST } from '@constants/fontSize';
 
 const styleButtonCommon = {
-  width: 150,
-  height: 32,
+  width: 190,
+  height: 50,
   padding: 0,
-  borderRadius: 5,
+  borderRadius: 50,
   display:'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -14,9 +14,9 @@ const styleButtonCommon = {
 };
 
 const titleStyles = {
-  fontSize: '14px',
+  fontSize: '16px',
   paddingBottom: 0,
-  lineHeight: '17px',
+  lineHeight: '1.5',
   ...FONT_CONST,
 };
 export const styles = {
@@ -31,8 +31,8 @@ export const styles = {
   },
   buttonImport: {
     ...styleButtonCommon,
-    backgroundColor: colors.blue,
-    color: colors.white,
+    backgroundColor: '#FFFFFF !important',
+    color: '#005FAF',
   },
   buttonExport: {
     ...styleButtonCommon,
@@ -43,7 +43,8 @@ export const styles = {
     ...styleButtonCommon,
     color: colors.blueActive,
     backgroundColor: colors.white,
-    border: '1px solid #75A7FB',
+    border: 'unset',
+    width: 116
   },
   buttonDeleteProject: {
     ...styleButtonCommon,
@@ -141,9 +142,12 @@ export const styles = {
   },
   titleDownload: {
     ...titleStyles,
-    color: '#7791e0',
+    color: '#005FAF',
     width: 100,
     textDecoration: 'auto',
+    fontWeight: 400,
+    lineHeight: '150%',
+    marginLeft: '-6px'
   },
   titleDeleteProject: {
     ...titleStyles,
@@ -153,7 +157,11 @@ export const styles = {
   },
   titleImport: {
     ...titleStyles,
-    color: colors.white,
+    color: '#005FAF !important',
+    fontSize: 16,
+    fontWeight: 600,
+    lineHeight: '24px',
+    marginLeft: '10px'
   },
   titleActive: {
     ...titleStyles,

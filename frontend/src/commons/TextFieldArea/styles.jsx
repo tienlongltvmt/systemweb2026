@@ -18,11 +18,9 @@ export default makeStyles((theme) => ({
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
         fontSize: 14,
-        fontFamily: 'Roboto',
         '& textarea:forcus': {
             minHeight: 38,
             color: 'inherit',
-            fontFamily: 'Roboto',
         }
     },
     
@@ -35,10 +33,8 @@ export default makeStyles((theme) => ({
         backgroundColor: '#FFFFFF',
         borderRadius: 10,
         fontSize: 14,
-        fontFamily: 'Roboto',
         '& textarea:forcus': {
             color: 'inherit',
-            fontFamily: 'Roboto',
         }
     },
     contentInputDisable: {
@@ -50,10 +46,8 @@ export default makeStyles((theme) => ({
         backgroundColor: '#f5f5f5',
         borderRadius: 10,
         fontSize: 14,
-        fontFamily: 'Roboto',
         '& textarea:forcus': {
             color: 'inherit',
-            ffontFamily: 'Roboto',
         }
     },
     placeHolder: {

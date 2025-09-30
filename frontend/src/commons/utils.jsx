@@ -697,19 +697,162 @@ export const showIconImpact = (key) => {
     }
 };
 
+export const showDefaultImpact = (key) => {
+    switch (key) {
+        case '1':
+            return {
+                label: 'Mức độ quan trọng - Thông thường',
+                icon: '',
+                shortLabel: 'Thông thường',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Mức độ quan trọng - Quan trọng',
+                shortLabel: 'Quan trọng', 
+                icon: '',
+                value: '2'
+            };
+
+        case '3':
+            return {
+                label: 'Mức độ quan trọng - Rất quan trọng',
+                shortLabel: 'Rất quan trọng',
+                // icon: 'iconImportant',
+                icon: 'shieldRed',
+                value: '3'
+            };
+        default:
+            break;
+    }
+};
+
+export const showDefaultUrgency = (key) => {
+    switch (key) {
+        case '1':
+            return {
+                label: 'Mức độ quan trọng - Bình thường',
+                icon: '',
+                shortLabel: 'Bình thường',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Mức độ quan trọng - Khẩn cấp',
+                shortLabel: 'Khẩn cấp', 
+                icon: '',
+                value: '2'
+            };
+        default:
+            break;
+    }
+};
+
+export const showTargetStatus = (key) => {
+    switch (key) {
+        case '0':
+            return {
+                label: 'Đang soạn thảo',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: '0'
+            };
+
+        case '1':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: '1'
+            };
+
+        case '2':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: '2'
+            };
+
+        case '3':
+            return {
+                label: 'Hết hiệu lực',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: '3'
+            };
+        default:
+            break;
+    }
+};
+
+
+export const showPlanStatus = (key) => {
+    switch (key) {
+        case 'draft':
+            return {
+                label: 'Đang soạn thảo',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: 'draft'
+            };
+
+        case 'wait':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'wait'
+            };
+
+        case 'active':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'active'
+            };
+
+        case 'inactive':
+            return {
+                label: 'Hết hiệu lực',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: 'inactive'
+            };
+        default:
+            break;
+    }
+};
+
 export const showIconUrgency = (key) => {
     switch (key) {
         case '1':
             return {
-                label: 'Mức độ ưu tiên - Bình thường',
-                icon: 'normalImpact',
+                label: 'Thường',
+                icon: 'normalUrgency',
                 value: '1'
             };
         case '2':
             return {
-                label: 'Mức độ ưu tiên - Khẩn cấp',
-                icon: 'importantImpact',
+                label: 'Rất cao',
+                icon: 'veryHighUrgency',
                 value: '2'
+            };
+        case '3':
+            return {
+                label: 'Thấp',
+                icon: 'lowUrgency',
+                value: '3'
+            };
+
+        case '4':
+            return {
+                label: 'Cao',
+                icon: 'highUrgency',
+                value: '4'
             };
         default:
             break;
@@ -768,7 +911,7 @@ export const showTypeWork = (key) => {
 
         case 'service_desk':
             return result = {
-                label: 'Dịch vụ hỗ trợ',
+                label: 'Dịch vụ',
                 value: 'service_desk',
                 icon: 'iconSV'
             };
@@ -1377,3 +1520,29 @@ export const makeId = (length) => {
    }
    return result;
   }
+
+export const getDeadlineStatus = (deadlineDate, showRemaining = true) => {
+    if (!deadlineDate) return '';
+
+    const now = moment();
+    const deadline = moment.utc(deadlineDate).local();
+    const diffMs = deadline.diff(now);
+
+    // Nếu đã quá hạn
+    if (!showRemaining && diffMs < 0) {
+        return '[Quá hạn] ';
+    }
+
+    // Nếu chưa quá hạn
+    if (showRemaining) {
+        const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+        const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+        if (diffHours <= 0 && diffMinutes <= 0) {
+            return '-';
+        }
+
+        return `Còn ${diffHours}h${diffMinutes}`;
+    }
+
+    return '';
+};

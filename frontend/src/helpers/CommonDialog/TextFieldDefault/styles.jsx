@@ -2,77 +2,131 @@ import { makeStyles } from '@material-ui/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
-    
     contentInput: {
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
-        borderColor: colors.borderGray,
+        borderColor: colors.otherBorderC1,
         backgroundColor: colors.white,
-        borderRadius: 10,
-        minHeight: 36,
+        borderRadius: 8,
+        height: 40,
+        minHeight: 40,
+        maxHeight: 40,
         color: 'inherit',
         fontSize: 14,
+        transition: 'border-color 0.2s ease',
+        '&:focus-within': {
+            borderColor: '#B3CFE7 !important',
+        },
         '& .MuiInputBase-root': {
-            minHeight: 32,
-            color: 'inherit',
+            height: 40,
+            minHeight: 40,
+            maxHeight: 40,
             '& input': {
+                height: 40,
+                minHeight: 40,
+                maxHeight: 40,
                 '&::placeholder': {
-                    color: '#646464', fontStyle: 'normal', fontFamily: 'Roboto'
-                }
-            }
+                    color: '#7C8694',
+                    fontStyle: 'normal',
+                },
+                '&:focus': {
+                    outline: 'none',
+                },
+            },
+            '& textarea': {
+                height: 'auto',
+                minHeight: 40,
+                '&::placeholder': {
+                    color: '#7C8694',
+                    fontStyle: 'normal',
+                    fontFamily: 'Inter',
+                },
+                '&:focus': {
+                    outline: 'none',
+                },
+            },
+        },
+        // Override for multiline textarea
+        '&.multiline': {
+            height: 'auto',
+            maxHeight: 'none',
+            '& .MuiInputBase-root': {
+                height: 'auto',
+                maxHeight: 'none',
+            },
         },
     },
     contentInputError: {
-        borderColor: colors.pink,
+        borderColor: `${colors.redC1} !important`,
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
-        borderRadius: 10,
+        borderRadius: 8,
         backgroundColor: colors.white,
-        minHeight: 36,
+        height: 40,
+        minHeight: 40,
+        maxHeight: 40,
         fontSize: 14,
+        '&:focus-within': {
+            borderColor: `${colors.redC1} !important`,
+        },
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            height: 40,
+            minHeight: 40,
+            maxHeight: 40,
             color: 'inherit',
-        }
+        },
+        // Override for multiline textarea
+        '&.multiline': {
+            height: 'auto',
+            maxHeight: 'none',
+            '& .MuiInputBase-root': {
+                height: 'auto',
+                maxHeight: 'none',
+            },
+        },
     },
     contentInputDisable: {
         width: '100%',
         padding: '0px 8px',
         border: '1px solid #D8D8D8',
         backgroundColor: colors.smokeWhite,
-        borderRadius: 10,
-        minHeight: 36,
+        borderRadius: 8,
+        minHeight: 40,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
-        }
+        },
     },
     clearBorder: {
-        border: 'none !important'
+        border: 'none !important',
     },
     placeHolder: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#646464',
+        fontStyle: 'normal',
     },
     placeHolderDisable: {
-        color: '#646464', fontStyle: 'normal'
+        color: '#646464',
+        fontStyle: 'normal',
     },
     titleVertical: {
-        fontSize: 14,
+        fontSize: 16,
         color: '#343434',
-        fontWeight: 400
+        fontWeight: 400,
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
+        fontWeight: 400,
+        lineHeight: '150%',
+        letterSpacing: 0,
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     require: {
         backgroundColor: '#FFF0ED',
@@ -93,22 +147,23 @@ export default makeStyles((theme) => ({
         marginBottom: 8,
         justifyContent: 'space-between',
         fontWeight: 400,
-        color: '#000000'
+        color: '#000000',
     },
-    title:{
-        fontSize:14,fontWeight:'400'
+    title: {
+        fontSize: 14,
+        fontWeight: '400',
     },
-    contentInputTel:{
+    contentInputTel: {
         '& input[type=number]': {
-            '-moz-appearance': 'textfield'
+            '-moz-appearance': 'textfield',
         },
         '& input[type=number]::-webkit-outer-spin-button': {
             '-webkit-appearance': 'none',
-            margin: 0
+            margin: 0,
         },
         '& input[type=number]::-webkit-inner-spin-button': {
             '-webkit-appearance': 'none',
-            margin: 0
-        }
-    }
+            margin: 0,
+        },
+    },
 }));

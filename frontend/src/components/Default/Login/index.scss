@@ -1,0 +1,170 @@
+html,
+body,
+#root {
+    height: 100%;
+    margin: 0;
+}
+
+.logo {
+    max-width: 230px;
+    height: auto;
+
+    @media (max-width: 768px) {
+        max-width: 120px;
+    }
+}
+
+.text-bold {
+    font-weight: bold;
+}
+.footer-text {
+    size: 16px;
+    font-weight: 400;
+    color: #151515;
+}
+
+.title-login {
+    font-weight: 500;
+    font-size: 44px;
+    color: #ffffff;
+
+    @media (max-width: 1024px) {
+        font-size: 36px;
+    }
+
+    @media (max-width: 768px) {
+        font-size: 28px;
+    }
+
+    @media (max-width: 480px) {
+        font-size: 22px;
+    }
+}
+
+.login-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+}
+
+.login-left {
+    margin-left: 12%;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+
+    .login-top {
+        margin-top: 15%;
+    }
+
+    .login-bottom {
+        margin-bottom: 30px;
+    }
+}
+
+.login-right {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    height: 75%;
+    width: auto;
+
+    img {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+}
+
+@media (max-width: 1023px) {
+    .login-container {
+        flex-direction: column;
+        position: relative;
+        width: 100vw;
+        overflow-x: hidden;
+    }
+
+    .login-right {
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 65%;
+        height: auto;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .login-left {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: white;
+        z-index: 1;
+        margin-left: 0;
+
+        .login-top {
+            text-align: center;
+            margin-top: 20%;
+            button {
+                margin-top: 20px;
+            }
+        }
+
+        .login-bottom {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 30px;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .login-right {
+        height: auto;
+        max-width: 50%;
+    }
+
+    .login-left {
+        .login-top {
+            margin-top: 10vh;
+        }
+    }
+}
+
+.login-overlay {
+    display: none;
+}
+
+@media (max-width: 1023px) {
+    .login-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 30%;
+        background: linear-gradient(180deg, rgba(191, 206, 218, 0) 0%, #bfceda 100%);
+        z-index: 1;
+        display: block;
+    }
+
+    .login-left {
+        z-index: 2;
+        position: relative;
+    }
+
+    .login-right {
+        z-index: 0;
+    }
+}

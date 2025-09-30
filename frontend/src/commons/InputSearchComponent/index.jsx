@@ -7,13 +7,26 @@ import useStyles from './styles';
 
 const InputSearchComponent = (props) => {
     const {
-        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch,handleOnChange, isLoading
+        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch, handleOnChange, isLoading,
+        showSearchIcon = true, // Mặc định hiển thị icon search
+        // custom styles
+        labelMarginBottom = 0,
+        style = {},
+        maxLengthInput = 255,
     } = props;
     const classes = useStyles();
 
     const handleChange = (event) => {
-        setValue && setValue(event.target.value)
-        handleOnChange && handleOnChange(event.target.value)
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn hoàn toàn nếu vượt quá maxLength
+        if (inputValue.length > maxLengthInput) {
+            // Không cập nhật value, giữ nguyên giá trị hiện tại
+            return;
+        }
+        
+        setValue && setValue(inputValue);
+        handleOnChange && handleOnChange(inputValue);
     };
 
     const handlePressKey = (event) => {
@@ -23,6 +36,45 @@ const InputSearchComponent = (props) => {
             return handleSearch && handleSearch();
         }
         return null;
+    };
+
+    const handleBlur = (event) => {
+        const trimmedValue = event.target.value.trim();
+        if (trimmedValue !== value && trimmedValue.length <= maxLengthInput) {
+            setValue && setValue(trimmedValue);
+            handleOnChange && handleOnChange(trimmedValue);
+        }
+    };
+
+    const handlePaste = (event) => {
+        const pastedText = event.clipboardData.getData('text');
+        const currentValue = event.target.value;
+        const selectionStart = event.target.selectionStart;
+        const selectionEnd = event.target.selectionEnd;
+        
+        // Tính toán giá trị mới sau khi paste
+        const newValue = currentValue.substring(0, selectionStart) + 
+                        pastedText + 
+                        currentValue.substring(selectionEnd);
+        
+        // Ngăn chặn paste nếu vượt quá maxLength
+        if (newValue.length > maxLengthInput) {
+            event.preventDefault();
+            event.stopPropagation();
+            return false;
+        }
+    };
+
+    const handleInput = (event) => {
+        const inputValue = event.target.value;
+        
+        // Ngăn chặn mọi thay đổi nếu vượt quá maxLength
+        if (inputValue.length > maxLengthInput) {
+            // Cắt bớt về maxLength
+            const truncatedValue = inputValue.substring(0, maxLengthInput);
+            setValue && setValue(truncatedValue);
+            handleOnChange && handleOnChange(truncatedValue);
+        }
     };
 
     return (
@@ -44,7 +96,7 @@ const InputSearchComponent = (props) => {
                 >
                     {!isNoLabel
                         ? (require
-                            ? (<Box display="flex" style={{ justifyContent: 'space-between' }}>
+                            ? (<Box display="flex" style={{ justifyContent: 'space-between', marginBottom: labelMarginBottom }}>
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
@@ -53,7 +105,7 @@ const InputSearchComponent = (props) => {
                                     &nbsp;
                                 </div>
                             </Box>)
-                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative' }}  >
+                            : (<Box style={{ display: "flex", justifyContent: 'space-between', position: 'relative', marginBottom: labelMarginBottom }}  >
                                 <div style={{ display: "flex", alignItems: 'center' }}>
                                     <Typography
                                         className={classes.titleVertical}
@@ -72,11 +124,12 @@ const InputSearchComponent = (props) => {
                                 { [classes.contentInputDisable]: disabled }
                             )
                         }
+                        style={style}
                         placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                         InputProps={{
                             disableUnderline: true,
                             className: classes.search,
-                            startAdornment: (
+                            startAdornment: showSearchIcon ?(
                                 <InputAdornment InputAdornment position="start"
                                     className={classes.iconLeft}
                                 >
@@ -85,12 +138,18 @@ const InputSearchComponent = (props) => {
                                         onClick={() => handleSearch()}
                                     />
                                 </InputAdornment>
-                            ),
+                            ) : null,
+                        }}
+                        inputProps={{
+                            maxLength: maxLengthInput,
                         }}
                         onChange={(val) => {
                             handleChange(val);
                         }}
                         onKeyPress={handlePressKey}
+                        onBlur={handleBlur}
+                        onPaste={handlePaste}
+                        onInput={handleInput}
                     />
                 </Box>
             }

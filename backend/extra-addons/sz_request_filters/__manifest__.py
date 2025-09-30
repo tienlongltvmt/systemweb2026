@@ -13,7 +13,7 @@
     ],
     'data': [
         'security/ir.model.access.csv',
-        'views/SystemZ_filter_view.xml'
+        'views/systemz_filter_view.xml'
     ],
     'installable': True,
     'auto_install': False

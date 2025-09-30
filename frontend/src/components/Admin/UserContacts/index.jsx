@@ -9,12 +9,12 @@ import ListContacts from './ListContacts';
 import { useForm } from 'react-hook-form';
 import { LoadingHelper } from '@helpers/';
 import { getUserInfoAruze } from '@commons/storage';
-import { commonApi } from '@services/apis/common';
-import { toastFail } from '@commons/utils';
 import * as _ from 'lodash';
 import { convertObjectValue } from '@constants/shared';
-import { Paper } from '@material-ui/core';
 import { handleCommon } from './actions';
+import * as settingCommonAction from '@actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useDispatch } from 'react-redux';
 
 const UserContacts = () => {
     const classes = useStyles();
@@ -22,9 +22,10 @@ const UserContacts = () => {
     const [data, setData] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [page, setPage] = useState(1);
-    const [rowsPerPage, setRowsPerPage] = useState(9);
+    const [rowsPerPage, setRowsPerPage] = useState(12);
     const [total, setTotal] = useState();
     const [typeView, setTypeView] = useState('grid'); //grid or list
+    const dispatch = useDispatch();
     // constant
     const login = getUserInfoAruze()?.login;
     const userInfo = getUserInfoAruze();
@@ -39,7 +40,6 @@ const UserContacts = () => {
                 limit: rowsPerPage,
                 filter_conditions: {
                     department_id: userInfo?.department_id,
-                    rank_group_id: '',
                 },
             },
         },
@@ -48,17 +48,18 @@ const UserContacts = () => {
         method: 'get_contact_list',
     };
     const [dataFilter, setDataFilter] = useState(defaultFilter);
-    //
-    // useEffect(() => {
-    //     if(userInfo){
-    //         setValue('department_id',{
-    //             id:userInfo?.department_id,
-    //             label:userInfo?.department_code && userInfo?.department_name ? `[${userInfo?.department_code}]-${userInfo?.department_name}` : userInfo?.department_name,
-    //             value:userInfo?.department_id,
-    //         })
-    //         // setValue('department_id',userInfo?.department_id)
-    //     }
-    // },[])
+
+    useEffect(() => {
+        // Set breadcrumb for news list page
+        dispatch(settingCommonAction.setBreadcrumb([
+            { label: 'EWH', path: PATH_ROUTE.homePage },
+            { label: 'Danh bạ', path: PATH_ROUTE.userContacts }
+        ]));
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
     // prev save state field
     useEffect(() => {
         if (!_.isEmpty(state)) {
@@ -77,15 +78,22 @@ const UserContacts = () => {
         getValues,
         formState: { errors },
         setError,
+        reset,
         setValue,
-    } = useForm({});
-
+    } = useForm({
+        defaultValues: {
+            keyword: '',
+            department_id: '',
+            job_id: '',
+        },
+    });
     const onClickSearch = (values) => {
         let data;
-
         data = {
             ...values,
+            keyword: values?.keyword.trim(),
             department_id: values?.department_id ? values?.department_id?.id : '',
+            job_id: values?.job_id ? values?.job_id?.id : '',
         };
         let payload = { ...dataFilter };
 
@@ -94,6 +102,7 @@ const UserContacts = () => {
         payload.data.params.page = 1;
         setDataFilter(payload);
         handlerApiCommon(payload);
+        setPage(1);
     };
 
     const handlerApiCommon = async (payload) => {
@@ -119,17 +128,15 @@ const UserContacts = () => {
 
     const handleChangePage = async (e, value) => {
         setPage(value);
-        // const values = await handleRemoveEmptyValue(getValues());
         let payload;
         payload = { ...dataFilter };
-        // payload.data.params.filter_conditions = values;
         payload.data.params.page = value;
-        handlerApiCommon(payload);
-    };
 
-    const handleChangeRowsPerPage = (event) => {
-        setRowsPerPage(parseInt(event.target.value), 9);
-        setPage(1);
+        const response = await handleCommon(payload);
+        if (response && response.records) {
+            setData(prev => [...prev, ...response.records]);
+            setTotal(response.total_record);
+        }
     };
     const handleRemoveEmptyValue = (value) => {
         return _.pickBy(value, function (value, key) {
@@ -194,24 +201,23 @@ const UserContacts = () => {
         <PageComponent showAll onClickSave={onClickSearch} handleSubmit={handleSubmit}>
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
             <div className={classes.main}>
+                <h2 className={classes.contactTitle}>Danh bạ của bạn</h2>
                 <HeaderSearch
                     control={control}
                     errors={errors}
                     dataFilter={dataFilter}
                     setDataFilter={setDataFilter}
                     handlerApiCommon={handlerApiCommon}
+                    reset={reset}
                     setValue={setValue}
                     typeView={typeView}
                     setTypeView={setTypeView}
                 />
                 <ListContacts
                     dataShow={data}
-                    rowsPerPage={rowsPerPage}
                     page={page}
-                    handleChangeRowsPerPage={handleChangeRowsPerPage}
                     handleChangePage={handleChangePage}
                     totalRecord={total}
-                    handleClickSearch={handleClickSearchWithKey}
                     dataFilter={dataFilter}
                     typeView={typeView}
                 />

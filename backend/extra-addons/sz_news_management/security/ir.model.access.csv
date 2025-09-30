@@ -6,4 +6,4 @@ access_kind_of_news,access_kind_of_news,sz_news_management.model_kind_of_news,,1
 access_config_insider_news,access_config_insider_news,sz_news_management.model_config_insider_news,,1,1,1,1
 access_insider_news_comment,access_insider_news_comment,sz_news_management.model_insider_news_comment,,1,1,1,1
 access_insider_news_comment_v2,access_insider_news_comment_v2,sz_news_management.model_insider_news_comment_v2,,1,1,1,1
-
+access_insider_news_image,access_insider_news_image,sz_news_management.model_insider_news_image,,1,1,1,1

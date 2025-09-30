@@ -48,7 +48,7 @@ const TinyMCEFieldCustom = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex" style={{ justifyContent: 'space-between' }}>
+                    <Box display='flex' style={{ justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center' }}>
                             <Typography className={classes.titleVertical}>{title}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
@@ -81,7 +81,7 @@ const TinyMCEFieldCustom = (props) => {
                 )
             ) : null}
             <Editor
-                apiKey='jo70d47buyisn94nm80cmpf6p7rfxf2bjg02bviti2sogtev'
+                apiKey={process.env.TINY_MCE_KEY}
                 inputRef={ref}
                 className={clsx(
                     classes.contentInput,
@@ -110,7 +110,7 @@ const TinyMCEFieldCustom = (props) => {
                         'bold italic backcolor | alignleft aligncenter ' +
                         'alignright alignjustify | bullist numlist outdent indent | ' +
                         'removeformat | help ',
-                    content_style: 'body { font-family:Roboto; font-size:14px }',
+                    content_style: 'body { font-family:Inter; font-size:14px }',
                     selector: 'textarea',
                 }}
                 onEditorChange={(newValue, editor) => {

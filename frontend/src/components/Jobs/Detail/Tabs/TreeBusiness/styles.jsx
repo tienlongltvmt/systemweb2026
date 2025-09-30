@@ -5,8 +5,6 @@ import { icons } from '@assets';
 export default makeStyles((theme) => ({
     rootTrees: {},
     styleTrees: {
-        background: '#F2F3F4',
-        padding: '16px 12px 1px',
         borderRadius: '10px',
         marginBottom: '16px',
     },
@@ -44,18 +42,14 @@ export default makeStyles((theme) => ({
         background: '#FFFFFF',
         borderRadius: '10px',
         position: 'relative',
-        padding: '0 16px',
-        boxShadow:
-            ' 0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
+        padding: '20px',
         width: '100%',
     },
     rootHeaderTree: {
         display: 'flex',
         borderRadius: '8px 0px 0px 0px',
         minHeight: 23,
-        padding: '4px 5px',
         justifyContent: 'space-between',
-        paddingTop: `12px`,
         alignItems: 'center',
     },
     content: {
@@ -79,6 +73,13 @@ export default makeStyles((theme) => ({
             backgroundColor: 'unset',
         },
     },
+    nameOfTask: {
+      fontWeight: 500,
+      fontSize: '14px',
+      lineHeight: '150%',
+      letterSpacing: '0px',
+      color: colors.brandSecondC1000
+    },
     subTitle: {
         fontWeight: 500,
         fontSize: 18,
@@ -95,7 +96,6 @@ export default makeStyles((theme) => ({
     contentTree: {
         maxWidth: '100%',
         width: '100%',
-        padding: '0px 0px 10px 0px',
         display: 'flex',
         flexDirection: 'column',
     },
@@ -115,7 +115,10 @@ export default makeStyles((theme) => ({
         color: '#EEB52F',
     },
     departmentName: {
-        color: '#4F4F4F',
+        color: '#7C8694',
+        fontSize: 14,
+        lineHeight: '150%',
+        fontWeight: 400,
     },
     subText: {
         fontWeight: 500,
@@ -384,9 +387,9 @@ export default makeStyles((theme) => ({
     //   marginRight:5
     // },
     txtClock: {
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: '400',
-        color: colors?.rareGray,
+        color: colors?.systemBlack,
     },
     roundch: {
         background: '#7E7E7E',
@@ -409,7 +412,9 @@ export default makeStyles((theme) => ({
     },
     txtUsername: {
         fontSize: 14,
-        fontWeight: '400',
+        fontWeight: '600',
+        lineHeight: '150%',
+        color: colors.systemBlack
     },
     iconArrow: {
         width: 9,
@@ -510,6 +515,12 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexDirection: 'column',
     },
+    dividerTask: {
+      color: '#EAEBEE',
+      margin: '16px 0',
+      width: '100%',
+      height: '1px'
+    },
     iconStatus: {
         WebkitMaskImage: `url(${icons.iconCircleAlert})`,
         width: 20,
@@ -517,12 +528,11 @@ export default makeStyles((theme) => ({
         WebkitMaskSize: 'contain',
     },
     TextDropList: {
-        fontFamily: 'Roboto',
         fontStyle: 'normal;',
         fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
+        fontSize: '14px',
+        lineHeight: '150%',
+        color: colors.systemBlack,
     },
     groupAvatarFollower: {
         display: 'flex',
@@ -557,14 +567,6 @@ export default makeStyles((theme) => ({
         lineHeight: '14px',
         color: '#007FFF',
     },
-    TextDropList: {
-        fontFamily: 'Roboto',
-        fontStyle: 'normal;',
-        fontWeight: '400',
-        fontSize: '12px;',
-        lineHeight: '14px;',
-        color: '#F29D41',
-    },
     addtional: {
         display: 'flex',
         flexDirection: 'column',
@@ -573,9 +575,8 @@ export default makeStyles((theme) => ({
         borderRadius: '10px',
         position: 'relative',
         padding: '0 16px',
-        boxShadow:
-            ' 0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
         width: '100%',
+        marginTop: 12
     },
     wrap: {
         '& .MuiCollapse-wrapperInner': {
@@ -592,13 +593,10 @@ export default makeStyles((theme) => ({
             '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
     },
     unStarted: {
-        background: '#D8D8D8',
+        background: '#EBEBEB',
     },
     unStepStarted: {
-        background: '#D8D8D8',
-        border: '1px solid #F29D41',
-        boxShadow:
-            '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)',
+        background: '#EBEBEB',
     },
     iconAction: {
         width: 24,

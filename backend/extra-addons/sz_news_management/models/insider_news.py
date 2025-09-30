@@ -210,7 +210,9 @@ class InsiderNews(models.Model):
     content = fields.Text(required=True, tracking=True)
     text_content = fields.Text(compute='_compute_text_content', store=True)
     summary = fields.Text(string='Summary', tracking=True)
-    hot_news = fields.Boolean(string='Hot News', default=False, tracking=True)
+    hot_news = fields.Boolean(string='Hot News', default=False, tracking=False)
+    video_news = fields.Boolean(string='Video News', default=False, tracking=False)
+    video_link = fields.Char(string='Video Link', tracking=True)
     avatar = fields.Image(string='Avatar', tracking=True)
     avatar_url = fields.Char(string='Avatar URL')
     count_view = fields.Integer(string='Count view')
@@ -225,12 +227,49 @@ class InsiderNews(models.Model):
     date = fields.Date()
     row = fields.Integer(string='STT')
     author_approve_id = fields.Many2one('res.users', string='Người phê duyệt')
+    image_ids = fields.One2many('insider.news.image', 'news_id', string='Images')
+
+    def _get_slideshow_data(self):
+        self.ensure_one()
+        result = []
+        for image in self.image_ids:
+            result.append({
+                'image_id': image.id,
+                'url': image.url,
+            })
+        return result
+
+    def _update_slideshow_list(self, slideshow):
+        """
+            Cập nhật dữ liệu ảnh của bài viết.
+            param slideshow:
+            {
+                "uploaded": [1, 2, 3] # danh sách id của các ảnh đã được upload (dựa theo API detail)
+                "new": ["/9j/4AAQSkZJRg", "/9j/4AAQSkZJRg1"] # danh sách data ảnh mới upload theo lần sửa hiện tại
+            }
+        """
+        if "uploaded" in slideshow:
+            if len(slideshow["uploaded"]) == 0:
+                self.image_ids.unlink()
+            else:
+                for image in self.image_ids:
+                    if image.id not in slideshow["uploaded"]:
+                        image.unlink()
+        if "new" in slideshow and len(slideshow["new"]) > 0:
+            slideshow_vals = []
+            for slide in slideshow["new"]:
+                image_url = self._upload_azure_blob(slide)
+                slideshow_vals.append((0, 0, {'url': image_url}))
+            self.image_ids = slideshow_vals
+
 
     def _get_published_model_action(self):
         published_model_action = super(InsiderNews, self)._get_published_model_action()
         published_model_action.extend([
             'get_selection_field_info',
             'get_kind_of_news',
+            'get_news_list_data',
+            'get_news_homepage_data',
             'get_insider_news_detail',
             'get_insider_news_list',
             'get_insider_news_dashboard',
@@ -245,6 +284,7 @@ class InsiderNews(models.Model):
             'update_insider_news',
             'delete_insider_news',
             'approved_insider_news',
+            'action_approve_news_list',
             'send_insider_news',
             'refuse_insider_news',
             'set_draft_insider_news',
@@ -271,6 +311,8 @@ class InsiderNews(models.Model):
             'get_insider_news_detail': ['sz_news_management.res_permissions_news_user',
                                         'sz_user_roles.res_permissions_general_general'],
             'get_insider_news_list': ['sz_news_management.res_permissions_news_user'],
+            'get_news_list_data': ['sz_news_management.res_permissions_news_user'],
+            'get_news_homepage_data': ['sz_news_management.res_permissions_news_user'],
             'get_insider_news_dashboard': ['sz_news_management.res_permissions_news_user',
                                            'sz_user_roles.res_permissions_general_general'],
             'sidebar_competition_dashboard': ['sz_news_management.res_permissions_news_user',
@@ -289,6 +331,7 @@ class InsiderNews(models.Model):
             'update_insider_news': ['sz_news_management.res_permissions_news_user'],
             'delete_insider_news': ['sz_news_management.res_permissions_news_user'],
             'approved_insider_news': ['sz_news_management.res_permissions_news_approval'],
+            'action_approve_news_list': ['sz_news_management.res_permissions_news_approval'],
             'send_insider_news': ['sz_news_management.res_permissions_news_user'],
             'refuse_insider_news': ['sz_news_management.res_permissions_news_approval'],
             'set_draft_insider_news': ['sz_news_management.res_permissions_news_user'],
@@ -392,23 +435,29 @@ class InsiderNews(models.Model):
         _logger.info('Compress existing CDN image is done.')
 
     # API lấy loại tin tức
-    def get_kind_of_news(self):
+    def get_kind_of_news(self, front_page=False, setting=False):
         data = []
-        kind_of_news = self.env['kind.of.news'].search([], order='sequence')
+        if front_page:
+            kind_of_news = self.env['kind.of.news'].search([('show_on_front_page', '=', True)], order='sequence')
+        else:
+            kind_of_news = self.env['kind.of.news'].search([], order='sequence')
         base_url = self.env['ir.config_parameter'].sudo().get_param('web.base.url')
 
         for k in kind_of_news:
-            data.append({
-                'id': k.id,
-                'name': k.name or '',
-                'sequence': k.sequence or 0,
-                'active': k.active or False,
-                'is_competition': k.is_competition or False,
-                'links_name': k.links_name or '',
-                'links_url': k.links_url or '',
-                'banner': self.kind_of_news_id.banner_url,
-                # 'banner': k.banner or ''
-            })
+            if not setting and len(k.news_ids.filtered(lambda n: n.state == 'approved' and n.status == 'public')) == 0:
+                continue
+            else:
+                data.append({
+                    'id': k.id,
+                    'name': k.name or '',
+                    'sequence': k.sequence or 0,
+                    'active': k.active or False,
+                    'is_competition': k.is_competition or False,
+                    'links_name': k.links_name or '',
+                    'links_url': k.links_url or '',
+                    'banner': k.banner_url or '',
+                    'show_on_front_page': k.show_on_front_page
+                })
 
         return {
             'DATA': data
@@ -493,7 +542,10 @@ class InsiderNews(models.Model):
             'content': content,
             'summary': self.summary or '',
             'hot_news': self.hot_news or '',
+            'video_news': self.video_news,
+            'video_link': self.video_link or '',
             'avatar': self.avatar_url,
+            'slideshow': self._get_slideshow_data(),
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
             'count_liked': count_liked,
@@ -505,11 +557,13 @@ class InsiderNews(models.Model):
             'status': self.__get_status(self.status) or '',
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
             'author_approve': {
                 'id': self.author_approve_id.id,
+                'name': self.author_approve_id.name or '',
                 'email': self.author_approve_id.login,
                 'avatar': self.author_approve_id.get_avatar_url() or '',
             },
@@ -859,8 +913,10 @@ class InsiderNews(models.Model):
         total_record = self.search(domain, count=True)
 
         data = []
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
         for rec in insider_news_list:
-            result = rec._get_data_admin_list_insider_news()
+            result = rec._get_data_admin_list_insider_news(count_liked_data, count_comment_data)
             data.append(result)
 
         last_page = total_record <= offset + limit
@@ -901,10 +957,20 @@ class InsiderNews(models.Model):
         }
 
     # interface data admin page list
-    def _get_data_admin_list_insider_news(self):
+    def _get_data_admin_list_insider_news(self, count_liked_data, count_comment_data):
         lang = get_lang(self.env)
         liked = self.env['insider.news.liked'].search(
             [('news_id', '=', self.id), ('user_id', '=', self.env.user.id)])
+        count_liked = 0
+        count_comment = 0
+        for count in count_liked_data:
+            if count.get('news_id', 0) == self.id:
+                count_liked = count.get('total_likes', 0)
+                break
+        for count in count_comment_data:
+            if count.get('news_id', 0) == self.id:
+                count_comment = count.get('total_comments', 0)
+                break
         # count_liked = self.env['insider.news.liked'].search_count([('news_id', '=', self.id)])
         # count_comment = self.get_count_comment()
         # count_comment_parent = self.__get_count_comment_parent()
@@ -929,8 +995,8 @@ class InsiderNews(models.Model):
             'avatar': self.avatar_url,
             'liked': True if liked else False,
             'count_view': self.get_count_view(increase=False),
-            # 'count_liked': count_liked,
-            # 'count_comment': count_comment,
+            'count_liked': count_liked,
+            'count_comment': count_comment,
             # 'count_comment_parent': count_comment_parent,
             'create_date': lang.get_format_datetime_for_api(self.create_date, type='datetime_format'),
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
@@ -938,12 +1004,14 @@ class InsiderNews(models.Model):
             'status': self.__get_status(self.status) or '',
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
             'author_approve': {
                 'id': self.author_approve_id.id,
-                'email': self.author_approve_id.login,
+                'name': self.author_approve_id.name or '',
+                'email': self.author_approve_id.login or '',
                 'avatar': self.author_approve_id.get_avatar_url() or '',
             }
         }
@@ -959,6 +1027,7 @@ class InsiderNews(models.Model):
         create_date = filter_conditions.get('create_date', False)
         author_id = filter_conditions.get('author_id', False)
         hot_news = filter_conditions.get('hot_news', None)
+        video_news = filter_conditions.get('video_news', None)
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
         diff_tz = timedelta(hours=tz)
 
@@ -973,7 +1042,7 @@ class InsiderNews(models.Model):
         if keyword:
             keyword = keyword.strip()
             domain.extend(
-                ['|', ('name', 'ilike', keyword), '|', ('code', 'ilike', keyword), ('text_content', 'ilike', keyword)])
+                ['|', '|', '|', ('name', 'ilike', keyword), ('code', 'ilike', keyword), ('text_content', 'ilike', keyword), ('create_uid', 'ilike', keyword)])
             # domain.extend([('name', 'ilike', keyword.strip())])
         if create_date:
             if len(create_date) == 1:
@@ -993,6 +1062,8 @@ class InsiderNews(models.Model):
                 domain.extend([('date_submit', '>=', date_submit_from_date), ('date_submit', '<', date_submit_to_date)])
         if hot_news is not None:
             domain.extend([('hot_news', '=', hot_news)])
+        if video_news is not None:
+            domain.extend([('video_news', '=', video_news)])
 
         return domain
 
@@ -1112,6 +1183,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1159,13 +1231,15 @@ class InsiderNews(models.Model):
 
     # API các bài viết liên quan (lấy 5 bài)
     def get_new_insider_depend(self, id, kind_of_news_id):
-        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 5
+        count_news_depend = self.env['config.insider.news'].search([], limit=1).count_news_depend or 3
         data = []
         depend_news = self.env['insider.news'].search(
             [('id', '!=', id), ('kind_of_news_id', '=', kind_of_news_id), ('state', '=', 'approved'),
              ('status', '=', 'public')], order='date_submit DESC', limit=count_news_depend)
+        count_liked_data = self._get_count_liked_data(depend_news.ids)
+        count_comment_data = self._get_count_comment_data(depend_news.ids)
         for i in depend_news:
-            data.append(i._get_data_sidebar_insider_news())
+            data.append(self._prepare_news_data(i, count_liked_data, count_comment_data))
         return {'records': data}
 
     # interface data sidebar
@@ -1195,6 +1269,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1300,6 +1375,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             }
@@ -1325,7 +1401,10 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', False)
         summary = data.get('summary', False)
         hot_news = data.get('hot_news', False)
+        video_news = data.get('video_news', False)
+        video_link = data.get('video_link', '')
         avatar = data.get('avatar', False)
+        slideshow = data.get('slideshow', [])
         content = data.get('content', False)
         new_content = self._get_new_content(content)
         avatar_url = self._upload_azure_blob(avatar)
@@ -1335,10 +1414,18 @@ class InsiderNews(models.Model):
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
-            'avatar': avatar or False,
+            'video_news': video_news,
+            'video_link': video_link,
+            # 'avatar': avatar or False,
             'avatar_url': avatar_url,
             'content': new_content,
         }
+        if slideshow:
+            slideshow_vals = []
+            for slide in slideshow:
+                slide_url = self._upload_azure_blob(slide)
+                slideshow_vals.append((0, 0, {'url': slide_url}))
+            vals['image_ids'] = slideshow_vals
 
         self._validate_record_insider_news(vals)
 
@@ -1354,7 +1441,7 @@ class InsiderNews(models.Model):
         #     raise ValidationError('Vui lòng nhập nội dung bài đăng!')
         if not obj['summary']:
             raise ValidationError('Vui lòng nhập tóm tắt tin tức!')
-        if not obj['avatar']:
+        if not obj['avatar_url']:
             raise ValidationError('Vui lòng chọn avatar!')
 
     def update_insider_news(self, id, data):
@@ -1371,18 +1458,25 @@ class InsiderNews(models.Model):
         kind_of_news_id = data.get('kind_of_news_id', record.kind_of_news_id.id)
         summary = data.get('summary', record.summary)
         hot_news = data.get('hot_news', record.hot_news)
+        video_news = data.get('video_news', record.video_news)
+        video_link = data.get('video_link', record.video_link)
         avatar = data.get('avatar', record.avatar)
         content = data.get('content', record.content)
         new_content = record._get_new_content(content)
 
-        avatar_url = self._upload_azure_blob(avatar)
+        if avatar:
+            avatar_url = self._upload_azure_blob(avatar)
+        else:
+            avatar_url = record.avatar_url
 
         vals = {
             'name': name,
             'kind_of_news_id': kind_of_news_id,
             'summary': summary,
             'hot_news': hot_news,
-            'avatar': avatar,
+            'video_news': video_news,
+            'video_link': video_link,
+            # 'avatar': avatar,
             'avatar_url': avatar_url,
             'content': new_content
         }
@@ -1391,6 +1485,9 @@ class InsiderNews(models.Model):
 
         is_change_content = vals['content'] != record.content
         record.write(vals)
+        slideshow = data.get('slideshow', False)
+        if slideshow:
+            record._update_slideshow_list(slideshow)
         return id
 
     def __cache_content(self) -> None:
@@ -1545,6 +1642,21 @@ class InsiderNews(models.Model):
         # record.notify_for_user(type='approved_post')
         return id
 
+    def action_approve_news_list(self, ids):
+        records = self.env['insider.news'].search([('id', 'in', ids)])
+
+        not_wait_approve_records = [record for record in records if record.state != 'wait_approve']
+        if len(not_wait_approve_records) > 0 and len(records) > 0:
+            raise ValidationError(_("Bài đăng %s không thuộc trạng thái được phê duyệt!" % str([record.code for record in not_wait_approve_records])))
+
+        for r in records:
+            r.write({
+            'state': 'approved',
+            'author_approve_id': self.env.user.id,
+            'status': 'public',
+            'date_submit': datetime.now()})
+        return ids
+
     def refuse_insider_news(self, id, reason_refuse):
 
         record = self.env['insider.news'].search([('id', '=', id)])
@@ -1677,6 +1789,7 @@ class InsiderNews(models.Model):
             'date_submit': lang.get_format_datetime_for_api(self.date_submit, type='datetime_format'),
             'author': {
                 'id': self.create_uid.id,
+                'name': self.create_uid.name or '',
                 'email': self.create_uid.login,
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
@@ -1903,11 +2016,13 @@ class InsiderNews(models.Model):
                 'status': record.__get_status(record.status) or '',
                 'author': {
                     'id': record.create_uid.id,
+                    'name': record.create_uid.name or '',
                     'email': record.create_uid.login,
                     'avatar': record.create_uid.get_avatar_url() or '',
                 },
                 'author_approve': {
                     'id': record.author_approve_id.id,
+                    'name': record.author_approve_id.name or '',
                     'email': record.author_approve_id.login or '',
                     'avatar': record.author_approve_id.get_avatar_url() or '',
                 },
@@ -1957,3 +2072,112 @@ class InsiderNews(models.Model):
 
     def delete_comment_new(self, id):
         return self.env['insider.news.comment.v2'].delete_comment_new(id)
+
+    # API lấy lấy danh sách (giao diện hiển thị cho người dùng)
+    def get_news_list_data(self, filter_conditions, limit=20, page=1, sort='create_date DESC'):
+        domain = self.get_domain(filter_conditions)
+        domain.extend([('state', '=', 'approved'), ('status', '=', 'public')])
+        offset = limit * (page - 1)
+        insider_news_list = self.search(domain, offset=offset, limit=limit, order=sort)
+        total_record = self.search_count(domain)
+        data = []
+        count_liked_data = self._get_count_liked_data(insider_news_list.ids)
+        count_comment_data = self._get_count_comment_data(insider_news_list.ids)
+        for rec in insider_news_list:
+            data.append(self._prepare_news_data(rec, count_liked_data, count_comment_data))
+        return {
+            'records': data,
+            'total_record': total_record,
+        }
+
+    def _get_count_liked_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(id) AS total_likes
+            FROM insider_news_liked
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_liked_data = self._cr.dictfetchall()
+        return count_liked_data
+
+    def _get_count_comment_data(self, news_ids=[]):
+        where_condition = ''
+        if len(news_ids) > 0:
+            if len(news_ids) == 1:
+                where_condition = f' AND news_id = {news_ids[0]}'
+            else:
+                where_condition = f' AND news_id in {tuple(news_ids)}'
+        query = f"""
+            SELECT news_id, COUNT(id) AS total_comments
+            FROM insider_news_comment
+            WHERE 1 = 1 {where_condition}
+            GROUP BY news_id;
+        """
+        self._cr.execute(query)
+        count_comment_data = self._cr.dictfetchall()
+        return count_comment_data
+
+    def _prepare_news_data(self, rec, count_liked_data, count_comment_data):
+        count_liked = 0
+        count_comment = 0
+        for count in count_liked_data:
+            if count.get('news_id', 0) == rec.id:
+                count_liked = count.get('total_likes', 0)
+                break
+        for count in count_comment_data:
+            if count.get('news_id', 0) == rec.id:
+                count_comment = count.get('total_comments', 0)
+                break
+        return {
+            'id': rec.id,
+            'name': rec.name or '',
+            'hot_news': rec.hot_news,
+            'video_news': rec.video_news,
+            'summary': rec.summary or '',
+            'video_link': rec.video_link or '',
+            'avatar': rec.avatar_url or '',
+            'author': {
+                'id': rec.create_uid.id,
+                'name': rec.create_uid.name or '',
+                'email': rec.create_uid.login or '',
+                'avatar': rec.create_uid.get_avatar_url() or '',
+            },
+            'count_view': rec.get_count_view(increase=False),
+            'count_liked': count_liked,
+            'count_comment': count_comment,
+        }
+
+    # API trả về dữ liệu trang chủ bản tin bao gồm:
+    # 4 bài viết (không phải tin nổi bật) công khai gần nhất
+    # 5 tin nổi bật công khai gần nhất
+    # 5 tin video công khai gần nhất
+    def get_news_homepage_data(self):
+        hot_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('hot_news', '=', True), ('video_news', '=', False)]
+        video_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', True)]
+        normal_news_domain = [('state', '=', 'approved'), ('status', '=', 'public'), ('video_news', '=', False), ('hot_news', '=', False)]
+        hot_news = self.search(hot_news_domain, limit=5, order='date_submit DESC')
+        video_news = self.search(video_news_domain, limit=5, order='date_submit DESC')
+        normal_news = self.search(normal_news_domain, limit=4, order='date_submit DESC')
+        count_liked_data = self._get_count_liked_data(hot_news.ids + video_news.ids + normal_news.ids)
+        count_comment_data = self._get_count_comment_data(hot_news.ids + video_news.ids + normal_news.ids)
+        hot_news_data = []
+        video_news_data = []
+        normal_news_data = []
+        for news in hot_news:
+            hot_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        for news in video_news:
+            video_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        for news in normal_news:
+            normal_news_data.append(self._prepare_news_data(news, count_liked_data, count_comment_data))
+        return {
+            'hot_news': hot_news_data,
+            'video_news': video_news_data,
+            'normal_news': normal_news_data,
+        }

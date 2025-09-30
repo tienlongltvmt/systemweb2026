@@ -6,10 +6,14 @@ export default makeStyles((theme) => ({
     root: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '24px',
+        gap: '16px',
         borderRadius: '6px',
         marginTop: 8,
     },
+    checkedCustom: {
+        marginTop: '10px',
+    },
+
     heading: {
         fontWeight: 500,
         fontSize: '18px',
@@ -17,29 +21,30 @@ export default makeStyles((theme) => ({
         color: '#292D32',
         ...FONT_CONST,
     },
+    title: {
+        fontWeight: '500',
+        fontSize: '16px',
+        lineDeight: '150%',
+        letterSpacing: '0px',
+    },
     listInfomation: {
         gap: '24px',
         display: 'flex',
         flexWrap: 'nowrap',
     },
     Button: {
-        minWidth: 108,
+        minWidth: 107,
         height: 36,
-        background: '#F6F6F9',
-        border: '1px solid #E9E9EC',
-        borderRadius: '18px',
+        borderRadius: '12px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         fontSize: '14px',
-        lineHeight: '16px',
-        padding: '10px 16px',
-        color: '#000',
+        lineHeight: '150%',
+        padding: '12px 20px 12px 12px',
+        fontWeight: 400,
+        letterSpacing: '0px',
         boxShadow: 'unset',
-        ...FONT_CONST,
-        '& .MuiButton-label': {
-            gap: 8,
-        },
     },
     gridGroup: {
         display: 'flex',
@@ -48,6 +53,7 @@ export default makeStyles((theme) => ({
     group: {
         gap: '12px',
         display: 'flex',
+        marginTop: '10px',
     },
     '@media (max-width:750px)': {
         group: {

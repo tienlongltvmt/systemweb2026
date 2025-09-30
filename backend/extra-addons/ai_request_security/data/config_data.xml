@@ -218,8 +218,8 @@
         <field name="code">started</field>
         <field name="name">Nháp/Cần tiếp nhận/Chờ tiếp nhận</field>
         <field name="sequence">1</field>
-        <field name="bg_color">rgba(247, 194, 69, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(246, 246, 246, 1)</field>
+        <field name="label_color">rgba(117, 133, 152, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(255, 194, 20, 1)</field>
@@ -479,8 +479,8 @@
         <field name="code">doing</field>
         <field name="name">Đang thực hiện</field>
         <field name="sequence">2</field>
-        <field name="bg_color">rgba(77, 139, 255, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(230, 241, 254, 1)</field>
+        <field name="label_color">rgba(0, 95, 175, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(117, 167, 251, 1)</field>
@@ -749,8 +749,8 @@
         <field name="code">approved_request_request</field>
         <field name="name">Đã duyệt</field>
         <field name="sequence">8</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(224, 245, 235, 1)</field>
+        <field name="label_color">rgba(0, 136, 45, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
@@ -804,8 +804,8 @@
         <field name="code">refuse_request_request</field>
         <field name="name">Không duyệt</field>
         <field name="sequence">9</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(255, 240, 228, 1)</field>
+        <field name="label_color">rgba(238, 99, 0, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
@@ -857,10 +857,10 @@
 
     <record id="state_save_request_request" model="access.info.screen.state">
         <field name="code">save_request_request</field>
-        <field name="name">Lưu hồ sơ</field>
+        <field name="name">Lưu trữ hồ sơ</field>
         <field name="sequence">10</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(255, 245, 216, 1)</field>
+        <field name="label_color">rgba(163, 136, 1, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
@@ -914,8 +914,8 @@
         <field name="code">refuse_after_approved_request_request</field>
         <field name="name">Hủy sau duyệt</field>
         <field name="sequence">11</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(255, 240, 228, 1)</field>
+        <field name="label_color">rgba(238, 99, 0, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
@@ -969,8 +969,8 @@
         <field name="code">closed</field>
         <field name="name">Hoàn thành</field>
         <field name="sequence">3</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(197, 255, 226, 1)</field>
+        <field name="label_color">rgba(0, 126, 15, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(46, 211, 97, 1)</field>
@@ -1125,8 +1125,8 @@
         <field name="code">flag_reject</field>
         <field name="name">Từ chối</field>
         <field name="sequence">4</field>
-        <field name="bg_color">rgba(130, 130, 130, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(255, 195, 195, 1)</field>
+        <field name="label_color">rgba(243, 18, 18, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(253, 72, 72, 1)</field>
@@ -1155,8 +1155,8 @@
         <field name="code">flag_cancel</field>
         <field name="name">Hủy</field>
         <field name="sequence">5</field>
-        <field name="bg_color">rgba(130, 130, 130, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(255, 237, 237, 1)</field>
+        <field name="label_color">rgba(238, 0, 0, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(253, 72, 72, 1)</field>
@@ -1166,10 +1166,10 @@
 
     <record id="button_waiting_done" model="access.info.screen.state">
         <field name="code">waiting_done</field>
-        <field name="name">Chờ xác nhận</field>
+        <field name="name">Chờ xác nhận hoàn thành</field>
         <field name="sequence">6</field>
-        <field name="bg_color">rgba(68, 68, 68, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(224, 224, 224, 1)</field>
+        <field name="label_color">rgba(59, 75, 95, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(118, 223, 255, 1)</field>
@@ -1256,8 +1256,8 @@
         <field name="code">refuse_done</field>
         <field name="name">Thực hiện lại</field>
         <field name="sequence">7</field>
-        <field name="bg_color">rgba(77, 139, 255, 1)</field>
-        <field name="label_color">rgba(255, 255, 255, 1)</field>
+        <field name="bg_color">rgba(230, 241, 254, 1)</field>
+        <field name="label_color">rgba(0, 95, 175, 1)</field>
         <field name="border_color"></field>
         <field name="bg_color_dark_mode"></field>
         <field name="label_color_dark_mode">rgba(118, 223, 255, 1)</field>

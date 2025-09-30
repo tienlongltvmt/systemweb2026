@@ -196,6 +196,10 @@ class RequestRequestV2(models.Model):
                 'id': rec.fund_reason_id.id,
                 'name': rec.fund_reason_id.name,
             },
+            'document_type_id': {
+                'id': rec.document_type_id.id or 0,
+                'name': rec.document_type_id.name or '',
+            },
             'has_fund_advance': rec.has_fund_advance,
             'sla_status': rec.get_sla_status(),
             'type_undefined': rec.type_undefined,
@@ -210,10 +214,18 @@ class RequestRequestV2(models.Model):
         res.update(allow_public_protected_attachments=self._is_allow_public_protected_attachment())
         return res
 
-    def get_data_for_detail_api_v2(self, org_level=4, view_type='web'):
+    def get_data_for_detail_api_v2(self, org_level=4, view_type='web', request_password=None):
         rec = self
 
         rec.check_detail_request_security()
+
+        # check password
+        if rec.default_impact == '3':
+            if request_password is None or not request_password:
+                raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
+            else:
+                if not rec.check_request_password(request_password):
+                    raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
 
         # TODO: Move child request info to new API
 

@@ -13,7 +13,7 @@ const getTotalPage = (total, limit) => {
 };
 
 const NewTopicTreeSelect = (props) => {
-    const { errors, typeMenu, serviceId, name, ...rest } = props;
+    const { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, ...rest } = props;
     const [data, setData] = useState([]);
     const [isLoadMore, setLoadMore] = useState(false);
     const [pagination, setPagination] = useState({
@@ -54,7 +54,7 @@ const NewTopicTreeSelect = (props) => {
         setLoadMore(false);
     };
     useEffect(() => {
-        if (serviceId) {
+        if (serviceId?.id) {
             const p = { ...pagination, page: 1 };
             setPagination(p);
             setData([]);
@@ -62,7 +62,7 @@ const NewTopicTreeSelect = (props) => {
         } else {
             setData([]);
         }
-    }, [serviceId]);
+    }, [serviceId?.id]);
 
     const onScroll = useCallback(
         (event) => {
@@ -119,6 +119,8 @@ const NewTopicTreeSelect = (props) => {
             isSearching={isSearch}
             onScroll={onScroll}
             isLoadMore={isLoadMore}
+            textFieldStyle={textFieldStyle}
+            styleLabel={styleLabel}
             {...rest}
         />
     );

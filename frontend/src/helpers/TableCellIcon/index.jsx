@@ -16,8 +16,8 @@ function TableCellIcon(props) {
     const {
         isProcessCell, isAvatarCell, isStatusCell,isTypeWorkCell,
         isLevelWorkCell,contentCell,iconCell,valueCell,
-        propsStatus,iconStyles,listIconCell,departmentName,email,
-        hiddenAvatar, position,isShowWithCode,hiddenTooltip,
+        propsStatus,iconStyles,txtStyles,listIconCell,departmentName,email,
+        hiddenAvatar, position,isShowWithCode,hiddenTooltip,isDefaultImpact,isDefaultLevel,isStatusWork,
         ...otherProps
     } = props;
     const classes = useStyles();
@@ -27,13 +27,14 @@ function TableCellIcon(props) {
         <React.Fragment style={{display:'flex',alignItems: position ? position : 'center'}}>
             {
                 isTypeWorkCell ? 
-                    <Box 
+                    <Box
                         className={classes.titleDetailStatus}>
                         <Tooltip
                             title={contentCell || ''}
                             arrow
-                            placement='top-start'
+                            placement='top'
                             TransitionComponent={Zoom}
+                            classes={{ popper: classes.customTooltip }}
                         >
                             <img className={classes?.iconTypeCell} 
                                 style={iconStyles}
@@ -74,7 +75,7 @@ function TableCellIcon(props) {
                             }
                         </>
                         }
-                        <Typography style={{fontSize:14,fontWeight:'400',paddingLeft:7,
+                        <Typography style={{fontSize:14,fontWeight:'500',paddingLeft:7,
                             alignSelf:'center'}}>
                             {contentCell}
                         </Typography>
@@ -115,6 +116,72 @@ function TableCellIcon(props) {
                                     TransitionComponent={Zoom}
                                 >
                                     <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>
+                                </Tooltip>
+                            ))
+                        }
+                    </Box> 
+            }
+            {
+                isDefaultImpact && 
+                    <Box className={classes.boxIcon}>
+                        {
+                            listIconCell && Array.isArray(listIconCell) && 
+                            listIconCell.map(item=>(
+                                <Tooltip
+                                    title={item?.label || ''}
+                                    placement="top"
+                                    TransitionComponent={Zoom}
+                                >
+                                    <Box display="flex" alignItems="center" style={{gap: '6px'}}>
+                                        {item?.icon && <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>}
+                                        <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 400 }}>
+                                            {item?.shortLabel}
+                                        </Typography>
+                                    </Box>
+                                </Tooltip>
+                            ))
+                        }
+                    </Box> 
+            }
+            {
+                isStatusWork && 
+                    <Box className={classes.boxIcon}>
+                        {
+                            listIconCell && Array.isArray(listIconCell) && 
+                            listIconCell.map(item=>(
+                                <Tooltip
+                                    title={item?.label || ''}
+                                    placement="top"
+                                    TransitionComponent={Zoom}
+                                >
+                                    <Box display="flex" alignItems="center" style={{gap: '6px'}}>
+                                        {item?.icon && <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>}
+                                        <Typography style={{ ...txtStyles }}>
+                                            {item?.shortLabel}
+                                        </Typography>
+                                    </Box>
+                                </Tooltip>
+                            ))
+                        }
+                    </Box> 
+            }
+            {
+                isDefaultLevel && 
+                    <Box className={classes.boxIcon}>
+                        {
+                            listIconCell && Array.isArray(listIconCell) && 
+                            listIconCell.map(item=>(
+                                <Tooltip
+                                    title={item?.label || ''}
+                                    placement="top"
+                                    TransitionComponent={Zoom}
+                                >
+                                    <Box display="flex" alignItems="center" style={{gap: '6px'}}>
+                                        {item?.icon && <img className={classes.iconDetailStyle} src={icons[item?.icon]}/>}
+                                        <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 400 }}>
+                                            {item?.shortLabel}
+                                        </Typography>
+                                    </Box>
                                 </Tooltip>
                             ))
                         }

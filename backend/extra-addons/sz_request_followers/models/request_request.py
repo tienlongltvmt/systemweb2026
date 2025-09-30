@@ -181,6 +181,10 @@ class RequestRequest(models.Model):
                     'name': main_department.name,
                     'code': main_department.code
                 },
+                'job': {
+                    'id': user.employee_id.job_id.id or 0,
+                    'name': user.employee_id.job_id.name or '',
+                },
                 'available': user.id not in followed_users.ids
             })
         return {

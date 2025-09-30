@@ -113,6 +113,7 @@ export const API_GET_PROCESS_INFO = `${API_END_POINT}/v1/get_progress_rate_info`
 export const API_CHANGE_PASSWORD = `${API_END_POINT}/v1/user/change_password`;
 export const API_GET_ASSIGN_USER = `${API_END_POINT}/v1/get_assign_user_info`;
 export const API_GET_USER_INFO = `${API_END_POINT}/v1/get_user_profile`;
+export const API_UPDATE_USER_AVATAR = `${API_END_POINT}/v1/update_user_avatar`;
 export const API_LOGIN = `${API_END_POINT}/v1/res_users/get_token`;
 export const API_FORGOT_PASSWORD = `${API_END_POINT}/v1/user/reset_password`;
 export const API_GET_USER_INFO_AZURE = `${API_END_POINT}/v1/res_users/get_token_from_azure`;
@@ -191,6 +192,9 @@ export const API_DELETE_DEVICE = `${API_END_POINT}/v1/delete_device_token`;
 // select position
 export const API_GET_CONCURRENTLY_DEPARTMENT = `${API_END_POINT}/v1/get_concurrently_department`;
 export const API_POST_CONCURRENTLY_DEPARTMENT = `${API_END_POINT}/v1/post_concurrently_department`;
+
+//loai ho so
+export const API_GET_DOCUDMENT_TYPE_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 //api download file
 export const API_DOWNLOAD_ATTACH_FILE = `${API_END_POINT}/v1/download_file_in_request`;
 
@@ -292,7 +296,7 @@ export const API_REQUEST_REQUEST_NEW = `${API_END_POINT}/v2/common/request.reque
 export const API_REQUEST_REQUEST_DETAIL_NEW = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api`;
 export const API_REQUEST_REQUEST_DETAIL_INSPECTING = `${API_END_POINT}/v2/common/request.request/get_data_for_detail_api_inspecting`;
 // danh ba
-export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart`;
+export const API_GET_CONTACT_DIAGRAM = `${API_END_POINT}/v2/common/hr.employee/get_organizational_chart_v2`;
 export const API_GET_DATA_TABLE = `${API_END_POINT}/v2/common/bas.project.management/get_statistical_table`;
 // new api call detail request rating
 export const API_DEATAIL_REQUEST_RATING = `${API_END_POINT}/v2/common/request.request/get_data_for_waiting_rate_detail_api`;
@@ -311,3 +315,68 @@ export const API_GET_REQUEST_SUBTASK = `${API_END_POINT}/v2/common/request.reque
 export const API_GET_REQUEST_ADDITIONAL_REQUESTS = `${API_END_POINT}/v2/common/request.request/get_request_additional_requests`;
 export const API_GET_REQUEST_SUBTASK_DETAIL = `${API_END_POINT}/v2/common/request.request/get_request_subtask_detail`;
 export const API_GET_REQUEST_OFFER_CHANGES = `${API_END_POINT}/v2/common/request.request/get_request_offer_changes`;
+
+//home-page
+export const API_GET_REQUEST_HOT_NEWS = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;
+export const API_GET_REQUEST_CATEGORIES = `${API_END_POINT}/v2/common/insider.news/get_kind_of_news`;
+export const API_GET_REQUEST_BIRTHDAY = `${API_END_POINT}/v2/common/hr.employee/get_contact_list_by_birthday`;
+export const API_GET_REQUEST_TASK = `${API_END_POINT}/v2/common/request.request/get_data_for_homepage`;
+
+export const API_GET_NEWS_HOMEPAGE_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_homepage_data`;
+export const API_GET_NEWS_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_insider_news_detail`;
+export const API_GET_NEWS_RELATE_DETAIL_DATA = `${API_END_POINT}/v2/common/insider.news/get_new_insider_depend`;
+export const API_GET_SEARCH_NEWS = `${API_END_POINT}/v2/common/insider.news/search_insider_news`;
+export const API_GET_NEWS_LIST_DATA = `${API_END_POINT}/v2/common/insider.news/get_news_list_data`;
+
+//target list
+export const API_GET_UNIT_LIST = `${API_END_POINT}/v2/common/hr.department/get_contact_department_list`;
+export const API_GET_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_list`;
+export const API_ADD_TARGET_TREE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_year_item`;
+export const API_GET_DETAIL_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_detail`;
+export const API_DELETE_TARGET_LIST = `${API_END_POINT}/v2/common/kpi.objective.year.main/delete_objective`;
+export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/apply_objective_year_for_month`;
+export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_request_types_for_objective`;
+export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_by_request_type`;
+export const API_GET_TARGET_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_month_by_objective_year`;
+export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_month_item`;
+export const API_GET_CLONE_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/clone_objective`;
+export const API_EXPORT_EXCEL_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/export_objective`;
+export const API_SEARCH_TARGET_YEAR = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_item_list`;
+
+export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
+export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_objective`;
+
+// plan list
+export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
+export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;
+export const API_GET_DETAIL_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_data_for_list`;
+export const API_GET_DELETE_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan`;
+export const API_GET_KPI_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.masterdata.kpi/get_kpi_list_data`;
+export const API_KPI_FOLLOW_PLAN = `${API_END_POINT}/v2/common/kpi.masterdata.kpi.criteria/get_kpi_criteria_list_data`;
+export const API_GET_WORK_LIST = `${API_END_POINT}/v2/common/request.request/get_data_for_list_api`;
+export const API_UPDATE_REQUEST = `${API_END_POINT}/v2/common/kpi.plan.month.main/update_request_kpi_for_plan`;
+export const API_DELETE_JOBS = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan_item`;
+export const API_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_request`;
+
+//Chi tiết mục tiêu trong tháng
+export const API_GET_OBJECTIVE_MONTH_ITEM_DETAIL = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item_detail`;
+
+export const API_ADD_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_plan`;
+export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item`;
+export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;
+
+export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_list`;
+export const API_EXPORT_EXCEL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/export_assign`;
+export const API_GET_DETAIL_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
+export const API_GET_CLONE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/clone_assign`;
+export const API_GET_DELETE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
+export const API_GET_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_master_data_kpi`;
+export const API_CREATE_ASSIGNMENT_TABLE = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_assign`;
+export const API_CREATE_ASSIGNED_TARGET = `${API_END_POINT}/v2/common/kpi.assign.month.main/assign_kpi`;
+export const API_MEMBER_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_list_data`;
+export const API_DEPARTMENT_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_department_list_data`;
+export const API_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_assign_detail`;
+export const API_DELETE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/unassign_kpi`;
+export const API_SUBMIT_PROFILE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;

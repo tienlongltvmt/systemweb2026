@@ -450,7 +450,6 @@ const CreateWorkFlowComponent = (props) => {
             <Button
               className={classes.buttonDelete}
               style={{
-                fontFamily: "Roboto",
                 padding: "6px 33px",
                 borderRadius: "unset",
                 height: 40,

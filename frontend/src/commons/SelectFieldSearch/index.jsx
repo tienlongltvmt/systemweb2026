@@ -34,6 +34,9 @@ function SelectFieldSearch(props) {
         menuPosition,
         styles = {},
         onScroll,
+
+        titleClassName,
+        labelMarginBottom = 0,
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -110,20 +113,49 @@ function SelectFieldSearch(props) {
     };
 
     const customStyles = {
+        indicatorSeparator: () => ({
+            display: 'none',
+        }),
         control: (provided, state) => ({
             ...provided,
-            minHeight: 36,
-            borderRadius: 10,
-            borderColor: isError ? colors.pink : '#D8D8D8 !important',
-            boxShadow: 'none !important',
             cursor: 'pointer',
+            minHeight: 40,
+            borderRadius: 8,
+            border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+            boxShadow: 'none',
+            outline: 'none',
+            '&:focus': { outline: 'none', boxShadow: 'none' },
+            '&:focus-visible': { outline: 'none', boxShadow: 'none' },
+            // keep border color unchanged on hover
             '&:hover': {
-                border: '1px solid #D8D8D8',
+                border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+                boxShadow: 'none',
             },
+            // keep focus blue only when focused
+            '&:focus-within': { border: '1px solid #B3CFE7' },
+        }),
+        multiValue: (base) => ({
+            ...base,
+            backgroundColor: '#CCDFEF',
+            borderRadius: 8,
+        }),
+        multiValueLabel: (base) => ({
+            ...base,
+            color: '#1C2D44',
+            fontWeight: 400,
+            paddingRight: 6,
+            fontSize: 14,
+            paddingTop: 1,
+            paddingBottom: 1,
+        }),
+        placeholder: (base) => ({
+            ...base,
+            color: '#7C8694 !important',
         }),
         valueContainer: (provided) => ({
             ...provided,
-            padding: '6px 8px',
+            // padding: '6px 8px',
+            paddingLeft: 16,
         }),
         input: () => ({
             display: 'inline',
@@ -131,23 +163,26 @@ function SelectFieldSearch(props) {
         menu: (provided, state) => ({
             ...provided,
             border: '1px solid #D8D8D8',
-            borderRadius: 5,
+            borderRadius: 16,
+            marginTop: 8,
+            zIndex: 9999,
+            boxShadow: 'unset',
         }),
         option: (base, state) => ({
             ...base,
-            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : 'white',
+            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
             cursor: 'pointer',
             '&:hover': {
                 backgroundColor: 'rgba(0, 0, 0, 0.04)',
             },
-            color: '#000000',
+            color: colors.systemBlack,
+            fontWeight: 400,
+            paddingTop: 10,
+            paddingBottom: 10,
+            paddingLeft: 12,
+            paddingRight: 12,
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-        menu: (provided, state) => ({
-            ...provided,
-            marginTop: 0,
-            zIndex: 9999,
-        }),
         menuList: (base) => ({
             ...base,
             // kill the white space on first and last option
@@ -162,17 +197,25 @@ function SelectFieldSearch(props) {
                 {!isNoLabel ? (
                     require ? (
                         <Box
-                            display="flex"
+                            display='flex'
                             className={clsx({
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
+                            style={{ marginBottom: labelMarginBottom }}
                         >
-                            <Typography className={classes.title}>{label}</Typography>
+                            <Typography className={clsx(classes.title, titleClassName)}>
+                                {label}
+                            </Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={classes.title}>{label}</Typography>
+                        <Typography
+                            className={classes.title}
+                            style={{ marginBottom: labelMarginBottom }}
+                        >
+                            {label}
+                        </Typography>
                     )
                 ) : null}
 
@@ -207,7 +250,7 @@ function SelectFieldSearch(props) {
                     placeholder={
                         <>
                             {require && isNoLabel ? (
-                                <Box display="flex">
+                                <Box display='flex'>
                                     <Typography className={classes.titleVertical}>
                                         {placeholder}
                                     </Typography>
@@ -227,6 +270,15 @@ function SelectFieldSearch(props) {
                     // defaultMenuIsOpen={true}
                     // focus error
                     error={isError}
+                    theme={(theme) => ({
+                        ...theme,
+                        colors: {
+                            ...theme.colors,
+                            primary: '#B3CFE7',
+                            primary25: 'rgba(0,0,0,0.04)',
+                            primary50: 'rgba(0,0,0,0.08)'
+                        },
+                    })}
                 />
                 <FormHelperText className={classes.textErrorForm}>
                     {isError && t(error.message)}

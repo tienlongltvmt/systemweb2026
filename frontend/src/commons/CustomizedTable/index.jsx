@@ -17,6 +17,8 @@ import clsx from 'clsx';
 import { CircularProgress, Typography, withStyles } from '@material-ui/core';
 import { PageContentContext } from '@commons/PageComponent';
 import './style.scss';
+import icons from '@assets/icon';
+import EmptyTableOverlay from './EmptyTableOverlay';
 
 const StickyTableCell = withStyles((theme) => ({
     head: {
@@ -66,6 +68,10 @@ const CustomizedTable = (props) => {
         // Callback
         handleClickActionHover, // Sử dụng trong màn danh sách công việc chờ đánh giá, chỗ khác không cần truyền
         handleClickRow, // call back khi click vào 1 row,
+        // Customizable props for body checkbox cells
+        checkboxCellWidth = '80px',
+        checkboxCellAlign = '',
+        checkboxCellStyle = {},
         ...rest
     } = props;
     const classes = useStyles();
@@ -73,6 +79,15 @@ const CustomizedTable = (props) => {
     const [showActionId, setShowActionId] = useState(-1);
     const contentPage = useContext(PageContentContext);
     const heightTabel = height || contentPage?.height;
+
+    // Inherit header checkbox props by default if body-specific ones are not provided
+    const effectiveCheckboxWidth = (props.checkboxCellWidth || props.checkboxHeaderWidth || '80px');
+    const effectiveCheckboxAlign = (props.checkboxCellAlign || props.checkboxHeaderAlign || '');
+    const effectiveCheckboxStyle = {
+        padding: '8px 4px',
+        ...(props.checkboxHeaderStyle || {}),
+        ...(props.checkboxCellStyle || {}),
+    };
 
     const columnRefs = useMemo(() => {
         return columns.map(() => createRef());
@@ -196,9 +211,37 @@ const CustomizedTable = (props) => {
                 return data;
         }
     };
+
+    const isEmptyData = Array.isArray(dataSource) && dataSource.length === 0;
+    const isExistData = Array.isArray(dataSource) && dataSource.length > 0;
+    const refTableContainer = useRef();
+
+    useEffect(() => {
+        if (isEmptyData && refTableContainer.current) {
+            refTableContainer.current.scrollLeft = 0;
+
+            setTimeout(() => {
+                if (refTableContainer.current) {
+                    refTableContainer.current.style.overflowX = 'hidden';
+                    refTableContainer.current.style.overflowY = 'hidden';
+                }
+            }, 0);
+        } else {
+            if (refTableContainer.current) {
+                refTableContainer.current.style.overflowX = 'auto';
+                refTableContainer.current.style.overflowY = 'auto';
+            }
+        }
+    }, [isEmptyData]);
+
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
-            <TableContainer component={Paper} style={{ height: !isLoading && heightTabel }}>
+            <TableContainer 
+                component={Paper}
+                ref={refTableContainer}
+                style={{ height: !isLoading && heightTabel,
+                    ...(isEmptyData ? { position: 'relative'} : {})}}
+            >
                 <Table
                     className={'table'}
                     sx={{ minWidth: 750 }}
@@ -221,7 +264,10 @@ const CustomizedTable = (props) => {
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
-                            {Array.isArray(dataSource) &&
+                            {isEmptyData && (
+                                <EmptyTableOverlay />
+                            )}
+                            {isExistData &&
                                 dataSource.map((row, index) => {
                                     const { id, children = [], request_id } = row; //request_id dùng để redirect detail trong tab phê duyệt SLA thống kê chung
                                     const isOpen =
@@ -265,11 +311,18 @@ const CustomizedTable = (props) => {
                                                     </TableCell>
                                                 )}
                                                 {isHasCheckbox ? (
-                                                    <TableCell>
+                                                    <TableCell width={effectiveCheckboxWidth}
+                                                        align={effectiveCheckboxAlign}
+                                                        style={effectiveCheckboxStyle}>
                                                         <Checkbox
-                                                            color="primary"
                                                             checked={isSelected}
                                                             onClick={() => handleSelected(row)}
+                                                            icon={<span className="cbx" />}
+                                                            checkedIcon={(
+                                                                <span className="cbx cbx--checked">
+                                                                    <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                                </span>
+                                                            )}
                                                         />
                                                     </TableCell>
                                                 ) : null}
@@ -296,6 +349,7 @@ const CustomizedTable = (props) => {
                                                                             <Typography
                                                                                 style={{
                                                                                     fontSize: 14,
+                                                                                    fontWeight: 500,
                                                                                 }}
                                                                             >
                                                                                 {handleShowData(
@@ -332,7 +386,10 @@ const CustomizedTable = (props) => {
                                                                         )
                                                                     ) : (
                                                                         <Typography
-                                                                            style={{ fontSize: 14 }}
+                                                                            style={{
+                                                                                fontSize: 14,
+                                                                                fontWeight: 500,
+                                                                            }}
                                                                         >
                                                                             {handleShowData(
                                                                                 row[key],
@@ -373,13 +430,20 @@ const CustomizedTable = (props) => {
                                                               {/* default collapse column */}
                                                               <TableCell></TableCell>
                                                               {isHasCheckbox ? (
-                                                                  <TableCell>
+                                                                  <TableCell width={effectiveCheckboxWidth}
+                                                                      align={effectiveCheckboxAlign}
+                                                                      style={effectiveCheckboxStyle}>
                                                                       <Checkbox
-                                                                          color="primary"
                                                                           checked={isChildSelected}
                                                                           onClick={() =>
                                                                               handleSelected(child)
                                                                           }
+                                                                          icon={<span className="cbx" />}
+                                                                          checkedIcon={(
+                                                                              <span className="cbx cbx--checked">
+                                                                                  <img src={icons.checkedPrimary} alt="checkedPrimary"/>
+                                                                              </span>
+                                                                          )}
                                                                       />
                                                                   </TableCell>
                                                               ) : null}
@@ -405,6 +469,7 @@ const CustomizedTable = (props) => {
                                                                                   <Typography
                                                                                       style={{
                                                                                           fontSize: 14,
+                                                                                          fontWeight: 500,
                                                                                       }}
                                                                                   >
                                                                                       {handleShowData(
@@ -448,6 +513,7 @@ const CustomizedTable = (props) => {
                                                                               <Typography
                                                                                   style={{
                                                                                       fontSize: 14,
+                                                                                      fontWeight: 500,
                                                                                   }}
                                                                               >
                                                                                   {handleShowData(
