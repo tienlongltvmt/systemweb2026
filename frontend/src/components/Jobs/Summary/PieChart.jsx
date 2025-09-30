@@ -33,7 +33,7 @@ const PieChart = props => {
         },
         label: {
             type: 'outer',
-            labelHeight: 28,
+            labelHeight: 40,
             content: (d) => `${d.value}`,
             style: {
                 fontSize: 14,

@@ -19,7 +19,7 @@ export const columns = [
         id: 2,
         title: '',
         key: 'copy',
-        sticky: true,
+        isClickRow:false,
         minWidth: 56,
         render: (row) => {
             let history = useHistory();
@@ -70,7 +70,7 @@ export const columns = [
                 });
             };
             return (
-                <Box onClick={() => handleChange(row.id)} style={{ cursor: 'pointer' }}>
+                <Box onClick={() => handleChange(row.id)} style={{ cursor: 'pointer', color: '#005FAF', fontSize: 14, fontWeight: 500 }}>
                     {row?.code ? row.code : ''}
                 </Box>
             );
