@@ -1,65 +1,117 @@
-import React, { useState, useEffect } from 'react';
-import ReactDOM from 'react-dom';
+import React from 'react';
 import { Pie } from '@ant-design/plots';
-import { Box, Typography } from "@material-ui/core";
-import { fontSize } from '@mui/system';
+import { Box, Typography, Divider } from '@material-ui/core';
 import { useTranslation } from 'react-i18next';
+import { makeStyles } from '@material-ui/styles';
+
+const useStyles = makeStyles(() => ({
+    wrapper: {
+        '& div': {
+            height: '100% !important',
+            maxHeight: 250,
+            minHeight: 250,
+        },
+    },
+}));
 
 const PieChart = props => {
-  const { data } = props;
+    const { data } = props;
 
-  const { t } = useTranslation();
-  const initialValue = 0;
-  const sumRecords = data.map(val => val.records).reduce((previousValue, currentValue) => previousValue + currentValue,initialValue);
-  const config = {
-    height: '100%',
-    appendPadding: 10,
-    data,
-    angleField: 'value',
-    colorField: 'type',
-    color: ['#007FFF', '#1954C5', '#F29D41', '#3E85F7', '#3A845D', '#E12A00', '#F09480'],
-    radius: 1,
-    label: {
-      type: 'outer',
-      content: (item) => {
-        return `${(item.value).toFixed(1)}%`;
-      },
-      style: {
-        fontSize: 11,
-      }
-    },
-    tooltip: {
-      customContent: (title, data) => {
-        return (
-          <>
-            <Box display='flex' p={1}>
-              <Typography style={{ fontSize: 12 }}>Trạng thái:&nbsp;</Typography>
-              <Typography style={{ fontSize: 12, fontWeight: 600 }}>{data && data?.length > 0 ? data[0].data?.type : ''}</Typography>
-            </Box>
-            <Box display='flex' px={1} pb={1}>
-              <Typography style={{ fontSize: 12 }}>Số công việc:&nbsp;</Typography>
-              <Typography style={{ fontSize: 12, fontWeight: 600 }}>{data && data?.length > 0 ? data[0].data?.records : ''}</Typography>
-            </Box>
-          </>
-        )
-      }
-    },
-    // interactions: [
-    //   {
-    //     type: 'pie-legend-active',
-    //   },
-    //   {
-    //     type: 'element-active',
-    //   },
-    // ],
-  };
-  return (
-    sumRecords > 0 ?
-    <Pie {...config} /> : 
-    <Box height='100%' display='flex' justifyContent='center' alignItems='center'>
-      <Typography>{t('khong_co_du_lieu')}</Typography>
-    </Box>
-  )
+    const { t } = useTranslation();
+    const sumRecords = data.reduce((sum, d) => sum + d.value, 0);
+
+    const classes = useStyles();
+
+    const config = {
+        data,
+        angleField: 'value',
+        colorField: 'type',
+        radius: 1,
+        innerRadius: 0.7,
+        color: ({ type }) => {
+            return type === 'in_deadline' ? '#005FAF' : '#FFB8B8';
+        },
+        label: {
+            type: 'outer',
+            labelHeight: 28,
+            content: (d) => `${d.value}`,
+            style: {
+                fontSize: 14,
+                fill: '#151515',
+                fontWeight: 500,
+            },
+        },
+        legend: false,
+        statistic: {
+            title: false,
+            content: {
+                style: {
+                    fontSize: '32px',
+                    fontWeight: 600,
+                    fill: '#000000',
+                },
+                content: sumRecords.toString(),
+            },
+        },
+        tooltip: false,
+    };
+
+    return (
+        sumRecords > 0 ?
+            (
+                <>
+                    <Box className={classes.wrapper}>
+                        <Pie {...config} />
+                    </Box>
+
+                    <Box height={50}></Box>
+
+                    {/* Custom Legend */}
+                    <Box display="flex" alignItems="center" justifyContent="center" mt={2}>
+                        {/* Đúng hạn */}
+                        <Box display="flex" alignItems="center" mr={2}>
+                            <Box
+                                style={{
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#005FAF',
+                                    marginRight: 8,
+                                }}
+                            />
+                            <Typography style={{ fontSize: 14, fontWeight: 400, color: '#000' }}>
+                                Đúng hạn ({data.find(d => d.type === 'in_deadline')?.value || 0})
+                            </Typography>
+                        </Box>
+
+                        {/* Divider */}
+                        <Divider orientation="vertical" flexItem style={{ margin: '0 16px' }} />
+
+                        {/* Quá hạn */}
+                        <Box display="flex" alignItems="center" ml={2}>
+                            <Box
+                                style={{
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#FFB8B8',
+                                    marginRight: 8,
+                                }}
+                            />
+                            <Typography style={{ fontSize: 14, fontWeight: 400, color: '#000' }}>
+                                Quá hạn ({data.find(d => d.type === 'over_deadline')?.value || 0})
+                            </Typography>
+                        </Box>
+                    </Box>
+                </>
+            )
+            :
+            (
+                <Box height='100%' display='flex' justifyContent='center' alignItems='center'>
+                    <Typography>{t('khong_co_du_lieu')}</Typography>
+                </Box>
+            )
+    );
 };
 
-export default React.memo(PieChart) 
+export default React.memo(PieChart);

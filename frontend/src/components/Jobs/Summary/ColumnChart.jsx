@@ -22,7 +22,7 @@ const ColumnChart = props => {
     });
     const config = {
         data,
-        color: ['#007FFF', '#1954C5', '#F29D41', '#3E85F7', '#3A845D', '#E12A00', '#F09480'],
+        color: ['#EAEBEE', '#E0E0E0', '#006FEE', '#005FAF', '#00CD66', '#EE0000', '#A60000'],
         xField: 'xField',
         yField: 'value',
         seriesField: 'type',
@@ -36,15 +36,7 @@ const ColumnChart = props => {
         //         type: 'element-link',
         //     },
         // ],
-        legend: {
-            layout: 'horizontal',
-            position: 'bottom',
-            marker: (name, index, item) => {
-                return {
-                    symbol: 'circle',
-                };
-            },
-        },
+        legend: false,
         xAxis: {
             label: {
                 rotate: -0.5,
