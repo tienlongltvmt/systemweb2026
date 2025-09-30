@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 
-const TypographyCustom = ({ title = '', content = '' }) => {
+const TypographyCustom = ({ title = '', content = '', styleContent = {} }) => {
     return (
         <Box
             sx={{
@@ -41,6 +41,7 @@ const TypographyCustom = ({ title = '', content = '' }) => {
                     WebkitLineClamp: 2,
                     WebkitBoxOrient: 'vertical',
                     textOverflow: 'ellipsis',
+                    ...styleContent
                 }}
                 title={content}
             >
