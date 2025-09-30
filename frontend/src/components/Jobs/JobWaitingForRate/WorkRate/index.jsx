@@ -1,10 +1,8 @@
 import React, {useEffect, useState} from 'react';
-import { colors } from '@constants/colors';
 import { Box, Button, Grid, Typography,TextField, Divider } from '@material-ui/core';
 import useStyles from './styles';
 import { compose } from 'redux';
 import { memo } from 'react';
-import arrowUpIcon from '@assets/icon/arrowUpIcon.svg';
 import DialogComponent from '@helpers/DialogComponent';
 import { RatingStartHelper, LoadingHelper } from '@helpers/index';
 import { useForm } from 'react-hook-form';
@@ -12,20 +10,18 @@ import {TextFieldDefault} from '@helpers/index';
 import { yupResolver } from '@hookform/resolvers/yup';
 import validate from './validate';
 import * as _ from 'lodash';
-import * as workActions from '@actions/work';
 import { getUserInfoAruze, getTokenAzure } from '@commons/storage';
 import { comentDefault } from './dataSample';
-import * as moment from 'moment';
 import { connect, useDispatch, useSelector, shallowEqual} from 'react-redux';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
 import FormControl from '@mui/material/FormControl';
 import Select from '@mui/material/Select';
-import Checkbox from '@mui/material/Checkbox';
 import { useLocation } from 'react-router';
 import * as commonActions from '@actions/common';
 import { toastSuccess, getUserLoginForUrl } from '@commons/utils';
-import { images } from "@assets/index";
+import { images } from '@assets/index';
+import { colors } from '@constants/colors';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -43,7 +39,7 @@ function WorkRateHelper (props) {
     const {content, icon, onClick, onClickLeft,filterWork,
         onCloseDialog, openDialog, request_id,convertDepartmentList,department,setDepartment ,typeDialog,data} = props;
     // const dataDetailRate?.DATA = useSelector((state=>state.work.detailEvalution))
-    const dataDetailRate = useSelector((state=>state.common.dataDetail))
+    const dataDetailRate = useSelector((state=>state.common.dataDetail));
     const isRatingWithQuality = dataDetailRate?.VIEWS?.fields?.find( view => view.key ==='quality_block')?.invisible;
 
     const dispatch = useDispatch();
@@ -52,14 +48,14 @@ function WorkRateHelper (props) {
 
     const processWork = useSelector(state=>state?.work?.processWork);
     const [progess, setProgress] = React.useState(0);
-    const [type,setType] = React.useState('')
+    const [type,setType] = React.useState('');
     const [star, setStart] = React.useState({
         quality_of_work: 0,
         personal_attitude:0,
         progress_rate: 0
     });
-    const [textComment, setTextComment] = useState('')
-    const [textCommentAttribute, setTextAttribute] = useState('')
+    const [textComment, setTextComment] = useState('');
+    const [textCommentAttribute, setTextAttribute] = useState('');
     const location = useLocation();
     // SLA cam kết = "deadline_date" - "date_created"
     // Thời gian đóng công việc = "actual_completion_date" - "date_create"
@@ -67,13 +63,13 @@ function WorkRateHelper (props) {
         // case 1 đánh giá pb
         if(typeDialog === 'department_reviews'){
             if(convertDepartmentList && Array.isArray(convertDepartmentList) && convertDepartmentList?.length > 0 ){
-                const findDepartment = convertDepartmentList.find(i=>department.includes(i.label))
+                const findDepartment = convertDepartmentList.find(i=>department.includes(i.label));
                 if(findDepartment) {
-                    const { data = {} } = findDepartment
+                    const { data = {} } = findDepartment;
                     if(data) {
-                        const { rating_progress = {} } = data
+                        const { rating_progress = {} } = data;
                 
-                        setProgress(rating_progress?.id)
+                        setProgress(rating_progress?.id);
                         setValue('progress_rate', rating_progress?.id);
                         setStart({
                             ...star,
@@ -83,38 +79,38 @@ function WorkRateHelper (props) {
                 }
             }
         }else{  
-            const { DATA = {} } = dataDetailRate
+            const { DATA = {} } = dataDetailRate;
             
-            const { rating_progress = {} } = DATA
+            const { rating_progress = {} } = DATA;
 
-            setProgress(rating_progress?.id)
+            setProgress(rating_progress?.id);
                 setValue('progress_rate', rating_progress?.id);
                 setStart({
                     ...star,
                     progress_rate: rating_progress?.id
                 });
         }
-    }
+    };
   
     useEffect(() => {
-       handleSetProgessRating()
+       handleSetProgessRating();
     }, [dataDetailRate,department,typeDialog]);
    
   
     const handleFillText =(comment, fieldName) => {
         if(fieldName === 'comment_attitude') {
-            setTextAttribute(comment)
+            setTextAttribute(comment);
             clearErrors('comment_attitude');
         }
         if(fieldName === 'comment') {
-            setTextComment(comment)
+            setTextComment(comment);
             clearErrors('comment');
         }
         setValue(fieldName, comment);
     };
     const handleOnChange =(fieldName, comment) => {
-        if(fieldName === 'comment_attitude') setTextAttribute(comment)
-        if(fieldName === 'comment') setTextComment(comment)
+        if(fieldName === 'comment_attitude') setTextAttribute(comment);
+        if(fieldName === 'comment') setTextComment(comment);
         setValue(fieldName, comment);
     };
     const handleChangeStar = (name,value) => {
@@ -162,7 +158,7 @@ function WorkRateHelper (props) {
         setValue('quality_of_work', 0);
         setValue('personal_attitude', 0);
         setValue('progress_rate', 0);
-        handleClearData()
+        handleClearData();
     }, []);
 
     const handleClearData = () =>{
@@ -175,18 +171,18 @@ function WorkRateHelper (props) {
             progress_rate: 0
         }); 
         if (department) {
-            setDepartment([])
+            setDepartment([]);
         }
         setValue('comment', '');
         setValue('comment_attitude', '');
-        const arrayKey = ['quality_of_work','personal_attitude','progress_rate','comment','comment_attitude']
+        const arrayKey = ['quality_of_work','personal_attitude','progress_rate','comment','comment_attitude'];
         arrayKey.map( ( key )=>{
-            resetField(key,{ keepErrors:false } )
-            clearErrors(key)
-        })
-    }
+            resetField(key,{ keepErrors:false } );
+            clearErrors(key);
+        });
+    };
     useEffect(() => {
-        const { isAction } = statusCommon
+        const { isAction } = statusCommon;
         const payload = {
             login: userInfoAruze.login,
             params:{
@@ -194,21 +190,21 @@ function WorkRateHelper (props) {
             page: filterWork?.params?.page,
             filter_conditions: filterWork?.params?.filter_conditions,
             }
-        }
+        };
         if (isAction) {
-            if(typeDialog === "department_reviews" || typeDialog === "personal_reviews"){
+            if(typeDialog === 'department_reviews' || typeDialog === 'personal_reviews'){
                 toastSuccess('Đánh giá công việc thành công');
-                location.pathname == '/business-await-review' && dispatch(commonActions.actionCommonRequest({data:payload,key:'request.request',method:'get_data_for_waiting_rate_list_api'}));
+                location.pathname === '/business-await-review' && dispatch(commonActions.actionCommonRequest({data:payload,key:'request.request',method:'get_data_for_waiting_rate_list_api'}));
             }
             if(type === 'lưu'){
-              handleClearData()
-              onCloseDialog();
+              handleClearData();
+              onCloseDialog('save');
             }else{
-              handleCallDataDefault()
-              handleClearData()
-              reset()
-              setTextComment('')
-              setTextAttribute('')
+              handleCallDataDefault();
+              handleClearData();
+              reset();
+              setTextComment('');
+              setTextAttribute('');
             }
         }
     }, [statusCommon]);
@@ -231,10 +227,10 @@ function WorkRateHelper (props) {
 
     useEffect(() => {
         if (openDialog && request_id) {
-            reset()
-            setTextComment('')
-            setTextAttribute('')
-            handleCallDataDefault()
+            reset();
+            setTextComment('');
+            setTextAttribute('');
+            handleCallDataDefault();
         }
     }, [openDialog,request_id, ]);
     
@@ -242,16 +238,16 @@ function WorkRateHelper (props) {
         const payload = {
             login: userInfoAruze.login,
             id: +request_id,
-        }
-        if(typeDialog == 'department_reviews'){
+        };
+        if(typeDialog === 'department_reviews'){
           dispatch(commonActions.actionGetDeatailProject({data:payload,key:'request.request',method:'action_open_department_rating'}));
         }
-        if(typeDialog == 'personal_reviews'){
+        if(typeDialog === 'personal_reviews'){
             dispatch(commonActions.actionGetDeatailProject({data:payload,key:'request.request',method:'action_open_personal_rating'}));
         }
-    }
+    };
     const handleSubmitRate = (data) => {
-        setType('lưu')
+        setType('lưu');
         if (!request_id) {
             setError('request_id', {
                 type: 'manual',
@@ -260,9 +256,9 @@ function WorkRateHelper (props) {
             return;
         }
         if (request_id) {
-            const convertDepartment = convertDepartmentList.filter(item=>department.indexOf(item.label) !== -1).map(item=>item.id)
-            const { actionCrudRequest } = commonActions
-            if(typeDialog == 'department_reviews'){
+            const convertDepartment = convertDepartmentList.filter(item=>department.indexOf(item.label) !== -1).map(item=>item.id);
+            const { actionCrudRequest } = commonActions;
+            if(typeDialog === 'department_reviews'){
               dispatch(actionCrudRequest({
                  data:{
                     login: userInfoAruze.login,
@@ -279,7 +275,7 @@ function WorkRateHelper (props) {
                  method:'action_create_department_rating'
               }));
             }
-            if(typeDialog == 'personal_reviews'){
+            if(typeDialog === 'personal_reviews'){
                 dispatch(actionCrudRequest({
                    data:{
                       login: userInfoAruze.login,
@@ -308,25 +304,25 @@ function WorkRateHelper (props) {
           setDepartment(
             typeof value === 'string' ? value.split(',') : value,
           );
-    }
+    };
 
    const handleRating = () =>{
-    setType('')
-    const convertDepartment = convertDepartmentList.filter(item=>department.indexOf(item.label) !== -1).map(item=>item.id)
+    setType('');
+    const convertDepartment = convertDepartmentList.filter(item=>department.indexOf(item.label) !== -1).map(item=>item.id);
     if(_.isEmpty(getValues('quality_of_work')) && !isRatingWithQuality){
-        setError('quality_of_work',{type:'manual',message:"Đánh giá chất lương công việc"})
+        setError('quality_of_work',{type:'manual',message:'Đánh giá chất lương công việc'});
     }
     if(_.isEmpty(getValues('personal_attitude'))){
-        setError('personal_attitude',{type:'manual',message:"Đánh giá thái độ nhân sự"})
+        setError('personal_attitude',{type:'manual',message:'Đánh giá thái độ nhân sự'});
     }
     if(_.isEmpty(getValues('comment')) && !isRatingWithQuality){
-        setError('comment',{type:'manual',message:"Nhập nội dung đánh giá"})
+        setError('comment',{type:'manual',message:'Nhập nội dung đánh giá'});
     }
     if(_.isEmpty(getValues('comment_attitude'))){
-        setError('comment_attitude',{type:'manual',message:"Nhập nội dung đánh giá"})
+        setError('comment_attitude',{type:'manual',message:'Nhập nội dung đánh giá'});
     }
-    if(_.isEmpty(getValues('quality_of_work')) && _.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude')) && !isRatingWithQuality ) return null
-    if(_.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude'))  && isPersonalAttitude) return null
+    if(_.isEmpty(getValues('quality_of_work')) && _.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude')) && !isRatingWithQuality ) return null;
+    if(_.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude'))) return null;
     const payload ={
         login: userInfoAruze.login,
         id: +request_id,
@@ -337,28 +333,28 @@ function WorkRateHelper (props) {
             rating_attitude_comment:getValues('comment_attitude'),
             department_id:convertDepartment[0],
         }
-    }
-    if(typeDialog == 'department_reviews'){
-        const { actionCrudRequest } = commonActions
+    };
+    if(typeDialog === 'department_reviews'){
+        const { actionCrudRequest } = commonActions;
             dispatch(actionCrudRequest({
                 data:payload,
                 key:'request.request',
                 method:'action_create_department_rating'
         }));
     }
-    if(typeDialog == 'rating_personal'){
-        const { actionCrudRequest } = commonActions
+    if(typeDialog === 'rating_personal'){
+        const { actionCrudRequest } = commonActions;
             dispatch(actionCrudRequest({
                 data:payload,
                 key:'request.request',
                 method:'action_update_personal_rating'
         }));
     }
-   } 
+   }; 
 
     useEffect(()=>{
         if(dataDetailRate){
-            setValue('typeCheck',!isRatingWithQuality)
+            setValue('typeCheck',!isRatingWithQuality);
         }
         // if( Array.isArray(dataDetailRate?.DATA) && dataDetailRate?.DATA?.data_list?.length > 0){
             // if(dataDetailRate?.DATA?.data_list?.length === 1 ){
@@ -374,7 +370,7 @@ function WorkRateHelper (props) {
             // })
             // }
         // }
-    },[dataDetailRate?.DATA])
+    },[dataDetailRate?.DATA]);
 
     const isRating = dataDetailRate?.DATA?.departments?.filter(i => i.active === true)?.length !== 1 ? true: false;
     return (
@@ -384,23 +380,20 @@ function WorkRateHelper (props) {
             />
             <DialogComponent
                 openDialog={openDialog}
-                dialogTitle={typeDialog == 'department_reviews' ? "Đánh giá phòng ban" : "Đánh giá cá nhân"}
+                dialogTitle={typeDialog === 'department_reviews' ? 'Đánh giá phòng ban' : 'Đánh giá cá nhân'}
                 onCloseDialog={onCloseDialog}
                 handleClearData={handleClearData}
                 handleSubmit={handleSubmit}
                 onClickSave={handleSubmitRate}
                 actionBottom
-                titleReRating={`Lưu & đánh giá phòng ban khác`}
-                bottomLeftTitle='Mời đánh giá'
-                onClickLeft={() => clickInvite()}
-                bottomRightTitle='Lưu đánh giá'
+                titleReRating='Đóng'
+                bottomRightTitle='Đánh giá'
                 rating={isRating}
                 hidebutton={true}
                 isPopUpRating={true}
-                handleRating={handleRating}
-                styleReRating={{width: "250px",color: "#E1AE34",background:'#fff',border:'1px solid #E1AE34'}}
-                styleButtonLeft={{color: "#4C8BFF",background:'#fff',border:'1px solid #4C8BFF'}}
-
+                handleRating={onCloseDialog}
+                styleReRating={{color: '#005FAF',background:'#fff',border:'1px solid #005FAF'}}
+                hideOverFlowY
             >
                 <Grid item container className={classes.reAssignment} spacing={1}>
                     <Grid md={12} xs={12} item>
@@ -409,12 +402,17 @@ function WorkRateHelper (props) {
                             
                             <Grid
                                 className={classes.multilpleSelect}
-                                style={{ padding: 4 }}
+                                style={{ padding: '0 0 20px 0' }}
                             >
-                                
-                                { typeDialog == 'department_reviews' ? (<Typography style={{fontWeight:'bold',color: "#292D32"}}>  Đánh giá cho phòng ban</Typography>) : (<Typography  style={{fontWeight:'bold',color: "#292D32"}}>  Người thực hiện</Typography>)}
+
+                                {typeDialog === 'department_reviews' ?
+                                    (<Typography style={{ fontWeight: 'bold', color: '#292D32' }}>
+                                        Đánh giá cho phòng ban</Typography>) :
+                                    (<Typography style={{ fontWeight: '500', color: colors.systemBlack, fontSize: 18 }}>
+                                        Người thực hiện
+                                    </Typography>)}
                                 <div>
-                                { typeDialog == 'department_reviews' ? (
+                                { typeDialog === 'department_reviews' ? (
                                 <FormControl sx={{ width: '100%', height: 40 }}>
                                     <Select
                                     defaultValue={department?.length > 0 ? department[0] : ''}
@@ -422,7 +420,7 @@ function WorkRateHelper (props) {
                                     className={classes.selectMulti}
                                     // multiple
                                     value={department}
-                                    name={`request_deparment`}
+                                    name={'request_deparment'}
                                     renderValue={(selected) => selected}
                                     control={control}
                                     MenuProps={MenuProps}
@@ -431,7 +429,7 @@ function WorkRateHelper (props) {
                                         {Array.isArray(convertDepartmentList) &&
                                             convertDepartmentList?.length > 0 &&
                                             convertDepartmentList.map((item) => {
-                                                const { active }  = item?.data
+                                                const { active }  = item?.data;
                                                 return (
                                                 <MenuItem
                                                     key={`${item?.label}-name`}
@@ -447,15 +445,15 @@ function WorkRateHelper (props) {
                                   <div className={classes.boxProfile}>
                                     <img 
                                        src={dataDetailRate?.DATA?.reviewee?.avatar ? `${dataDetailRate?.DATA?.reviewee?.avatar}?login=${getUserLoginForUrl()}&token=${getTokenAzure()}` : images?.avatarDefault}
-                                       width={40} height={40} 
+                                       width={54} height={54}
                                        style={{borderRadius: '50%'}}
                                     />
-                                    <div style={{ marginLeft: 10 }}>
+                                    <div style={{ marginLeft: 16 }}>
                                        <Typography className={classes.textAccountName}>
-                                       {dataDetailRate?.DATA?.reviewee?.name || ""}
+                                       {dataDetailRate?.DATA?.reviewee?.name || ''}
                                      </Typography>
                                      <Typography className={classes.textAccountIcon}>
-                                       {dataDetailRate?.DATA?.reviewee?.user_department.name || ""}
+                                       {dataDetailRate?.DATA?.reviewee?.user_department.name || ''}
                                      </Typography>
                                     </div>
                                    </div>}
@@ -463,8 +461,10 @@ function WorkRateHelper (props) {
                             </Grid>
                             </Box>
                             <Box  className={classes.boxMargin}>
-                                <RatingStartHelper size="large" 
+                                <RatingStartHelper
+                                    size="large"
                                     isInfo
+                                    row
                                     boxStyle={{ ...styles?.boxStyle }}
                                     txtStyle={styles?.txtStyle}
                                     defaultValue={star.progress_rate}
@@ -477,11 +477,12 @@ function WorkRateHelper (props) {
                                     // error={_.get(errors, 'progress_rate', '')}
                                 />
                             </Box>
-                            <Divider/>
-                            <Box  className={classes.boxMargin}>
-                                <RatingStartHelper size="large" 
+                            <Divider style={{ margin: '24px 0' }} />
+                            <Box  className={classes.boxMarginAttitude}>
+                                <RatingStartHelper
+                                    size="large"
                                     isInfo
-                                    boxStyle={{ ...styles?.boxStyle }}
+                                    boxStyle={{ ...styles?.boxStyle, marginBottom: 12 }}
                                     txtStyle={styles?.txtStyle}
                                     defaultValue={star?.personal_attitude}
                                     name="personal_attitude"
@@ -490,7 +491,6 @@ function WorkRateHelper (props) {
                                     text="Thái độ nhân sự"
                                     attribute
                                     error={_.get(errors, 'personal_attitude', '')}
-                                    require={true}
                                 />
                                 <TextFieldDefault 
                                     placeholder='Nhập nội dung đánh giá'
@@ -501,8 +501,11 @@ function WorkRateHelper (props) {
                                     error={_.get(errors, 'comment_attitude', '')}
                                     textDefault={textCommentAttribute}
                                     handleOnChange={handleOnChange}
+                                    isNoLabel
                                 />
-                                <Box className={classes.boxMargin} mb={'20px'}>
+                                <Box className={classes.boxMargin} style={{
+                                    marginTop: 8
+                                }}>
                                     <span 
                                         className={classes.textFill} 
                                         onClick={(e) => handleFillText(comentDefault.attribute[star.personal_attitude]?.coment1 , 'comment_attitude')}>
@@ -515,14 +518,13 @@ function WorkRateHelper (props) {
                                     </span>
                                 </Box>
                             </Box>
-                            <Divider/>
+                            <Divider style={{ margin: '24px 0' }} />
                             {
                             !dataDetailRate?.VIEWS?.fields?.find( view => view.key ==='quality_block')?.invisible &&  
                             <>
                              <Box className={classes.boxMargin}>
                                 <RatingStartHelper 
                                     size="large"
-                                    isInfo
                                     boxStyle={{ ...styles?.boxStyle, ...styles?.boxStarLeft }}
                                     name="quality_of_work"
                                     quality
@@ -532,7 +534,6 @@ function WorkRateHelper (props) {
                                     control={control}
                                     text="Chất lượng công việc"
                                     error={_.get(errors, 'quality_of_work', '')}
-                                    require={true}
                                 />
                             </Box>
                             <TextFieldDefault 
@@ -544,8 +545,11 @@ function WorkRateHelper (props) {
                                 error={_.get(errors, 'comment', '')}
                                 textDefault={textComment}
                                 handleOnChange={handleOnChange}
+                                isNoLabel
                             />
-                            <Box className={classes.boxMargin} mb={'50px'}>
+                            <Box className={classes.boxMargin} style={{
+                                margin: '8px 0'
+                            }}>
                                 <span className={classes.textFill} 
                                     onClick={(e) => handleFillText(comentDefault.quality[star.quality_of_work]?.coment1, 'comment')}
                                 >
@@ -568,25 +572,23 @@ function WorkRateHelper (props) {
 const styles = {
     boxStyle: {
         width: '100%',
-        marginBottom: 20
     },
     txtStyle: {
-        padding:0,
-        paddingBottom:15,
+        padding: 0,
         float: 'left',
         fontWeight: 'bold',
     },
     boxStarLeft: {
         width: '100%',
-        borderRadius:'5px 0px 0px 5px'
+        borderRadius: '5px 0px 0px 5px'
     },
     boxStarRight: {
-        borderRadius:'0px 5px 5px 0px'
+        borderRadius: '0px 5px 5px 0px'
     },
     textArea: {
         width: '100%',
-        marginTop:20
-        ,marginBottom:20
+        marginTop: 20
+        , marginBottom: 20
     },
 };
 export default compose(

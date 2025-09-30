@@ -134,9 +134,9 @@ export const getColumns = (t, natureOptions) =>
             render: (row) => {
                 const objImpact = showIconImpact(row?.default_impact?.code);
                 return (
-                    <>
+                    <Box style={{ textAlign: 'center' }}>
                         <img src={icons[objImpact?.icon]}></img>
-                    </>
+                    </Box>
                 );
             },
         },
