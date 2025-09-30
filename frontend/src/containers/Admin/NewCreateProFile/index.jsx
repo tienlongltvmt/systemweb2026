@@ -783,7 +783,7 @@ const NewCreateProFileContainer = (props) => {
             // }
 
             if (params.isSaveTemplate) {
-                if (params.name_clone === '') {
+                if (!params.name_clone || params.name_clone.trim() === '') {
                     return toastFail('Chưa nhập tên biểu mẫu');
                 }
             }
