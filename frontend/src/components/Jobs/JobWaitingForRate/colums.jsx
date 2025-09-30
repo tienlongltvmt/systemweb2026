@@ -76,7 +76,7 @@ export const columns =
             title: 'tieu_de',
             key: 'name_request',
             minWidth: 250,
-            isSortable: true,
+            // isSortable: true,
             render: (row) => {
                 const deadlineText = getDeadlineStatus(row?.deadline_date, false);
                 const nameRequest = row?.name_request || '';
@@ -99,7 +99,7 @@ export const columns =
             title: 'phan_loai_thong_tin',
             key: 'default_impact',
             minWidth: 200,
-            isSortable: true,
+            // isSortable: true,
             render: (row) => {
                 const objImpact = showIconImpact(row?.default_impact?.code);
                 return (
@@ -139,7 +139,7 @@ export const columns =
             title: 'deadline',
             key: 'deadline_date',
             minWidth: 150,
-            isSortable: true,
+            // isSortable: true,
             render: (row) => {
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>

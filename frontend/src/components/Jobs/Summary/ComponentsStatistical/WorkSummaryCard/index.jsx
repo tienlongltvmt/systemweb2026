@@ -1,8 +1,11 @@
 import React from 'react';
 import { Box, Typography, Divider, Grid } from '@mui/material';
 import Button from '@newCommon/Button';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from 'react-router';
 
 export default function WorkSummaryCard({ total, statusList = [] }) {
+    let history = useHistory();
     return (
         <Box
             style={{
@@ -33,6 +36,7 @@ export default function WorkSummaryCard({ total, statusList = [] }) {
                     backgroundColor={'#005FAF'}
                     textColor={'#fff'}
                     style={{ fontSize: 16, fontWeight: 500 }}
+                    onClick={() => history.push(PATH_ROUTE.newCreateProfile)}
                 >
                     <p>{'Tạo công việc'}</p>
                 </Button>

@@ -1,13 +1,26 @@
 import React from 'react';
 import { Pie } from '@ant-design/plots';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, Divider } from '@material-ui/core';
 import { useTranslation } from 'react-i18next';
+import { makeStyles } from '@material-ui/styles';
+
+const useStyles = makeStyles(() => ({
+    wrapper: {
+        '& div': {
+            height: '100% !important',
+            maxHeight: 250,
+            minHeight: 250,
+        },
+    },
+}));
 
 const PieChart = props => {
     const { data } = props;
 
     const { t } = useTranslation();
     const sumRecords = data.reduce((sum, d) => sum + d.value, 0);
+
+    const classes = useStyles();
 
     const config = {
         data,
@@ -19,48 +32,23 @@ const PieChart = props => {
             return type === 'in_deadline' ? '#005FAF' : '#FFB8B8';
         },
         label: {
-            type: 'spider',
+            type: 'outer',
             labelHeight: 28,
-            content: '{value}',
+            content: (d) => `${d.value}`,
             style: {
                 fontSize: 14,
-                color: '#151515',
-                fontWeight: 500
+                fill: '#151515',
+                fontWeight: 500,
             },
         },
-        legend: {
-            position: 'bottom',
-            itemSpacing: 40,
-            itemName: {
-                style: {
-                    fontSize: 14,
-                    fill: '#000000',
-                    fontWeight: 400,
-                },
-                formatter: (name) => {
-                    const d =
-                        data.find(x => x.type === name) ||
-                        data.find(x => x.label === name) ||
-                        data.find(x => x.name === name);
-
-                    const value = d ? d.value : 0;
-
-                    if (name === 'in_deadline' || (d && d.type === 'in_deadline')) {
-                        return `Đúng hạn (${value})`;
-                    }
-                    if (name === 'over_deadline' || (d && d.type === 'over_deadline')) {
-                        return `Quá hạn (${value})`;
-                    }
-                    return `${name} (${value})`;
-                },
-            },
-        },
+        legend: false,
         statistic: {
             title: false,
             content: {
                 style: {
                     fontSize: '32px',
-                    fontWeight: 'bold',
+                    fontWeight: 600,
+                    fill: '#000000',
                 },
                 content: sumRecords.toString(),
             },
@@ -70,10 +58,59 @@ const PieChart = props => {
 
     return (
         sumRecords > 0 ?
-            <Pie {...config} /> :
-            <Box height='100%' display='flex' justifyContent='center' alignItems='center'>
-                <Typography>{t('khong_co_du_lieu')}</Typography>
-            </Box>
+            (
+                <>
+                    <Box className={classes.wrapper}>
+                        <Pie {...config} />
+                    </Box>
+
+                    <Box height={50}></Box>
+
+                    {/* Custom Legend */}
+                    <Box display="flex" alignItems="center" justifyContent="center" mt={2}>
+                        {/* Đúng hạn */}
+                        <Box display="flex" alignItems="center" mr={2}>
+                            <Box
+                                style={{
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#005FAF',
+                                    marginRight: 8,
+                                }}
+                            />
+                            <Typography style={{ fontSize: 14, fontWeight: 400, color: '#000' }}>
+                                Đúng hạn ({data.find(d => d.type === 'in_deadline')?.value || 0})
+                            </Typography>
+                        </Box>
+
+                        {/* Divider */}
+                        <Divider orientation="vertical" flexItem style={{ margin: '0 16px' }} />
+
+                        {/* Quá hạn */}
+                        <Box display="flex" alignItems="center" ml={2}>
+                            <Box
+                                style={{
+                                    width: 12,
+                                    height: 12,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#FFB8B8',
+                                    marginRight: 8,
+                                }}
+                            />
+                            <Typography style={{ fontSize: 14, fontWeight: 400, color: '#000' }}>
+                                Quá hạn ({data.find(d => d.type === 'over_deadline')?.value || 0})
+                            </Typography>
+                        </Box>
+                    </Box>
+                </>
+            )
+            :
+            (
+                <Box height='100%' display='flex' justifyContent='center' alignItems='center'>
+                    <Typography>{t('khong_co_du_lieu')}</Typography>
+                </Box>
+            )
     );
 };
 

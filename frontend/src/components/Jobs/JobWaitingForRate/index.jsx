@@ -96,7 +96,8 @@ const JobWaitingForRate = props => {
                     // sort: order ? `${orderBy} ${order}` : 'create_date desc',
                     // sort_by: orderBy || undefined,
                     filter_conditions: {
-                        rated: false
+                        rated: false,
+                        ...filterCondition
                     },
                 }
             },
@@ -138,29 +139,30 @@ const JobWaitingForRate = props => {
             setTypeDialog('personal_reviews');
         }
         if (data?.buttons[0].key == 'department_reviews') {
-            const payloadDepartments = {
-                data: {
-                    login: userInfo.login,
-                    id: request_id
-                },
-                key: 'request.request',
-                method: 'action_open_department_rating',
-            };
-            commonApi(payloadDepartments).then(res => {
-                if (res?.data?.result?.RESULT === 'SUCCESS') {
-                    setVisibleDialog(true);
-                    setDepartmentDetails(res?.data?.result.DATA.DATA.departments);
-                }
-
-            });
+            // const payloadDepartments = {
+            //     data: {
+            //         login: userInfo.login,
+            //         id: data?.id
+            //     },
+            //     key: 'request.request',
+            //     method: 'action_open_department_rating',
+            // };
+            // commonApi(payloadDepartments).then(res => {
+            //     if (res?.data?.result?.RESULT === 'SUCCESS') {
+            //         setVisibleDialog(true);
+            //         setDepartmentDetails(res?.data?.result.DATA.DATA.departments);
+            //     }
+            //
+            // });
+            setVisibleDialog(true);
             setTypeDialog('department_reviews');
         }
     };
 
-    const closeDialog = () => {
+    const closeDialog = (action) => {
         setVisibleDialog(false);
         setTypeDialog('key');
-        handSearch();
+        if(action && action === 'save') handSearch();
     };
     /////////////////////////////////////////////////////////////////////
     useEffect(() => {

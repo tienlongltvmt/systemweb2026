@@ -312,7 +312,7 @@ const FilterJobWaitingForRate = props => {
                 appendStyle={popoverWidth ? { width: `${popoverWidth}px` } : undefined}
             >
                 <Grid container spacing={2} style={{ marginBottom: 12 }}>
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                    <Grid item xs={12} sm={12} md={6} lg={4}>
                         <SelectFieldSearch
                             name='implement'
                             error=''
@@ -327,7 +327,7 @@ const FilterJobWaitingForRate = props => {
                         />
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={4}>
+                    <Grid item xs={12} sm={12} md={6} lg={4}>
                         <Box>
                             <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12}}>{'Deadline'}</Typography>
                             <RangeDateCustomize
@@ -338,7 +338,7 @@ const FilterJobWaitingForRate = props => {
                         </Box>
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={4}></Grid>
+                    <Grid item xs={12} sm={12} md={6} lg={4}></Grid>
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>

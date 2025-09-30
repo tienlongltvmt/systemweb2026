@@ -8,27 +8,30 @@ export default makeStyles((theme) => ({
     reAssignment: {
         width: 600
     },
-    boxMargin: {
-        marginTop: 14,
+    boxMarginAttitude: {
+        '& .MuiRating-root label.MuiRating-label': {
+            width: '20%'
+        }
     },
     textFill: {
-        padding: '4px 6px',
-        backgroundColor: '#E7E7E7',
+        padding: '6px 12px',
+        backgroundColor: '#E0E0E0',
         cursor: 'pointer',
-        color: '#000000',
+        color: '#3B4B5F',
         marginRight: 8,
-        borderRadius: 5
+        borderRadius: 8
     },
     textAccountName:{
-        fontWeight: "bold",
-        color:"#292D32",
-        fontSize: "18px",
-        lineHeight:" 20px"
+        fontWeight: '500',
+        color: colors.systemBlack,
+        fontSize: '16px',
+        lineHeight:'150%',
+        marginBottom: 8
     },
     textAccountIcon:{
-        color:'#888888',
-        fontSize:'12px',
-        fontWeight: 'bold',
+        color:colors.brandMainC900,
+        fontSize:'14px',
+        fontWeight: '400',
     },
     boxProfile:{
         display:'flex',

@@ -150,12 +150,12 @@ const DepartmentJob = (props) => {
 
         return [
             {
-                type: 'in_deadline',
-                value: totalInDeadline,
-            },
-            {
                 type: 'over_deadline',
                 value: totalOverDeadline,
+            },
+            {
+                type: 'in_deadline',
+                value: totalInDeadline,
             },
         ];
     }, [dashboard]);
@@ -501,7 +501,7 @@ const DepartmentJob = (props) => {
                     <Box className={classes.gridItem}>
                         <Box display="flex" justifyContent="center" flexDirection='column'>
                             <Typography style={{ fontWeight: 600, fontSize: 18, color: '#000000', textAlign: 'center' }}>
-                                {'Công việc đã hoàn thành'}
+                                {'Công việc theo thời hạn'}
                             </Typography>
 
                             <Box height={50}></Box>

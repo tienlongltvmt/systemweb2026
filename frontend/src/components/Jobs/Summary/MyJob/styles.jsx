@@ -11,11 +11,7 @@ export default makeStyles((theme) => ({
         paddingLeft: 24,
     },
     PieChart: {
-        '& div': {
-            height: '100%',
-            maxHeight: 220,
-            minHeight: 220,
-        },
+
     },
     '@media (max-width:750px)': {
         boxScore: {
