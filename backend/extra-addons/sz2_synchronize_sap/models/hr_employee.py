@@ -11,7 +11,7 @@ class HrPosition(models.Model):
     _description = 'Chức danh công việc'
     # hr.job: Vị trí công việc
 
-    sap_id = fields.Integer(string="ID chức danh trên SAP")
+    code = fields.Char('Mã')
     name = fields.Char('Tên')
     active = fields.Boolean('Active', default=True)
 

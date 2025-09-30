@@ -5,7 +5,7 @@
         <field name="model">hr.position</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="sap_id"/>
+                <field name="code"/>
                 <field name="name"/>
             </tree>
         </field>
