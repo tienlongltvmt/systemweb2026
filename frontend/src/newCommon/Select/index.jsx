@@ -27,6 +27,7 @@ const Select = ({
     requireSignal,
     label,
     menuPlacement,
+    selectStyles = {},
     // ...rest
     ...rest
 }) => {
@@ -71,7 +72,7 @@ const Select = ({
     };
 
     // Create a style object for the ReactSelect component
-    const selectStyle = {
+    const defaultStyles  = {
         control: (provided, state) => ({
             ...provided,
             minHeight: height ? `${height}px` : '36px',
@@ -123,7 +124,10 @@ const Select = ({
                 noOptionsMessage={() => isLoading ? 'Đang tìm kiếm...' : 'Không tìm thấy kết quả'}
                 name={finalName}
                 ref={finalRef}
-                styles={selectStyle}
+                styles={{
+                    ...defaultStyles,
+                    ...selectStyles,
+                }}
                 {...rest}
             />
             

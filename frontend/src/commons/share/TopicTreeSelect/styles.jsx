@@ -155,6 +155,7 @@ export default makeStyles((theme) => ({
     treeItem: {
         padding: '2px 2px 2px 0',
         borderRadius: 5,
+        listStyle: 'disc',
     },
     itemDisable: {
         cursor: 'unset',
