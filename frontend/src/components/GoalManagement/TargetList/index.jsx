@@ -142,7 +142,7 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton), []);
+    const cols = React.useMemo(() => columns(clickDeleteButton, targetList), [targetList]);
 
     useEffect(() => {
         handleSearch();
@@ -166,15 +166,23 @@ export default function TargetList() {
         return data.find((item) => item.id === id)?.state || null;
     };
 
-    const getRootElement = (data, id) => {
-        return data.find((item) => item.id === id) || null;
-    };
+    function findParentId(tree, childId) {
+        for (const parent of tree) {
+            if (Array.isArray(parent.children)) {
+            const found = parent.children.find(child => child.id === childId);
+            if (found) {
+                return parent;
+            }
+            }
+        }
+        return null;
+    }
 
     const handleTargetSubmenu = (item) => {
         if (targetList?.length <= 0) return;
         const nodeRootId = findParentIdByChildId(targetList, item?.id);
-        const version = getRootElement(targetList, item?.id)?.version;
-        const year = getRootElement(targetList, item?.id)?.year;
+        const version = findParentId(targetList, item?.id)?.version;
+        const year = findParentId(targetList, item?.id)?.year;
 
         history.push({
             pathname: PATH_ROUTE.createTarget,
@@ -217,27 +225,6 @@ export default function TargetList() {
         dispatch(createObjective({ params, callback }));
     };
 
-    const handExportExcell = () => {
-        if (selected?.length <= 0) return;
-
-        for (const element of selected) {
-            const el = getRootElement(targetList, element);
-            const fileName = `MucTieuCongViec_${el?.department_id?.code}_${el.year}`;
-            const params = {
-                login: userInfo.login,
-                id: element,
-            };
-            try {
-                dispatch(exportExcelTarget({ params, fileName }));
-            } catch (error) {
-                console.error('Lỗi khi tải file ', error);
-            }
-        }
-        setSelected([]);
-    };
-
-    const handImportExcel = () => {};
-
     const handleClickRow = (id) => {
         const params = {
             login: userInfo.login,
@@ -273,6 +260,8 @@ export default function TargetList() {
         dispatch(deleteTargetAction({ params, callback }));
     };
 
+    
+
     return (
         <MainLayout showFooter={true} footerRef={footerRef}>
             <LoadingHelper openDialog={loading || isLoadingClone || isLoadingDetail} />
@@ -285,14 +274,12 @@ export default function TargetList() {
             <ActionTargetList
                 title='Danh sách mục tiêu'
                 handAddNew={setOpenNewTargetModal}
-                handExportExcell={handExportExcell}
-                handImportExcel={handImportExcel}
             />
 
             <CustomizedGroupTable
                 defaultCollapse
                 handleClickRow={handleClickRow}
-                isHasCheckbox={true}
+                // isHasCheckbox={true}
                 selected={selected}
                 setSelected={setSelected}
                 columns={cols}

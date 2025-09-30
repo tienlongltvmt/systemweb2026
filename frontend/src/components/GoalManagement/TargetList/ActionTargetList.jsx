@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Grid, Typography } from '@material-ui/core';
 import icons from '@assets/icon';
-
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 
 export default function ActionTargetList(props) {
-    const  { title, handAddNew, handExportExcell, handImportExcel } = props
+    const  { title, handAddNew,  } = props
     return (
         <Box className="header-action">
             <h2 className='block-title'>{title}</h2>
 
             <Box className='action-ctrl'>
-                <ButtonIconText
+                {/* <ButtonIconText
                     onClick={handExportExcell}
                     iconSvg={icons.iconFileXcel}
                     style={{
@@ -30,9 +29,9 @@ export default function ActionTargetList(props) {
                         marginLeft: '8px'
                     }}
                     title='Xuất excel'
-                />
+                /> */}
 
-                <ButtonIconText
+                {/* <ButtonIconText
                     onClick={handImportExcel}
                     iconSvg={icons.iconUploadMinimalistic}
                     style={{
@@ -51,7 +50,7 @@ export default function ActionTargetList(props) {
                         marginLeft: '8px'
                     }}
                     title='Import'
-                />
+                /> */}
 
                 <ButtonContainer
                     onClick={handAddNew}

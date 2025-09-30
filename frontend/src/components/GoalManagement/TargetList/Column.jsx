@@ -4,14 +4,14 @@ import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
+import { exportExcelTarget, getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton) => [
+export const columns = (clickDeleteButton, targetList) => [
     {
         id: 1,
         title: '',
@@ -63,6 +63,21 @@ export const columns = (clickDeleteButton) => [
                 clickDeleteButton(event.id);
             };
 
+             const getRootElement = (data, id) => {
+                return data.find((item) => item.id === id) || null;
+            };
+
+            const handleExportExcel = (event) => {
+                const el = getRootElement(targetList, event.id);
+                
+                const fileName = `MucTieuCongViec_${el?.department_id?.code}_${el?.year}`;
+                const params = {
+                    login: userInfo.login,
+                    id: event.id,
+                };
+                dispatch(exportExcelTarget({ params, fileName }));
+            };
+
             const isDisabled = row.state === 'draft' ? false : true;
 
             return (
@@ -86,6 +101,12 @@ export const columns = (clickDeleteButton) => [
                             iconSvg={icons?.iconDuplicate}
                             titleTooltip='Sao chép'
                             onClick={() => handleCloneTarget(row)}
+                        />
+
+                        <ButtonIcon
+                            iconSvg={icons?.ExportExcelV2}
+                            titleTooltip='Xuất Excel'
+                            onClick={() => handleExportExcel(row)}
                         />
                     </Box>
                 </>
@@ -111,15 +132,6 @@ export const columns = (clickDeleteButton) => [
         },
     },
 
-    // {
-    //     id: 3,
-    //     title: 'Tên version',
-    //     key: 'name_version',
-    //     minWidth: 193,
-    //     align: 'center',
-    //     isSortable: false,
-    // },
-
     {
         id: 3,
         title: 'Trạng thái',
@@ -128,13 +140,7 @@ export const columns = (clickDeleteButton) => [
         align: 'center',
         isSortable: false,
         render: (row) => {
-            const codeStatusToNum = {
-                draft: '0',
-                pending: '1',
-                active: '2',
-                expire: '3',
-            };
-            return <BoxStatus status={codeStatusToNum[row?.state]} />;
+            return <BoxStatus status={row?.state} />;
         },
     },
 
