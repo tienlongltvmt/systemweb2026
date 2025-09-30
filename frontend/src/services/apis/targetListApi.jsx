@@ -17,6 +17,7 @@ import {
     API_GET_CLONE_TARGET,
     API_EXPORT_EXCEL_TARGET,
     API_SEARCH_TARGET_YEAR,
+    API_CREATE_REQUEST_TARGET,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -90,4 +91,9 @@ export const exportExcelApi = (data) => {
 //API_SEARCH_TARGET_YEAR
 export const searchTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_SEARCH_TARGET_YEAR, data);
+};
+
+//API_SEARCH_TARGET_YEAR
+export const craeteRequestTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_REQUEST_TARGET, data);
 };

@@ -107,10 +107,6 @@ export default function NewAdditionList(props) {
     };
 
     const [selectedMonths, setSelectedMonths] = useState({});
-
-    console.log('selectedMonths, ', selectedMonths);
-    console.log('cloneData, ', cloneData);
-
     const [selectAll, setSelectAll] = useState(
         Object.values(selectedMonths).every((value) => value === true)
     );
