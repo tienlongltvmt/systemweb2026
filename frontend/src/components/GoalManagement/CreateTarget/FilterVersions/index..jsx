@@ -23,7 +23,6 @@ export default function FilterVersions(props) {
     const cloneData = useSelector((state) => state?.targetList?.cloneData);
     const [localCloneData, setLocalCloneData] = useState(null);
 
-    // Khi cloneData có giá trị => lưu vào localCloneData
     useEffect(() => {
         if (cloneData || detailData || targetObjectCaseAdd || dataTargetSubmenu) {
             if (componentType === COMPONENT_TYPE.COPPY) {
@@ -54,7 +53,7 @@ export default function FilterVersions(props) {
                 <Box display={'flex'} flexDirection={'column'} style={{ gap: 2 }}>
                     <Typography style={{ color: '#151515' }}>Version sao chép</Typography>
                     <Typography style={{ color: '#151515', fontSize: 16, fontWeight: 500 }}>
-                        {localCloneData?.old_version_id?.version || ''}
+                        {componentType === COMPONENT_TYPE.COPPY ? localCloneData?.old_version_id?.version : ''}
                     </Typography>
                 </Box>
 
