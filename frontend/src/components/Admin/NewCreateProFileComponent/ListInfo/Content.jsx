@@ -78,8 +78,8 @@ const Content = (props) => {
                                 error={_.get(errors, 'request_text_validate', '')}
                                 defaultValue={
                                     typePage === 'schedule'
-                                        ? dataDetail?.description
-                                        : processWork?.request_text || getValues('request_text')
+                                        ? dataDetail?.description || ''
+                                        : processWork?.request_text || getValues('request_text') || ''
                                 }
                                 disabled={id}
                                 maxLength={35000}
