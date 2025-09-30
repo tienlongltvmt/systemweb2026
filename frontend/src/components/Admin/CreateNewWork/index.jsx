@@ -1426,6 +1426,7 @@ const NewWorkComponent = (props) => {
                                 fileUpload={fileUpload}
                                 handleChangeFile={props.handleChangeFile}
                                 createSuccess={createSuccess}
+                                handleOnChangeText={handleOnChangeText}
                             />
                             {/* </CollapseTaskComponent> */}
                         </div>

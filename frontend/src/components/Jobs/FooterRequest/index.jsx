@@ -55,6 +55,12 @@ const FooterRequest = (props) => {
               control={control}
               name="name_clone"
               maxLength={50}
+              stylePlaceholder={{
+                color: 'black',
+                fontStyle: 'italic',
+                fontSize: '14px',
+                opacity: 1,
+              }}
             />
           </Box>
         )}

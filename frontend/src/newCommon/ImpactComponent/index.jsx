@@ -16,7 +16,7 @@ const ImpactComponent = ({ type, password = '', isShowPasswordArea = false }) =>
 
     const listImpactStyle = {
         1: {
-            color: '#005FAF',
+            color: '#151515',
         },
         2: {
             color: '#EE6300',

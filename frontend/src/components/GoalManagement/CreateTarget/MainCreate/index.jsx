@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
 import { getUserInfoAruze } from '@commons/storage';
 import {
+    createRequestTarget,
     deleteTargetAction,
     getChildTargetAction,
     getTargetMonthFalse,
@@ -57,7 +58,8 @@ export default function MainCreate(props) {
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
-
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
+   
     // Ref để đo chiều cao zone-bottom thực tế
     const zoneBottomRef = useRef(null);
 
@@ -147,7 +149,23 @@ export default function MainCreate(props) {
         }
     };
 
-    const handSave = () => {};
+    const handSave = () => {
+        const targetId = componentType === COMPONENT_TYPE.CREATE ? targetObjectCaseAdd?.id : componentType === COMPONENT_TYPE.COPPY
+            ? cloneData?.id
+            : detailData?.id;
+
+        const params = {
+            login: userInfo.login,
+            id: targetId,
+        };
+
+        const callback = (data) => {
+             history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
+        };
+        console.log('handSave');
+        
+        dispatch(createRequestTarget({ params, callback }));
+    };
 
     const handleClose = () => {
         history.push({

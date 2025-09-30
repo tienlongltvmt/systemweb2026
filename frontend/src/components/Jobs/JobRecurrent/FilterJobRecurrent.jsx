@@ -226,12 +226,12 @@ const { t } = useTranslation();
 
 const activeFiltersTotal = useMemo(() => {
     let total = 0;
-    if (String(contentSearch).trim()) total += 1;
-    if (workType) total += 1;
-    if (criticalLevel) total += 1;
+    // if (String(contentSearch).trim()) total += 1;
+    // if (workType) total += 1;
+    // if (criticalLevel) total += 1;
     if (Array.isArray(createDate) && createDate.length === 2 && createDate[0] && createDate[1]) total += 1;
     if (Array.isArray(effectiveDate) && effectiveDate.length === 2 && effectiveDate[0] && effectiveDate[1]) total += 1;
-    if (Array.isArray(departmentImplement) && departmentImplement.length > 0) total += 1;
+    // if (Array.isArray(departmentImplement) && departmentImplement.length > 0) total += 1;
     if (Array.isArray(implement) && implement.length > 0) total += 1;
     if (Array.isArray(createUser) ? createUser.length > 0 : !!createUser) total += 1;
     return total;
@@ -451,10 +451,14 @@ const handleSearchWorkType = async ({inputValue}) => {
           </Box>
 
           <Box display="flex" alignItems="start" justifyContent="center" style={{ marginTop: "28px", gap: "16px" }}>
-            <Button size="small" variant="outline" width={105} onClick={handleReset}>
+            <Button size="small" variant="outline" width={105} onClick={handleReset}
+                    disabled={activeFiltersTotal === 0}
+            >
               <p className={classes.textSearchButton}>Làm mới</p>
             </Button>
-            <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleSubmit(onSubmit)}>
+            <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleClose}
+                    disabled={activeFiltersTotal === 0}
+            >
               <p className={classes.textSearchButton}>Áp dụng</p>
             </Button>
           </Box>
