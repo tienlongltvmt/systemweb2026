@@ -27,9 +27,11 @@ function PageComponent(props) {
         heightPageContent,
         heightPage,
         paddingLeftRight,
-        //
+        noPaddingBottom,
         noScroll,
-        classContent
+        classContent,
+        showFooterSystem = true,
+        tabsHeight = 0,
     } = props;
     const heightPageDefault = 'calc(100vh - 100px)';
     const mt = defaultMarginTop ? '100px' : '0px';
@@ -46,11 +48,11 @@ function PageComponent(props) {
     if (showFilter) filterHeight = filterRef?.current?.offsetHeight || 0;
     if (showSearchCondition) searchHeight = searchRef?.current?.offsetHeight || 0;
     if (showGroupButtonAction) actionHeight = actionRef?.current?.offsetHeight || 0;
-    const totalComponentHeight = headerHeight + filterHeight + searchHeight + actionHeight;
+    const totalComponentHeight = headerHeight + filterHeight + searchHeight + actionHeight + tabsHeight;
     const heightPageContentCal = 'calc(100vh - 155px ' + `- ${totalComponentHeight}px) `;
 
     return (
-        <Paper elevation={0} className={classes.root}>
+        <Paper elevation={0} className={clsx(classes.root, 'root-page-custom')}>
             <form
                 autoComplete="off"
                 role="presentation"
@@ -75,7 +77,7 @@ function PageComponent(props) {
                     <>
                         <Box
                             height={heightPage || heightPageDefault}
-                            className={classes.containerPage}
+                            className={clsx(classes.containerPage, 'container-page-custom')}
                             mt={mt}
                             sx={{
                                 marginTop: defaultMarginTop ? '100px' : 0,
@@ -119,7 +121,7 @@ function PageComponent(props) {
                                     ref={actionRef}
                                     px={paddingLeftRight ? 0 : 3}
                                     pt={2}
-                                    pb={2}
+                                    pb={noPaddingBottom ? 0 : 2}
                                 >
                                     {groupButtonAction}
                                 </Box>
@@ -138,7 +140,7 @@ function PageComponent(props) {
                             </Box>
                             {showFooter && (
                                 <Box
-                                    className={classes.paging}
+                                    className={clsx(classes.paging, 'paging-page-custom')}
                                     px={paddingLeftRight ? 0 : 3}
                                     style={{ marginBottom: !defaultMarginTop ? '47px' : '' }}
                                 >
@@ -148,9 +150,11 @@ function PageComponent(props) {
                             
                         </Box>
 
-                        <div className={classes.footerComponentPage}>
-                            <Footer />
-                        </div>
+                        {showFooterSystem && (
+                            <div className={classes.footerComponentPage}>
+                                <Footer />
+                            </div>
+                        )}
                     </>
                 )}
             </form>

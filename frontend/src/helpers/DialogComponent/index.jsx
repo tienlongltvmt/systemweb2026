@@ -51,7 +51,7 @@ function DialogComponent(props) {
         reset, dialogTitle, children, isDialogSize,actionExit, closeDialog,actionOnlySave,onClickAdd,
         onClickLeft,bottomLeftTitle,bottomRightTitle, componentChild, noDialogHeader,getStatisticalDetail,onClickRight,
         isDisableSubmit, isDraggable, actionWithoutSubmit,handleRating,styleButtonLeft,styleButtonRight,styleReRating,
-        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating, maxWidth
+        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating, maxWidth, hideOverFlowY,
     } = props;
     
     const handleCloseDialog = () => {
@@ -75,6 +75,11 @@ function DialogComponent(props) {
                 '& .MuiPaper-root': {
                     maxWidth: maxWidth ? maxWidth : ''
                 }
+            }}
+            PaperProps={{
+                style: {
+                    overflow: hideOverFlowY ? 'hidden' : 'auto',
+                },
             }}
         >
             {
