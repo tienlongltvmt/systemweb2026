@@ -303,7 +303,7 @@ const OtherInformation = ({
                 partner_department_id: data?.id,
             },
         });
-        setValue('phong_ban_chu_tri', data.id);
+        setValue('phong_ban_chu_tri', data?.id || null);
         setValue('nguoi_chu_tri', null);
     };
 

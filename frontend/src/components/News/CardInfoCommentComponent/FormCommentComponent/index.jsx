@@ -219,7 +219,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
             <div className='div-chat' onClick={handleClickDiv}>
                 <input
                     className='root-chat'
-                    maxlength="250"
+                    maxlength="255"
                     id={`timeline-${idFocus}`}
                     ref={inputRef}
                     contentEditable={true}
