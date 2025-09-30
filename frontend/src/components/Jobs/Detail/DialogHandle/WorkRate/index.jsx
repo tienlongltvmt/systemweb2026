@@ -102,13 +102,13 @@ function WorkRateHelper(props) {
     }
   };
 
-  useEffect(() => {
-    if (listDepartment?.departments && Array.isArray(listDepartment?.departments) && listDepartment?.departments?.length > 0) {
-      const item = listDepartment?.departments?.filter(i => i?.active === true)?.map(i => i.name);
-      const dataSet = item?.length === 1 ? item : item.slice(0, 1);
-      setDepartment(dataSet);
-    }
-  }, [dataDetailRate]);
+  // useEffect(() => {
+  //   if (listDepartment?.departments && Array.isArray(listDepartment?.departments) && listDepartment?.departments?.length > 0) {
+  //     const item = listDepartment?.departments?.filter(i => i?.active === true)?.map(i => i.name);
+  //     const dataSet = item?.length === 1 ? item : item.slice(0, 1);
+  //     setDepartment(dataSet);
+  //   }
+  // }, [dataDetailRate]);
 
   useEffect(() => {
     handleSetProgessRating();
@@ -450,17 +450,23 @@ function WorkRateHelper(props) {
                     {typeDialog == 'department_reviews' ? (
                       <FormControl sx={{ width: '100%', height: 40 }}>
                         <Select
-                          defaultValue={department?.length > 0 ? department[0] : []}
+                          // defaultValue={department?.length > 0 ? department[0] : []}
                           style={{ height: 40 }}
                           className={classes.selectMulti}
-                          // multiple
                           value={department}
                           name={'request_deparment'}
-                          renderValue={(selected) => selected}
                           control={control}
                           MenuProps={MenuProps}
                           onChange={(event) => handleChange(event)}
+                          displayEmpty
+                          renderValue={(selected) => {
+                            if (!selected?.length > 0) {
+                              return <em style={{ color: '#999' }}>Chọn phòng ban</em>; 
+                            }
+                            return selected;
+                          }}
                         >
+                          
                           {Array.isArray(convertDepartmentList) &&
                             convertDepartmentList?.length > 0 &&
                             convertDepartmentList.map((item) => {
