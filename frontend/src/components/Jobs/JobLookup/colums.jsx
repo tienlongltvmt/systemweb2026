@@ -11,6 +11,7 @@ import { useHistory } from 'react-router';
 import { icons } from '@assets/index';
 import PrioritizedComponent from '../../../commons/PrioritzedComponent';
 import TruncatedTooltipText from './TruncatedTooltipText';
+import ImpactComponent from '@newCommon/ImpactComponent';
 
 export const getColumns = (t, natureOptions) =>
     [
@@ -132,10 +133,11 @@ export const getColumns = (t, natureOptions) =>
             minWidth: 200,
             isSortable: true,
             render: (row) => {
-                const objImpact = showIconImpact(row?.default_impact?.code);
+                const { default_impact = {} } = row;
+                const impact_id = default_impact?.code || default_impact;
                 return (
-                    <Box style={{ textAlign: 'center' }}>
-                        <img src={icons[objImpact?.icon]}></img>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <ImpactComponent type={impact_id} isShowPasswordArea={false} />
                     </Box>
                 );
             },
