@@ -860,6 +860,7 @@ const Footer = (props) => {
                 </Box>
                 <ButtonContainer
                     title={t('luu')}
+                    disabled={!nameTemplate?.trim()}
                     style={{ backgroundColor: '#D8D8D8', width: 56, minWidth: 56, height: 36, flex: '0 0 auto' }}
                     onClick={handleCreateNewTeamplate}
                 />
