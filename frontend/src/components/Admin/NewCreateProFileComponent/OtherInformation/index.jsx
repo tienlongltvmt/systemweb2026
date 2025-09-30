@@ -303,7 +303,7 @@ const OtherInformation = ({
                 partner_department_id: data?.id,
             },
         });
-        setValue('phong_ban_chu_tri', data.id);
+        setValue('phong_ban_chu_tri', data?.id || null);
         setValue('nguoi_chu_tri', null);
     };
 
@@ -347,8 +347,7 @@ const OtherInformation = ({
                                 handleChange={handleClickPartnerDepartment}
                                 control={control}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                isSearching={isSearching}
-                                dataOption={isSearching ? [] : listConvertDataSearchDepartment}
+                                dataOption={listConvertDataSearchDepartment}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
                                 name='phong_ban_chu_tri'

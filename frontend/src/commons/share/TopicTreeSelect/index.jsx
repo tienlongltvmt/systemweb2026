@@ -292,12 +292,12 @@ const TopicTreeSelect = (props) => {
                     aria-label='file system navigator'
                     defaultCollapseIcon={<ExpandMore />}
                     defaultExpandIcon={<ChevronRight />}
-                    sx={{ height: 240, maxWidth: 400, overflowY: 'auto' }}
+                    sx={{ height: 240, maxWidth: 500, overflowY: 'auto' }}
                     onNodeSelect={handleSelect}
                     selected={selected}
                     ref={refTree}
                 >
-                    <Box style={{ maxHeight: 240, overflow: 'auto' }} onScroll={onScroll}>
+                    <Box style={{ maxHeight: 240, overflow: 'auto', padding: 10 }} onScroll={onScroll}>
                         {data &&
                             data.length > 0 &&
                             !isLoading &&
