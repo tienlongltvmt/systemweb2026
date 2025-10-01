@@ -445,7 +445,7 @@ class RequestSchedule(models.Model):
                         LEFT JOIN information_pin_record ipr
                         ON rs.id = ipr.pin_record_id AND ipr.user_id = %s AND ipr.res_model = 'request.schedule'
                         WHERE {where_clause.replace('request_schedule', 'rs')}
-                        ORDER BY ipr.id, {qualified_order_statement.replace('request_schedule', 'rs')}
+                        ORDER BY {qualified_order_statement.replace('request_schedule', 'rs')}
                         LIMIT %s
                         OFFSET %s
                         '''
