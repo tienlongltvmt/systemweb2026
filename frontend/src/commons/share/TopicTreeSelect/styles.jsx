@@ -61,11 +61,29 @@ export default makeStyles((theme) => ({
         border: '1px solid #CCCCCC',
         borderRadius: 10,
         zIndex: 999,
+        marginTop: 8,
+        '& .MuiTreeItem-content': {
+            display: 'flex',
+            flexDirection: 'row-reverse',
+            alignItems: 'center',
+        },
         '& .MuiTreeItem-label': {
+            flex: 1,
+            textAlign: 'left',
             paddingTop: 10,
         },
         '& .MuiTreeItem-iconContainer': {
             width: 10,
+            marginLeft: 8,
+        },
+        '& .Mui-selected > .MuiTreeItem-content': {
+          backgroundColor: 'rgba(74, 144, 226, 0.08)',
+        },
+        '& .Mui-selected > .MuiTreeItem-content > .MuiTreeItem-label': {
+          backgroundColor: 'unset',
+        },
+        '& .Mui-selected > .MuiTreeItem-content > .MuiTreeItem-label:hover': {
+          backgroundColor: 'unset',
         },
     },
     nodata: {
@@ -137,6 +155,7 @@ export default makeStyles((theme) => ({
     treeItem: {
         padding: '2px 2px 2px 0',
         borderRadius: 5,
+        listStyle: 'disc',
     },
     itemDisable: {
         cursor: 'unset',

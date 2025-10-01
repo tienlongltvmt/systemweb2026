@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Box, Button, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -26,7 +26,10 @@ export default function Header(props) {
 
     useEffect(() => {
         if (detailData) {
-            setValue('planning', convertMonthYearToDate(detailData?.month, detailData?.year));
+            setValue(
+                'planning',
+                convertMonthYearToDate(Number(detailData?.month), Number(detailData?.year))
+            );
             setValue('oldVersion', detailData?.version);
             setValue(
                 'cloneVersion',

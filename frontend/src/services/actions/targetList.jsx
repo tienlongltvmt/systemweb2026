@@ -332,3 +332,11 @@ export const exportExcelTargetFalse = (error) => ({
         error,
     },
 });
+
+// create request
+export const createRequestTarget = (params) => ({
+    type: targetListTypes.CREATE_REQUEST_TARGET,
+    payload: {
+        params,
+    },
+});

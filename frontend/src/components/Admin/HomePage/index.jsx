@@ -750,7 +750,7 @@ const ProfileComponent = (props) => {
                     </div>
                 </div>
             </div>
-            {showQr && <QrCode onClose={() => setShowQr(false)} />}
+            {/* {showQr && <QrCode onClose={() => setShowQr(false)} />} */}
 
             {showBirthdayPopup && (
                 <div

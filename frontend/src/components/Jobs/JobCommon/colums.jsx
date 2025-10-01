@@ -1,24 +1,47 @@
-import { getUserInfoAruze } from '@commons/storage';
-import { renderIconLevel, showTypeWork } from '@commons/utils';
+import { getDeadlineStatus, showIconImpact, showTypeWork } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
-import TableCellComponent from '@helpers/TableCellComponent';
 import TableCellIcon from '@helpers/TableCellIcon';
-import TableCellIconNew from '@helpers/TableCellIconNew';
 import { Box, Typography } from '@material-ui/core';
-import { cloneWork } from "@services/actions/work";
-import React from "react";
+import { cloneWork } from '@services/actions/work';
+import React from 'react';
 import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router';
 import { icons } from '@assets/index';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
-
+import * as _ from 'lodash';
+import TruncatedTooltipText from '@components/Jobs/JobLookup/TruncatedTooltipText';
 
 export const columns =
     [
         {
-            id: 20,
+            id: 1,
+            title: '',
+            key: 'copy',
+            minWidth: 70,
+            isClickRow:false,
+            render: (row) => {
+                let history = useHistory();
+                const dispatch = useDispatch();
+                const handleCloneWork =(event)=>{
+                    const request_id = event?.id;
+                    dispatch(cloneWork({request_id}));
+                    const type = _.get(event, 'type', '');
+                    const {code = type} = type;
+                    code === 'task' && history.push({pathname:PATH_ROUTE.createBusiness,state:{id:request_id}});
+                    code === 'cms' && history.push({pathname:PATH_ROUTE.newCreateProfile,state:{id:request_id}});
+                    code === 'service_desk' && history.push(PATH_ROUTE.createServices);
+                };
+                return (
+                    <>
+                        <ButtonIcon iconSvg={icons?.iconDuplicate} titleTooltip="Sao chép" onClick={() => handleCloneWork(row)} />
+                    </>
+                );
+            },
+        },
+        {
+            id: 2,
             title: 'uu_tien',
             key: 'is_priority',
             isClickRow:false,
@@ -30,7 +53,7 @@ export const columns =
             },
         },
         {
-            id: 2,
+            id: 3,
             title: 'loai',
             key: 'type',
             minWidth: 70,
@@ -46,51 +69,76 @@ export const columns =
             },
         },
         {
-            id: 3,
-            title: 'ma_cong_viec',
+            id: 4,
+            title: 'ma_ho_so_cong_viec',
             key: 'name',
+            minWidth: 200,
+            isSortable: true,
+            render: (row) => {
+                return <Box style={{ color: '#005FAF', fontSize: 14, fontWeight: 500 }}>
+                    {row?.name ? row.name : ''}
+                </Box>;
+            },
+        },
+        {
+            id: 5,
+            title: 'tieu_de',
+            key: 'name_request',
+            minWidth: 250,
+            isSortable: true,
+            render: (row) => {
+                const deadlineText = getDeadlineStatus(row?.deadline_date, false);
+                const nameRequest = row?.name_request || '';
+                const fullText = `${deadlineText}${nameRequest}`;
+
+                return (
+                    <TruncatedTooltipText fullText={fullText} maxLine={3}>
+                        <Typography component="span" style={{ color: '#EE0000' }}>
+                            {deadlineText}
+                        </Typography>
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {nameRequest}
+                        </Typography>
+                    </TruncatedTooltipText>
+                );
+            },
+        },
+        {
+            id: 6,
+            title: 'phan_loai_thong_tin',
+            key: 'default_impact',
+            minWidth: 200,
+            isSortable: true,
+            render: (row) => {
+                const objImpact = showIconImpact(row?.default_impact?.code);
+                return (
+                    <>
+                        <img src={icons[objImpact?.icon]}></img>
+                    </>
+                );
+            },
+        },
+        {
+            id: 7,
+            title: 'deadline',
+            key: 'deadline_date',
             minWidth: 150,
+            isSortable: true,
             render: (row) => {
                 return (
-                    <Box style={{ cursor: 'pointer' }}>
-                        {row?.name ? row.name : ''}
+                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
+                        {row?.deadline_date ? convertDateStringToLocal(row?.deadline_date) : ''}
                     </Box>
                 );
             },
         },
         {
-            id: 4,
-            title: 'ten_cong_viec',
-            key: 'name_request',
-            minWidth: 150,
-        },
-        {
-            id: 5,
-            title: 'bo_phan',
-            key: 'assign_department',
-            minWidth: 250,
-            type: 'object'
-        },
-        // {
-        //     id: 6,
-        //     title: 'Tính chất',
-        //     key: 'project_id',
-        //     minWidth: 150,
-        //     render: (row) => {
-        //         return (
-        //             <>
-        //                 {'Giao việc'}
-        //             </>
-        //         );
-        //     },
-        // },
-        {
-            id: 7,
+            id: 8,
             title: 'trang_thai',
             key: 'state',
-            minWidth: 125,
+            minWidth: 230,
+            isSortable: true,
             render: (row) => {
-                const userInfo = getUserInfoAruze();
                 return (
                     <>
                         <img src={icons[row?.state?.code]}></img>
@@ -99,107 +147,59 @@ export const columns =
             },
         },
         {
-            id: 8,
-            title: 'thoi_gian_tao',
-            key: 'create_date',
-            minWidth: 150,
-            render: (row) => {
-                return <Typography style={{fontSize: 14}}>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</Typography>;
-            },
-        },
-        {
             id: 9,
-            title: 'deadline',
-            key: 'deadline_date',
-            minWidth: 150,
-            render: (row) => {
-                const checkStatus = (row?.state.code === 'closed' || row?.state.code === 'flag_reject' || row?.state.code === 'flag_cancel') ? false : true;
-                return <Typography style={{fontSize: 14}}>{row?.deadline_date ? convertDateStringToLocal(row?.deadline_date) : ''}</Typography>;
-            },
-        },
-        // {
-        //     id: 10,
-        //     title: 'SLA Tiến độ',
-        //     key: 'sla',
-        //     minWidth: 150,
-        //     render: (row) => {
-        //         return (
-        //             <>
-                        
-        //             </>
-        //         );
-        //     },
-        // },
-        {
-            id: 11,
-            title: 'nguoi_gui',
-            key: 'create_uid',
-            minWidth: 150,
+            title: 'don_vi_thuc_hien',
+            key: 'assign_department',
+            minWidth: 250,
             type: 'object',
         },
         {
-            id: 12,
-            title: 'nguoi_nhan',
+            id: 10,
+            title: 'nguoi_thuc_hien',
             key: 'user_id',
-            minWidth: 150,
+            minWidth: 250,
             render: (row) => {
-                return (
-                    <>
-                        <TableCellIcon hiddenTooltip={true} isAvatarCell contentCell={row.user_id.name} iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null} />
-                    </>
-                );
-            },
-        },
-        {
-            id: 13,
-            title: 'muc_do',
-            key: 'level',
-            minWidth: 100,
-            render: (row) => {
-                const iconStyles = {
-                    width: 10,
-                    height: 20,
-                };
-                const { default_impact = {}, default_urgency = {} } = row;
-                const impact_id = default_impact.code || default_impact;
-                const urgency_id = default_urgency.code || default_urgency;
-
                 return (
                     <>
                         <TableCellIcon
-                            isLevelWorkCell
-                            iconStyles={iconStyles}
-                            listIconCell={renderIconLevel({
-                                impact_id,
-                                urgency_id,
-                            })}
+                            hiddenTooltip={true}
+                            isAvatarCell
+                            contentCell={row.user_id.name}
+                            iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
                         />
                     </>
                 );
             },
         },
         {
-            id: 14,
-            title: 'Nhân bản',
-            key: 'copy',
-            sticky: true,
-            minWidth: 70,
+            id: 11,
+            title: 'nguoi_tao',
+            key: 'create_uid',
+            minWidth: 250,
             render: (row) => {
-                let history = useHistory();
-                const dispatch = useDispatch()
-                const handleCloneWork =(event)=>{
-                    const request_id = event?.id;
-                    dispatch(cloneWork({request_id}));
-                    const type = _.get(event, 'type', '');
-                    const {code = type} = type;
-                    code === 'task' && history.push({pathname:PATH_ROUTE.createBusiness,state:{id:request_id}});
-                    code === 'cms' && history.push({pathname:PATH_ROUTE.newCreateProfile,state:{id:request_id}});
-                    code === 'service_desk' && history.push(PATH_ROUTE.createServices);
-                };
                 return (
                     <>
-                        <ButtonIcon iconSvg={icons?.iconDuplicate} titleTooltip="Sao chép" onClick={() => handleCloneWork(row)} />
+                        <TableCellIcon
+                            hiddenTooltip={true}
+                            isAvatarCell
+                            contentCell={row.create_uid.name}
+                            iconCell={row.create_uid.avatar ? getAvatarUrl(row.create_uid) : null}
+                        />
                     </>
+                );
+            },
+        },
+        {
+            id: 12,
+            title: 'ngay_tao',
+            key: 'create_date',
+            minWidth: 150,
+            isSortable: true,
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
+                        {row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}
+                    </Box>
                 );
             },
         },

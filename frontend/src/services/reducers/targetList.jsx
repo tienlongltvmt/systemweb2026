@@ -127,8 +127,6 @@ const reducer = (state = initialState, action) => {
         }
 
         case targetListTypes.GET_DETAIL_TARGET_SUCCESS: {
-            console.log('action.payload.params.DATA, ', action.payload.params.DATA);
-
             return {
                 ...state,
                 status: statusDefault,

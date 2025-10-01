@@ -134,13 +134,27 @@ function SelectFieldSearch(props) {
             // keep focus blue only when focused
             '&:focus-within': { border: '1px solid #B3CFE7' },
         }),
+        multiValue: (base) => ({
+            ...base,
+            backgroundColor: '#CCDFEF',
+            borderRadius: 8,
+        }),
+        multiValueLabel: (base) => ({
+            ...base,
+            color: '#1C2D44',
+            fontWeight: 400,
+            paddingRight: 6,
+            fontSize: 14,
+            paddingTop: 1,
+            paddingBottom: 1,
+        }),
         placeholder: (base) => ({
             ...base,
             color: '#7C8694 !important',
         }),
         valueContainer: (provided) => ({
             ...provided,
-            padding: '6px 8px',
+            // padding: '6px 8px',
             paddingLeft: 16,
         }),
         input: () => ({
@@ -149,23 +163,26 @@ function SelectFieldSearch(props) {
         menu: (provided, state) => ({
             ...provided,
             border: '1px solid #D8D8D8',
-            borderRadius: 5,
+            borderRadius: 16,
+            marginTop: 8,
+            zIndex: 9999,
+            boxShadow: 'unset',
         }),
         option: (base, state) => ({
             ...base,
-            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : 'white',
+            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
             cursor: 'pointer',
             '&:hover': {
                 backgroundColor: 'rgba(0, 0, 0, 0.04)',
             },
-            color: '#000000',
+            color: colors.systemBlack,
+            fontWeight: 400,
+            paddingTop: 10,
+            paddingBottom: 10,
+            paddingLeft: 12,
+            paddingRight: 12,
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
-        menu: (provided, state) => ({
-            ...provided,
-            marginTop: 0,
-            zIndex: 9999,
-        }),
         menuList: (base) => ({
             ...base,
             // kill the white space on first and last option

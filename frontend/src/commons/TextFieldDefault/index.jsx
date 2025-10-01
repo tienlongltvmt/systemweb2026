@@ -4,6 +4,15 @@ import React, { useEffect } from 'react';
 import { useController } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import useStyles from './styles';
+import { makeStyles } from '@material-ui/core/styles';
+
+const usePlaceholderStyles = makeStyles(() => ({
+  input: (props) => ({
+    '&::placeholder': {
+      ...(props?.stylePlaceholder || {}),
+    },
+  }),
+}));
 
 const TextFieldDefault = (props) => {
     const {
@@ -29,8 +38,10 @@ const TextFieldDefault = (props) => {
         isTel,
         suffixComponent,
         textFieldStyle,
+        stylePlaceholder
     } = props;
     const classes = useStyles();
+    const placeholderClasses = usePlaceholderStyles({ stylePlaceholder });
     const {
         field: { ref, ...inputProps },
         fieldState: { invalid, isTouched, isDirty },
@@ -128,9 +139,10 @@ const TextFieldDefault = (props) => {
                 placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
                 control={control}
                 InputProps={{
-                    // fix bug not decimal
-
                     disableUnderline: true,
+                    classes: {
+                        input: placeholderClasses.input, // 👈 style placeholder ở đây
+                    },
                 }}
                 onChange={(val) => {
                     handleChange(val);

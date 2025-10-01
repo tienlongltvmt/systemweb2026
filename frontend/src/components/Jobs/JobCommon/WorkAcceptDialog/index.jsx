@@ -1,44 +1,45 @@
-import React, {useEffect} from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Grid, Input,Typography } from '@material-ui/core';
 import useStyles from './styles';
 import { compose } from 'redux';
 import { memo } from 'react';
-import DialogComponent from '@helpers/DialogComponent';
-
+import CommonDialog from '@newCommon/Dialog';
 import { useForm } from 'react-hook-form';
-import { connect,useSelector, useDispatch } from 'react-redux';
-import * as _ from 'lodash';
+import icons from '@assets/icon';
 import { LoadingHelper } from '@helpers/index';
 
 function WorkAcceptDialog (props) {
-    const {onCloseDialog, openDialog, onClickSaveReAssignment, } = props;
+    const {onCloseDialog, openDialog, onClickSaveReAssignment, isLoading } = props;
     const classes = useStyles();
 
-    const {values, formState: { errors }, handleSubmit, control ,watch,
-        register,reset, methods, getValues, setValue
-    } = useForm({
-    });
     return (
-        <> 
-            <DialogComponent
-                openDialog={openDialog}
-                dialogTitle="Nhận việc"
-                onCloseDialog={onCloseDialog}
-                onClickSave={onClickSaveReAssignment}
-                actionBottom
-                bottomLeftTitle='Hủy'
-                bottomRightTitle='Xác nhận'
-                onClickLeft={onCloseDialog}
-                handleSubmit={handleSubmit}
-            >
+        <CommonDialog
+            open={openDialog}
+            onClose={onCloseDialog}
+            icon={icons.alertDialog}
+            maxWidth="xs"
+            primaryButton={{
+                width: '110px',
+                text: 'Xác nhận',
+                variant: 'fill',
+                onClick: onClickSaveReAssignment,
+                disabled: false
+            }}
+            secondaryButton={{
+                width: '110px',
+                text: 'Đóng',
+                variant: 'outline',
+                onClick: () => onCloseDialog(),
+                disabled: false
+            }}
+        >
+            <LoadingHelper openDialog={isLoading} />
+            <Box className={classes.container}>
+                <Typography className={classes.textConfirm}>Bạn đang thực hiện nhận việc.</Typography>
+                <Typography className={classes.textConfirm}>Vui lòng xác nhận.</Typography>
+            </Box>
 
-                 <Grid item container className={classes.reAssignment} spacing={1}>
-                    <Grid md={12} xs={12} item>
-                      <Typography className={classes.content}>Bạn đang thực hiện nhận việc. Vui lòng xác nhận!</Typography>
-                    </Grid>
-                </Grid>   
-            </DialogComponent>
-        </>
+        </CommonDialog>
     );
 }
 export default compose(

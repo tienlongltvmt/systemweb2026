@@ -79,7 +79,7 @@ export default function ActionsComponent(props) {
                     title='Xuất excel'
                 /> */}
 
-                    <ButtonIconText
+                    {/* <ButtonIconText
                         onClick={handImportExcel}
                         iconSvg={icons.iconUploadMinimalistic}
                         style={{
@@ -98,7 +98,7 @@ export default function ActionsComponent(props) {
                             marginLeft: '8px',
                         }}
                         title='Import'
-                    />
+                    /> */}
 
                     <ButtonContainer
                         onClick={setOpenApplyMonth}
