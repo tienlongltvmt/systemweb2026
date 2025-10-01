@@ -1,0 +1,39 @@
+.create-kpi-evaluation {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+
+    .page-header {
+        &-title {
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.2;
+            color: #151515;
+            margin-bottom: 8px;
+        }
+
+        &-content {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(262px, 1fr));
+            gap: 16px;
+            max-width: 548px;
+            width: 100%;
+        }
+    }
+
+    .page-content {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .wrap-bottom {
+        display: flex;
+        justify-content: end;
+        align-items: center;
+        gap: 18px;
+        padding: 28px 20px;
+        background: #fff;
+        border-top: 1px solid #E3E3E3
+    }
+}
