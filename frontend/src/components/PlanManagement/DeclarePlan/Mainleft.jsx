@@ -270,8 +270,13 @@ export default function Mainleft(props) {
                                                             e.target.style.opacity = '1';
                                                         }}
                                                     >
-                                                        <Box
-                                                            onClick={() => getDetailWork(job)}
+                                                    <Box
+                                                        onClick={() => getDetailWork(job)}
+                                                        onTouchEnd={(e) => {
+                                                            // Ensure tap on touch devices (iPad) triggers detail
+                                                            e.stopPropagation();
+                                                            getDetailWork(job);
+                                                        }}
                                                             style={{
                                                                 position: 'relative',
                                                                 display: 'flex',
