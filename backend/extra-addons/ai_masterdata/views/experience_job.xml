@@ -34,7 +34,7 @@
                 <field name="experience_definition_id"/>
                 <field name="department_id"/>
                 <field name="job_id"/>
-                <field name="job_title"/>
+                <field name="hr_position_id"/>
                 <field name="require_level"/>
                 <field name="valid_from"/>
                 <field name="valid_to"/>

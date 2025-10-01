@@ -38,6 +38,7 @@
         'views/sap_api_synchronize_log_view.xml',
         'views/import_users.xml',
         'views/bas_group_department_pp.xml',
+        'views/hr_position.xml',
 
     ],
 

@@ -11,7 +11,8 @@ class ExperienceJob(models.Model):
                                                required=True)
     department_id = fields.Many2one('hr.department', string="Đơn vị")
     job_id = fields.Many2one('hr.job', string="Vị trí")
-    job_title = fields.Char(string="Chức danh")
+    # job_title = fields.Char(string="Chức danh")
+    hr_position_id = fields.Many2one('hr.position', 'Chức danh')
     require_level = fields.Integer('Cấp bậc YC')
     valid_from = fields.Date('Hiệu lực từ')
     valid_to = fields.Date('Hiệu lực đến')
@@ -56,7 +57,7 @@ class ExperienceJob(models.Model):
             domain.extend([('experience_definition_id.experience_type_id', '=',
                             experience_type_id)])
         if keyword:
-            domain.extend(['|', ('job_title', 'ilike', keyword.strip()),
+            domain.extend(['|', ('hr_position_id.name', 'ilike', keyword.strip()),
                            ('experience_definition_id.experience_type_id',
                             'ilike', keyword.strip())])
 
@@ -85,7 +86,10 @@ class ExperienceJob(models.Model):
                 'name': self.job_id.name or '',
                 'code': self.job_id.code or '',
             },
-            'job_title': self.job_title,
+            'hr_position_id': {
+                'id': self.hr_position_id.id or 0,
+                'name': self.hr_position_id.name or '',
+            },
             'experience_type_id': {
                 'id': self.experience_definition_id.experience_type_id.id or 0,
                 'name': self.experience_definition_id.experience_type_id.name or '',
