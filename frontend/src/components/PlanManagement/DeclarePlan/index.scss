@@ -179,7 +179,7 @@
                 transition: width 220ms ease, opacity 220ms ease, padding 220ms ease;
 
                 @media (max-width: 991.8px) {
-                    width: 100%;
+                    width: 100% !important;
                 }
             }
         }
