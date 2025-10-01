@@ -227,15 +227,15 @@ function NewCreateProFile(props) {
     const isHaveChildren = detailWorkV2?.children?.length > 0 ? true : false;
     const lastApproved = isHaveChildren
         ? detailWorkV2?.children
-              ?.find((item) => {
-                  if (item?.subtask?.length > 0) {
-                      const isLast = item?.subtask?.some((s) => s?.last_done === true);
-                      return isLast;
-                  }
-              })
-              ?.subtask?.find((s) => {
-                  return s?.last_done === true;
-              })
+            ?.find((item) => {
+                if (item?.subtask?.length > 0) {
+                    const isLast = item?.subtask?.some((s) => s?.last_done === true);
+                    return isLast;
+                }
+            })
+            ?.subtask?.find((s) => {
+                return s?.last_done === true;
+            })
         : {};
 
     React.useEffect(() => {
@@ -528,11 +528,11 @@ function NewCreateProFile(props) {
     const isNotChildStart =
         Array.isArray(dataDetailV2.children) && dataDetailV2?.children?.length > 0
             ? dataDetailV2.children.every((ele) => {
-                  if (ele?.subtask?.length > 0) {
-                      const flag = ele?.subtask?.every(checkStarted);
-                      return flag === true;
-                  }
-              })
+                if (ele?.subtask?.length > 0) {
+                    const flag = ele?.subtask?.every(checkStarted);
+                    return flag === true;
+                }
+            })
             : true;
 
     const isHiddenBypassReject =
@@ -613,9 +613,9 @@ function NewCreateProFile(props) {
                 !detailWorkV2?.parent_id?.id)) &&
             isCreateUser &&
             data.started) ||
-        ((isNotChildStart || isCancelAdvance) &&
-            processWork?.flag_cancel === false &&
-            processWork?.closed === false)
+            ((isNotChildStart || isCancelAdvance) &&
+                processWork?.flag_cancel === false &&
+                processWork?.closed === false)
             ? true
             : false;
     const handleCancel = () => {
@@ -710,17 +710,17 @@ function NewCreateProFile(props) {
         // bỏ reserve theo ý kiến của BA và BE
         const listSubTask = Array.isArray(listChildren)
             ? listChildren?.map((item) => {
-                  return {
-                      name: item.department_name ? item.department_name : 'Hồ sơ trình tạm ứng',
-                      listSubTask: item.subtask,
-                      step: arrayMin(item.subtask)?.step,
-                  };
-              })
+                return {
+                    name: item.department_name ? item.department_name : 'Hồ sơ trình tạm ứng',
+                    listSubTask: item.subtask,
+                    step: arrayMin(item.subtask)?.step,
+                };
+            })
             : listChildren
-            ? Object.keys(listChildren).map((key) => {
-                  return { name: key, listSubTask: listChildren[key] };
-              })
-            : [];
+                ? Object.keys(listChildren).map((key) => {
+                    return { name: key, listSubTask: listChildren[key] };
+                })
+                : [];
         const taskFundLine = listSubTask
             .filter((i) => i.name === 'Hồ sơ trình tạm ứng')
             .map((item) => {
@@ -923,13 +923,13 @@ function NewCreateProFile(props) {
     const dataOptions = _.isEmpty(listTemplate)
         ? []
         : listTemplate.map((temp) => {
-              const newTemp = {
-                  id: temp.value,
-                  text: temp.label,
-                  icon: folderBoldIcon,
-              };
-              return newTemp;
-          });
+            const newTemp = {
+                id: temp.value,
+                text: temp.label,
+                icon: folderBoldIcon,
+            };
+            return newTemp;
+        });
 
     useEffect(() => {
         // Set breadcrumb for news list page
@@ -967,8 +967,8 @@ function NewCreateProFile(props) {
         processWork?.flag_approved === true
             ? lastApproved?.id === detailWorkV2?.id
             : isParent && lastApproved
-            ? true
-            : false;
+                ? true
+                : false;
     const isShowResultApproved = id && processWork && processWork?.closed && isLastApproved;
     const labelStatus = showStatusWork({
         ...detailWorkV2,
@@ -999,16 +999,16 @@ function NewCreateProFile(props) {
             : false;
     const isShowDetail =
         (id && isNotPreviewDetailWork && userLogged === processWork.created_by_id) ||
-        userLogged === processWork.user_id
+            userLogged === processWork.user_id
             ? true
             : false;
     const openLoading =
         statusWork.isWorkDetailContent ||
-        statusWork.isGetWorkDetail ||
-        loadingWork ||
-        isLoading ||
-        statusWork.isCalling ||
-        statusUploadFile.isUploading
+            statusWork.isGetWorkDetail ||
+            loadingWork ||
+            isLoading ||
+            statusWork.isCalling ||
+            statusUploadFile.isUploading
             ? true
             : false;
     // check  phân quyền xem detail page
@@ -1056,20 +1056,20 @@ function NewCreateProFile(props) {
             const fundLines =
                 dataCreateProfile?.budget_lines?.length > 0
                     ? dataCreateProfile?.budget_lines
-                          .map((item) => {
-                              return {
-                                  fund_center_id: item.fund_center_id?.id,
-                                  commitment_group_id: item.commitment_group_id?.id,
-                                  amount_fund: item.amount_fund || 0,
-                                  residual_amount: item.residual_amount,
-                                  amount_advance: item.advance_amount || 0,
-                                  commitment_department_id: item.cost_department_id,
-                                  excluded: item?.isChecked,
-                                  related_amount_fund: item?.related_amount_fund || 0,
-                                  related_amount_advance: item?.related_amount_advance || 0,
-                              };
-                          })
-                          .filter((item) => item.fund_center_id !== null)
+                        .map((item) => {
+                            return {
+                                fund_center_id: item.fund_center_id?.id,
+                                commitment_group_id: item.commitment_group_id?.id,
+                                amount_fund: item.amount_fund || 0,
+                                residual_amount: item.residual_amount,
+                                amount_advance: item.advance_amount || 0,
+                                commitment_department_id: item.cost_department_id,
+                                excluded: item?.isChecked,
+                                related_amount_fund: item?.related_amount_fund || 0,
+                                related_amount_advance: item?.related_amount_advance || 0,
+                            };
+                        })
+                        .filter((item) => item.fund_center_id !== null)
                     : [];
             const payload = {
                 ...values,
@@ -1131,6 +1131,39 @@ function NewCreateProFile(props) {
         setDataPayload(null);
     };
 
+    function convertWeekDays(weekDays) {
+        if (!Array.isArray(weekDays)) return '';
+        const map = {
+            monday: 'Thứ 2',
+            tuesday: 'Thứ 3',
+            wednesday: 'Thứ 4',
+            thursday: 'Thứ 5',
+            friday: 'Thứ 6',
+            saturday: 'Thứ 7',
+            sunday: 'Chủ nhật'
+        };
+        return weekDays.map(day => map[day] || day).join('   ');
+    }
+
+    function convertMonths(months) {
+        if (!Array.isArray(months)) return '';
+
+        return months.map(m => `tháng ${m}`).join('   ');
+    }
+
+    function getDayOfMonth() {
+        if(dataDetail?.last_working_day_of_month) {
+            return 'Ngày làm việc cuối tháng';
+        }
+        if(dataDetail?.last_month_day) {
+            return 'Ngày cuối tháng';
+        }
+        if(dataDetail?.selected_month?.length > 0) {
+            return dataDetail?.selected_day_in_month[0];
+        }
+        return '';
+    }
+
     return (
         <PageComponent
             showAll
@@ -1170,8 +1203,8 @@ function NewCreateProFile(props) {
                                         <Box
                                             // display={'flex'}
                                             width='210px'
-                                            // justifyContent={'flex-start'}
-                                            // alignItems={'center'}
+                                        // justifyContent={'flex-start'}
+                                        // alignItems={'center'}
                                         >
                                             {!id && (
                                                 <BoxHeader
@@ -1321,7 +1354,7 @@ function NewCreateProFile(props) {
                                     // actionsRight
                                     newCmsFunc={true}
                                     style={{ marginTop: '10px' }}
-                                    // titleActions='Tạo tác vụ'
+                                // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
                                         typePage={typePage}
@@ -1397,7 +1430,7 @@ function NewCreateProFile(props) {
                                                             title={t('tan_suat')}
                                                             content={t(
                                                                 listTimeDuration[
-                                                                    getValues('frequency')
+                                                                getValues('frequency')
                                                                 ]
                                                             )}
                                                         />
@@ -1418,6 +1451,38 @@ function NewCreateProFile(props) {
                                                     </Box>
                                                 </Grid>
                                             </Grid>
+                                            {
+                                                ['week', 'month'].includes(getValues('frequency')) &&
+                                                <Grid item container style={{ marginTop: '16px' }}>
+                                                    <Grid md={getValues('frequency') == 'week' ? 8 : 4} xs={12}>
+                                                        <Box className={classes.boxSelect}>
+                                                            <TypographyCustom
+                                                                title={getValues('frequency') == 'week' ?
+                                                                    'Các ngày trong tuần'
+                                                                    : 'Các tháng'
+                                                                }
+                                                                content={getValues('frequency') == 'week' ?
+                                                                    convertWeekDays(dataDetail?.selected_week_day) :
+                                                                    convertMonths(dataDetail?.selected_month) || ''}
+                                                                    styleContent={{
+                                                                        whiteSpace: 'pre-wrap'
+                                                                    }}
+                                                            />
+                                                        </Box>
+                                                    </Grid>
+                                                    {
+                                                        getValues('frequency') == 'month' &&
+                                                        <Grid md={4} xs={12}>
+                                                            <Box className={classes.boxSelect}>
+                                                                <TypographyCustom
+                                                                    title={'Các ngày trong tháng'}
+                                                                    content={getDayOfMonth()}
+                                                                />
+                                                            </Box>
+                                                        </Grid>
+                                                    }
+                                                </Grid>
+                                            }
                                         </CollapseTaskComponent>
 
                                         <Divider

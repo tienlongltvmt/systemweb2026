@@ -21,6 +21,8 @@ import useStyles from './styles';
 import validate from './validate';
 import CommonDialog from '@newCommon/Dialog';
 import { colors } from '@constants/colors';
+import ClearIcon from '@mui/icons-material/Clear';
+import { IconButton } from '@mui/material';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -448,41 +450,67 @@ function WorkRateHelper(props) {
                     </Typography>)}
                   <div>
                     {typeDialog == 'department_reviews' ? (
-                      <FormControl sx={{ width: '100%', height: 40 }}>
-                        <Select
-                          // defaultValue={department?.length > 0 ? department[0] : []}
-                          style={{ height: 40 }}
-                          className={classes.selectMulti}
-                          value={department}
-                          name={'request_deparment'}
-                          control={control}
-                          MenuProps={MenuProps}
-                          onChange={(event) => handleChange(event)}
-                          displayEmpty
-                          renderValue={(selected) => {
-                            if (!selected?.length > 0) {
-                              return <em style={{ color: '#999' }}>Chọn phòng ban</em>; 
-                            }
-                            return selected;
-                          }}
-                        >
-                          
-                          {Array.isArray(convertDepartmentList) &&
-                            convertDepartmentList?.length > 0 &&
-                            convertDepartmentList.map((item) => {
-                              const { active } = item?.data;
-                              return (
-                                <MenuItem
-                                  key={`${item?.label}-name`}
-                                  value={item.label}
-                                  disabled={!active}
-                                >
-                                  <ListItemText primary={item?.label} disabled={!active} />
-                                </MenuItem>
-                              );
-                            })}
-                        </Select>
-                      </FormControl>) :
+                      <Box style={{ position: 'relative', width: '100%' }}>
+                        <FormControl sx={{ width: '100%', height: 40 }}>
+                          <Select
+                            // defaultValue={department?.length > 0 ? department[0] : []}
+                            style={{ height: 40 }}
+                            className={classes.selectMulti}
+                            value={department}
+                            name={'request_deparment'}
+                            control={control}
+                            MenuProps={MenuProps}
+                            onChange={(event) => handleChange(event)}
+                            displayEmpty
+                            renderValue={(selected) => {
+                              if (!selected?.length > 0) {
+                                return <em style={{ color: '#999' }}>Chọn phòng ban</em>; 
+                              }
+                              return selected;
+                            }}
+                          >
+                            
+                            {Array.isArray(convertDepartmentList) &&
+                              convertDepartmentList?.length > 0 &&
+                              convertDepartmentList.map((item) => {
+                                const { active } = item?.data;
+                                return (
+                                  <MenuItem
+                                    key={`${item?.label}-name`}
+                                    value={item.label}
+                                    disabled={!active}
+                                  >
+                                    <ListItemText primary={item?.label} disabled={!active} />
+                                  </MenuItem>
+                                );
+                              })}
+                          </Select>
+                        </FormControl>
+
+                         {department?.length > 0 && (
+                            <IconButton
+                              size="small"
+                              onClick={() => {
+                                setDepartment([]);
+                                setValue('request_deparment', []);
+                              }}
+                              style={{
+                                position: 'absolute',
+                                right: 10,
+                                top: '50%',
+                                transform: 'translateY(-50%)',
+                                zIndex: 1,
+                                padding: 40,
+                                width: 24,
+                                height: 24,
+                                color: '#888',
+                              }}
+                            >
+                              <ClearIcon fontSize="small" />
+                            </IconButton>
+                          )}
+                      </Box>
+                    ) :
                       <div className={classes.boxProfile}>
                         <img
                           src={dataDetailRate?.DATA?.reviewee?.avatar ? `${dataDetailRate?.DATA?.reviewee?.avatar}` : images?.avatarDefault}
