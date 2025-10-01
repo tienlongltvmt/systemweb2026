@@ -12,7 +12,7 @@ export default makeStyles(() => ({
     position: "relative",
     borderRadius: 16,
     overflow: "visible",
-    zIndex: 100,
+    zIndex: 1,
     "&::after": {
       content: '""',
       position: "absolute",
