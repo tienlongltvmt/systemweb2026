@@ -22,8 +22,8 @@ import { listDefaultImpact, listDefaultUrgency } from '@constants/defaultValue';
 import { listDefaultDocumentType, listDefaultFundType, convertDateStringToLocal } from '../constants/shared';
 import {emojify} from 'react-emojione';
 import { typeTask } from '@constants/utils';
-
 import {getAllChannelRocket,getAllDirectRocket} from '@components/Admin/ListChannelChat/actions';
+import { icons } from '@assets/index';
 
 export const Msg = ({ payload }) => {
     let history = useHistory();
@@ -827,7 +827,7 @@ export const showPlanStatus = (key) => {
     }
 };
 
-export const showIconUrgency = (key) => {
+export const showIconUrgency = (key) => { //showIconUrgency chuyển sang dùng UrgencyBadge()
     switch (key) {
         case '1':
             return {
@@ -857,6 +857,55 @@ export const showIconUrgency = (key) => {
         default:
             break;
     }
+};
+
+export const newShowIconUrgency = (key) => {
+    switch (key) {
+        case '1':
+            return {
+                label: 'Thường',
+                icon: 'subtract',
+                value: '1'
+            };
+        case '2':
+            return {
+                label: 'Rất cao',
+                icon: 'doubleArrowUp',
+                value: '2'
+            };
+        case '3':
+            return {
+                label: 'Thấp',
+                icon: 'newArrowDown',
+                value: '3'
+            };
+
+        case '4':
+            return {
+                label: 'Cao',
+                icon: 'arrowUp',
+                value: '4'
+            };
+        default:
+            break;
+    }
+};
+
+// Reusable urgency badge component
+export const UrgencyBadge = ({ code, className = '', style = {}, hideLabel = false }) => {
+    const classes = useStyles();
+    const urgency = newShowIconUrgency(String(code || ''));
+    if (!urgency) return null;
+    const variantClass = classes[`urgency${urgency.value}`] || '';
+
+    return (
+        <Box className={`${classes.urgencyBadge} ${variantClass} ${className}`} style={style}>
+            {urgency.icon && (
+                <img src={icons[urgency.icon]} alt={urgency.label || 'urgency'} style={{ width: 16, height: 16 }} />
+            )}
+            {!hideLabel && <span>{urgency.label || ''}</span>}
+        </Box>
+    );
 };
 
 export const showIconSecurity = (key) => {

@@ -3,19 +3,21 @@ import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
     footer: {
-        zIndex: 100,
-        position: 'fixed',
+        // zIndex: 100,
+        // position: 'fixed',
         width: '100%',
-        bottom: 0,
-        left: 0,
+        // bottom: 0,
+        // left: 0,
         padding: '18px 65px',
-        paddingLeft: 375,
-        height: 60,
+        // paddingLeft: 375,
+        // height: 60,
+        padding: '28px 0px',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
-        boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
+        // boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
         background: '#ffffff',
+        borderTop: '1px solid #e3e3e3',
     },
     checkboxFooter: {
         display: 'flex',
@@ -69,5 +71,12 @@ export default makeStyles((theme) => ({
         boxShadow: '0px -2px 16px rgba(141, 141, 147, 0.1)',
         background: '#ffffff',
     },
-    }
+    },
+    checkedCustom: {
+        '& .MuiTypography-body1': {
+            fontSize: 14,
+            fontWeight: 400,
+            color: '#000000',
+        },
+    },
 }));

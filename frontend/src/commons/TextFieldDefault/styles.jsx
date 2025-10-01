@@ -5,16 +5,17 @@ export default makeStyles((theme) => ({
     
     contentInput: {
         width: '100%',
-        padding: '2px 8px',
-        border: '1px solid #D8D8D8',
+        padding: '0px 8px',
+        border: '1px solid #e3e3e3',
         backgroundColor: '#FFFFFF',
-        borderRadius: 10,
-        minHeight: 36,
-        height: 36,
+        borderRadius: 8,
+        minHeight: 40,
+        height: 40,
         color: 'inherit',
         fontSize: 14,
+        fontFamily: 'Inter',
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
             '& input': {
                 '&::placeholder': {
@@ -30,13 +31,13 @@ export default makeStyles((theme) => ({
         width: '100%',
         padding: '0px 8px',
         border: '1px solid #D8D8D8',
-        borderRadius: 10,
+        borderRadius: 8,
         backgroundColor: '#FFFFFF',
-        height: 36,
-        minHeight: 36,
+        height: 40,
+        minHeight: 40,
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
         }
     },
@@ -45,13 +46,13 @@ export default makeStyles((theme) => ({
         padding: '0px 8px',
         border: '1px solid #D8D8D8',
         backgroundColor: colors.smokeWhite,
-        borderRadius: 10,
-        height: 36,
-        minHeight: 36,
+        borderRadius: 8,
+        height: 40,
+        minHeight: 40,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
         }
     },

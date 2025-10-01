@@ -30,7 +30,7 @@ export default makeStyles((theme) => ({
     },
     containerBox: {
         width: '100%',
-        marginBottom: 64,
+        // marginBottom: 64,
     },
     boxFirst: {
         marginTop: '16px',
