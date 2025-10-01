@@ -107,10 +107,6 @@ export default function NewAdditionList(props) {
     };
 
     const [selectedMonths, setSelectedMonths] = useState({});
-
-    console.log('selectedMonths, ', selectedMonths);
-    console.log('cloneData, ', cloneData);
-
     const [selectAll, setSelectAll] = useState(
         Object.values(selectedMonths).every((value) => value === true)
     );
@@ -282,7 +278,7 @@ export default function NewAdditionList(props) {
 
     return (
         <>
-            {listTarget?.length > 0 && (
+            {listTarget?.length > 0 ? (
                 <Box className='list-target'>
                     <Typography
                         component='h2'
@@ -340,19 +336,27 @@ export default function NewAdditionList(props) {
                                             className='btn-applicable-month'
                                         />
                                     )}
-                                    <img
-                                        ref={(el) => (triggerRefs.current[item.id] = el)}
-                                        onClick={() => toggleActions(item.id)}
-                                        src={icons?.iconMenuDots}
-                                        alt='#'
-                                        style={{ cursor: 'pointer' }}
-                                    />
+                                    {!isReadOnly && 
+                                        <img
+                                            ref={(el) => (triggerRefs.current[item.id] = el)}
+                                            onClick={() => toggleActions(item.id)}
+                                            src={icons?.iconMenuDots}
+                                            alt='#'
+                                            style={{ cursor: 'pointer' }}
+                                        />
+                                    }
                                 </Box>
                             </Box>
                         ))}
                     </Box>
                 </Box>
-            )}
+            ) : <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '100px' }}>
+                    <img
+                        src={icons?.NullData}
+                        alt='#'
+                    />
+                    <Typography style={{marginTop: '18px'}}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography> 
+                </Box>}
 
             {/* Dropdown Portal - render ra ngoài DOM tree */}
             <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>

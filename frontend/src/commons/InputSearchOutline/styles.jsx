@@ -20,7 +20,7 @@ export default makeStyles((theme) => ({
             '& input': {
                 height:'unset',
                 '&::placeholder': {
-                    color: '#677383', fontWeight: 500, fontStyle: 'normal', fontFamily: 'Inter'
+                    color: '#677383', fontWeight: 500, fontStyle: 'normal', fontFamily: 'Inter', opacity: 1
                 }
             }
         },

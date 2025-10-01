@@ -346,7 +346,7 @@ const OtherInformation = ({
                                 isNoLabel={false}
                                 handleChange={handleClickPartnerDepartment}
                                 control={control}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                onChangeSearch={_.debounce(onChangeSearch, 300)}
                                 dataOption={listConvertDataSearchDepartment}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
@@ -368,9 +368,8 @@ const OtherInformation = ({
                                 control={control}
                                 isNoLabel={false}
                                 handleChange={handleClickSUserId}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                isSearching={isSearching}
-                                dataOption={isSearching ? [] : dataOptionUsers}
+                                onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                dataOption={dataOptionUsers}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
                                 name='nguoi_chu_tri'
@@ -509,7 +508,7 @@ const OtherInformation = ({
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
                                 name='fund_reason_id1'
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                onChangeSearch={_.debounce(onChangeSearch, 300)}
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}

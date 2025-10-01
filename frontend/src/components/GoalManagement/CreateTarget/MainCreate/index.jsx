@@ -17,6 +17,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
 import { getUserInfoAruze } from '@commons/storage';
 import {
+    createRequestTarget,
     deleteTargetAction,
     getChildTargetAction,
     getTargetMonthFalse,
@@ -57,7 +58,8 @@ export default function MainCreate(props) {
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
-
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
+   
     // Ref để đo chiều cao zone-bottom thực tế
     const zoneBottomRef = useRef(null);
 
@@ -147,7 +149,22 @@ export default function MainCreate(props) {
         }
     };
 
-    const handSave = () => {};
+    const handSave = () => {
+        const targetId = componentType === COMPONENT_TYPE.CREATE ? targetObjectCaseAdd?.id : componentType === COMPONENT_TYPE.COPPY
+            ? cloneData?.id
+            : detailData?.id;
+
+        const params = {
+            login: userInfo.login,
+            id: targetId,
+        };
+
+        const callback = (data) => {
+             history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
+        };
+        
+        dispatch(createRequestTarget({ params, callback }));
+    };
 
     const handleClose = () => {
         history.push({
@@ -208,14 +225,16 @@ export default function MainCreate(props) {
                             </Box>
 
                             {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            <AddNewTarget
-                                isReadOnly={isReadOnly}
-                                className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
-                                selectedTarget={selectedTarget}
-                                disabled={!selectedTaskItem}
-                                getChildTarget={getChildTarget}
-                                componentType={componentType}
-                            />
+                            {!isReadOnly && 
+                                <AddNewTarget
+                                    isReadOnly={isReadOnly}
+                                    className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
+                                    selectedTarget={selectedTarget}
+                                    disabled={!selectedTaskItem}
+                                    getChildTarget={getChildTarget}
+                                    componentType={componentType}
+                                />
+                            }
 
                             <NewAdditionList
                                 isReadOnly={isReadOnly}
@@ -229,8 +248,11 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
+                        
+
                         {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
                             <Box className='monthly-goals'>
+                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px'}}>Mục tiêu tháng</Typography>
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
                                         const { month } = item;
@@ -262,7 +284,7 @@ export default function MainCreate(props) {
                                                             color: '#151515',
                                                         }}
                                                     >
-                                                        {item.month}
+                                                        Tháng {item.month}
                                                     </Typography>
                                                     <Button
                                                         onClick={() => handleCreateNewTask(item)}

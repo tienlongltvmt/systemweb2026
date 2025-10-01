@@ -13,7 +13,7 @@ import { actionSaveTemplate, convertDateStringLocalToISOUTC } from '@constants/s
 import { stateTask } from '@constants/utils';
 import { LoadingHelper } from '@helpers/';
 import { ApproveSLADialog, ChangeTimeWorkComplete } from '@helpers/CommonDialog';
-import { Box, CircularProgress } from '@material-ui/core';
+import { Box, Checkbox, CircularProgress, FormControlLabel } from '@material-ui/core';
 import { actionCommonRequest } from '@services/actions/common';
 import { approveSLA, infoSLA } from '@services/actions/SLA';
 import { cloneWork, getRequestDeparmentAction, workStart } from '@services/actions/work';
@@ -57,6 +57,8 @@ import { useTranslation } from 'react-i18next';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import Button from '@newCommon/Button';
+import borderCheckBox from '@assets/icon/borderCheckBox.svg';
+import iconChecked from '@assets/icon/iconChecked.svg';
 
 const Footer = (props) => {
     // class style
@@ -81,6 +83,8 @@ const Footer = (props) => {
         setLoadingAction,
         setKeySLA,
         loadingTab,
+        getValues,
+        setValue,
     } = props;
     const { t } = useTranslation();
     const workFlowStatus = useSelector((s) => s.workFlow.status);
@@ -90,6 +94,7 @@ const Footer = (props) => {
     const [InfoSLA, setInfoSLA] = useState(null);
     const [department, setDepartment] = React.useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [isSaveTemplate, setIsSaveTemplate] = useState(false);
     // id detail
     const { id } = useParams();
     const userInfoAruze = getUserInfoAruze();
@@ -99,7 +104,7 @@ const Footer = (props) => {
     const [btnName, setBtnName] = useState('');
 
     //Action
-    const handleCreateNewTeamplate = async () => {
+    const handleCreateNewTemplate = async () => {
         if (!nameTemplate) {
             return toastFail(t('chua_nhap_ten_bieu_mau'));
         }
@@ -114,6 +119,7 @@ const Footer = (props) => {
                 name: nameTemplate,
             },
         });
+        setValue('name_clone', '');
         setNameTemplate('');
     };
 
@@ -665,10 +671,7 @@ const Footer = (props) => {
             key === 'department_reviews' ||
             key === 'action_reassign' ||
             key === 'confirm_done' ||
-            key === 'add_request' ||
-            key === 'adjust_sla' ||
             key === 'action_wait_done'
-
         ) {
             return 'fill';
         }
@@ -691,11 +694,16 @@ const Footer = (props) => {
         if (
             key === 'action_validation' ||
             key === 'refuseApproved' ||
-            key === 'action_reject' ||
-            key === 'action_cancel' ||
             key === 'reject_done'
         ) {
             return 'error';
+        }
+        if (
+            key === 'add_request' ||
+            key === 'adjust_sla' ||
+            key === 'action_cancel' ||
+            key === 'action_reject') {
+            return 'text';
         }
         return 'fill';
     };
@@ -784,8 +792,10 @@ const Footer = (props) => {
                                                 handleActionNewButton(item.key, item.name)
                                             }
                                             style={{
-                                              display: isHidden ? 'none' : '',
+                                                display: isHidden ? 'none' : '',
+                                                fontWeight: '600'
                                             }}
+                                            appendStyle={checkRenderStyle(item.key) == 'text' ? 'remove-hover' : ''}
                                         >
                                             {item?.name}
                                         </Button>
@@ -839,7 +849,9 @@ const Footer = (props) => {
             window.removeEventListener('resize', handleResize);
         };
     }, [listActions]);
-
+    const handleOnChange = (e, val) => {
+        setNameTemplate(val);
+    };
     return (
         <div className={classes.footer} style={{
             paddingLeft: isTablet ? 24 : !open ? 160 : '',
@@ -847,22 +859,58 @@ const Footer = (props) => {
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
 
             <div className={classes.checkboxFooter} style={{ flexShrink: 0 }}>
-                <Box className={classes.boxMargin} style={{ flex: '1 1 auto', maxWidth: 240 }}>
-                    <TextFieldDefault
-                        isNoLabel={true}
-                        placeholder={t('ten_bieu_mau')}
-                        control={control}
-                        name='name_clone'
-                        maxLength={50}
-                        value={nameTemplate}
-                        setValue={setNameTemplate}
+                <>
+                    <FormControlLabel
+                        className={classes.checkedCustom}
+                        label={t('luu_lam_bieu_mau')}
+                        control={
+                            <Checkbox
+                                icon={<img src={borderCheckBox} alt="" />}
+                                checkedIcon={<img src={iconChecked} alt="" />}
+                                checked={isSaveTemplate}
+                                onChange={() => setIsSaveTemplate(!isSaveTemplate)}
+                            />
+                        }
+                        style={{
+                            marginRight: 12,
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            color: '#151515',
+                            fontWeight: 600,
+                            fontSize: 16,
+                            lineHeight: '24px'
+                        }}
                     />
-                </Box>
-                <ButtonContainer
-                    title={t('luu')}
-                    style={{ backgroundColor: '#D8D8D8', width: 56, minWidth: 56, height: 36, flex: '0 0 auto' }}
-                    onClick={handleCreateNewTeamplate}
-                />
+                    {
+                        isSaveTemplate && <>
+                            <Box className={classes.boxMarginTemplate} style={{ marginTop: 0 }}>
+                                <TextFieldDefault
+                                    isNoLabel={true}
+                                    value={nameTemplate}
+                                    placeholder={t('ten_bieu_mau')}
+                                    control={control}
+                                    name="name_clone"
+                                    maxLength={50}
+                                    handleOnChange={handleOnChange}
+                                    stylePlaceholder={{
+                                        color: 'black',
+                                        fontStyle: 'italic',
+                                        fontSize: '14px',
+                                        opacity: 1,
+                                    }}
+                                />
+                            </Box>
+                            <Button
+                                size='small'
+                                variant='outline'
+                                disabled={!nameTemplate?.trim()}
+                                onClick={handleCreateNewTemplate}
+                            >
+                                {t('luu')}
+                            </Button>
+                        </>
+                    }
+                </>
             </div>
 
             {loadingTab ? (

@@ -68,7 +68,7 @@ const Content = (props) => {
                                 handleOnChange={handleOnChangeText}
                                 // require
                                 // title={t('mo_ta_cong_viec')}
-                                isNoLabel={id ? true : false}
+                                isNoLabel={!!id}
                                 idError='request_text'
                                 placeholder={t('them_mo_ta')}
                                 control={control}
@@ -78,10 +78,10 @@ const Content = (props) => {
                                 error={_.get(errors, 'request_text_validate', '')}
                                 defaultValue={
                                     typePage === 'schedule'
-                                        ? dataDetail?.description
-                                        : processWork?.request_text || getValues('request_text')
+                                        ? dataDetail?.description || ''
+                                        : processWork?.request_text || getValues('request_text') || ''
                                 }
-                                disabled={id}
+                                disabled={!!id}
                                 maxLength={35000}
                                 minHeight={300}
                             />

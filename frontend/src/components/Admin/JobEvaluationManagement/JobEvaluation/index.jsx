@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
+import { useDispatch } from 'react-redux';
 import MainLayout from '@commons/MainLayout';
 import FilterArea from './FilterArea';
 import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 import useToggle from '@newCommon/useToggle';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
@@ -13,8 +15,10 @@ import CustomizePagination from '@commons/CustomizePagination';
 import PopupPlanningPeriod from './PopupPlanningPeriod';
 
 import './index.scss';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function JobEvaluation() {
+    const dispatch = useDispatch();
     const handSearch = (filterData) => {
         console.log('Data received from FilterArea:', filterData);
     };
@@ -51,6 +55,7 @@ export default function JobEvaluation() {
                     weight: 20,
                     type_of_kpi: 'Thuận',
                     results_achieved: 'Hoàn thành 100% báo cáo đúng hạn',
+                    actual_results: 'Hoàn tích 100%',
                 },
             ],
         },
@@ -72,7 +77,19 @@ export default function JobEvaluation() {
 
     const handleCreate = () => {
         console.log('handleCreate');
-    }
+    };
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Đánh giá công việc', path: PATH_ROUTE.jobEvaluation },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
 
     return (
         <MainLayout showFooter footerRef={footerRef}>
@@ -93,7 +110,7 @@ export default function JobEvaluation() {
                             height: 'auto',
                             width: '109px',
                         }}
-                        title='Tìm kiếm'
+                        title='Tạo mới'
                         onClick={setOpenApplyMonth}
                     />
                 </Box>

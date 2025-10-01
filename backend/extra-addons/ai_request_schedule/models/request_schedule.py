@@ -413,6 +413,8 @@ class RequestSchedule(models.Model):
         page = json_value.get('page', False)
         limit = json_value.get('limit', False)
         sort = json_value.get('sort', False)
+        if not sort:
+            sort = 'create_date desc'
         get_avatar = json_value.get('get_avatar', False)
 
         if sort and 'request_name' in sort:
@@ -445,7 +447,7 @@ class RequestSchedule(models.Model):
                         LEFT JOIN information_pin_record ipr
                         ON rs.id = ipr.pin_record_id AND ipr.user_id = %s AND ipr.res_model = 'request.schedule'
                         WHERE {where_clause.replace('request_schedule', 'rs')}
-                        ORDER BY ipr.id, {qualified_order_statement.replace('request_schedule', 'rs')}
+                        ORDER BY {qualified_order_statement.replace('request_schedule', 'rs')}
                         LIMIT %s
                         OFFSET %s
                         '''

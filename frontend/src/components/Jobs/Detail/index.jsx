@@ -962,6 +962,8 @@ function Detail(props) {
                             setLoadingAction={setIsLoadingGetData}
                             setKeySLA={setKeySLA}
                             loadingTab={loadingTab}
+                            getValues={getValues}
+                            setValue={setValue}
                         />
                     </Box>
             }

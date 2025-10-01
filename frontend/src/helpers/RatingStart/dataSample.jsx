@@ -31,7 +31,7 @@ export const dataSample = {
                 id: 2,
                 val: 'badService',
                 color: '#EE6300',
-                title: 'Mức 1: Dịch vụ tồi tệ',
+                title: 'Mức 2: Dịch vụ kém',
                 description: '120% thời gian cam kết < thời gian hoàn tất công việc thực tế <= 150% thời gian cam kết',
             },
             {

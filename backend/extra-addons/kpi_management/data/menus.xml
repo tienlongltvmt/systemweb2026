@@ -1,15 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-    <record id="systemz_menu_request_configuration_kpi" model="access.menu">
+    <record id="systemz_menu_request_masterdata_kpi" model="access.menu">
         <field name="name">Danh mục KPI</field>
         <field name="url">CONFIGURATION_KPI</field>
-        <field name="application_id" ref="ai_request_security.systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="140"/>
+        <field name="parent_id"
+               ref="ai_request_security.systemz_menu_master_data_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="30"/>
         <field name="is_active" eval="True"/>
         <field name="path">config-kpi</field>
         <field name="permission_ids"
                eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user')),
                (4, ref('kpi_management.res_permissions_kpi_masterdata_setting'))]"/>
+    </record>
+    <record id="systemz_menu_request_masterdata_criteria_kpi"
+            model="access.menu">
+        <field name="name">Tiêu chí KPI</field>
+        <field name="url">CONFIGURATION_CRITERIA_KPI</field>
+        <field name="parent_id"
+               ref="ai_request_security.systemz_menu_master_data_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="40"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">criteria-kpi</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user')),
+               (4, ref('kpi_management.res_permissions_kpi_masterdata_setting'))]"/>
+    </record>
+    <!--    Quản lý công việc và hiệu suất -  Kế hoạch-->
+    <record id="systemz_menu_request_plan_config" model="access.menu">
+        <field name="name">Kế hoạch</field>
+        <field name="url">PLAN</field>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="40"/>
+        <field name="is_active" eval="True"/>
+        <field name="path"/>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_objective_user')),
+               (4, ref('kpi_management.res_permissions_kpi_objective_setting')),
+               (4, ref('kpi_management.res_permissions_kpi_plan_user')),
+               (4, ref('kpi_management.res_permissions_kpi_plan_setting')),
+               (4, ref('kpi_management.res_permissions_kpi_assign_user')),
+               (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
+    </record>
+    <record id="systemz_menu_request_objective" model="access.menu">
+        <field name="name">Mục tiêu công việc</field>
+        <field name="url">OBJECTIVE_CONFIG</field>
+        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="20"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">objective-config</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_objective_user')),
+               (4, ref('kpi_management.res_permissions_kpi_objective_setting'))]"/>
+    </record>
+    <record id="systemz_menu_request_plan" model="access.menu">
+        <field name="name">Kế hoạch công việc</field>
+        <field name="url">PLAN_CONFIG</field>
+        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="30"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">plan-config</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_plan_user')),
+               (4, ref('kpi_management.res_permissions_kpi_plan_setting'))]"/>
+    </record>
+    <record id="systemz_menu_request_assign_kpi" model="access.menu">
+        <field name="name">Bảng giao KPI</field>
+        <field name="url">ASSIGN_CONFIG</field>
+        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="50"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">assign-config</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
+               (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
     </record>
 </odoo>

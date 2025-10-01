@@ -1,12 +1,12 @@
 import React from 'react';
 import { Box, Typography } from '@mui/material';
 
-const TypographyCustom = ({ title = '', content = '' }) => {
+const TypographyCustom = ({ title = '', content = '', styleContent = {}, maxRow }) => {
     return (
         <Box
             sx={{
                 minHeight: '51px',
-                maxHeight: '75px',
+                maxHeight: maxRow ? 'unset' : '75px',
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
@@ -35,12 +35,13 @@ const TypographyCustom = ({ title = '', content = '' }) => {
                     fontSize: '16px',
                     fontWeight: 400,
                     color: '#151515',
-                    maxHeight: '48px',
+                    maxHeight: maxRow ? 'unset' : '48px',
                     overflow: 'hidden',
                     display: '-webkit-box',
-                    WebkitLineClamp: 2,
+                    WebkitLineClamp: maxRow ? maxRow : 2,
                     WebkitBoxOrient: 'vertical',
                     textOverflow: 'ellipsis',
+                    ...styleContent
                 }}
                 title={content}
             >

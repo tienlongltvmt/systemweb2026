@@ -40,6 +40,8 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                     display: 'flex',
                     justifyContent: 'flex-end',
                     padding: '28px 20px',
+                    background: '#fff',
+                    borderTop: '1px solid #e3e3e3',
                 }}
             >
                 <Button
