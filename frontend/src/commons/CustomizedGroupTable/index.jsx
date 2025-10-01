@@ -55,6 +55,7 @@ const CustomizedGroupTable = (props) => {
         height, // set height cho table
         defaultCollapse = false, // mặc định là sẽ không collapse
         showExpandCollapse = true,
+        hideExpandIcon = false, // ẩn hoàn toàn icon expand/collapse
         childrenColumns = [],
         // Callback
         handleClickActionHover, // Sử dụng trong màn danh sách công việc chờ đánh giá, chỗ khác không cần truyền
@@ -110,9 +111,8 @@ const CustomizedGroupTable = (props) => {
 
     // Include widths for optional expand and checkbox columns to ensure correct overflow behavior
     const expandColWidth = useMemo(() => {
-        const hasChildren = Array.isArray(dataSource) && dataSource.some((item) => Array.isArray(item.children) && item.children.length > 0);
-        return showExpandCollapse && hasChildren ? 56 : 0; // default icon cell width
-    }, [dataSource, showExpandCollapse]);
+        return showExpandCollapse && !hideExpandIcon ? 56 : 0; // default icon cell width
+    }, [showExpandCollapse, hideExpandIcon]);
 
     const headerExtraWidth = useMemo(() => {
         const checkboxWidthNumber = typeof effectiveCheckboxWidth === 'string'
@@ -226,7 +226,7 @@ const CustomizedGroupTable = (props) => {
         }
     };
 
-    const fullColSpan = (showExpandCollapse ? 1 : 0) + (isHasCheckbox ? 1 : 0) + columns.length;
+    const fullColSpan = (showExpandCollapse && !hideExpandIcon ? 1 : 0) + (isHasCheckbox ? 1 : 0) + columns.length;
 
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
@@ -256,6 +256,7 @@ const CustomizedGroupTable = (props) => {
                         columnRefs={columnRefs}
                         onClickResizeColumn={onClickResizeColumn}
                         showExpandCollapse={showExpandCollapse}
+                        hideExpandIcon={hideExpandIcon}
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
@@ -287,7 +288,7 @@ const CustomizedGroupTable = (props) => {
                                                     [classes.evenRow]: showIsEven && !isEven,
                                                 }, isOpen ? 'open' : '')}
                                             >
-                                                {showExpandCollapse && (
+                                                {showExpandCollapse && !hideExpandIcon && (
                                                     <TableCell>
                                                         {isChildren ? (
                                                             isOpen ? (

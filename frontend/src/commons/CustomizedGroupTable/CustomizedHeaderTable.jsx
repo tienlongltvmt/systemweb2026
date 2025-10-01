@@ -25,6 +25,7 @@ const CustomizedHeaderTable = (props) => {
         columnRefs,
         onClickResizeColumn,
         customToolBar,
+        hideExpandIcon = false,
         // Customizable props for the checkbox header cell
         checkboxHeaderWidth = '80px',
         checkboxHeaderAlign = '',
@@ -85,7 +86,7 @@ const CustomizedHeaderTable = (props) => {
         <TableHead className={clsx(classes.TableHead, 'tableHead')}>
             {customToolBar && customToolBar}
             <TableRow>
-                {props.showExpandCollapse && <TableCell width="50px">{/* collapse to do */}</TableCell>}
+                {props.showExpandCollapse && !hideExpandIcon && <TableCell width="50px">{/* collapse to do */}</TableCell>}
                 {isHasCheckbox ? (
                     <TableCell width={checkboxHeaderWidth}
                         align={checkboxHeaderAlign}
