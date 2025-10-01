@@ -213,7 +213,7 @@ class RequestRequest(models.Model):
         sheet.write(3, n + 8, 'Người yêu cầu', style_dict['table_header_center'])
         sheet.write(3, n + 9, 'Người nhận', style_dict['table_header_center'])
         # sheet.write(3, n + 10, 'Mức độ ưu tiên', style_dict['table_header_center'])
-        sheet.write(3, n + 10, 'Mức độ quan trọng', style_dict['table_header_center'])
+        sheet.write(3, n + 10, 'Phân loại thông tin', style_dict['table_header_center'])
 
         row = 4
         col = 1

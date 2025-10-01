@@ -6,6 +6,15 @@ import logging
 _logger = logging.getLogger(__name__ + ' [SYNC EMPLOYEE]')
 position_inactive = '99999999'
 
+class HrPosition(models.Model):
+    _name = "hr.position"
+    _description = 'Chức danh công việc'
+    # hr.job: Vị trí công việc
+
+    code = fields.Char('Mã')
+    name = fields.Char('Tên')
+    active = fields.Boolean('Active', default=True)
+
 
 class HrEmployeePosition(models.Model):
     _name = "hr.employee.position"
