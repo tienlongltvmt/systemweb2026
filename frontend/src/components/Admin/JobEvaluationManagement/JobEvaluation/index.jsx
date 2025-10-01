@@ -51,6 +51,7 @@ export default function JobEvaluation() {
                     weight: 20,
                     type_of_kpi: 'Thuận',
                     results_achieved: 'Hoàn thành 100% báo cáo đúng hạn',
+                    actual_results: 'Hoàn tích 100%',
                 },
             ],
         },

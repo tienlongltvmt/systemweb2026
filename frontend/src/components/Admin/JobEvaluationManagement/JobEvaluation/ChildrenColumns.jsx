@@ -83,6 +83,13 @@ export const getChildrenColumns = (renderMonthCell) => {
             key: 'results_achieved',
             minWidth: 400,
         },
+
+        {
+            id: 'c10',
+            title: 'Thực tế hoàn thành',
+            key: 'actual_results',
+            minWidth: 400,
+        },
     ];
     return cols.map((c) => ({ ...c, maxWidth: c.minWidth }));
 };
