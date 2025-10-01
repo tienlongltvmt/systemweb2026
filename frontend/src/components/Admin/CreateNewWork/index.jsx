@@ -1479,7 +1479,7 @@ const NewWorkComponent = (props) => {
                             {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}> */}
                             <Grid xs={12} className={classes.gridGroup}>
                                 <Typography className={classes.title_1}>
-                                    {t('muc_do_quan_trong')}
+                                    {t('phan_loai_thong_tin')}
                                 </Typography>
                                 <Box className={classes.group}>
                                     {listDefaultImpact?.length > 0 &&
