@@ -183,12 +183,13 @@ export default function TargetList() {
         const nodeRootId = findParentIdByChildId(targetList, item?.id);
         const version = findParentId(targetList, item?.id)?.version;
         const year = findParentId(targetList, item?.id)?.year;
+        const state = findParentId(targetList, item?.id)?.state;
 
         history.push({
             pathname: PATH_ROUTE.createTarget,
             state: {
                 componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                dataTargetSubmenu: { ...item, nodeRootId, version, year },
+                dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
                 state: getStateByRootId(targetList, nodeRootId),
             },
         });
@@ -226,22 +227,23 @@ export default function TargetList() {
     };
 
     const handleClickRow = (id) => {
-        const params = {
-            login: userInfo.login,
-            id,
-        };
-
-        const callback = () => {
-            history.push({
-                pathname: PATH_ROUTE.createTarget,
-                state: {
-                    componentType: COMPONENT_TYPE.DETAIL,
-                    state: getStateByRootId(targetList, id),
-                },
-            });
-        };
-
-        dispatch(getDetailTargetAction({ params, callback }));
+        const isValidItem = targetList?.find(item => item.id === id);
+        if(isValidItem){
+            const params = {
+                login: userInfo.login,
+                id,
+            };
+            const callback = () => {
+                history.push({
+                    pathname: PATH_ROUTE.createTarget,
+                    state: {
+                        componentType: COMPONENT_TYPE.DETAIL,
+                        state: getStateByRootId(targetList, id),
+                    },
+                });
+            };
+            dispatch(getDetailTargetAction({ params, callback }));
+        }
     };
 
     const handleConfirmDeleteTarget = () => {

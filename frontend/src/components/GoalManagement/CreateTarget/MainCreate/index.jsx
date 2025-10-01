@@ -162,7 +162,6 @@ export default function MainCreate(props) {
         const callback = (data) => {
              history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         };
-        console.log('handSave');
         
         dispatch(createRequestTarget({ params, callback }));
     };
@@ -226,14 +225,16 @@ export default function MainCreate(props) {
                             </Box>
 
                             {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            <AddNewTarget
-                                isReadOnly={isReadOnly}
-                                className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
-                                selectedTarget={selectedTarget}
-                                disabled={!selectedTaskItem}
-                                getChildTarget={getChildTarget}
-                                componentType={componentType}
-                            />
+                            {!isReadOnly && 
+                                <AddNewTarget
+                                    isReadOnly={isReadOnly}
+                                    className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
+                                    selectedTarget={selectedTarget}
+                                    disabled={!selectedTaskItem}
+                                    getChildTarget={getChildTarget}
+                                    componentType={componentType}
+                                />
+                            }
 
                             <NewAdditionList
                                 isReadOnly={isReadOnly}
@@ -247,8 +248,11 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
+                        
+
                         {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
                             <Box className='monthly-goals'>
+                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px'}}>Mục tiêu tháng</Typography>
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
                                         const { month } = item;
@@ -280,7 +284,7 @@ export default function MainCreate(props) {
                                                             color: '#151515',
                                                         }}
                                                     >
-                                                        {item.month}
+                                                        Tháng {item.month}
                                                     </Typography>
                                                     <Button
                                                         onClick={() => handleCreateNewTask(item)}

@@ -193,9 +193,13 @@ export default function CreateTarget() {
             return `Mục tiêu năm ${dataTargetSubmenu?.year || ''}`;
     };
 
-    const findBoxId = (key) => {
-        const boxes = statusTarget.find((item) => item.code === key);
-        return `${boxes?.value}`;
+    const findBoxId = () => {
+        if (componentType === COMPONENT_TYPE.CREATE) return targetObjectCaseAdd?.state;
+        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType))
+            return detailData?.state;
+        if (componentType === COMPONENT_TYPE.COPPY)  return cloneData?.state;
+        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+            return dataTargetSubmenu?.state;
     };
 
     return (
@@ -204,7 +208,7 @@ export default function CreateTarget() {
 
             <Box style={{ marginBottom: '22px' }}>
                 <h1 className='page-title'>{renderTitle()}</h1>
-                <BoxStatus status={findBoxId(state)} />
+                <BoxStatus status={findBoxId()} />
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
