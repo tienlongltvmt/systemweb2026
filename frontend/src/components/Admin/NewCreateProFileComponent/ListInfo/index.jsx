@@ -421,10 +421,10 @@ const ListInfo = (props) => {
             switch (tab) {
                 case 0:
                     return 'isShowContent';
-                // case 1:
-                //     return 'isShowFileUpload';
-                // case 2:
-                //     return 'isShowComment';
+                case 1:
+                    return 'isShowFileUpload';
+                case 2:
+                    return 'isShowComment';
                 // case 3:
                 //     return 'isShowChat';
                 default:
@@ -735,7 +735,7 @@ const listDefault = [
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'ho_so_lien_quan'];
 
-const listTabShowPageSchedule = ['noi_dung']; // 'file_dinh_kem', 'noi_dung_trao_doi'
+const listTabShowPageSchedule = ['noi_dung', 'file_dinh_kem', 'noi_dung_trao_doi'];
 const listNotFundDetail = [
     'noi_dung',
     'ket_qua_xu_ly',
