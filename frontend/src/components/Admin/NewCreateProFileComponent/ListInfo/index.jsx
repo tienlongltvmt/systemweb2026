@@ -735,7 +735,7 @@ const listDefault = [
 ];
 const listNotFund = ['noi_dung', 'file_dinh_kem', 'ho_so_lien_quan'];
 
-const listTabShowPageSchedule = ['noi_dung', 'file_dinh_kem', 'noi_dung_trao_doi'];
+const listTabShowPageSchedule = ['noi_dung'];
 const listNotFundDetail = [
     'noi_dung',
     'ket_qua_xu_ly',
