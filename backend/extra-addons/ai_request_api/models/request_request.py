@@ -372,6 +372,9 @@ class RequestRequest(models.Model):
             domain = expression.AND([domain, [('type', '=', r_type)]])
 
         task_type = filter_conditions.get('task_type', False)
+        # Giao task: 1: Là người tạo + ko phải trình hộ/ 2: Task do mình là người chủ trì
+        # Nhận task: Người thực hiện là mình
+        # Khác: Không phải giao + ko phải nhận
         if task_type:
             if task_type == 'created':
                 domain = expression.AND([domain, ['|',
@@ -380,6 +383,17 @@ class RequestRequest(models.Model):
                                                   ('s_user_id', '=', False)]])
             elif task_type == 'received':
                 domain = expression.AND([domain, [('user_id', '=', self.env.user.id)]])
+            elif task_type == 'other':
+                domain = expression.AND([domain, [
+                    '!',
+                    '|',
+                    '&', ('s_user_id', '=', self.env.user.id),
+                    ('s_user_id', '!=', False),
+                    '&', ('create_uid', '=', self.env.user.id),
+                    ('s_user_id', '=', False)
+                ]])
+                domain = expression.AND(
+                    [domain, ['!', ('user_id', '=', self.env.user.id)]])
 
         over_deadline = filter_conditions.get('over_deadline', False)
         if over_deadline:
@@ -1713,10 +1727,13 @@ class RequestRequest(models.Model):
             }
 
         current_task_type = ''
-        if self.env.user == rec.create_uid or self.env.user == rec.s_user_id:
+
+        if (self.env.user == rec.create_uid and not rec.s_user_id) or self.env.user == rec.s_user_id:
             current_task_type = 'created'
-        if self.env.user == rec.user_id:
+        elif self.env.user == rec.user_id:
             current_task_type = 'received'
+        else:
+            current_task_type = 'other'
         res = {
             'attributes': attributes,
             'date_modified': rec._get_date_modified(),
