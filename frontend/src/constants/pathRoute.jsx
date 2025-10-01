@@ -1,5 +1,6 @@
 export const PATH_ROUTE = {
     jobEvaluation: '/request/job-evaluation',
+    createJobEvaluation: '/request/create-job-evaluation',
     createAssignConfig: '/request/create-assign-config',
     planConfig: '/request/plan-config',
     kpiBoardManagement: '/request/assign-config',
