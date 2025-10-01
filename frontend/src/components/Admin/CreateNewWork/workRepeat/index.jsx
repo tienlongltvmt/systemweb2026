@@ -4,7 +4,8 @@ import iconChecked from '@assets/icon/iconChecked.svg';
 import { convertDateToShow } from '@constants/shared';
 import { DatePickerHelper } from '@helpers/';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
-import { Box, Checkbox, Collapse, FormControlLabel, Grid, Typography } from '@material-ui/core';
+import { Box, Collapse, FormControlLabel, Grid, Typography } from '@material-ui/core';
+import Checkbox from '@newCommon/Checkbox';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import moment from 'moment';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -406,8 +407,7 @@ function WorkRepeat({
                     name='isFrequency'
                     control={isProject ? <Checkbox disabled
                     /> : <Checkbox
-                        icon={<img src={borderCheckBox} alt='' />}
-                        checkedIcon={<img src={iconChecked} alt='' />} />}
+                         />}
                     label={t('tao_cong_viec_dinh_ky')}
 
                 />}

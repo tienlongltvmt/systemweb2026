@@ -44,7 +44,7 @@
             <field name="url">REQUEST_CHECK_CMS</field>
             <field name="application_id" ref="ai_request_security.systemz_application_request"/>
             <field name="sequence" eval="51"/>
-            <field name="is_active" eval="True"/>
+            <field name="is_active" eval="False"/>
             <field name="path">list-request-check</field>
             <field name="permission_ids"
                eval="[(4, ref('sz_request_tracking_profile.res_permissions_manage_list_request_tracking')),
@@ -57,7 +57,7 @@
             <field name="url">CHECK_REQUEST_GROUP</field>
             <field name="application_id" ref="ai_request_security.systemz_application_request"/>
             <field name="sequence" eval="41"/>
-            <field name="is_active" eval="True"/>
+            <field name="is_active" eval="False"/>
             <field name="path">check-profile</field>
             <field name="permission_ids"
                eval="[(4, ref('sz_request_tracking_profile.res_permissions_tracking_list_profile'))]"/>

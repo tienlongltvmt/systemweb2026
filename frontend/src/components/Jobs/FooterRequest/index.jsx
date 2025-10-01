@@ -1,12 +1,10 @@
 import TextFieldDefault from '@commons/TextFieldDefault';
-import { Box, Checkbox, FormControlLabel } from '@material-ui/core';
+import { Box, FormControlLabel } from '@material-ui/core';
+import Checkbox from '@newCommon/Checkbox';
 import React from 'react';
 import useStyles from './styles';
-import borderCheckBox from '@assets/icon/borderCheckBox.svg';
-import iconChecked from '@assets/icon/iconChecked.svg';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useSelector } from 'react-redux';
-import { useGetWindowSize } from '@hook/useGetWindowSize';
 import { useTranslation } from 'react-i18next';
 
 const FooterRequest = (props) => {
@@ -15,12 +13,10 @@ const FooterRequest = (props) => {
 
   const open = useSelector((state) => state.common.statusMenu);
   const { t } = useTranslation();
-  const { isTablet } = useGetWindowSize();
 
   return (
     <div
       className={classes.footer}
-      style={{ paddingLeft: isTablet ? 130 : !open ? 165 : 375 }}
     >
       <div className={classes.checkboxFooter} style={{ marginRight: 8 }}>
         {/* Checkbox + label “Lưu lại làm biểu mẫu” */}
@@ -29,8 +25,6 @@ const FooterRequest = (props) => {
           label={t('luu_lam_bieu_mau')}
           control={
             <Checkbox
-              icon={<img src={borderCheckBox} alt="" />}
-              checkedIcon={<img src={iconChecked} alt="" />}
               checked={isSaveTemplate}
               onChange={handleSaveTemplate}
             />
@@ -45,6 +39,7 @@ const FooterRequest = (props) => {
             lineHeight:'24px'
           }}
         />
+        
 
         {/* Khi tick mới hiện ô nhập tên biểu mẫu */}
         {isSaveTemplate && (
@@ -56,9 +51,8 @@ const FooterRequest = (props) => {
               name="name_clone"
               maxLength={50}
               stylePlaceholder={{
-                color: 'black',
-                fontStyle: 'italic',
-                fontSize: '14px',
+                color: '#7C8694',
+                fontSize: '16px',
                 opacity: 1,
               }}
             />
@@ -70,10 +64,9 @@ const FooterRequest = (props) => {
         <div
           style={{
             display: 'flex',
-            gap: !isTablet ? 16 : 4,
-            height: 36,
-            overflow: 'auto',
+            gap: 16,
             flexWrap: 'wrap',
+            alignItems: 'center',
           }}
         >
           {groupButton ? (
@@ -92,7 +85,9 @@ const FooterRequest = (props) => {
                   background: '#ffffff',
                   color: '#EB5757',
                   width: 'fit-content',
-                  minWidth: !isTablet ? 124 : 84,
+                padding: '12px 0',
+                  justifyContent: 'center',
+                  minWidth: 87,
                 }}
                 onClick={handleCancelWork}
               />
@@ -108,7 +103,10 @@ const FooterRequest = (props) => {
                   background: '#005FAF',
                   color: '#343434',
                   width: 'fit-content',
-                  minWidth: !isTablet ? 124 : 84,
+                  height: 'auto',
+                  minWidth: 162,
+                  padding: '12px 0',
+                  justifyContent: 'center',
                   borderRadius: 50
                 }}
                 type="submit"

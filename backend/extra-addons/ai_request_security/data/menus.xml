@@ -1,15 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
-
-    <!-- Menu Applications -->
-<!--    <record id="systemz_application_news" model="systemz.application">-->
-<!--        <field name="name">Tin tức</field>-->
-<!--        <field name="code">news</field>-->
-<!--        <field name="default" eval="True"/>-->
-<!--        <field name="sequence" eval="1"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path">news</field>-->
-<!--    </record>-->
     <record id="systemz_application_contact" model="systemz.application">
         <field name="name">Danh bạ</field>
         <field name="code">contact</field>
@@ -31,7 +21,7 @@
                eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
     </record>
     <record id="systemz_application_request" model="systemz.application">
-        <field name="name">Công việc</field>
+        <field name="name">Quản lý công việc &amp; hiệu suất</field>
         <field name="code">request</field>
         <field name="default" eval="False"/>
         <field name="sequence" eval="4"/>
@@ -45,8 +35,9 @@
         <field name="code">configmasterdata</field>
         <field name="default" eval="False"/>
         <field name="sequence" eval="6"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="is_active" eval="True"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="is_active" eval="False"/>
         <field name="path">configmasterdata</field>
         <field name="permission_ids"
                eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
@@ -69,96 +60,173 @@
         <field name="code">help</field>
         <field name="default" eval="False"/>
         <field name="sequence" eval="7"/>
-        <field name="is_active" eval="True"/>
+        <field name="is_active" eval="False"/>
         <field name="path">help</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
-
-<!--    &lt;!&ndash; Menus &ndash;&gt;-->
-<!--    <record id="systemz_menu_news" model="access.menu">-->
-<!--        <field name="name">Tin tức</field>-->
-<!--        <field name="url"></field>-->
-<!--        <field name="application_id" ref="systemz_application_news"/>-->
-<!--        <field name="sequence" eval="10"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path"></field>-->
-<!--        <field name="permission_ids"-->
-<!--               eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>-->
-<!--    </record>-->
-<!--    <record id="systemz_menu_new_news" model="access.menu">-->
-<!--        <field name="name">Trang nhất</field>-->
-<!--        <field name="url">NEWS</field>-->
-<!--        <field name="application_id" ref="systemz_application_news"/>-->
-<!--        <field name="parent_id" ref="systemz_menu_news"/>-->
-<!--        <field name="sequence" eval="1"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path"></field>-->
-<!--        <field name="permission_ids"-->
-<!--               eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>-->
-<!--    </record>-->
-<!--    <record id="systemz_menu_new_new_post" model="access.menu">-->
-<!--        <field name="name">Danh sách bài đăng</field>-->
-<!--        <field name="url">NEWS_POST</field>-->
-<!--        <field name="application_id" ref="systemz_application_news"/>-->
-<!--        <field name="sequence" eval="20"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path">posts</field>-->
-<!--        <field name="permission_ids"-->
-<!--               eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>-->
-<!--    </record>-->
-<!--    <record id="systemz_menu_contact" model="access.menu">-->
-<!--        <field name="name">Danh bạ</field>-->
-<!--        <field name="url">CONTACT_LIST</field>-->
-<!--        <field name="application_id" ref="systemz_application_news"/>-->
-<!--        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>-->
-<!--        <field name="sequence" eval="21"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path">contacts</field>-->
-<!--        <field name="permission_ids"-->
-<!--               eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>-->
-<!--    </record>-->
+    <!--    Quản lý công việc và hiệu suất -  Dashboard-->
     <record id="systemz_menu_request_dashboard" model="access.menu">
-        <field name="name">Thống kê chung</field>
+        <field name="name">Dashboard</field>
         <field name="url">REQUEST_DASHBOARD</field>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="30"/>
         <field name="is_active" eval="True"/>
         <field name="path">dashboard</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
+    <!--    Quản lý công việc và hiệu suất -  Master data-->
+    <record id="systemz_menu_master_data_config" model="access.menu">
+        <field name="name">Master data</field>
+        <field name="url">REQUEST_MASTER_DATA</field>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="32"/>
+        <field name="is_active" eval="True"/>
+        <field name="path"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_configuration_request_type"
+            model="access.menu">
+        <field name="name">Chức năng nhiệm vụ</field>
+        <field name="url">CONFIGURATION_REQUEST_TYPE</field>
+        <field name="parent_id" ref="systemz_menu_master_data_config"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="10"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-request-type</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_attribute_config" model="access.menu">
+        <field name="name">Thuộc tính</field>
+        <field name="url">CONFIGURATION_REQUEST_ATTRIBUTE</field>
+        <field name="parent_id" ref="systemz_menu_master_data_config"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="20"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-attribute</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <!--    Quản lý công việc và hiệu suất -  Dữ liệu giao dịch-->
+    <record id="systemz_menu_request_transaction_data" model="access.menu">
+        <field name="name">Dữ liệu giao dịch</field>
+        <field name="url">REQUEST_TRANSACTION_DATA</field>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="35"/>
+        <field name="is_active" eval="True"/>
+        <field name="path"/>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
+               (4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_configuration_assignment_rule"
+            model="access.menu">
+        <field name="name">Quy tắc giao việc &amp; SLA</field>
+        <field name="url">CONFIGURATION_ASSIGNMENT_RULE</field>
+        <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="10"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-assignment-rule</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_configuration_assignment_code"
+            model="access.menu">
+        <field name="name">Mã giao việc</field>
+        <field name="url">CONFIGURATION_ASSIGNMENT_CODE</field>
+        <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="20"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-assignment-code</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_configuration_workflow"
+            model="access.menu">
+        <field name="name">Workflow</field>
+        <field name="url">CONFIGURATION_WORKFLOW</field>
+        <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="40"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-workflow</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+
+    <!--    Quản lý công việc và hiệu suất -  Thực hiện công việc-->
+    <record id="systemz_menu_request_new" model="access.menu">
+        <field name="name">Thực hiện công việc</field>
+        <field name="url">REQUEST_NEW</field>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="sequence" eval="50"/>
+        <field name="is_active" eval="True"/>
+        <field name="path"/>
+        <field name="permission_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
+    </record>
     <record id="systemz_menu_request_requests" model="access.menu">
         <field name="name">Tra cứu công việc</field>
         <field name="url">REQUEST_LOOKUP</field>
+        <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
-        <field name="sequence" eval="40"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="sequence" eval="10"/>
         <field name="is_active" eval="True"/>
         <field name="path">lookup</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
-    <record id="systemz_menu_request_public" model="access.menu">
-        <field name="name">Công việc chung</field>
-        <field name="url">REQUEST_PUBLIC</field>
+    <record id="systemz_menu_request_recurrent" model="access.menu">
+        <field name="name">Công việc định kỳ</field>
+        <field name="url">REQUEST_RECURRENT</field>
+        <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
-        <field name="sequence" eval="45"/>
-        <field name="is_active" eval="False"/>
-        <field name="path">public</field>
-        <field name="permission_ids"
-               eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
-    </record>
-    <record id="systemz_menu_request_new" model="access.menu">
-        <field name="name">Tạo mới</field>
-        <field name="url">REQUEST_NEW</field>
-        <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
-        <field name="sequence" eval="50"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="sequence" eval="20"/>
         <field name="is_active" eval="True"/>
-        <field name="path"></field>
+        <field name="path">recurrent</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
@@ -167,7 +235,8 @@
         <field name="url">REQUEST_NEW_CMS</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="60"/>
         <field name="is_active" eval="True"/>
         <field name="path">new-cms</field>
@@ -179,7 +248,8 @@
         <field name="url">REQUEST_NEW_TASK</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="65"/>
         <field name="is_active" eval="True"/>
         <field name="path">new-task</field>
@@ -191,136 +261,45 @@
         <field name="url">REQUEST_NEW_SERVICE</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="70"/>
         <field name="is_active" eval="True"/>
         <field name="path">new-service</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
-    <record id="systemz_menu_request_recurrent" model="access.menu">
-        <field name="name">Công việc định kỳ</field>
-        <field name="url">REQUEST_RECURRENT</field>
+    <record id="systemz_menu_request_public" model="access.menu">
+        <field name="name">Công việc chung</field>
+        <field name="url">REQUEST_PUBLIC</field>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
-        <field name="sequence" eval="80"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">recurrent</field>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="sequence" eval="45"/>
+        <field name="is_active" eval="False"/>
+        <field name="path">public</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
+
     <record id="systemz_menu_request_waiting_for_rating" model="access.menu">
         <field name="name">Công việc chờ đánh giá</field>
         <field name="url">REQUEST_WAITING_FOR_RATING</field>
         <field name="application_id" ref="systemz_application_request"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="90"/>
         <field name="is_active" eval="False"/>
         <field name="path">waiting-for-rating</field>
         <field name="permission_ids"
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_rating'))]"/>
     </record>
-<!--    <record id="systemz_menu_chat" model="access.menu">-->
-<!--        <field name="name">Nhóm trao đổi</field>-->
-<!--        <field name="url">CHAT</field>-->
-<!--        <field name="application_id" ref="systemz_application_news"/>-->
-<!--        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>-->
-<!--        <field name="sequence" eval="95"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--        <field name="path">chat</field>-->
-<!--        <field name="permission_ids"-->
-<!--               eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>-->
-<!--    </record>-->
-    <!--    <record id="systemz_menu_request_configuration" model="access.menu">-->
-    <!--        <field name="name">Cấu hình</field>-->
-    <!--        <field name="url">CONFIGURATION</field>-->
-    <!--        <field name="application_id" ref="systemz_application_masterdata"/>-->
-    <!--        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>-->
-    <!--        <field name="sequence" eval="100"/>-->
-    <!--        <field name="is_active" eval="True"/>-->
-    <!--    </record>-->
-    <record id="systemz_menu_request_configuration_request_type" model="access.menu">
-        <field name="name">Chức năng nhiệm vụ</field>
-        <field name="url">CONFIGURATION_REQUEST_TYPE</field>
-        <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
-        <field name="application_id" ref="systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="110"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">config-request-type</field>
-        <field name="permission_ids"
-               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_request_type')),
-               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
-    </record>
-    <record id="systemz_menu_request_configuration_assignment_code" model="access.menu">
-        <field name="name">Mã giao việc</field>
-        <field name="url">CONFIGURATION_ASSIGNMENT_CODE</field>
-        <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
-        <field name="application_id" ref="systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="120"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">config-assignment-code</field>
-        <field name="permission_ids"
-               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_code')),
-               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
-    </record>
-    <record id="systemz_menu_request_configuration_assignment_rule" model="access.menu">
-        <field name="name">Quy tắc giao việc &amp; SLA</field>
-        <field name="url">CONFIGURATION_ASSIGNMENT_RULE</field>
-        <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
-        <field name="application_id" ref="systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="130"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">config-assignment-rule</field>
-        <field name="permission_ids"
-               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
-               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
-    </record>
-
-    <record id="systemz_menu_request_attribute_config" model="access.menu">
-        <field name="name">Thuộc tính</field>
-        <field name="url">CONFIGURATION_REQUEST_ATTRIBUTE</field>
-        <field name="application_id" ref="systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="135"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">config-attribute</field>
-        <field name="permission_ids"
-               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
-               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
-    </record>
-
-    <record id="systemz_menu_request_configuration_workflow" model="access.menu">
-        <field name="name">Workflow</field>
-        <field name="url">CONFIGURATION_WORKFLOW</field>
-        <!--        <field name="parent_id" ref="systemz_menu_request_configuration"/>-->
-        <field name="application_id" ref="systemz_application_masterdata"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
-        <field name="sequence" eval="140"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">config-workflow</field>
-        <field name="permission_ids"
-               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_workflow')),
-               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
-    </record>
-
-<!--    <record id="systemz_menu_request_bidding_config" model="access.menu">-->
-<!--        <field name="name">Đấu thầu thẩm định</field>-->
-<!--        <field name="url">CONFIGURATION_BIDDING</field>-->
-<!--        &lt;!&ndash;        <field name="parent_id" ref="systemz_menu_request_configuration"/>&ndash;&gt;-->
-<!--        <field name="application_id" ref="systemz_application_masterdata"/>-->
-<!--        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>-->
-<!--        <field name="sequence" eval="150"/>-->
-<!--        <field name="is_active" eval="True"/>-->
-<!--    </record>-->
-
     <record id="systemz_menu_project" model="access.menu">
         <field name="name">Dự án</field>
         <field name="url">PROJECT</field>
         <field name="application_id" ref="systemz_application_project"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="150"/>
         <field name="is_active" eval="True"/>
         <field name="path">projects</field>
@@ -330,7 +309,8 @@
         <field name="url">PROJECT_DASHBOARD</field>
         <field name="parent_id" ref="systemz_menu_project"/>
         <field name="application_id" ref="systemz_application_project"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="160"/>
         <field name="is_active" eval="True"/>
         <field name="path">dashboard</field>
@@ -340,7 +320,8 @@
         <field name="url">PROJECT_LIST</field>
         <field name="parent_id" ref="systemz_menu_project"/>
         <field name="application_id" ref="systemz_application_project"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="170"/>
         <field name="is_active" eval="True"/>
         <field name="path">list</field>
@@ -349,29 +330,20 @@
         <field name="name">Hướng dẫn sử dụng</field>
         <field name="url">HELP</field>
         <field name="application_id" ref="systemz_application_help"/>
-        <field name="group_ids" eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
         <field name="sequence" eval="180"/>
-        <field name="is_active" eval="True"/>
-        <field name="path"></field>
+        <field name="is_active" eval="False"/>
+        <field name="path"/>
         <field name="permission_ids"
                eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
     </record>
-
-    <!-- Update default menu for applications -->
-<!--    <record id="systemz_application_news" model="systemz.application">-->
-<!--        <field name="default_menu_id" ref="systemz_menu_new_news"/>-->
-<!--    </record>-->
-<!--    <record id="systemz_application_contact" model="systemz.application">-->
-<!--        <field name="default_menu_id" ref="systemz_menu_contact"/>-->
-<!--    </record>-->
-<!--    <record id="systemz_application_chat" model="systemz.application">-->
-<!--        <field name="default_menu_id" ref="systemz_menu_chat"/>-->
-<!--    </record>-->
     <record id="systemz_application_request" model="systemz.application">
         <field name="default_menu_id" ref="systemz_menu_request_dashboard"/>
     </record>
     <record id="systemz_application_masterdata" model="systemz.application">
-        <field name="default_menu_id" ref="systemz_menu_request_configuration_request_type"/>
+        <field name="default_menu_id"
+               ref="systemz_menu_request_configuration_request_type"/>
     </record>
     <record id="systemz_application_project" model="systemz.application">
         <field name="default_menu_id" ref="systemz_menu_project_dashboard"/>
