@@ -46,6 +46,7 @@ class HrEmployeePosition(models.Model):
     personal_address = fields.Char(string='Địa chỉ')
     marital_status = fields.Char(string='Tình trạng hôn nhân')
     contract_type = fields.Char(string='Loại hợp đồng')
+    hr_position_id = fields.Many2one('hr.position', 'Chức danh')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")
@@ -275,6 +276,7 @@ class HrEmployee(models.Model):
     personal_address = fields.Char(string='Địa chỉ')
     marital_status = fields.Char(string='Tình trạng hôn nhân')
     contract_type = fields.Char(string='Loại hợp đồng')
+    hr_position_id = fields.Many2one('hr.position', 'Chức danh')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")
@@ -295,6 +297,7 @@ class HrEmployeeBase(models.AbstractModel):
     personal_address = fields.Char(string='Địa chỉ')
     marital_status = fields.Char(string='Tình trạng hôn nhân')
     contract_type = fields.Char(string='Loại hợp đồng')
+    hr_position_id = fields.Many2one('hr.position', 'Chức danh')
 
     #   Thêm mới 2 trường nhận dữ liệu từ SAP phục vụ HR Potal
     start_date = fields.Date(string="Ngày bắt đầu làm việc")

@@ -19,6 +19,7 @@
                 <field name="personal_address" readonly="1"/>
                 <field name="marital_status" readonly="1"/>
                 <field name="contract_type" readonly="1"/>
+                <field name="hr_position_id" readonly="1"/>
             </field>
 
             <xpath expr="//notebook//page[last()]" position="after">
@@ -45,6 +46,7 @@
                             <field name="personal_address" readonly="1"/>
                             <field name="marital_status" readonly="1"/>
                             <field name="contract_type" readonly="1"/>
+                            <field name="hr_position_id" readonly="1"/>
                         </tree>
                     </field>
                 </page>
