@@ -26,7 +26,7 @@ const SideBarSchedule = ({ dataDetail }) => {
                 <ImpactComponent
                     type={dataDetail?.default_impact}
                     password={dataDetail?.request_password}
-                    isShowPasswordArea
+                    isShowPasswordArea={false}
                 />
             </Box>
         </Box>
