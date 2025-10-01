@@ -400,6 +400,7 @@ import starYellow from '@assets/icon/starYellow.svg';
 import closeCirclePrimary from '@assets/icon/closeCirclePrimary.svg';
 import checkedCirclePrimary from '@assets/icon/checkedCirclePrimary.svg';
 import smileCircle from '@assets/icon/smileCircle.svg';
+import NullData from '@assets/icon/NullData.svg';
 
 import doubleArrowUp from '@assets/icon/double-arrow-up.svg';
 import arrowUp from '@assets/icon/arrow-up.svg';
@@ -799,6 +800,7 @@ const icons = {
     arrowDropUpIcon,
     arrowDropDownIcon,
   iconChangePassword,
+  NullData,
   printerMinimalistic,
   key,
   eyeClosed,
