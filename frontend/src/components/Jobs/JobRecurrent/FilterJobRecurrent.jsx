@@ -102,8 +102,6 @@ const { t } = useTranslation();
 
   // Handler để gọi API khi search “implement” hoặc “createUser”
   const onChangeSearchHandler = async ({ fieldName, inputValue }) => {
-    console.log('inputValue, ', inputValue);
-    
     if (!inputValue || inputValue.trim() === "") {
       // nếu input rỗng => bạn có thể reset options hoặc giữ nguyên
       // Ví dụ: giữ nguyên usersData, không reset thành []
@@ -165,14 +163,9 @@ const { t } = useTranslation();
       createUser: [],
       departmentImplement: [],
     });
-    // bạn có thể reset usersData, createUsersData nếu muốn
-    // setUsersData(originalList)
-    // setCreateUsersData(originalList)
   };
 
   const onSubmit = (data) => {
-    // data là object chứa các field từ form
-    // Biến đổi data thành params API
     const params = {
       keyword: data.contentSearch,
       default_impact: data.criticalLevel?.key,
@@ -192,14 +185,8 @@ const { t } = useTranslation();
         data.effectiveDate && data.effectiveDate.length > 1
           ? data.effectiveDate[1].format("YYYY-MM-DD")
           : undefined,
-      user_id:
-        Array.isArray(data.implement) && data.implement.length > 0
-          ? data.implement.map((u) => u.id)
-          : undefined,
-      create_uid:
-        Array.isArray(data.createUser) && data.createUser.length > 0
-          ? data.createUser.map((u) => u.id)
-          : undefined,
+      user_id: implement?.id,
+      create_uid: createUser?.id,
       assign_department_ids:
         Array.isArray(data.departmentImplement) &&
         data.departmentImplement.length > 0
@@ -232,8 +219,8 @@ const activeFiltersTotal = useMemo(() => {
     if (Array.isArray(createDate) && createDate.length === 2 && createDate[0] && createDate[1]) total += 1;
     if (Array.isArray(effectiveDate) && effectiveDate.length === 2 && effectiveDate[0] && effectiveDate[1]) total += 1;
     // if (Array.isArray(departmentImplement) && departmentImplement.length > 0) total += 1;
-    if (Array.isArray(implement) && implement.length > 0) total += 1;
-    if (Array.isArray(createUser) ? createUser.length > 0 : !!createUser) total += 1;
+    if (implement?.id) total += 1;
+    if (createUser?.id) total += 1;
     return total;
 }, [contentSearch, workType, criticalLevel, createDate, effectiveDate, departmentImplement, implement, createUser]);
 
@@ -382,7 +369,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                 render={({ field }) => (
                   <SelectSearch
                     {...field}
-                    isMulti
+                    // isMulti
                     control={control}
                     label={t("nguoi_thuc_hien")}
                     placeholder={t("tat_ca")}
@@ -403,7 +390,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                   <SelectSearch
                     {...field}
                     control={control}
-                    isMulti
+                    // isMulti
                     label={t("nguoi_tao")}
                     placeholder={t("tat_ca")}
                     dataOption={createUsersData}
