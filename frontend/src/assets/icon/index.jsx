@@ -400,9 +400,11 @@ import starYellow from '@assets/icon/starYellow.svg';
 import closeCirclePrimary from '@assets/icon/closeCirclePrimary.svg';
 import checkedCirclePrimary from '@assets/icon/checkedCirclePrimary.svg';
 import smileCircle from '@assets/icon/smileCircle.svg';
+import NullData from '@assets/icon/NullData.svg';
 
 const icons = {
   iconChangePassword,
+  NullData,
   printerMinimalistic,
   key,
   eyeClosed,
