@@ -1148,7 +1148,7 @@ function NewCreateProFile(props) {
     function convertMonths(months) {
         if (!Array.isArray(months)) return '';
 
-        return months.map(m => `tháng ${m}`).join('   ');
+        return months.map(m => `Tháng ${m}`).join('   ');
     }
 
     function getDayOfMonth() {
@@ -1457,6 +1457,7 @@ function NewCreateProFile(props) {
                                                     <Grid md={getValues('frequency') == 'week' ? 8 : 4} xs={12}>
                                                         <Box className={classes.boxSelect}>
                                                             <TypographyCustom
+                                                                maxRow={3}
                                                                 title={getValues('frequency') == 'week' ?
                                                                     'Các ngày trong tuần'
                                                                     : 'Các tháng'
