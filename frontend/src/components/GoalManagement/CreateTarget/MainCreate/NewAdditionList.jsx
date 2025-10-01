@@ -336,13 +336,15 @@ export default function NewAdditionList(props) {
                                             className='btn-applicable-month'
                                         />
                                     )}
-                                    <img
-                                        ref={(el) => (triggerRefs.current[item.id] = el)}
-                                        onClick={() => toggleActions(item.id)}
-                                        src={icons?.iconMenuDots}
-                                        alt='#'
-                                        style={{ cursor: 'pointer' }}
-                                    />
+                                    {!isReadOnly && 
+                                        <img
+                                            ref={(el) => (triggerRefs.current[item.id] = el)}
+                                            onClick={() => toggleActions(item.id)}
+                                            src={icons?.iconMenuDots}
+                                            alt='#'
+                                            style={{ cursor: 'pointer' }}
+                                        />
+                                    }
                                 </Box>
                             </Box>
                         ))}
