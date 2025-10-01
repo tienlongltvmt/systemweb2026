@@ -413,6 +413,8 @@ class RequestSchedule(models.Model):
         page = json_value.get('page', False)
         limit = json_value.get('limit', False)
         sort = json_value.get('sort', False)
+        if not sort:
+            sort = 'create_date desc'
         get_avatar = json_value.get('get_avatar', False)
 
         if sort and 'request_name' in sort:
