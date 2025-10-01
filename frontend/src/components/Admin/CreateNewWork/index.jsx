@@ -9,7 +9,7 @@ import icons from '@assets/icon';
 import { SelectFieldDefault, DatePickerHelper, LoadingHelper } from '@helpers/index';
 import { TextFieldDefault } from '@helpers/index';
 import { Box, Grid, Collapse, Typography, Button } from '@material-ui/core';
-import Checkbox from '@material-ui/core/Checkbox';
+import Checkbox from '@newCommon/Checkbox';
 import FormControlLabel from '@material-ui/core/FormControlLabel';
 import Input from '@material-ui/core/Input';
 import { set, useForm } from 'react-hook-form';
@@ -1222,8 +1222,6 @@ const NewWorkComponent = (props) => {
                                                 <Checkbox disabled />
                                             ) : (
                                                 <Checkbox
-                                                    icon={<img src={borderCheckBox} alt='' />}
-                                                    checkedIcon={<img src={iconChecked} alt='' />}
                                                 />
                                             )
                                         }
@@ -1268,8 +1266,6 @@ const NewWorkComponent = (props) => {
                                         name='isAssigned'
                                         control={
                                             <Checkbox
-                                                icon={<img src={borderCheckBox} alt='' />}
-                                                checkedIcon={<img src={iconChecked} alt='' />}
                                             />
                                         }
                                         label={t('giao_viec_ho')}
@@ -1337,8 +1333,6 @@ const NewWorkComponent = (props) => {
                                         name='isPlanned'
                                         control={
                                             <Checkbox
-                                                icon={<img src={borderCheckBox} alt='' />}
-                                                checkedIcon={<img src={iconChecked} alt='' />}
                                             />
                                         }
                                         label={t('giao_viec_theo_ke_hoach')}
@@ -1566,15 +1560,15 @@ const NewWorkComponent = (props) => {
                             </Grid>
                         </Grid>
                     </Grid>
-                </Grid>
 
-                {/* Footer */}
-                <FooterRequest
-                    control={control}
-                    isSaveTemplate={isSaveTemplate}
-                    handleCancelWork={handleCancelWork}
-                    handleSaveTemplate={handleSaveTemplate}
-                />
+                    {/* Footer */}
+                    <FooterRequest
+                        control={control}
+                        isSaveTemplate={isSaveTemplate}
+                        handleCancelWork={handleCancelWork}
+                        handleSaveTemplate={handleSaveTemplate}
+                    />
+                </Grid>
             </Box>
         </PageComponent>
     );
