@@ -22,6 +22,10 @@
         .inner-content {
             display: flex;
             height: 100%;
+            @media(max-width: 1328px) {
+                flex-direction: column;
+                gap: 12px;
+            }
 
             .zone-left {
                 width: 560px;
@@ -31,6 +35,11 @@
                 border-right: 1px solid #e3e3e3;
                 display: flex;
                 flex-direction: column;
+                @media(max-width: 1328px) {
+                   width: 100%;
+                   border-top-right-radius: 16px;
+                   border-right: none;
+                }
 
                 &-top {
                     display: flex;
@@ -111,6 +120,9 @@
                 flex-direction: column;
                 overflow: hidden;
                 flex: 1;
+                @media(max-width: 1328px) {
+                    border-top-left-radius: 16px;
+                }
 
                 .zone-right-top {
                     display: flex;
@@ -208,6 +220,9 @@
                                         button {
                                             opacity: 0;
                                             transition: opacity 0.2s ease;
+                                            @media(max-width: 1023px) {
+                                                opacity: 1;
+                                            }
                                         }
                                         
                                         &:hover {
@@ -236,7 +251,7 @@
         background: #fff;
         border-top: 1px solid #e3e3e3;
 
-        @media (max-width: 991.8px) {
+        @media (max-width: 1300px) {
             flex-direction: column;
             align-items: start;
         }

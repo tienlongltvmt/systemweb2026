@@ -116,8 +116,9 @@ import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
 import KpiList from '@components/KPIBoardManagement/KpiList';
 import CreateAssignConfig from '@components/KPIBoardManagement/CreateAssignConfig';
 import JobEvaluation from '@components/Admin/JobEvaluationManagement/JobEvaluation';
-import CreateJobEvaluation from '@components/Admin/JobEvaluationManagement/AddMewReview';
-
+import CreateJobEvaluation from '@components/Admin/JobEvaluationManagement/AddNewReview';
+import KPIEvaluation from '@components/Admin/KPIEvaluationManagement/KPIEvaluation';
+import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNewReview';
 export const ADMIN_ROUTES = [
     {
         id: 1002,
@@ -127,6 +128,25 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: PlanConfig,
     },
+
+    {
+        id: 1013,
+        pathRoute: PATH_ROUTE.kpiEvaluation,
+        name: 'Đánh giá KPI CBNC',
+        exact: true,
+        module: 'admin',
+        component: KPIEvaluation,
+    },
+
+    {
+        id: 1014,
+        pathRoute: PATH_ROUTE.createKpiEvaluation,
+        name: 'Thêm mới đánh giá',
+        exact: true,
+        module: 'admin',
+        component: CreateKPIEvaluation,
+    },
+    
 
     {
         id: 1011,

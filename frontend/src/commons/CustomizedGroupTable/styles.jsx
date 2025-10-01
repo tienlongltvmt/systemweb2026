@@ -62,6 +62,7 @@ const useStyles = makeStyles((theme) => ({
       height: 56,
       padding: '0 16px',
       borderRight: '1px solid #F2F6FA',
+      wordBreak: 'break-word',
     },
     '& .MuiTableRow-root': {
       background: 'inherit',
@@ -109,6 +110,7 @@ const useStyles = makeStyles((theme) => ({
       color: '#393A5C',
       height: 44,
       zIndex: '1 !important',
+      wordBreak: 'break-word',
     },
     '& .MuiTableCell-root .MuiCheckbox-root': {
       padding: 2,

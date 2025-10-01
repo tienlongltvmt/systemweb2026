@@ -1,0 +1,43 @@
+.kpi-evaluation {
+    display: flex;
+    flex-direction: column;
+
+    .filter-area {
+        display: flex;
+        gap: 28px;
+        justify-content: space-between;
+        margin-bottom: 28px;
+        padding-bottom: 28px;
+        border-bottom: 1px solid #E3E3E3;
+
+        .group-input {
+            display: flex;
+            gap: 16px;
+            align-items: start;
+            flex: 1;
+        }
+
+        .group-actions {
+            display: flex;
+            justify-content: space-between;
+            align-self: end;
+            width: 165px;
+            transform: translateY(-4px);
+        }
+    }
+
+    .kpi-evaluation-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+
+        .kpi-evaluation-title {
+            font-size: 20px;
+            color: #151515;
+            font-weight: 600;
+        }
+    }
+
+
+}
