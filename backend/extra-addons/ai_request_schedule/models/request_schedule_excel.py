@@ -30,8 +30,12 @@ class RequestSchedule(models.Model):
         data = []
         for request in request_schedules:
             create_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.create_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
-            start_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.start_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
-            end_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.end_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
+            end_date = ''
+            start_date = ''
+            if request.start_date:
+                start_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.start_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
+            if request.end_date:
+                end_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.end_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
             vals = {
                 'code': request.code,
                 'name': request.name,
