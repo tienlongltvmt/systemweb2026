@@ -110,15 +110,17 @@ export default function DeclarePlan() {
     };
 
     useEffect(() => {
-        handleGetDataTreeList();
-    }, []);
+        if(detailData?.objective_month_main_id?.id){
+            handleGetDataTreeList();
+        }
+    }, [detailData]);
 
     const handleGetDataTreeList = (val) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    objective_month_main_id: Number(id),
+                    objective_month_main_id: detailData?.objective_month_main_id?.id,
                     keyword: val || '',
                 },
             },

@@ -35,8 +35,10 @@ export default function Header(props) {
                 'cloneVersion',
                 componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
             );
+            setValue('boxStatus', detailData?.state);
         }
     }, [detailData, componentType]);
+
 
     return (
         <Box className='header-area'>
@@ -45,7 +47,7 @@ export default function Header(props) {
                     {title}
                 </Typography>
 
-                <BoxStatus status={detailData?.state} />
+                <BoxStatus status={getValues('boxStatus')} />
             </Box>
 
             <Box className='flex-elm'>
