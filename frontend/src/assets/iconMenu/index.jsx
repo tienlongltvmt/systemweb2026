@@ -36,8 +36,13 @@ import ICON_DARK_REPORT from './ICON_DARK_REPORT.svg'
 import ICON_DARK_SMILE from './ICON_DARK_SMILE.svg'
 import ICON_DARK_USER from './ICON_DARK_USER.svg'
 import ICON_DARK_NEW from './ICON_DARK_NEW.svg'
+import ICON_DARK_QLCVHS from './ICON_DARK_QLCVHS.svg'
+import ICON_DARK_DANHBA from './ICON_DARK_DANHBA.svg'
+
 
 const iconMenu = {
+    ICON_DARK_DANHBA,
+    ICON_DARK_QLCVHS,
     ICON_DARK_NEW,
     ICON_DARK_USER,
     ICON_DARK_DB,
