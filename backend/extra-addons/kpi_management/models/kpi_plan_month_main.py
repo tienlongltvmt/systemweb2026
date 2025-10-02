@@ -564,6 +564,10 @@ class KpiPlanMonthMain(models.Model):
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
             },
+            'objective_month_main_id': {
+                'id': self.kpi_objective_month_main_id.id or 0,
+                'month': self.kpi_objective_month_main_id.month or '',
+            },
             'state': self.state or '',
             'create_date': self.create_date or '',
             'create_uid': {
