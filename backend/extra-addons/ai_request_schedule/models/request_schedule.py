@@ -53,6 +53,17 @@ class RequestSchedule(models.Model):
     bas_limit_time = fields.Float(string="Bas Limit Time")
     sla_tag_id = fields.Many2one(comodel_name='kind.line.tag.line', string=_('SLA Tag'))
 
+    def _get_default_impact_label(self):
+        self.ensure_one()
+        if self.default_impact == '1':
+            return 'Thường'
+        elif self.default_impact == '2':
+            return 'Quan trọng'
+        elif self.default_impact == '3':
+            return 'Rất quan trọng'
+        else:
+            return ''
+
     @api.depends('request_ids.create_date')
     def _compute_last_request_id(self):
         for rec in self:

@@ -561,6 +561,13 @@ class RequestRequest(models.Model):
         if is_leader_direction is not None:
             domain = expression.AND([domain, [('is_leader_direction', '=', is_leader_direction)]])
 
+        unassign = filter_conditions.get('unassign', None)
+        if unassign is not None:
+            if unassign:
+                domain = expression.AND([domain, [('user_id', '=', False)]])
+            else:
+                domain = expression.AND([domain, [('user_id', '!=', False)]])
+
         return domain
 
     def get_domain_user_employee_parent_to_current_user(self, user_id):
