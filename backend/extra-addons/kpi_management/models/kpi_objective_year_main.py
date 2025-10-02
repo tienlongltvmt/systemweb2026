@@ -675,8 +675,9 @@ class KpiObjectiveYearMain(models.Model):
             if department.org_level == 3:
                 department_code = department.code
             if department.org_level > 3:
-                if department.parent_id and department.parent_id.code:
-                    department_code = f"{department.code}-{department.parent_id.code}"
+                # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
+                if department.org_level_4 and department.org_level_4.parent_id and department.org_level_4.parent_id.code:
+                    department_code = f"{department.org_level_4.parent_id.code}-{department.code}"
                 else:
                     department_code = department.code
         exist_record = self.search(
