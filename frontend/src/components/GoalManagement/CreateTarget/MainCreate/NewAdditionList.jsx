@@ -267,9 +267,10 @@ export default function NewAdditionList(props) {
             const params = {
                 login: userInfo.login,
                 params: {
-                    objective_year_id: isSelectedTargetYear?.id,
+                    objective_year_id: getValues('applyMonthItemId'),
                 },
             };
+            getChildTarget(selectedTarget?.id);
             dispatch(getTargetMonth(params));
         };
 
@@ -309,7 +310,7 @@ export default function NewAdditionList(props) {
                                         color: '#000',
                                     }}
                                 >
-                                    {item.year_objective_name}
+                                    {item.year_objective_code} - {item.year_objective_name}
                                 </Typography>
 
                                 {/* Nẩn nếu là bản nháp */}
