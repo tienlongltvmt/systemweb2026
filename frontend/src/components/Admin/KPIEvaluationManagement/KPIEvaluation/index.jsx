@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import FilterArea from './FilterArea';
-import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 
@@ -29,7 +28,6 @@ export default function KPIEvaluation() {
     const cols = useMemo(() => columns(), []);
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
     const handleClickRow = () => {};
-    const footerRef = useRef(null);
 
     const planList = [
         {
@@ -61,17 +59,6 @@ export default function KPIEvaluation() {
         },
     ];
 
-    const dynamicTableHeight = useDynamicTableHeight({
-        headerHeight: 100, // Chiều cao header của MainLayout
-        filterHeight: 134, // Chiều cao của FilterTargetList
-        actionHeight: 60, // Chiều cao của ActionTargetList
-        paginationHeight: 52, // Chiều cao của CustomizePagination
-        footerHeight: 100, // Fallback height nếu không đo được
-        showFooter: true, // MainLayout có showFooter={true}
-        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
-        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
-        minHeight: 200, // Chiều cao tối thiểu
-    });
 
     const [openApplyMonth, setOpenApplyMonth] = useToggle();
 
@@ -92,7 +79,7 @@ export default function KPIEvaluation() {
     }, [dispatch]);
 
     return (
-        <MainLayout showFooter footerRef={footerRef}>
+        <MainLayout showFooter>
             <Box className='kpi-evaluation'>
                 <FilterArea handSearch={handSearch} />
 
@@ -130,7 +117,6 @@ export default function KPIEvaluation() {
                     checkboxCellWidth='56px'
                     checkboxHeaderStyle={{ padding: 0 }}
                     checkboxCellStyle={{ padding: 0 }}
-                    height={dynamicTableHeight}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto',

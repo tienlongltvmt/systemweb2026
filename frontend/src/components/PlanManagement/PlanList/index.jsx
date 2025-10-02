@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import MainLayout from '@commons/MainLayout';
 import FilterPlan from './FilterPlan';
 import ActionsComponent from './ActionsComponent';
@@ -24,7 +24,6 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { getYearMonthFromPlanning } from '../helper';
-import useDynamicTableHeight from '@hook/useDynamicTableHeight';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -53,11 +52,6 @@ export default function PlanList() {
     const planList = useSelector((state) => state?.planList?.planList);
     const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
-
-    const getRootElement = (data, id) => {
-        if (data?.length <= 0) return 0;
-        return data.find((item) => item.id === id) || null;
-    };
 
     // Handle click row
     const handleClickRow = (id) => {
@@ -163,24 +157,8 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
-    const footerRef = useRef(null);
-
-    // Sử dụng custom hook để tính toán chiều cao linh động cho table
-    const dynamicTableHeight = useDynamicTableHeight({
-        headerHeight: 100, // Chiều cao header của MainLayout
-        filterHeight: 130, // Chiều cao của Filter
-        actionHeight: 60, // Chiều cao của Action
-        paginationHeight: 52, // Chiều cao của CustomizePagination
-        footerHeight: 100, // Fallback height nếu không đo được
-        showFooter: true, // MainLayout có showFooter={true}
-        footerRef: footerRef, // Ref để đo chiều cao footer thực tế
-        //padding: 40,          // Padding tổng cộng (tăng để đảm bảo footer hiển thị)
-        minHeight: 200, // Chiều cao tối thiểu
-        // maxHeight: null,     // Không giới hạn chiều cao tối đa
-    });
-
     return (
-        <MainLayout showFooter footerRef={footerRef}>
+        <MainLayout showFooter>
             <LoadingHelper openDialog={isLoadingSearch || isLoadingDetail} />
             <FilterPlan
                 handleSearch={handleSearch}
@@ -208,7 +186,6 @@ export default function PlanList() {
                 checkboxCellWidth='56px'
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                height={dynamicTableHeight}
                 styleScrollX={{
                     overflowX: 'auto',
                     overflowY: 'auto',
