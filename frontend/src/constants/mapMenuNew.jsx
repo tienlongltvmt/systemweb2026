@@ -129,15 +129,15 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.CONTACT_LIST]: {
         pathRoute: PATH_ROUTE.userContacts,
         label: 'Danh bạ',
-        iconLight: iconMenuChecked.ICON_CONTACT,
-        iconDark: iconMenu.ICON_CONTACT,
+        iconLight: iconMenuChecked.ICON_CHECKED_DANHBA,
+        iconDark: iconMenu.ICON_DARK_DANHBA,
         key: MAP_MENU_KEY.CONTACT_LIST,
     },
     [MAP_MENU_KEY.REQUEST_DASHBOARD]: {
         pathRoute: PATH_ROUTE.dashboard,
         label: 'Thống kê chung',
-        iconLight: iconMenuChecked.ICON_CHECKED_DB,
-        iconDark: iconMenu.ICON_DARK_DB,
+        iconLight: iconMenuChecked.ICON_CHECKED_QLCVHS,
+        iconDark: iconMenu.ICON_DARK_QLCVHS,
         key: MAP_MENU_KEY.REQUEST_DASHBOARD,
     },
     [MAP_MENU_KEY.REQUEST_LOOKUP]: {

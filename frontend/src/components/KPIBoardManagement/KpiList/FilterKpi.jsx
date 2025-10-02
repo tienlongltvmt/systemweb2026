@@ -83,7 +83,7 @@ export default function FilterPlan(props) {
     return (
         <Box
             showFooter={true}
-            className='filter-plan-ctrl'
+            className='filter-kpi-ctrl'
         >
             <Box className='group-input'>
                 <InputSearchComponent

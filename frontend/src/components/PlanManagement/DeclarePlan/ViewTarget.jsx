@@ -108,33 +108,35 @@ export default function ViewTarget(props) {
                             </Typography>
                             {dataDetail?.state ? <BoxStatusWork status={dataDetail?.state} /> : ''}
                         </Box>
-
-                        <ButtonIconText
-                            iconSvg={icons.iconPlusBlue}
-                            style={{
-                                alignTtems: 'center',
-                                width: '146px',
-                                height: 'unset',
-                                padding: '7px 12px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '12px',
-                                fontWeight: '500',
-                                marginLeft: '8px',
-                            }}
-                            iconStyle={{
-                                with: 18,
-                                height: 18,
-                            }}
-                            title='Thêm công việc'
-                            className='btn-add-work'
-                            disabled={isReadOnly}
-                            onClick={(e) => onAddWork(e)}
-                        />
+                        
+                        {!isReadOnly && 
+                            <ButtonIconText
+                                iconSvg={icons.iconPlusBlue}
+                                style={{
+                                    alignTtems: 'center',
+                                    width: '146px',
+                                    height: 'unset',
+                                    padding: '7px 12px',
+                                    background: 'transparent',
+                                    borderRadius: '50px',
+                                    border: '1px solid #005FAF',
+                                }}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                    fontSize: '12px',
+                                    fontWeight: '500',
+                                    marginLeft: '8px',
+                                }}
+                                iconStyle={{
+                                    with: 18,
+                                    height: 18,
+                                }}
+                                title='Thêm công việc'
+                                className='btn-add-work'
+                                onClick={(e) => onAddWork(e)}
+                            />
+                        }
+                        
                     </Box>
                 </Box>
 
