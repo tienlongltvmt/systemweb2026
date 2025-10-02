@@ -50,9 +50,10 @@ import {
     createObjectiveApi,
     getTargetMonthApi,
     getCloneTargetApi,
-    exportExcelApi,
+    
     searchTargetApi,
     craeteRequestTargetApi,
+    exportExcelApiTarget,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -70,9 +71,8 @@ import {
     CREATE_OBJECTIVE,
     GET_TARGET_MONTH,
     GET_CLONE_TARGET,
-    EXPORT_EXCEL,
-    CREATE_REQUEST,
     CREATE_REQUEST_TARGET,
+    EXPORT_EXCEL_TARGET,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 import { downloadBase64Excel } from '@components/GoalManagement/helper';
@@ -195,8 +195,6 @@ function* actionSearchTargetTree(action) {
 function* actionAddTargetTree(action) {
     try {
         const { params, callback } = action.payload.params;
-        console.log('params, ', params);
-        console.log('callback, ', callback);
 
         const response = yield call(getAddTargetTreeApi, params);
         const { status, data } = response;
@@ -377,7 +375,7 @@ function* actionGetCloneTarget(action) {
 function* actionExportExcelTarget(action) {
     try {
         const { params, fileName } = action.payload.params;
-        const response = yield call(exportExcelApi, params);
+        const response = yield call(exportExcelApiTarget, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
@@ -427,6 +425,6 @@ export function* watchTargetList() {
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
     yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
     yield takeLatest(GET_CLONE_TARGET, actionGetCloneTarget);
-    yield takeLatest(EXPORT_EXCEL, actionExportExcelTarget);
+    yield takeLatest(EXPORT_EXCEL_TARGET, actionExportExcelTarget);
     yield takeLatest(CREATE_REQUEST_TARGET, actionCreateRequestTarget);
 }

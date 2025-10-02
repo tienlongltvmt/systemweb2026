@@ -8,6 +8,7 @@ export const statusOptions = [
 export const natureOptions = [
     { id: 1, value: 1, label: 'nhan_viec', key: 'received' },
     { id: 2, value: 2, label: 'giao_viec', key: 'created' },
+    { id: 3, value: 3, label: 'Khác', key: 'other' },
 ];
 
 // ====== State Options ======

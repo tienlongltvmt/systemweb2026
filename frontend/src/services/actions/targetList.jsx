@@ -313,7 +313,7 @@ export const getCloneTargetFalse = (error) => ({
 
 // export excel
 export const exportExcelTarget = (params) => ({
-    type: targetListTypes.EXPORT_EXCEL,
+    type: targetListTypes.EXPORT_EXCEL_TARGET,
     payload: {
         params,
     },

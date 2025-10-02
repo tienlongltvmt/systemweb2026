@@ -122,7 +122,7 @@ const base64ToBlob = (
 
 function* actionExport(action) {
     try {
-        const { params } = action.payload;
+        const { params, fileName } = action.payload.params;
 
         const response = yield call(exportExcelApi, params);
         const { status, data } = response;
@@ -133,7 +133,7 @@ function* actionExport(action) {
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = 'export.xlsx';
+                a.download = fileName;
                 document.body.appendChild(a);
                 a.click();
                 a.remove();

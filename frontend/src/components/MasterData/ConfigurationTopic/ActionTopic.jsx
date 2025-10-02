@@ -31,11 +31,11 @@ import { toastFail, toastSuccess } from "@commons/utils";
 
 const validate = Yup.object().shape({
     topicCode: Yup.string()
-    .typeError('Nhập mã chủ đề')
-    .required('Nhập mã chủ đề'),
+    .typeError('Nhập mã chức năng nhiệm vụ')
+    .required('Nhập mã chức năng nhiệm vụ'),
     topicName: Yup.string()
-    .typeError('Nhập tên chủ đề')
-    .required('Nhập tên chủ đề'),
+    .typeError('Nhập tên chức năng nhiệm vụ')
+    .required('Nhập tên chức năng nhiệm vụ'),
     groupFunction: Yup.object()
     .typeError('Chọn nhóm chức năng')
     .required('Chọn nhóm chức năng')
@@ -445,15 +445,15 @@ const ActionTopic = (props) => {
             }
             axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/request.type/create_request_type`, param).then(res => {
                 if(res?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Tạo mới chủ đề thành công')
+                    toastSuccess(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Tạo mới chức năng nhiệm vụ thành công')
                     setOpenCreate(false);
                     setReloadCreate(true);
                 }
                 else {
-                    toastFail(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Đã có lỗi xảy ra khi tạo mới chủ đề')
+                    toastFail(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ')
                 }
             }).catch(err => {
-                toastFail('Đã có lỗi xảy ra khi tạo mới chủ đề')
+                toastFail('Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ')
             })
             .finally(() => {
             })
@@ -498,8 +498,8 @@ const ActionTopic = (props) => {
                                         <TextFieldDefault
                                             require
                                             isNoLabel={false}
-                                            title="Mã chủ đề"
-                                            placeholder="Nhập mã chủ đề"
+                                            title="Mã chức năng nhiệm vụ"
+                                            placeholder="Nhập mã chức năng nhiệm vụ"
                                             control={control}
                                             name="topicCode"
                                             error={_.get(errors, 'topicCode', '')}
@@ -511,8 +511,8 @@ const ActionTopic = (props) => {
                                         <TextFieldDefault
                                             require
                                             isNoLabel={false}
-                                            title="Tên chủ đề"
-                                            placeholder="Nhập tên chủ đề"
+                                            title="Tên chức năng nhiệm vụ"
+                                            placeholder="Nhập tên chức năng nhiệm vụ"
                                             control={control}
                                             name="topicName"
                                             error={_.get(errors, 'topicName', '')}
@@ -540,8 +540,8 @@ const ActionTopic = (props) => {
                                             name='topicFather'
                                             error=''
                                             control={control}
-                                            label='Chủ đề cha'
-                                            placeholder='Chọn chủ đề cha'
+                                            label='Chức năng nhiệm vụ cha'
+                                            placeholder='Chọn chức năng nhiệm vụ cha'
                                             value={topicFather}
                                             setValue={setTopicFather}
                                             dataOption={isSearching ? topicFathers : topicFatherOrigins}
@@ -564,7 +564,7 @@ const ActionTopic = (props) => {
                                     <CustomizedCheckedLabel label='Có ngân sách' setChecked={setBuget} checked={buget}/>
                                 </Box>
                                 <Box pt={1} style={{ marginLeft: 2 }}>
-                                    <CustomizedCheckedLabel label='Chủ đề trọng tâm' setChecked={setTopicFocus} checked={topicFocus}/>
+                                    <CustomizedCheckedLabel label='Chức năng nhiệm vụ trọng tâm' setChecked={setTopicFocus} checked={topicFocus}/>
                                 </Box>
                                 <Box pt={1} style={{ marginLeft: 2 }}>
                                     <CustomizedCheckedLabel label='Dành cho hồ sơ mật' setChecked={setProfileSecurity} checked={profileSecurity}/>
@@ -702,7 +702,7 @@ const ActionTopic = (props) => {
                         <DialogComponent
                         openDialog={open}
                         onCloseDialog={onCloseDialog}
-                        dialogTitle="Import chủ đề"
+                        dialogTitle="Import chức năng nhiệm vụ"
                         children="Bạn có thực sự muốn import không?"
                         actionBottom={false}
                         >
@@ -744,7 +744,7 @@ const ActionTopic = (props) => {
                         <DialogComponent
                         className={classes.Modal}
                         openDialog={openImportSucess}
-                        dialogTitle="Import chủ đề"
+                        dialogTitle="Import chức năng nhiệm vụ"
                         onCloseDialog={onCloseDialog}
                         actionBottom={false}
                         >
@@ -818,7 +818,7 @@ const ActionTopic = (props) => {
                     </Grid>
 
                 </Box>
-                <CustomizedDialogs open={openCreate} setOpen={setOpenCreate} title='Tạo mới chủ đề' content={<Content />} />
+                <CustomizedDialogs open={openCreate} setOpen={setOpenCreate} title='Tạo mới chức năng nhiệm vụ' content={<Content />} />
             </Box>
     )
 }

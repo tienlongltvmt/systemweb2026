@@ -21,8 +21,11 @@ export default function AddNewTarget(props) {
     } = props;
 
     const schema = Yup.object().shape({
-        targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
-        targetName: Yup.string().required('Tên mục tiêu là bắt buộc'),
+        targetCode: Yup.string()
+                        .required('Mã mục tiêu là bắt buộc')
+                        .max(12, 'Mã mục tiêu không được vượt quá 12 ký tự'),
+        targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
+                        .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
     });
 
     const {
@@ -41,6 +44,7 @@ export default function AddNewTarget(props) {
 
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
+    const cloneData = useSelector((state) => state.targetList?.cloneData);
 
     const handleAddNewTarget = (values) => {
         const { targetCode, targetName } = values;
@@ -55,7 +59,7 @@ export default function AddNewTarget(props) {
                     kpi_objective_year_main_id:
                         componentType === COMPONENT_TYPE.CREATE
                             ? targetObjectCaseAdd.id
-                            : detailData?.id,
+                            : componentType === COMPONENT_TYPE.COPPY ? cloneData?.id : detailData?.id,
                 },
             },
         };
@@ -79,6 +83,7 @@ export default function AddNewTarget(props) {
                         placeholder='Mã mục tiêu'
                         control={control}
                         name='targetCode'
+                        maxLength={12}
                         labelMarginBottom={8}
                         titleSuggest='Nhập mã mục tiêu theo cấu trúc
                         MT.<Năm hiện tại>.Số thứ tự tăng dần
@@ -104,6 +109,7 @@ export default function AddNewTarget(props) {
                         control={control}
                         name='targetName'
                         labelMarginBottom={8}
+                        maxLength={250}
                         require
                         error={_.get(errors, 'targetName', '')}
                         disabled={disabled || isReadOnly}

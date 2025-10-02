@@ -572,7 +572,7 @@ const EditTopicComponent = (props) => {
     >
       <Box style={{ backgroundColor: '#ffffff', padding: '8px 16px', borderRadius: '10px' }}>
       <Typography className={classes.headerSearchTitle}>
-        Chỉnh sửa chủ đề
+        Chỉnh sửa chức năng nhiệm vụ
       </Typography>
       <div style={{ marginBottom: 23 }}>
         <div className={classes.tabStyles}>
@@ -614,10 +614,10 @@ const EditTopicComponent = (props) => {
                 <Box className={classes.boxTextFiled}>
                   <TextFieldDefault
                     require
-                    title="Mã Chủ Đề"
+                    title="Mã chức năng nhiệm vụ"
                     control={control}
                     name="code"
-                    placeholder="Mã chủ đề"
+                    placeholder="Mã chức năng nhiệm vụ"
                     readOnly={true}
                     error={_.get(errors, 'code', '')}
                     disabled={true}
@@ -630,10 +630,10 @@ const EditTopicComponent = (props) => {
                 <Box className={classes.boxTextFiled}>
                   <TextFieldDefault
                     require
-                    title="Tên Chủ đề"
+                    title="Tên chức năng nhiệm vụ"
                     control={control}
                     name="type_id"
-                    placeholder="Tên chủ đề"
+                    placeholder="Tên chức năng nhiệm vụ"
                     error={_.get(errors, 'type_id', '')}
                     textDefault={getValues('type_id')}
                     requireSignal
@@ -678,14 +678,14 @@ const EditTopicComponent = (props) => {
                 <Box className={classes.boxMargin}>
                   <SelectFieldDefault
                     isNoLabel={false}
-                    placeholder="Chọn chủ đề"
+                    placeholder="Chọn chức năng nhiệm vụ"
                     handleChange={handleChangeTheme}
                     readOnly={serviceId === '' ? true : false}
                     control={control}
                     dataOption={listConvertDataSearchType}
                     isSearching={isSearching}
                     onChangeSearch={_.debounce(onChangeSearch, 100)}
-                    label="Chủ đề cha"
+                    label="Chức năng nhiệm vụ cha"
                     name="parent_code"
                   />
                 </Box>
@@ -772,7 +772,7 @@ const EditTopicComponent = (props) => {
               </Grid>
               <Grid md={12} xs={12}>
                   <FormGroup>
-                    <FormControlLabel  onChange={(e) => onChangeRootType(e)} control={<Checkbox/>} name="key_topic" label="Chủ đề trọng tâm" checked={isRootType}/>
+                    <FormControlLabel  onChange={(e) => onChangeRootType(e)} control={<Checkbox/>} name="key_topic" label="Chức năng nhiệm vụ trọng tâm" checked={isRootType}/>
                   </FormGroup>
               </Grid>
               <Grid md={12} xs={12}>

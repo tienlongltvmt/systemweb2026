@@ -22,7 +22,7 @@ import AutoSelect from "@commons/AutoSelect";
           {
               id: 2,
               value: "key_topic",
-              label: 'Chủ đề trọng tâm',
+              label: 'Chức năng nhiệm vụ trọng tâm',
           },
           {
               id: 3,
@@ -194,8 +194,8 @@ const FilterTopic = (props) => {
                             name='contentSearch'
                             error=''
                             control={control}
-                            title='Chủ đề'
-                            placeholder='Nhập mã hoặc tên chủ đề'
+                            title='Chức năng nhiệm vụ'
+                            placeholder='Nhập mã hoặc tên chức năng nhiệm vụ'
                             value={contentSearch}
                             setValue={setContentSearch}
                         />

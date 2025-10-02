@@ -50,7 +50,6 @@ export default function ActionsComponent(props) {
             };
 
             dispatch(addPlanAction({ params, callback }));
-            setOpenApplyMonth();
         }
     };
 
@@ -109,7 +108,7 @@ export default function ActionsComponent(props) {
                             padding: '10px 24px',
                             height: 'auto',
                         }}
-                        title='Tạo bản khai mới'
+                        title='Thêm mới'
                     />
                 </Box>
             </Box>
