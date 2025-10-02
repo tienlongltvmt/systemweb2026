@@ -326,11 +326,11 @@ def create_request_type_file(records, sheet, title1, text1, text3):
 
     sheet.set_row(1, 30)
 
-    sheet.merge_range(1, 4, 1, 11, 'DANH SÁCH MÃ CHỦ ĐỀ', title1)
+    sheet.merge_range(1, 4, 1, 11, 'DANH SÁCH MÃ CHỨC NĂNG NHIỆM VỤ', title1)
 
-    sheet.write(4, 1, 'Mã chủ đề cha', title1)
-    sheet.write(4, 2, 'Mã chủ đề', title1)
-    sheet.write(4, 3, 'Tên chủ đề', title1)
+    sheet.write(4, 1, 'Mã chức năng nhiệm vụ cha', title1)
+    sheet.write(4, 2, 'Mã chức năng nhiệm vụ', title1)
+    sheet.write(4, 3, 'Tên chức năng nhiệm vụ', title1)
     sheet.write(4, 4, 'Mã nhóm chức năng', title1)
     sheet.write(4, 5, 'Tên nhóm chức năng', title1)
     sheet.write(4, 6, 'Mã Loại Công việc', title1)
@@ -455,8 +455,8 @@ def create_generic_assign_policy_file(records, sheet, title2, text1, text3, text
 
     sheet.write(4, 1, 'Mã đơn vị', title2)
     sheet.write(4, 2, 'Tên đơn vị', title2)
-    sheet.write(4, 3, 'Mã chủ đề', title2)
-    sheet.write(4, 4, 'Tên chủ đề', title2)
+    sheet.write(4, 3, 'Mã chức năng nhiệm vụ', title2)
+    sheet.write(4, 4, 'Tên chức năng nhiệm vụ', title2)
     sheet.write(4, 5, 'Mã loại công việc', title2)
     sheet.write(4, 6, 'Tên loại công việc', title2)
     sheet.write(4, 7, 'Mã giao việc', title2)
