@@ -50,6 +50,7 @@ function MenuLeft(props) {
 
     const fetchDataMenu = async () => {
         const data = await getMenuHelp(payload);
+        console.log('data menu',data);
         if (data.data.result.RESULT === "SUCCESS") {
             setDataMenuHelp(data.data.result.DATA);
         }
