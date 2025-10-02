@@ -391,7 +391,7 @@ const RatingStartHelper = (props) => {
                         title=''
                         nameDialog={dataSample.attribute.title}
                         secondaryButton={{
-                            text: 'Hủy',
+                            text: 'Đóng',
                             variant: 'outlined',
                             onClick: handleClosePopover,
                             width: '180px',

@@ -101,7 +101,8 @@ function DialogComponent(props) {
                 onKeyPress={(e)=>{
                     if (e.key === 'Enter') e.preventDefault();
                 }}
-                style={defaultWidthHeight} 
+                style={defaultWidthHeight}
+                className={classes.scrollCtrl}
             >
                 <DialogTitle 
                     id='draggable-dialog-title' 
