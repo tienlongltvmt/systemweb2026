@@ -24,7 +24,6 @@ import Checkbox from '@newCommon/Checkbox';
 export default function NewAdditionList(props) {
     const {
         handleClickTargetYear,
-        listTarget = [],
         onTargetClick,
         selectedTarget = {},
         getChildTarget,
@@ -57,6 +56,7 @@ export default function NewAdditionList(props) {
 
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
+    const initializedRef = useRef(false);
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
@@ -65,19 +65,33 @@ export default function NewAdditionList(props) {
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const cloneData = useSelector((state) => state.targetList?.cloneData);
+    const childData = useSelector((state) => state?.targetList?.childData);
 
     const year_props =
         componentType === COMPONENT_TYPE.CREATE
             ? targetObjectCaseAdd?.year
             : componentType === COMPONENT_TYPE.COPPY
-            ? cloneData?.year
-            : detailData?.year || '2025';
+                ? cloneData?.year
+                : detailData?.year || '2025';
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
         }
     }, [dataTargetSubmenu]);
+
+    useEffect(() => {
+        if (
+            !initializedRef.current &&
+            [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType) &&
+            childData?.length > 0
+        ) {
+            handleTargetClick(childData[0]);
+            initializedRef.current = true;
+        }
+    }, [childData,]);
+
+
 
     useEffect(() => {
         if (isOpenApplyMonthPopup) {
@@ -118,6 +132,7 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
+
         if (!target) return;
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
@@ -142,7 +157,7 @@ export default function NewAdditionList(props) {
     };
 
     const handleEditTarget = (itemId) => {
-        const dataEdit = listTarget.find((item) => item.id === itemId);
+        const dataEdit = childData.find((item) => item.id === itemId);
 
         const { year_objective_code, year_objective_name } = dataEdit;
         setValue('targetCode', year_objective_code);
@@ -279,7 +294,7 @@ export default function NewAdditionList(props) {
 
     return (
         <>
-            {listTarget?.length > 0 ? (
+            {childData?.length > 0 ? (
                 <Box className='list-target'>
                     <Typography
                         component='h2'
@@ -298,7 +313,7 @@ export default function NewAdditionList(props) {
                             overflowY: 'auto',
                         }}
                     >
-                        {listTarget.map((item) => (
+                        {childData.map((item) => (
                             <Box
                                 key={item.id}
                                 className={'target-item'}
@@ -337,7 +352,7 @@ export default function NewAdditionList(props) {
                                             className='btn-applicable-month'
                                         />
                                     )}
-                                    {!isReadOnly && 
+                                    {!isReadOnly &&
                                         <img
                                             ref={(el) => (triggerRefs.current[item.id] = el)}
                                             onClick={() => toggleActions(item.id)}
@@ -352,12 +367,12 @@ export default function NewAdditionList(props) {
                     </Box>
                 </Box>
             ) : <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '100px' }}>
-                    <img
-                        src={icons?.NullData}
-                        alt='#'
-                    />
-                    <Typography style={{marginTop: '18px'}}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography> 
-                </Box>}
+                <img
+                    src={icons?.NullData}
+                    alt='#'
+                />
+                <Typography style={{ marginTop: '18px' }}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography>
+            </Box>}
 
             {/* Dropdown Portal - render ra ngoài DOM tree */}
             <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>

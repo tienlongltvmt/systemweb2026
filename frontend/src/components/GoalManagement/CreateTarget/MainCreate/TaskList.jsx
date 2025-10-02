@@ -4,6 +4,7 @@ import { icons } from '@assets/index';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import './index.scss';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import { useDispatch, useSelector } from 'react-redux';
 
 const TaskList = ({
     onSubItemClick,
@@ -17,6 +18,7 @@ const TaskList = ({
 }) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
+    const detailData = useSelector((state) => state?.targetList?.detailData);
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
@@ -33,6 +35,25 @@ const TaskList = ({
             handleSubItemClick(dataTargetSubmenu?.type_id?.id, subItemData);
         }
     }, [selectedParentId, selectedSubItemId]);
+
+
+    useEffect(() => {
+        if ([COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType) && detailData?.id) {
+            // Lấy category đầu tiên từ dataSrc
+            const firstCategory = dataSrc?.[0];
+            if (firstCategory) {
+                // Mở rộng category đầu tiên
+                setExpandedCategories([firstCategory.id]);
+
+                // Lấy subItem đầu tiên
+                const firstSubItem = firstCategory.children?.[0];
+                if (firstSubItem) {
+                    setActiveSubItem(firstSubItem.id);
+                    handleSubItemClick(firstSubItem.id, firstSubItem);
+                }
+            }
+        }
+    }, [componentType, detailData, dataSrc]);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({
@@ -77,9 +98,8 @@ const TaskList = ({
                         <Box className='category-item' onClick={() => toggleCategory(category.id)}>
                             <Typography className='category-title'>{category.name}</Typography>
                             <Typography
-                                className={`expand-icon ${
-                                    expandedCategories.includes(category.id) ? 'expanded' : ''
-                                }`}
+                                className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''
+                                    }`}
                             >
                                 {expandedCategories.includes(category.id) ? (
                                     <img src={icons?.ArrowDownBlack} alt='arrow down' />
