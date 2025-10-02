@@ -46,6 +46,7 @@
                                        attrs="{'invisible': [('assign_work_by_project','=',False)]}"/>
                                 <field name="department_id"
                                        attrs="{'invisible': [('assign_work_by_project','=',True)]}"/>
+                                <field name="author_department_id"/>
                             </group>
                             <group>
                                 <field name="user_id"/>
