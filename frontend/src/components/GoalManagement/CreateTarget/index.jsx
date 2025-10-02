@@ -18,8 +18,6 @@ import useToggle from '@newCommon/useToggle';
 
 import {
     getRequestTypesForObjective,
-    createObjective,
-    applyWithMonthAction,
     getTargetMonth,
     addTargetForMonthAction,
 } from '@services/actions/targetList';
