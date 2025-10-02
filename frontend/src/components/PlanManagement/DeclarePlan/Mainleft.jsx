@@ -159,7 +159,7 @@ export default function Mainleft(props) {
                     <InputSearchOutline
                         value={searchText}
                         setValue={setSearchText}
-                        handleSearch={handleGetDataTreeList}
+                        handleSearch={()=>{handleGetDataTreeList(searchText)}}
                         placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
                     />
                 </Box>
