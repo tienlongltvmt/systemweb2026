@@ -117,11 +117,7 @@ class KpiPlanMonthMain(models.Model):
         }
         plan = self.create(plan_vals)
         return {
-            'record': {
-                'id': plan.id,
-                'objective_month_main_id': objective_month_main.id,
-                'version': plan.version or '',
-            }
+            'record': plan.get_data_for_list()
         }
 
     # Danh sách mục tiêu cụ thể của tháng
