@@ -93,7 +93,7 @@ export default function FilterVersions(props) {
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
-                        padding: '1px 12px',
+                        padding: '0px 12px',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
@@ -113,7 +113,7 @@ export default function FilterVersions(props) {
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
-                        padding: '1px 12px',
+                        padding: '0px 12px',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     error={''}

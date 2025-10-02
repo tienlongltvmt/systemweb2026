@@ -13,7 +13,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, handleClickEdit) => [
+export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     {
         id: 1,
         title: '',
@@ -25,12 +25,21 @@ export const columns = (clickDeleteButton, handleClickEdit) => [
             const userInfo = getUserInfoAruze();
             const history = useHistory();
 
+            const getRootElement = (data, id) => {
+                return data.find((item) => item.id === id) || null;
+            };
+
             const exportExcelPlan = (id) => {
+                const el = getRootElement(planList, id);
+                
                 const params = {
                     login: userInfo.login,
                     id,
                 };
-                dispatch(exportExcelPlanAction(params));
+                const lastTwoDigitsYear = String(el?.year).slice(-2); 
+
+                const fileName = `KeHoachCongViec_${el?.department_id?.code}_${el?.month}${lastTwoDigitsYear}.xlsx`;
+                dispatch(exportExcelPlanAction({params, fileName}));
             };
 
             const handleClonePlan = (event) => {

@@ -259,7 +259,6 @@ export default function PlanList() {
                 checkboxCellWidth="56px"
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                height={420}
                 styleScrollX={{
                     overflowX: "auto",
                     overflowY: "auto",

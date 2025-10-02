@@ -60,7 +60,7 @@ export default function ActionsComponent(props) {
                     onClick={handAddNew}
                     styleTitle={{fontWeight: 500, fontSize: '16px', color: '#fff'}}
                     style={{ backgroundColor: '#005FAF',  borderRadius: '50px', padding: '10px 24px', height: 'auto',}}
-                    title='Tạo bản khai mới'
+                    title='Thêm mới'
                 />
             </Box>
         </Box>

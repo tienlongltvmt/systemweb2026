@@ -53,6 +53,17 @@ class RequestSchedule(models.Model):
     bas_limit_time = fields.Float(string="Bas Limit Time")
     sla_tag_id = fields.Many2one(comodel_name='kind.line.tag.line', string=_('SLA Tag'))
 
+    def _get_default_impact_label(self):
+        self.ensure_one()
+        if self.default_impact == '1':
+            return 'Thường'
+        elif self.default_impact == '2':
+            return 'Quan trọng'
+        elif self.default_impact == '3':
+            return 'Rất quan trọng'
+        else:
+            return ''
+
     @api.depends('request_ids.create_date')
     def _compute_last_request_id(self):
         for rec in self:
@@ -838,7 +849,10 @@ class RequestSchedule(models.Model):
                 return 'ERROR', 'Trùng công việc định kỳ! ' + schedule.code + ' đã khai báo'
 
         record.write(vals)
-        return 'SUCCESS', 'Chỉnh sửa cấu hình công việc thành công'
+        msg = 'Chỉnh sửa cấu hình công việc thành công'
+        if 'active' in json_value and not active:
+            msg = 'Đã huỷ thành công'
+        return 'SUCCESS', msg
 
     # Old Function Calculate Deadline Request Schedule
     # def get_deadline_date_from_schedule(self):

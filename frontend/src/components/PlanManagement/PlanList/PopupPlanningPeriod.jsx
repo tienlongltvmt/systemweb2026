@@ -6,14 +6,31 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import CommonDialog from '@newCommon/Dialog';
 import { DatePickerHelper } from '@helpers/';
+import { makeStyles } from '@material-ui/styles';
 
 export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
-    const [planningPeriod, setPlanningPeriod] = useState(new Date());
+    // init default
+    const initialMonth = new Date().getMonth() + 1;
+    const initialPeriod = new Date();
+
+    const [planningPeriod, setPlanningPeriod] = useState(initialPeriod);
     const onChangePlanningPeriod = (val) => {
         setPlanningPeriod(val);
     };
-    const [selectedMonth, setSelectedMonth] = useState(null);
+    const [selectedMonth, setSelectedMonth] = useState(initialMonth);
     const [focusedMonth, setFocusedMonth] = useState(null);
+
+    const classes = useStyles();
+
+    const handleClose = () => {
+        // reset state default
+        setPlanningPeriod(initialPeriod);
+        setSelectedMonth(initialMonth);
+        setFocusedMonth(null);
+
+        // call onClose
+        onClose && onClose();
+    };
 
     const planningYear = useMemo(() => {
         const d = planningPeriod instanceof Date ? planningPeriod : new Date(planningPeriod);
@@ -30,7 +47,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
     return (
         <CommonDialog
             open={open}
-            onClose={onClose}
+            onClose={handleClose}
             nameDialog='Kỳ lập kế hoạch'
             title=''
             maxWidth='md'
@@ -47,9 +64,11 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
             secondaryButton={{
                 text: 'Hủy',
                 variant: 'outlined',
-                onClick: onClose,
+                onClick: handleClose,
                 width: '128px',
             }}
+            appendDialogContentStyle={classes.overFlowVisible}
+            appendPaperStyle={classes.overFlowVisible}
         >
             <Box>
                 <Box mb={3}>
@@ -129,3 +148,9 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
         </CommonDialog>
     );
 }
+
+const useStyles = makeStyles(() => ({
+    overFlowVisible:{
+        overflow: 'visible !important',
+    },
+}));

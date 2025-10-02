@@ -90,10 +90,35 @@ export const MAP_MENU_KEY = {
     CONFIGURATION_EXCOGITATION: 'PLAN', // Kế hoạch
     OBJECTIVE_CONFIG: 'OBJECTIVE_CONFIG', // Mục tiêu
     PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
-    ASSIGN_CONFIG: 'ASSIGN_CONFIG'
+    ASSIGN_CONFIG: 'ASSIGN_CONFIG',
+
+    REQUEST_MASTER_DATA: 'REQUEST_MASTER_DATA', // Master data
+    REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
+    PERSONNEL_PROFILE: 'PERSONNEL_PROFILE', // Hồ sơ nhân sự
 };
 
 export const MAP_MENU_OBJECT = {
+    [MAP_MENU_KEY.REQUEST_TRANSACTION_DATA]: {
+        pathRoute: '#',
+        label: 'Kế hoạch',
+        iconLight: iconMenuChecked.ICON_CHECKED_DLGD,
+        iconDark: iconMenu.ICON_DARK_DLGD,
+        key: MAP_MENU_KEY.REQUEST_TRANSACTION_DATA,
+    },
+    [MAP_MENU_KEY.PERSONNEL_PROFILE]: {
+        pathRoute: '#',
+        label: 'Kế hoạch',
+        iconLight: iconMenuChecked.ICON_CHECKED_USER,
+        iconDark: iconMenu.ICON_DARK_USER,
+        key: MAP_MENU_KEY.PERSONNEL_PROFILE,
+    },
+    [MAP_MENU_KEY.REQUEST_MASTER_DATA]: {
+        pathRoute: '#',
+        label: 'Kế hoạch',
+        iconLight: iconMenuChecked.ICON_CHECKED_DATABASE,
+        iconDark: iconMenu.ICON_DARK_DATABASE,
+        key: MAP_MENU_KEY.REQUEST_MASTER_DATA,
+    },
     [MAP_MENU_KEY.CONFIGURATION_BIDDING]: {
         pathRoute: PATH_ROUTE.biddingValuation,
         label: 'Hồ sơ thầu',
@@ -104,15 +129,15 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.CONTACT_LIST]: {
         pathRoute: PATH_ROUTE.userContacts,
         label: 'Danh bạ',
-        iconLight: iconMenuChecked.ICON_CONTACT,
-        iconDark: iconMenu.ICON_CONTACT,
+        iconLight: iconMenuChecked.ICON_CHECKED_DANHBA,
+        iconDark: iconMenu.ICON_DARK_DANHBA,
         key: MAP_MENU_KEY.CONTACT_LIST,
     },
     [MAP_MENU_KEY.REQUEST_DASHBOARD]: {
         pathRoute: PATH_ROUTE.dashboard,
         label: 'Thống kê chung',
-        iconLight: iconMenuChecked.ICON_DASHBOARD,
-        iconDark: iconMenu.ICON_DASHBOARD,
+        iconLight: iconMenuChecked.ICON_CHECKED_DB,
+        iconDark: iconMenu.ICON_DARK_DB,
         key: MAP_MENU_KEY.REQUEST_DASHBOARD,
     },
     [MAP_MENU_KEY.REQUEST_LOOKUP]: {
@@ -146,8 +171,8 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.REQUEST_NEW]: {
         pathRoute: '#',
         label: 'Tạo mới',
-        iconLight: iconMenuChecked.ICON_JOB_CREATE,
-        iconDark: iconMenu.ICON_JOB_CREATE,
+        iconLight: iconMenuChecked.ICON_CHECKED_CORKS,
+        iconDark: iconMenu.ICON_DARK_CORKS,
         key: MAP_MENU_KEY.REQUEST_NEW,
     },
     [MAP_MENU_KEY.REQUEST_NEW_CMS]: {
@@ -326,8 +351,8 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.NEWS]: {
         pathRoute: PATH_ROUTE.news,
         label: 'Danh bạ',
-        iconLight: iconMenuChecked.ICON_NEWS,
-        iconDark: iconMenu.ICON_NEWS,
+        iconLight: iconMenuChecked.ICON_CHECKED_NEW,
+        iconDark: iconMenu.ICON_DARK_NEW,
         key: MAP_MENU_KEY.NEWS,
     },
     [MAP_MENU_KEY.HOME_PAGE]: {
@@ -352,8 +377,8 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.REPORT_RATING]: {
         pathRoute: '#',
         label: 'Báo cáo đánh giá',
-        iconLight: iconMenuChecked.ICON_JOB_CREATE,
-        iconDark: iconMenu.ICON_JOB_CREATE,
+        iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
+        iconDark: iconMenu.ICON_DARK_REPORT,
         key: MAP_MENU_KEY.REPORT_RATING,
     },
     [MAP_MENU_KEY.GENERAL_CORPORATION]: {

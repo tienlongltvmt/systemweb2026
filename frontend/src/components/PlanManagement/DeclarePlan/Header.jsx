@@ -35,10 +35,10 @@ export default function Header(props) {
                 'cloneVersion',
                 componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
             );
+            setValue('boxStatus', detailData?.state);
         }
     }, [detailData, componentType]);
 
-    const isShowBoxStt = [COMPONENT_TYPE.VIEW_DETAIL].includes(componentType);
 
     return (
         <Box className='header-area'>
@@ -47,7 +47,7 @@ export default function Header(props) {
                     {title}
                 </Typography>
 
-                {isShowBoxStt && <BoxStatus status={detailData?.state} />}
+                <BoxStatus status={getValues('boxStatus')} />
             </Box>
 
             <Box className='flex-elm'>
@@ -120,11 +120,12 @@ export default function Header(props) {
                 </Box>
 
                 <Box className='flex-btn'>
-                    <Button className='btn-elm'>
+                    {/* BA confirm ẩn tạm đi vì chưa define chức năng */}
+                    {/* <Button className='btn-elm'>
                         <img src={icons?.widget4} alt='widget' />
                     </Button>
 
-                    <Button className='btn-elm'>Xem chart</Button>
+                    <Button className='btn-elm'>Xem chart</Button> */}
                 </Box>
             </Box>
         </Box>

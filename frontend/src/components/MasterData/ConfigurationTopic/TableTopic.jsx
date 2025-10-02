@@ -17,14 +17,14 @@ const TableTopic = props => {
         return [
             {
                 id: 2,
-                title: 'Mã chủ đề',
+                title: 'Mã chức năng nhiệm vụ',
                 key: 'code',
-                minWidth: 150,
+                minWidth: 200,
                 isSortable: true,
             },
             {
                 id: 3,
-                title: 'Tên chủ đề',
+                title: 'Tên chức năng nhiệm vụ',
                 key: 'name',
                 minWidth: 250,
                 isSortable: true,

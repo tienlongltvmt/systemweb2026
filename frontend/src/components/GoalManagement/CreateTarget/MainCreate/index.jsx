@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -23,6 +23,7 @@ import {
     getTargetMonthFalse,
 } from '@services/actions/targetList';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import ReactDOM from 'react-dom';
 
 export default function MainCreate(props) {
     const {
@@ -47,10 +48,14 @@ export default function MainCreate(props) {
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
     const history = useHistory();
+    const triggerRefs = useRef({});
+    const dropdownRef = useRef(null);
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
     const [selectedTaskItem, setSelectedTaskItem] = useState(null);
+    const [openDropdown, setOpenDropdown] = useState(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
@@ -130,23 +135,9 @@ export default function MainCreate(props) {
     };
 
     const handCancel = () => {
-        if (componentType === COMPONENT_TYPE.CREATE) {
-            const params = {
-                login: userInfo.login,
-                params: {
-                    ids: [Number(targetObjectCaseAdd?.id)],
-                    model_env: DELETE_TYPE.TARGET_NODE,
-                },
-            };
-
-            const callback = () => {
-                history.push({
-                    pathname: PATH_ROUTE.targetList,
-                });
-            };
-
-            dispatch(deleteTargetAction({ params, callback }));
-        }
+        history.push({
+            pathname: PATH_ROUTE.targetList,
+        });
     };
 
     const handSave = () => {
@@ -170,6 +161,68 @@ export default function MainCreate(props) {
         history.push({
             pathname: PATH_ROUTE.targetList,
         });
+    };
+
+    // Close dropdown when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (!event.target) return;
+            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+                setOpenDropdown(null);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, []);
+    
+    const DropdownPortal = ({ isOpen, position, children }) => {
+            if (!isOpen) return null;
+            if (typeof document === 'undefined' || !document.body) return null; //
+    
+            return ReactDOM.createPortal(
+                <Box
+                    ref={dropdownRef}
+                    style={{
+                        position: 'absolute',
+                        top: position.top,
+                        left: position.left,
+                        zIndex: 1000,
+                    }}
+                >
+                    {children}
+                </Box>,
+                document.body
+            );
+        };
+
+    const toggleActions = (itemId) => {
+        console.log('itemId, ', itemId);
+        
+        if (openDropdown === itemId) {
+            setOpenDropdown(null);
+        } else {
+            const triggerElement = triggerRefs.current[itemId];
+            if (!triggerElement) return;
+            if (triggerElement) {
+                const rect = triggerElement.getBoundingClientRect();
+                setDropdownPosition({
+                    top: rect.bottom + window.scrollY,
+                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
+                });
+            }
+            setOpenDropdown(itemId);
+        }
+    };
+
+    const handleEditTargetMonth =(monthId)=>{
+        console.log('edit monthId, ', monthId);
+    };
+
+    const handleDeleteTargetMonth =(monthId)=>{
+        console.log('delete monthId, ', monthId);
     };
 
     return (
@@ -286,22 +339,24 @@ export default function MainCreate(props) {
                                                     >
                                                         Tháng {item.month}
                                                     </Typography>
-                                                    <Button
-                                                        onClick={() => handleCreateNewTask(item)}
-                                                        disabled={disabled || isReadOnly}
-                                                        style={{
-                                                            padding: '0',
-                                                            background: 'transparent',
-                                                            color: '#005FAF',
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
-                                                            minWidth: 'unset',
-                                                            textTransform: 'capitalize',
-                                                            cursor: disabled ? 'none' : 'pointer',
-                                                        }}
-                                                    >
-                                                        <img src={icons?.iconPlusBlue} alt='#' />
-                                                    </Button>
+                                                    {!isReadOnly && 
+                                                        <Button
+                                                            onClick={() => handleCreateNewTask(item)}
+                                                            disabled={disabled || isReadOnly}
+                                                            style={{
+                                                                padding: '0',
+                                                                background: 'transparent',
+                                                                color: '#005FAF',
+                                                                fontSize: '14px',
+                                                                fontWeight: '500',
+                                                                minWidth: 'unset',
+                                                                textTransform: 'capitalize',
+                                                                cursor: disabled ? 'none' : 'pointer',
+                                                            }}
+                                                        >
+                                                            <img src={icons?.iconPlusBlue} alt='#' />
+                                                        </Button>
+                                                    }
                                                 </Box>
 
                                                 {item?.detailMonth?.length ? (
@@ -318,6 +373,7 @@ export default function MainCreate(props) {
                                                         {item?.detailMonth?.map((task) => (
                                                             <Box
                                                                 className='task-item'
+                                                                style={{ display:'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px'  }}
                                                                 key={task.id}
                                                             >
                                                                 <Typography
@@ -328,40 +384,53 @@ export default function MainCreate(props) {
                                                                 >
                                                                     {task.month_objective_name}
                                                                 </Typography>
+                                                               {!isReadOnly && 
+                                                                    <img
+                                                                        ref={(el) => (triggerRefs.current[task.id] = el)}
+                                                                        onClick={() => toggleActions(task.id)}
+                                                                        src={icons?.iconMenuDots}
+                                                                        alt='#'
+                                                                        style={{ cursor: 'pointer' }}
+                                                                    />
+                                                                }
+
+                                                                
                                                             </Box>
                                                         ))}
                                                     </Box>
                                                 ) : (
                                                     <Box>
-                                                        <Typography
-                                                            className='task-title'
-                                                            style={{
-                                                                color: '#677383',
-                                                                fontSize: '12px',
-                                                            }}
-                                                        >
-                                                            Bạn chưa tạo mục tiêu tháng.
-                                                            <Button
-                                                                disabled={disabled || isReadOnly}
+                                                        {!isReadOnly && 
+                                                            <Typography
+                                                                className='task-title'
                                                                 style={{
-                                                                    padding: '0',
-                                                                    background: 'transparent',
-                                                                    color: '#005FAF',
+                                                                    color: '#677383',
                                                                     fontSize: '12px',
-                                                                    fontWeight: '400',
-                                                                    minWidth: 'unset',
-                                                                    textTransform: 'capitalize',
-                                                                    cursor: disabled
-                                                                        ? 'none'
-                                                                        : 'pointer',
                                                                 }}
-                                                                onClick={() =>
-                                                                    handleCreateNewTask(item)
-                                                                }
                                                             >
-                                                                Tạo ngay
-                                                            </Button>
-                                                        </Typography>
+                                                                Bạn chưa tạo mục tiêu tháng.
+                                                                <Button
+                                                                    disabled={disabled || isReadOnly}
+                                                                    style={{
+                                                                        padding: '0',
+                                                                        background: 'transparent',
+                                                                        color: '#005FAF',
+                                                                        fontSize: '12px',
+                                                                        fontWeight: '400',
+                                                                        minWidth: 'unset',
+                                                                        textTransform: 'capitalize',
+                                                                        cursor: disabled
+                                                                            ? 'none'
+                                                                            : 'pointer',
+                                                                    }}
+                                                                    onClick={() =>
+                                                                        handleCreateNewTask(item)
+                                                                    }
+                                                                >
+                                                                    Tạo ngay
+                                                                </Button>
+                                                            </Typography>
+                                                        }
                                                     </Box>
                                                 )}
                                             </Box>
@@ -372,6 +441,61 @@ export default function MainCreate(props) {
                         )}
                     </Box>
                 </Box>
+
+                <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
+                    {openDropdown && (
+                        <Box
+                            style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: '16px',
+                                backgroundColor: '#fff',
+                                borderRadius: '8px',
+                                boxShadow: '0px 12px 40px 0px #0000001A',
+                                padding: '16px',
+                                minWidth: '160px',
+                            }}
+                        >
+                            <ButtonIconText
+                                onClick={() => handleEditTargetMonth(openDropdown)}
+                                iconSvg={icons?.pen2}
+                                disabled={isReadOnly}
+                                style={{
+                                    width: 'unset',
+                                    height: 'unset',
+                                    padding: '0',
+                                    background: 'transparent',
+                                }}
+                                styleTitle={{
+                                    color: '#151515',
+                                    fontSize: '12px',
+                                    fontWeight: '400',
+                                }}
+                                title='Sửa mục tiêu'
+                                className='btn-in-dropdown'
+                            />
+
+                            <ButtonIconText
+                                onClick={() => handleDeleteTargetMonth(openDropdown)}
+                                iconSvg={icons?.trashBinMini}
+                                disabled={isReadOnly}
+                                style={{
+                                    width: 'unset',
+                                    height: 'unset',
+                                    padding: '0',
+                                    background: 'transparent',
+                                }}
+                                styleTitle={{
+                                    color: '#151515',
+                                    fontSize: '12px',
+                                    fontWeight: '400',
+                                }}
+                                title='Xoá'
+                                className='btn-in-dropdown'
+                            />
+                        </Box>
+                    )}
+                </DropdownPortal>
 
                 <Box ref={zoneBottomRef} className='zone-bottom'>
                     {/* Trường hợp chi tiết */}
@@ -409,7 +533,7 @@ export default function MainCreate(props) {
                                     textTransform: 'capitalize',
                                 }}
                             >
-                                Huỷ
+                                Hủy
                             </Button>
 
                             {/* <ButtonIconText

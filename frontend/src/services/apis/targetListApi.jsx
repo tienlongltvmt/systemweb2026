@@ -84,7 +84,7 @@ export const getCloneTargetApi = (data) => {
 };
 
 //API_EXPORT_EXCEL_TARGET
-export const exportExcelApi = (data) => {
+export const exportExcelApiTarget = (data) => {
     return axiosBodyToAPI('POST', API_EXPORT_EXCEL_TARGET, data);
 };
 
@@ -93,7 +93,7 @@ export const searchTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_SEARCH_TARGET_YEAR, data);
 };
 
-//API_SEARCH_TARGET_YEAR
+//API_CREATE_REQUEST_TARGET
 export const craeteRequestTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_REQUEST_TARGET, data);
 };

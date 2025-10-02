@@ -117,11 +117,7 @@ class KpiPlanMonthMain(models.Model):
         }
         plan = self.create(plan_vals)
         return {
-            'record': {
-                'id': plan.id,
-                'objective_month_main_id': objective_month_main.id,
-                'version': plan.version or '',
-            }
+            'record': plan.get_data_for_list()
         }
 
     # Danh sách mục tiêu cụ thể của tháng
@@ -564,6 +560,10 @@ class KpiPlanMonthMain(models.Model):
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
             },
+            'objective_month_main_id': {
+                'id': self.kpi_objective_month_main_id.id or 0,
+                'month': self.kpi_objective_month_main_id.month or '',
+            },
             'state': self.state or '',
             'create_date': self.create_date or '',
             'create_uid': {
@@ -598,8 +598,9 @@ class KpiPlanMonthMain(models.Model):
             if department.org_level == 3:
                 department_code = department.code
             if department.org_level > 3:
-                if department.parent_id and department.parent_id.code:
-                    department_code = f"{department.code}-{department.parent_id.code}"
+                # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
+                if department.org_level_4 and department.org_level_4.parent_id and department.org_level_4.parent_id.code:
+                    department_code = f"{department.org_level_4.parent_id.code}-{department.code}"
                 else:
                     department_code = department.code
         exist_record = self.search(

@@ -197,7 +197,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                detailData: action.payload.params.DATA,
+                detailData: action.payload.params.DATA.record,
             };
         }
 
