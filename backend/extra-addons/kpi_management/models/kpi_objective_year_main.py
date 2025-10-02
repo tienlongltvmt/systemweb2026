@@ -118,8 +118,12 @@ class KpiObjectiveYearMain(models.Model):
         domain = [('active', '=', True)]
         keyword = filter_conditions.get('keyword', False)
         if keyword:
-            domain.extend(['|', ('name', 'ilike', keyword),
-                           ('code', 'ilike', keyword)])
+            domain.extend(['|', '|', '|', '|', '|', ('name', 'ilike', keyword.strip()),
+                           ('code', 'ilike', keyword.strip()),
+                           ('parent_id.name', 'ilike', keyword.strip()),
+                           ('child_ids.name', 'ilike', keyword.strip()),
+                           ('child_ids.name', 'ilike', keyword.strip()),
+                           ('parent_id.code', 'ilike', keyword.strip())])
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
