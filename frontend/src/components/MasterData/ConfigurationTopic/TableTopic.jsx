@@ -19,7 +19,7 @@ const TableTopic = props => {
                 id: 2,
                 title: 'Mã chức năng nhiệm vụ',
                 key: 'code',
-                minWidth: 150,
+                minWidth: 200,
                 isSortable: true,
             },
             {
