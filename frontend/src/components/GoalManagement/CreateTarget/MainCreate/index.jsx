@@ -7,7 +7,6 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import TaskList from './TaskList';
 import AddNewTarget from './AddNewTarget';
 import NewAdditionList from './NewAdditionList';
-import InputSearchComponent from '@commons/InputSearchComponent';
 import { useHistory } from 'react-router-dom';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
@@ -20,10 +19,15 @@ import {
     createRequestTarget,
     deleteTargetAction,
     getChildTargetAction,
+    getTargetMonth,
     getTargetMonthFalse,
 } from '@services/actions/targetList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ReactDOM from 'react-dom';
+import useToggle from '@newCommon/useToggle';
+import CommonDialog from '@newCommon/Dialog';
+import PopupEditTargetMonth from './PopupEditTargetMonth';
+
 
 export default function MainCreate(props) {
     const {
@@ -36,6 +40,7 @@ export default function MainCreate(props) {
         componentType,
         dataTargetSubmenu,
         filterVersionsRef,
+        selectedTargetYearId,
     } = props;
 
     const {
@@ -56,6 +61,10 @@ export default function MainCreate(props) {
     const [selectedTaskItem, setSelectedTaskItem] = useState(null);
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+    const [openPopupDelete, setOpenPopupDelete] = useToggle('');
+    const [idMonthItemToDelete, setIdMonthItemToDelete] = useState('');
+    const [openPopupEdit, setOpenPopupEdit] = useToggle('');
+    const [monthInfoToEdit, setMonthInfoToEdit] = useState('');
 
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
@@ -64,6 +73,7 @@ export default function MainCreate(props) {
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const cloneData = useSelector((state) => state.targetList?.cloneData);
+
    
     // Ref để đo chiều cao zone-bottom thực tế
     const zoneBottomRef = useRef(null);
@@ -198,9 +208,10 @@ export default function MainCreate(props) {
             );
         };
 
-    const toggleActions = (itemId) => {
-        console.log('itemId, ', itemId);
-        
+    const toggleActions = (itemId, monthInfo) => {
+        const targetMonthItem = monthInfo?.detailMonth?.find(item => item.id === itemId);
+        setMonthInfoToEdit({...monthInfo, ...targetMonthItem });
+
         if (openDropdown === itemId) {
             setOpenDropdown(null);
         } else {
@@ -218,11 +229,34 @@ export default function MainCreate(props) {
     };
 
     const handleEditTargetMonth =(monthId)=>{
-        console.log('edit monthId, ', monthId);
+        setOpenPopupEdit();
     };
 
     const handleDeleteTargetMonth =(monthId)=>{
-        console.log('delete monthId, ', monthId);
+        setIdMonthItemToDelete(monthId);
+        setOpenPopupDelete();
+    };
+
+    const handleConfirmDeleteMonthItem = () => {
+    const params = {
+            login: userInfo.login,
+            params: {
+                ids: [Number(idMonthItemToDelete)],
+                model_env: DELETE_TYPE.TARGET_MONTH,
+            },
+        };
+        const callback = () => {
+            dispatch(getTargetMonth(
+                    {
+                        login: userInfo.login,
+                        params: {
+                            objective_year_id: selectedTargetYearId,
+                        },
+                    }
+                ));
+            setOpenPopupDelete();
+        };
+        dispatch(deleteTargetAction({ params, callback }));
     };
 
     return (
@@ -387,7 +421,7 @@ export default function MainCreate(props) {
                                                                {!isReadOnly && 
                                                                     <img
                                                                         ref={(el) => (triggerRefs.current[task.id] = el)}
-                                                                        onClick={() => toggleActions(task.id)}
+                                                                        onClick={() => toggleActions(task.id, item)}
                                                                         src={icons?.iconMenuDots}
                                                                         alt='#'
                                                                         style={{ cursor: 'pointer' }}
@@ -536,25 +570,6 @@ export default function MainCreate(props) {
                                 Hủy
                             </Button>
 
-                            {/* <ButtonIconText
-                                onClick={handSaveDraft}
-                                style={{
-                                    alignTtems: 'center',
-                                    width: 'unset',
-                                    height: 'unset',
-                                    padding: '9px 24px',
-                                    background: 'transparent',
-                                    borderRadius: '50px',
-                                    border: '1px solid #005FAF',
-                                }}
-                                styleTitle={{
-                                    color: '#005FAF',
-                                    fontSize: '16px',
-                                    fontWeight: '600',
-                                }}
-                                title='Lưu nháp'
-                            /> */}
-
                             <ButtonContainer
                                 onClick={handSave}
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
@@ -570,6 +585,50 @@ export default function MainCreate(props) {
                     )}
                 </Box>
             </Box>
+
+             {/* Modal xác nhận xóa mục tiêu */}
+            <CommonDialog
+                open={openPopupDelete}
+                onClose={setOpenPopupDelete}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDeleteMonthItem,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenPopupDelete,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa mục tiêu này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {openPopupEdit && <PopupEditTargetMonth openPopupEdit={openPopupEdit} setOpenPopupEdit={setOpenPopupEdit} monthInfoToEdit={monthInfoToEdit} />}
+
         </>
     );
 }

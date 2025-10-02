@@ -221,6 +221,7 @@ export default function CreateTarget() {
                 listMissionFunction={listMissionFunction}
                 // onTaskItemSelect={handleTaskItemSelect}
                 // selectedTaskItem={selectedTaskItem}
+                selectedTargetYearId={selectedTargetId}
                 componentType={componentType}
                 dataTargetSubmenu={dataTargetSubmenu}
                 filterVersionsRef={filterVersionsRef}
