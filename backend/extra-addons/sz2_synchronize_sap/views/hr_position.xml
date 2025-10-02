@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="hr_position_tree">
+        <field name="name">hr.position.tree</field>
+        <field name="model">hr.position</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="code"/>
+                <field name="name"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.actions.act_window" id="action_hr_position">
+        <field name="name">Chức danh công việc</field>
+        <field name="res_model">hr.position</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <menuitem id="menu_hr_position"
+              action="action_hr_position"
+              name="Chức danh công việc"
+              parent="hr.menu_human_resources_configuration"
+              sequence="40"/>
+</odoo>
