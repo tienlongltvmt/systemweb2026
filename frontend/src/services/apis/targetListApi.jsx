@@ -84,7 +84,7 @@ export const getCloneTargetApi = (data) => {
 };
 
 //API_EXPORT_EXCEL_TARGET
-export const exportExcelApi = (data) => {
+export const exportExcelApiTarget = (data) => {
     return axiosBodyToAPI('POST', API_EXPORT_EXCEL_TARGET, data);
 };
 

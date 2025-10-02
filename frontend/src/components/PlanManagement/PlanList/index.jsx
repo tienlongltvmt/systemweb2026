@@ -61,21 +61,25 @@ export default function PlanList() {
 
     // Handle click row
     const handleClickRow = (id) => {
-        const params = {
-            login: userInfo.login,
-            id,
-        };
+        const isValidPlan = planList?.find(item => item.id === id);
 
-        const callback = () => {
-            history.push({
-                pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
-                state: {
-                    componentType: COMPONENT_TYPE.VIEW_DETAIL,
-                },
-            });
-        };
+        if(isValidPlan){
+            const params = {
+                login: userInfo.login,
+                id,
+            };
 
-        dispatch(getDetailPlanAction({ params, callback }));
+            const callback = () => {
+                history.push({
+                    pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+                    state: {
+                        componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                    },
+                });
+            };
+            dispatch(getDetailPlanAction({ params, callback }));
+        }
+        
     };
 
     const handleClickEdit = (id) => {
@@ -141,7 +145,7 @@ export default function PlanList() {
         setItemIdToDelete(selectedId);
         setOpenDeletePlanModal();
     };
-    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit), []);
+    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit, planList), [planList]);
 
     const handExportExcell = () => {};
 
