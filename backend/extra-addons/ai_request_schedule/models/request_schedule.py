@@ -838,7 +838,10 @@ class RequestSchedule(models.Model):
                 return 'ERROR', 'Trùng công việc định kỳ! ' + schedule.code + ' đã khai báo'
 
         record.write(vals)
-        return 'SUCCESS', 'Chỉnh sửa cấu hình công việc thành công'
+        msg = 'Chỉnh sửa cấu hình công việc thành công'
+        if 'active' in json_value and not active:
+            msg = 'Đã huỷ thành công'
+        return 'SUCCESS', msg
 
     # Old Function Calculate Deadline Request Schedule
     # def get_deadline_date_from_schedule(self):
