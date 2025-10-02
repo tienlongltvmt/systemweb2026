@@ -29,6 +29,7 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: '#7C8694',
                     fontStyle: 'normal',
+                    opacity: 1,
                 },
                 '&:focus': {
                     outline: 'none',
@@ -41,6 +42,7 @@ export default makeStyles((theme) => ({
                     color: '#7C8694',
                     fontStyle: 'normal',
                     fontFamily: 'Inter',
+                    opacity: 1,
                 },
                 '&:focus': {
                     outline: 'none',

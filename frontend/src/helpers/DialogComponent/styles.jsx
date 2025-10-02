@@ -5,6 +5,11 @@ import { colors } from '@constants/colors';
 import { createStyles, Theme } from '@material-ui/core/styles';
  
 const styles = () => createStyles({
+    // cover bug không thể scroll xuống phần button "Mời đánh giá" và "Đánh giá" ở các màn hình nhỏ
+    scrollCtrl: {
+        maxHeight: '700px',
+        overflowY: 'auto',
+    },
     dialogTitle: {
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -71,7 +76,7 @@ const styles = () => createStyles({
             },
             '& .MuiDialogContent-root': {
                 width: '100%',
-                maxHeight:window.innerHeight < 800 ? 550 : 700,
+                // maxHeight:window.innerHeight < 800 ? 550 : 700, // Giá trị không cập nhật khi resize window & Có thể undefined trong SSR, lỗi không thể scroll xuông phần button đánh giá ở màn hình nhỏ
             },
             '& .MuiPaper-root': {
                 position: 'static',
@@ -94,7 +99,7 @@ const styles = () => createStyles({
                 width: 1600,
                 '& .MuiDialogContent-root': {
                     width: '100%',
-                    maxHeight:window.innerHeight < 800 ? 600 : 700,
+                    // maxHeight:window.innerHeight < 800 ? 600 : 700,
                 },
             },
             '& .MuiDialog-paper': {
