@@ -133,7 +133,7 @@ class KpiObjectiveYearMain(models.Model):
         return data
 
     # lấy dữ liệu mục tiêu năm theo chức năng nhiệm vụ
-    def get_objective_year_by_request_type(self, type_id, objective_id):
+    def get_objective_year_by_request_type(self, type_id, objective_id, sort='create_date desc'):
         if not type_id or not objective_id:
             raise ValidationError(
                 'Thiếu dữ liệu ID chức năng nhiệm vụ hoặc mục tiêu!')
@@ -141,7 +141,7 @@ class KpiObjectiveYearMain(models.Model):
             'kpi.objective.year.item'].search([('type_id', '=', type_id),
                                                ('kpi_objective_year_main_id',
                                                 '=',
-                                                objective_id)])
+                                                objective_id)], order=sort)
         data = []
 
         for item in objective_year_items:
@@ -524,16 +524,16 @@ class KpiObjectiveYearMain(models.Model):
         data_row = 8
         for line in self.item_ids.objective_month_item_ids:
             sheet.write(data_row, 1,
-                        line.kpi_objective_year_item_id.type_id.code or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 2,
-                        line.kpi_objective_year_item_id.type_id.name or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 3,
                         line.kpi_objective_year_item_id.type_id.parent_id.code or '',
                         style_dict['table_normal_left'])
-            sheet.write(data_row, 4,
+            sheet.write(data_row, 2,
                         line.kpi_objective_year_item_id.type_id.parent_id.name or '',
+                        style_dict['table_normal_left'])
+            sheet.write(data_row, 3,
+                        line.kpi_objective_year_item_id.type_id.code or '',
+                        style_dict['table_normal_left'])
+            sheet.write(data_row, 4,
+                        line.kpi_objective_year_item_id.type_id.name or '',
                         style_dict['table_normal_left'])
             sheet.write(data_row, 5,
                         f"[{line.kpi_objective_year_item_id.year_objective_code}]{line.kpi_objective_year_item_id.year_objective_name}",
@@ -550,7 +550,7 @@ class KpiObjectiveYearMain(models.Model):
         return self.state == 'draft'
 
     # tìm kiếm mục tiêu năm
-    def get_objective_year_item_list(self, filter_conditions):
+    def get_objective_year_item_list(self, filter_conditions, sort='create_date DESC'):
         domain = []
         type_id = filter_conditions.get('type_id', False)
         keyword = filter_conditions.get('keyword', False)
@@ -565,7 +565,7 @@ class KpiObjectiveYearMain(models.Model):
             domain.extend(
                 ['|', ('year_objective_code', 'ilike', keyword.strip()),
                  ('year_objective_name', 'ilike', keyword.strip())])
-        records = self.env['kpi.objective.year.item'].search(domain)
+        records = self.env['kpi.objective.year.item'].search(domain, order=sort)
         data = []
         for rec in records:
             data.append({
