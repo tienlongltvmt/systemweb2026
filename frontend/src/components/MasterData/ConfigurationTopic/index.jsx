@@ -24,6 +24,8 @@ import CustomizedDialogs from "@commons/CustomizedDialogs";
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 const ConfigurationTopic = props => {
+  console.log('ConfigurationTopic props: ', props);
+  
     const userInfo = getUserInfoAruze();
     //Table
     const [dataSource, setDataSource] = useState([]);
@@ -184,7 +186,7 @@ const ConfigurationTopic = props => {
             if (active && active === 'none') {
               delete paramRequest.active
             }
-            ExportExcelAction(paramRequest, userInfo, API_EXPORT_REQUEST_TYPE, API_DOWNLOAD_REQUEST_TYPE, 'Danh sách chủ đề', setIsLoadingExport);
+            ExportExcelAction(paramRequest, userInfo, API_EXPORT_REQUEST_TYPE, API_DOWNLOAD_REQUEST_TYPE, 'Danh sách chức năng nhiệm vụ', setIsLoadingExport);
     }
 
     const onCloseDialogExport = () => {
@@ -210,7 +212,7 @@ const ConfigurationTopic = props => {
             setIsActive(true);
             setIsVisible(true);
           } else {
-            toastFail('Vui lòng tích chọn chủ đề');
+            toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
           }
     }
 
@@ -219,7 +221,7 @@ const ConfigurationTopic = props => {
           setIsActive(false);
           setIsVisible(true);
         } else {
-          toastFail('Vui lòng tích chọn chủ đề');
+          toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
         }
     };
 
@@ -233,7 +235,7 @@ const ConfigurationTopic = props => {
                 justifyContent: 'center',
               }}
             >
-              Bạn có thực sự muốn mở hiệu lực những chủ đề này
+              Bạn có thực sự muốn mở hiệu lực những chức năng nhiệm vụ này
             </div>
           );
         }
@@ -247,8 +249,8 @@ const ConfigurationTopic = props => {
               }}
             >
               {isDelete
-                ? 'Bạn có thực sự muốn xóa những chủ đề đã chọn ?'
-                : 'Bạn có thực sự muốn bỏ hiệu lực của những chủ đề đã chọn ?'}
+                ? 'Bạn có thực sự muốn xóa những chức năng nhiệm vụ đã chọn ?'
+                : 'Bạn có thực sự muốn bỏ hiệu lực của những chức năng nhiệm vụ đã chọn ?'}
             </div>
           );
         }
@@ -399,7 +401,7 @@ const ConfigurationTopic = props => {
     return (
         <PageComponent
             showHeader
-            headerTitle='Chủ đề'
+            headerTitle='Chức năng nhiệm vụ'
             showFilter
             filter={<FilterTopic
                          onClickSearch={onClickSearch}
@@ -446,7 +448,7 @@ const ConfigurationTopic = props => {
                 open={isVisible}
                 closeDialog={() => onClose()}
                 title={
-                  isDelete ? 'Xóa chủ đề' : isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'
+                  isDelete ? 'Xóa chức năng nhiệm vụ' : isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'
                 }
                 content={
                     !loadingActive ? (
