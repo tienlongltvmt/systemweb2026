@@ -440,7 +440,6 @@ function NewCreateProFile(props) {
     // useEffect(() => {
     //     dispatch(getDocumentTypeListAction(paramsSearchDocumentType));
     // }, [paramsSearchDocumentType]);
-
     const styleCustom = {
         button: {
             padding: '10px 16px !important',
@@ -1152,14 +1151,14 @@ function NewCreateProFile(props) {
     }
 
     function getDayOfMonth() {
-        if(dataDetail?.last_working_day_of_month) {
+        if (dataDetail?.last_working_day_of_month) {
             return 'Ngày làm việc cuối tháng';
         }
-        if(dataDetail?.last_month_day) {
+        if (dataDetail?.last_month_day) {
             return 'Ngày cuối tháng';
         }
-        if(dataDetail?.selected_month?.length > 0) {
-            return dataDetail?.selected_day_in_month[0];
+        if (dataDetail?.selected_month?.length > 0) {
+            return dataDetail?.selected_day_in_month?.join(', ');
         }
         return '';
     }
@@ -1180,7 +1179,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle} style={{ gap: '40px' }}>
+                                <Box className={classes.rootTitle}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1238,10 +1237,10 @@ function NewCreateProFile(props) {
                                                         className={classes.headingStatus}
                                                         style={{
                                                             background: dataDetail?.active
-                                                                ? '#4fd53f'
-                                                                : '#C4C4C4',
+                                                                ? '#C5FFE2'
+                                                                : '#E0E0E0',
                                                             color: dataDetail?.active
-                                                                ? '#fff'
+                                                                ? '#007E0F'
                                                                 : '#3B4B5F',
                                                         }}
                                                     >
@@ -1257,8 +1256,8 @@ function NewCreateProFile(props) {
                                                     >
                                                         {dataDetail?.code && (
                                                             <>
-                                                                Mã công việc:{' '}
-                                                                <span style={{ fontWeight: '600' }}>
+                                                                Mã công việc:
+                                                                <span style={{ fontWeight: '600', marginLeft: 10 }}>
                                                                     {dataDetail.code}
                                                                 </span>
                                                             </>
@@ -1428,7 +1427,7 @@ function NewCreateProFile(props) {
                                                     <Box className={classes.boxSelect}>
                                                         <TypographyCustom
                                                             title={t('tan_suat')}
-                                                            content={t(
+                                                            content={dataDetail?.is_daily ? t('hang_ngay') : t(
                                                                 listTimeDuration[
                                                                 getValues('frequency')
                                                                 ]
@@ -1452,7 +1451,8 @@ function NewCreateProFile(props) {
                                                 </Grid>
                                             </Grid>
                                             {
-                                                ['week', 'month'].includes(getValues('frequency')) &&
+                                                ['week', 'month'].includes(getValues('frequency'))
+                                                && !dataDetail?.is_daily &&
                                                 <Grid item container style={{ marginTop: '16px' }}>
                                                     <Grid md={getValues('frequency') == 'week' ? 8 : 4} xs={12}>
                                                         <Box className={classes.boxSelect}>
@@ -1465,9 +1465,9 @@ function NewCreateProFile(props) {
                                                                 content={getValues('frequency') == 'week' ?
                                                                     convertWeekDays(dataDetail?.selected_week_day) :
                                                                     convertMonths(dataDetail?.selected_month) || ''}
-                                                                    styleContent={{
-                                                                        whiteSpace: 'pre-wrap'
-                                                                    }}
+                                                                styleContent={{
+                                                                    whiteSpace: 'pre-wrap'
+                                                                }}
                                                             />
                                                         </Box>
                                                     </Grid>

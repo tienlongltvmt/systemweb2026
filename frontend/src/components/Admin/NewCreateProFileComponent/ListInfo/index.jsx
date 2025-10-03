@@ -643,7 +643,7 @@ const ListInfo = (props) => {
 
             <div style={{ display: isShowFileUpload }}>
                 {typePage === 'schedule' ? (
-                    <PreviewUploadFile title='Hồ sơ gốc' files={dataDetail.attachments} />
+                    <PreviewUploadFile title='Hồ sơ gốc' files={dataDetail?.attachments} />
                 ) : (
                     <UploadFileCustom
                         isDisabled={isDisabled}

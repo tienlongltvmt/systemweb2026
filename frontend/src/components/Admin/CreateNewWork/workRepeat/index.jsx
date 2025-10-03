@@ -102,7 +102,8 @@ function WorkRepeat({
     hasInitValue,
     dataInit,
     isDisable,
-    isProject
+    isProject,
+    showTitleOrCheckBox = true
 }) {
     // use location get type on state
     const { t } = useTranslation();
@@ -132,8 +133,6 @@ function WorkRepeat({
     );
     const dayOptions = useMemo(
         () => [
-            { value: listOptionSelectDay[1].value, label: t(listOptionSelectDay[1].label) },
-            { value: listOptionSelectDay[2].value, label: t(listOptionSelectDay[2].label) },
             ...dayInMonth,
         ],
         [t]
@@ -141,6 +140,10 @@ function WorkRepeat({
     const selectedDayOption = useMemo(
         () => dayOptions.find(opt => opt.value === selectedDayValue) || null,
         [dayOptions, selectedDayValue]
+    );
+    const selectedDayOptions = useMemo(
+        () => dayOptions.filter(opt => listDaySelectInMonth.includes(opt.value)),
+        [dayOptions, listDaySelectInMonth]
     );
     const weekOptions = useMemo(
         () => [
@@ -247,8 +250,9 @@ function WorkRepeat({
                 setListMothSelect([]);
             }
             if (dataInit.selected_day_in_month?.length > 0) {
-                setListDaySelectInMonth(dataInit.selected_day_in_month);
-                setValue('selected_day_in_month', dataInit.selected_day_in_month);
+                const selectedDays = dataInit.selected_day_in_month.map(item => String(item));
+                setListDaySelectInMonth(selectedDays);
+                setValue('selected_day_in_month', selectedDays);
                 setSelectedDayValue(String(dataInit.selected_day_in_month[0]));
                 setValue('typeDateStart', listOptionSelectDay[0]);
                 setTypeDateStart(listOptionSelectDay[0].value);
@@ -345,40 +349,12 @@ function WorkRepeat({
     };
     const handleChangeSelectedDay = (option) => {
         if (!option) return;
-        const value = String(option.value);
-        if (value === listOptionSelectDay[2].value) {
-            // last working day of month
-            setSelectedDayValue(value);
-            setListDaySelectInMonth([]);
-            setValue('selected_day_in_month', []);
-            setValue('last_working_day_of_month', true);
-            setValue('last_month_day', false);
-            setValue('typeDateStart', listOptionSelectDay[2]);
-            setTypeDateStart(listOptionSelectDay[2].value);
-        } else if (value === listOptionSelectDay[1].value) {
-            // last day of month
-            setSelectedDayValue(value);
-            setListDaySelectInMonth([]);
-            setValue('selected_day_in_month', []);
-            setValue('last_month_day', true);
-            setValue('last_working_day_of_month', false);
-            setValue('typeDateStart', listOptionSelectDay[1]);
-            setTypeDateStart(listOptionSelectDay[1].value);
-        } else {
-            setSelectedDayValue(value);
-            setListDaySelectInMonth([value]);
-            setValue('selected_day_in_month', [value]);
-            setValue('last_working_day_of_month', false);
-            setValue('last_month_day', false);
-            setValue('typeDateStart', listOptionSelectDay[0]);
-            setTypeDateStart(listOptionSelectDay[0].value);
-        }
-    };
-    const handleChangeDays = (selected) => {
-        if (isDisable) return;
-        const values = Array.isArray(selected) ? selected.map(item => item.value) : [];
-        setListDaySelectInMonth(values);
-        setValue('selected_day_in_month', values);
+        const value = option.map(item => item.value);
+        setSelectedDayValue(value);
+        setListDaySelectInMonth(value);
+        setValue('selected_day_in_month', value);
+        setValue('last_working_day_of_month', false);
+        setValue('last_month_day', false);
     };
     const handleChangeWeekDays = (selected) => {
         if (isDisable) return;
@@ -399,25 +375,29 @@ function WorkRepeat({
     return (
         <Box>
             <Box style={{ display: 'flex' }} className={isProject ? classes.disabled : ''}>
-                {hasInitValue && dataInit && !dataInit?.type_init ? t('cong_viec_dinh_ky') : <FormControlLabel
-                    className={classes.checkedCustom}
-                    onClick={(e) => !isProject ? handleChangeFrequence(e) : false}
-                    checked={isOpenFrequense}
-                    defaultChecked={hasInitValue}
-                    name='isFrequency'
-                    control={isProject ? <Checkbox disabled
-                    /> : <Checkbox
-                         />}
-                    label={t('tao_cong_viec_dinh_ky')}
+                {
+                    showTitleOrCheckBox ?
+                        hasInitValue && dataInit && !dataInit?.type_init ? t('cong_viec_dinh_ky') : <FormControlLabel
+                            className={classes.checkedCustom}
+                            onClick={(e) => !isProject ? handleChangeFrequence(e) : false}
+                            checked={isOpenFrequense}
+                            defaultChecked={hasInitValue}
+                            name='isFrequency'
+                            control={isProject ? <Checkbox disabled
+                            /> : <Checkbox
+                            />}
+                            label={t('tao_cong_viec_dinh_ky')}
 
-                />}
+                        />
+                        : <></>
+                }
             </Box>
 
             <Collapse in={isOpenFrequense} timeout={800} >
                 <Box className={classes.boxFirst}>
-                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
-                        <Grid md={12} xs={12}>
-                            <Box style={{ padding: 6 }}>
+                    <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: showTitleOrCheckBox ? 10 : 0 }}>
+                        <Grid md={typeFrequence?.value == 'day' ? 12 : 6} xs={12}>
+                            <Box style={{ padding: showTitleOrCheckBox ? 6 : 0 }}>
                                 <SelectFieldDefault
                                     name={'frequency'}
                                     label={t('tan_suat')}
@@ -442,38 +422,79 @@ function WorkRepeat({
                                 />
                             </Box>
                         </Grid>
-
                         {
-                            typeFrequence?.value === 'week' &&
-                            <Grid item container style={{ borderRadius: 16, background: '#FFFF' }}>
-                                <Grid md={12} xs={12}>
-                                    <Box style={{ padding: 6 }}>
-                                        <Box display="flex">
-                                            <Typography className={classes.titleVertical}>
-                                                Chọn ngày trong tuần
-                                            </Typography>
-                                            <Typography className={classes.required}> &nbsp;*</Typography>
-                                        </Box>
-                                        <SelectFieldSearch
-                                            isMulti
-                                            name='selected_week_day'
-                                            error={_.get(errors, 'selected_week_day', '')}
+                            (typeFrequence?.value === 'month' || typeFrequence?.value === 'week') &&
+                            <Grid md={6} xs={12}>
+                                <Box style={{
+                                    padding: showTitleOrCheckBox ?
+                                        typeFrequence?.value === 'month' ? 6
+                                            : 0
+                                        : '0 0 6px 6px'
+                                }}>
+                                    {
+                                        typeFrequence?.value === 'month' &&
+                                        <SelectFieldDefault
+                                            name={'typeDateStart'}
+                                            label={t('ngay')}
+                                            require
                                             control={control}
-                                            placeholder={'Chọn thứ'}
-                                            value={selectedWeekOptions}
-                                            setValue={handleChangeWeekDays}
-                                            dataOption={weekOptions}
-                                            labelMarginBottom={12}
-                                            isClearable={false}
+                                            placeholder={t('chon_ngay')}
+                                            dataOption={listOptionSelectDay || []}
+                                            handleChange={handleChangeTypeDateStart
+                                            }
+                                            error={_.get(errors, 'typeDateStart', '')}
+                                            defaultValue={listOptionSelectDay[0]}
+                                            isDisable={isDisable}
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
                                         />
-                                    </Box>
-                                </Grid>
+                                    }
+
+                                    {
+                                        typeFrequence?.value === 'week' &&
+                                        <Grid md={12} xs={12}>
+                                            <Box style={{ padding: showTitleOrCheckBox ? 6 : 0 }}>
+                                                <Box display="flex">
+                                                    <Typography className={classes.titleVertical}>
+                                                        Chọn ngày trong tuần
+                                                    </Typography>
+                                                    <Typography className={classes.required}> &nbsp;*</Typography>
+                                                </Box>
+                                                <SelectFieldSearch
+                                                    isMulti
+                                                    name='selected_week_day'
+                                                    error={_.get(errors, 'selected_week_day', '')}
+                                                    control={control}
+                                                    placeholder={'Chọn thứ'}
+                                                    value={selectedWeekOptions}
+                                                    setValue={handleChangeWeekDays}
+                                                    dataOption={weekOptions}
+                                                    labelMarginBottom={12}
+                                                    isClearable={false}
+                                                />
+                                            </Box>
+                                        </Grid>
+                                    }
+                                </Box>
                             </Grid>
                         }
+
+
                         {
                             typeFrequence?.value === 'month' &&
-                            <Grid item container style={{ borderRadius: 16, background: '#FFFF', padding: 10 }}>
-                                <Grid md={6} xs={12} style={{ padding: 6 }}>
+                            <Grid item container style={{
+                                borderRadius: 16, background: '#FFFF',
+                                padding: showTitleOrCheckBox ? 10 : 0,
+                            }}>
+                                <Grid md={typeDateStart == 'calender' ? 6 : 12}
+                                    xs={12}
+                                    style={{ padding: showTitleOrCheckBox ? 6 : '12px 6px 0 0' }}>
                                     <Box display="flex">
                                         <Typography
                                             className={classes.titleVertical}
@@ -500,31 +521,37 @@ function WorkRepeat({
                                         </span>
                                     )} */}
                                 </Grid>
-                                <Grid md={6} xs={12}>
-                                    <Box style={{ padding: 6 }}>
-                                        <Box display="flex">
-                                            <Typography
-                                                className={classes.titleVertical}
-                                            >{t('ngay')}</Typography>
-                                            <Typography className={classes.required}> &nbsp;*</Typography>
+                                {
+                                    typeDateStart == 'calender' &&
+                                    <Grid md={6} xs={12}>
+                                        <Box style={{ padding: showTitleOrCheckBox ? 6 : '12px 0 0 6px' }}>
+                                            <Box display="flex" style={{
+                                                gap: showTitleOrCheckBox ? 0 : 12
+                                            }}>
+                                                <Typography
+                                                    className={classes.titleVertical}
+                                                >{t('ngay')}</Typography>
+                                                <Typography className={classes.required}> &nbsp;*</Typography>
+                                            </Box>
+                                            <SelectFieldSearch
+                                                name='selected_day_in_month'
+                                                isMulti
+                                                error={_.get(errors, 'selected_day_in_month', '')}
+                                                control={control}
+                                                placeholder={t('chon_ngay')}
+                                                value={selectedDayOptions}
+                                                setValue={handleChangeSelectedDay}
+                                                dataOption={dayOptions}
+                                                labelMarginBottom={12}
+                                                isClearable={false}
+                                            />
                                         </Box>
-                                        <SelectFieldSearch
-                                            name='selected_day_in_month'
-                                            error={_.get(errors, 'selected_day_in_month', '')}
-                                            control={control}
-                                            placeholder={t('chon_ngay')}
-                                            value={selectedDayOption}
-                                            setValue={handleChangeSelectedDay}
-                                            dataOption={dayOptions}
-                                            labelMarginBottom={12}
-                                            isClearable={false}
-                                        />
-                                    </Box>
-                                </Grid>
+                                    </Grid>
+                                }
                             </Grid>
                         }
                         <Grid md={6} xs={12}>
-                            <Box style={{ padding: 6 }}>
+                            <Box style={{ padding: showTitleOrCheckBox ? 6 : '12px 6px 0 0' }}>
                                 <DatePickerHelper
                                     require
                                     requireSignal
@@ -551,7 +578,7 @@ function WorkRepeat({
                         </Grid>
 
                         <Grid md={6} xs={12}>
-                            <Box style={{ padding: 6 }}>
+                            <Box style={{ padding: showTitleOrCheckBox ? 6 : '12px 0 0 6px' }}>
                                 <DatePickerHelper
                                     id="end_date"
                                     require
