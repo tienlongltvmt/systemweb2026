@@ -163,6 +163,7 @@ const Filter = (props) => {
                     dataOption={departments}
                     onChangeSearch={_.debounce(onChangeSearch, 700)}
                     isSearching={isSearching}
+                    labelMarginBottom={12}
                 />
             </Box>
             <Box className={classes.itemFilter}>
@@ -176,13 +177,14 @@ const Filter = (props) => {
                     value={employee}
                     setValue={setEmployee}
                     dataOption={employees}
+                    labelMarginBottom={12}
                     //onChangeSearch={_.debounce(onChangeSearch,700)}
                     //isSearching={isSearching}
                 />
             </Box>
             <Box className={classes.itemFilter}>
                 <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
+                    <Typography style={{ fontSize: 14, color: '#151515', marginBottom: 12, fontWeight: 500 }}>
                         Thời gian
                     </Typography>
                     <RangeDateCustomize value={createDate} onChange={setCreateDate} />

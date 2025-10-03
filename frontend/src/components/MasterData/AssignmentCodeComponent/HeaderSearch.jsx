@@ -168,7 +168,7 @@ const HeaderSearch = (props) => {
     const renderFooterPopup = () => {
         return (
             <Box className={classes.footer}>
-                <ButtonSearch onClick={actionSearchListAssignCode} title='Tìm kiếm'/>
+                <ButtonSearch onClick={actionSearchListAssignCode} style={{width: 'auto'}} styleTitle={{color: '#fff'}} title='Tìm kiếm'/>
             </Box>
         );
     };
@@ -320,6 +320,7 @@ const HeaderSearch = (props) => {
                     onChangeSearch={_.debounce(onChangeSearch, 20)}
                     isClearable={true}
                     value={filterWork?.value['department_id']}
+                    labelMarginBottom={12}
                 />
 
                 <SelectFieldSearch
@@ -333,6 +334,7 @@ const HeaderSearch = (props) => {
                     onChangeSearch={_.debounce(handleSearchCode, 20)}
                     isClearable={true}
                     value={filterWork?.value['keyword']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'employee_id'}
@@ -345,6 +347,7 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('employee_id', event)}
                     isClearable={true}
                     value={filterWork?.value['employee_id']}
+                    labelMarginBottom={12}
 
                 />
                 <SelectFieldSearch
@@ -356,6 +359,7 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('active', event)}
                     isClearable={true}
                     value={filterWork?.value['active']}
+                    labelMarginBottom={12}
                 />
                 {renderFooterPopup()}
             </Grid>

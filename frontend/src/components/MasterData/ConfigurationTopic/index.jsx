@@ -24,7 +24,6 @@ import CustomizedDialogs from "@commons/CustomizedDialogs";
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 const ConfigurationTopic = props => {
-  console.log('ConfigurationTopic props: ', props);
   
     const userInfo = getUserInfoAruze();
     //Table

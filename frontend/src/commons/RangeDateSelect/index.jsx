@@ -15,7 +15,11 @@ const RangeDateCustomize = props => {
     const classes = useStyles();
 
     return (
-        <Box display='flex'>
+        <Box 
+            style={{
+                position: 'relative',
+            }}
+        >
             <DatePicker
                 ref={datepickerRef}
                 containerStyle={{
@@ -34,9 +38,8 @@ const RangeDateCustomize = props => {
 
             </DatePicker>
             <img className={classes?.iconCalender}
-                src={icons?.dateIcon} onClick={() => {
+                src={icons?.CalendarMinimalistic} onClick={() => {
                     if(datepickerRef.current){
-                        console.log(datepickerRef.current);
                         datepickerRef.current.openCalendar()
                      }
                 }} />
