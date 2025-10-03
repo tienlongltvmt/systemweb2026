@@ -37,7 +37,7 @@ const CreateProfileType = () => {
     const { id } = useParams();
     const history = useHistory();
 
-    const labels = ['Nhóm chức năng', 'Chủ đề', 'Đơn vị trình', 'Đơn vị nhận', 'Khác'];
+    const labels = ['Nhóm chức năng', 'Chức năng nhiệm vụ', 'Đơn vị trình', 'Đơn vị nhận', 'Khác'];
 
     const [valueTab, setValueTab] = useState(0);
     const [isLoadingPage, setIsLoadingPage] = useState(false);

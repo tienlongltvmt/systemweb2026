@@ -30,8 +30,8 @@ import useStyles from './styles';
         <DroplistPaging
             hasCheckBox
             isMulti
-            placeholder="Chọn chủ đề"
-            label="Chủ đề"
+            placeholder="Chọn chức năng nhiệm vụ"
+            label="Chức năng nhiệm vụ"
             control={control}
             name="custom_id"
             error=''

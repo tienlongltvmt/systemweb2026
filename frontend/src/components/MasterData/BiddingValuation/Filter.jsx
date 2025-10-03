@@ -310,8 +310,8 @@ const Filter = props => {
                         name='topic'
                         error=''
                         control={control}
-                        label='Chủ đề'
-                        placeholder='Chọn chủ đề'
+                        label='Chức năng nhiệm vụ'
+                        placeholder='Chọn chức năng nhiệm vụ'
                         value={topic}
                         setValue={setTopic}
                         dataOption={isSearching ? topics : defaultTopics}

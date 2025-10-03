@@ -104,7 +104,7 @@ const ProfileInfomation = (props) => {
         !_.isEmpty(dataSearch) && statusSearch.iSearchService
             ? convertDataList(dataSearch, false)
             : listConvertConfig;
-    // nhóm chủ đề options
+    // nhóm chức năng nhiệm vụ options
     const listTheme = useSelector((state) => state.theme.dataListTheme);
     // nhóm loại công việc
     const listServices = useSelector((state) => state?.config?.dataServiceConfig);
@@ -615,7 +615,7 @@ const ProfileInfomation = (props) => {
         setValue('project_id', event);
     };
 
-    // Xử lý khi chọn chủ đề
+    // Xử lý khi chọn chức năng nhiệm vụ
     const handleChangeType = async (event) => {
         setIsTrueWL(true);
         handleChangeFilterProfile('type_id', event);
@@ -623,7 +623,7 @@ const ProfileInfomation = (props) => {
         //ko hiển thị tab "Ngân sách"
         setValue('is_fund', event?.is_fund);
 
-        //check chọn lại chủ đề đã chọn trước
+        //check chọn lại chức năng nhiệm vụ đã chọn trước
         if (checkDuplicateType?.data?.id !== event?.data?.id) {
             setValue('category_id', '');
         }

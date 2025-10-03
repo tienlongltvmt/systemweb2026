@@ -889,7 +889,7 @@ const CreateWorkFlowComponent = (props) => {
                                                         title='Mã Workflow'
                                                         control={control}
                                                         name='code_workflow'
-                                                        placeholder='Mã chủ đề'
+                                                        placeholder='Mã chức năng nhiệm vụ'
                                                         readOnly={true}
                                                         error={_.get(errors, 'code_workflow', '')}
                                                         disabled={true}
@@ -924,14 +924,14 @@ const CreateWorkFlowComponent = (props) => {
                                             <SelectFieldDefault
                                                 require
                                                 isNoLabel={false}
-                                                placeholder='Chọn chủ đề'
+                                                placeholder='Chọn chức năng nhiệm vụ'
                                                 handleChange={handleChangeTheme}
                                                 readOnly={serviceId === '' ? true : false}
                                                 control={control}
                                                 dataOption={listConvertDataType}
                                                 isSearching={isSearching}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                                label='Chủ đề'
+                                                label='Chức năng nhiệm vụ'
                                                 name='type_id'
                                                 error={_.get(errors, 'type_id', '')}
                                                 disabled={state?.type === 'edit' ? true : false}

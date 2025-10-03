@@ -260,7 +260,7 @@ export const API_GET_LIST_FUND_REASON = `${API_END_POINT}/v2/fund_reason/list`;
 export const API_ACTION_APPROVED_ALL = `${API_END_POINT}/v2/request_request/force_validation`;
 
 //export file
-//page chủ đề
+//page chức năng nhiệm vụ
 export const API_EXPORT_REQUEST_TYPE = `${API_END_POINT}/v2/export_request_type`;
 export const API_DOWNLOAD_REQUEST_TYPE = `${API_END_POINT}/v2/download_assignment_code_file`;
 

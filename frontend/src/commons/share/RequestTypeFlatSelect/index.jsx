@@ -13,7 +13,7 @@ const RequestTypeFlatSelect = (props) => {
     const [dataSearchListType, setDataSearchListType] = useState([]);
     const [isSearchSuccess, setIsSearchSuccess] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
-    // chủ đề 
+    // chức năng nhiệm vụ 
     useEffect(() => {
         getListRequestType({
             login: userInfo?.login,

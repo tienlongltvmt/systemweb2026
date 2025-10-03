@@ -107,7 +107,7 @@ const FileComponent = (props) => {
                                 handleChange={handleChange}
                                 value={value}
                                 dataOption={currencies}
-                                label='Chủ đề'
+                                label='Chức năng nhiệm vụ'
                             />
                         </Box>
                     </Grid>
