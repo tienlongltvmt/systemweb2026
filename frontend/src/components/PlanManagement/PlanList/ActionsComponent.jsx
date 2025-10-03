@@ -50,7 +50,6 @@ export default function ActionsComponent(props) {
             };
 
             dispatch(addPlanAction({ params, callback }));
-            setOpenApplyMonth();
         }
     };
 
