@@ -20,18 +20,22 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: '#7C8694 !important',
                     fontStyle: 'normal',
+                    opacity: 1,
                 },
                 '&::-webkit-input-placeholder': {
                     color: '#7C8694 !important',
                     fontStyle: 'normal',
+                    opacity: 1,
                 },
                 '&::-moz-placeholder': {
                     color: '#7C8694 !important',
                     fontStyle: 'normal',
+                    opacity: 1,
                 },
                 '&:-ms-input-placeholder': {
                     color: '#7C8694 !important',
                     fontStyle: 'normal',
+                    opacity: 1,
                 }
             }
         },

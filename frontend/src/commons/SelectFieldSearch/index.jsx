@@ -151,6 +151,7 @@ function SelectFieldSearch(props) {
         placeholder: (base) => ({
             ...base,
             color: '#7C8694 !important',
+            opacity: 1
         }),
         valueContainer: (provided) => ({
             ...provided,
