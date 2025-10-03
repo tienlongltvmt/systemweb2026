@@ -483,6 +483,7 @@ function Header(props) {
                                             {isRouteNews && (
                                                 <TextField
                                                     placeholder='Tìm kiếm'
+                                                    autoComplete="off"
                                                     InputProps={{
                                                         maxLength: 255,
                                                         endAdornment: (

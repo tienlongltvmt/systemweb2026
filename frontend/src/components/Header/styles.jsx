@@ -438,12 +438,15 @@ export default makeStyles((theme) => ({
           fontSize: 14,
           lineHeight: '150%',
           fontWeight: 400,
-          color: colors.brandMainC300,
+          color: '#151515',
+          opacity: 1,
         },
         '& input::placeholder': {
           fontStyle: 'normal',
-          color: colors.brandMainC300,
+          color: colors.brandMainC600,
+          opacity: 1,
         },
+        
     },
     searchBtnError: {
         '& .MuiOutlinedInput-root': {
