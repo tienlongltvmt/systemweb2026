@@ -118,6 +118,7 @@ export default function DeclarePlan() {
     const handleGetDataTreeList = (val) => {
         const params = {
             login: userInfo.login,
+            id,
             params: {
                 filter_conditions: {
                     objective_month_main_id: detailData?.objective_month_main_id?.id,
@@ -175,7 +176,7 @@ export default function DeclarePlan() {
 
     const getHeaderTitle = () => {
         return isReadOnly
-            ? `Kế hoạch công việc tháng ${detailData?.month}, ${detailData?.year}`
+            ? `Kế hoạch công việc tháng ${detailData?.month || ''}, ${detailData?.year || ''}`
             : 'Khai báo kế hoạch công việc';
     };
 
@@ -183,6 +184,7 @@ export default function DeclarePlan() {
         const itemId = monthItem?.id;
         const params = {
             login: userInfo?.login,
+            id,
             params: {
                 item_id: itemId,
             },

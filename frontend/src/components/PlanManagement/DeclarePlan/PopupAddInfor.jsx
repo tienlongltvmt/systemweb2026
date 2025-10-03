@@ -34,7 +34,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
         resolver: yupResolver(schema),
         defaultValues: {
             kpi: selectedItem?.request?.kpi || '',
-            result: selectedItem?.request?.required_outcome || '',
+            result: selectedItem?.request?.required_outcome || [],
         },
     });
 
