@@ -58,6 +58,7 @@ import EditorDefault from './CommonDialog/EditorDefault';
 import CollapsibleTable from './CollapsibleTable';
 import DialogListFile from './DialogListFile';
 import LoadingPageComponent from './LoadingPageComponent';
+import TruncateText from './TrunCateText';
 
 export {
     ListWork,
@@ -118,5 +119,6 @@ export {
     TableComponentCustom,
     CollapsibleTable,
     DialogListFile,
-    LoadingPageComponent
+    LoadingPageComponent,
+    TruncateText
 };

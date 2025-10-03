@@ -65,7 +65,7 @@ export const colors = {
     checkedColor:'#007FFF',
 
     // new version
-    brandMainC1000: '#25364D',
+    brandMainC1000: '#1C2D44',
     brandMainC800: '#515E71',
     brandSecondC1000: '#005FAF',
     systemBlack: '#151515',
