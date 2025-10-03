@@ -205,6 +205,7 @@ const InviteRatingDialogComponent = (props) => {
                         value={dataSearch?.data?.params?.keyword || ''}
                         customWidth={'100%'}
                         height={44}
+                        maxLength={255}
                     />
                 </Box>
                 {/* <Box className={classes.boxUserChoose}>

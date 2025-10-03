@@ -72,8 +72,7 @@ export default makeStyles((theme) => ({
         height: '40px',
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
         marginTop: 0,
     },
