@@ -1,5 +1,4 @@
 import { makeStyles } from '@material-ui/styles';
-import { colors } from '@constants/colors';
 
 //button Actions
 export default makeStyles((theme) => ({
@@ -13,6 +12,7 @@ export default makeStyles((theme) => ({
         padding:'10px 16px',
         '&:hover':{
             backgroundColor: '#007FFF;',
+            opacity: 0.8
         }
     },
     title:{

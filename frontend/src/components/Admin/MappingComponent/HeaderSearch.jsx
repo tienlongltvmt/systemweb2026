@@ -721,10 +721,10 @@ const HeaderSearchComponent = (props) => {
               </Box>
               <Box style={{ width: '220px' }} className={classes.boxSearch}>
                 <SelectFieldDefaultHasValue
-                  // title={<Typography className={classes.label}>Chủ đề</Typography>}
+                  // title={<Typography className={classes.label}>Chức năng nhiệm vụ</Typography>}
                   name={'type_ids'}
-                  placeholder="Chủ đề"
-                  label="Chủ đề"
+                  placeholder="Chức năng nhiệm vụ"
+                  label="Chức năng nhiệm vụ"
                   propStyles={{ marginRight: 35, paddingBottom: 10 }}
                   dataOption={listDataSearchType?.length > 0 ? listDataSearchType :_.uniqBy(convertConfigurationTopicOptions, 'id')}
                   onChangeSearch={_.debounce(onChangeSearch, 100)}

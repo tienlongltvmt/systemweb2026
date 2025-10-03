@@ -29,6 +29,11 @@ const validate = Yup.object().shape({
         .integer()
         .min(1, 'Đánh giá thái độ nhân sự')
         .max(5, 'Đánh giá thái độ nhân sự'),
+
+    request_deparment: Yup.array()
+        .of(Yup.string())
+        .min(1, 'Chọn phòng ban')
+        .required('Chọn phòng ban'),
 }); 
 
 export default validate;

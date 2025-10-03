@@ -26,6 +26,7 @@ class RequestSchedule(models.Model):
     request_type_id = fields.Many2one('request.type', string='Request Type')
     category_id = fields.Many2one('request.category', string='Request Category')
     department_id = fields.Many2one('hr.department', string='Department')
+    author_department_id = fields.Many2one('hr.department', string='Author Department')
     user_id = fields.Many2one('res.users', string='User')
     assign_work_by_project = fields.Boolean(string='Assign Work by Project')
     assign_for_other = fields.Boolean(string='Assign For Other')
@@ -208,6 +209,7 @@ class RequestSchedule(models.Model):
         assign_work_by_project = json_value.get('assign_work_by_project', False)
         project_id = json_value.get('project_id', False)
         department_id = json_value.get('department_id', False)
+        author_department_id = json_value.get('author_department_id', False)
         assign_for_other = json_value.get('assign_for_other', False)
         presiding_department_id = json_value.get('presiding_department_id', False)
         presiding_user_id = json_value.get('presiding_user_id', False)
@@ -316,6 +318,7 @@ class RequestSchedule(models.Model):
             'attribute_value_ids': [(6, 0, [i for i in attribute_value_ids.ids])],
             'is_daily': is_daily,
             'bas_limit_time': bas_limit_time,
+            'author_department_id': author_department_id,
             'sla_tag_id': sla_tag.id if sla_tag else False
         }
 
@@ -349,6 +352,7 @@ class RequestSchedule(models.Model):
         default_impact = json_value.get('default_impact', False)
         keyword_impact = json_value.get('keyword_impact', False)
         department_id = json_value.get('department_id', False)
+        author_department_ids = json_value.get('author_department_ids', False)
         default_urgency = json_value.get('default_urgency', False)
         from_date = json_value.get('from_date', False)
         to_date = json_value.get('to_date', False)
@@ -395,6 +399,8 @@ class RequestSchedule(models.Model):
             domain.extend([('end_date', '<=', effective_to_date)])
         if assign_department_ids and isinstance(assign_department_ids, list):
             domain.extend([('department_id', 'in', assign_department_ids)])
+        if author_department_ids and isinstance(author_department_ids, list):
+            domain.extend([('author_department_id', 'in', author_department_ids)])
         if create_uid:
             domain.extend([('create_uid', '=', create_uid)])
         if frequency_type:
@@ -501,6 +507,11 @@ class RequestSchedule(models.Model):
                 "name": rec.department_id.name,
             }
 
+            author_department = {
+                "id": rec.author_department_id.id or rec.department_id.id,
+                "name": rec.author_department_id.name or rec.department_id.name,
+            }
+
             category = {
                 "id": rec.category_id.id,
                 "name": rec.category_id.name,
@@ -556,6 +567,7 @@ class RequestSchedule(models.Model):
             }
             res['create_user'] = create_user
             res['department'] = department
+            res['author_department'] = author_department
             res['category'] = category
             res['user'] = user
             data.append(res)
@@ -650,6 +662,11 @@ class RequestSchedule(models.Model):
             "name": record.department_id.name,
         }
 
+        author_department = {
+            "id": record.author_department_id.id or record.department_id.id,
+            "name": record.author_department_id.name or record.department_id.name,
+        }
+
         category = {
             "id": record.category_id.id,
             "name": record.category_id.name,
@@ -722,6 +739,7 @@ class RequestSchedule(models.Model):
         }
         res['create_user'] = create_user
         res['department'] = department
+        res['author_department'] = author_department
         res['category'] = category
         res['user'] = user
         res['request_type'] = request_type
@@ -902,7 +920,7 @@ class RequestSchedule(models.Model):
             "name_request": self.name,
             "date_assigned": assign_date,
             "type": "task",
-            "author_department_id": self.department_id.id,
+            "author_department_id": self.author_department_id.id or self.department_id.id,
             "created_by_id": self.env.user.id,
             "date_created": datetime.now(),
             "list_attribute_id": self.attribute_ids.ids,

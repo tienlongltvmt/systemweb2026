@@ -29,7 +29,7 @@ const TableMapping = props => {
             },
             {
                 id: 3,
-                title: 'Chủ đề',
+                title: 'Chức năng nhiệm vụ',
                 key: 'work_type',
                 minWidth: 200,
                 render: (row) => {

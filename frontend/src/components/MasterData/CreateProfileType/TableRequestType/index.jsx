@@ -29,13 +29,13 @@ const defaultNewRow = { ids: [] };
 
 const colunms = [
     {
-        title: 'Mã chủ đề',
+        title: 'Mã chức năng nhiệm vụ',
         minWidth: 150,
         width: 400,
     },
 
     {
-        title: 'Tên chủ đề',
+        title: 'Tên chức năng nhiệm vụ',
         minWidth: 200,
     },
 
@@ -217,7 +217,7 @@ const TableRequestType = (props) => {
                 setPageRequestTypes((DATA) => DATA + 1);
             }
         } else {
-            toastFail(res.data.result.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy danh sách chủ đề');
+            toastFail(res.data.result.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy danh sách chức năng nhiệm vụ');
             setDataSearch({ data: [], isSuccess: true });
         }
         setIsLoading(false);
@@ -286,7 +286,7 @@ const TableRequestType = (props) => {
             >
                 <Box style={{ justifySelf: 'flex-end' }} sx={{ width: '300px' }}>
                     <InputSearchComponent
-                        placeholder='Nhập mã hoặc tên chủ đề'
+                        placeholder='Nhập mã hoặc tên chức năng nhiệm vụ'
                         value={filterSearchView.keyword}
                         handleOnChange={(event) => handleSearchKeyWord(event)}
                         isNoLabel={true}
@@ -357,7 +357,7 @@ const TableRequestType = (props) => {
                                                 setListSelected={(value, item) =>
                                                     handleChange('ids', value, item)
                                                 }
-                                                placeholder='Chọn chủ đề'
+                                                placeholder='Chọn chức năng nhiệm vụ'
                                                 handleChangeSearch={_.debounce(onChangeSearch, 700)}
                                                 ListboxProps={{
                                                     style: {
@@ -397,7 +397,7 @@ const TableRequestType = (props) => {
                                                         isNoLabel={true}
                                                         name={`code-${index}`}
                                                         control={control}
-                                                        placeholder='Chọn mã chủ đề'
+                                                        placeholder='Chọn mã chức năng nhiệm vụ'
                                                         dataOption={listShow}
                                                         handleChange={(value) =>
                                                             handleEdit(index, 'code', value)
@@ -475,7 +475,7 @@ const TableRequestType = (props) => {
                             alignItems: 'center',
                         }}
                     >
-                        Không có chủ đề
+                        Không có chức năng nhiệm vụ
                     </Box>
                 )}
                 <CustomizePagination

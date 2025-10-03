@@ -82,7 +82,6 @@ export default function DeclarePlan() {
     }, [pageRoot]);
 
     useEffect(() => {
-        getWorkList('');
         if (
             [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
                 componentType
@@ -92,42 +91,16 @@ export default function DeclarePlan() {
         }
     }, []);
 
-    const getWorkList = (keyword) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                limit: 20,
-                page: 1,
-                sort: 'create_date desc',
-                filter_conditions: {
-                    active_to_noti: true,
-                    group_parent: true,
-                    keyword,
-                },
-            },
-        };
-        dispatch(getWorkListAction({ params }));
-    };
-
     useEffect(() => {
         if(detailData?.objective_month_main_id?.id){
             handleGetDataTreeList();
         }
+        if(detailData?.department_id?.id){
+            getWorkList('');
+        }
     }, [detailData]);
 
-    const handleGetDataTreeList = (val) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    objective_month_main_id: detailData?.objective_month_main_id?.id,
-                    keyword: val || '',
-                },
-            },
-        };
-        dispatch(treeListPlanAction({ params }));
-    };
-
+    
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
@@ -141,6 +114,40 @@ export default function DeclarePlan() {
             dispatch({ type: 'RESET_PLAN' });
         };
     }, [isReadOnly]);
+
+    const getWorkList = (keyword) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                limit: 20,
+                page: 1,
+                sort: 'create_date desc',
+                filter_conditions: {
+                    active_to_noti: true,
+                    group_parent: false,
+                    unassign: true,   
+                    assign_department_ids: [detailData?.department_id?.id],
+                    keyword,
+                },
+            },
+        };
+        dispatch(getWorkListAction({ params }));
+    };
+
+    const handleGetDataTreeList = (val) => {
+        const params = {
+            login: userInfo.login,
+            id,
+            params: {
+                filter_conditions: {
+                    objective_month_main_id: detailData?.objective_month_main_id?.id,
+                    keyword: val || '',
+                },
+            },
+        };
+        dispatch(treeListPlanAction({ params }));
+    };
+
 
     const handleDropToMonth = (e, targetMonthId) => {
         e.preventDefault();
@@ -175,7 +182,7 @@ export default function DeclarePlan() {
 
     const getHeaderTitle = () => {
         return isReadOnly
-            ? `Kế hoạch công việc tháng ${detailData?.month}, ${detailData?.year}`
+            ? `Kế hoạch công việc tháng ${detailData?.month || ''}, ${detailData?.year || ''}`
             : 'Khai báo kế hoạch công việc';
     };
 
@@ -183,6 +190,7 @@ export default function DeclarePlan() {
         const itemId = monthItem?.id;
         const params = {
             login: userInfo?.login,
+            id,
             params: {
                 item_id: itemId,
             },

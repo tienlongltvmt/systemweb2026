@@ -105,12 +105,13 @@ const Filter = (props) => {
                         setValue={setDepartment}
                         dataOption={departments}
                         onChangeSearch={_.debounce(onChangeSearch, 1000)}
+                        labelMarginBottom={12}
                     />
                 </div>
             </Box>
             <Box className={classes.itemFilter}>
                 <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
+                    <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                         {t('thoi_gian')}
                     </Typography>
                     <RangeDateCustomize value={createDate} onChange={setCreateDate} />

@@ -1,8 +1,10 @@
 import React from 'react';
-import { Typography } from '@material-ui/core';
+import { Typography, Box } from '@material-ui/core';
+import { TruncateText } from '@helpers';
+import './truncate-text.css';
 
 // Factory to build children columns. Pass a renderMonthCell function from caller
-export const getChildrenColumns = (renderMonthCell, handleTargetSubmenu) => {
+export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
     const cols = [
         {
             id: 'c1',
@@ -75,7 +77,7 @@ export const getChildrenColumns = (renderMonthCell, handleTargetSubmenu) => {
                 return (
                     <Typography
                         style={{ color: '#005FAF' }}
-                        onClick={() => handleTargetSubmenu(row)}
+                        onClick={() => handleClickRow(row?.id)}
                     >
                         {row?.year_objective_code ? row?.year_objective_code : ''}
                     </Typography>
@@ -87,6 +89,21 @@ export const getChildrenColumns = (renderMonthCell, handleTargetSubmenu) => {
             title: 'Mục tiêu/Kết quả công việc (Năm)',
             key: 'year_objective_name',
             minWidth: 332,
+            render: (row) => {
+                return (
+                    <Box 
+                        className="truncate-text-wrapper"
+                    >
+                        <TruncateText 
+                            text={row?.year_objective_name}
+                            maxLength={120}
+                            suffix="..."
+                            showTooltip={true}
+                            tooltipMaxWidth="400px"
+                        />
+                    </Box>
+                )
+            },
         },
         {
             id: 'c8',

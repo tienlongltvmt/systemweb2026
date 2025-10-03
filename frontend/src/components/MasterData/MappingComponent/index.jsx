@@ -328,7 +328,7 @@ const MappingComponent = props => {
         setIsSearchDepartment(false);
       }
     };
-    //data search chủ đề
+    //data search chức năng nhiệm vụ
     useEffect(() => {
       if (!_.isEmpty(dataSearchType)) {
         const timeOutId = setTimeout(() => {
@@ -550,7 +550,7 @@ const MappingComponent = props => {
             setIsActive(true);
             setIsVisible(true);
           } else {
-            toastFail('Vui lòng tích chọn chủ đề');
+            toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
           }
     }
 
@@ -559,7 +559,7 @@ const MappingComponent = props => {
           setIsActive(false);
           setIsVisible(true);
         } else {
-          toastFail('Vui lòng tích chọn chủ đề');
+          toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
         }
     };
 

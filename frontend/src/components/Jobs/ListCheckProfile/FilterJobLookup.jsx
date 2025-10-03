@@ -428,7 +428,7 @@ const FilterJobLookup = props => {
         })
     }, [])
 
-    //lấy thông tin chủ đề
+    //lấy thông tin chức năng nhiệm vụ
     useEffect(() => {
         if (dataSearchType && !_.isEmpty(dataSearchType?.keyword)) {
             setIsSearching(true);
@@ -473,7 +473,7 @@ const FilterJobLookup = props => {
             });
     };
 
-    //handle chọn chủ đề
+    //handle chọn chức năng nhiệm vụ
     const handleChooseOptions = (key, value) => {
         if (key == 'request_type_id') {
             if(!_.isEmpty(value)){

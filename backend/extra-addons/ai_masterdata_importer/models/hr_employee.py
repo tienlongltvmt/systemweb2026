@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 
 from odoo import models, _
+import xlrd
 
 
 class HrEmployee(models.Model):
@@ -69,4 +70,42 @@ class HrEmployee(models.Model):
                 'RESULT': _('ERROR'),
                 'MESSAGE': _('Đã có lỗi xảy ra'),
                 'reason': e.__repr__()
+            }
+
+    def import_data_from_file(self, data=None):
+        if data:
+            book = xlrd.open_workbook(file_contents=data)
+            sheet = book.sheets()[0]
+            for row in range(sheet.nrows):
+                department_code = sheet.cell_value(row, 0)
+                employee_code = sheet.cell_value(row, 1)
+                manager_email = sheet.cell_value(row, 2)
+                employee_name = sheet.cell_value(row, 3)
+                position_code = sheet.cell_value(row, 4) # Mã vị trí
+                work_email = sheet.cell_value(row, 5)
+                employee_val = {
+                    "MainPernr": employee_code,
+                    "Pernr": employee_code,
+                    "Name": employee_name,
+                    "WorkEmail": work_email,
+                    "ManagerAdUser": manager_email,
+                    "Position": position_code,
+                    "Active": 3, # active
+                    "DepartmentID": department_code,
+                    # Tạm thời chưa lấy
+                    # "Image": "string",
+                    # "StaffRank": "string",
+                    # "StaffRankGroup": "string",
+                    # "PersonalEmail": "string",
+                    # "JoinDate": "string",
+                    # "Gender": "int",
+                    # "Birthday": "string",
+                    # "MobilePhone": "string",
+                    # "pitCode": "",
+                    # "socialInsuranceNo": "",
+                    # "addressOffice": ""
+                }
+                self.action_update_from_sap(employee_val)
+            return {
+                'RESULT': 'SUCCESS'
             }

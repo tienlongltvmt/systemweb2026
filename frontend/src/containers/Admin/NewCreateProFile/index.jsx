@@ -40,6 +40,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
 import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewCreateProFileContainer = (props) => {
     const {
@@ -149,6 +150,21 @@ const NewCreateProFileContainer = (props) => {
     const [listErrorFiles, setlistErrorFiles] = useState([]);
     const [listfileRejections, setlistfileRejections] = useState([]);
     const [errorElementId, setErrorElementId] = useState('');
+
+        // Set Breadcrumb
+        useEffect(() => {
+          // Set breadcrumb for news list page
+          dispatch(
+              settingCommonAction.setBreadcrumb([
+                  { label: 'EWH', path: '/home-page' },
+                  { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : 'Chi tiết công việc định kỳ' },
+              ])
+          );
+          return () => {
+              dispatch(settingCommonAction.clearBreadcrumb());
+          };
+      }, [isEditPage]);
 
     const listNewAttribute =
         Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
@@ -432,7 +448,7 @@ const NewCreateProFileContainer = (props) => {
         );
     }, []);
 
-    // effect get list chủ đề
+    // effect get list chức năng nhiệm vụ
     // useEffect(() => {
     //   if (serviceId) {
     //     const payloadTest = {
@@ -541,7 +557,7 @@ const NewCreateProFileContainer = (props) => {
             setTypeId(value?.value);
             setIsFund(value?.is_fund);
             setCategoryId(null);
-            //check chọn lại chủ đề đã chọn trước
+            //check chọn lại chức năng nhiệm vụ đã chọn trước
             if (duplicateTypeID !== value?.data?.id) {
                 setDataCreateProfile({
                     ...dataCreateProfile,

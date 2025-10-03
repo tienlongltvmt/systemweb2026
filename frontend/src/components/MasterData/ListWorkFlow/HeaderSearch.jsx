@@ -397,8 +397,8 @@ const HeaderSearch = (props) => {
                 <SelectFieldSearch
                     name={'request_type_id'}
                     control={control}
-                    placeholder="Chọn chủ đề"
-                    label="Chủ đề"
+                    placeholder="Chọn chức năng nhiệm vụ"
+                    label="Chức năng nhiệm vụ"
                     dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
                     isSearching={isSearching}
                     onChangeSearch={_.debounce(onChangeSearch, 20)}

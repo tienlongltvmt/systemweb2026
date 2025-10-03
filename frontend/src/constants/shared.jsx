@@ -293,7 +293,7 @@ export async function saveAsExcelStatistical(data, fileName, setIsLoading, lisHe
         'SLA theo kế hoạch',
         'SLA theo thực tế',
         'Nhóm chức năng',
-        'Chủ đề',
+        'Chức năng nhiệm vụ',
         'Trạng thái SLA',
         'Chất lượng công việc',
         'Thái độ nhân sự',
