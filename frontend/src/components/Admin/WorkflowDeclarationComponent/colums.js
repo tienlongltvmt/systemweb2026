@@ -25,7 +25,7 @@ export const colums = [
       disablePadding: false,
       minWidth: 200,
       align: 'center',
-      label: 'Chủ đề',
+      label: 'Chức năng nhiệm vụ',
     },
     {
       id:nameColumns.deparment,

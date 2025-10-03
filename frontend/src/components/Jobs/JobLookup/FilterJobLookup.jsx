@@ -190,7 +190,7 @@ const FilterJobLookup = props => {
         });
     }, []);
 
-    //lấy thông tin chủ đề
+    //lấy thông tin chức năng nhiệm vụ
     useEffect(() => {
         if (dataSearchType && !_.isEmpty(dataSearchType?.keyword)) {
             setIsSearching(true);

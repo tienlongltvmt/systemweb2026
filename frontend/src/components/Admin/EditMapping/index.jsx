@@ -751,7 +751,7 @@ const EditMapping = (props) => {
               <Box className={classes.boxMargin}>
                 <TextFieldDefault
                   require
-                  title="Chủ đề"
+                  title="Chức năng nhiệm vụ"
                   control={control}
                   name="type_id"
                   readOnly={true}
@@ -763,13 +763,13 @@ const EditMapping = (props) => {
                 {/* <SelectFieldDefault
                   require
                   isNoLabel={false}
-                  placeholder="Chọn chủ đề"
+                  placeholder="Chọn chức năng nhiệm vụ"
                   handleChange={handleChangeTheme}
                   control={control}
                   dataOption={listConvertDataType}
                   isSearching={isSearching}
                   onChangeSearch={_.debounce(onChangeSearch, 100)}
-                  label="Chủ đề"
+                  label="Chức năng nhiệm vụ"
                   name="type_id"
                   error={_.get(errors, 'type_id', '')}
                   isDis

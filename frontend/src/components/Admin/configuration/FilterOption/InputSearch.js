@@ -8,7 +8,7 @@ const InputSearch = ({ handleSearchFileds }) => {
     const classes = useStyles()
     return <Box  className={classes.BoxSearchInput}>
         <InputSearchComponent
-            placeholder="Nhập mã hoặc tên chủ đề"
+            placeholder="Nhập mã hoặc tên chức năng nhiệm vụ"
             onChangeSearch={debounce(handleSearchFileds, 300)}
         />
     </Box>;

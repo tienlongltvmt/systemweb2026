@@ -1,7 +1,7 @@
 const columns = [
     {
         id: 1,
-        title: 'Chủ đề',
+        title: 'Chức năng nhiệm vụ',
         key: 'department_id',
         minWidth: 200,
     },

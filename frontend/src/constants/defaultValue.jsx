@@ -455,7 +455,7 @@ export const definedKeyValue = {
     sla_schedule: 'SLA theo kế hoạch',
     sla_actual: 'SLA theo thực tế',
     service: 'Nhóm chức năng',
-    type: 'Chủ đề',
+    type: 'Chức năng nhiệm vụ',
     sla_state: 'Trạng thái SLA',
     quality_of_work: 'Chất lượng công việc',
     personal_attitude: 'Thái độ nhân sự',
@@ -1103,7 +1103,7 @@ export const optionsSelectFieldReportProfile = [
     {
         id: 12,
         data: 'listType',
-        label: 'Chủ đề',
+        label: 'Chức năng nhiệm vụ',
         key: 'type_ids',
         isSearch: true,
         widthElement: 200,

@@ -354,7 +354,7 @@ const CreateWorkFlowComponent = (props) => {
           <Grid item container className={classes.listBoxFirst}>
             <Grid md={5} xs={12}>
               <Box className={classes.boxMargin}>
-                <Typography>Mã chủ đề</Typography>
+                <Typography>Mã chức năng nhiệm vụ</Typography>
                 {/* <TextFieldDefault disabled={disabled} control={control} /> */}
                 <TextField
                   style={styles?.textFieldAction}
@@ -365,7 +365,7 @@ const CreateWorkFlowComponent = (props) => {
             </Grid>
             <Grid md={5} xs={12}>
               <Box className={classes.boxMargin}>
-                <Typography>Tên chủ đề</Typography>
+                <Typography>Tên chức năng nhiệm vụ</Typography>
                 <TextField
                   style={styles?.textFieldAction}
                   id="outlined-basic"
@@ -398,7 +398,7 @@ const CreateWorkFlowComponent = (props) => {
                   isSearching={isSearching}
                   onChangeSearch={_.debounce(searchOnApi, 100)}
                   dataOption={isSearching ? [] : listConvertUnitCode}
-                  label="Chủ đề cha"
+                  label="Chức năng nhiệm vụ cha"
                   name="unit_code_id"
                   error={_.get(errors, "unit_code_id", "")}
                 />

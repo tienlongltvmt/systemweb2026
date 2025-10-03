@@ -108,7 +108,7 @@ const NewWorkSecondComponent = (props) => {
                                     control={control}
                                     defaultValue={value}
                                     dataOption={currencies}
-                                    label='Chủ đề'
+                                    label='Chức năng nhiệm vụ'
                                     name='Theme'
                                 />
                             </Box>

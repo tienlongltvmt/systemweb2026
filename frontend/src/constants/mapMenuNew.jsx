@@ -17,7 +17,7 @@ import iconMenuChecked from '@assets/IconMenuChecked';
 //     REQUEST_RECURRENT : "schedule-request", //Công việc định kỳ
 //     REQUEST_WAITING_FOR_RATING : "business-await-review", //Công việc chờ đánh giá
 //     CHAT : "chat-work", // Nhóm trao đổi
-//     CONFIGURATION_REQUEST_TYPE : "configuration-topic", //Chủ đề
+//     CONFIGURATION_REQUEST_TYPE : "configuration-topic", //chức năng nhiệm vụ
 //     CONFIGURATION_ASSIGNMENT_RULE : "mapping", //Quy tắc giao việc và SLA
 //     CONFIGURATION_WORKFLOW : "work-flow-declaration", //Khai báo workflow
 //     CONFIGURATION_ASSIGNMENT_CODE : "list-work-assign", //Mã giao việc
@@ -45,7 +45,7 @@ export const MAP_MENU_KEY = {
     CHECK_REQUEST_GROUP: 'CHECK_REQUEST_GROUP', //Kiểm tra hồ sơ
     REQUEST_CHECK_CMS: 'REQUEST_CHECK_CMS',
     CHAT: 'CHAT', // Nhóm trao đổi
-    CONFIGURATION_REQUEST_TYPE: 'CONFIGURATION_REQUEST_TYPE', //Chủ đề
+    CONFIGURATION_REQUEST_TYPE: 'CONFIGURATION_REQUEST_TYPE', //chức năng nhiệm vụ
     CONFIGURATION_ASSIGNMENT_RULE: 'CONFIGURATION_ASSIGNMENT_RULE', //Quy tắc giao việc và SLA
     CONFIGURATION_WORKFLOW: 'CONFIGURATION_WORKFLOW', //Khai báo workflow
     CONFIGURATION_ASSIGNMENT_CODE: 'CONFIGURATION_ASSIGNMENT_CODE', //Mã giao việc
@@ -234,7 +234,7 @@ export const MAP_MENU_OBJECT = {
     },
     [MAP_MENU_KEY.CONFIGURATION_REQUEST_TYPE]: {
         pathRoute: PATH_ROUTE.configurationTopic,
-        label: 'Chủ đề',
+        label: 'Chức năng nhiệm vụ',
         key: MAP_MENU_KEY.CONFIGURATION_REQUEST_TYPE,
         iconLight: iconMenuChecked.ICON_CONFIG_TOPIC,
         iconDark: iconMenu.ICON_CONFIG_TOPIC,

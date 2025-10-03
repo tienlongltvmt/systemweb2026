@@ -298,7 +298,7 @@ const NewCreateProFileContainerNew = (props) => {
     getConfigInfo(payload);
   };
 
-  // effect get list chủ đề
+  // effect get list chức năng nhiệm vụ
   useEffect(() => {
     if (serviceId) {
       const payloadTest = {
