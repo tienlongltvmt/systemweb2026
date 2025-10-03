@@ -408,6 +408,7 @@ import subtract from '@assets/icon/subtract.svg';
 import newArrowDown from '@assets/icon/arrow-down.svg';
 
 const icons = {
+    NullData,
     doubleArrowUp,
     arrowUp,
     subtract,

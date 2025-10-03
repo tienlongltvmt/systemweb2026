@@ -2,7 +2,7 @@ import React from 'react';
 import { Typography } from '@material-ui/core';
 
 // Factory to build children columns. Pass a renderMonthCell function from caller
-export const getChildrenColumns = (renderMonthCell, handleTargetSubmenu) => {
+export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
     const cols = [
         {
             id: 'c1',
@@ -75,7 +75,7 @@ export const getChildrenColumns = (renderMonthCell, handleTargetSubmenu) => {
                 return (
                     <Typography
                         style={{ color: '#005FAF' }}
-                        onClick={() => handleTargetSubmenu(row)}
+                        onClick={() => handleClickRow(row?.id)}
                     >
                         {row?.year_objective_code ? row?.year_objective_code : ''}
                     </Typography>

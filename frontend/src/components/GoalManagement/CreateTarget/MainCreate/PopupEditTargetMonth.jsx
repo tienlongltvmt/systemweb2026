@@ -6,29 +6,53 @@ import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/index';
 import React from 'react';
+import { getUserInfoAruze } from '@commons/storage';
+import { addTargetForMonthAction, getTargetMonth } from '@services/actions/targetList';
+import { useDispatch } from 'react-redux';
 
-const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit})=>{
-    console.log('monthInfoToEdit,', monthInfoToEdit);
+const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit, selectedTargetYearId})=>{
     
-      const schema = Yup.object().shape({
-            targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
-                            .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
-        });
-    
-        const {
-            formState: { errors },
-            handleSubmit,
-            control,
-            getValues,
-            setValue,
-            clearErrors,
-        } = useForm({
-            resolver: yupResolver(schema),
-            defaultValues: { targetName: monthInfoToEdit?.month_objective_name },
-        });
+    const schema = Yup.object().shape({
+        targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
+                        .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
+    });
 
-    const handleConfirmCreateNewTask = (val)=>{
-        console.log('val, ', val);
+    const {
+        formState: { errors },
+        handleSubmit,
+        control,
+        getValues,
+        setValue,
+        clearErrors,
+    } = useForm({
+        resolver: yupResolver(schema),
+        defaultValues: { targetName: monthInfoToEdit?.month_objective_name },
+    });
+
+    const userInfo = getUserInfoAruze();
+    const dispatch = useDispatch();
+
+    const handleConfirmEditTask = ()=>{
+        const params = {
+            login: userInfo.login,
+            params: {
+                item_id: monthInfoToEdit?.id,
+                data: {
+                   month_objective_name: getValues('targetName'),
+                },
+            },
+        };
+        const callback = () => {
+            setOpenPopupEdit();
+            const params = {
+                login: userInfo.login,
+                params: {
+                    objective_year_id: selectedTargetYearId,
+                },
+            };
+            dispatch(getTargetMonth(params));
+        };
+        dispatch(addTargetForMonthAction({ params, callback }));
     };
 
     return (
@@ -44,7 +68,7 @@ const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit}
             primaryButton={{
                 text: 'Lưu',
                 variant: 'contained',
-                onClick: handleSubmit(handleConfirmCreateNewTask),
+                onClick: handleSubmit(handleConfirmEditTask),
                 width: '128px',
             }}
             secondaryButton={{

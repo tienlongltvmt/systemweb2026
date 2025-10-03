@@ -335,8 +335,6 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
-                        
-
                         {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
                             <Box className='monthly-goals'>
                                 <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px'}}>Mục tiêu tháng</Typography>
@@ -373,7 +371,7 @@ export default function MainCreate(props) {
                                                     >
                                                         Tháng {item.month}
                                                     </Typography>
-                                                    {!isReadOnly && 
+                                                    {!isReadOnly && !isPast && 
                                                         <Button
                                                             onClick={() => handleCreateNewTask(item)}
                                                             disabled={disabled || isReadOnly}
@@ -407,18 +405,23 @@ export default function MainCreate(props) {
                                                         {item?.detailMonth?.map((task) => (
                                                             <Box
                                                                 className='task-item'
-                                                                style={{ display:'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px'  }}
+                                                                style={{ display:'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px'  }}
                                                                 key={task.id}
                                                             >
                                                                 <Typography
                                                                     className='task-title'
                                                                     style={{
                                                                         color: '#000000',
+                                                                        display: '-webkit-box',
+                                                                        WebkitLineClamp: 2,
+                                                                        WebkitBoxOrient: 'vertical',
+                                                                        overflow: 'hidden'
                                                                     }}
+                                                                    title={task.month_objective_name}
                                                                 >
                                                                     {task.month_objective_name}
                                                                 </Typography>
-                                                               {!isReadOnly && 
+                                                               {!isReadOnly && !isPast && 
                                                                     <img
                                                                         ref={(el) => (triggerRefs.current[task.id] = el)}
                                                                         onClick={() => toggleActions(task.id, item)}
@@ -434,7 +437,7 @@ export default function MainCreate(props) {
                                                     </Box>
                                                 ) : (
                                                     <Box>
-                                                        {!isReadOnly && 
+                                                        {!isReadOnly && !isPast && 
                                                             <Typography
                                                                 className='task-title'
                                                                 style={{
@@ -444,7 +447,6 @@ export default function MainCreate(props) {
                                                             >
                                                                 Bạn chưa tạo mục tiêu tháng.
                                                                 <Button
-                                                                    disabled={disabled || isReadOnly}
                                                                     style={{
                                                                         padding: '0',
                                                                         background: 'transparent',
@@ -453,9 +455,7 @@ export default function MainCreate(props) {
                                                                         fontWeight: '400',
                                                                         minWidth: 'unset',
                                                                         textTransform: 'capitalize',
-                                                                        cursor: disabled
-                                                                            ? 'none'
-                                                                            : 'pointer',
+                                                                        cursor: 'pointer',
                                                                     }}
                                                                     onClick={() =>
                                                                         handleCreateNewTask(item)
@@ -627,7 +627,13 @@ export default function MainCreate(props) {
                 </Box>
             </CommonDialog>
 
-            {openPopupEdit && <PopupEditTargetMonth openPopupEdit={openPopupEdit} setOpenPopupEdit={setOpenPopupEdit} monthInfoToEdit={monthInfoToEdit} />}
+            {openPopupEdit && 
+                <PopupEditTargetMonth 
+                    openPopupEdit={openPopupEdit} 
+                    setOpenPopupEdit={setOpenPopupEdit} 
+                    monthInfoToEdit={monthInfoToEdit} 
+                    selectedTargetYearId={selectedTargetYearId} 
+                />}
 
         </>
     );
