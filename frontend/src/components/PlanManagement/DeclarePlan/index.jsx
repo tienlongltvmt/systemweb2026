@@ -82,7 +82,6 @@ export default function DeclarePlan() {
     }, [pageRoot]);
 
     useEffect(() => {
-        getWorkList('');
         if (
             [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
                 componentType
@@ -91,6 +90,30 @@ export default function DeclarePlan() {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
         }
     }, []);
+
+    useEffect(() => {
+        if(detailData?.objective_month_main_id?.id){
+            handleGetDataTreeList();
+        }
+        if(detailData?.department_id?.id){
+            getWorkList('');
+        }
+    }, [detailData]);
+
+    
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
+                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [isReadOnly]);
 
     const getWorkList = (keyword) => {
         const params = {
@@ -101,19 +124,15 @@ export default function DeclarePlan() {
                 sort: 'create_date desc',
                 filter_conditions: {
                     active_to_noti: true,
-                    group_parent: true,
+                    group_parent: false,
+                    unassign: true,   
+                    assign_department_ids: [detailData?.department_id?.id],
                     keyword,
                 },
             },
         };
         dispatch(getWorkListAction({ params }));
     };
-
-    useEffect(() => {
-        if(detailData?.objective_month_main_id?.id){
-            handleGetDataTreeList();
-        }
-    }, [detailData]);
 
     const handleGetDataTreeList = (val) => {
         const params = {
@@ -128,19 +147,6 @@ export default function DeclarePlan() {
         dispatch(treeListPlanAction({ params }));
     };
 
-    useEffect(() => {
-        dispatch(
-            settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
-                { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
-                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo' },
-            ])
-        );
-        return () => {
-            dispatch(settingCommonAction.clearBreadcrumb());
-            dispatch({ type: 'RESET_PLAN' });
-        };
-    }, [isReadOnly]);
 
     const handleDropToMonth = (e, targetMonthId) => {
         e.preventDefault();
