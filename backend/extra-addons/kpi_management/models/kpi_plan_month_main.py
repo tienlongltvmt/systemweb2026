@@ -333,7 +333,7 @@ class KpiPlanMonthMain(models.Model):
 
     def get_target_kpi_group_by_kpi(self, item):
         target_kpi_group_by_kpi = {}
-        for target in item.target_kpi_ids:
+        for target in item.target_kpi_ids.sorted(key=lambda r: r.id, reverse=True):
             if target.kpi_id.id not in target_kpi_group_by_kpi:
                 target_kpi_group_by_kpi[target.kpi_id.id] = {
                     'kpi_id': {
