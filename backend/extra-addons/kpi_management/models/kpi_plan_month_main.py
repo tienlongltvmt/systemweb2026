@@ -142,6 +142,8 @@ class KpiPlanMonthMain(models.Model):
         for item in objective_month_items:
             objective_request = []
             for line in item.plan_item_ids:
+                if line.plan_id != self:
+                    continue
                 # nhóm theo Công việc > Danh mục KPI
                 # mỗi công việc gán với nhiều KPI, mỗi KPI gán với nhiều tiêu chí KPI
                 target_kpi_group_by_kpi = self.get_target_kpi_group_by_kpi(line)
