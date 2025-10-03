@@ -394,8 +394,8 @@ const ProfileInfomation = (props) => {
                     <Box className={classes.boxSelect}>
                         <SelectFieldDefault
                             require
-                            placeholder="Chọn chủ đề"
-                            label="Chủ đề"
+                            placeholder="Chọn chức năng nhiệm vụ"
+                            label="Chức năng nhiệm vụ"
                             handleChange={handleChangeType}
                             control={control}
                             readOnly={getValues('service_id')?.value ? false : true}

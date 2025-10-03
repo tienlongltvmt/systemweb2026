@@ -142,7 +142,7 @@ const TableListWork = (props) => {
       ),
     },
     {
-      Header: "Tên chủ đề",
+      Header: "Tên chức năng nhiệm vụ",
       accessor: "name",
       Cell: (value) => (
         <TableCellDetail

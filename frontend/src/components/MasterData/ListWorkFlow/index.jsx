@@ -173,7 +173,7 @@ const ListWorkFlow = () => {
             },
             {
                 id: 3,
-                title: 'Chủ đề',
+                title: 'Chức năng nhiệm vụ',
                 key: 'type_name',
                 minWidth: 200,
                 isSortable: true,

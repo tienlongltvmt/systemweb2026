@@ -323,7 +323,7 @@ export const LIST_NOTE_TITLE = {
         1: 'Hồ sơ/tài liệu: Làm mất mát, thất lạc hồ sơ/tài liệu gốc / Chuyên môn/nghiệp vụ: Cung cấp thông tin sai lệch hoặc không cập nhật do chuyên môn yếu, ảnh hưởng nghiêm trọng tới công việc, uy tín, quyết định của khách hàng / Không đưa ra giải pháp',
         2: 'Hồ sơ/tài liệu: Yêu cầu khách hàng cung cấp/bổ sung Hồ sơ/tài liệu lắt nhắt, nhiều lần,mỗi lần một yêu cầu khác / Chuyên môn/nghiệp vụ: Kết quả sản phẩm dịch vụ cung cấp không rõ ràng, không đầy đủ, lấp nửng nửa vời, không đúng trọng tâm yêu cầu / Đề xuất giải pháp không khả thi: Không mang tính thực tiễn',
         3: 'Hồ sơ/tài liệu: Yêu cầu/hướng dẫn hàng cung cấp/bổ sung Hồ sơ/tài liệu đầy đủ trong 1 lần / Chuyên môn/nghiệp vụ: sản phẩm dịch vụ : Cung cấp rõ ràng, chính xác, đáp ứng đúng và đủ yêu cầu chuyên môn nghiệp vụ / Đề xuất giải pháp: Phù hợp và khả thi',
-        4: 'Hồ sơ/tài liệu: Kiên nhẫn lắng nghe, thấu tình đạt lý / Chuyên môn/nghiệp vụ: Tư vấn/thẩm định/phản hồi/giải đáp rõ ràng, đầy đủ, minh bạch / Chủ đề tư vấn, đề xuất: Các giải pháp tối ưu',
+        4: 'Hồ sơ/tài liệu: Kiên nhẫn lắng nghe, thấu tình đạt lý / Chuyên môn/nghiệp vụ: Tư vấn/thẩm định/phản hồi/giải đáp rõ ràng, đầy đủ, minh bạch / Chức năng nhiệm vụ tư vấn, đề xuất: Các giải pháp tối ưu',
         5:
             'Hồ sơ/tài liệu: Có đầy đủ các hướng dẫn/quy định về hồ sơ/tài liệu để hiểu, rõ ràng; khách hàng có thể chủ động tham khảo, tra cứu trước khi gửi yêu cầu cung cấp dịch vụ / ' +
             'Chuyên môn/nghiệp vụ: Sản phẩm dịch vụ cung cấp đảm bảo tính chính xác, mạch lạc, xúc tích, có khả năng hỗ trợ khách hàng ra các quyết định kịp thời , chính xác và hiệu quả / ' +

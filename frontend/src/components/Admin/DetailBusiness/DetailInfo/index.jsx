@@ -137,7 +137,7 @@ const DetailInfo = (props) => {
                                     `[${generalInfo?.category_id?.code}] ${generalInfo?.category_id?.name}` : ''}
                             />
                             <ItemInfo
-                                title="Chủ đề"
+                                title="chức năng nhiệm vụ"
                                 valueText={generalInfo?.type_id?.name ? 
                                     `[${generalInfo?.type_id?.code}] ${generalInfo?.type_id?.name}`: ''}
                             />

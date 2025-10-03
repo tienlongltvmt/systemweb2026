@@ -1,7 +1,7 @@
 import * as Yup from 'yup';
 
 const validate = Yup.object().shape({
-  type_id: Yup.string().typeError('Chọn chủ đề').required('Chọn chủ đề'),
+  type_id: Yup.string().typeError('Chọn chức năng nhiệm vụ').required('Chọn chức năng nhiệm vụ'),
   assign_department_id: Yup.object()
     .typeError('Chọn đơn vị')
     .required('Chọn đơn vị'),

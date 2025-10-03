@@ -459,7 +459,7 @@ export const ADMIN_ROUTES = [
     {
         id: 23,
         pathRoute: PATH_ROUTE.configurationTopic,
-        name: 'Chủ đề',
+        name: 'Chức năng nhiệm vụ',
         exact: true,
         component: ConfigurationTopic,
         module: 'admin',
@@ -467,7 +467,7 @@ export const ADMIN_ROUTES = [
     {
         id: 24,
         pathRoute: PATH_ROUTE.createNewTopic,
-        name: 'Tạo mới chủ đề',
+        name: 'Tạo mới chức năng nhiệm vụ',
         exact: true,
         component: CreateNewTopicContainer,
         module: 'admin',
@@ -523,7 +523,7 @@ export const ADMIN_ROUTES = [
     {
         id: 31,
         pathRoute: `${PATH_ROUTE.configurationTopic}/:id`,
-        name: 'Sửa chủ đề',
+        name: 'Sửa chức năng nhiệm vụ',
         exact: true,
         component: EditTopic,
         module: 'admin',

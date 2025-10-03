@@ -180,7 +180,7 @@ const CreateSubRequestComponent = (props) => {
     const listConvertDepartmentByServiceId = !_.isEmpty(listDepartmentByServiceId)
         ? convertDataListDescription(listDepartmentByServiceId)
         : listConvertDepartment;
-    // nhóm chủ đề options
+    // nhóm chức năng nhiệm vụ options
     const dataListTheme = useSelector((state) => state.theme.dataListTheme);
     const statusTheme = useSelector((state) => state.theme.status);
     const dataSearchTheme = useSelector((state) => state.theme.dataSearch) || [];

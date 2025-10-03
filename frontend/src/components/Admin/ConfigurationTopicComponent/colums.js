@@ -16,14 +16,14 @@ export const columsConfigurationTopic = [
         numeric: false,
         disablePadding: false,
         minWidth: 100,
-        label: 'Mã chủ đề',
+        label: 'Mã chức năng nhiệm vụ',
     },
     {
         id: nameColumns.name,
         numeric: true,
         disablePadding: false,
         minWidth: 150,
-        label: 'Tên chủ đề',
+        label: 'Tên chức năng nhiệm vụ',
     },
     {
         id: nameColumns.funcGroup,
