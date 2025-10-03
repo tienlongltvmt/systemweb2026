@@ -88,7 +88,7 @@ export default function Header(props) {
                     />
                 </Box>
 
-                <Box flex={1}>
+                <Box flex={1} width={300}>
                     <TextFieldDefault
                         title='Version sao chép'
                         control={control}
@@ -111,7 +111,7 @@ export default function Header(props) {
                     />
                 </Box>
 
-                <Box flex={1}>
+                <Box flex={1} width={300}>
                     <TextFieldDefault
                         title='Mã version'
                         control={control}
