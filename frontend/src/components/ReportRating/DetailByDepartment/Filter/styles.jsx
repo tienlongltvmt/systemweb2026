@@ -5,6 +5,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
         width: '100%',
+        minWidth: 220,
         maxWidth: 220,
     },
 }));

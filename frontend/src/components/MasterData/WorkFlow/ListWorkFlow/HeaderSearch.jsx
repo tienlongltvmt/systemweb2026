@@ -146,7 +146,7 @@ const HeaderSearch = (props) => {
     const renderFooterPopup = () => {
         return (
             <Box className={classes.footer}>
-                <ButtonSearch onClick={actionSearchWorkFlow} title='Tìm kiếm'/>
+                <ButtonSearch onClick={actionSearchWorkFlow} style={{width: 'auto'}} styleTitle={{color: '#fff'}} title='Tìm kiếm'/>
             </Box>
         );
     };
@@ -395,6 +395,7 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('service_id', event)}
                     onChangeSearch={_.debounce(onChangeSearch, 20)}
                     value={filterWork?.value['service_id']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'request_type_id'}
@@ -406,6 +407,7 @@ const HeaderSearch = (props) => {
                     onChangeSearch={_.debounce(onChangeSearch, 20)}
                     handleChange={(event) => handleChooseOptions('request_type_id', event)}
                     value={filterWork?.value['request_type_id']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'department_id'}
@@ -417,6 +419,7 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('department_id', event)}
                     onChangeSearch={_.debounce(onChangeSearch, 20)}
                     value={filterWork?.value['department_id']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'active'}
@@ -426,6 +429,7 @@ const HeaderSearch = (props) => {
                     dataOption={listOptionAction || []}
                     handleChange={(event) => handleChooseOptions('active', event)}
                     value={filterWork?.value['active']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'has_assignment_rule'}
@@ -435,6 +439,7 @@ const HeaderSearch = (props) => {
                     dataOption={listOptionMapping || []}
                     handleChange={(event) => handleChooseOptions('has_assignment_rule', event)}
                     value={filterWork?.value['has_assignment_rule']}
+                    labelMarginBottom={12}
                 />
                 <SelectFieldSearch
                     name={'category_id'}
@@ -446,6 +451,7 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('category_id', event)}
                     onChangeSearch={_.debounce(onChangeSearch, 20)}
                     value={filterWork?.value['category_id']}
+                    labelMarginBottom={12}
                 />
                 <TextFieldDefault
                     name='name'
@@ -455,6 +461,7 @@ const HeaderSearch = (props) => {
                     placeholder='Tìm kiếm theo mã workflow'
                     value={contentSearch}
                     setValue={setContentSearch}
+                    labelMarginBottom={12}
                 />
                 {renderFooterPopup()}
             </Grid>
