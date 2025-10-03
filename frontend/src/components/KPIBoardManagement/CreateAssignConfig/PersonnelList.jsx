@@ -13,7 +13,7 @@ const useStyles = makeStyles({
         fontSize: 12,
         fontWeight: 500,
         padding: '4px 0',
-        width: '100%',
+        width: '100px',
         '&:hover': {
             opacity: 0.8,
             background: 'transparent',
@@ -28,7 +28,7 @@ const useStyles = makeStyles({
         borderRadius: 50,
         border: '1px solid #e3e3e3',
         background: '#F6FAFF',
-        width: '100%',
+        width: '100px',
         '&:hover': {
             opacity: 0.8,
         },
@@ -75,6 +75,7 @@ export default function PersonnelList(props) {
     };
 
     const visibleKPIChildren = getVisibleKPIChildren();
+    const hasFewRows = visibleKPIChildren.length <= 3;
 
     return (
         <Box className='zone-right'>
@@ -110,12 +111,17 @@ export default function PersonnelList(props) {
             <Box className='list-person'
              style={{
                 maxHeight: `${dynamicListHeight + 51}px`,
-                height: `${dynamicListHeight + 51}px`,
-                overflowY: 'auto',
+                height: hasFewRows ? 'auto' : `${dynamicListHeight + 51}px`,
+                overflowY: hasFewRows ? 'visible' : 'auto',
             }}
             >
                 {/* Header với tên nhân viên */}
-                <Box className='grid-person'>
+                <Box className='grid-person'
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: `repeat(${personnel.length}, minmax(140px, 1fr))`,
+                    }}
+                >
                     {personnel.map((p) => (
                         <Typography key={p.id} className='person-name' title={p.name}>
                             {p.name}
@@ -135,7 +141,12 @@ export default function PersonnelList(props) {
                             }}
                         >
                             {/* Dòng trống cho category (để đồng bộ với bên trái) */}
-                            <Box className='row-category'>
+                            <Box className='row-category'
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: `repeat(${personnel.length}, minmax(140px, 1fr))`,
+                                }}
+                            >
                                 {personnel.map((p) => (
                                     <Box key={p.id} className='cell-empty'></Box>
                                 ))}
@@ -146,6 +157,10 @@ export default function PersonnelList(props) {
                                 <Box
                                     key={child.id}
                                     className='row-kpi'
+                                    style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: `repeat(${personnel.length}, minmax(140px, 1fr))`,
+                                    }}
                                 >
                                     {/* Các cell trạng thái cho từng nhân viên */}
                                     {personnel.map((p) => {

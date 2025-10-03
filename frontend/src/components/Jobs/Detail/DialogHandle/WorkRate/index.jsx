@@ -6,6 +6,7 @@ import DialogComponent from '@helpers/DialogComponent';
 import { LoadingHelper, RatingStartHelper, TextFieldDefault } from '@helpers/index';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Divider, Grid, Typography } from '@material-ui/core';
+import FormHelperText from '@material-ui/core/FormHelperText';
 import FormControl from '@mui/material/FormControl';
 import ListItemText from '@mui/material/ListItemText';
 import MenuItem from '@mui/material/MenuItem';
@@ -114,6 +115,8 @@ function WorkRateHelper(props) {
 
   useEffect(() => {
     handleSetProgessRating();
+    // sync field into RHF for validation visibility
+    setValue('request_deparment', department || []);
   }, [dataDetailRate, department, typeDialog]);
 
   const handleFillText = (comment, fieldName) => {
@@ -309,9 +312,12 @@ function WorkRateHelper(props) {
     } = event;
     if (value[0] === 'all') return null;
 
-    setDepartment(
-      typeof value === 'string' ? value.split(',') : value,
-    );
+    const nextValue = typeof value === 'string' ? value.split(',') : value;
+    setDepartment(nextValue);
+    setValue('request_deparment', nextValue);
+    if (Array.isArray(nextValue) && nextValue.length > 0) {
+      clearErrors('request_deparment');
+    }
   };
 
   const handleRating = () => {
@@ -451,7 +457,7 @@ function WorkRateHelper(props) {
                   <div>
                     {typeDialog == 'department_reviews' ? (
                       <Box style={{ position: 'relative', width: '100%' }}>
-                        <FormControl sx={{ width: '100%', height: 40 }}>
+                        <FormControl sx={{ width: '100%', height: 40 }} error={!!errors.request_deparment}>
                           <Select
                             // defaultValue={department?.length > 0 ? department[0] : []}
                             style={{ height: 40 }}
@@ -461,10 +467,21 @@ function WorkRateHelper(props) {
                             control={control}
                             MenuProps={MenuProps}
                             onChange={(event) => handleChange(event)}
+                            sx={{
+                              '& .MuiOutlinedInput-notchedOutline': {
+                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                              },
+                              '&:hover .MuiOutlinedInput-notchedOutline': {
+                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                              },
+                              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                              },
+                            }}
                             displayEmpty
                             renderValue={(selected) => {
                               if (!selected?.length > 0) {
-                                return <em style={{ color: '#999' }}>Chọn phòng ban</em>; 
+                                return <em style={{ color: '#7C8694', fontStyle: 'normal' }}>Chọn phòng ban</em>; 
                               }
                               return selected;
                             }}
@@ -485,6 +502,9 @@ function WorkRateHelper(props) {
                                 );
                               })}
                           </Select>
+                           {!!errors.request_deparment && (
+                             <FormHelperText style={{color: '#EE0000', fontSize: 12, marginTop: 0}}>{errors.request_deparment?.message}</FormHelperText>
+                           )}
                         </FormControl>
 
                          {department?.length > 0 && (
