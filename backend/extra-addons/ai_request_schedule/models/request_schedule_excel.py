@@ -30,14 +30,23 @@ class RequestSchedule(models.Model):
         data = []
         for request in request_schedules:
             create_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.create_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
+            end_date = ''
+            start_date = ''
+            if request.start_date:
+                start_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.start_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
+            if request.end_date:
+                end_date = self.env['request.utils'].change_utc_to_local_datetime(datetime.strftime(request.end_date, DEFAULT_SERVER_DATETIME_FORMAT), '%d/%m/%Y %H:%M')
             vals = {
                 'code': request.code,
                 'name': request.name,
                 'request_type': request.request_type_id.name or '',
                 'category_id': request.category_id.name or '',
                 'department_name': request.department_id.name or '',
-                'request_count': len(request.request_ids.filtered(lambda request: not request.parent_id)) or 0,
+                'request_count': len(request.request_ids.filtered(lambda request: not request.parent_id)) or '',
                 'create_date': create_date,
+                'start_date': start_date,
+                'end_date': end_date,
+                'default_impact': request._get_default_impact_label(),
                 'create_uid': request.create_uid.name or '',
                 'user_id': request.user_id.name
             }
@@ -54,6 +63,9 @@ class RequestSchedule(models.Model):
         sheet.set_column(5, 5, 20)
         sheet.set_column(6, 6, 20)
         sheet.set_column(7, 7, 20)
+        sheet.set_column(8, 8, 20)
+        sheet.set_column(9, 9, 20)
+        sheet.set_column(10, 10, 20)
 
         row_pos = 2
         sheet.set_row(row_pos - 1, 40)
@@ -64,23 +76,27 @@ class RequestSchedule(models.Model):
         sheet.write('A{row_pos}'.format(row_pos=row_pos), u'Mã công việc', style_dict['table_header_center'])
         sheet.write('B{row_pos}'.format(row_pos=row_pos), u'Tiêu đề', style_dict['table_header_center'])
         sheet.write('C{row_pos}'.format(row_pos=row_pos), u'Loại công việc', style_dict['table_header_center'])
-        sheet.write('D{row_pos}'.format(row_pos=row_pos), u'Phòng ban xử lý',
-                    style_dict['table_header_center'])
-        sheet.write('E{row_pos}'.format(row_pos=row_pos), u'Số lượng công việc',
-                    style_dict['table_header_center'])
-        sheet.write('F{row_pos}'.format(row_pos=row_pos), u'Thời gian tạo', style_dict['table_header_center'])
-        sheet.write('G{row_pos}'.format(row_pos=row_pos), u'Người tạo', style_dict['table_header_center'])
-        sheet.write('H{row_pos}'.format(row_pos=row_pos), u'Người nhận', style_dict['table_header_center'])
+        sheet.write('D{row_pos}'.format(row_pos=row_pos), u'Phân loại thông tin', style_dict['table_header_center'])
+        sheet.write('E{row_pos}'.format(row_pos=row_pos), u'Ngày tạo', style_dict['table_header_center'])
+        sheet.write('F{row_pos}'.format(row_pos=row_pos), u'Số lượng công việc', style_dict['table_header_center'])
+        sheet.write('G{row_pos}'.format(row_pos=row_pos), u'Phòng ban xử lý', style_dict['table_header_center'])
+        sheet.write('H{row_pos}'.format(row_pos=row_pos), u'Người thực hiện', style_dict['table_header_center'])
+        sheet.write('I{row_pos}'.format(row_pos=row_pos), u'Hiệu lực từ', style_dict['table_header_center'])
+        sheet.write('J{row_pos}'.format(row_pos=row_pos), u'Hiệu lực đến', style_dict['table_header_center'])
+        sheet.write('K{row_pos}'.format(row_pos=row_pos), u'Người tạo', style_dict['table_header_center'])
         row_pos += 1
         for item in data:
             sheet.write('A{row_pos}'.format(row_pos=row_pos), item.get('code', ''), style_dict['table_normal_center'])
             sheet.write('B{row_pos}'.format(row_pos=row_pos), item.get('name', ''), style_dict['table_normal_left'])
             sheet.write('C{row_pos}'.format(row_pos=row_pos), item.get('category_id', ''), style_dict['table_normal_left'])
-            sheet.write('D{row_pos}'.format(row_pos=row_pos), item.get('department_name', ''), style_dict['table_normal_left'])
-            sheet.write('E{row_pos}'.format(row_pos=row_pos), item.get('request_count', 0), style_dict['table_normal_right'])
-            sheet.write('F{row_pos}'.format(row_pos=row_pos), item.get('create_date', 0), style_dict['table_normal_right'])
-            sheet.write('G{row_pos}'.format(row_pos=row_pos), item.get('create_uid', ''), style_dict['table_normal_left'])
+            sheet.write('D{row_pos}'.format(row_pos=row_pos), item.get('default_impact', ''), style_dict['table_normal_left'])
+            sheet.write('E{row_pos}'.format(row_pos=row_pos), item.get('create_date', ''), style_dict['table_normal_right'])
+            sheet.write('F{row_pos}'.format(row_pos=row_pos), item.get('request_count', ''), style_dict['table_normal_right'])
+            sheet.write('G{row_pos}'.format(row_pos=row_pos), item.get('department_name', ''), style_dict['table_normal_left'])
             sheet.write('H{row_pos}'.format(row_pos=row_pos), item.get('user_id', ''), style_dict['table_normal_left'])
+            sheet.write('I{row_pos}'.format(row_pos=row_pos), item.get('start_date', ''), style_dict['table_normal_left'])
+            sheet.write('J{row_pos}'.format(row_pos=row_pos), item.get('end_date', ''), style_dict['table_normal_left'])
+            sheet.write('K{row_pos}'.format(row_pos=row_pos), item.get('create_uid', ''), style_dict['table_normal_left'])
             row_pos += 1
 
     def _create_excel_file(self, data):
