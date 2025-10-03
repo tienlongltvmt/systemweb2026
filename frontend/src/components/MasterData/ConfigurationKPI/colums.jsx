@@ -77,8 +77,68 @@ export const getColumns = (onEdit) =>
                 );
             },
         },
+
         {
             id: 6,
+            title: 'Cách đo lường',
+            key: 'formula',
+            minWidth: 130,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {row?.formula}
+                    </Box>
+                );
+            },
+        },
+
+        {
+            id: 7,
+            title: 'Loại KPI',
+            key: 'kpi_type',
+            minWidth: 130,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {row?.kpi_type == 'positive' ? 'Thuận' : 'Nghịch'}
+                    </Box>
+                );
+            },
+        },
+
+        {
+            id: 8,
+            title: 'Tần suất',
+            key: 'frequency',
+            minWidth: 130,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {row?.frequency}
+                    </Box>
+                );
+            },
+        },
+
+        {
+            id: 9,
+            title: 'Tỉ trọng mẫu',
+            key: 'ratio',
+            minWidth: 130,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {row?.ratio}
+                    </Box>
+                );
+            },
+        },
+        {
+            id: 10,
             title: 'Hiệu lực',
             key: 'valid_from',
             minWidth: 300,
@@ -102,7 +162,7 @@ export const getColumns = (onEdit) =>
             },
         },
         {
-            id: 7,
+            id: 11,
             title: 'Trạng thái',
             key: 'active',
             minWidth: 180,

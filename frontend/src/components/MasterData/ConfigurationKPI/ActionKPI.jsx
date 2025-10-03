@@ -16,6 +16,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import dayjs from 'dayjs';
 import { commonApi } from '@apis/common';
 import { activeOptions } from './activeOptions';
+import { typeKpiOptions } from './typeKpiOptions';
 import { colors } from '@constants/colors';
 import { checkValidateString } from '@constants/shared';
 
@@ -25,6 +26,10 @@ const initForm = () => ({
     kpi_code: '',
     kpi_name: '',
     kpi_unit: null,
+    kpi_type: typeKpiOptions[0] || null,
+    formula: '',
+    frequency: '',
+    ratio: '',
 });
 
 const validate = Yup.object().shape({
@@ -46,7 +51,28 @@ const validate = Yup.object().shape({
         .max(255, 'Nhập tên KPI trong 255 kí tự'),
     kpi_unit: Yup.object()
         .typeError('Chọn đơn vị tính')
-        .required('Chọn đơn vị tính')
+        .required('Chọn đơn vị tính'),
+
+    formula: Yup.string()
+        .trim()
+        .required('Nhập cách đo lường'),
+
+    kpi_type: Yup.object()
+        .nullable()
+        .typeError('Chọn loại KPI')
+        .required('Chọn loại KPI'),
+
+    frequency: Yup.string()
+        .trim()
+        .required('Nhập tần suất'),
+
+    ratio: Yup.number()
+        .transform((value, originalValue) => {
+        // đổi '' thành undefined để trigger required
+        return originalValue === '' || originalValue === null ? undefined : Number(originalValue);
+        })
+        .typeError('Tỉ trọng mẫu phải là số')
+        .required('Nhập tỉ trọng mẫu'),
 });
 
 const ActionKPI = (props) => {
@@ -85,7 +111,10 @@ const ActionKPI = (props) => {
 
     useEffect(() => {
         if (mode === FORM_MODE.EDIT && editData) {
-            reset(editData);
+            reset({
+            ...editData,
+            kpi_type: typeKpiOptions?.find(o => o.value === editData.kpi_type) ?? null,
+            });
         } else {
             reset(initForm());
         }
@@ -119,7 +148,11 @@ const ActionKPI = (props) => {
             const kpi_category_id = isCreate ? data?.kpi_category?.id : undefined;
             const kpi_code = isCreate ? data?.kpi_code : undefined;
             const kpi_unit_id = isCreate ? data?.kpi_unit?.id : undefined;
-
+            const kpi_type = data?.kpi_type?.value || typeKpiOptions[0]?.value;
+            const frequency = data?.frequency || '';
+            const formula = data?.formula || '';
+            const ratio = +data?.ratio || undefined;
+            console.log('data', data);
             const payload = {
                 data: {
                     login: userInfo?.login,
@@ -133,6 +166,10 @@ const ActionKPI = (props) => {
                             ...(valid_from && { valid_from }),
                             ...(valid_to && { valid_to }),
                             ...(isEdit && { active: activeValue }),
+                            formula,
+                            frequency,
+                            ratio,
+                            kpi_type,
                         },
                     },
                 },
@@ -446,6 +483,141 @@ const ActionKPI = (props) => {
                                                     minHeight: 40
                                                 }),
                                             }}
+                                        />
+                                    </Grid>
+                                </>
+                            }
+                        </Grid>
+
+                        {/* Line 3 */}
+                        <Grid className={classes.gridContainer}>
+                            {mode === FORM_MODE.CREATE ?
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Cách đo lường"
+                                            placeholder="Nhập cách đo lường"
+                                            control={control}
+                                            name="formula"
+                                            error={_.get(errors, 'formula', '')}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            name='kpi_type'
+                                            error=''
+                                            control={control}
+                                            label={'Loại KPI'}
+                                            dataOption={typeKpiOptions}
+                                            hideClearIndicator
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+                                </>
+                                :
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Cách đo lường"
+                                            placeholder="Nhập cách đo lường"
+                                            control={control}
+                                            name="formula"
+                                            error={_.get(errors, 'formula', '')}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <SelectFieldDefault
+                                            name='kpi_type'
+                                            error=''
+                                            control={control}
+                                            label={'Loại KPI'}
+                                            dataOption={typeKpiOptions}
+                                            hideClearIndicator
+                                            styles={{
+                                                control: (base, state) => ({
+                                                    ...base,
+                                                    marginTop: 12,
+                                                    borderRadius: 8,
+                                                    minHeight: 40
+                                                }),
+                                            }}
+                                        />
+                                    </Grid>
+                                </>
+                            }
+                        </Grid>
+
+
+                        {/* Line 4 */}
+                        <Grid className={classes.gridContainer}>
+                            {mode === FORM_MODE.CREATE ?
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tần suất"
+                                            placeholder="Nhập tần suất"
+                                            control={control}
+                                            name="frequency"
+                                            error={_.get(errors, 'frequency', '')}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tỉ trọng mẫu"
+                                            placeholder="Nhập tỉ trọng"
+                                            control={control}
+                                            name="ratio"
+                                            error={_.get(errors, 'ratio', '')}
+                                        />
+                                    </Grid>
+                                </>
+                                :
+                                <>
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tần suất"
+                                            placeholder="Nhập tần suất"
+                                            control={control}
+                                            name="frequency"
+                                            error={_.get(errors, 'frequency', '')}
+                                        />
+                                    </Grid>
+
+                                    <Grid item xs={12} sm={6} md={6} lg={6}>
+                                        <TextFieldDefault
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            title="Tỉ trọng mẫu"
+                                            placeholder="Nhập tỉ trọng"
+                                            control={control}
+                                            name="ratio"
+                                            error={_.get(errors, 'ratio', '')}
                                         />
                                     </Grid>
                                 </>
