@@ -65,6 +65,7 @@ const FilterMapping = (props) => {
                             selected={department}
                             setSelected={setDepartment}
                             apiUrl='/v2/common/hr.department/get_contact_department_list'
+                            labelMarginBottom={12}
                         />
                     </Box>
                     <Box width={250}>
@@ -82,6 +83,7 @@ const FilterMapping = (props) => {
                             setValue={setType}
                             isClearable={true}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Box>
                     <Box width={250}>
@@ -97,6 +99,7 @@ const FilterMapping = (props) => {
                             setValue={setCategory}
                             isClearable={true}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Box>
                     <Box width={250}>
@@ -110,6 +113,7 @@ const FilterMapping = (props) => {
                             value={active}
                             setValue={setActive}
                             isClearable={false}
+                            labelMarginBottom={12}
                         />
                     </Box>
                     <Box width={250}>
@@ -125,10 +129,13 @@ const FilterMapping = (props) => {
                             value={assignCode}
                             setValue={setAssignCode}
                             isClearable={true}
+                            labelMarginBottom={12}
                         />
                     </Box>
-                    <Box style={{ paddingTop: '17px' }}>
+                    <Box>
                         <ButtonSearch
+                        style={{width: 'auto'}}
+                        styleTitle={{color: '#fff'}}
                             title='Tìm kiếm' onClick={onClickSearch}></ButtonSearch>
                     </Box>
                 </Grid>

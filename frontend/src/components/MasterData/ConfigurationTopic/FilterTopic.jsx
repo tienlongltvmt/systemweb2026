@@ -165,13 +165,14 @@ const FilterTopic = (props) => {
                 <Grid container className={classes.container}>
                 <Box width={250}>
                     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>Phân loại</Typography>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>Phân loại</Typography>
                         <AutoSelect
                             dataOption={ listClassifyOptions }
                             listSelected={classify}
                             setListSelected={handleChangeClassify}
                             placeholder='Chọn phân loại'
-                            handleChangeSearch={() => {}} />
+                            handleChangeSearch={() => {}}
+                            />
                     </div>
                 </Box>
                     <Box width={250}>
@@ -187,6 +188,7 @@ const FilterTopic = (props) => {
                             isClearable={true}
                             onChangeSearch={_.debounce(onChangeSearch, 20)}
                             isSearching={isSearching}
+                            labelMarginBottom={12}
                         />
                     </Box>
                     <Box width={250}>
@@ -198,6 +200,12 @@ const FilterTopic = (props) => {
                             placeholder='Nhập mã hoặc tên chức năng nhiệm vụ'
                             value={contentSearch}
                             setValue={setContentSearch}
+                            labelMarginBottom={12}
+                            customTitleStyle={{
+                                color: '#151515',
+                                fontSize: 14,
+                                fontWeight: 500
+                            }}
                         />
                     </Box>
                     <Box width={250}>
@@ -211,11 +219,21 @@ const FilterTopic = (props) => {
                             value={active}
                             setValue={setActive}
                             isClearable={false}
+                            labelMarginBottom={12}
                         />
                     </Box>
-                    <Box style={{ paddingTop: '17px' }}>
+                    <Box>
                         <ButtonSearch
-                            title='Tìm kiếm' onClick={onClickSearch}></ButtonSearch>
+                            style={{
+                                width: 'auto'
+                            }}
+                            styleTitle={{
+                                color: '#fff'
+                            }}
+                            title='Tìm kiếm' 
+                            onClick={onClickSearch}
+                        >
+                        </ButtonSearch>
                     </Box>
                 </Grid>
             </Box>

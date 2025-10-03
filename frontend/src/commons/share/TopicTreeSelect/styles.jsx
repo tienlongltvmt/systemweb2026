@@ -23,6 +23,7 @@ export default makeStyles((theme) => ({
                 '&::placeholder': {
                     color: colors.brandMainC600, // #7C8694
                     fontStyle: 'normal',
+                    opacity: '1',
                 },
             },
         },
@@ -124,7 +125,6 @@ export default makeStyles((theme) => ({
     },
     titleVertical: {
         color: colors?.colorPlaceHolder,
-        fontStyle: 'italic',
     },
     required: {
         color: colors.pink,

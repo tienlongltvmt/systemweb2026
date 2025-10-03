@@ -199,8 +199,6 @@ export default function MainCreate(props) {
         };
 
     const toggleActions = (itemId) => {
-        console.log('itemId, ', itemId);
-        
         if (openDropdown === itemId) {
             setOpenDropdown(null);
         } else {
@@ -339,7 +337,7 @@ export default function MainCreate(props) {
                                                     >
                                                         Tháng {item.month}
                                                     </Typography>
-                                                    {!isReadOnly && 
+                                                    {!isReadOnly && !isPast && 
                                                         <Button
                                                             onClick={() => handleCreateNewTask(item)}
                                                             disabled={disabled || isReadOnly}
@@ -373,7 +371,7 @@ export default function MainCreate(props) {
                                                         {item?.detailMonth?.map((task) => (
                                                             <Box
                                                                 className='task-item'
-                                                                style={{ display:'flex', alignItems: 'center', justifyContent: 'space-between', gap: '5px'  }}
+                                                                style={{ display:'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px'  }}
                                                                 key={task.id}
                                                             >
                                                                 <Typography
@@ -384,7 +382,7 @@ export default function MainCreate(props) {
                                                                 >
                                                                     {task.month_objective_name}
                                                                 </Typography>
-                                                               {!isReadOnly && 
+                                                               {!isReadOnly && !isPast && 
                                                                     <img
                                                                         ref={(el) => (triggerRefs.current[task.id] = el)}
                                                                         onClick={() => toggleActions(task.id)}
@@ -400,7 +398,7 @@ export default function MainCreate(props) {
                                                     </Box>
                                                 ) : (
                                                     <Box>
-                                                        {!isReadOnly && 
+                                                        {!isReadOnly && !isPast && 
                                                             <Typography
                                                                 className='task-title'
                                                                 style={{
@@ -410,7 +408,6 @@ export default function MainCreate(props) {
                                                             >
                                                                 Bạn chưa tạo mục tiêu tháng.
                                                                 <Button
-                                                                    disabled={disabled || isReadOnly}
                                                                     style={{
                                                                         padding: '0',
                                                                         background: 'transparent',
@@ -419,9 +416,7 @@ export default function MainCreate(props) {
                                                                         fontWeight: '400',
                                                                         minWidth: 'unset',
                                                                         textTransform: 'capitalize',
-                                                                        cursor: disabled
-                                                                            ? 'none'
-                                                                            : 'pointer',
+                                                                        cursor: 'pointer',
                                                                     }}
                                                                     onClick={() =>
                                                                         handleCreateNewTask(item)

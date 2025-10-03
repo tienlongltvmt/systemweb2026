@@ -142,6 +142,8 @@ class KpiPlanMonthMain(models.Model):
         for item in objective_month_items:
             objective_request = []
             for line in item.plan_item_ids:
+                if line.plan_id != self:
+                    continue
                 # nhóm theo Công việc > Danh mục KPI
                 # mỗi công việc gán với nhiều KPI, mỗi KPI gán với nhiều tiêu chí KPI
                 target_kpi_group_by_kpi = self.get_target_kpi_group_by_kpi(line)
@@ -188,6 +190,8 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError('Không tồn tại bản ghi!')
         objective_request = []
         for line in objective_month_item.plan_item_ids:
+            if line.plan_id != self:
+                continue
             objective_request.append({
                 'id': line.request_id.id or 0,
                 'name': line.request_id.name or '',
@@ -329,7 +333,7 @@ class KpiPlanMonthMain(models.Model):
 
     def get_target_kpi_group_by_kpi(self, item):
         target_kpi_group_by_kpi = {}
-        for target in item.target_kpi_ids:
+        for target in item.target_kpi_ids.sorted(key=lambda r: r.id, reverse=True):
             if target.kpi_id.id not in target_kpi_group_by_kpi:
                 target_kpi_group_by_kpi[target.kpi_id.id] = {
                     'kpi_id': {
@@ -598,8 +602,9 @@ class KpiPlanMonthMain(models.Model):
             if department.org_level == 3:
                 department_code = department.code
             if department.org_level > 3:
-                if department.parent_id and department.parent_id.code:
-                    department_code = f"{department.code}-{department.parent_id.code}"
+                # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
+                if department.org_level_4 and department.org_level_4.parent_id and department.org_level_4.parent_id.code:
+                    department_code = f"{department.org_level_4.parent_id.code}-{department.code}"
                 else:
                     department_code = department.code
         exist_record = self.search(

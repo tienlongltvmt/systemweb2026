@@ -348,73 +348,82 @@ const Filter = (props) => {
             : dataListService;
     return (
         <FilterReportRating>
-            <Box className={classes.itemFilter}>
-                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                        {t('phong_ban')}
-                    </Typography>
-                    <SelectFieldSearch
-                        name="departmentApprove"
-                        error=""
-                        control={control}
-                        placeholder={t('chon_phong_ban')}
-                        value={department}
-                        setValue={setDepartment}
-                        dataOption={isSearching ? [] : departments}
-                        isSearching={isSearching}
-                        onChangeSearch={_.debounce(onChangeSearch, 100)}
-                        handleChange={(event) => handleChooseOptions('departmentApprove', event)}
-                    />
-                </div>
-            </Box>
-            <Box className={classes.itemFilter}>
-                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                        {t('thoi_gian')}
-                    </Typography>
-                    <RangeDateCustomize value={createDate} onChange={setCreateDate} />
-                </div>
-            </Box>
-            <Box className={classes.itemFilter}>
-                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                        {t('nhom_chuc_nang')}
-                    </Typography>
-                    <SelectFieldSearch
-                        name={'service_id'}
-                        placeholder={t('chon_nhom_chuc_nang')}
-                        control={control}
-                        isSearching={isSearching}
-                        dataOption={isSearching ? [] : _.uniqBy(listOptionsService, 'id')}
-                        handleChange={(event) => handleChooseOptions('service_id', event)}
-                        onChangeSearch={_.debounce(onChangeSearch, 100)}
-                        value={service}
-                        setValue={setService}
-                    />
-                </div>
-            </Box>
-            <Box className={classes.itemFilter}>
-                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                        {t('chu_de')}
-                    </Typography>
-                    <AutoSelect
-                        dataOption={listOptionsType}
-                        listSelected={type}
-                        setListSelected={setType}
-                        placeholder={t('chon_chu_de')}
-                        handleChangeSearch={_.debounce(onChangeSearchType, 100)}
-                        handleChange={(event) => handleChooseOptions('request_type_id', event)}
-                    />
-                </div>
-            </Box>
+            <Box style={{
+                display: 'flex',
+                alignItems: 'flex-end',
+                gap: 16
+            }}>
+                <Box className={classes.itemFilter}>
+                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                            {t('phong_ban')}
+                        </Typography>
+                        <SelectFieldSearch
+                            name="departmentApprove"
+                            error=""
+                            control={control}
+                            placeholder={t('chon_phong_ban')}
+                            value={department}
+                            setValue={setDepartment}
+                            dataOption={isSearching ? [] : departments}
+                            isSearching={isSearching}
+                            onChangeSearch={_.debounce(onChangeSearch, 100)}
+                            handleChange={(event) => handleChooseOptions('departmentApprove', event)}
+                        />
+                    </div>
+                </Box>
 
-            <Box className={classes.itemFilter} pt={2}>
-                <CustomizedCheckedLabel
-                    label={t('chu_de_trong_tam')}
-                    checked={checkedType}
-                    setChecked={setCheckedType}
-                />
+                <Box className={classes.itemFilter}>
+                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                            {t('thoi_gian')}
+                        </Typography>
+                        <RangeDateCustomize value={createDate} onChange={setCreateDate} />
+                    </div>
+                </Box>
+
+                <Box className={classes.itemFilter}>
+                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                            {t('nhom_chuc_nang')}
+                        </Typography>
+                        <SelectFieldSearch
+                            name={'service_id'}
+                            placeholder={t('chon_nhom_chuc_nang')}
+                            control={control}
+                            isSearching={isSearching}
+                            dataOption={isSearching ? [] : _.uniqBy(listOptionsService, 'id')}
+                            handleChange={(event) => handleChooseOptions('service_id', event)}
+                            onChangeSearch={_.debounce(onChangeSearch, 100)}
+                            value={service}
+                            setValue={setService}
+                        />
+                    </div>
+                </Box>
+                
+                <Box className={classes.itemFilter}>
+                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                            {t('chu_de')}
+                        </Typography>
+                        <AutoSelect
+                            dataOption={listOptionsType}
+                            listSelected={type}
+                            setListSelected={setType}
+                            placeholder={t('chon_chu_de')}
+                            handleChangeSearch={_.debounce(onChangeSearchType, 100)}
+                            handleChange={(event) => handleChooseOptions('request_type_id', event)}
+                        />
+                    </div>
+                </Box>
+
+                <Box className={classes.itemFilter}>
+                    <CustomizedCheckedLabel
+                        label={t('chu_de_trong_tam')}
+                        checked={checkedType}
+                        setChecked={setCheckedType}
+                    />
+                </Box>
             </Box>
         </FilterReportRating>
     );

@@ -136,8 +136,8 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.REQUEST_DASHBOARD]: {
         pathRoute: PATH_ROUTE.dashboard,
         label: 'Thống kê chung',
-        iconLight: iconMenuChecked.ICON_CHECKED_QLCVHS,
-        iconDark: iconMenu.ICON_DARK_QLCVHS,
+        iconLight: iconMenuChecked.ICON_CHECKED_DB,
+        iconDark: iconMenu.ICON_DARK_DB,
         key: MAP_MENU_KEY.REQUEST_DASHBOARD,
     },
     [MAP_MENU_KEY.REQUEST_LOOKUP]: {

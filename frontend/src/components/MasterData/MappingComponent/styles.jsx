@@ -7,6 +7,7 @@ export default makeStyles(theme => ({
         display: 'flex',
         alignItems: 'center',
         gap: 12,
+        alignItems: 'flex-end',
     },
     statusActionValidated: {
         backgroundColor: 'rgba(39, 174, 96, 0.1);',

@@ -132,7 +132,7 @@ const Filter = (props) => {
         <FilterReportRating>
             <Box className={classes.itemFilter}>
                 <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
+                    <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                         {t('phong_ban')}
                     </Typography>
                     <AutoSelect
@@ -146,7 +146,7 @@ const Filter = (props) => {
             </Box>
             <Box className={classes.itemFilter}>
                 <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                    <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
+                    <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                         {t('thoi_gian')}
                     </Typography>
                     <RangeDateCustomize value={createDate} onChange={setCreateDate} />

@@ -9,6 +9,8 @@ import { makeStyles } from '@material-ui/core/styles';
 const usePlaceholderStyles = makeStyles(() => ({
   input: (props) => ({
     '&::placeholder': {
+        opacity: 1,
+        color: '#7C8694 !important',
       ...(props?.stylePlaceholder || {}),
     },
   }),
