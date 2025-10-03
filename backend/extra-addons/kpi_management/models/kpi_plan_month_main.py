@@ -142,6 +142,8 @@ class KpiPlanMonthMain(models.Model):
         for item in objective_month_items:
             objective_request = []
             for line in item.plan_item_ids:
+                if line.plan_id != self:
+                    continue
                 # nhóm theo Công việc > Danh mục KPI
                 # mỗi công việc gán với nhiều KPI, mỗi KPI gán với nhiều tiêu chí KPI
                 target_kpi_group_by_kpi = self.get_target_kpi_group_by_kpi(line)
@@ -188,6 +190,8 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError('Không tồn tại bản ghi!')
         objective_request = []
         for line in objective_month_item.plan_item_ids:
+            if line.plan_id != self:
+                continue
             objective_request.append({
                 'id': line.request_id.id or 0,
                 'name': line.request_id.name or '',
@@ -329,7 +333,7 @@ class KpiPlanMonthMain(models.Model):
 
     def get_target_kpi_group_by_kpi(self, item):
         target_kpi_group_by_kpi = {}
-        for target in item.target_kpi_ids:
+        for target in item.target_kpi_ids.sorted(key=lambda r: r.id, reverse=True):
             if target.kpi_id.id not in target_kpi_group_by_kpi:
                 target_kpi_group_by_kpi[target.kpi_id.id] = {
                     'kpi_id': {
