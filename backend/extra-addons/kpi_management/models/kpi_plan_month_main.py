@@ -190,6 +190,8 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError('Không tồn tại bản ghi!')
         objective_request = []
         for line in objective_month_item.plan_item_ids:
+            if line.plan_id != self:
+                continue
             objective_request.append({
                 'id': line.request_id.id or 0,
                 'name': line.request_id.name or '',
