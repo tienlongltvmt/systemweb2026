@@ -168,7 +168,7 @@ export const LIST_MENU_NEW = [
             {
                 key: 'configuration-topic',
                 pathName: PATH_ROUTE.configurationTopic,
-                primary: 'Chủ đề',
+                primary: 'Chức năng nhiệm vụ',
                 lastItem: false
             },
             {

@@ -429,8 +429,8 @@ const ItemForm = (props, ref) => {
                         <SelectFieldSearch
                             name={"request_type_id"}
                             control={control}
-                            placeholder="Chọn chủ đề"
-                            label="Chủ đề"
+                            placeholder="Chọn chức năng nhiệm vụ"
+                            label="Chức năng nhiệm vụ"
                             dataOption={dataOptionType}
                             isSearching={isSearching}
                             onChangeSearch={_.debounce(onChangeSearch, 20)}

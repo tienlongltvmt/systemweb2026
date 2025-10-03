@@ -25,7 +25,7 @@ export const nameColumns = {
         numeric: false,
         disablePadding: false,
         minWidth: 150,
-        label: 'Chủ đề',
+        label: 'Chức năng nhiệm vụ',
     },
     {
         id: nameColumns.request_category,

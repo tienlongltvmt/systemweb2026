@@ -432,7 +432,7 @@ const NewCreateProFileContainer = (props) => {
         );
     }, []);
 
-    // effect get list chủ đề
+    // effect get list chức năng nhiệm vụ
     // useEffect(() => {
     //   if (serviceId) {
     //     const payloadTest = {
@@ -541,7 +541,7 @@ const NewCreateProFileContainer = (props) => {
             setTypeId(value?.value);
             setIsFund(value?.is_fund);
             setCategoryId(null);
-            //check chọn lại chủ đề đã chọn trước
+            //check chọn lại chức năng nhiệm vụ đã chọn trước
             if (duplicateTypeID !== value?.data?.id) {
                 setDataCreateProfile({
                     ...dataCreateProfile,

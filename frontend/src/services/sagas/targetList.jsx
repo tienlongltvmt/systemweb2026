@@ -241,7 +241,6 @@ function* actionAddTargetForMonth(action) {
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 callback && callback();
-                toastSuccess('Thêm mới mục tiêu tháng thành công!');
                 yield put(addTargetForMonthActionSuccess(data.result));
             } else {
                 yield put(addTargetForMonthActionFailed(data.result));

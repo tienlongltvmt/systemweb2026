@@ -150,35 +150,28 @@ export default function TargetList() {
         for (const parent of tree) {
             if (Array.isArray(parent.children)) {
             const found = parent.children.find(child => child.id === childId);
-            if (found) {
-                return parent;
-            }
+                if (found) {
+                    return parent;
+                }
             }
         }
         return null;
     }
 
-    const handleTargetSubmenu = (item) => {
-        if (targetList?.length <= 0) return;
-        const nodeRootId = findParentIdByChildId(targetList, item?.id);
-        const version = findParentId(targetList, item?.id)?.version;
-        const year = findParentId(targetList, item?.id)?.year;
-        const state = findParentId(targetList, item?.id)?.state;
+    function findNodeById(tree, targetId) {
+        for (const node of tree) {
+            if (node.id === targetId) {
+            return node;
+            }
+            if (node.children && node.children.length > 0) {
+            const found = findNodeById(node.children, targetId);
+            if (found) return found;
+            }
+        }
+        return null;
+    }
 
-        history.push({
-            pathname: PATH_ROUTE.createTarget,
-            state: {
-                componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
-                state: getStateByRootId(targetList, nodeRootId),
-            },
-        });
-    };
-
-    const childrenColumns = React.useMemo(
-        () => getChildrenColumns(renderMonthCell, handleTargetSubmenu),
-        [targetList]
-    );
+    
 
     const handleContinue = (data) => {
         const callback = () => {
@@ -223,8 +216,29 @@ export default function TargetList() {
                 });
             };
             dispatch(getDetailTargetAction({ params, callback }));
+        } else {
+            if (targetList?.length <= 0) return;
+                const nodeRootId = findParentIdByChildId(targetList, id);
+                const version = findParentId(targetList, id)?.version;
+                const year = findParentId(targetList, id)?.year;
+                const state = findParentId(targetList, id)?.state;
+                const item = findNodeById(targetList, id);
+
+                history.push({
+                    pathname: PATH_ROUTE.createTarget,
+                    state: {
+                        componentType: COMPONENT_TYPE.TARGET_SUBMENU,
+                        dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
+                        state: getStateByRootId(targetList, nodeRootId),
+                    },
+                });
         }
     };
+
+    const childrenColumns = React.useMemo(
+        () => getChildrenColumns(renderMonthCell, handleClickRow),
+        [targetList]
+    );
 
     const handleConfirmDeleteTarget = () => {
         const params = {

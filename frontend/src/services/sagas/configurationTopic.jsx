@@ -174,14 +174,14 @@ function* actionUpdateListRequestType(action) {
        toastSuccess(
           data?.result?.MESSAGE
             ? data?.result?.MESSAGE
-            : 'Sửa chủ đề thành công'
+            : 'Sửa chức năng nhiệm vụ thành công'
         );
         yield put(updateListRequestTypesSuccess(data.result));
       } else {
          toastFail(
           data?.result?.MESSAGE
             ? data?.result?.MESSAGE
-            : 'Sửa chủ đề không thành công'
+            : 'Sửa chức năng nhiệm vụ không thành công'
         );
         yield put(updateListRequestTypesFailed(data.result));
         yield put(fetchError(data.result));
@@ -190,7 +190,7 @@ function* actionUpdateListRequestType(action) {
       toastFail(
         data?.result?.MESSAGE
           ? data?.result?.MESSAGE
-          : 'Sửa chủ đề không thành công'
+          : 'Sửa chức năng nhiệm vụ không thành công'
       );
       yield put(updateListRequestTypesFailed(data.result || 'error'));
     }
@@ -198,7 +198,7 @@ function* actionUpdateListRequestType(action) {
     toastFail(
       data?.error?.data?.message
         ? data?.error?.data?.message
-        : 'Sửa  chủ đề không thành công'
+        : 'Sửa  chức năng nhiệm vụ không thành công'
     );
     yield put(updateListRequestTypesFailed(error));
     yield put(fetchError(error));

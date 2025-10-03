@@ -26,8 +26,8 @@ import useStyles from './styles';
 
 const validate = Yup.object().shape({
     topic: Yup.object()
-    .typeError('Chọn chủ đề')
-    .required('Chọn chủ đề'),
+    .typeError('Chọn chức năng nhiệm vụ')
+    .required('Chọn chức năng nhiệm vụ'),
     typeWork: Yup.object()
     .typeError('Chọn loại công việc')
     .required('Chọn loại công việc'),
@@ -409,8 +409,8 @@ const ActionMapping = (props) => {
                                 name='topic'
                                 error={_.get(errors, 'topic', '')}
                                 control={control}
-                                label='Chủ đề'
-                                placeholder='Chọn chủ đề'
+                                label='Chức năng nhiệm vụ'
+                                placeholder='Chọn chức năng nhiệm vụ'
                                 value={topic}
                                 setValue={setTopic}
                                 dataOption={isSearching ? topics : topicOrigins}

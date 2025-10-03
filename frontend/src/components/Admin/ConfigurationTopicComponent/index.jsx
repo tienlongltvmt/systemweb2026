@@ -189,7 +189,7 @@ const ConfigurationTopicComponent = (props) => {
       setIsActive(true);
       setIsVisible(true);
     } else {
-      toastFail('Vui lòng tích chọn chủ đề');
+      toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
     }
   };
 
@@ -198,7 +198,7 @@ const ConfigurationTopicComponent = (props) => {
       setIsActive(false);
       setIsVisible(true);
     } else {
-      toastFail('Vui lòng tích chọn chủ đề');
+      toastFail('Vui lòng tích chọn chức năng nhiệm vụ');
     }
   };
   const onClose = () => {
@@ -214,7 +214,7 @@ const ConfigurationTopicComponent = (props) => {
             justifyContent: 'center',
           }}
         >
-          Bạn có thực sự muốn mở hiệu lực những chủ đề này
+          Bạn có thực sự muốn mở hiệu lực những chức năng nhiệm vụ này
         </div>
       );
     }
@@ -228,8 +228,8 @@ const ConfigurationTopicComponent = (props) => {
           }}
         >
           {isDelete
-            ? 'Bạn có thực sự muốn xóa những chủ đề đã chọn ?'
-            : 'Bạn có thực sự muốn bỏ hiệu lực của những chủ đề đã chọn ?'}
+            ? 'Bạn có thực sự muốn xóa những chức năng nhiệm vụ đã chọn ?'
+            : 'Bạn có thực sự muốn bỏ hiệu lực của những chức năng nhiệm vụ đã chọn ?'}
         </div>
       );
     }
@@ -312,7 +312,7 @@ const ConfigurationTopicComponent = (props) => {
         visible={isVisible}
         closed={onClose}
         title={
-          isDelete ? 'Xóa chủ đề' : isActive ? 'Mở Hiệu Lực' : 'Hết Hiệu Lực'
+          isDelete ? 'Xóa chức năng nhiệm vụ' : isActive ? 'Mở Hiệu Lực' : 'Hết Hiệu Lực'
         }
         content={handleSwitchContentPopup()}
         footer={renderGroupButtonActive()}

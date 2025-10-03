@@ -244,7 +244,7 @@ const HeaderSearchComponent = (props) => {
     if (filterWork?.active && filterWork?.active === 'none') {
       delete paramRequest.active
     }
-    ExportExcelAction(paramRequest, userInfoAruze, API_EXPORT_REQUEST_TYPE, API_DOWNLOAD_REQUEST_TYPE, 'Danh sách chủ đề', setIsLoadingExport);
+    ExportExcelAction(paramRequest, userInfoAruze, API_EXPORT_REQUEST_TYPE, API_DOWNLOAD_REQUEST_TYPE, 'Danh sách chức năng nhiệm vụ', setIsLoadingExport);
   }
 
   useEffect(() => {
@@ -291,7 +291,7 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       <Box style={{ display: 'flex' }}>
         <Box className={classes?.boxHeader}>
-          <Typography className={classes?.titleHeader}>Chủ đề</Typography>
+          <Typography className={classes?.titleHeader}>Chức năng nhiệm vụ</Typography>
         </Box>
       </Box>
       <Box className={classes?.boxSearchContainer}>
@@ -315,10 +315,10 @@ const HeaderSearchComponent = (props) => {
                 </Box>
               </div>
               <div style={{ width: 220 }}>
-                <Typography className={classes.label}>Chủ đề</Typography>
+                <Typography className={classes.label}>Chức năng nhiệm vụ</Typography>
                 <Box className={classes.BoxSearchInput}>
                   <InputSearchComponent
-                    placeholder="Nhập mã hoặc tên chủ đề"
+                    placeholder="Nhập mã hoặc tên chức năng nhiệm vụ"
                     defaultValue={wordSearch}
                     onChangeSearch={(event) => handleChangeFilterWork('key_word', event)}
                     isShowIconSearch={false}
@@ -389,7 +389,7 @@ const HeaderSearchComponent = (props) => {
               openDialog={open}
               handleSubmit={handleSubmit}
               onCloseDialog={onCloseDialog}
-              dialogTitle="Import chủ đề"
+              dialogTitle="Import chức năng nhiệm vụ"
               children="Bạn có thực sự muốn import không?"
               actionBottom={false}
             >
@@ -432,7 +432,7 @@ const HeaderSearchComponent = (props) => {
               className={classes.Modal}
               openDialog={openImportSucess}
               // handleSubmit={handleSubmit}
-              dialogTitle="Import chủ đề"
+              dialogTitle="Import chức năng nhiệm vụ"
               onCloseDialog={onCloseDialog}
               actionBottom={false}
             >

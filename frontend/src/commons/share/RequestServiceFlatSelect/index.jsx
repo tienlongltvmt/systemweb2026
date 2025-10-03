@@ -14,7 +14,7 @@ const RequestServiceFlatSelect = (props) => {
     const [dataSearchService, setDataSearchService] = useState(null);
     const [isSearchSuccess, setIsSearchSuccess] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
-    // chủ đề 
+    // chức năng nhiệm vụ 
     useEffect(() => {
         getListService({
             config_type: 'service',
