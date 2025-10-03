@@ -7,8 +7,6 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import NewCreateProFileContainer from '../NewCreateProFile/index';
-import * as settingCommonAction from '@services/actions/settingCommon';
-import { PATH_ROUTE } from '@constants/pathRoute';
 
 function DetailFrequencyWork() {
     const userInfoAruze = getUserInfoAruze();
@@ -92,21 +90,6 @@ function DetailFrequencyWork() {
             getDetailFrequencyWork(id);
         }
     }, [isSubmit, isUpdateSuccess, id]);
-
-    // Set Breadcrumb
-    useEffect(() => {
-        // Set breadcrumb for news list page
-        dispatch(
-            settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
-                { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
-                { label: 'Chi tiết công việc định kỳ' },
-            ])
-        );
-        return () => {
-            dispatch(settingCommonAction.clearBreadcrumb());
-        };
-    }, []);
 
     //get
     return (

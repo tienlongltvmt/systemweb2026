@@ -11,6 +11,7 @@ import {
     Box,
     Button,
     Checkbox,
+    Divider,
     FormControlLabel,
     Typography,
 } from '@material-ui/core';
@@ -38,6 +39,7 @@ import { renderButton } from '@commons/utils';
 import ResultDoneComponent from './ResultDoneComponent';
 import DialogActionComponent from '@helpers/DialogActionComponent';
 import WorkRepeat from '../CreateNewWork/workRepeat';
+import FooterRequest from '@components/Jobs/FooterRequest';
 function NewCreateProFile(props) {
     const {
         typePage,
@@ -700,6 +702,7 @@ function NewCreateProFile(props) {
             showAll
             onClickSave={onClickSave}
             handleSubmit={handleSubmit}
+            showFotter={false}
         >
             <LoadingHelper
                 onCloseDialog={handleClose}
@@ -707,157 +710,224 @@ function NewCreateProFile(props) {
             />
             <Box className={classes.root}>
                 {/* <DialogActionComponent typeDialog={typeDialog} openDialog={visibleDialog} closeDialog={closeDialog}/> */}
-        <Box style={{background: '#FFFFFF', borderRadius: 10, padding: 16}}>
-             
-                <Box className={classes.rootHeader}>
-                    <Box className={classes.rootTitle}>
-                        {typePage === 'schedule' ?
-                            <Typography className={classes.heading}>
-                                {id ? (dataDetail && dataDetail?.request_name ? `${dataDetail.request_name} ` : '') : 'Tạo mới công việc'}
-                            </Typography>
-                            :
-                            <Typography className={classes.heading}>
-                                {id ? (processWork && processWork?.name_request ? `${processWork.name_request} ` : '') : 'Tạo mới hồ sơ'}
-                            </Typography>
-                        }
+                <Box style={{ background: '#FFFFFF', borderRadius: 10 }}>
 
-                        <BoxHeader styleBox={{ width: '25%' }}
-                            eleType='linkPopOver'
-                            eleLeft='Danh sách biểu mẫu'
-                            noPaddingHorizontal
-                            dataOptions={dataOptions}
-                            onCLickLink={handleCloneWork} // todo clone
-                            flex="flex-end"
-                        />
-                    </Box>
-                    {
-                        id && <Box>
-                            {typePage === 'schedule' && dataDetail ?
-                                <Box className={classes.rootStatus}>
-                                    <Typography className={classes.headingStatus}
-                                        style={{ background: dataDetail?.active ? '#4fd53f' : '#C4C4C4' }}>
-                                        {dataDetail?.active ? 'Hoạt động' : 'Đã đóng'}
-                                    </Typography>
-                                    <Typography className={classes.headingNameRequest}>
-                                        {dataDetail && dataDetail?.code ? `Mã CV: ${dataDetail.code} ` : ''}
-                                    </Typography>
-                                </Box> :
-                                <Box className={classes.rootStatus}>
-                                    <Typography className={classes.headingStatus} style={{ backgroundColor: bgColorStatus }}>
-                                        {labelStatus}
-                                    </Typography>
-                                    <Typography className={classes.headingNameRequest}>
-                                        {processWork && processWork?.name ? `Mã CV: ${processWork.name} ` : ''}
-                                    </Typography>
-                                </Box>
+                    <Box className={classes.rootHeader}>
+                        <Box className={classes.rootTitleEdit}>
+                            {typePage === 'schedule' ?
+                                <Typography className={classes.heading}>
+                                    {id ? (dataDetail && dataDetail?.request_name ? `${dataDetail.request_name} ` : '') : 'Tạo mới công việc'}
+                                </Typography>
+                                :
+                                <Typography className={classes.heading}>
+                                    {id ? (processWork && processWork?.name_request ? `${processWork.name_request} ` : '') : 'Tạo mới hồ sơ'}
+                                </Typography>
                             }
+
+                            <BoxHeader
+                                eleType='linkPopOver'
+                                eleLeft='Danh sách biểu mẫu'
+                                noPaddingHorizontal
+                                dataOptions={dataOptions}
+                                onCLickLink={handleCloneWork} // todo clone
+                                styleBox={{ marginLeft: 40 }}
+                            />
                         </Box>
-                    }
+                        {
+                            id && <Box>
+                                {typePage === 'schedule' && dataDetail ?
+                                    <Box className={classes.rootStatusEdit}>
+                                        <Typography className={classes.headingStatus}
+                                            style={{
+                                                background: dataDetail?.active
+                                                    ? '#C5FFE2'
+                                                    : '#E0E0E0',
+                                                color: dataDetail?.active
+                                                    ? '#007E0F'
+                                                    : '#3B4B5F',
+                                            }}>
+                                            {dataDetail?.active ? 'Hoạt động' : 'Đã đóng'}
+                                        </Typography>
+                                        <span
+                                            className={`${classes.eLine} e-line`}
+                                        ></span>
+                                        <Typography className={classes.headingNameRequest}>
+                                            {dataDetail?.code && (
+                                                <>
+                                                    Mã công việc:
+                                                    <span style={{ fontWeight: '600', marginLeft: 10 }}>
+                                                        {dataDetail.code}
+                                                    </span>
+                                                </>
+                                            )}
+                                        </Typography>
+                                    </Box> :
+                                    <Box className={classes.rootStatus}>
+                                        <Typography className={classes.headingStatus} style={{ backgroundColor: bgColorStatus }}>
+                                            {labelStatus}
+                                        </Typography>
+                                        <Typography className={classes.headingNameRequest}>
+                                            {processWork && processWork?.name ? `Mã CV: ${processWork.name} ` : ''}
+                                        </Typography>
+                                    </Box>
+                                }
+                            </Box>
+                        }
+                    </Box>
+
+                    <Box
+                        className='wrap-content'
+                        display='flex'
+                        flexDirection={{ xs: 'column', md: 'row' }}
+                        gap={2}
+                    >
+                        <Box
+                            flex={{ xs: '1 1 100%', md: '0 0 68%' }}
+                            className={`${classes.root} zone-content`}
+                            style={{marginTop: 30}}
+                        >
+                            <CollapseTaskComponent
+                                title="Thông tin chung"
+                                defaultShow={true}
+                                actionsRight
+                            // titleActions='Tạo tác vụ'
+                            >
+                                <ProfileInfomation
+                                    typePage='schedule'
+                                    dataCreateProfile={dataCreateProfile}
+                                    errors={errors}
+                                    control={control}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
+                                    onChangeSearch={onChangeSearch}
+                                    getValues={getValues}
+                                    isSearching={isSearching}
+                                    setValue={setValue}
+                                    state={state}
+                                    isDisabled={isDisabled}
+                                    resetField={resetField}
+                                    handleSearchListFundCode={handleSearchListFundCode}
+                                    setError={setError}
+                                    clearErrors={clearErrors}
+                                    setErrorElementId={setErrorElementId}
+                                    watch={watch}
+                                />
+                                {/* <Additional
+                                    control={control}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
+                                    setValue={setValue}
+                                    state={state}
+                                /> */}
+                                <Divider
+                                    style={{ marginTop: '20px', marginBottom: '20px' }}
+                                />
+                            </CollapseTaskComponent>
+                            {typePage === 'schedule' &&
+                                <CollapseTaskComponent
+                                    title="Công việc định kỳ"
+                                    defaultShow={true}
+                                    actionsRight
+                                // titleActions='Tạo tác vụ'
+                                >
+                                    <WorkRepeat
+                                        isCreateFrequence={true}
+                                        control={control}
+                                        errors={errors}
+                                        getValues={getValues}
+                                        setValue={setValue}
+                                        setError={setError}
+                                        hasInitValue={true}
+                                        dataInit={dataDetail}
+                                        showTitleOrCheckBox={false}
+                                    />
+                                </CollapseTaskComponent>
+                            }
+                            {
+                                isShowResultApproved ?
+                                    <ResultDoneComponent
+                                        statusWork={statusWork}
+                                        processWork={lastApproved}
+                                        handleActionsWork={handleActionsWork}
+                                        generalInfo={detailWork?.general_info}
+                                        isParent={isParent}
+                                    /> : null
+                            }
+                            <Box style={{ background: '#FFFFFF', borderRadius: 10, padding: 16, marginTop: 16, paddingTop: 0 }}>
+                                <ListInfo
+                                    typePage={typePage}
+                                    setErrorElementId={setErrorElementId}
+                                    errorElementId={errorElementId}
+                                    handleActionsWorkAprroved={handleActionsWorkAprroved}
+                                    handleActionsWork={handleActionsWork}
+                                    errors={errors}
+                                    control={control}
+                                    handleChangeFilterProfile={handleChangeFilterProfile}
+                                    onChangeSearch={onChangeSearch}
+                                    getValues={getValues}
+                                    clearErrors={clearErrors}
+                                    setError={setError}
+                                    setValue={setValue}
+                                    dataCreateProfile={dataCreateProfile}
+                                    state={state}
+                                    isDisabled={isDisabled}
+                                    isSearching={isSearching}
+                                    dataComment={dataComment}
+                                    isReload={isReload}
+                                    handleDataComment={handleDataComment}
+                                    onClickUploadComment={onClickUploadComment}
+                                    handleCheckFileMax={handleCheckFileMax}
+                                    handleCheckTypeSupported={handleCheckTypeSupported}
+                                    handleChangefileRejections={handleChangefileRejections}
+                                    handleDownloadFileComment={handleDownloadFile}
+                                    userLogged={userLogged}
+                                    handleShowChat={handleShowChat}
+                                    onClickSearchStaff={onClickSearchStaff}
+                                    createGroupChat={createGroupChat}
+                                    watch={watch}
+                                />
+
+                            </Box>
+                        </Box>
+                        <Box
+                            className='zone-sidebar'
+                            flex={{ xs: '1 1 100%', md: '0 0 32%' }}
+                            style={{
+                                marginLeft: '20px',
+                            }}
+                        >
+                            <Submit
+                                control={control}
+                                errors={errors}
+                                handleChangeFilterProfile={handleChangeFilterProfile}
+                                onChangeSearch={onChangeSearch}
+                                getValues={getValues}
+                                setValue={setValue}
+                                state={state}
+                                isDisabled={isDisabled}
+                                id={id}
+                                dataCreateProfile={typePage === 'schedule' ? dataDetail : dataCreateProfile}
+                                typePage={typePage}
+                                watch={watch}
+                                hiddenDeadLineApproved={true}
+                            />
+                        </Box>
+                    </Box>
                 </Box>
-
-                <CollapseTaskComponent
-                    title="Thông tin công việc"
-                    defaultShow={true}
-                    actionsRight
-                // titleActions='Tạo tác vụ'
-                >
-                    <ProfileInfomation
-                        typePage='schedule'
-                        dataCreateProfile={dataCreateProfile}
-                        errors={errors}
-                        control={control}
-                        handleChangeFilterProfile={handleChangeFilterProfile}
-                        onChangeSearch={onChangeSearch}
-                        getValues={getValues}
-                        isSearching={isSearching}
-                        setValue={setValue}
-                        state={state}
-                        isDisabled={isDisabled}
-                        resetField={resetField}
-                        handleSearchListFundCode={handleSearchListFundCode}
-                        setError={setError}
-                        clearErrors={clearErrors}
-                        setErrorElementId={setErrorElementId}
-                        watch={watch}
-                    />
-                    <Additional
-                        control={control}
-                        handleChangeFilterProfile={handleChangeFilterProfile}
-                        setValue={setValue}
-                        state={state}
-                    />
-                    <Submit
-                        control={control}
-                        errors={errors}
-                        handleChangeFilterProfile={handleChangeFilterProfile}
-                        onChangeSearch={onChangeSearch}
-                        getValues={getValues}
-                        setValue={setValue}
-                        state={state}
-                        isDisabled={isDisabled}
-                        id={id}
-                        dataCreateProfile={typePage === 'schedule' ? dataDetail : dataCreateProfile}
-                        typePage={typePage}
-                    />
-                    {typePage === 'schedule' && <WorkRepeat
-                        isCreateFrequence={true}
-                        control={control}
-                        errors={errors}
-                        getValues={getValues}
-                        setValue={setValue}
-                        setError={setError}
-                        hasInitValue={true}
-                        dataInit={dataDetail}
-                    />}
-                </CollapseTaskComponent>
-                {
-                    isShowResultApproved ?
-                        <ResultDoneComponent
-                            statusWork={statusWork}
-                            processWork={lastApproved}
-                            handleActionsWork={handleActionsWork}
-                            generalInfo={detailWork?.general_info}
-                            isParent={isParent}
-                        /> : null
-                }
-        </Box>
-        <Box style={{background: '#FFFFFF', borderRadius: 10, padding: 16, marginTop: 16, paddingTop: 0}}>
-                <ListInfo
-                    typePage={typePage}
-                    setErrorElementId={setErrorElementId}
-                    errorElementId={errorElementId}
-                    handleActionsWorkAprroved={handleActionsWorkAprroved}
-                    handleActionsWork={handleActionsWork}
-                    errors={errors}
-                    control={control}
-                    handleChangeFilterProfile={handleChangeFilterProfile}
-                    onChangeSearch={onChangeSearch}
-                    getValues={getValues}
-                    clearErrors={clearErrors}
-                    setError={setError}
-                    setValue={setValue}
-                    dataCreateProfile={dataCreateProfile}
-                    state={state}
-                    isDisabled={isDisabled}
-                    isSearching={isSearching}
-                    dataComment={dataComment}
-                    isReload={isReload}
-                    handleDataComment={handleDataComment}
-                    onClickUploadComment={onClickUploadComment}
-                    handleCheckFileMax={handleCheckFileMax}
-                    handleCheckTypeSupported={handleCheckTypeSupported}
-                    handleChangefileRejections={handleChangefileRejections}
-                    handleDownloadFileComment={handleDownloadFile}
-                    userLogged={userLogged}
-                    handleShowChat={handleShowChat}
-                    onClickSearchStaff={onClickSearchStaff}
-                    createGroupChat={createGroupChat}
-                    watch={watch}
-                />
-
             </Box>
-        </Box>
-            <div className={classes.footer}>
+
+
+
+            <FooterRequest
+                control={control}
+                isSaveTemplate={isSaveTemplate}
+                // handleCancelWork={handleCancelSchedule}
+                handleSaveTemplate={handleSaveTemplate}
+                groupButton={
+                    typePage === 'schedule'
+                        ? renderButtonEditSchedule()
+                        : renderGroupButton()
+                }
+            />
+            {/* <div className={classes.footer}>
                 <div className={classes.checkboxFooter}>
                     <FormControlLabel
                         className={classes.checkedCustom}
@@ -887,7 +957,7 @@ function NewCreateProFile(props) {
 
                 </div>
                 <Box className={classes.groupButton}>{typePage === "schedule" ? renderButtonEditSchedule() : renderGroupButton()}</Box>
-            </div>
+            </div> */}
 
             <DiaLogHandle
                 handleCancelWorkAprroved={handleCancelWorkAprroved}
