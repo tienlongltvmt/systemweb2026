@@ -322,7 +322,7 @@ export const ADMIN_ROUTES = [
     {
         id: 9,
         pathRoute: PATH_ROUTE.createServices,
-        name: 'Tạo mới dịch vụ hỗ trợ',
+        name: 'Tạo mới dịch vụ nội bộ',
         exact: true,
         component: CreateService,
         module: 'admin',

@@ -200,10 +200,6 @@ export default function PlanList() {
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
 
     // ===================== LIFECYCLE =====================
-    // Load dữ liệu ban đầu
-    useEffect(() => {
-        handleSearch();
-    }, []); 
 
     // Load lại khi đổi page/limit
     useEffect(() => {

@@ -25,7 +25,7 @@ const ExportExcel =(props)=>{
             if(dataExportTmp?.data?.result?.RESULT=='SUCCESS'){
                 const listResultHeader =[];
                 const dataResultTmp  = dataExportTmp?.data?.result?.data;
-                await saveAsExcelStatistical(dataResultTmp, 'Báo cáo dịch vụ hỗ trợ', setIsLoading)
+                await saveAsExcelStatistical(dataResultTmp, 'Báo cáo dịch vụ nội bộ', setIsLoading)
                 exportRef.current?.link.click();
             }else {
                 setIsLoading(false)

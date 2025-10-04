@@ -11,6 +11,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { DatePickerHelper } from '@helpers/';
+import _ from 'lodash';
 
 export default function FilterPlan(props) {
     const {
@@ -29,12 +30,12 @@ export default function FilterPlan(props) {
     useEffect(() => {
         getDepartments();
     }, []);
-    const getDepartments = () => {
+    const getDepartments = (inputValue) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText,
+                    keyword: inputValue || '',
                 },
                 page: 1,
                 limit: 100,
@@ -80,6 +81,10 @@ export default function FilterPlan(props) {
         handleSearch(searchParams);
     };
 
+    const onChangeSearchUnit = ({inputValue})=>{
+        getDepartments(inputValue);
+    };
+
     return (
         <Box showFooter={true} className='filter-plan-ctrl'>
             <Box className='group-input'>
@@ -95,6 +100,7 @@ export default function FilterPlan(props) {
                 />
 
                 <DatePickerHelper
+                    preventClear={true}
                     title='Kỳ khai báo'
                     control={control}
                     name='planning'
@@ -130,6 +136,8 @@ export default function FilterPlan(props) {
                     dataOption={unitData}
                     labelMarginBottom={12}
                     handleChange={onChangeUnit}
+                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+
                 />
 
                 <SelectFieldSearch

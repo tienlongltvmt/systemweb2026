@@ -190,7 +190,7 @@ const ActionTopic = (props) => {
             },
             {
                 id: 6,
-                title: 'Dịch vụ hỗ trợ',
+                title: 'Dịch vụ nội bộ',
                 key: 'service_desk',
                 minWidth: 100,
                 render: (row, handCheck) => {
@@ -637,7 +637,7 @@ const ActionTopic = (props) => {
                                     selected={selectedTypeWork}
                                     setSelected={setSelectedTypeWork} 
                                     height='390px'
-                                    handleClickActionHover={handCheck} // Xử lý tích chọn select box hồ sơ, giao việc, dịch vụ hỗ trợ
+                                    handleClickActionHover={handCheck} // Xử lý tích chọn select box hồ sơ, giao việc, dịch vụ nội bộ
                                 />
                                 <CustomizePagination
                                     limit={limitTypeWork}

@@ -35,13 +35,15 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 };
                 // Callback cho clone (giữ nguyên logic)
                 const callback = (event) => {
+                    console.log('event', event);
+                    
                     handleClone({
                         month: events.month,
                         year: events.year,
                         type: event.record.assign_target,
                         id: event.record.id,
                         version: event.record.version,
-                        oldVersion: events.old_version_id.version,
+                        oldVersion: event?.old_version_id?.version || "",
                         state: events.state
                     });
                 };
@@ -163,7 +165,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
         },
     },
 ];

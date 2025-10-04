@@ -8,6 +8,8 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from "react-router";
 
 export default function FooterCpn(props) {
     const { handleEdit, isVersionMode, handleSubmitProfile, state } = props;
@@ -19,6 +21,12 @@ export default function FooterCpn(props) {
     });
 
     const [showFormName, setShowFormName] = useState(true);
+    const history = useHistory();
+    const handleCancel = () => {
+        history.push({
+                pathname: `${PATH_ROUTE.kpiBoardManagement}`,
+        });
+    };
 
     return (
         <Box className='wrap-bottom'>
@@ -63,6 +71,20 @@ export default function FooterCpn(props) {
             </Box>
 
             <Box className='bottom-right'>
+            <Button
+                style={{
+                    padding: '0',
+                    background: 'transparent',
+                    color: '#005FAF',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                    minWidth: 'unset',
+                    textTransform: 'capitalize',
+                }}
+                onClick={handleCancel}
+            >
+                Huỷ
+            </Button>
             { (isVersionMode && state == 'draft') && <ButtonIconText
                     style={{
                         alignTtems: 'center',

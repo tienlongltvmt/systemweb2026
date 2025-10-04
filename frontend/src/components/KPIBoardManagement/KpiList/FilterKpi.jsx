@@ -1,18 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box } from '@material-ui/core';
 import { getUserInfoAruze } from '@commons/storage';
 import { statusTarget } from '@constants/options';
-import { getUnitListAction } from '@services/actions/planList';
+import { getUnitListAction } from '@services/actions/kpiList';
 import { useDispatch, useSelector } from 'react-redux';
-
+import _ from 'lodash';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { DatePickerHelper } from '@helpers/';
 
-export default function FilterPlan(props) {
+export default function FilterKpi(props) {
     const {
         formState: { errors },
         handleSubmit,
@@ -24,17 +24,18 @@ export default function FilterPlan(props) {
     const { handleSearch, searchParams, setSearchParams } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
-    const unitData = useSelector((state) => state?.planList?.unitData);
+    const unitData = useSelector((state) => state?.kpiList?.unitData);
 
     useEffect(() => {
         getDepartments();
     }, []);
-    const getDepartments = () => {
+
+    const getDepartments = (textSearch) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText,
+                    keyword: textSearch || '',
                 },
                 page: 1,
                 limit: 100,
@@ -80,6 +81,10 @@ export default function FilterPlan(props) {
         handleSearch(searchParams);
     };
 
+    const onChangeSearchUnit = ({inputValue})=>{
+        getDepartments(inputValue);
+    }
+
     return (
         <Box
             showFooter={true}
@@ -98,12 +103,13 @@ export default function FilterPlan(props) {
                 />
 
                 <DatePickerHelper
-                    title='Kỳ khai báo'
+                    preventClear={true}
+                    title='Kỳ giao'
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ khai báo'
-                    FormatDateConfig='MM/YYYY'
+                    placeholder='Chọn kỳ giao'
+                    FormatDateConfig="M/YYYY"
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
                     onlyMonthPicker
@@ -133,6 +139,7 @@ export default function FilterPlan(props) {
                     dataOption={unitData}
                     labelMarginBottom={12}
                     handleChange={onChangeUnit}
+                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
                 />
 
                 <SelectFieldSearch
