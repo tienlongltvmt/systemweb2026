@@ -12,12 +12,23 @@ const schema = yup.object().shape({
   assign_ratio: yup
     .number()
     .typeError('Trọng số phải là số')
-    .required('Vui lòng nhập trọng số'),
+    .required('Vui lòng nhập trọng số')
+    .test(
+      'max-length',
+      'Trọng số không được vượt quá 255 ký tự',
+      (value) => (value !== undefined && value !== null ? String(value).length <= 255 : true)
+    ),
   assign_amount: yup
+  .string()
+  .trim()
+  .required('Chỉ tiêu giao là bắt buộc')
+  .max(255, 'Chỉ tiêu giao không được vượt quá 255 ký tự'),
+  note: yup
     .string()
-    .required('Chỉ tiêu giao là bắt buộc'),
-  note: yup.string().nullable(),
-});
+    .trim()
+    .nullable()
+    .max(500, 'Ghi chú không được vượt quá 500 ký tự'),
+  });
 
 export default function PopupDeliverKPI({
   open,
@@ -98,6 +109,7 @@ export default function PopupDeliverKPI({
           <Box flex={1}>
             <TextFieldDefault
               title="Trọng số"
+              placeholder="Nhập trọng số"
               control={control}
               name="assign_ratio"
               labelMarginBottom={8}
@@ -119,6 +131,7 @@ export default function PopupDeliverKPI({
           <Box flex={1}>
             <TextFieldDefault
               title="Chỉ tiêu giao"
+              placeholder="Nhập chỉ tiêu giao"
               control={control}
               name="assign_amount"
               labelMarginBottom={8}
@@ -142,6 +155,7 @@ export default function PopupDeliverKPI({
         <Box flex={1}>
           <TextFieldDefault
             title="Ghi chú"
+            placeholder="Nội dung ghi chú"
             control={control}
             name="note"
             labelMarginBottom={8}

@@ -12,8 +12,6 @@ import { Close as CloseIcon } from '@mui/icons-material';
 import Button from '../Button';
 import useStyles from './styles';
 
-
-
 /**
  * CommonDialog Component
  * 
@@ -29,6 +27,7 @@ import useStyles from './styles';
  * @param {string} props.actionsPadding - Padding của actions
  * @param {Object} props.primaryButton - Cấu hình nút chính
  * @param {Object} props.secondaryButton - Cấu hình nút phụ
+ * @param {boolean} props.reverseActions - Đảo vị trí nút (primary nằm bên trái, secondary bên phải)
  * @param {boolean} props.showCloseButton - Hiển thị nút đóng
  * @param {boolean} props.disableBackdropClick - Vô hiệu hóa click backdrop để đóng
  * @param {boolean} props.disableEscapeKeyDown - Vô hiệu hóa phím ESC để đóng
@@ -55,6 +54,7 @@ const CommonDialog = ({
   titleStyle = {},
   primaryButton,
   secondaryButton,
+  reverseActions = false,   // ✅ thêm prop mới
   showCloseButton = true,
   disableBackdropClick = false,
   disableEscapeKeyDown = false,
@@ -76,13 +76,11 @@ const CommonDialog = ({
   };
 
   const handlePrimaryClick = () => {
-    primaryButton.onClick?.();
-    // onClose?.();
+    primaryButton?.onClick?.();
   };
 
   const handleSecondaryClick = () => {
-    secondaryButton.onClick?.();
-    // onClose?.();
+    secondaryButton?.onClick?.();
   };
 
   // Mapping variant từ Material-UI sang Button component
@@ -110,18 +108,21 @@ const CommonDialog = ({
       disableEscapeKeyDown={disableEscapeKeyDown}
       className={`${classes.dialogRoot} ${appendStyle || ''}`}
       classes={{
-        paper: `${classes.dialogPaper} ${appendPaperStyle || ''} ${maxWidth === 'xs' ? classes.dialogPaperXs :
+        paper: `${classes.dialogPaper} ${appendPaperStyle || ''} ${
+          maxWidth === 'xs' ? classes.dialogPaperXs :
           maxWidth === 'sm' ? classes.dialogPaperSm :
-            maxWidth === 'sm2' ? classes.dialogPaperSm2 :
-              maxWidth === 'md' ? classes.dialogPaperMd :
-                maxWidth === 'lg' ? classes.dialogPaperLg :
-                  maxWidth === 'xl' ? classes.dialogPaperXl : classes.dialogPaperAuto
-          }`
+          maxWidth === 'sm2' ? classes.dialogPaperSm2 :
+          maxWidth === 'md' ? classes.dialogPaperMd :
+          maxWidth === 'lg' ? classes.dialogPaperLg :
+          maxWidth === 'xl' ? classes.dialogPaperXl :
+          classes.dialogPaperAuto
+        }`
       }}
     >
-      <DialogTitle className={classes.dialogTitle} style={{
-        padding: paddingTitle ? paddingTitle : '13.4px 24px'
-      }}>
+      <DialogTitle
+        className={classes.dialogTitle}
+        style={{ padding: paddingTitle ? paddingTitle : '13.4px 24px' }}
+      >
         <p className={classes.nameDialog}>{nameDialog}</p>
         {showCloseButton && (
           <IconButton
@@ -138,24 +139,22 @@ const CommonDialog = ({
         className={`${classes.dialogContent} ${appendDialogContentStyle || ''}`}
         style={{ padding: contentPadding }}
       >
-        <Box
-          className={classes.iconContainer}
-        >
-          {icon && (
-            <img src={icon} alt='' />
+        <Box className={classes.iconContainer}>
+          {icon && <img src={icon} alt="" />}
+          {title && (
+            <Typography className="dialog-title" style={titleStyle}>
+              {title}
+            </Typography>
           )}
-          {
-            title && (
-              <Typography className="dialog-title" style={titleStyle}>{title}</Typography>
-            )
-          }
         </Box>
 
         {children ? (
           children
         ) : (
           <Box className={classes.messageContainer}>
-            <Typography className="dialog-title" style={titleStyle}>{title}</Typography>
+            <Typography className="dialog-title" style={titleStyle}>
+              {title}
+            </Typography>
             {message && (
               <Typography className="dialog-message">{message}</Typography>
             )}
@@ -168,29 +167,60 @@ const CommonDialog = ({
           className={classes.dialogActions}
           style={{ padding: actionsPadding }}
         >
-          {secondaryButton && (
-            <Button
-              width={secondaryButton.width || '120px'}
-              height={secondaryButton.height || '48px'}
-              size={secondaryButton.size || 'xlarge'}
-              variant={mapVariant(secondaryButton.variant)}
-              onClick={handleSecondaryClick}
-              disabled={secondaryButton.disabled}
-            >
-              {secondaryButton.text}
-            </Button>
-          )}
-          {primaryButton && (
-            <Button
-              width={primaryButton.width || '120px'}
-              height={primaryButton.height || '48px'}
-              size={primaryButton.size || 'xlarge'}
-              variant={mapVariant(primaryButton.variant)}
-              onClick={handlePrimaryClick}
-              disabled={primaryButton.disabled}
-            >
-              {primaryButton.text}
-            </Button>
+          {reverseActions ? (
+            <>
+              {primaryButton && (
+                <Button
+                  width={primaryButton.width || '120px'}
+                  height={primaryButton.height || '48px'}
+                  size={primaryButton.size || 'xlarge'}
+                  variant={mapVariant(primaryButton.variant)}
+                  onClick={handlePrimaryClick}
+                  disabled={primaryButton.disabled}
+                >
+                  {primaryButton.text}
+                </Button>
+              )}
+              {secondaryButton && (
+                <Button
+                  width={secondaryButton.width || '120px'}
+                  height={secondaryButton.height || '48px'}
+                  size={secondaryButton.size || 'xlarge'}
+                  variant={mapVariant(secondaryButton.variant)}
+                  onClick={handleSecondaryClick}
+                  disabled={secondaryButton.disabled}
+                >
+                  {secondaryButton.text}
+                </Button>
+              )}
+            </>
+          ) : (
+            <>
+              {secondaryButton && (
+                <Button
+                  width={secondaryButton.width || '120px'}
+                  height={secondaryButton.height || '48px'}
+                  size={secondaryButton.size || 'xlarge'}
+                  variant={mapVariant(secondaryButton.variant)}
+                  onClick={handleSecondaryClick}
+                  disabled={secondaryButton.disabled}
+                >
+                  {secondaryButton.text}
+                </Button>
+              )}
+              {primaryButton && (
+                <Button
+                  width={primaryButton.width || '120px'}
+                  height={primaryButton.height || '48px'}
+                  size={primaryButton.size || 'xlarge'}
+                  variant={mapVariant(primaryButton.variant)}
+                  onClick={handlePrimaryClick}
+                  disabled={primaryButton.disabled}
+                >
+                  {primaryButton.text}
+                </Button>
+              )}
+            </>
           )}
         </DialogActions>
       )}
