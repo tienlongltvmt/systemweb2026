@@ -127,12 +127,20 @@ export default function PlanList() {
 
     // ===================== XEM VERSION KPI =====================
     const handleVersion = useCallback((event) => {
-        console.log("Xem version", event);
         
         history.push(
             `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
         );
     }, [history]);
+
+
+    const handleClickLink = useCallback((event) => {
+        if(!event?.request_id?.id) return;
+        history.push(
+            history.push(`${PATH_ROUTE.detailRequestNew}/${event?.request_id?.id}`)
+        );
+    }, [history]);
+
 
     // ===================== DELETE KPI =====================
     const clickDeleteButton = (selectedId) => {
@@ -194,8 +202,8 @@ export default function PlanList() {
 
     // ===================== TABLE COLUMNS =====================
     const cols = useMemo(
-        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion),
-        [handleEdit, handleClone, handleVersion]
+        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink),
+        [handleEdit, handleClone, handleVersion, handleClickLink]
     );
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
 
