@@ -471,9 +471,9 @@ const NewWorkComponent = (props) => {
     };
 
     const handleChangeDeadline = (date) => {
-        const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm:ss');
+        const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm');
         if (moment(date) < moment(minDeadline)) {
-            const min = moment(minDeadline).format('YYYY-MM-DD HH:mm:ss');
+            const min = moment(minDeadline).format('YYYY-MM-DD HH:mm');
             setDefaultDeadline(new Date(min));
             setMaxDateCreate(min);
         } else setMaxDateCreate(deadlineParent);
@@ -651,7 +651,7 @@ const NewWorkComponent = (props) => {
         if (isGetDeadline && dataDeadline) {
             setValue(
                 'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
+                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm')
             );
             setValue(
                 'bas_from_date',
