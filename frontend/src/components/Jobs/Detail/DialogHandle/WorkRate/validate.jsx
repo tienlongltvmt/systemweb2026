@@ -31,8 +31,11 @@ const validate = Yup.object().shape({
 
     request_deparment: Yup.array()
         .of(Yup.string())
-        .min(1, 'Chọn phòng ban')
-        .required('Chọn phòng ban'),
+        .when('isDepartmentReview', {
+            is: true,
+            then: (schema) => schema.min(1, 'Chọn phòng ban').required('Chọn phòng ban'),
+            otherwise: (schema) => schema.notRequired(),
+        }),
 }); 
 
 export default validate;
