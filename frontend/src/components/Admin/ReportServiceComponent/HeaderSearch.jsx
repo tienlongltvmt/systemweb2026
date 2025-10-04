@@ -261,7 +261,7 @@ const HeaderSearchComponent = (props) => {
     };
     return (
         <div className={classes.headerContainer}>
-            <Typography className={classes.headerSearchTitle}>Báo cáo dịch vụ hỗ trợ</Typography>
+            <Typography className={classes.headerSearchTitle}>Báo cáo dịch vụ nội bộ</Typography>
             <Grid container className={classes.headerSelect}>
                 <Box style={{paddingBottom:12}}>
                     <SelectOptionsFilter handleChooseOptions={handleChooseVisible}

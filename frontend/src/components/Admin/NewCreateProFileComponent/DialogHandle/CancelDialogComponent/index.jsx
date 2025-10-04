@@ -35,7 +35,7 @@ const CancelDialogComponent = (props) => {
             case 'task':
             return 'công việc'
             case 'service_desk':
-            return 'dịch vụ hỗ trợ'
+            return 'Dịch vụ nội bộ'
             default:
             return
         }
