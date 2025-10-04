@@ -481,9 +481,15 @@ const CustomizedGroupTable = (props) => {
                                                                                                     fontSize: 14,
                                                                                                     fontWeight: 500,
                                                                                                     ...(i.cellTextStyle || {}),
-                                                                                                    whiteSpace: 'break-spaces',
+                                                                                                    whiteSpace: 'normal',
                                                                                                     color: '#000',
+                                                                                                    overflow: 'hidden',
+                                                                                                    textOverflow: 'ellipsis',
+                                                                                                    display: '-webkit-box',
+                                                                                                    WebkitLineClamp: 3,
+                                                                                                    WebkitBoxOrient: 'vertical',        
                                                                                                 }}
+                                                                                                title="11111"
                                                                                             >
                                                                                                 {handleShowData(child[key], type)}
                                                                                             </Typography>
