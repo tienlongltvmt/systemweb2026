@@ -62,7 +62,7 @@ import {
     DELETE_TARGET,
     FETCH_POSSITION_LIST,
     FETCH_TARGET_LIST,
-    FETCH_UNIT_LIST,
+    FETCH_UNIT_LIST_TARGET,
     GET_DETAIL_TARGET,
     SEARCH_TARGET_TREE,
     SUBMIT_TARGET,
@@ -81,7 +81,7 @@ import { downloadBase64Excel } from '@components/GoalManagement/helper';
 function* actionGetUnitList(action) {
     try {
         const { params } = action.payload;
-
+        console.log('🚀 getUnitListActionTarget CALLED with params:', params);
         const response = yield call(getListUnitApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -409,7 +409,7 @@ function* actionCreateRequestTarget(action) {
 }
 
 export function* watchTargetList() {
-    yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
+    yield takeLatest(FETCH_UNIT_LIST_TARGET, actionGetUnitList);
     yield takeLatest(FETCH_POSSITION_LIST, actionGetPossitionList);
     yield takeLatest(FETCH_TARGET_LIST, actionGetTargetList);
     yield takeLatest(SEARCH_TARGET_TREE, actionSearchTargetTree);

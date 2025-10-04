@@ -1,8 +1,8 @@
 import * as targetListTypes from '@types/targetList';
 
 //Unit
-export const getUnitListAction = (params) => ({
-    type: targetListTypes.FETCH_UNIT_LIST,
+export const getUnitListActionTarget = (params) => ({
+    type: targetListTypes.FETCH_UNIT_LIST_TARGET,
     payload: {
         params,
     },
@@ -22,7 +22,7 @@ export const getUnitListFailed = (error) => ({
 
 // getListPossitionApi
 export const getPossitionListAction = (params) => ({
-    type: targetListTypes.FETCH_UNIT_LIST,
+    type: targetListTypes.FETCH_UNIT_LIST_TARGET,
     payload: {
         params,
     },
