@@ -129,7 +129,7 @@ class RequestRequest(models.Model):
         allow_department_ids = \
             [department['id'] for department in self._get_departments_for_rating() if department['active']]
         if department_id not in allow_department_ids:
-            raise ValidationError('Phòng ban chọn không đúng !')
+            raise ValidationError('Phòng ban đã đánh giá hoặc không nằm trong danh sách chờ đánh giá!')
 
         if not rating_attitude_id:
             raise ValidationError('Bạn chưa đánh giá thái độ !')
