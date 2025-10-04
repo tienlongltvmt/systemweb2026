@@ -30,8 +30,8 @@ import useStyles from './styles';
         <DroplistPaging
             hasCheckBox
             isMulti
-            placeholder="Chọn chủ đề"
-            label="Chủ đề"
+            placeholder="Chọn chức năng nhiệm vụ"
+            label="Chức năng nhiệm vụ"
             control={control}
             name="custom_id"
             error=''
@@ -44,6 +44,7 @@ import useStyles from './styles';
 
 const DroplistPaging = (props) => {
     const {
+        labelMarginBottom,
         name,
         control,
         error,
@@ -63,7 +64,7 @@ const DroplistPaging = (props) => {
     const [page, setPage] = React.useState(1);
     const [total, setTotal] = React.useState(0);
     //
-    const [valueText, setValueText] = useState(placeholder || '');
+    const [valueText, setValueText] = useState('');
     const [valueTextSearch, setValueTextSearch] = useState('');
     const [focusInput, setFocusInput] = useState(false);
     const [dataOption, setDataOption] = useState([]);
@@ -102,7 +103,7 @@ const DroplistPaging = (props) => {
         if (!focusInput) {
             // Nếu có select thì set lại cho giá trị select không có thì set rỗng
             if (inputProps.value) setValueText(inputProps?.value);
-            else setValueText(placeholder || '');
+            else setValueText('');
             // Reset text search
             setValueTextSearch('');
             // Nếu trang = 1 thì chỉ cần setPage là gọi lại api, ngược lại thì cần gọi lại api
@@ -192,8 +193,8 @@ const DroplistPaging = (props) => {
                 setValueText(textValues);
                 inputProps.onChange(textValues);
             } else {
-                setValueText(placeholder || '');
-                inputProps.onChange(placeholder || '');
+                setValueText('');
+                inputProps.onChange('');
             }
         } else {
             setSelected(value);
@@ -207,9 +208,9 @@ const DroplistPaging = (props) => {
     const cleanSelected = () => {
         if (isMulti) setSelected([]);
         else setSelected(null);
-        setValueText(placeholder || '');
+        setValueText('');
         setValueTextSearch('');
-        inputProps.onChange(placeholder || '');
+        inputProps.onChange('');
     };
     //
     // Input action
@@ -248,12 +249,12 @@ const DroplistPaging = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex">
+                    <Box display="flex" style={{marginBottom: labelMarginBottom}}>
                         <Typography className={classes.title}>{label}</Typography>
                         <Typography className={classes.required}> &nbsp;*</Typography>
                     </Box>
                 ) : (
-                    <Typography className={classes.title}>{label}</Typography>
+                    <Typography className={classes.title} style={{marginBottom: labelMarginBottom}}>{label}</Typography>
                 )
             ) : null}
 

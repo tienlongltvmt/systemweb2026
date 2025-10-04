@@ -16,16 +16,15 @@ export default makeStyles((theme)=>({
         alignItems:'center',
         '& input': {
             '&::placeholder': {
-                color: '#646464 !important', fontStyle: 'normal'
+                color: '#7C8694 !important', fontStyle: 'normal', opacity: 1
             }
         }
     },
     iconCalender:{
-        position: 'relative',
-        right: 25,
-        top: 10,
-        width:15,
-        height:15,
-        cursor: 'pointer'
+        position: 'absolute',
+        right: 10,
+        top: 7,
+        cursor: 'pointer',
+        zIndex: 1
     }
 }));

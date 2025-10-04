@@ -37,6 +37,7 @@ export default makeStyles((theme) => ({
         color: colors.brandMainC600, // #7C8694
         fontStyle: 'normal',
         fontFamily: 'Inter',
+        opacity: 1,
     },
     required: {
         color: colors.pink,

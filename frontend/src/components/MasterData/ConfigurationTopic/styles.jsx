@@ -5,7 +5,7 @@ export default makeStyles(theme => ({
     container: {
         flexWrap: 'wrap',
         display: 'flex',
-        alignItems: 'center',
+        alignItems: 'flex-end',
         gap: 12,
     },
     statusActionValidated: {

@@ -481,14 +481,14 @@ const ProfileFile = (props) => {
                             <SelectFieldDefault
                                 require
                                 isNoLabel
-                                placeholder='Chọn chủ đề'
+                                placeholder='Chọn chức năng nhiệm vụ'
                                 handleChange={handleChangeTheme}
                                 control={control}
                                 readOnly={getValues('service_id')?.value ? false : true}
                                 dataOption={isSearching ? [] : listConvertDataSearchTheme}
                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 isSearching={isSearching}
-                                label='Chủ đề'
+                                label='Chức năng nhiệm vụ'
                                 name='type_id'
                                 error={_.get(errors, 'type_id', '')}
                             />

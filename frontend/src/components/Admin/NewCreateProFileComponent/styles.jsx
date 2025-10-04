@@ -12,20 +12,27 @@ const styleBoxStatus = {
     background: 'rgba(160, 160, 160, 0.16)',
 };
 export default makeStyles((theme) => ({
-    root: {
-        marginBottom: 64,
-    },
     rootTitle: {
         display: 'flex',
-        alignItems: 'center',
-        // flexDirection: 'column',
+        flexDirection: 'column',
         gap: '12px',
+    },
+    rootTitleEdit: {
+        display: 'flex',
+        gap: '12px',
+        alignItems: 'center',
+        marginBottom: 12
     },
     rootStatus: {
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'flex-end',
         gap: 24,
+    },
+    rootStatusEdit: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: 24,
+        marginBottom: 12
     },
     headingStatus: {
         color: '#FFFFFF',
@@ -33,7 +40,8 @@ export default makeStyles((theme) => ({
     },
     headingNameRequest: {
         color: '#151515',
-        fontSize: '14px',
+        fontSize: '16px',
+        fontWeight: 400,
         lineHeight: '1.5',
     },
     heading: {
@@ -61,6 +69,9 @@ export default makeStyles((theme) => ({
     checkboxFooter: {
         display: 'flex',
         gap: 9,
+        '& .MuiFormControlLabel-root': {
+          marginLeft: 85
+        }
     },
     groupButton: {
         display: 'flex',

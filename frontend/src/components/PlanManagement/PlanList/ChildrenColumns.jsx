@@ -1,5 +1,7 @@
 import React from 'react';
-import { Typography } from '@material-ui/core';
+import { Typography, Box } from '@material-ui/core';
+import { TruncateText } from '@helpers';
+import './truncate-text.css';
 
 export const getChildrenColumns = (renderMonthCell) => {
     const cols = [
@@ -78,11 +80,21 @@ export const getChildrenColumns = (renderMonthCell) => {
             title: 'KPI theo mục tiêu',
             key: 'kpi_id',
             minWidth: 250,
-            render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.kpi_id?.name ?? ''}
-                </Typography>
-            ),
+            render: (row) => {
+                return (
+                    <Box 
+                        className="truncate-text-wrapper"
+                    >
+                        <TruncateText 
+                            text={row?.kpi_id?.name ?? ''}
+                            maxLength={80}
+                            suffix="..."
+                            showTooltip={true}
+                            tooltipMaxWidth="400px"
+                        />
+                    </Box>
+                )
+            },
         },
 
         {

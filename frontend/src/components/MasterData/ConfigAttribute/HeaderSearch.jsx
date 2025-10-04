@@ -40,6 +40,7 @@ const HeaderSearch = (props) => {
                     placeholder="Nhập mã hoặc tên" 
                     isShowIconSearch={false} 
                     handleOnChange={_.debounce(handleOnChange,100)}
+                    labelMarginBottom={12}
                     />
                 </Box>
                 <SelectFieldSearch
@@ -50,9 +51,10 @@ const HeaderSearch = (props) => {
                     dataOption={listOptionAction || []}
                     handleChange={(event) => handleChangeFilterWork('active', event)}
                     value={filterWork?.value['active']}
+                    labelMarginBottom={12}
                 />
                 <Box className={classes.footer}>
-                    <ButtonSearch onClick={actionSearchAttribute} title='Tìm kiếm'/>
+                    <ButtonSearch onClick={actionSearchAttribute} title='Tìm kiếm' style={{width: 'auto'}} styleTitle={{color: '#fff'}}/>
                 </Box>
             </Grid>
         </Box>

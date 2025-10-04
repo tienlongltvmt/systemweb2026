@@ -210,7 +210,7 @@ const ReportServiceComponent = (props) => {
             
         },
         {
-            Header: 'Chủ đề',
+            Header: 'Chức năng nhiệm vụ',
             accessor: 'type',
             
         },

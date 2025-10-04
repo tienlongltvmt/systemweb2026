@@ -22,9 +22,10 @@ const CustomAutoSelect = withStyles({
         borderRadius: 10,
         backgroundColor: '#FFFFFF',
         '& input::placeholder': {
-            color: '#646464 !important',
+            color: '#7C8694 !important',
             fontStyle: 'normal',
             fontFamily: 'Inter',
+            opacity: 1,
         },
         '& .MuiAutocomplete-tag': {
             maxWidth: '70%',

@@ -104,7 +104,7 @@ const ProfileInfomation = (props) => {
         !_.isEmpty(dataSearch) && statusSearch.iSearchService
             ? convertDataList(dataSearch, false)
             : listConvertConfig;
-    // nhóm chủ đề options
+    // nhóm chức năng nhiệm vụ options
     const listTheme = useSelector((state) => state.theme.dataListTheme);
     // nhóm loại công việc
     const listServices = useSelector((state) => state?.config?.dataServiceConfig);
@@ -605,9 +605,9 @@ const ProfileInfomation = (props) => {
 
     useEffect(() => {
         if (dataCreateProfile) {
-            setTypeId(dataCreateProfile?.type_id);
-            setCategoryId(dataCreateProfile?.category_id);
-            setServiceId(dataCreateProfile?.service_id);
+            setTypeId && setTypeId(dataCreateProfile?.type_id);
+            setCategoryId && setCategoryId(dataCreateProfile?.category_id);
+            setServiceId && setServiceId(dataCreateProfile?.service_id);
         }
     }, [dataCreateProfile]);
 
@@ -615,15 +615,15 @@ const ProfileInfomation = (props) => {
         setValue('project_id', event);
     };
 
-    // Xử lý khi chọn chủ đề
+    // Xử lý khi chọn chức năng nhiệm vụ
     const handleChangeType = async (event) => {
-        setIsTrueWL(true);
+        setIsTrueWL &&setIsTrueWL(true);
         handleChangeFilterProfile('type_id', event);
 
         //ko hiển thị tab "Ngân sách"
         setValue('is_fund', event?.is_fund);
 
-        //check chọn lại chủ đề đã chọn trước
+        //check chọn lại chức năng nhiệm vụ đã chọn trước
         if (checkDuplicateType?.data?.id !== event?.data?.id) {
             setValue('category_id', '');
         }
@@ -797,24 +797,38 @@ const ProfileInfomation = (props) => {
                                 marginTop: '10px',
                             }}
                         />
-                        <Grid md={4} xs={12}>
-                            <TypographyCustom
-                                title={t('loai_ho_so')}
-                                content={getValues('document_type_id')?.label}
-                            />
-                        </Grid>
 
                         <Grid md={4} xs={12}>
                             <TypographyCustom
-                                title={t('phong_ban_trinh')}
+                                title={'Đơn vị yêu cầu'}
+                                content={dataDetail?.author_department?.name}
+                            />
+                        </Grid>
+                        <Grid md={4} xs={12}>
+                            <TypographyCustom
+                                title={'Người yêu cầu'}
+                                content={dataDetail?.create_user?.name}
+                            />
+                        </Grid>
+                        <Divider
+                            style={{
+                                borderTop: '1px dashed #e3e3e3',
+                                borderBottom: 'none', // đảm bảo chỉ có top border
+                                opacity: 1,
+                                marginBottom: '20px',
+                                marginTop: '10px',
+                            }}
+                        />
+                        <Grid md={4} xs={12}>
+                            <TypographyCustom
+                                title={'Đơn vị thực hiện'}
                                 content={getValues('partner_department_id1')?.label}
                             />
                         </Grid>
-
                         <Grid md={4} xs={12}>
                             <TypographyCustom
-                                title={t('du_an')}
-                                content={getValues('project_id')?.label}
+                                title={'Người thực hiện'}
+                                content={dataDetail?.user?.name}
                             />
                         </Grid>
                     </>

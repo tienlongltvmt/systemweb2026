@@ -6,19 +6,21 @@ export default makeStyles((theme) => ({
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
-        borderColor: colors.borderGray,
+        borderColor: colors.otherBorderC1,
         backgroundColor: colors.white,
-        borderRadius: 10,
-        minHeight: 36,
+        borderRadius: 8,
+        minHeight: 38,
         color: 'inherit',
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
-            '& input::placeholder': {
-                color: '#646464 !important', fontStyle: 'normal'
-            },
+            minHeight: 38,
             '& .MuiInputBase-input': {
-                textOverflow: 'ellipsis'
+                textOverflow: 'ellipsis',
+                '&::placeholder': {
+                    color: '#7C8694', 
+                    fontStyle: 'normal',
+                    opacity: '1'
+                }
             }
         },
         display: 'flex',
@@ -29,14 +31,14 @@ export default makeStyles((theme) => ({
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
-        borderRadius: 10,
+        borderRadius: 8,
         backgroundColor: colors.white,
-        minHeight: 36,
+        minHeight: 38,
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 38,
             '& input::placeholder': {
-                    color: '#646464', fontStyle: 'normal'
+                    color: '#7C8694', fontStyle: 'normal', opacity: '1'
             },
             '& .MuiInputBase-input': {
                 textOverflow: 'ellipsis'
@@ -51,14 +53,14 @@ export default makeStyles((theme) => ({
         border: '1px solid',
         borderColor: colors.borderGray,
         backgroundColor: colors.smokeWhite,
-        borderRadius: 10,
-        minHeight: 36,
+        borderRadius: 8,
+        minHeight: 38,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
             minHeight: 32,
             '& input::placeholder': {
-                    color: '#646464', fontStyle: 'normal'
+                    color: '#7C8694', fontStyle: 'normal', opacity: '1'
             },
             '& .MuiInputBase-input': {
                 textOverflow: 'ellipsis'
@@ -133,7 +135,8 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title:{
-        color: '#000000'
+        color: '#151515',
+        fontWeight: 500,
     },
     titleVertical: {
         color: colors?.colorPlaceHolder, fontStyle: 'italic'

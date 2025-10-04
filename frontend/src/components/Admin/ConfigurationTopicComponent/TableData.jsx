@@ -32,7 +32,7 @@ const headCells = [
     id: nameIdHeaderCell.name,
     numeric: true,
     disablePadding: false,
-    label: "Tên chủ đề",
+    label: "Tên chức năng nhiệm vụ",
   },
   {
     id: nameIdHeaderCell.code,

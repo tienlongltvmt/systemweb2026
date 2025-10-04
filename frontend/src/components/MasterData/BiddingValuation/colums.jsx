@@ -18,7 +18,7 @@ export const columns =
         },
         {
             id: 3,
-            title: 'Chủ đề',
+            title: 'Chức năng nhiệm vụ',
             key: 'request_type_id',
             minWidth: 250,
             render: (row) => {

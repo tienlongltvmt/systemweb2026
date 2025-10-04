@@ -26,6 +26,6 @@ export const dataItem = {
         },
       ],
       project_level: "", // id cấp dự án, required
-      project_type_id: null, // id chủ đề, required
+      project_type_id: null, // id chức năng nhiệm vụ, required
       service_id: null, // id nhóm chức năng, required
   };

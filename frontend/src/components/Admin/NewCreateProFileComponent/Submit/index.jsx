@@ -60,6 +60,7 @@ const Submit = (props) => {
         categoryId,
         setCategoryId,
         checkTypeNotWF,
+        hiddenDeadLineApproved = false,
     } = props;
 
     const { t } = useTranslation();
@@ -158,9 +159,9 @@ const Submit = (props) => {
 
     useEffect(() => {
         if (dataCreateProfile) {
-            setTypeId(dataCreateProfile?.type_id);
-            setCategoryId(dataCreateProfile?.category_id);
-            setServiceId(dataCreateProfile?.service_id);
+            setTypeId && setTypeId(dataCreateProfile?.type_id);
+            setCategoryId && setCategoryId(dataCreateProfile?.category_id);
+            setServiceId && setServiceId(dataCreateProfile?.service_id);
         }
     }, [dataCreateProfile]);
 
@@ -277,7 +278,7 @@ const Submit = (props) => {
                 const { result = {} } = data;
                 const { DATA } = result;
                 if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                    setIsTrueWL(DATA);
+                    setIsTrueWL && setIsTrueWL(DATA);
                     setValue('isNotWorkflow', !DATA);
                     if (DATA) {
                         setValue('user_id', null);
@@ -287,7 +288,7 @@ const Submit = (props) => {
                 }
             });
         } else {
-            setIsTrueWL(true);
+            setIsTrueWL && setIsTrueWL(true);
             !checkTypeNotWF && setValue('isNotWorkflow', false);
 
             setValue('isNotWorkflow', false);
@@ -619,7 +620,7 @@ const Submit = (props) => {
                         </>
                     ) : null}
 
-                    {(isShowFieldNotWorkflow || !isTrueWL) && (
+                    {(isShowFieldNotWorkflow || !isTrueWL) && !hiddenDeadLineApproved && (
                         <>
                             <Divider style={{ marginTop: '40px', marginBottom: '40px' }} />
                             <Grid md={12} xs={12}>

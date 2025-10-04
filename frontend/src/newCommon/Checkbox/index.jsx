@@ -24,7 +24,7 @@ const Checkbox = ({
                 borderRadius: '8px',
                 padding: '4px',
                 borderWidth: '1px',
-                border: checked ? '1.5px solid #005FAF' : '1px solid #E3E3E3',
+                border: checked ? '1.5px solid #005FAF' : '1px solid #7C8694',
             }}
             display='flex'
             alignItems='center'
@@ -44,7 +44,7 @@ const Checkbox = ({
                 borderRadius: '8px',
                 padding: '4px',
                 borderWidth: '1px',
-                border: '1px solid #E3E3E3',
+                border: '1px solid #7C8694',
             }}
             bgcolor='#fff'
         />

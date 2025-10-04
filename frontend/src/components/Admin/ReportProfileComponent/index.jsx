@@ -214,7 +214,7 @@ const ReportProfileComponent = (props) => {
             
         },
         {
-            Header: 'Chủ đề',
+            Header: 'Chức năng nhiệm vụ',
             accessor: 'type',
             
         },
