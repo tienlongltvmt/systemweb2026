@@ -7,6 +7,8 @@ const validate = Yup.object().shape({
             .typeError('Nhập nội dung đánh giá')
             .required('Nhập nội dung đánh giá'),
     }),
+    comment_attitude: Yup.string()
+        .max(1000, 'Nhập nội dung đánh giá (1000 ký tự)'),
     // average_progress_rate: Yup.number()
     //     .typeError('Đánh giá tiến độ công việc')
     //     .integer()

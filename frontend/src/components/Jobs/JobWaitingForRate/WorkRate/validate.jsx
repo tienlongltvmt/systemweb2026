@@ -1,6 +1,8 @@
 import * as Yup from 'yup';
 const validate = Yup.object().shape({
     typeCheck: Yup.boolean(),
+    comment_attitude: Yup.string()
+        .max(1000, 'Nhập nội dung đánh giá (1000 ký tự)'),
     quality_of_work: Yup.mixed().when('typeCheck', {
         is: true,
         then: Yup.number()
