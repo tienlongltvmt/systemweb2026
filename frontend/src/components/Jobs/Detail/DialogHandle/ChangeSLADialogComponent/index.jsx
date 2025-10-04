@@ -78,6 +78,7 @@ const ChangeSLADialogComponent = (props) => {
             title={t('dieu_chinh_sla')}
             handleAction={handleChangeSLA}
             showUpload={false}
+            defaultWidthHeight={{overflowY: 'auto'}}
             ref={ref}
             {
             ...{

@@ -53,7 +53,7 @@ const UploadFileHelper = (props,ref) => {
             if (!_.isEmpty(acceptedFiles)) {
                 acceptedFiles.map(item => {
                   const extension = item?.path?.split('.')?.at(-1);
-                    if (item.size > 10485760 || !fileExtensions.includes(extension)) {
+                    if (item.size > 10485760 || !fileExtensions.includes(extension?.toLowerCase())) {
                       errorsFiles.push(item);
                     } else {
                         listAcceptFiles.push(item);

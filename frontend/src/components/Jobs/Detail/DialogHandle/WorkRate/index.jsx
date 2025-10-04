@@ -112,7 +112,6 @@ function WorkRateHelper(props) {
   //     setDepartment(dataSet);
   //   }
   // }, [dataDetailRate]);
-
   useEffect(() => {
     handleSetProgessRating();
     // sync field into RHF for validation visibility
