@@ -182,6 +182,45 @@ function SelectFieldDefault(props) {
             </div>
         );
     };
+    const SingleValueWithTitle = (props) => {
+        const label = props?.data?.label;
+        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        return (
+            <components.SingleValue {...props} title={display}>
+                {props.children}
+            </components.SingleValue>
+        );
+    };
+    const MultiValueLabelWithTitle = (props) => {
+        const label = props?.data?.label;
+        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        return (
+            <components.MultiValueLabel {...props} title={display}>
+                {props.children}
+            </components.MultiValueLabel>
+        );
+    };
+    const ControlWithTitle = (props) => {
+        try {
+            const values = props.getValue ? props.getValue() : [];
+            const title = Array.isArray(values)
+                ? values
+                      .map((v) => {
+                          const label = v?.label;
+                          const newLabel = typeof label === 'string' ? label?.split('==') : [];
+                          return newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+                      })
+                      .filter(Boolean)
+                      .join(', ')
+                : '';
+            const innerProps = { ...(props.innerProps || {}), title };
+            return <components.Control {...props} innerProps={innerProps} />;
+        } catch (e) {
+            return <components.Control {...props} />;
+        }
+    };
     const handleInputChange = (inputValue, { action }) => {
         if (action === 'input-change' && onChangeSearch) {
             onChangeSearch({
@@ -286,6 +325,9 @@ function SelectFieldDefault(props) {
                     components={{
                         MenuList: SelectMenuButton,
                         Option,
+                        Control: ControlWithTitle,
+                        SingleValue: SingleValueWithTitle,
+                        MultiValueLabel: MultiValueLabelWithTitle,
                         ...(hideClearIndicator ? { ClearIndicator: () => null } : {}),
                     }}
                     // onFocus={(val)=>handleFocus ? handleFocus(val) : val}

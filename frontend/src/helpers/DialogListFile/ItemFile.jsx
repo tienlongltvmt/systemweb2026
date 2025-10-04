@@ -88,7 +88,7 @@ const ItemFile = (props) => {
                     files.map((e, index) => {
                         const typeFile = checkTypeFile(e && e.file_name ? e.file_name : e.name ? e.name : '');
                         const accpetPreview = ['jpg', 'jpge', 'png', 'pdf'];
-                        const isAccpetPreView = accpetPreview.includes(typeFile);
+                        const isAccpetPreView = accpetPreview.includes(typeFile?.toLowerCase());
 
                         return (
                             <div className={classes.list}>

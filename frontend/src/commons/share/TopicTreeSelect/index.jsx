@@ -266,6 +266,9 @@ const TopicTreeSelect = (props) => {
                     InputProps={{
                         disableUnderline: true,
                     }}
+                    inputProps={{
+                        title: valueText,
+                    }}
                 />
                 {valueText && selected && (
                     <CloseIcon
