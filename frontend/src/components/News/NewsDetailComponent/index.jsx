@@ -23,6 +23,7 @@ import {
 } from './config';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { images } from '@assets/index';
 
 const NewsDetailComponent = () => {
     const { id } = useParams();
@@ -91,7 +92,14 @@ const NewsDetailComponent = () => {
                             <PostImage data={detailData?.slideshow} />
                         ) : (
                             <div className="post-avatar">
-                                <img src={detailData?.avatar} alt="#" />
+                                <img
+                                    src={detailData?.avatar}
+                                    alt="#"
+                                    onError={(e) => {
+                                        e.target.onerror = null;
+                                        e.target.src = images.noImage;
+                                    }}
+                                />
                             </div>
                         )}
                         

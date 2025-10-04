@@ -3,6 +3,7 @@ import './index.scss';
 import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
+import { images } from '@assets/index';
 
 export default function ContentCardHorizontal({
     data,
@@ -41,6 +42,10 @@ export default function ContentCardHorizontal({
                     className='content-card-image'
                     src={avatar}
                     alt={`${avatar} card-image`}
+                    onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = images.noImage;
+                    }}
                     style={{ maxHeight: componentConfig.imageSz.height }}
                     onClick={handleClickNews}
                 />

@@ -406,6 +406,7 @@ import doubleArrowUp from '@assets/icon/double-arrow-up.svg';
 import arrowUp from '@assets/icon/arrow-up.svg';
 import subtract from '@assets/icon/subtract.svg';
 import newArrowDown from '@assets/icon/arrow-down.svg';
+import likeHeart from '@assets/icon/likeHeart.svg';
 
 const icons = {
     NullData,
@@ -804,7 +805,8 @@ const icons = {
   closeCirclePrimary,
   checkedCirclePrimary,
   smileCircle,
-  errorImport
+  errorImport,
+  likeHeart
 };
 
 export default icons;
