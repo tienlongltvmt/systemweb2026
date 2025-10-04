@@ -163,7 +163,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
         },
     },
 ];
