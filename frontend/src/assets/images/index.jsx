@@ -32,6 +32,7 @@ import Rectangle from './Rectangle.png';
 import phone from './phone.png';
 
 import ct from './ct.png';
+import noImage from './noImage.png';
 
 const images = {
     avatarDefault,
@@ -66,6 +67,7 @@ const images = {
     congviec2,
     congviec3,
     Rectangle,
-    phone
+    phone,
+    noImage
 };
 export default images;

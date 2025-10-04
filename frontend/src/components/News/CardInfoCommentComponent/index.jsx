@@ -189,7 +189,7 @@ const CardInfoCommentComponent = (props) => {
                 <>
                     <div className='card-comment__main'>
                         <div className='favorite' onClick={() => handleFavoriteTimeline()}>
-                            <img src={isLike ? icons.notFavorite : icons.newIconHeart} alt='' />
+                            <img src={isLike ? icons.likeHeart : icons.newIconHeart} alt='' />
                             {localCountLiked}{' '}
                             {t('yeu_thich')}
                         </div>
