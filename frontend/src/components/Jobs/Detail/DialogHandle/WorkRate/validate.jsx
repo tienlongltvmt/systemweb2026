@@ -7,9 +7,6 @@ const validate = Yup.object().shape({
             .typeError('Nhập nội dung đánh giá')
             .required('Nhập nội dung đánh giá'),
     }),
-    comment_attitude: Yup.string()
-        .typeError('Nhập nội dung đánh giá')
-        .required('Nhập nội dung đánh giá'),
     // average_progress_rate: Yup.number()
     //     .typeError('Đánh giá tiến độ công việc')
     //     .integer()
@@ -32,8 +29,11 @@ const validate = Yup.object().shape({
 
     request_deparment: Yup.array()
         .of(Yup.string())
-        .min(1, 'Chọn phòng ban')
-        .required('Chọn phòng ban'),
+        .when('isDepartmentReview', {
+            is: true,
+            then: (schema) => schema.min(1, 'Chọn phòng ban').required('Chọn phòng ban'),
+            otherwise: (schema) => schema.notRequired(),
+        }),
 }); 
 
 export default validate;
