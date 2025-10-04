@@ -101,6 +101,7 @@ export default function FilterTargetList(props) {
                     </Box>
                     <Box>
                         <DatePickerHelper
+                            preventClear={true}
                             title='Năm'
                             control={control}
                             name='planningYear'
