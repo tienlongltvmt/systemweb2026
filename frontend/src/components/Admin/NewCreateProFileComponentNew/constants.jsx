@@ -40,7 +40,7 @@ export const mapKeyTab ={
     [mapKeyTab["ttbs"]]:'Thông tin bổ sung',
     [mapKeyTab["tv"]]:'Tác vụ',
     [mapKeyTab["noidungcongviec"]]:'Nội dung công việc',
-    [mapKeyTab["noidungdichvuhotro"]]:'Nội dung dịch vụ hỗ trợ',
+    [mapKeyTab["noidungdichvuhotro"]]:'Nội dung dịch vụ nội bộ',
     [mapKeyTab["danhgia"]]:'Đánh giá',
     [mapKeyTab["lichsuSLA"]]:'Lịch sử SLA',
     // [mapKeyTab["ndykcc"]]:'Nội dung ý kiến cuối cùng',

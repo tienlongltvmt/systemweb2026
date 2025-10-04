@@ -86,7 +86,7 @@ export const columsCategory = [
     {
         id: nameCategory.service,
         disablePadding: false,
-        label: 'Dịch vụ hỗ trợ',
+        label: 'Dịch vụ nội bộ',
         numeric: false,
         minWidth:150
     },

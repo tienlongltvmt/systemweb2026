@@ -84,7 +84,7 @@ const DetailSummaryRating = props => {
             },
             {
                 id: 8,
-                title: 'Dịch vụ hỗ trợ yêu thích',
+                title: 'Dịch vụ nội bộ yêu thích',
                 key: 'status',
                 minWidth: 250,
                 render: (row) => {
@@ -95,7 +95,7 @@ const DetailSummaryRating = props => {
             },
             {
                 id: 9,
-                title: 'Dịch vụ hỗ trợ không yêu thích',
+                title: 'Dịch vụ nội bộ không yêu thích',
                 key: 'status',
                 minWidth: 250,
                 render: (row) => {
