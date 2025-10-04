@@ -6,6 +6,7 @@ import './index.scss';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
 import icons from '@assets/icon';
 import VideoDetail from '@components/News/Videos/VideosDetail';
+import { images } from '@assets/index';
 
 SwiperCore.use([Pagination]);
 
@@ -52,7 +53,14 @@ const VideoCarousel = ({ data }) => {
                                         onClickDetailVideo(video);
                                     }}
                                 >
-                                    <img src={video.avatar} alt={video.id} />
+                                    <img
+                                        src={video.avatar}
+                                        alt={video.id}
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = images.noImage;
+                                        }}
+                                    />
                                     <img className='play-button' src={icons.newBtnPlayVideo} />
                                 </div>
                                 <h3 className='video-title' title={video.name} onClick={() => {
