@@ -2,17 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { Box, Grid, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
 import { DatePickerHelper } from '@helpers/';
-
 import { statusTarget } from '@constants/options';
-
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { getUnitListAction } from '@services/actions/targetList';
+import { getUnitListActionTarget } from '@services/actions/targetList';
+import _ from 'lodash';
 
 export default function FilterTargetList(props) {
     const { handleSearch, searchParams, setSearchParams } = props;
@@ -25,25 +23,24 @@ export default function FilterTargetList(props) {
         resolver: yupResolver({}),
     });
     const dispatch = useDispatch();
-
     const unitData = useSelector((state) => state?.targetList?.unitData);
 
     useEffect(() => {
         getDepartments();
     }, []);
 
-    const getDepartments = () => {
+    const getDepartments = (textSearch) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText,
+                    keyword: textSearch || '',
                 },
                 page: 1,
                 limit: 100,
             },
         };
-        dispatch(getUnitListAction(params));
+        dispatch(getUnitListActionTarget(params));
     };
 
     const onChangeUnit = (val) => {
@@ -66,6 +63,10 @@ export default function FilterTargetList(props) {
             searchText: val,
         });
     };
+
+    const onChangeSearchUnit = ({inputValue})=>{
+        getDepartments(inputValue);
+    }
 
     return (
         <Box className='filter-arrea'>
@@ -97,6 +98,7 @@ export default function FilterTargetList(props) {
                             dataOption={unitData}
                             labelMarginBottom={12}
                             handleChange={onChangeUnit}
+                            onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
                         />
                     </Box>
                     <Box>
