@@ -1,5 +1,6 @@
 import React from 'react';
 import { Typography } from '@material-ui/core';
+import './index.scss';
 
 export const getChildrenColumns = (renderMonthCell) => {
     const cols = [
@@ -11,7 +12,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography>{row?.objective_month_id?.code ?? ''}</Typography>
+                <Typography className='textEllips' title={row?.objective_month_id?.code}>{row?.objective_month_id?.code ?? ''}</Typography>
             ),
         },
         {
@@ -22,7 +23,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>
+                <Typography className='textEllips' title={row?.objective_month_id?.name} >
                     {row?.objective_month_id?.name ?? ''}
                 </Typography>
             ),
@@ -35,7 +36,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                <Typography className='textEllips' title={row?.kpi_id?.name} >
                     {row?.kpi_id?.name ?? ''}
                 </Typography>
             ),
@@ -48,7 +49,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>{row?.formula ?? ''}</Typography>
+                <Typography className='textEllips' title={row?.formula} >{row?.formula ?? ''}</Typography>
             ),
         },
         {
@@ -79,7 +80,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             key: 'target_amount',
             minWidth: 250,
             render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                <Typography className='textEllips' title={row?.assign_amount} >
                     {row?.assign_amount ?? ''}
                 </Typography>
             ),
@@ -91,7 +92,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             key: 'kpi_type',
             minWidth: 250,
             render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                <Typography className='textEllips' title={row?.kpi_type} >
                     {row?.kpi_type ?? ''}
                 </Typography>
             ),
@@ -102,7 +103,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             key: 'note',
             minWidth: 250,
             render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                <Typography className='textEllips' title={row?.note} >
                     {row?.note ?? ''}
                 </Typography>
             ),
