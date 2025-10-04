@@ -97,6 +97,7 @@ export default function FilterKpi(props) {
                 />
 
                 <DatePickerHelper
+                    preventClear={true}
                     title='Kỳ giao'
                     control={control}
                     name='planning'

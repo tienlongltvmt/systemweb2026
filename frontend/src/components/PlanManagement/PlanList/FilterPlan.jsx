@@ -95,6 +95,7 @@ export default function FilterPlan(props) {
                 />
 
                 <DatePickerHelper
+                    preventClear={true}
                     title='Kỳ khai báo'
                     control={control}
                     name='planning'

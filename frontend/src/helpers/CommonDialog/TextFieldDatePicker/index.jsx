@@ -55,6 +55,7 @@ function DatePickerHelper(props) {
         textFieldStyle,
         isShowIcon,
         styleTitle,
+        preventClear = false
     } = props;
     const { t } = useTranslation();
 
@@ -173,6 +174,24 @@ function DatePickerHelper(props) {
                     name={name}
                     control={control}
                     onOpenPickNewDate={false}
+                    render={(value, openCalendar) => (
+                        <input
+                        value={value}
+                        placeholder={placeholder}
+                        className={clsx(
+                            classes.rootInput,
+                            { [classes.inputStyle]: disabled },
+                            { [classes.rootInputError]: isError }
+                        )}
+                        readOnly={preventClear}
+                        onClick={openCalendar}
+                        onKeyDown={(e) => {
+                            if (preventClear && ['Backspace', 'Delete'].includes(e.key)) {
+                            e.preventDefault();
+                            }
+                        }}
+                        />
+                    )}
                     onChange={(date) => {
                         if (date?.isValid) {
                             setValueDate(date);
