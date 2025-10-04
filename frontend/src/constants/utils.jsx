@@ -35,7 +35,7 @@ export const typeTask = [
     },
     {
         value: 'service_desk',
-        label: 'Dịch vụ hỗ trợ'
+        label: 'Dịch vụ nội bộ'
     },
     {
         value: 'task',
@@ -48,7 +48,7 @@ export const typeTask = [
 ];
 
 // type = cms => màn hồ sơ
-// type = service_desk => Dịch vụ hỗ trợ
+// type = service_desk => Dịch vụ nội bộ
 // type = task,project thì ở màn hình Giao việc
 
 export const stateTask = ['Hoàn thành', 'Đang thực hiện', 'Thực hiện'];

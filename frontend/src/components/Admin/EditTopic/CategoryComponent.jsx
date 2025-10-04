@@ -78,7 +78,7 @@ export default function CategoryComponent(props) {
             },
             {
                 id: 5,
-                title: 'Dịch vụ hỗ trợ',
+                title: 'Dịch vụ nội bộ',
                 key: 'service_desk',
                 minWidth: 100,
                 render: (row) => {

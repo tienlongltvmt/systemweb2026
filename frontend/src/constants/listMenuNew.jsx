@@ -84,7 +84,7 @@ export const LIST_MENU_NEW = [
             {
                 key:'create-services',
                 pathName:PATH_ROUTE.createServices,
-                primary: 'Tạo mới dịch vụ hỗ trợ',
+                primary: 'Tạo mới dịch vụ nội bộ',
                 lastItem:true,
             },
            
@@ -142,7 +142,7 @@ export const LIST_MENU_NEW = [
     //         {
     //             key:'report-service',
     //             pathName:PATH_ROUTE.reportService,
-    //             primary: 'Dịch vụ hỗ trợ',
+    //             primary: 'Dịch vụ nội bộ',
     //             lastItem:true
     //         }
     //     ]

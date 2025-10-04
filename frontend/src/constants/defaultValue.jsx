@@ -65,7 +65,7 @@ export const addWorkOptions = [
         link: 'createBusiness',
     },
     {
-        text: 'Tạo mới dịch vụ hỗ trợ',
+        text: 'Tạo mới dịch vụ nội bộ',
         icon: icons.settingAdd,
         link: 'createServices',
     },
@@ -282,7 +282,7 @@ export const typeWork = [
         value: 'task',
     },
     {
-        label: 'Dịch vụ hỗ trợ',
+        label: 'Dịch vụ nội bộ',
         value: 'service_desk',
     },
     {

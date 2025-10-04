@@ -661,7 +661,7 @@ const NewServiceComponent = (props) => {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Tạo mới dịch vụ hỗ trợ', path: PATH_ROUTE.createServices },
+                { label: 'Tạo mới dịch vụ nội bộ', path: PATH_ROUTE.createServices },
             ])
         );
         return () => {
@@ -701,7 +701,7 @@ const NewServiceComponent = (props) => {
                                 style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}
                             >
                                 <Typography className={classes.heading} style={{width: 'auto'}}>
-                                    {t('Tạo mới dịch vụ hỗ trợ')}
+                                    {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
                                 <BoxHeader
                                     eleType='linkPopOver'
