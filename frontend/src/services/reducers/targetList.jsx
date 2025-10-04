@@ -31,7 +31,7 @@ const statusDefault = {
 const reducer = (state = initialState, action) => {
     switch (action.type) {
         // unit
-        case targetListTypes.FETCH_UNIT_LIST: {
+        case targetListTypes.FETCH_UNIT_LIST_TARGET: {
             return {
                 ...state,
                 status: statusDefault,
