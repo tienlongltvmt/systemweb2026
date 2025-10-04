@@ -21,6 +21,7 @@ class RequestRequest(models.Model):
 
     active_to_noti = fields.Boolean(string=_('Active & Notified'), default=False)
     po_code = fields.Char(string=_('Po Code'))
+    number_of_artifacts = fields.Integer(string='Số lượng', default=1)
 
     def _create_subrequests(self, created_wkf_ids=None):
         """
@@ -208,7 +209,8 @@ class RequestRequest(models.Model):
                 "request_type": clone_request.type or '',
                 "unit_code_id": clone_request.unit_code_id.id or '',
                 "unit_code_name": clone_request.unit_code_id.name or '',
-                "urgency_reason": clone_request.urgency_reason or ''
+                "urgency_reason": clone_request.urgency_reason or '',
+                "number_of_artifacts": clone_request.number_of_artifacts or 1
             }
 
             if clone_request.type != 'cms' or clone_request.type_id.undefined:
@@ -283,7 +285,8 @@ class RequestRequest(models.Model):
             'urgency_reason': api_vals.get('urgency_reason', ''),
             'pre_tax_value': api_vals.get('pre_tax_value', ''),
             'after_tax_value': api_vals.get('after_tax_value', ''),
-            'po_code': api_vals.get('po_code', '')
+            'po_code': api_vals.get('po_code', ''),
+            'number_of_artifacts': api_vals.get('number_of_artifacts', 1),
         }
         if api_vals.get('type', False) == 'cms' and api_vals.get('document_type_id', False):
             vals['document_type_id'] = api_vals.get('document_type_id', False)
@@ -2598,7 +2601,7 @@ class RequestRequest(models.Model):
 
     # tinh toan deadline khi user nhap lieu
     def get_request_deadline_date(self, category_id, type_id, attribute_value_ids, department_id,
-                                  default_urgency, date_created=None):
+                                  default_urgency, date_created=None, number_of_artifacts=1):
         """
 
         @param category_id:
@@ -2624,7 +2627,7 @@ class RequestRequest(models.Model):
         if sla_tag:
             diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
             from_date = date_created + timedelta(hours=diff_hour)
-            deadline_date = (sla_tag._get_deadline_date(from_date) - timedelta(hours=diff_hour)).strftime('%Y-%m-%d %H:%M:%S')
+            deadline_date = (sla_tag._get_deadline_date(from_date, number_of_artifacts=number_of_artifacts) - timedelta(hours=diff_hour)).strftime('%Y-%m-%d %H:%M:%S')
         else:
             deadline_date = False
 

@@ -6,5 +6,10 @@
             <field name="name">Năng lực chuyên môn: Quyền xem dữ liệu</field>
             <field name="code">EXPERIENCE_JOB_USER</field>
         </record>
+        <record id="res_permissions_request_artifact_counter_unit_user"
+                model="res.permissions">
+            <field name="name">Đơn vị tính: Quyền xem dữ liệu</field>
+            <field name="code">REQUEST_ARTIFACT_COUNTER_UNIT_USER</field>
+        </record>
     </data>
 </odoo>
