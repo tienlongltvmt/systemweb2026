@@ -629,6 +629,17 @@ class KpiPlanMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        if len(self.request_ids) > 0:
+            raise ValidationError('Kế hoạch đã được trình!')
+        # tất cả các mục tiêu của tháng phải gán ít nhất 1 công việc
+        for objective_month_item in self.kpi_objective_month_main_id.item_ids:
+            request_count = 0
+            for plan_item in objective_month_item.plan_item_ids:
+                if plan_item.plan_id == self and plan_item.request_id:
+                    request_count += 1
+                    break
+            if request_count == 0:
+                raise ValidationError(f'Chưa gán công việc cho mục tiêu {objective_month_item.month_objective_code}!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
         year = self.kpi_objective_month_main_id.kpi_objective_year_main_id.year

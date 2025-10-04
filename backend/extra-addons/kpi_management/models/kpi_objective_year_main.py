@@ -716,6 +716,14 @@ class KpiObjectiveYearMain(models.Model):
     def create_request(self):
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        if len(self.request_ids) > 0:
+            raise ValidationError('Mục tiêu đã được trình!')
+        # tất cả 12 tháng, mỗi tháng phải có ít nhất 1 mục tiêu
+        if len(self.objective_month_ids.mapped('month')) != 12:
+            raise ValidationError('Chưa tạo đủ mục tiêu cho 12 tháng!')
+        for objective_month in self.objective_month_ids:
+            if len(objective_month.item_ids) == 0:
+                raise ValidationError(f'Chưa có mục tiêu cho tháng {objective_month.month}!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.department_id
         year = self.year
