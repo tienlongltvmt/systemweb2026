@@ -66,12 +66,8 @@ function SelectFieldSearch(props) {
         }, [menuListRef]);
         return (
             <>
-                <div
-                    className={classes.divLoadMore}
-                    style={{ visibility: isLoadMore ? 'visibity' : 'hidden' }}
-                >
+                <div className={classes.divLoadMore} style={{ visibility: isLoadMore ? 'visibity' : 'hidden' }}>
                     <CircularProgress />
-                    {/* <Typography style={{textAlign: "center"}}>Đang tải thêm dữ liệu xin vui lòng đợi </Typography> */}
                 </div>
                 <div ref={menuListRef}>
                     <components.MenuList {...props} className={name}>
@@ -95,6 +91,54 @@ function SelectFieldSearch(props) {
         }, [props.isSelected]);
 
         return <components.Option {...props} innerRef={ref} />;
+    };
+
+    const SingleValueWithTitle = (props) => {
+        const label = props?.data?.label;
+        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        const desc = props?.data?.description ? t(props.data.description) : '';
+        const title = desc ? `${display} - ${desc}` : display;
+        return (
+            <components.SingleValue {...props} title={title}>
+                {props.children}
+            </components.SingleValue>
+        );
+    };
+
+    const MultiValueLabelWithTitle = (props) => {
+        const label = props?.data?.label;
+        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        const desc = props?.data?.description ? t(props.data.description) : '';
+        const title = desc ? `${display} - ${desc}` : display;
+        return (
+            <components.MultiValueLabel {...props} title={title}>
+                {props.children}
+            </components.MultiValueLabel>
+        );
+    };
+
+    const ControlWithTitle = (props) => {
+        try {
+            const values = props.getValue ? props.getValue() : [];
+            const title = Array.isArray(values)
+                ? values
+                      .map((v) => {
+                          const label = v?.label;
+                          const newLabel = typeof label === 'string' ? label?.split('==') : [];
+                          const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+                          const desc = v?.description ? t(v.description) : '';
+                          return desc ? `${display} - ${desc}` : display;
+                      })
+                      .filter(Boolean)
+                      .join(', ')
+                : '';
+            const innerProps = { ...(props.innerProps || {}), title };
+            return <components.Control {...props} innerProps={innerProps} />;
+        } catch (e) {
+            return <components.Control {...props} />;
+        }
     };
 
     const formatOptionLabel = ({ description, label, isDisabled, text }) => {
@@ -266,7 +310,13 @@ function SelectFieldSearch(props) {
                     }
                     maxMenuHeight={220}
                     menuPosition={menuPosition ? menuPosition : false}
-                    components={{ MenuList: SelectMenuButton, Option }}
+                    components={{
+                        MenuList: SelectMenuButton,
+                        Option,
+                        Control: ControlWithTitle,
+                        SingleValue: SingleValueWithTitle,
+                        MultiValueLabel: MultiValueLabelWithTitle,
+                    }}
                     hideSelectedOptions={false}
                     // defaultMenuIsOpen={true}
                     // focus error

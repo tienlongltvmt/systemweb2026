@@ -112,11 +112,11 @@ function WorkRateHelper(props) {
   //     setDepartment(dataSet);
   //   }
   // }, [dataDetailRate]);
-
   useEffect(() => {
     handleSetProgessRating();
     // sync field into RHF for validation visibility
     setValue('request_deparment', department || []);
+    setValue('isDepartmentReview', typeDialog === 'department_reviews');
   }, [dataDetailRate, department, typeDialog]);
 
   const handleFillText = (comment, fieldName) => {
