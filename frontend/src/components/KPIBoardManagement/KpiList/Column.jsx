@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink) => [
     {
         id: 1,
         title: '',
@@ -126,7 +126,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
+            return <Box style={{ color: '#005FAF' }} onClick={() => handleClickLink(row)}>{row?.request_id?.name || ''}</Box>;
         },
     },
 

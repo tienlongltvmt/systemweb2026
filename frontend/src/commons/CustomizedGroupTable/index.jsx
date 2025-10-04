@@ -73,6 +73,8 @@ const CustomizedGroupTable = (props) => {
     const contentPage = useContext(PageContentContext);
     const heightTabel = height || contentPage?.height;
 
+
+
     // Inherit header checkbox props by default if body-specific ones are not provided
     const effectiveCheckboxWidth = (props.checkboxCellWidth || props.checkboxHeaderWidth || '80px');
     const effectiveCheckboxAlign = (props.checkboxCellAlign || props.checkboxHeaderAlign || '');
@@ -145,6 +147,15 @@ const CustomizedGroupTable = (props) => {
             }
         };
     }, [columnRefs]);
+
+    const rowRef = useRef(null);
+    const [rowHeight, setRowHeight] = useState(0);
+
+    useEffect(() => {
+    if (rowRef.current) {
+      setRowHeight(rowRef.current.offsetHeight);
+    }
+  }, [rowRef.current]);
 
 
     const adjustWidthColumn = (index, refs, width) => {
@@ -407,9 +418,10 @@ const CustomizedGroupTable = (props) => {
                                             </TableRow>
                                             {isChildren && isOpen ? (
                                                 // Header của children
-                                                <TableRow className={clsx(classes.tableRowChild)}>
+                                                <TableRow className={clsx(classes.tableRowChild)} >
                                                     <TableCell colSpan={fullColSpan} style={{ padding: 0 }}>
-                                                        <div style={{ overflowX: 'auto' }}>
+                                                        {/* + 44px vì nó là độ cao của sub-header */}
+                                                        <div style={{ overflowX: 'auto', overflowY: 'auto',  maxHeight: 5 * rowHeight + 44  }}>
                                                             <Table size="small" sx={{ minWidth: Math.max(totalChildrenMinWidth, 750) }}>
                                                                 <TableHead>
                                                                     <TableRow style={{ background: '#F2F6FA' }}>
@@ -448,7 +460,7 @@ const CustomizedGroupTable = (props) => {
                                                                 </TableHead>
                                                                 <TableBody>
                                                                     {children.map((child, idxChild) => (
-                                                                        <TableRow key={child.id || idxChild}>
+                                                                        <TableRow key={child.id || idxChild} ref={rowRef} >
                                                                             {childrenColumns.map((i) => {
                                                                                 const { key, type, align, hasAction, isClickRow = true } = i;
                                                                                 return (
@@ -489,7 +501,7 @@ const CustomizedGroupTable = (props) => {
                                                                                                     WebkitLineClamp: 3,
                                                                                                     WebkitBoxOrient: 'vertical',        
                                                                                                 }}
-                                                                                                title="11111"
+                                                                                                title={handleShowData(child[key], type)}
                                                                                             >
                                                                                                 {handleShowData(child[key], type)}
                                                                                             </Typography>
