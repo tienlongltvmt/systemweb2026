@@ -186,6 +186,7 @@ const InviteRatingDialogComponent = (props) => {
                 variant: 'contained',
                 onClick: handleInviteRating,
                 width: '180px',
+                disabled: selectUser.length <= 0 ? true : false,
             }}
             secondaryButton={{
                 text: 'Hủy',
