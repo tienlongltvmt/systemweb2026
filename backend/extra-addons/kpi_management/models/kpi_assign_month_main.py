@@ -168,12 +168,7 @@ class KPIAssignMonthMain(models.Model):
         assign_vals['item_ids'] = items_vals
         new_assign = self.create(assign_vals)
         return {
-            'record': {
-                'id': new_assign.id,
-                'assign_target': new_assign.assign_target,
-                'kpi_plan_id': new_assign.kpi_plan_id.id,
-                'version': new_assign.version or '',
-            }
+            'record': new_assign.get_detail()
         }
 
     # danh sách danh mục KPI nhóm theo Mục tiêu tháng (lấy từ kế hoạch tháng)

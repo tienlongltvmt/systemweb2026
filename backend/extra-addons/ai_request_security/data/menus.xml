@@ -126,9 +126,9 @@
                eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_attribute')),
                (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
     </record>
-    <!--    Quản lý công việc và hiệu suất -  Dữ liệu giao dịch-->
+    <!--    Quản lý công việc và hiệu suất -  Thiết lập quy trình-->
     <record id="systemz_menu_request_transaction_data" model="access.menu">
-        <field name="name">Dữ liệu giao dịch</field>
+        <field name="name">Thiết lập quy trình</field>
         <field name="url">REQUEST_TRANSACTION_DATA</field>
         <field name="application_id" ref="systemz_application_request"/>
         <field name="group_ids"
@@ -231,7 +231,7 @@
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
     <record id="systemz_menu_request_new_cms" model="access.menu">
-        <field name="name">Trình hồ sơ</field>
+        <field name="name">Tạo trình hồ sơ</field>
         <field name="url">REQUEST_NEW_CMS</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
@@ -244,7 +244,7 @@
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
     <record id="systemz_menu_request_new_task" model="access.menu">
-        <field name="name">Giao việc</field>
+        <field name="name">Tạo giao việc</field>
         <field name="url">REQUEST_NEW_TASK</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
@@ -257,7 +257,7 @@
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
     <record id="systemz_menu_request_service" model="access.menu">
-        <field name="name">Dịch vụ hỗ trợ</field>
+        <field name="name">Tạo dịch vụ nội bộ</field>
         <field name="url">REQUEST_NEW_SERVICE</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
