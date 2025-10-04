@@ -1,6 +1,7 @@
 import React from 'react';
 import { Typography, Box } from '@material-ui/core';
 import { TruncateText } from '@helpers';
+import './index.scss';
 import './truncate-text.css';
 
 // Factory to build children columns. Pass a renderMonthCell function from caller
@@ -14,7 +15,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography>{row?.department_id ? row?.department_id : ''}</Typography>
+                <Typography className='textEllips' title={row?.department_id} >{row?.department_id ? row?.department_id : ''}</Typography>
             ),
         },
         {
@@ -25,7 +26,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>
+                <Typography className='textEllips' title={row?.parent_type_id?.code} style={{ color: '#005FAF' }}>
                     {row?.parent_type_id?.code ?? ''}
                 </Typography>
             ),
@@ -38,7 +39,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>
+                <Typography className='textEllips' title={row?.parent_type_id?.name} style={{ color: '#005FAF' }}>
                     {row?.parent_type_id?.name ?? ''}
                 </Typography>
             ),
@@ -51,7 +52,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>{row?.type_id?.code ?? ''}</Typography>
+                <Typography className='textEllips' title={row?.type_id?.code} style={{ color: '#005FAF' }}>{row?.type_id?.code ?? ''}</Typography>
             ),
         },
         {
@@ -62,7 +63,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#005FAF' }}>{row?.type_id?.name ?? ''}</Typography>
+                <Typography className='textEllips' title={row?.type_id?.name} style={{ color: '#005FAF' }}>{row?.type_id?.name ?? ''}</Typography>
             ),
         },
         {
@@ -78,6 +79,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
                     <Typography
                         style={{ color: '#005FAF' }}
                         onClick={() => handleClickRow(row?.id)}
+                        className='textEllips' title={row?.year_objective_code}
                     >
                         {row?.year_objective_code ? row?.year_objective_code : ''}
                     </Typography>
@@ -91,17 +93,7 @@ export const getChildrenColumns = (renderMonthCell, handleClickRow) => {
             minWidth: 332,
             render: (row) => {
                 return (
-                    <Box 
-                        className="truncate-text-wrapper"
-                    >
-                        <TruncateText 
-                            text={row?.year_objective_name}
-                            maxLength={120}
-                            suffix="..."
-                            showTooltip={true}
-                            tooltipMaxWidth="400px"
-                        />
-                    </Box>
+                    <Typography className='textEllips' title={row?.year_objective_name} style={{ color: '#151515' }}>{row?.year_objective_name ?? ''}</Typography>
                 )
             },
         },
