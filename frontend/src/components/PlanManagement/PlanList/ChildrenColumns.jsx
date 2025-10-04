@@ -102,11 +102,29 @@ export const getChildrenColumns = (renderMonthCell) => {
             title: 'Tiêu chí kết quả',
             key: 'kpi_criteria_id',
             minWidth: 250,
-            render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.kpi_criteria_id?.name ?? ''}
-                </Typography>
-            ),
+            render: (row) => {
+                const concatKpiNames = () => {
+                    if (!Array.isArray(row?.kpi_criteria_id)) return '';
+                    const names = row.kpi_criteria_id
+                        .map((item) => item?.name)
+                        .filter(Boolean);
+                    return names.join('; ');
+                };
+
+                return (
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            whiteSpace: 'break-spaces',
+                            maxWidth: 250,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis'
+                        }}
+                    >
+                        {concatKpiNames() || ''}
+                    </Typography>
+                );
+            },
         },
     ];
     return cols.map((c) => ({ ...c, maxWidth: c.minWidth }));
