@@ -539,15 +539,8 @@ class KPIAssignMonthMain(models.Model):
         domain = []
         if keyword:
             domain.extend(
-                ['|', '|',
-                 ('item_ids.kpi_id',
-                  'ilike',
-                  keyword.strip()),
-                 ('item_ids.kpi_id.formula', 'ilike',
-                  keyword.strip()),
-                 ('item_ids.objective_month_item_id.month_objective_name',
-                  'ilike',
-                  keyword.strip())])
+                ['|', ('version', 'ilike', keyword.strip()),
+                 ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend(
                 [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
