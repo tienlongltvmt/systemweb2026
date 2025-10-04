@@ -61,11 +61,11 @@ export default function CreateAssignConfig() {
             titleBreadcrumb = 'Khai báo';
             break;
         case 'edit':
-            title = 'Chỉnh sửa bảng giao KPI';
+            title = `Chi tiết bảng giao KPI tháng ${month}, ${year}`;
             titleBreadcrumb = 'Chỉnh sửa';
             break;
         case 'version':
-            title = 'Chi tiết bảng giao KPI';
+            title = `Chi tiết bảng giao KPI tháng ${month}, ${year}`;
             titleBreadcrumb = 'Chi tiết';
             break;
         case 'copy':
