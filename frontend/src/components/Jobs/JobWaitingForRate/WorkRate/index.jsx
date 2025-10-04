@@ -601,6 +601,7 @@ function WorkRateHelper (props) {
                                 textDefault={textComment}
                                 handleOnChange={handleOnChange}
                                 isNoLabel
+                                maxLength={1000}
                             />
                             <Box className={classes.boxMargin} style={{
                                 margin: '8px 0'
