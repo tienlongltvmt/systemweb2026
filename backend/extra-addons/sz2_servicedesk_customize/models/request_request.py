@@ -1032,7 +1032,8 @@ class RequestRequest(models.Model):
             'type': self.type,
             'reason_id': self.reason_id.id,
             'request_password': self.request_password,
-            'urgency_reason': self.urgency_reason
+            'urgency_reason': self.urgency_reason,
+            'number_of_artifacts': self.number_of_artifacts
         }
         if self.env.context.get('_create_subrequest_for_undefined_type_request', False):
             default_stage = self.env['request.stage'].search([('default_for_non_wkf', '=', True)], limit=1)
@@ -1355,8 +1356,8 @@ class RequestRequest(models.Model):
                     # function so we need to handle here
                     resource_calendar = sla_tag.sla_calendar_id or self.env.user.company_id.resource_calendar_id
                     if sla_tag:
-                        date_deadline = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, number_of_artifacts=self.number_of_artifacts)
-                        date_warning = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, type='warn', number_of_artifacts=self.number_of_artifacts)
+                        date_deadline = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, number_of_artifacts=r.number_of_artifacts)
+                        date_warning = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, type='warn', number_of_artifacts=r.number_of_artifacts)
                         # sla = sla_tag.limit_time * 60
                     else:
                         # We need to add diff_hour_time to sync with block if
