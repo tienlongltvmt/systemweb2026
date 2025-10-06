@@ -2623,8 +2623,23 @@ class RequestRequest(models.Model):
         department = self.env['hr.department'].search([('id', '=', department_id)])
 
         sla_tag = self.env['request.sla.rule'].get_rule(request_type, request_category, department, attribute_values, default_urgency)[1]
-
+        performance_standard = 0
+        counter_unit = {
+            'id': 0,
+            'name': '',
+            'code': '',
+        }
         if sla_tag:
+            if sla_tag.tag_line_id:
+                rule = self.env['generic.assign.policy.rule'].search(
+                    [('sla_tag_id', '=', sla_tag.tag_line_id.id)], limit=1)
+                if rule:
+                    performance_standard = rule.performance_standard
+                    counter_unit = {
+                        'id': rule.counter_unit_id.id or 0,
+                        'name': rule.counter_unit_id.name or '',
+                        'code': rule.counter_unit_id.code or '',
+                    }
             diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
             from_date = date_created + timedelta(hours=diff_hour)
             deadline_date = (sla_tag._get_deadline_date(from_date, number_of_artifacts=number_of_artifacts) - timedelta(hours=diff_hour)).strftime('%Y-%m-%d %H:%M:%S')
@@ -2635,6 +2650,8 @@ class RequestRequest(models.Model):
             'RESULT': _('SUCCESS'),
             'MESSAGE': _('Got Planned Date & Deadline'),
             'deadline_date': deadline_date,
+            'performance_standard': performance_standard,
+            'counter_unit': counter_unit,
             'bas_from_date': date_created.strftime('%Y-%m-%d %H:%M:%S')
         }
 

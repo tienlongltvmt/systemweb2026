@@ -247,6 +247,9 @@ class RequestRequest(models.Model):
     pre_tax_value = fields.Char(string="Giá trị trước thuế")
     after_tax_value = fields.Char(string="Giá trị sau thuế")
     request_password = fields.Char(string="Request Password")
+    performance_standard = fields.Float(string=_('Định mức hiệu suất'))
+    counter_unit_id = fields.Many2one(
+        comodel_name='request.artifact.counter.unit', string=_('Đơn vị tính'))
 
     def get_request_encrypted_password(self, password):
         ctx = DEFAULT_CRYPT_CONTEXT
@@ -1379,6 +1382,12 @@ class RequestRequest(models.Model):
                         }
                         if not r.deadline_date or not r._context.get('update_from_create', False):
                             val['deadline_date'] = date_deadline - diff_hour_time
+                        if sla_tag and sla_tag.tag_line_id:
+                            rule = self.env['generic.assign.policy.rule'].search([('sla_tag_id', '=', sla_tag.tag_line_id.id)], limit=1)
+                            if rule:
+                                val['performance_standard'] = rule.performance_standard
+                                if rule.counter_unit_id:
+                                    val['counter_unit_id'] = rule.counter_unit_id.id
                         r.write(val)
                     else:
                         r.write({
