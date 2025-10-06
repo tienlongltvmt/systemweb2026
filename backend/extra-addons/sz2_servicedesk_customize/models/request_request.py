@@ -247,6 +247,9 @@ class RequestRequest(models.Model):
     pre_tax_value = fields.Char(string="Giá trị trước thuế")
     after_tax_value = fields.Char(string="Giá trị sau thuế")
     request_password = fields.Char(string="Request Password")
+    performance_standard = fields.Float(string=_('Định mức hiệu suất'))
+    counter_unit_id = fields.Many2one(
+        comodel_name='request.artifact.counter.unit', string=_('Đơn vị tính'))
 
     def get_request_encrypted_password(self, password):
         ctx = DEFAULT_CRYPT_CONTEXT
@@ -1032,7 +1035,8 @@ class RequestRequest(models.Model):
             'type': self.type,
             'reason_id': self.reason_id.id,
             'request_password': self.request_password,
-            'urgency_reason': self.urgency_reason
+            'urgency_reason': self.urgency_reason,
+            'number_of_artifacts': self.number_of_artifacts
         }
         if self.env.context.get('_create_subrequest_for_undefined_type_request', False):
             default_stage = self.env['request.stage'].search([('default_for_non_wkf', '=', True)], limit=1)
@@ -1355,8 +1359,8 @@ class RequestRequest(models.Model):
                     # function so we need to handle here
                     resource_calendar = sla_tag.sla_calendar_id or self.env.user.company_id.resource_calendar_id
                     if sla_tag:
-                        date_deadline = sla_tag._get_deadline_date(bas_from_date + diff_hour_time)
-                        date_warning = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, type='warn')
+                        date_deadline = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, number_of_artifacts=r.number_of_artifacts)
+                        date_warning = sla_tag._get_deadline_date(bas_from_date + diff_hour_time, type='warn', number_of_artifacts=r.number_of_artifacts)
                         # sla = sla_tag.limit_time * 60
                     else:
                         # We need to add diff_hour_time to sync with block if
@@ -1378,6 +1382,12 @@ class RequestRequest(models.Model):
                         }
                         if not r.deadline_date or not r._context.get('update_from_create', False):
                             val['deadline_date'] = date_deadline - diff_hour_time
+                        if sla_tag and sla_tag.tag_line_id:
+                            rule = self.env['generic.assign.policy.rule'].search([('sla_tag_id', '=', sla_tag.tag_line_id.id)], limit=1)
+                            if rule:
+                                val['performance_standard'] = rule.performance_standard
+                                if rule.counter_unit_id:
+                                    val['counter_unit_id'] = rule.counter_unit_id.id
                         r.write(val)
                     else:
                         r.write({
@@ -1739,7 +1749,7 @@ class RequestRequest(models.Model):
                     if tag_line_ids:
                         tag_line_id = tag_line_ids[0]
                         time_limit = (timedelta(hours=get_hour_minute(tag_line_id.limit_time)[0], minutes=get_hour_minute(tag_line_id.limit_time)[1]) - timedelta(seconds=parent_request_id.bas_worked_time)).total_seconds()
-                        deadline_date = tag_line_id._get_deadline_date(today, 'cus', time_limit)
+                        deadline_date = tag_line_id._get_deadline_date(today, 'cus', time_limit, number_of_artifacts = parent_request_id.number_of_artifacts)
                         # warn_date = tag_line_id._get_deadline_date(today, type='warn')
                 if not child_request_ids:
                     if not tag_ids:
@@ -1779,7 +1789,7 @@ class RequestRequest(models.Model):
                             list_deadline = list()
                             for i in list_line:
                                 time_limit = (timedelta(hours=get_hour_minute(i.limit_time)[0], minutes=get_hour_minute(i.limit_time)[1]) - timedelta(seconds=parent_request_id.bas_worked_time)).total_seconds()
-                                deadline_date = i._get_deadline_date(start_date, 'cus', time_limit)
+                                deadline_date = i._get_deadline_date(start_date, 'cus', time_limit, number_of_artifacts = parent_request_id.number_of_artifacts)
                                 if deadline_date:
                                     list_deadline.append(deadline_date)
                             if list_deadline:
@@ -1824,7 +1834,7 @@ class RequestRequest(models.Model):
                         for i in list_line:
                             data_idx = data_idx + 1
                             time_limit = (timedelta(hours=get_hour_minute(i.limit_time)[0], minutes=get_hour_minute(i.limit_time)[1]) - timedelta(seconds=parent_request_id.bas_worked_time)).total_seconds()
-                            deadline_date = i._get_deadline_date(start_date, 'cus', time_limit)
+                            deadline_date = i._get_deadline_date(start_date, 'cus', time_limit, number_of_artifacts=parent_request_id.number_of_artifacts)
                             if deadline_date:
                                 data[data_idx].deadline_date = deadline_date - timedelta(hours=diff_hour)
                                 list_deadline.append(deadline_date)

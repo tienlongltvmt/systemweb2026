@@ -43,6 +43,7 @@
         'views/sla_rule_tag_line.xml',
         'views/menuitem.xml',
         'views/experience_job.xml',
+        'views/request_artifact_counter_unit.xml',
         'data/ir_cron_generic_assign_policy_rule_cron_job.xml'
     ],
 

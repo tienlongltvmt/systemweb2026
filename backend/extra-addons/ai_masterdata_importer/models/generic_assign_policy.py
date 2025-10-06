@@ -34,7 +34,7 @@ class GenericAssignPolicyRule(models.Model):
 
     def create_assignment_rule(self, values=None):
         if not 'type_id' in values:
-            raise MissingError('Chọn chủ đề')
+            raise MissingError('Chọn CNNV')
         if not 'category_id' in values:
             raise MissingError('Chọn loại công việc')
         if not 'department_id' in values:
@@ -60,7 +60,7 @@ class GenericAssignPolicyRule(models.Model):
                 raise MissingError(f" Không tìm thấy loại công việc với ID {values['category_id']} trong hệ thống!")
         assignment_rule_code = self.env['assignment.rule.code'].search([('id', '=', values['assignment_code_id'])])
         if not request_type:
-            raise MissingError(f"Không tìm thấy chủ đề với ID {values['type_id']} trong hệ thống!")
+            raise MissingError(f"Không tìm thấy CNNV với ID {values['type_id']} trong hệ thống!")
         if not hr_department:
             raise MissingError(f" Không tìm thấy phòng ban với ID {values['department_id']} trong hệ thống!")
         if not assignment_rule_code:
@@ -86,6 +86,8 @@ class GenericAssignPolicyRule(models.Model):
             'department_id': values['department_id'],
             'sla_normal': values['sla_normal'],
             'sla_emergency': values['sla_emergency'],
+            'performance_standard': values['performance_standard'],
+            'counter_unit_id': values['counter_unit_id'],
             'attribute_value_ids': attr_values if attr_values else False,
             'admin': values['admin']
         })
@@ -129,7 +131,7 @@ class GenericAssignPolicyRule(models.Model):
                 conflict_info.append("Mã: {}".format(check.name))
 
                 if check.policy_id.type_id:
-                    conflict_info.append("Chủ đề: {}".format(check.policy_id.type_id.name))
+                    conflict_info.append("CNNV: {}".format(check.policy_id.type_id.name))
 
                 if check.categ_ids:
                     categ_names = [categ.name for categ in check.categ_ids]
@@ -194,7 +196,7 @@ class GenericAssignPolicy(models.Model):
         return bool(existed_admin_rule)
 
     def _prepare_assign_policy_rule_vals(self, request_categ_obj, attributes, assignment_code_obj, department_obj, n, a,
-                                         admin, active):
+                                         admin, active, counter_unit_id=False, performance_standard=0):
         """
         Prepare assignment rule line values
         """
@@ -210,6 +212,8 @@ class GenericAssignPolicy(models.Model):
             'sla_emergency': a,
             'admin': admin,
             'active': active,
+            'counter_unit_id': counter_unit_id,
+            'performance_standard': performance_standard,
         }
 
     def _prepare_assign_policy_vals(self, request_type):
@@ -254,6 +258,7 @@ class GenericAssignPolicy(models.Model):
         request_type_model = self.env['request.type']  # chu de
         request_categ_model = self.env['request.category']  # loai cong viec
         department_model = self.env['hr.department']  # phong ban
+        counter_unit_model = self.env['request.artifact.counter.unit']  # mã đơn vị tính
 
         attribute_rage = []
         create_dict = {}
@@ -278,19 +283,19 @@ class GenericAssignPolicy(models.Model):
             # Check request type - Chu de
             request_type_code = sheet.cell_value(row, 1)
             if not request_type_code:
-                error_msg.append(_(f'Dòng {row + 1}: Mã chủ đề bị trống!'))
-                common.import_error(error_content, row, _("Mã chủ đề bị trống!"))
+                error_msg.append(_(f'Dòng {row + 1}: Mã CNNV bị trống!'))
+                common.import_error(error_content, row, _("Mã CNNV bị trống!"))
                 continue
             request_type_obj = request_type_model.search(
                 [('code', '=', request_type_code), '|', ('active', '=', False), ('active', '=', True)], limit=1)
             if not request_type_obj:
-                error_msg.append(_(f'Dòng {row + 1}: Không tìm thấy chủ đề mã {request_type_code}!'))
-                common.import_error(error_content, row, _(f"Không tìm thấy chủ đề mã {request_type_code}!"))
+                error_msg.append(_(f'Dòng {row + 1}: Không tìm thấy CNNV mã {request_type_code}!'))
+                common.import_error(error_content, row, _(f"Không tìm thấy CNNV mã {request_type_code}!"))
                 continue
             else:
                 if not request_type_obj.active:
-                    error_msg.append(_(f'Dòng {row + 1}: Chủ đề {request_type_code} đã hết hiệu lực!'))
-                    common.import_error(error_content, row, _(f"Chủ đề {request_type_code} đã hết hiệu lực!"))
+                    error_msg.append(_(f'Dòng {row + 1}: CNNV {request_type_code} đã hết hiệu lực!'))
+                    common.import_error(error_content, row, _(f"CNNV {request_type_code} đã hết hiệu lực!"))
                     continue
             info_row += str(request_type_code) + str('/')
 
@@ -313,9 +318,9 @@ class GenericAssignPolicy(models.Model):
             if request_type_obj and request_categ_obj:
                 if request_categ_obj[0].id not in request_type_obj[0].categ_ids.ids:
                     error_msg.append(
-                        _(f'Dòng {row + 1}: Chủ đề mã {request_type_code} không chứa loại công việc mã {request_categ_code}!'))
+                        _(f'Dòng {row + 1}: CNNV mã {request_type_code} không chứa loại công việc mã {request_categ_code}!'))
                     common.import_error(error_content, row,
-                                        _(f"Chủ đề mã {request_type_code} không chứa loại công việc mã {request_categ_code}!"))
+                                        _(f"CNNV mã {request_type_code} không chứa loại công việc mã {request_categ_code}!"))
                     continue
 
             # Check attribute - Kiem tra thuoc tinh, gia tri thuoc tinh
@@ -343,9 +348,9 @@ class GenericAssignPolicy(models.Model):
                             else:
                                 if attr_code:
                                     error_msg.append(
-                                        _(f'Dòng {row + 1}: Thuộc tính {attr_code} không thuộc chủ đề {request_type_obj.code}!'))
+                                        _(f'Dòng {row + 1}: Thuộc tính {attr_code} không thuộc CNNV {request_type_obj.code}!'))
                                     common.import_error(error_content, row,
-                                                        _(f"Thuộc tính [{attr_code}] không thuộc chủ đề {request_type_obj.code}!"))
+                                                        _(f"Thuộc tính [{attr_code}] không thuộc CNNV {request_type_obj.code}!"))
                                     break
                                 else:
                                     if not attr_code:
@@ -392,20 +397,27 @@ class GenericAssignPolicy(models.Model):
 
             # Check SLA - SLA khan & SLA thuong
             n_sla = sheet.cell_value(row, 8 + len(attribute_rage))
-            e_sla = sheet.cell_value(row, 9 + len(attribute_rage))
+            performance_standard = sheet.cell_value(row, 9 + len(attribute_rage))
+            if not isinstance(performance_standard, (int, float)):
+                error_msg.append(
+                    _(f'Dòng {row + 1}: Giá trị Định mức hiệu suất không hợp lệ!'))
+                common.import_error(error_content, row,
+                                    _('Giá trị Định mức hiệu suất không hợp lệ!'))
+                continue
+            e_sla = 0.1
 
             if not n_sla and n_sla != 0:
-                error_msg.append(_(f'Dòng {row + 1}: SLA thường bị trống!'))
-                common.import_error(error_content, row, _('SLA thường bị trống!'))
+                error_msg.append(_(f'Dòng {row + 1}: Định mức thời hạn bị trống!'))
+                common.import_error(error_content, row, _('Định mức thời hạn bị trống!'))
                 continue
             else:
                 if not isinstance(n_sla, (int, float)):
-                    error_msg.append(_(f'Dòng {row + 1}: Giá trị SLA thường không hợp lệ!'))
-                    common.import_error(error_content, row, _('Giá trị SLA thường không hợp lệ!'))
+                    error_msg.append(_(f'Dòng {row + 1}: Giá trị Định mức thời hạn không hợp lệ!'))
+                    common.import_error(error_content, row, _('Giá trị Định mức thời hạn không hợp lệ!'))
                     continue
                 if n_sla < 0:
-                    error_msg.append(_(f'Dòng {row + 1}: SLA thường phải lớn hơn hoặc bằng 0!'))
-                    common.import_error(error_content, row, _('SLA thường phải lớn hơn hoặc bằng 0!'))
+                    error_msg.append(_(f'Dòng {row + 1}: Định mức thời hạn phải lớn hơn hoặc bằng 0!'))
+                    common.import_error(error_content, row, _('Định mức thời hạn phải lớn hơn hoặc bằng 0!'))
                     continue
 
             if not e_sla and e_sla != 0:
@@ -423,8 +435,8 @@ class GenericAssignPolicy(models.Model):
                     continue
 
             if n_sla < e_sla:
-                error_msg.append(_(f'Dòng {row + 1}: SLA thường phải lớn hơn SLA khẩn!'))
-                common.import_error(error_content, row, _('SLA thường phải lớn hơn SLA khẩn!'))
+                error_msg.append(_(f'Dòng {row + 1}: Định mức thời hạn phải lớn hơn SLA khẩn!'))
+                common.import_error(error_content, row, _('Định mức thời hạn phải lớn hơn SLA khẩn!'))
                 continue
 
             # Check Active
@@ -554,8 +566,9 @@ class GenericAssignPolicy(models.Model):
             assignment_code_obj = assignment_code_model.search([('code', '=', assignment_code)], limit=1)
 
             #   Get SLA - SLA khan & SLA thuong
-            n_sla = sheet.cell_value(row, 8 + len(attribute_rage))
-            e_sla = sheet.cell_value(row, 9 + len(attribute_rage))
+            n_sla = sheet.cell_value(row, 8 + len(attribute_rage)) # Định mức thời hạn
+            performance_standard = sheet.cell_value(row, 9 + len(attribute_rage)) # Định mức hiệu suất
+            e_sla = 1 # SLA khẩn => bỏ, ko dùng
 
             # Get info Admin
             admin = str(sheet.cell_value(row, 10 + len(attribute_rage))) or False
@@ -564,6 +577,12 @@ class GenericAssignPolicy(models.Model):
 
             # Get info active
             active = str(sheet.cell_value(row, 11 + len(attribute_rage)))
+            counter_unit_code = str(sheet.cell_value(row, 12 + len(attribute_rage))) # Mã đơn vị tính
+            counter_unit_id = False
+            if counter_unit_code:
+                counter_unit = counter_unit_model.search([('code', '=', counter_unit_code)], limit=1)
+                if counter_unit:
+                    counter_unit_id = counter_unit.id
             if active in ('1.0', '1'):
                 active = True
             elif active in ('0.0', '0'):
@@ -589,7 +608,7 @@ class GenericAssignPolicy(models.Model):
                         assiment_obj = assignment_model.create(
                             assign_policy._prepare_assign_policy_rule_vals(
                                 request_categ_obj, attr_ids, assignment_code_obj, department_obj, n_sla, e_sla, admin,
-                                active
+                                active, counter_unit_id, performance_standard
                             )
                         )
                         create_dict[assiment_obj.id] = str(row + 1)
@@ -601,7 +620,7 @@ class GenericAssignPolicy(models.Model):
                             assiment_obj = assignment_model.create(
                                 assign_policy._prepare_assign_policy_rule_vals(request_categ_obj, attr_ids,
                                                                                assignment_code_obj, department_obj,
-                                                                               n_sla, e_sla, admin, active)
+                                                                               n_sla, e_sla, admin, active, counter_unit_id, performance_standard)
                             )
                             create_dict[assiment_obj.id] = str(row + 1)
                 # sla_tag_line = self.env['request.sla.rule'].create_or_update_from_import(
@@ -648,7 +667,7 @@ class GenericAssignPolicy(models.Model):
     def list_assignment_rule(self, filter_condition=None, limit=None, page=None):
         """
         filter_condition = {
-            "request_type_id": int, // id chủ đề, optional
+            "request_type_id": int, // id CNNV, optional
             "request_categ_id": int // id của loại công việc, optional
             "department_id": int, // id của phòng ban/đơn vị, optional
             "active": "all" | true | flase, // "all" nếu muốn lấy tất cả, true(bool) nếu muốn chỉ lấy các record có
@@ -724,6 +743,12 @@ class GenericAssignPolicy(models.Model):
                     'code': categ.code,
                     'name': categ.name
                 },
+                'counter_unit': {
+                    'id': rule.counter_unit_id.id or 0,
+                    'name': rule.counter_unit_id.name or '',
+                    'code': rule.counter_unit_id.code or ''
+                },
+                "performance_standard": rule.performance_standard,
                 'department': {
                     'id': rule.department_id.id,
                     'code': rule.department_id.code,
@@ -821,6 +846,8 @@ class GenericAssignPolicy(models.Model):
         sla_emergency = data.get('sla_emergency', None)
         active = data.get('active', None)
         department_id = data.get('department_id', None)
+        counter_unit_id = data.get('counter_unit_id', None)
+        performance_standard = data.get('performance_standard', None)
         attribute_values = data.get('attribute_values', None)
         admin = data.get('admin', None)
         vals = {}
@@ -834,6 +861,10 @@ class GenericAssignPolicy(models.Model):
             vals.update(active=active)
         if department_id is not None:
             vals.update(department_id=int(department_id))
+        if counter_unit_id is not None:
+            vals.update(counter_unit_id=int(counter_unit_id))
+        if performance_standard is not None:
+            vals.update(performance_standard=performance_standard)
         if attribute_values is not None:
             attribute_values = [v for v in attribute_values if v]
             attribute_value_ids = self.env['bas.attribute.line'].search(
@@ -894,7 +925,7 @@ class GenericAssignPolicy(models.Model):
                     conflict_info.append("Mã: {}".format(check.name))
 
                     if check.policy_id.type_id:
-                        conflict_info.append("Chủ đề: {}".format(check.policy_id.type_id.name))
+                        conflict_info.append("CNNV: {}".format(check.policy_id.type_id.name))
 
                     if check.categ_ids:
                         categ_names = [categ.name for categ in check.categ_ids]

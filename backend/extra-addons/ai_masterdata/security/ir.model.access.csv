@@ -4,3 +4,4 @@ access_ir_config_parameter,access.ir.config.parameter,base.model_ir_config_param
 access_experience_type,access_experience_type,model_experience_type,base.group_user,1,1,1,1
 access_experience_definition,access_experience_definition,model_experience_definition,base.group_user,1,1,1,1
 access_experience_job,access_experience_job,model_experience_job,base.group_user,1,1,1,1
+access_request_artifact_counter_unit,access_request_artifact_counter_unit,model_request_artifact_counter_unit,base.group_user,1,1,1,1

@@ -19,6 +19,8 @@ class GenericAssignPolicyRule(models.Model):
                                            string=_('Attribute Values'), domain=[('attribute_id', '!=', False)])
     sla_normal = fields.Float(string=_('Normal SLA'))
     sla_emergency = fields.Float(string=_('Emergency SLA'))
+    performance_standard = fields.Float(string=_('Định mức hiệu suất'))
+    counter_unit_id = fields.Many2one(comodel_name='request.artifact.counter.unit', string=_('Đơn vị tính'))
     assignment_code_id = fields.Many2one(comodel_name='assignment.rule.code', string=_('Assignment Code'))
     admin = fields.Boolean(string="Admin", default=False)
     active = fields.Boolean(string=_("Active"), default=True)

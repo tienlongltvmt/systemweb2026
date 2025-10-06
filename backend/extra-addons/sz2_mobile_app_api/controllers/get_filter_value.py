@@ -407,6 +407,7 @@ class GetFilterValue(http.Controller):
         # project_management_id = json_value.get('project_management_id', False)
         # request_type = json_value.get('request_type', False)
         date_created = json_value.get('date_created', False)
+        number_of_artifacts = json_value.get('number_of_artifacts', 1)
         try:
             if not request.env['request.request']._check_action_permission('get_common_info'):
                 return {
@@ -416,7 +417,7 @@ class GetFilterValue(http.Controller):
                     'STATUS_CODE': '04'
                 }
             return_data = request.env['request.request'].get_request_deadline_date(
-                category_id, type_id, attribute_value_ids, assign_department, default_urgency, date_created
+                category_id, type_id, attribute_value_ids, assign_department, default_urgency, date_created, number_of_artifacts
             )
         except (AccessError, PermissionError) as e:
             request.env.cr.rollback()

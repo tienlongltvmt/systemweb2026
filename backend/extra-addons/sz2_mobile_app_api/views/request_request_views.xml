@@ -6,6 +6,7 @@
         <field name="arch" type="xml">
             <field name="deadline_date" position="after">
                 <field name="po_code" readonly="1" />
+                <field name="number_of_artifacts" readonly="1" />
             </field>
         </field>
     </record>
