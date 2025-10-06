@@ -116,6 +116,7 @@ export default function CreateAssignConfig() {
     const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false); 
 
     const [selectedPerson, setSelectedPerson] = useState(null); 
+    // selectedKPI sẽ chứa cả parentId
     const [selectedKPI, setSelectedKPI] = useState(null);       
 
     // ===================== LOAD DỮ LIỆU BAN ĐẦU =====================
@@ -189,18 +190,13 @@ export default function CreateAssignConfig() {
         );
     };
 
-    const kpiDetail = useCallback((person, kpi) => {
-        let parentId = "";
-        for (const parent of kpiGroupList) {
-            if ((parent.children || []).some(child => child.id === kpi.id)) {
-                parentId = parent.id;
-                break;
-            }
-        }
+    // Nhận thẳng parentId từ UI (do PersonnelList truyền lên)
+    const kpiDetail = useCallback((person, kpiWithParent) => {
+        const parentId = kpiWithParent.parentId;
 
         const params = type === "employee" 
-            ? { employee_id: person.id || "", kpi_id: kpi?.id || "", objective_month_item_id: parentId }
-            : { department_id: person.id || "", kpi_id: kpi?.id || "", objective_month_item_id: parentId };
+            ? { employee_id: person.id || "", kpi_id: kpiWithParent?.id || "", objective_month_item_id: parentId }
+            : { department_id: person.id || "", kpi_id: kpiWithParent?.id || "", objective_month_item_id: parentId };
 
         const req = {
             login: userInfo.login,
@@ -209,32 +205,36 @@ export default function CreateAssignConfig() {
         };
 
         dispatch(detailKPIAction(req));
-    }, [dispatch, kpiGroupList, type, userInfo, idCreateAssignmentTableObject, id]);
+    }, [dispatch, type, userInfo, idCreateAssignmentTableObject, id]);
 
-    const handleViewAssigned = (personId, kpiId) => {
+    // ------ HAI HÀM NÀY ĐÃ SỬA: NHẬN parentId TỪ UI ------
+    const handleViewAssigned = (personId, kpiId, parentId) => {
         if (isVersionMode) return;
         const person = personnel.find(p => p.id === personId);
         const kpi = kpiGroupList.flatMap(kpi => kpi.children).find(child => child.id === kpiId);
 
         if (person && kpi) {
+            const kpiWithParent = { ...kpi, parentId };
             setSelectedPerson(person);
-            setSelectedKPI(kpi);
+            setSelectedKPI(kpiWithParent);
             setOpenPopup(true);
-            kpiDetail(person, kpi);
+            kpiDetail(person, kpiWithParent);
         }
     };
 
-    const handleAssignKPI = (personId, kpiId) => {
+    const handleAssignKPI = (personId, kpiId, parentId) => {
         if (isVersionMode) return;
         const person = personnel.find(p => p.id === personId);
         const kpi = kpiGroupList.flatMap(kpi => kpi.children).find(child => child.id === kpiId);
 
         if (person && kpi) {
+            const kpiWithParent = { ...kpi, parentId };
             setSelectedPerson(person);
-            setSelectedKPI(kpi);
+            setSelectedKPI(kpiWithParent);
             setOpenDeliverKPI(true);
         }
     };
+    // ----------------------------------------------------
 
     const onClose = () => {
         setOpenPopup(false);
@@ -269,14 +269,8 @@ export default function CreateAssignConfig() {
     };
 
     const onSave = (data) => {
-        let parentId = "";
-        for (const parent of kpiGroupList) {
-            if ((parent.children || []).some(child => child.id === selectedKPI.id)) {
-                parentId = parent.id;
-                break;
-            }
-        }
-
+        // dùng luôn parentId đã lưu
+        const parentId = selectedKPI?.parentId || "";
         const req = {
             login: userInfo.login,
             id: idCreateAssignmentTableObject?.id || id,
@@ -295,13 +289,8 @@ export default function CreateAssignConfig() {
     const onSaveKPI = (data) => onSave(data);
 
     const handleConfirmDeleteTarget = () => {
-        let parentId = "";
-        for (const parent of kpiGroupList) {
-            if ((parent.children || []).some(child => child.id === selectedKPI.id)) {
-                parentId = parent.id;
-                break;
-            }
-        }
+        // dùng luôn parentId đã lưu
+        const parentId = selectedKPI?.parentId || "";
 
         const params = type === "employee"
             ? { employee_id: selectedPerson?.id || "", objective_month_item_id: parentId, kpi_id: selectedKPI?.id || "" }
@@ -367,8 +356,8 @@ export default function CreateAssignConfig() {
                             data={mergedList}
                             personnel={personnel}
                             expandedCategories={expandedCategories}
-                            handleAssignKPI={handleAssignKPI}
-                            handleViewAssigned={handleViewAssigned}
+                            handleAssignKPI={handleAssignKPI}           // nhận (personId, kpiId, parentId)
+                            handleViewAssigned={handleViewAssigned}     // nhận (personId, kpiId, parentId)
                             dynamicListHeight={dynamicListHeight}
                             setSearchParams={setSearchParams}
                             type={type}
@@ -404,7 +393,7 @@ export default function CreateAssignConfig() {
 
             <CommonDialog
                 open={openDeleteTargetModal}
-                onClose={handleCloseDeleteDialog}   // ✅ đóng confirm → mở lại ViewDetail
+                onClose={handleCloseDeleteDialog}
                 nameDialog=''
                 title='Thông báo'
                 icon={icons?.bigNoti}
@@ -422,7 +411,7 @@ export default function CreateAssignConfig() {
                 secondaryButton={{
                     text: 'Hủy',
                     variant: 'outlined',
-                    onClick: handleCloseDeleteDialog,  // ✅ giống onClose
+                    onClick: handleCloseDeleteDialog,
                     width: '128px',
                 }}
             >
