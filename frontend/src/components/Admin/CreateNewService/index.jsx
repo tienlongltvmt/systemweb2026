@@ -756,7 +756,7 @@ const NewServiceComponent = (props) => {
                                                         )}
                                                         dataOption={listConvertDataSearchService}
                                                         label={t('nhom_chuc_nang')}
-                                                        placeholder={t('chon_nhom_chuc_nang')}
+                                                        placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                         name='service_id'
                                                         error={_.get(errors, 'service_id', '')}
                                                         styles={{

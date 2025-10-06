@@ -1,6 +1,6 @@
 import * as Yup from 'yup';
 const validate = Yup.object().shape({
-    service_id: Yup.object().typeError('chon_nhom_chuc_nang').required('chon_nhom_chuc_nang'),
+    service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     document_type_id: Yup.object().typeError('loai_ho_so_place').required('loai_ho_so_place'),
@@ -207,6 +207,15 @@ const validate = Yup.object().shape({
                                 return value !== '' && value !== 0 && value !== '0';
                             }
                         ),
+                        advance_amount: Yup.string()
+                            .required('Nhập giá trị tạm ứng')
+                            .test(
+                                'not-empty-or-zero',
+                                'Giá trị tạm ứng phải lớn hơn 0',
+                                (value) => {
+                                return value !== '' && value !== 0 && value !== '0';
+                                }
+                            )
                     })
                 )
                 .min(1, 'Cần ít nhất một dòng ngân sách'),

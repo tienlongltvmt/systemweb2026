@@ -1,7 +1,7 @@
 import moment from 'moment';
 import * as Yup from 'yup';
 const validate = Yup.object().shape({
-    service_id: Yup.object().typeError('chon_nhom_chuc_nang').required('chon_nhom_chuc_nang'),
+    service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     user_id: Yup.object().typeError('chon_nguoi_thuc_hien').required('chon_nguoi_thuc_hien'),
