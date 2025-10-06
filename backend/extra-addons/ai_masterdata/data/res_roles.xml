@@ -7,5 +7,11 @@
             <field name="permission_ids"
                    eval="[(4, ref('ai_masterdata.res_permissions_experience_job_user'))]"/>
         </record>
+        <record id="res_roles_request_artifact_counter_unit_user" model="res.roles">
+            <field name="name">Đơn vị tính: Quyền xem dữ liệu</field>
+            <field name="code">REQUEST_ARTIFACT_COUNTER_UNIT_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('ai_masterdata.res_permissions_request_artifact_counter_unit_user'))]"/>
+        </record>
     </data>
 </odoo>
