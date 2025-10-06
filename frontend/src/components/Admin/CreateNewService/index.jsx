@@ -783,7 +783,7 @@ const NewServiceComponent = (props) => {
                                                         typeMenu='service_desk'
                                                         error={_.get(errors, 'type_id', '')}
                                                         textFieldStyle={{
-                                                            marginTop: 12,
+                                                            marginTop: 9,
                                                             minHeight: 40,
                                                             height: 40,
                                                             padding: '4px 0px 7px 15px',
