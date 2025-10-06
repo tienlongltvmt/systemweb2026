@@ -136,6 +136,7 @@ export default function DeclarePlan() {
                     group_parent: false,
                     unassign: true,   
                     assign_department_ids: [detailData?.department_id?.id],
+                    status: [ 'started' ],
                     keyword,
                 },
             },

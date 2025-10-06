@@ -1029,7 +1029,7 @@ const CreateSubRequestComponent = (props) => {
                                                 id='service_id'
                                                 require
                                                 label={t('Nhóm chức năng/nhiệm vụ')}
-                                                placeholder={t('chon_nhom_chuc_nang')}
+                                                placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                 handleChange={onChangeService}
                                                 control={control}
                                                 dataOption={listConvertDataSearchService}
