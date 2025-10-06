@@ -1,18 +1,45 @@
-import * as moment from 'moment';
 import * as React from 'react';
-import { useState, useEffect } from 'react';
-import DatePicker, { DateObject, getAllDatesInRange } from 'react-multi-date-picker';
+import { useRef, useState } from 'react';
+import DatePicker, { DateObject } from 'react-multi-date-picker';
 import DatePanel from 'react-multi-date-picker/plugins/date_panel';
-import clsx from 'clsx';
-// import { useController } from 'react-hook-form';
 import useStyles from './styles';
 import { icons } from '@assets/index';
-import { Box, Input } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
 
 const RangeDateCustomize = props => {
-    const { onChange, value, placeHolder } = props;
-    const datepickerRef = React.useRef(null)
+    const { onChange, value = [], placeHolder } = props;
+    const datepickerRef = useRef(null);
     const classes = useStyles();
+
+    const [error, setError] = useState(false);
+
+    const handleDateChange = (dates) => {
+        if (!Array.isArray(dates)) {
+            onChange?.(dates);
+            setError(false);
+            return;
+        }
+
+        let [start, end] = dates;
+
+        if (!end) {
+            setError(false);
+            onChange?.([start]);
+            return;
+        }
+
+        const startDate = new DateObject(start);
+        const endDate = new DateObject(end);
+
+        if (startDate > endDate) {
+            setError(true);
+            onChange?.([start]);
+            return;
+        }
+
+        setError(false);
+        onChange?.([start, end]);
+    };
 
     return (
         <Box 
@@ -29,7 +56,7 @@ const RangeDateCustomize = props => {
                 format={'DD/MM/YYYY'}
                 inputClass={classes?.containerSelect}
                 value={value}
-                onChange={onChange}
+                onChange={handleDateChange}
                 placeholder={placeHolder}
                 range
                 plugins={[
@@ -40,11 +67,26 @@ const RangeDateCustomize = props => {
             <img className={classes?.iconCalender}
                 src={icons?.CalendarMinimalistic} onClick={() => {
                     if(datepickerRef.current){
-                        datepickerRef.current.openCalendar()
+                        datepickerRef.current.openCalendar();
                      }
                 }} />
+
+            {error && (
+                <Typography
+                    variant="caption"
+                    style={{
+                        color: 'red',
+                        position: 'absolute',
+                        bottom: -18,
+                        left: 4,
+                        fontSize: 12,
+                    }}
+                >
+                    Giá trị không hợp lệ
+                </Typography>
+            )}
         </Box>
     );
-}
+};
 
 export { RangeDateCustomize };
