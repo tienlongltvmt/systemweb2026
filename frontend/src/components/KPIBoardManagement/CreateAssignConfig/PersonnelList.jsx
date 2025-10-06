@@ -35,8 +35,6 @@ const useStyles = makeStyles({
     },
 });
 
-
-
 export default function PersonnelList(props) {
     const { data, personnel, expandedCategories, handleAssignKPI, handleViewAssigned, dynamicListHeight, setSearchParams, type } = props;
 
@@ -59,18 +57,16 @@ export default function PersonnelList(props) {
     // Lấy tất cả KPI children từ các category đang mở rộng
     const getVisibleKPIChildren = () => {
         const visibleChildren = [];
-        
         data.forEach(kpi => {
             if (expandedCategories.includes(kpi.id)) {
                 kpi.children.forEach(child => {
                     visibleChildren.push({
                         ...child,
-                        parentName: kpi.name // Thêm tên parent để debug
+                        parentName: kpi.name
                     });
                 });
             }
         });
-        
         return visibleChildren;
     };
 
@@ -92,8 +88,7 @@ export default function PersonnelList(props) {
 
                 <Box className='zone-right-top-right'>
                     <InputSearchComponent
-                        handleOnChange={debounce(onChangeTextSearch, 300)
-}
+                        handleOnChange={debounce(onChangeTextSearch, 300)}
                         name='contentSearch'
                         error=''
                         control={control}
@@ -108,15 +103,17 @@ export default function PersonnelList(props) {
                 </Box>
             </Box>
 
-            <Box className='list-person'
-             style={{
-                maxHeight: `${dynamicListHeight + 51}px`,
-                height: hasFewRows ? 'auto' : `${dynamicListHeight + 51}px`,
-                overflowY: hasFewRows ? 'visible' : 'auto',
-            }}
+            <Box
+                className='list-person'
+                style={{
+                    maxHeight: `${dynamicListHeight + 51}px`,
+                    height: hasFewRows ? 'auto' : `${dynamicListHeight + 51}px`,
+                    overflowY: hasFewRows ? 'visible' : 'auto',
+                }}
             >
                 {/* Header với tên nhân viên */}
-                <Box className='grid-person'
+                <Box
+                    className='grid-person'
                     style={{
                         display: 'grid',
                         gridTemplateColumns: `repeat(${personnel.length}, minmax(140px, 1fr))`,
@@ -137,11 +134,11 @@ export default function PersonnelList(props) {
                             className='kpi-category'
                             style={{
                                 marginBottom: expandedCategories.includes(kpi.id) ? 0 : 16,
-                                // transition: 'margin-bottom 300ms ease-in-out'
                             }}
                         >
                             {/* Dòng trống cho category (để đồng bộ với bên trái) */}
-                            <Box className='row-category'
+                            <Box
+                                className='row-category'
                                 style={{
                                     display: 'grid',
                                     gridTemplateColumns: `repeat(${personnel.length}, minmax(140px, 1fr))`,
@@ -165,7 +162,8 @@ export default function PersonnelList(props) {
                                     {/* Các cell trạng thái cho từng nhân viên */}
                                     {personnel.map((p) => {
                                         const personStatus = child.persons?.find((cp) => cp.id === p.id)?.status || 0;
-                                        
+                                        const parentId = kpi.id; // <-- parentId chính là id của category hiện tại
+
                                         return (
                                             <Box
                                                 key={p.id}
@@ -175,9 +173,11 @@ export default function PersonnelList(props) {
                                                     className={personStatus === 1 ? classes.btnAssigned : classes.btnAssign}
                                                     onClick={() => {
                                                         if (personStatus === 1) {
-                                                            handleViewAssigned(p.id, child.id);
+                                                            // truyền (personId, childId, parentId)
+                                                            handleViewAssigned(p.id, child.id, parentId);
                                                         } else {
-                                                            handleAssignKPI(p.id, child.id);
+                                                            // truyền (personId, childId, parentId)
+                                                            handleAssignKPI(p.id, child.id, parentId);
                                                         }
                                                     }}
                                                 >
