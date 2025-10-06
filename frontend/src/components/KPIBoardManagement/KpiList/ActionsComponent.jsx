@@ -12,7 +12,8 @@ export default function ActionsComponent(props) {
     return (
         <Box className='wrap-plan-actions'>
             <Box className='page-title'>
-                Bảng giao KPI tháng {month}/{year}
+                {(year && month) ? 'Bảng giao KPI tháng ' + month + '/' + year : 'Bảng giao KPI'}
+                {/* Bảng giao KPI tháng {month}/{year} */}
             </Box>
 
             <Box className='action-ctrl'>

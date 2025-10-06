@@ -108,14 +108,13 @@ export default function FilterKpi(props) {
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ giao'
+                    placeholder='Tất cả'
                     FormatDateConfig="M/YYYY"
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
                     onlyMonthPicker
                     isShowIcon={true}
                     disablePast
-                    minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
