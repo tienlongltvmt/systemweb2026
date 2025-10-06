@@ -9,6 +9,7 @@ const Checkbox = ({
     showLabel = true,
     labelStyle = {},
     containerStyle = {},
+    disabled = false,
     ...rest 
 }) => {
     const onChecked = (e) => {
@@ -44,7 +45,8 @@ const Checkbox = ({
                 borderRadius: '8px',
                 padding: '4px',
                 borderWidth: '1px',
-                border: '1px solid #7C8694',
+                border: `1px solid ${disabled ? '#E3E3E3' : '#7C8694'}`,
+
             }}
             bgcolor='#fff'
         />
@@ -62,6 +64,7 @@ const Checkbox = ({
                 checkedIcon={<CustomCheckedIcon />}
                 checked={checked}
                 onChange={onChecked}
+                disabled={disabled}
                 {...rest}
             />
             {showLabel && label && (
