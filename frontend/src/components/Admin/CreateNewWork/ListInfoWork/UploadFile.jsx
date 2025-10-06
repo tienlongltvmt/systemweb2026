@@ -242,6 +242,18 @@ const UploadFileCustom = (props) => {
         return `${formatted}${units[i]}`;
     }
 
+    const handleDropSimple = (e) => {
+        e.preventDefault();
+        const files = e.dataTransfer.files;
+        if (files.length === 0) return;
+
+        const file = files[0]; // chỉ 1 file
+        const validExt = acceptImage.some(ext => file.name.toLowerCase().endsWith(ext));
+        if (!validExt) return;
+
+        handleChangeFilterProfile([...dataCreateProfile, file]);
+    };
+
     return (
         <Box style={{ width: '100%' }}>
                 <>
@@ -254,7 +266,7 @@ const UploadFileCustom = (props) => {
                         id='icon-button-photo'
                         ref={fileInputRef}
                     />
-                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    <div onDrop={handleDropSimple} onDragOver={(e) => e.preventDefault()} style={{ display: 'flex', flexDirection: 'column' }}>
                         <label htmlFor='icon-button-photo' className={classes.uploadArea}>
                             <img src={icons.uploadImg} alt='uploadImg' />
                             <div className={classes.labelText}>

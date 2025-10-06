@@ -14,6 +14,7 @@ const InputSearchOutline = (props) => {
         handleOnChange, 
         showSearchIcon = true,
         height = 24,
+        maxLength = 255,
     } = props;
     const classes = useStyles();
 
@@ -36,6 +37,7 @@ const InputSearchOutline = (props) => {
                 [classes.contentInputDisable]: disabled,
             })}
             placeholder={placeholder}
+            inputProps={{ maxLength }}   
             InputProps={{
                 disableUnderline: true,
                 className: classes.search,

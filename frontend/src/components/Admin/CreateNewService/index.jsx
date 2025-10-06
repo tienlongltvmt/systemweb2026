@@ -905,12 +905,8 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
                                                         defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        textFieldStyle={{
-                                                            marginTop: 12,
-                                                            minHeight: 40,
-                                                            height: 40,
-                                                            padding: '4px 0px 7px 15px',
-                                                        }}
+                                                        styleTitle={{ marginBottom: 12 }}
+                                                        textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>
