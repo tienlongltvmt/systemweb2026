@@ -171,11 +171,18 @@ const JobLookup = props => {
             responseType: 'blob', // important
             headers: headers,
         }).then(r => {
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}${month}${year}`;
+            const fileName = `Tra_cuu_cong_viec_${formattedDate}.xlsx`;
+
             const url = window.URL.createObjectURL(new Blob([r.data]));
             const link = document.createElement('a');
             link.href = url;
             link.target = '_blank';
-            link.setAttribute('download', `${t('tra_cuu_cong_viec')}.xlsx`); //or any other extension
+            link.setAttribute('download', fileName);
             document.body.appendChild(link);
             link.click();
             setLoadingExportExcell(false);
