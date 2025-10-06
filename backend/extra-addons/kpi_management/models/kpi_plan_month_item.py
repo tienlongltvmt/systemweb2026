@@ -22,6 +22,7 @@ class KpiPlanMonthItem(models.Model):
                                                rec.objective_month_item_id.id),
                                               ('request_id', '=',
                                                rec.request_id.id),
-                                              ('id', '!=', rec.id)])
+                                              ('id', '!=', rec.id),
+                                              ('plan_id', '=', rec.plan_id.id)])
             if exist_record > 0:
                 raise ValidationError('Đã gán công việc cho mục tiêu!')
