@@ -31,6 +31,8 @@ const CustomizedHeaderTable = (props) => {
         checkboxHeaderWidth = '80px',
         checkboxHeaderAlign = '',
         checkboxHeaderStyle = {},
+        defaultOrder,
+        defaultOrderBy,
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -68,24 +70,30 @@ const CustomizedHeaderTable = (props) => {
         return dataSourceAll.length;
     }, [dataSourceAll]);
 
-    // Click lần 1: sort A-> Z
-    // Click lần 2: sort Z-> A
-    // Click lần 3: trở về mặc định, không sort
     const handleRequestSort = (property) => {
+        // TH1: click sang cột khác → sort asc
         if (orderBy !== property) {
             setOrder('asc');
             setOrderBy(property);
-        } else {
-            if (order === 'asc') {
-                setOrder('desc');
-            } else if (order === 'desc') {
-                setOrder(null);
-                setOrderBy(null);
-            } else {
-                setOrder('asc');
-                setOrderBy(property);
-            }
+            return;
         }
+
+        // TH2: đang ở cột hiện tại
+        if (order === 'asc') {
+            setOrder('desc');
+            return;
+        }
+
+        if (order === 'desc') {
+            // Click lần 3 → trở về mặc định
+            setOrder(defaultOrder);
+            setOrderBy(defaultOrderBy);
+            return;
+        }
+
+        // fallback
+        setOrder('asc');
+        setOrderBy(property);
     };
 
     // custom sort icon

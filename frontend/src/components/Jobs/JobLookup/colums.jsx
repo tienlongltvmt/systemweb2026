@@ -108,7 +108,6 @@ export const getColumns = (t, natureOptions) =>
             title: 'loai_cong_viec',
             key: 'category_id',
             minWidth: 200,
-            isSortable: true,
             type: 'object',
         },
         // {

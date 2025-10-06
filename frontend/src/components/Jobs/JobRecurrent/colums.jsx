@@ -175,7 +175,6 @@ export const columns = [
         key: 'department',
         minWidth: 205,
         type: 'object',
-        isSortable: true,
     },
 
     {
@@ -230,7 +229,6 @@ export const columns = [
         key: 'create_user',
         minWidth: 205,
         type: 'object',
-        isSortable: true,
         render: (row) => {
             return (
                 <>

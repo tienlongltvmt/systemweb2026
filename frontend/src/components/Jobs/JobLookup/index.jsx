@@ -245,6 +245,8 @@ const JobLookup = props => {
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
                     setOrder={setOrder}
+                    defaultOrder={'desc'}
+                    defaultOrderBy={'create_date'}
                     checkboxHeaderWidth="56px"
                     checkboxHeaderAlign="center"
                 />
