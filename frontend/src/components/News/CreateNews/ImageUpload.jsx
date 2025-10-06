@@ -200,7 +200,7 @@ export const ImageUpload = (props) => {
     const processFiles = async (files) => {
         if (!files || files.length === 0) return;
 
-        const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 100MB
+        const MAX_IMAGE_SIZE = 100 * 1024 * 1024; // 100MB
         const imageFiles = Array.from(files).filter((f) => f && f.type && f.type.startsWith('image/'));
         if (imageFiles.length === 0) return;
 

@@ -63,6 +63,8 @@ export default makeStyles((theme) => ({
         borderRadius: 10,
         zIndex: 999,
         marginTop: 8,
+        position: 'absolute',
+        width: '100%',
         '& .MuiTreeItem-content': {
             display: 'flex',
             flexDirection: 'row-reverse',
