@@ -39,6 +39,7 @@ export default makeStyles((theme) => ({
         outline: 'none',
         backgroundColor: 'white',
         paddingLeft: 10,
+        paddingRight: 60,
         '&:focus-within': {
             border: `1px solid ${colors.otherBorderC2} !important`,
         },

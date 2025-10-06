@@ -556,7 +556,7 @@ function WorkRepeat({
                                     require
                                     requireSignal
                                     label={t('hieu_luc_tu')}
-                                    placeholder={t('hieu_luc_tu')}
+                                    placeholder='dd/mm/yyyy'
                                     title={t('hieu_luc_tu')}
                                     control={control}
                                     name='start_date'
@@ -585,7 +585,7 @@ function WorkRepeat({
                                     requireSignal
                                     isNoLabel={false}
                                     label={t('hieu_luc_den')}
-                                    placeholder={t('hieu_luc_den')}
+                                    placeholder='dd/mm/yyyy'
                                     title={t('hieu_luc_den')}
                                     control={control}
                                     name='end_date'
