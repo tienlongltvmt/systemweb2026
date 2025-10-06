@@ -125,7 +125,9 @@
                                 <field name="assignment_code_id"/>
                                 <field name="sla_tag_id" readonly="1"/>
                                 <field name="sla_normal"/>
-                                <field name="sla_emergency"/>
+                                <field name="performance_standard"/>
+                                <field name="counter_unit_id"/>
+                                <field name="sla_emergency" invisible="1"/>
                             </group>
                         </group>
                     </sheet>
