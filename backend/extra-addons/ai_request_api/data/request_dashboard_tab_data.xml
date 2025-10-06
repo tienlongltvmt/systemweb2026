@@ -25,7 +25,7 @@
     </record>
 
     <record id="field_approve_sla_tab" model="access.info.screen.field">
-        <field name="name">Phê duyệt SLA</field>
+        <field name="name">Phê duyệt deadline</field>
         <field name="key">approve_sla_tab</field>
         <field name="sequence">4</field>
         <field name="parent_id" ref="ai_request_api.request_dashboard_screen"/>
