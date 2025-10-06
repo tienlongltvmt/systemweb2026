@@ -63,7 +63,7 @@ class DailySAPSyncLog(models.Model):
         action_type_selection = self._fields['name'].selection
         action_types = [selection[0] for selection in action_type_selection]
 
-        local_today_datetime = datetime.now(self.env.user.tz or pytz.timezone('Asia/Ho_Chi_Minh'))
+        local_today_datetime = datetime.now(pytz.timezone(self.env.user.tz or 'Asia/Ho_Chi_Minh'))
         local_today_date = local_today_datetime.strftime(DEFAULT_SERVER_DATE_FORMAT)
 
         local_yesterday_datetime = local_today_datetime + timedelta(days=-1)
