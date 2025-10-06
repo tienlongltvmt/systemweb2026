@@ -71,52 +71,49 @@ export default function FooterCpn(props) {
             </Box>
 
             <Box className='bottom-right'>
-            <Button
-                style={{
-                    padding: '0',
-                    background: 'transparent',
-                    color: '#005FAF',
-                    fontSize: '16px',
-                    fontWeight: '600',
-                    minWidth: 'unset',
-                    textTransform: 'capitalize',
-                }}
-                onClick={handleCancel}
-            >
-                Huỷ
-            </Button>
-            { (isVersionMode && state == 'draft') && <ButtonIconText
-                    style={{
-                        alignTtems: 'center',
-                        width: 'unset',
-                        height: 'unset',
-                        padding: '9px 28px',
-                        background: 'transparent',
-                        borderRadius: '50px',
-                        border: '1px solid #005FAF',
-                    }}
-                    styleTitle={{
-                        color: '#005FAF',
-                        fontSize: '16px',
-                        fontWeight: '600',
-                    }}
-                    title='Chỉnh sửa'
-                    onClick={handleEdit}
-                />}
-                
-                    {state == 'draft' && <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 24px',
-                        height: 'auto',
-                    }}
-                    title='Trình hiệu lực'
-                    onClick={handleSubmitProfile}
-                />}
-                
-
+                {isVersionMode ? 
+                    <Button
+                        style={{
+                            padding: '0',
+                            background: 'transparent',
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                            minWidth: 'unset',
+                            textTransform: 'capitalize',
+                        }}
+                        onClick={handleCancel}
+                    >
+                        Đóng
+                    </Button> :
+                    <>
+                        <Button
+                            style={{
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize',
+                            }}
+                            onClick={handleCancel}
+                        >
+                            Huỷ
+                        </Button>
+                        <ButtonContainer
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 24px',
+                                height: 'auto',
+                            }}
+                            title='Trình hiệu lực'
+                            onClick={handleSubmitProfile}
+                        />
+                    </>
+                }
             </Box>
         </Box>
     );
