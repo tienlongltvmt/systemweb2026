@@ -82,7 +82,7 @@ export default function CreateTarget() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
                 { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
-                { label: 'Khai báo', path: PATH_ROUTE.createTarget },
+                { label: isReadOnly ? 'Xem chi tiết' : 'Khai báo', path: PATH_ROUTE.createTarget },
             ])
         );
         return () => {
