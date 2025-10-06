@@ -26,7 +26,8 @@ const ItemForm = (props) => {
         getValues,
         searchKey,
         isTextArea,
-        placeholder
+        placeholder,
+        maxLength = 500
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -188,6 +189,7 @@ const ItemForm = (props) => {
                             rows={4}
                             maxRows={10}
                             multiline
+                            maxLength={maxLength}
                         />
                     </div>
                 ) : (
