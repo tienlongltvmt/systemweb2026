@@ -251,7 +251,12 @@ const handleSearchWorkType = async ({inputValue}) => {
 
   return (
     <Box>
-      <Grid container className={classes.container}>
+      <Grid container className={classes.container}
+            style={{
+                paddingBottom: 20,
+                borderBottom:'1px solid #E3E3E3'
+            }}
+      >
         <Box className={classes.groupInput} ref={groupInputRef}>
           <Box className={classes.flex1}>
             <Controller
