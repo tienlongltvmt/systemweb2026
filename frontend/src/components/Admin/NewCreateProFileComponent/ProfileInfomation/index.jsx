@@ -703,7 +703,7 @@ const ProfileInfomation = (props) => {
                             <Box className={classes.boxSelect}>
                                 <SelectFieldDefault
                                     require
-                                    placeholder={t('chon_nhom_chuc_nang')}
+                                    placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                     label={t('nhom_chuc_nang')}
                                     handleChange={handleChangeService}
                                     onChangeSearch={_.debounce(onChangeSearch, 100)}

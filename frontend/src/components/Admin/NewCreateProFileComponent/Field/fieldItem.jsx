@@ -215,6 +215,7 @@ const ItemField = (props) => {
                             <NumericInputField
                                 isNoLabel={false}
                                 title='Giá trị tạm ứng'
+                                require
                                 control={control}
                                 type='number'
                                 placeholder={t('gia_tri_ngan_sach_tam_ung')}
