@@ -570,6 +570,7 @@ export default function NewAdditionList(props) {
                     variant: 'contained',
                     onClick: handleConfirmApplicableMonth,
                     width: '128px',
+                    disabled: Object.values(selectedMonths).every((value) => value === false),
                 }}
                 secondaryButton={{
                     text: 'Hủy',

@@ -1,6 +1,7 @@
 import moment from 'moment';
 
 export const getYearMonthFromPlanning = (planning) => {
+    if(!planning) return {year: '', month: ''}
     if (planning instanceof Date && !isNaN(planning)) {
         return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
     }

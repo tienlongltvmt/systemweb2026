@@ -108,6 +108,7 @@ export default function FilterTargetList(props) {
                             control={control}
                             name='planningYear'
                             error=''
+                            placeholder='Tất cả'
                             FormatDateConfig='YYYY'
                             labelMarginBottom={12}
                             defaultValue={searchParams.planningYear}

@@ -105,14 +105,14 @@ export default function FilterPlan(props) {
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ khai báo'
+                    placeholder='Tất cả'
                     FormatDateConfig='MM/YYYY'
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
                     onlyMonthPicker
                     isShowIcon={true}
                     disablePast
-                    minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
+                    // minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',

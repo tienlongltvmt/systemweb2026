@@ -41,7 +41,7 @@ export default function TargetList() {
             .string()
             .required('Vui lòng nhập năm')
             .matches(/^\d{4}$/, 'Năm phải có 4 chữ số')
-            .test('year-not-past', 'Năm phải từ hiện tại trở đi', (val) => {
+            .test('year-not-past', 'Dữ liệu năm không hợp lệ', (val) => {
                 const n = Number(val);
                 if (Number.isNaN(n)) return false;
                 return n >= currentYear;
@@ -86,7 +86,7 @@ export default function TargetList() {
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        planningYear: new Date(new Date().getFullYear(), 0, 1),
+        planningYear: '',
         status: '',
     });
 
@@ -102,7 +102,7 @@ export default function TargetList() {
             params: {
                 filter_conditions: {
                     keyword: searchParams.searchText,
-                    year: searchParams.planningYear.getFullYear(),
+                    year: searchParams.planningYear ? searchParams.planningYear.getFullYear() : '',
                     department_ids: searchParams.unit?.id
                         ? [String(searchParams.unit?.id || '')]
                         : null,
