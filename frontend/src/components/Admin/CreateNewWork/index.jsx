@@ -1166,7 +1166,7 @@ const NewWorkComponent = (props) => {
                                                 requireSignal
                                                 require
                                                 title={t('dead_line_yeu_cau')}
-                                                placeholder={t('dd/mm/yyyy  hh:ss')}
+                                                placeholder={t('dd/mm/yyyy  HH:mm')}
                                                 control={control}
                                                 name='date_assigned'
                                                 error={_.get(errors, 'date_assigned', '')}
@@ -1351,9 +1351,7 @@ const NewWorkComponent = (props) => {
                                                         requireSignal
                                                         isShowIcon={true}
                                                         title={t('chon_ngay_bat_dau_cong_viec')}
-                                                        placeholder={t(
-                                                            'chon_ngay_bat_dau_cong_viec'
-                                                        )}
+                                                        placeholder='dd/mm/yyyy  HH:mm'
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}

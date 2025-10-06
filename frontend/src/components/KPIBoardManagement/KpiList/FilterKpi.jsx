@@ -108,7 +108,7 @@ export default function FilterKpi(props) {
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ giao'
+                    placeholder='Tất cả'
                     FormatDateConfig="M/YYYY"
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
