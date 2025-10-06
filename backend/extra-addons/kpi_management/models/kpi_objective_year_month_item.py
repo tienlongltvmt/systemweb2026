@@ -37,7 +37,7 @@ class KpiObjectiveYearMonthItem(models.Model):
         current_year = fields.Date.today().year
         objective_year_main = self.kpi_objective_year_item_id.kpi_objective_year_main_id
         if objective_year_main.year < current_year or (
-                current_year == current_year and int(
+                objective_year_main.year == current_year and int(
                 self.month) < current_month) or objective_year_main.state != 'draft':
             editable = False
         return editable
