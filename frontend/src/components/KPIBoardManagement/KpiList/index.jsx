@@ -41,7 +41,7 @@ export default function PlanList() {
         searchText: "",
         unit: "",
         status: "",
-        planning: new Date(), // mặc định: ngày hiện tại
+        planning: null, // mặc định: ngày hiện tại
     });
 
     // Phân trang
@@ -66,6 +66,11 @@ export default function PlanList() {
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
     const getYearMonthFromPlanning = (planning) => {
+        console.log("planning", typeof planning);
+        
+        if(planning === null || planning === undefined || planning === "") {
+            return { year: "", month: "" };
+        }
         if (planning instanceof Date && !isNaN(planning)) {
             return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
         }
@@ -82,6 +87,7 @@ export default function PlanList() {
     const { year, month } = getYearMonthFromPlanning(searchParams.planning);
     // ===================== SEARCH LIST =====================
     const handleSearch = useCallback(() => {
+        
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
 
         const req = {
