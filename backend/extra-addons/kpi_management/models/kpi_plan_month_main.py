@@ -594,7 +594,7 @@ class KpiPlanMonthMain(models.Model):
         department = self.env['hr.department'].search(
             [('id', '=', department_id)])
         if department:
-            if department.org_level == 3:
+            if department.org_level <= 3:
                 department_code = department.code
             if department.org_level > 3:
                 # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
