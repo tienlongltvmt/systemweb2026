@@ -112,7 +112,7 @@ export default function FilterPlan(props) {
                     onlyMonthPicker
                     isShowIcon={true}
                     disablePast
-                    minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
+                    // minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',

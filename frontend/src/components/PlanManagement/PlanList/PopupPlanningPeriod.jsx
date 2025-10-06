@@ -85,7 +85,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         isShowIcon={true}
                         handleChangeDate={onChangePlanningPeriod}
                         disablePast
-                        minDate={new Date(new Date().getFullYear(), 0, 1)}
+                        // minDate={new Date(new Date().getFullYear(), 0, 1)}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
                             borderRadius: '8px',
@@ -109,8 +109,7 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                 >
                     {Array.from({ length: 12 }, (_, i) => i + 1).map((m) => {
                         const now = new Date();
-                        const disabled =
-                            planningYear === now.getFullYear() && m < now.getMonth() + 1;
+                        const disabled = false;
                         const isSelected = selectedMonth === m;
                         const isFocused = focusedMonth === m;
                         const borderColor = disabled
