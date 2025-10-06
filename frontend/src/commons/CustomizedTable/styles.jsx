@@ -65,6 +65,20 @@ export default makeStyles((theme) => ({
             lineHeight: '14px',
             color: '#151515',
         },
+        '& .custom-sort-icon': {
+            marginLeft: 6,
+            opacity: 0,
+            transition: 'opacity 0.2s ease',
+        },
+        '&:hover .custom-sort-icon': {
+            opacity: 0.5,
+        },
+        '&.Mui-active .custom-sort-icon': {
+            opacity: 1,
+        },
+        '& .MuiTableSortLabel-label': {
+            opacity: 1,
+        },
     },
     TableBody: {
         '& .MuiTableCell-root': {

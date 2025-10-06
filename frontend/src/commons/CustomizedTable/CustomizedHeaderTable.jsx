@@ -90,14 +90,18 @@ const CustomizedHeaderTable = (props) => {
 
     // custom sort icon
     const CustomSortIcon = ({ direction }) => {
-        if (direction === 'asc') {
-            return <img src={icons.arrowDropUpIcon} alt="arrowDropUpIcon" style={{ marginLeft: 6 }}/>;
-        }
-        if (direction === 'desc') {
-            return <img src={icons.arrowDropDownIcon} alt="arrowDropDownIcon" style={{ marginLeft: 6 }}/>;
-        }
-        // trạng thái none
-        return null;
+        let src;
+        if (direction === 'asc') src = icons.arrowDropUpIcon;
+        else if (direction === 'desc') src = icons.arrowDropDownIcon;
+        else src = icons.arrowDropUpIcon;
+
+        return (
+            <img
+                src={src}
+                alt="sortIcon"
+                className="custom-sort-icon"
+            />
+        );
     };
 
     const handleSelectAllClick = (event) => {
@@ -175,7 +179,10 @@ const CustomizedHeaderTable = (props) => {
                                                   onClick={() => handleRequestSort(key)}
                                                   className={classes.cellTableSort}
                                                   IconComponent={(props) => (
-                                                      <CustomSortIcon direction={orderBy === key ? order || 'none' : 'none'} {...props} />
+                                                      <CustomSortIcon
+                                                          direction={orderBy === key ? order || 'none' : 'none'}
+                                                          {...props}
+                                                      />
                                                   )}
                                               >
                                                   <Typography>

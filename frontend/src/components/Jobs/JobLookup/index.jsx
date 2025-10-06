@@ -40,8 +40,8 @@ const JobLookup = props => {
     //Table
     const [dataSource, setDataSource] = useState([]);
     const [selected, setSelected] = useState([]);
-    const [order, setOrder] = useState();
-    const [orderBy, setOrderBy] = useState();
+    const [order, setOrder] = useState('desc');
+    const [orderBy, setOrderBy] = useState('create_date');
     const cols = React.useMemo(() => getColumns(t, natureOptions), [t, natureOptions]);
     //Paging
     const [limit, setLimit] = React.useState(20);
