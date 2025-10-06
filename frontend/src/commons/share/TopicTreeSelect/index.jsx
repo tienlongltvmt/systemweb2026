@@ -292,6 +292,9 @@ const TopicTreeSelect = (props) => {
                     expanded={expanded}
                     onNodeToggle={handleToggle}
                     className={classes.root}
+                    style={{
+                      top: isNoLabel ? 52 : 75,
+                    }}
                     aria-label='file system navigator'
                     defaultCollapseIcon={<ExpandMore />}
                     defaultExpandIcon={<ChevronRight />}

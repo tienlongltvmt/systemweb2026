@@ -57,9 +57,8 @@ function SelectSearch(props) {
         React.useEffect(() => {
             if (menuListRef.current) {
                 menuListRef.current.querySelector('div').onscroll = (event) => {
-                    const scrollHeight = parseInt(event.target.scrollHeight);
-                    const isScrollView = document.getElementsByClassName(name)[0].scrollTop + 190;
-                    const distanceScroll = Number(scrollHeight) - Number(isScrollView);
+                    const target = event.target;
+                    const distanceScroll = target.scrollHeight - (target.scrollTop + target.clientHeight);
                     onScroll && onScroll(name, distanceScroll);
                 };
             }
@@ -68,7 +67,7 @@ function SelectSearch(props) {
             <>
                 <div
                     className={classes.divLoadMore}
-                    style={{ visibility: isLoadMore ? 'visibity' : 'hidden' }}
+                    style={{ visibility: isLoadMore ? 'visible' : 'hidden' }}
                 >
                     <CircularProgress />
                     {/* <Typography style={{textAlign: "center"}}>Đang tải thêm dữ liệu xin vui lòng đợi </Typography> */}
