@@ -7,6 +7,58 @@ import clsx from 'clsx';
 import { colors } from '@constants/colors';
 import { useTranslation } from 'react-i18next';
 
+// Keep these component overrides stable to avoid remounting the input (which can cause blur on typing)
+const SingleValueWithTitle = (props) => {
+	const { t } = useTranslation();
+	const label = props?.data?.label;
+	const newLabel = typeof label === 'string' ? label?.split('==') : [];
+	const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+	const desc = props?.data?.description ? t(props.data.description) : '';
+	const title = desc ? `${display} - ${desc}` : display;
+	return (
+		<components.SingleValue {...props} title={title}>
+			{props.children}
+		</components.SingleValue>
+	);
+};
+
+const MultiValueLabelWithTitle = (props) => {
+	const { t } = useTranslation();
+	const label = props?.data?.label;
+	const newLabel = typeof label === 'string' ? label?.split('==') : [];
+	const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+	const desc = props?.data?.description ? t(props.data.description) : '';
+	const title = desc ? `${display} - ${desc}` : display;
+	return (
+		<components.MultiValueLabel {...props} title={title}>
+			{props.children}
+		</components.MultiValueLabel>
+	);
+};
+
+const ControlWithTitle = (props) => {
+	const { t } = useTranslation();
+	try {
+		const values = props.getValue ? props.getValue() : [];
+		const title = Array.isArray(values)
+			? values
+					.map((v) => {
+						const label = v?.label;
+						const newLabel = typeof label === 'string' ? label?.split('==') : [];
+						const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+						const desc = v?.description ? t(v.description) : '';
+						return desc ? `${display} - ${desc}` : display;
+					})
+					.filter(Boolean)
+					.join(', ')
+			: '';
+		const innerProps = { ...(props.innerProps || {}), title };
+		return <components.Control {...props} innerProps={innerProps} />;
+	} catch (e) {
+		return <components.Control {...props} />;
+	}
+};
+
 function SelectFieldSearch(props) {
     const {
         name,
@@ -93,53 +145,7 @@ function SelectFieldSearch(props) {
         return <components.Option {...props} innerRef={ref} />;
     };
 
-    const SingleValueWithTitle = (props) => {
-        const label = props?.data?.label;
-        const newLabel = typeof label === 'string' ? label?.split('==') : [];
-        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
-        const desc = props?.data?.description ? t(props.data.description) : '';
-        const title = desc ? `${display} - ${desc}` : display;
-        return (
-            <components.SingleValue {...props} title={title}>
-                {props.children}
-            </components.SingleValue>
-        );
-    };
-
-    const MultiValueLabelWithTitle = (props) => {
-        const label = props?.data?.label;
-        const newLabel = typeof label === 'string' ? label?.split('==') : [];
-        const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
-        const desc = props?.data?.description ? t(props.data.description) : '';
-        const title = desc ? `${display} - ${desc}` : display;
-        return (
-            <components.MultiValueLabel {...props} title={title}>
-                {props.children}
-            </components.MultiValueLabel>
-        );
-    };
-
-    const ControlWithTitle = (props) => {
-        try {
-            const values = props.getValue ? props.getValue() : [];
-            const title = Array.isArray(values)
-                ? values
-                      .map((v) => {
-                          const label = v?.label;
-                          const newLabel = typeof label === 'string' ? label?.split('==') : [];
-                          const display = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
-                          const desc = v?.description ? t(v.description) : '';
-                          return desc ? `${display} - ${desc}` : display;
-                      })
-                      .filter(Boolean)
-                      .join(', ')
-                : '';
-            const innerProps = { ...(props.innerProps || {}), title };
-            return <components.Control {...props} innerProps={innerProps} />;
-        } catch (e) {
-            return <components.Control {...props} />;
-        }
-    };
+    
 
     const formatOptionLabel = ({ description, label, isDisabled, text }) => {
         const newLabel = typeof label === 'string' ? label?.split('==') : [];
@@ -277,11 +283,12 @@ function SelectFieldSearch(props) {
                         handleChange && handleChange(val, name);
                     }}
                     options={isSearching ? [] : dataOption}
-                    onInputChange={(inputValue) =>
-                        onChangeSearch
-                            ? onChangeSearch({ fieldName: name, inputValue: inputValue })
-                            : console.log()
-                    }
+                    onInputChange={(inputValue, { action }) => {
+                        if (action !== 'input-change') return;
+                        if (onChangeSearch) {
+                            onChangeSearch({ fieldName: name, inputValue });
+                        }
+                    }}
                     //comment because add react-draggable->wrong position menu option
                     noOptionsMessage={() =>
                         isSearching

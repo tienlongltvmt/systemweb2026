@@ -55,6 +55,14 @@ const { t } = useTranslation();
   const [usersData, setUsersData] = useState([]);
   const [createUsersData, setCreateUsersData] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [usersPage, setUsersPage] = useState(1);
+  const [createUsersPage, setCreateUsersPage] = useState(1);
+  const [usersHasMore, setUsersHasMore] = useState(true);
+  const [createUsersHasMore, setCreateUsersHasMore] = useState(true);
+  const [usersLoadingMore, setUsersLoadingMore] = useState(false);
+  const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
+  const [implementQuery, setImplementQuery] = useState("");
+  const [createUserQuery, setCreateUserQuery] = useState("");
 
   const groupInputRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -89,7 +97,8 @@ const { t } = useTranslation();
       method: "get_users",
     };
     commonApi(payloadUsers).then((res) => {
-      const lst = res.data.result.DATA.records.map((val) => ({
+      const records = res?.data?.result?.DATA?.records || [];
+      const lst = records.map((val) => ({
         id: val.id,
         value: val.id,
         label:
@@ -97,6 +106,10 @@ const { t } = useTranslation();
       }));
       setUsersData(lst);
       setCreateUsersData(lst);
+      setUsersPage(1);
+      setCreateUsersPage(1);
+      setUsersHasMore(records.length >= 100);
+      setCreateUsersHasMore(records.length >= 100);
     });
   }, []);
 
@@ -105,6 +118,15 @@ const { t } = useTranslation();
     if (!inputValue || inputValue.trim() === "") {
       // nếu input rỗng => bạn có thể reset options hoặc giữ nguyên
       // Ví dụ: giữ nguyên usersData, không reset thành []
+      if (fieldName === "implement") {
+        setImplementQuery("");
+        setUsersPage(1);
+        setUsersHasMore(true);
+      } else if (fieldName === "createUser") {
+        setCreateUserQuery("");
+        setCreateUsersPage(1);
+        setCreateUsersHasMore(true);
+      }
       return;
     }
     setIsSearching(true);
@@ -122,7 +144,8 @@ const { t } = useTranslation();
         method: "get_users",
       };
       const res = await commonApi(payload);
-      const lst = res.data.result.DATA.records.map((val) => ({
+      const records = res?.data?.result?.DATA?.records || [];
+      const lst = records.map((val) => ({
         id: val.id,
         value: val.id,
         label:
@@ -133,14 +156,107 @@ const { t } = useTranslation();
       // nếu đang search implement → cập nhật usersData
       if (fieldName === "implement") {
         setUsersData(lst);
+        setImplementQuery(inputValue.trim());
+        setUsersPage(1);
+        setUsersHasMore(records.length >= 50);
       } else if (fieldName === "createUser") {
         setCreateUsersData(lst);
+        setCreateUserQuery(inputValue.trim());
+        setCreateUsersPage(1);
+        setCreateUsersHasMore(records.length >= 50);
       }
     } catch (err) {
       console.error("Search user error:", err);
     }
     setIsSearching(false);
   };
+
+  // load more khi cuộn tới đáy dropdown
+  const handleLoadMoreUsers = async (fieldName) => {
+    if (fieldName === "implement") {
+      if (usersLoadingMore || !usersHasMore) return;
+      setUsersLoadingMore(true);
+      try {
+        const nextPage = usersPage + 1;
+        const hasQuery = implementQuery && implementQuery.trim() !== "";
+        const limit = hasQuery ? 50 : 100;
+        const payload = {
+          data: {
+            login: userInfo.login,
+            params: {
+              ...(hasQuery ? { name: implementQuery } : {}),
+              limit,
+              page: nextPage,
+            },
+          },
+          key: "res.users",
+          method: "get_users",
+        };
+        const res = await commonApi(payload);
+        const records = res?.data?.result?.DATA?.records || [];
+        const more = records.map((val) => ({
+          id: val.id,
+          value: val.id,
+          label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
+        }));
+        // nối và khử trùng lặp theo id
+        setUsersData((prev) => {
+          const map = new Map(prev.map((u) => [u.id, u]));
+          more.forEach((u) => map.set(u.id, u));
+          return Array.from(map.values());
+        });
+        setUsersPage(nextPage);
+        setUsersHasMore(records.length >= limit);
+      } catch (e) {
+        console.error("Load more implement error:", e);
+      }
+      setUsersLoadingMore(false);
+    } else if (fieldName === "createUser") {
+      if (createUsersLoadingMore || !createUsersHasMore) return;
+      setCreateUsersLoadingMore(true);
+      try {
+        const nextPage = createUsersPage + 1;
+        const hasQuery = createUserQuery && createUserQuery.trim() !== "";
+        const limit = hasQuery ? 50 : 100;
+        const payload = {
+          data: {
+            login: userInfo.login,
+            params: {
+              ...(hasQuery ? { name: createUserQuery } : {}),
+              limit,
+              page: nextPage,
+            },
+          },
+          key: "res.users",
+          method: "get_users",
+        };
+        const res = await commonApi(payload);
+        const records = res?.data?.result?.DATA?.records || [];
+        const more = records.map((val) => ({
+          id: val.id,
+          value: val.id,
+          label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
+        }));
+        setCreateUsersData((prev) => {
+          const map = new Map(prev.map((u) => [u.id, u]));
+          more.forEach((u) => map.set(u.id, u));
+          return Array.from(map.values());
+        });
+        setCreateUsersPage(nextPage);
+        setCreateUsersHasMore(records.length >= limit);
+      } catch (e) {
+        console.error("Load more createUser error:", e);
+      }
+      setCreateUsersLoadingMore(false);
+    }
+  };
+
+  // handler cuộn: khi chạm đáy (threshold 12px) thì gọi loadMore
+  const onScrollLoadMore = _.throttle((fieldName, distance) => {
+    if (distance <= 12) {
+      handleLoadMoreUsers(fieldName);
+    }
+  }, 400);
 
   const handleClick = () => {
     const el = groupInputRef.current;
@@ -381,6 +497,8 @@ const handleSearchWorkType = async ({inputValue}) => {
                     dataOption={usersData}
                     onChangeSearch={debouncedOnChangeSearch}
                     isSearching={isSearching}
+                    onScroll={onScrollLoadMore}
+                    isLoadMore={usersLoadingMore}
                     labelMarginBottom={12}
                   />
                 )}
@@ -401,6 +519,8 @@ const handleSearchWorkType = async ({inputValue}) => {
                     dataOption={createUsersData}
                     onChangeSearch={debouncedOnChangeSearch}
                     isSearching={isSearching}
+                    onScroll={onScrollLoadMore}
+                    isLoadMore={createUsersLoadingMore}
                   labelMarginBottom={12}
                   />
                 )}

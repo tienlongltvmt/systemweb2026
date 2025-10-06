@@ -1179,7 +1179,8 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}>
+                                <Box className={classes.rootTitle}
+                                style={{flexDirection: 'row', alignItems: 'center', gap: 40}}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
