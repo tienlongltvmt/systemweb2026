@@ -494,7 +494,7 @@ const FilterJobLookup = props => {
                                 dataOption={dataOptionsState}
                                 listSelected={filters.state}
                                 setListSelected={(value, item) => handleSetState(value, item)}
-                                placeholder={'Nhập để chọn trạng thái'}
+                                placeholder={'Chọn trạng thái'}
                                 handleChangeSearch={() => {}}
                             />
                         </Grid>
