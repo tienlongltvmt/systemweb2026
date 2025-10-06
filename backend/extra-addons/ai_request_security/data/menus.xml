@@ -147,7 +147,7 @@
     </record>
     <record id="systemz_menu_request_configuration_assignment_rule"
             model="access.menu">
-        <field name="name">Quy tắc giao việc &amp; SLA</field>
+        <field name="name">Định mức - Quy tắc giao việc</field>
         <field name="url">CONFIGURATION_ASSIGNMENT_RULE</field>
         <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
         <field name="application_id" ref="systemz_application_request"/>

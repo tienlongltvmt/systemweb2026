@@ -740,7 +740,7 @@ class KindLineTagLine(models.Model):
                     worked_time = 0
             return worked_time
 
-    def _get_deadline_date(self, date, type='limit', time=0):
+    def _get_deadline_date(self, date, type='limit', time=0, number_of_artifacts=1):
         """
 
         @param date:
@@ -753,6 +753,8 @@ class KindLineTagLine(models.Model):
             time = self.limit_time * 60
         elif type == 'warn':
             time = self.warn_time * 60
+
+        time = time * number_of_artifacts
 
         return self.sla_calendar_id.compute_working_day(from_datetime=date, delta=time, compute_time=self.compute_time)
 

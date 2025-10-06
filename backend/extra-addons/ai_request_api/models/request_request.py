@@ -2272,6 +2272,12 @@ class RequestRequest(models.Model):
                 'id': rec.original_request_id.id or 0,
                 'name': rec.original_request_id.name or ''
             },
+            'performance_standard': rec.performance_standard,
+            'counter_unit': {
+                'id': rec.counter_unit_id.id or 0,
+                'name': rec.counter_unit_id.name or '',
+                'code': rec.counter_unit_id.code or '',
+            },
             'default_impact': default_impact,
             'default_urgency': default_urgency,
             'request_text': rec.request_text,

@@ -196,6 +196,12 @@ class RequestRequestV2(models.Model):
                 'id': rec.fund_reason_id.id,
                 'name': rec.fund_reason_id.name,
             },
+            'performance_standard': rec.performance_standard,
+            'counter_unit': {
+                'id': rec.counter_unit_id.id or 0,
+                'name': rec.counter_unit_id.name or '',
+                'code': rec.counter_unit_id.code or '',
+            },
             'document_type_id': {
                 'id': rec.document_type_id.id or 0,
                 'name': rec.document_type_id.name or '',

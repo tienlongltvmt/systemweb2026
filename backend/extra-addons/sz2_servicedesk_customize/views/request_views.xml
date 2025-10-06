@@ -194,6 +194,8 @@
                         </group>
                         <group string="Assignment &amp; SLA">
                             <field name="sla_tag_id"/>
+                            <field name="performance_standard"/>
+                            <field name="counter_unit_id"/>
                         </group>
                     </group>
                 </page>
