@@ -50,8 +50,6 @@ export default function CreateAssignConfig() {
     const state = query.get("state");
     const hook = query.get("hook");
 
-    console.log("Route query:", { year, month, type, id, version, oldVersion, state, hook });
-
     const isVersionMode = hook === "version";
 
     // Đặt tiêu đề theo hook (chế độ màn hình)
@@ -63,16 +61,16 @@ export default function CreateAssignConfig() {
             titleBreadcrumb = 'Khai báo';
             break;
         case 'edit':
-            title = 'Chỉnh sửa bảng giao KPI';
+            title = `Chi tiết bảng giao KPI tháng ${month}, ${year}`;
             titleBreadcrumb = 'Chỉnh sửa';
             break;
         case 'version':
-            title = 'Chi tiết bảng giao KPI';
+            title = `Chi tiết bảng giao KPI tháng ${month}, ${year}`;
             titleBreadcrumb = 'Chi tiết';
             break;
         case 'copy':
-            title = 'Copy bảng giao KPI';
-            titleBreadcrumb = 'Copy';
+            title = 'Thêm mới bảng giao KPI';
+            titleBreadcrumb = 'Khai báo';
             break;
         default:
             break;
@@ -81,7 +79,6 @@ export default function CreateAssignConfig() {
     // ===================== INIT REDUX STATE =====================
     useEffect(() => {
         if (type) {
-            // Nếu có type trong route → set vào Redux
             dispatch(setAssignTypeAction(type));
         }
     }, [type, dispatch]);
@@ -113,19 +110,19 @@ export default function CreateAssignConfig() {
         employeeName: "",    // tìm kiếm nhân sự
     });
 
-    const [expandedCategories, setExpandedCategories] = useState([]); // danh mục đang mở rộng
-    const [openPopup, setOpenPopup] = useState(false);                 // popup xem chi tiết KPI
-    const [openDeliverKPI, setOpenDeliverKPI] = useState(false);       // popup giao KPI
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false); // modal xác nhận xóa KPI
+    const [expandedCategories, setExpandedCategories] = useState([]); 
+    const [openPopup, setOpenPopup] = useState(false);                 
+    const [openDeliverKPI, setOpenDeliverKPI] = useState(false);       
+    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useState(false); 
 
-    const [selectedPerson, setSelectedPerson] = useState(null); // Nhân sự đang chọn
-    const [selectedKPI, setSelectedKPI] = useState(null);       // KPI đang chọn
+    const [selectedPerson, setSelectedPerson] = useState(null); 
+    const [selectedKPI, setSelectedKPI] = useState(null);       
 
     // ===================== LOAD DỮ LIỆU BAN ĐẦU =====================
     useEffect(() => {
         getGroupKpiList();
         getMemberList();
-    }, [searchParams]); // load lại khi searchParams thay đổi
+    }, [searchParams]); 
 
     // ===================== CALL API =====================
     const getGroupKpiList = useCallback(() => {
@@ -155,7 +152,6 @@ export default function CreateAssignConfig() {
     }, [dispatch, idCreateAssignmentTableObject, searchParams, userInfo, id]);
 
     // ===================== HELPER =====================
-    // Tạo params gửi API khi giao KPI
     const buildParams = (data = {}, selectedKPI, parentId) => {
         const base = {
             objective_month_item_id: parentId || "",
@@ -173,7 +169,6 @@ export default function CreateAssignConfig() {
         return base;
     };
 
-    // Map lại dữ liệu KPI + trạng thái nhân sự
     const mergedList = kpiGroupList.map((kpi) => ({
         ...kpi,
         children: kpi.children.map((child) => ({
@@ -186,7 +181,6 @@ export default function CreateAssignConfig() {
     }));
 
     // ===================== HANDLER =====================
-    // Toggle expand/collapse KPI cha
     const toggleCategory = (category) => {
         if (!Array.isArray(category?.children) || category.children.length === 0) return;
         const id = category.id;
@@ -195,7 +189,6 @@ export default function CreateAssignConfig() {
         );
     };
 
-    // Xem chi tiết KPI đã giao cho 1 nhân sự
     const kpiDetail = useCallback((person, kpi) => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -218,9 +211,8 @@ export default function CreateAssignConfig() {
         dispatch(detailKPIAction(req));
     }, [dispatch, kpiGroupList, type, userInfo, idCreateAssignmentTableObject, id]);
 
-    // Khi click vào cell KPI đã giao → mở popup chi tiết
     const handleViewAssigned = (personId, kpiId) => {
-        if (isVersionMode) return; // chế độ xem version thì không cho edit
+        if (isVersionMode) return;
         const person = personnel.find(p => p.id === personId);
         const kpi = kpiGroupList.flatMap(kpi => kpi.children).find(child => child.id === kpiId);
 
@@ -232,7 +224,6 @@ export default function CreateAssignConfig() {
         }
     };
 
-    // Khi click giao KPI → mở popup giao KPI
     const handleAssignKPI = (personId, kpiId) => {
         if (isVersionMode) return;
         const person = personnel.find(p => p.id === personId);
@@ -245,25 +236,22 @@ export default function CreateAssignConfig() {
         }
     };
 
-    // Close popup xem KPI
     const onClose = () => {
         setOpenPopup(false);
         setSelectedPerson(null);
         setSelectedKPI(null);
     };
 
-    // Close popup giao KPI
     const onCloseDeliverKPI = () => {
         setOpenDeliverKPI(false);
         setSelectedPerson(null);
         setSelectedKPI(null);
     };
 
-    // Khi bấm "Chỉnh sửa"
     const handleEdit = () => {
         history.push(`${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}`);
     };
-    // Khi bấm "Trình hồ sơ"
+
     const handleSubmitProfile = () => {
         const req = {
             login: userInfo.login,
@@ -275,13 +263,11 @@ export default function CreateAssignConfig() {
         dispatch(submitProfileAction(req, callback));
     }
 
-    // Khi bấm "Bỏ giao" trong popup
     const onCacelDelivery = () => {
         setOpenPopup(false);
         setOpenDeleteTargetModal(true);
     };
 
-    // Khi bấm "Lưu" giao KPI
     const onSave = (data) => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -300,16 +286,14 @@ export default function CreateAssignConfig() {
         dispatch(createAssignedTargetsAction(req, () => {
             getMemberList();
             getGroupKpiList();
-            setOpenPopup(false);   // đóng popup khi lưu thành công
+            setOpenPopup(false);   
             setSelectedPerson(null);
             setSelectedKPI(null);
         }));
     };
 
-    // Alias để pass xuống popup giao KPI
     const onSaveKPI = (data) => onSave(data);
 
-    // Xác nhận "Bỏ giao KPI"
     const handleConfirmDeleteTarget = () => {
         let parentId = "";
         for (const parent of kpiGroupList) {
@@ -339,10 +323,15 @@ export default function CreateAssignConfig() {
         setSelectedKPI(null);
     };
 
-    // ===================== DYNAMIC HEIGHT =====================
+    // ✅ Khi đóng popup xác nhận xóa → mở lại PopupViewDetail
+    const handleCloseDeleteDialog = () => {
+        setOpenDeleteTargetModal(false);
+        setOpenPopup(true);
+    };
+
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100,
-        pageTitleHeight: (isVersionMode && state != 'draft') ? 190 : 150, // check case nếu detail thì là 190
+        pageTitleHeight: (isVersionMode && state != 'draft') ? 190 : 150, 
         searchHeight: 90,
         footerHeight: 101,
         showFooter: true,
@@ -350,12 +339,10 @@ export default function CreateAssignConfig() {
         minHeight: 200,
     });
 
-    // ===================== RENDER =====================
     return (
         <MainLayout>
             <LoadingHelper openDialog={loading} />
             <Box className='create-assign-config'>
-                {/* Header */}
                 <Header 
                     title={title} 
                     value={type} 
@@ -366,10 +353,8 @@ export default function CreateAssignConfig() {
                     state={state}
                 />
 
-                {/* Nội dung chính */}
                 <Box className='page-content'>
                     <Box className='inner-content'>
-                        {/* Danh sách KPI */}
                         <TargetAndKPI
                             targetAndKPI={kpiGroupList}
                             expandedCategories={expandedCategories}
@@ -378,7 +363,6 @@ export default function CreateAssignConfig() {
                             setSearchParams={setSearchParams}
                         />
 
-                        {/* Danh sách nhân sự */}
                         <PersonnelList
                             data={mergedList}
                             personnel={personnel}
@@ -392,7 +376,6 @@ export default function CreateAssignConfig() {
                     </Box>
                 </Box>
 
-                {/* Footer */}
                 <FooterCpn
                     isVersionMode={isVersionMode}
                     handleEdit={handleEdit}
@@ -401,7 +384,6 @@ export default function CreateAssignConfig() {
                 />
             </Box>
 
-            {/* Popup xem chi tiết KPI */}
             <PopupViewDetail
                 open={openPopup}
                 onClose={onClose}
@@ -412,7 +394,6 @@ export default function CreateAssignConfig() {
                 detailKPI={detailKPI}
             />
 
-            {/* Popup giao KPI */}
             <PopupDeliverKPI
                 open={openDeliverKPI}
                 onClose={onCloseDeliverKPI}
@@ -421,10 +402,9 @@ export default function CreateAssignConfig() {
                 selectedKPI={selectedKPI}
             />
 
-            {/* Modal xác nhận xóa KPI */}
             <CommonDialog
                 open={openDeleteTargetModal}
-                onClose={setOpenDeleteTargetModal}
+                onClose={handleCloseDeleteDialog}   // ✅ đóng confirm → mở lại ViewDetail
                 nameDialog=''
                 title='Thông báo'
                 icon={icons?.bigNoti}
@@ -442,7 +422,7 @@ export default function CreateAssignConfig() {
                 secondaryButton={{
                     text: 'Hủy',
                     variant: 'outlined',
-                    onClick: () => setOpenDeleteTargetModal(false),
+                    onClick: handleCloseDeleteDialog,  // ✅ giống onClose
                     width: '128px',
                 }}
             >

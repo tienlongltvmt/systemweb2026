@@ -11,6 +11,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { DatePickerHelper } from '@helpers/';
+import _ from 'lodash';
 
 export default function FilterPlan(props) {
     const {
@@ -29,12 +30,12 @@ export default function FilterPlan(props) {
     useEffect(() => {
         getDepartments();
     }, []);
-    const getDepartments = () => {
+    const getDepartments = (inputValue) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText,
+                    keyword: inputValue || '',
                 },
                 page: 1,
                 limit: 100,
@@ -80,6 +81,10 @@ export default function FilterPlan(props) {
         handleSearch(searchParams);
     };
 
+    const onChangeSearchUnit = ({inputValue})=>{
+        getDepartments(inputValue);
+    };
+
     return (
         <Box showFooter={true} className='filter-plan-ctrl'>
             <Box className='group-input'>
@@ -95,18 +100,19 @@ export default function FilterPlan(props) {
                 />
 
                 <DatePickerHelper
+                    preventClear={true}
                     title='Kỳ khai báo'
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ khai báo'
+                    placeholder='Tất cả'
                     FormatDateConfig='MM/YYYY'
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
                     onlyMonthPicker
                     isShowIcon={true}
                     disablePast
-                    minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
+                    // minDate={new Date(new Date().getFullYear(), new Date().getMonth(), 1)}
                     handleChangeDate={onChangePlanning}
                     textFieldStyle={{
                         border: '1px solid #E3E3E3',
@@ -130,6 +136,8 @@ export default function FilterPlan(props) {
                     dataOption={unitData}
                     labelMarginBottom={12}
                     handleChange={onChangeUnit}
+                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+
                 />
 
                 <SelectFieldSearch

@@ -57,6 +57,8 @@ const CustomizedTable = (props) => {
         setOrder,
         orderBy = '',
         setOrderBy,
+        defaultOrder,
+        defaultOrderBy,
         selected = [],
         setSelected,
         isHasCheckbox = false,
@@ -257,6 +259,8 @@ const CustomizedTable = (props) => {
                         setSelected={setSelected}
                         setOrderBy={setOrderBy}
                         setOrder={setOrder}
+                        defaultOrder={defaultOrder}
+                        defaultOrderBy={defaultOrderBy}
                         isHasCheckbox={isHasCheckbox}
                         dataSource={dataSource}
                         columnRefs={columnRefs}

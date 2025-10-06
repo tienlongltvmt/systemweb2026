@@ -593,11 +593,9 @@ class KpiObjectiveYearMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
-            domain.extend(['|', '|', ('item_ids.year_objective_name', 'ilike',
+            domain.extend(['|', ('version', 'ilike',
                                       keyword.strip()),
-                           ('item_ids.type_id', 'ilike', keyword.strip()),
-                           ('item_ids.type_id.parent_id', 'ilike',
-                            keyword.strip())])
+                           ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
         if year:
@@ -672,7 +670,7 @@ class KpiObjectiveYearMain(models.Model):
         department = self.env['hr.department'].search(
             [('id', '=', department_id)])
         if department:
-            if department.org_level == 3:
+            if department.org_level <= 3:
                 department_code = department.code
             if department.org_level > 3:
                 # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
@@ -718,6 +716,14 @@ class KpiObjectiveYearMain(models.Model):
     def create_request(self):
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        if len(self.request_ids) > 0:
+            raise ValidationError('Mục tiêu đã được trình!')
+        # tất cả 12 tháng, mỗi tháng phải có ít nhất 1 mục tiêu
+        if len(self.objective_month_ids.mapped('month')) != 12:
+            raise ValidationError('Chưa tạo đủ mục tiêu cho 12 tháng!')
+        for objective_month in self.objective_month_ids:
+            if len(objective_month.item_ids) == 0:
+                raise ValidationError(f'Chưa có mục tiêu cho tháng {objective_month.month}!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.department_id
         year = self.year

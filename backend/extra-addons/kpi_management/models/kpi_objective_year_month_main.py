@@ -26,4 +26,4 @@ class KpiObjectiveYearMonthMain(models.Model):
                              string=_('Tháng'), required=True)
     item_ids = fields.One2many('kpi.objective.year.month.item',
                                'kpi_objective_year_month_main_id',
-                               string="Mục tiêu năm")
+                               string="Mục tiêu cụ thể trong tháng")

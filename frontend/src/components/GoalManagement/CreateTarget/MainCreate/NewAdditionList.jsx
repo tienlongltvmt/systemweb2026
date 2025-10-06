@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
 import Checkbox from '@newCommon/Checkbox';
+import { getFutureMonths } from '@components/GoalManagement/helper';
 
 export default function NewAdditionList(props) {
     const {
@@ -248,9 +249,10 @@ export default function NewAdditionList(props) {
     const handleSelectAll = (checked) => {
         setSelectAll(checked);
         const newSelectedMonths = {};
-        for (let i = 1; i <= 12; i++) {
-            newSelectedMonths[i] = checked;
-        }
+        
+        arrMonthInTheFuture.forEach(element => {
+            newSelectedMonths[element] = checked;
+        });
         setSelectedMonths(newSelectedMonths);
     };
 
@@ -291,6 +293,8 @@ export default function NewAdditionList(props) {
 
         dispatch(applyWithMonthAction({ params, callback }));
     };
+
+    const arrMonthInTheFuture = getFutureMonths(year_props) || [];
 
     return (
         <>
@@ -371,7 +375,7 @@ export default function NewAdditionList(props) {
                     src={icons?.NullData}
                     alt='#'
                 />
-                <Typography style={{ marginTop: '18px' }}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography>
+                <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography>
             </Box>}
 
             {/* Dropdown Portal - render ra ngoài DOM tree */}
@@ -566,6 +570,7 @@ export default function NewAdditionList(props) {
                     variant: 'contained',
                     onClick: handleConfirmApplicableMonth,
                     width: '128px',
+                    disabled: Object.values(selectedMonths).every((value) => value === false),
                 }}
                 secondaryButton={{
                     text: 'Hủy',
@@ -618,6 +623,7 @@ export default function NewAdditionList(props) {
                                         checked={selectedMonths[month]}
                                         onChange={(e) => handleSelectMonth(month, e.target.checked)}
                                         showLabel={true}
+                                        disabled={arrMonthInTheFuture.includes(month) ? false : true}
                                         label={`Tháng ${month}`}
                                         labelStyle={{
                                             fontSize: '16px',

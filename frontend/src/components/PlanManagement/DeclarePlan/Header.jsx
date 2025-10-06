@@ -11,7 +11,7 @@ import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 
 export default function Header(props) {
-    const { title, componentType, isReadOnly } = props;
+    const {  componentType, isReadOnly } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const {
@@ -39,12 +39,18 @@ export default function Header(props) {
         }
     }, [detailData, componentType]);
 
+    const getHeaderTitle = () => {
+        return isReadOnly
+            ? `Kế hoạch công việc tháng ${detailData?.month || ''}, ${detailData?.year || ''}`
+            : 'Khai báo kế hoạch công việc';
+    };
+
 
     return (
         <Box className='header-area'>
             <Box style={{ marginBottom: '22px' }}>
                 <Typography component={'h1'} className='header-title'>
-                    {title}
+                    {getHeaderTitle()}
                 </Typography>
 
                 <BoxStatus status={getValues('boxStatus')} />

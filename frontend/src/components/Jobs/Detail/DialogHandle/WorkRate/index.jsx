@@ -112,11 +112,11 @@ function WorkRateHelper(props) {
   //     setDepartment(dataSet);
   //   }
   // }, [dataDetailRate]);
-
   useEffect(() => {
     handleSetProgessRating();
     // sync field into RHF for validation visibility
     setValue('request_deparment', department || []);
+    setValue('isDepartmentReview', typeDialog === 'department_reviews');
   }, [dataDetailRate, department, typeDialog]);
 
   const handleFillText = (comment, fieldName) => {
@@ -332,11 +332,7 @@ function WorkRateHelper(props) {
     if (_.isEmpty(getValues('comment')) && !isRatingWithQuality) {
       setError('comment', { type: 'manual', message: 'Nhập nội dung đánh giá' });
     }
-    if (_.isEmpty(getValues('comment_attitude'))) {
-      setError('comment_attitude', { type: 'manual', message: 'Nhập nội dung đánh giá' });
-    }
     if (_.isEmpty(getValues('quality_of_work')) && _.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude')) && !isRatingWithQuality) return null;
-    if (_.isEmpty(getValues('personal_attitude')) && _.isEmpty(getValues('comment')) && _.isEmpty(getValues('comment_attitude')) && isPersonalAttitude) return null;
     const payload = {
       login: userInfoAruze.login,
       id: +request_id,
@@ -589,6 +585,7 @@ function WorkRateHelper(props) {
                   textDefault={textCommentAttribute}
                   handleOnChange={handleOnChange}
                   isNoLabel
+                  maxLength={1000}
                 />
                 <Box className={classes.boxMargin} style={{
                   marginTop: 8
@@ -633,6 +630,7 @@ function WorkRateHelper(props) {
                     textDefault={textComment}
                     handleOnChange={handleOnChange}
                     isNoLabel
+                    maxLength={1000}
                   />
                   <Box className={classes.boxMargin} style={{
                     margin: '8px 0'

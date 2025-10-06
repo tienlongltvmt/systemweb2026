@@ -13,7 +13,7 @@ import iconMenuChecked from '@assets/IconMenuChecked';
 //     REQUEST_NEW : "create", //Tạo mới
 //     REQUEST_NEW_CMS : "new-create-profile", //Tạo mới hồ sơ
 //     REQUEST_NEW_TASK : "create-business", //Tạo mới công việc
-//     REQUEST_NEW_SERVICE : "create-services", //Tạo mới dịch vụ hỗ trợ
+//     REQUEST_NEW_SERVICE : "create-services", //Tạo mới dịch vụ nội bộ
 //     REQUEST_RECURRENT : "schedule-request", //Công việc định kỳ
 //     REQUEST_WAITING_FOR_RATING : "business-await-review", //Công việc chờ đánh giá
 //     CHAT : "chat-work", // Nhóm trao đổi
@@ -39,7 +39,7 @@ export const MAP_MENU_KEY = {
     REQUEST_NEW: 'REQUEST_NEW', //Tạo mới
     REQUEST_NEW_CMS: 'REQUEST_NEW_CMS', //Tạo mới hồ sơ
     REQUEST_NEW_TASK: 'REQUEST_NEW_TASK', //Tạo mới công việc
-    REQUEST_NEW_SERVICE: 'REQUEST_NEW_SERVICE', //Tạo mới dịch vụ hỗ trợ
+    REQUEST_NEW_SERVICE: 'REQUEST_NEW_SERVICE', //Tạo mới dịch vụ nội bộ
     REQUEST_RECURRENT: 'REQUEST_RECURRENT', //Công việc định kỳ
     REQUEST_WAITING_FOR_RATING: 'REQUEST_WAITING_FOR_RATING', //Công việc chờ đánh giá
     CHECK_REQUEST_GROUP: 'CHECK_REQUEST_GROUP', //Kiểm tra hồ sơ
@@ -187,7 +187,7 @@ export const MAP_MENU_OBJECT = {
     },
     [MAP_MENU_KEY.REQUEST_NEW_SERVICE]: {
         pathRoute: PATH_ROUTE.createServices,
-        label: 'Tạo mới dịch vụ hỗ trợ',
+        label: 'Tạo mới dịch vụ nội bộ',
         key: MAP_MENU_KEY.REQUEST_NEW_SERVICE,
     },
     [MAP_MENU_KEY.CHECK_REQUEST_GROUP]: {

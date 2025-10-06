@@ -2,6 +2,7 @@ import React from 'react';
 import { Typography, Box } from '@material-ui/core';
 import { TruncateText } from '@helpers';
 import './truncate-text.css';
+import './index.scss';
 
 export const getChildrenColumns = (renderMonthCell) => {
     const cols = [
@@ -13,7 +14,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography>{row?.department_id ? row?.department_id : ''}</Typography>
+                <Typography className='textEllips' title={row?.department_id} >{row?.department_id ? row?.department_id : ''}</Typography>
             ),
         },
         {
@@ -24,7 +25,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'center',
             headerStyle: { textAlign: 'center' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>
+                <Typography className='textEllips' title={row?.objective_month_item?.code} style={{ color: '#151515' }}>
                     {row?.objective_month_item?.code ?? ''}
                 </Typography>
             ),
@@ -37,7 +38,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
+                <Typography className='textEllips' title={row?.objective_month_item?.name} style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
                     {row?.objective_month_item?.name ?? ''}
                 </Typography>
             ),
@@ -50,7 +51,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             align: 'left',
             headerStyle: { textAlign: 'left' },
             render: (row) => (
-                <Typography style={{ color: '#151515' }}>{row?.request_id?.name ?? ''}</Typography>
+                <Typography className='textEllips' title={row?.request_id?.name} style={{ color: '#151515' }}>{row?.request_id?.name ?? ''}</Typography>
             ),
         },
         {
@@ -82,17 +83,7 @@ export const getChildrenColumns = (renderMonthCell) => {
             minWidth: 250,
             render: (row) => {
                 return (
-                    <Box 
-                        className="truncate-text-wrapper"
-                    >
-                        <TruncateText 
-                            text={row?.kpi_id?.name ?? ''}
-                            maxLength={80}
-                            suffix="..."
-                            showTooltip={true}
-                            tooltipMaxWidth="400px"
-                        />
-                    </Box>
+                    <Typography className='textEllips' title={row?.kpi_id?.name} style={{ color: '#151515' }}>{row?.kpi_id?.name ?? ''}</Typography>
                 )
             },
         },
@@ -102,11 +93,23 @@ export const getChildrenColumns = (renderMonthCell) => {
             title: 'Tiêu chí kết quả',
             key: 'kpi_criteria_id',
             minWidth: 250,
-            render: (row) => (
-                <Typography style={{ color: '#151515', whiteSpace: 'break-spaces' }}>
-                    {row?.kpi_criteria_id?.name ?? ''}
-                </Typography>
-            ),
+            render: (row) => {
+                const concatKpiNames = () => {
+                    if (!Array.isArray(row?.kpi_criteria_id)) return '';
+                    const names = row.kpi_criteria_id
+                        .map((item) => item?.name)
+                        .filter(Boolean);
+                    return names.join('; ');
+                };
+
+                return (
+                    <Typography
+                        className='textEllips' title={concatKpiNames() || ''} 
+                    >
+                        {concatKpiNames() || ''}
+                    </Typography>
+                );
+            },
         },
     ];
     return cols.map((c) => ({ ...c, maxWidth: c.minWidth }));

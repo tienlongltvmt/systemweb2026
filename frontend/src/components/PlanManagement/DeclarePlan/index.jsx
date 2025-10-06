@@ -32,8 +32,9 @@ export default function DeclarePlan() {
     const userInfo = getUserInfoAruze();
     const location = useLocation();
     const history = useHistory();
+    const DEFAULT_COMPONENT_TYPE = COMPONENT_TYPE.VIEW_DETAIL;
 
-    const componentType = location?.state?.componentType || COMPONENT_TYPE.VIEW_DETAIL;
+    const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
     const pageRoot = location?.state?.pageRoot || '';
     const monthItemId = location?.state?.monthItemId || '';
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
@@ -50,6 +51,7 @@ export default function DeclarePlan() {
     const isLoadingSecondFloor = useSelector(
         (state) => state?.planList?.status?.isLoadingSecondFloor
     );
+    const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
     const isLoadingWork = useSelector((state) => state?.planList?.status?.isLoadingWork);
     const isLoadingAfterAddWork = useSelector(
         (state) => state?.planList?.status?.isLoadingAfterAddWork
@@ -89,6 +91,13 @@ export default function DeclarePlan() {
         ) {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
         }
+
+        const params = {
+            login: userInfo.login,
+            id,
+        };
+        dispatch(getDetailPlanAction({ params }));
+
     }, []);
 
     useEffect(() => {
@@ -137,7 +146,7 @@ export default function DeclarePlan() {
     const handleGetDataTreeList = (val) => {
         const params = {
             login: userInfo.login,
-            id,
+            id: Number(id),
             params: {
                 filter_conditions: {
                     objective_month_main_id: detailData?.objective_month_main_id?.id,
@@ -180,17 +189,11 @@ export default function DeclarePlan() {
         }
     };
 
-    const getHeaderTitle = () => {
-        return isReadOnly
-            ? `Kế hoạch công việc tháng ${detailData?.month || ''}, ${detailData?.year || ''}`
-            : 'Khai báo kế hoạch công việc';
-    };
-
     const handleToggleMonthItemDetail = (monthItem) => {
         const itemId = monthItem?.id;
         const params = {
             login: userInfo?.login,
-            id,
+            id: Number(id),
             params: {
                 item_id: itemId,
             },
@@ -212,7 +215,6 @@ export default function DeclarePlan() {
                     pageRoot={pageRoot}
                     componentType={componentType}
                     isReadOnly={isReadOnly}
-                    title={getHeaderTitle()}
                 />
 
                 <Box className='wrap-rounded rounded'>
@@ -307,7 +309,7 @@ export default function DeclarePlan() {
             </Box>
 
             <LoadingHelper
-                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork}
+                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork || isLoadingDetail}
             />
 
             {openPopup && (

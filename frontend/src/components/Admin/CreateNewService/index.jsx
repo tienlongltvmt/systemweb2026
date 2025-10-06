@@ -661,7 +661,7 @@ const NewServiceComponent = (props) => {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Tạo mới dịch vụ hỗ trợ', path: PATH_ROUTE.createServices },
+                { label: 'Tạo mới dịch vụ nội bộ', path: PATH_ROUTE.createServices },
             ])
         );
         return () => {
@@ -701,7 +701,7 @@ const NewServiceComponent = (props) => {
                                 style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}
                             >
                                 <Typography className={classes.heading} style={{width: 'auto'}}>
-                                    {t('Tạo mới dịch vụ hỗ trợ')}
+                                    {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
                                 <BoxHeader
                                     eleType='linkPopOver'
@@ -905,12 +905,8 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
                                                         defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        textFieldStyle={{
-                                                            marginTop: 12,
-                                                            minHeight: 40,
-                                                            height: 40,
-                                                            padding: '4px 0px 7px 15px',
-                                                        }}
+                                                        styleTitle={{ marginBottom: 12 }}
+                                                        textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                                     />
                                                 </Box>
                                             </Grid>

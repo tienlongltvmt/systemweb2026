@@ -41,7 +41,7 @@ export default function PlanList() {
         searchText: "",
         unit: "",
         status: "",
-        planning: new Date(), // mặc định: ngày hiện tại
+        planning: null, // mặc định: ngày hiện tại
     });
 
     // Phân trang
@@ -66,6 +66,11 @@ export default function PlanList() {
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
     const getYearMonthFromPlanning = (planning) => {
+        console.log("planning", typeof planning);
+        
+        if(planning === null || planning === undefined || planning === "") {
+            return { year: "", month: "" };
+        }
         if (planning instanceof Date && !isNaN(planning)) {
             return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
         }
@@ -82,6 +87,7 @@ export default function PlanList() {
     const { year, month } = getYearMonthFromPlanning(searchParams.planning);
     // ===================== SEARCH LIST =====================
     const handleSearch = useCallback(() => {
+        
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
 
         const req = {
@@ -127,12 +133,20 @@ export default function PlanList() {
 
     // ===================== XEM VERSION KPI =====================
     const handleVersion = useCallback((event) => {
-        console.log("Xem version", event);
         
         history.push(
             `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
         );
     }, [history]);
+
+
+    const handleClickLink = useCallback((event) => {
+        if(!event?.request_id?.id) return;
+        history.push(
+            history.push(`${PATH_ROUTE.detailRequestNew}/${event?.request_id?.id}`)
+        );
+    }, [history]);
+
 
     // ===================== DELETE KPI =====================
     const clickDeleteButton = (selectedId) => {
@@ -194,16 +208,12 @@ export default function PlanList() {
 
     // ===================== TABLE COLUMNS =====================
     const cols = useMemo(
-        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion),
-        [handleEdit, handleClone, handleVersion]
+        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink),
+        [handleEdit, handleClone, handleVersion, handleClickLink]
     );
     const childrenColumns = useMemo(() => getChildrenColumns(), []);
 
     // ===================== LIFECYCLE =====================
-    // Load dữ liệu ban đầu
-    useEffect(() => {
-        handleSearch();
-    }, []); 
 
     // Load lại khi đổi page/limit
     useEffect(() => {

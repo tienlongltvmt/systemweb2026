@@ -37,7 +37,7 @@
                    eval="[(4, ref('sz_user_roles.res_permissions_general_general'))]"/>
         </record>
         <record id="systemz_menu_new_new_post" model="access.menu">
-            <field name="name">Danh sách bài đăng</field>
+            <field name="name">Quản lý tin tức</field>
             <field name="url">NEWS_POST</field>
             <field name="application_id" ref="sz_news_management.systemz_application_news"/>
             <field name="sequence" eval="20"/>

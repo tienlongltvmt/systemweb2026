@@ -168,12 +168,7 @@ class KPIAssignMonthMain(models.Model):
         assign_vals['item_ids'] = items_vals
         new_assign = self.create(assign_vals)
         return {
-            'record': {
-                'id': new_assign.id,
-                'assign_target': new_assign.assign_target,
-                'kpi_plan_id': new_assign.kpi_plan_id.id,
-                'version': new_assign.version or '',
-            }
+            'record': new_assign.get_detail()
         }
 
     # danh sách danh mục KPI nhóm theo Mục tiêu tháng (lấy từ kế hoạch tháng)
@@ -191,6 +186,12 @@ class KPIAssignMonthMain(models.Model):
                   'ilike',
                   keyword.strip())])
         target_kpi_list = self.env[search_model_env].search(domain)
+        data_group_by = self.group_by_kpi_data(target_kpi_list)
+        return {
+            'records': data_group_by,
+        }
+
+    def group_by_kpi_data(self, target_kpi_list):
         kpi_dict_data = {}
         data_group_by = []
         for target in target_kpi_list:
@@ -220,9 +221,7 @@ class KPIAssignMonthMain(models.Model):
                 'code': kpi_dict_data[objective_month_item_id]['code'],
                 'children': kpi_dict_data[objective_month_item_id]['kpi_list'],
             })
-        return {
-            'records': data_group_by,
-        }
+        return data_group_by
 
     def get_kpi_assign_employee_list(self, objective_month_item_id, kpi_id):
         data = []
@@ -544,15 +543,8 @@ class KPIAssignMonthMain(models.Model):
         domain = []
         if keyword:
             domain.extend(
-                ['|', '|',
-                 ('item_ids.kpi_id',
-                  'ilike',
-                  keyword.strip()),
-                 ('item_ids.kpi_id.formula', 'ilike',
-                  keyword.strip()),
-                 ('item_ids.objective_month_item_id.month_objective_name',
-                  'ilike',
-                  keyword.strip())])
+                ['|', ('version', 'ilike', keyword.strip()),
+                 ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend(
                 [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
@@ -587,7 +579,7 @@ class KPIAssignMonthMain(models.Model):
         department = self.env['hr.department'].search(
             [('id', '=', department_id)])
         if department:
-            if department.org_level == 3:
+            if department.org_level <= 3:
                 department_code = department.code
             if department.org_level > 3:
                 # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
@@ -623,6 +615,16 @@ class KPIAssignMonthMain(models.Model):
     def create_request(self):
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+        if len(self.request_ids) > 0:
+            raise ValidationError('Kế hoạch đã được trình!')
+        # tất cả các giao KPI con phải "Đã giao" cho ít nhất 1 nhân viên/phòng ban
+        kpi_data = self.group_by_kpi_data(self.kpi_plan_id.item_ids.target_kpi_ids)
+        for rec in kpi_data:
+            for child in rec.get('children', []):
+                if len(child.get('assignments', [])) == 0:
+                    kpi_name = child.get('name', '')
+                    objective_month_name = rec.get('name', '')
+                    raise ValidationError(f'KPI {kpi_name} của mục tiêu {objective_month_name} chưa được giao!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
         year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year

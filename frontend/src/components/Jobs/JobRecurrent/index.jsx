@@ -37,9 +37,9 @@ const JobRecurrent = props => {
     //Table
     const [dataSource, setDataSource] = useState([]);
     const [selected, setSelected] = useState([]);
-    const [order, setOrder] = useState();
-    const [orderBy, setOrderBy] = useState();
-    const cols = columns.filter(col => checkedColumns.includes(col.id))
+    const [order, setOrder] = useState('desc');
+    const [orderBy, setOrderBy] = useState('create_date');
+    const cols = columns.filter(col => checkedColumns.includes(col.id));
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -52,7 +52,7 @@ const JobRecurrent = props => {
             login: userInfo?.login,
             limit: limit,
             page: page,
-            sort: order ? `${orderBy} ${order}` : "create_date desc",
+            sort: order ? `${orderBy} ${order}` : 'create_date desc',
             sort_by: orderBy ? orderBy : undefined,
             ...condition
         }
@@ -128,7 +128,7 @@ const JobRecurrent = props => {
         const param = {
             limit: limit,
             page: page,
-            sort: order ? `${orderBy} ${order}` : "create_date desc",
+            sort: order ? `${orderBy} ${order}` : 'create_date desc',
             get_avatar: true,
             sort_by: orderBy ? orderBy : undefined,
         }
@@ -152,8 +152,6 @@ const JobRecurrent = props => {
     return (
         <>
             <PageComponent
-                showHeader
-                // headerTitle={t('cong_viec_dinh_ky')}
                 showFilter
                 filter={<FilterJobRecurrent
                     checkedOptionFilter={checkedOptionFilter}
@@ -193,6 +191,8 @@ const JobRecurrent = props => {
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
                     setOrder={setOrder}
+                    defaultOrder={'desc'}
+                    defaultOrderBy={'create_date'}
                     checkboxHeaderWidth="56px"
                     checkboxHeaderAlign="center"
                     checkboxHeaderStyle={{ padding: '8px 4px' }}

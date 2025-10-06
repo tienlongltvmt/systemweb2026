@@ -35,7 +35,7 @@ export default function PlanList() {
         searchText: '',
         unit: '',
         status: '',
-        planning: new Date(), // Date hiện tại
+        planning: '',
     });
 
     // -------- Paging --------
@@ -50,48 +50,28 @@ export default function PlanList() {
 
     const totalDataTable = useSelector((state) => state?.planList?.totalData);
     const planList = useSelector((state) => state?.planList?.planList);
-    const isLoadingDetail = useSelector((state) => state?.planList?.status?.isLoadingDetail);
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
 
     // Handle click row
     const handleClickRow = (id) => {
         const isValidPlan = planList?.find(item => item.id === id);
-
         if(isValidPlan){
-            const params = {
-                login: userInfo.login,
-                id,
-            };
-
-            const callback = () => {
-                history.push({
-                    pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
-                    state: {
-                        componentType: COMPONENT_TYPE.VIEW_DETAIL,
-                    },
-                });
-            };
-            dispatch(getDetailPlanAction({ params, callback }));
-        }
-        
-    };
-
-    const handleClickEdit = (id) => {
-        const params = {
-            login: userInfo.login,
-            id,
-        };
-
-        const callback = () => {
             history.push({
                 pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
                 state: {
-                    componentType: COMPONENT_TYPE.EDIT,
+                    componentType: COMPONENT_TYPE.VIEW_DETAIL,
                 },
             });
-        };
+        }
+    };
 
-        dispatch(getDetailPlanAction({ params, callback }));
+    const handleClickEdit = (id) => {
+        history.push({
+            pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+            state: {
+                componentType: COMPONENT_TYPE.EDIT,
+            },
+        });
     };
 
     // -------- Search --------
@@ -163,7 +143,7 @@ export default function PlanList() {
 
     return (
         <MainLayout showFooter>
-            <LoadingHelper openDialog={isLoadingSearch || isLoadingDetail} />
+            <LoadingHelper openDialog={isLoadingSearch} />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}

@@ -22,6 +22,9 @@ import * as commonActions from '@actions/common';
 import { toastSuccess, getUserLoginForUrl } from '@commons/utils';
 import { images } from '@assets/index';
 import { colors } from '@constants/colors';
+import FormHelperText from '@material-ui/core/FormHelperText';
+import ClearIcon from '@mui/icons-material/Clear';
+import { IconButton } from '@mui/material';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -94,6 +97,8 @@ function WorkRateHelper (props) {
   
     useEffect(() => {
        handleSetProgessRating();
+        setValue('request_deparment', department || []);
+        setValue('isDepartmentReview', typeDialog === 'department_reviews');
     }, [dataDetailRate,department,typeDialog]);
    
   
@@ -298,12 +303,15 @@ function WorkRateHelper (props) {
     const handleChange = (event) =>{
         const {
             target: { value },
-          } = event;
-          if(value[0] === 'all') return null;
-         
-          setDepartment(
-            typeof value === 'string' ? value.split(',') : value,
-          );
+        } = event;
+        if(value[0] === 'all') return null;
+
+        const nextValue = typeof value === 'string' ? value.split(',') : value;
+        setDepartment(nextValue);
+        setValue('request_deparment', nextValue);
+        if (Array.isArray(nextValue) && nextValue.length > 0) {
+            clearErrors('request_deparment');
+        }
     };
 
    const handleRating = () =>{
@@ -413,35 +421,81 @@ function WorkRateHelper (props) {
                                     </Typography>)}
                                 <div>
                                 { typeDialog === 'department_reviews' ? (
-                                <FormControl sx={{ width: '100%', height: 40 }}>
-                                    <Select
-                                    defaultValue={department?.length > 0 ? department[0] : ''}
-                                    style={{ height: 40 }}
-                                    className={classes.selectMulti}
-                                    // multiple
-                                    value={department}
-                                    name={'request_deparment'}
-                                    renderValue={(selected) => selected}
-                                    control={control}
-                                    MenuProps={MenuProps}
-                                    onChange={(event)=>handleChange(event)}
-                                    >
-                                        {Array.isArray(convertDepartmentList) &&
-                                            convertDepartmentList?.length > 0 &&
-                                            convertDepartmentList.map((item) => {
-                                                const { active }  = item?.data;
-                                                return (
-                                                <MenuItem
-                                                    key={`${item?.label}-name`}
-                                                    value={item.label}
-                                                    disabled={!active}
-                                                >
-                                                    <ListItemText primary={item?.label} disabled={!active}/>
-                                                </MenuItem>
-                                                );
-                                            })}
-                                    </Select>
-                                </FormControl>) : 
+                                    <Box style={{ position: 'relative', width: '100%' }}>
+                                        <FormControl sx={{ width: '100%', height: 40 }} error={!!errors.request_deparment}>
+                                            <Select
+                                                defaultValue={department?.length > 0 ? department[0] : ''}
+                                                style={{ height: 40 }}
+                                                className={classes.selectMulti}
+                                                // multiple
+                                                value={department}
+                                                name={'request_deparment'}
+                                                control={control}
+                                                MenuProps={MenuProps}
+                                                onChange={(event)=>handleChange(event)}
+                                                sx={{
+                                                    '& .MuiOutlinedInput-notchedOutline': {
+                                                        borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                                                    },
+                                                    '&:hover .MuiOutlinedInput-notchedOutline': {
+                                                        borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                                                    },
+                                                    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                                                        borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
+                                                    },
+                                                }}
+                                                displayEmpty
+                                                renderValue={(selected) => {
+                                                    if (!selected?.length > 0) {
+                                                        return <em style={{ color: '#7C8694', fontStyle: 'normal' }}>Chọn phòng ban</em>;
+                                                    }
+                                                    return selected;
+                                                }}
+                                            >
+                                                {Array.isArray(convertDepartmentList) &&
+                                                    convertDepartmentList?.length > 0 &&
+                                                    convertDepartmentList.map((item) => {
+                                                        const { active }  = item?.data;
+                                                        return (
+                                                            <MenuItem
+                                                                key={`${item?.label}-name`}
+                                                                value={item.label}
+                                                                disabled={!active}
+                                                            >
+                                                                <ListItemText primary={item?.label} disabled={!active}/>
+                                                            </MenuItem>
+                                                        );
+                                                    })}
+                                            </Select>
+                                            {!!errors.request_deparment && (
+                                                <FormHelperText style={{color: '#EE0000', fontSize: 12, marginTop: 0}}>{errors.request_deparment?.message}</FormHelperText>
+                                            )}
+                                        </FormControl>
+
+                                        {department?.length > 0 && (
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => {
+                                                    setDepartment([]);
+                                                    setValue('request_deparment', []);
+                                                }}
+                                                style={{
+                                                    position: 'absolute',
+                                                    right: 30,
+                                                    top: '50%',
+                                                    transform: 'translateY(-50%)',
+                                                    zIndex: 1,
+                                                    padding: 10,
+                                                    width: 12,
+                                                    height: 12,
+                                                    color: '#888',
+                                                }}
+                                            >
+                                                <ClearIcon fontSize="small" />
+                                            </IconButton>
+                                        )}
+                                    </Box>
+                                ) :
                                   <div className={classes.boxProfile}>
                                     <img 
                                        src={dataDetailRate?.DATA?.reviewee?.avatar ? `${dataDetailRate?.DATA?.reviewee?.avatar}?login=${getUserLoginForUrl()}&token=${getTokenAzure()}` : images?.avatarDefault}
@@ -502,6 +556,7 @@ function WorkRateHelper (props) {
                                     textDefault={textCommentAttribute}
                                     handleOnChange={handleOnChange}
                                     isNoLabel
+                                    maxLength={1000}
                                 />
                                 <Box className={classes.boxMargin} style={{
                                     marginTop: 8
@@ -546,6 +601,7 @@ function WorkRateHelper (props) {
                                 textDefault={textComment}
                                 handleOnChange={handleOnChange}
                                 isNoLabel
+                                maxLength={1000}
                             />
                             <Box className={classes.boxMargin} style={{
                                 margin: '8px 0'

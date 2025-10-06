@@ -4,6 +4,7 @@ import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import clsx from 'clsx';
 import ContentCardMeta from '@newCommon/ContentCardMeta';
+import { images } from '@assets/index';
 
 export default function CardContentVertical({
     data,
@@ -40,6 +41,10 @@ export default function CardContentVertical({
                     className='content-card-image-vertical'
                     src={avatar}
                     alt={`${avatar} card-image-vertical`}
+                    onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = images.noImage;
+                    }}
                     style={{ height: componentConfig.imageSz.height }}
                     onClick={handleClickNews}
                 />

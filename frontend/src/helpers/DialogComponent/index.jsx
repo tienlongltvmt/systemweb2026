@@ -74,6 +74,9 @@ function DialogComponent(props) {
             sx={{
                 '& .MuiPaper-root': {
                     maxWidth: maxWidth ? maxWidth : ''
+                },
+                '& form': {
+                  overflowY: 'auto'
                 }
             }}
             PaperProps={{

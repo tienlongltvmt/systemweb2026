@@ -471,9 +471,9 @@ const NewWorkComponent = (props) => {
     };
 
     const handleChangeDeadline = (date) => {
-        const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm:ss');
+        const deadlineParent = moment(date).format('YYYY-MM-DD HH:mm');
         if (moment(date) < moment(minDeadline)) {
-            const min = moment(minDeadline).format('YYYY-MM-DD HH:mm:ss');
+            const min = moment(minDeadline).format('YYYY-MM-DD HH:mm');
             setDefaultDeadline(new Date(min));
             setMaxDateCreate(min);
         } else setMaxDateCreate(deadlineParent);
@@ -651,7 +651,7 @@ const NewWorkComponent = (props) => {
         if (isGetDeadline && dataDeadline) {
             setValue(
                 'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
+                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm')
             );
             setValue(
                 'bas_from_date',
@@ -1166,7 +1166,7 @@ const NewWorkComponent = (props) => {
                                                 requireSignal
                                                 require
                                                 title={t('dead_line_yeu_cau')}
-                                                placeholder={t('dd/mm/yyyy  hh:ss')}
+                                                placeholder={t('dd/mm/yyyy  HH:mm')}
                                                 control={control}
                                                 name='date_assigned'
                                                 error={_.get(errors, 'date_assigned', '')}
@@ -1351,9 +1351,7 @@ const NewWorkComponent = (props) => {
                                                         requireSignal
                                                         isShowIcon={true}
                                                         title={t('chon_ngay_bat_dau_cong_viec')}
-                                                        placeholder={t(
-                                                            'chon_ngay_bat_dau_cong_viec'
-                                                        )}
+                                                        placeholder='dd/mm/yyyy  HH:mm'
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}
