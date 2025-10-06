@@ -105,7 +105,7 @@ export default function FilterPlan(props) {
                     control={control}
                     name='planning'
                     error=''
-                    placeholder='Chọn kỳ khai báo'
+                    placeholder='Tất cả'
                     FormatDateConfig='MM/YYYY'
                     labelMarginBottom={12}
                     defaultValue={searchParams.planning}
