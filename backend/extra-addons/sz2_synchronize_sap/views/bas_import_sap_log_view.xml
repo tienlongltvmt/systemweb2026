@@ -121,6 +121,9 @@
                                     <field name="create_uid"/>
                                     <field name="log"/>
                                     <field name="state"/>
+                                    <!--run manual-->
+                                    <button name="action_run" string="Run" type="object"
+                                        attrs="{'invisible':[('state', 'not in', ('failure','draft'))]}"/>
                                 </tree>
                                 <form>
                                     <notebook>

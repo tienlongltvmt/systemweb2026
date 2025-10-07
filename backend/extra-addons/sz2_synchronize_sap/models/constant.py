@@ -15,6 +15,7 @@ class Constant:
     EMPLOYEE_SAP_URL = "http://d-poapp.SystemZ.com.vn:50100/RESTAdapter/HCMEmployee"
     DEPARTMENT_SAP_URL = "http://d-poapp.SystemZ.com.vn:50100/RESTAdapter/HCMDepartment"
     POSITION_SAP_URL = "http://d-poapp.SystemZ.com.vn:50100/RESTAdapter/HCMPosition"
+    JOB_SAP_URL = "http://d-poapp.SystemZ.com.vn:50100/RESTAdapter/HCMJob"
     PROXY_USER = "PIAPPLPO"
     PROXY_PASS = ""
     SAP_HCM_HTTP_PROXY = "http://0.0.0.0:50100"

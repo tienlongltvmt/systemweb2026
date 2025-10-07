@@ -2,6 +2,8 @@
 from datetime import datetime
 from odoo import fields, models, api
 import logging
+from odoo.exceptions import ValidationError, UserError
+import pytz
 
 _logger = logging.getLogger(__name__ + ' [SYNC EMPLOYEE]')
 position_inactive = '99999999'
@@ -13,7 +15,67 @@ class HrPosition(models.Model):
 
     code = fields.Char('Mã')
     name = fields.Char('Tên')
+    name_short = fields.Char('Tên viết tắt')
     active = fields.Boolean('Active', default=True)
+    job_id = fields.Many2one('hr.job', string="Vị trí công việc")
+
+    @api.constrains('code', 'company_id')
+    def _check_unique_code(self):
+        for job in self:
+            if job.code:
+                domain = [
+                    ('code', '=', job.code),
+                    ('id', '!=', job.id),
+                ]
+                duplicate_jobs = self.with_context(active_test=False).search_count(domain)
+                if duplicate_jobs > 0:
+                    raise ValidationError(f"Trùng mã chức danh {job.code}!")
+
+    def action_update_from_sap(self, record):
+        job_obj = self.env['hr.job'] # Vị trí công việc
+        hr_position_obj = self.env['hr.position'] # Chức danh
+
+        job_code = record.get('JobCode', False)
+        if not job_code:
+            return False
+
+        hr_position_domain = [
+            ('code', '=', job_code)
+        ]
+        hr_position_id = hr_position_obj.with_context(active_test=False).search(hr_position_domain,
+                                                                limit=1) or False
+
+        position_code = record.get('describePos', False)
+        hr_job_id = job_obj.with_context(active_test=False).search(
+            [('code', '=', position_code)], limit=1).id or False
+        active = self.__get_active(record)
+
+        val = {
+            'name': record.get('JobName', ''),
+            'code': record.get('JobCode', ''),
+            'name_short': record.get('JobAbb', ''),
+            'job_id': hr_job_id,
+            'active': active
+        }
+
+        if hr_position_id:
+            hr_position_id.write(val)
+        else:
+            hr_position_id = hr_position_obj.create(val)
+        return hr_position_id
+
+    def __get_active(self, record):
+        local = pytz.timezone('Asia/Ho_Chi_Minh')
+        local_date = pytz.utc.localize(datetime.now()).astimezone(local)
+        now_integer = int(local_date.strftime('%Y%m%d'))
+        valid_to = record.get('ValidTo', False)
+        valid_from = record.get('ValidFrom', False)
+        if valid_from and now_integer < valid_from:
+            return False
+        elif valid_to and now_integer > valid_to:
+            return False
+        else:
+            return True
 
 
 class HrEmployeePosition(models.Model):
