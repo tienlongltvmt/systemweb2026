@@ -86,7 +86,7 @@ export default function TargetList() {
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        planningYear: '',
+        planningYear: new Date(),
         status: '',
     });
 
