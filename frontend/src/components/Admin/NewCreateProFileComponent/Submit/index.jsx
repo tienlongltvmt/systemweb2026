@@ -414,10 +414,6 @@ const Submit = (props) => {
         setValue(name, val);
     };
 
-    useEffect(() => {
-        console.log('form values:', getValues());
-    }, [watch()]);
-
     return (
         <Box className={classes.root}>
             <CollapseTaskComponent
@@ -519,7 +515,7 @@ const Submit = (props) => {
                                 control={control}
                                 handleOnChange={onChangePassword}
                                 textDefault={getValues().password_document}
-                                error={_.get(errors, 'password_document', '')}
+                                error={errors}
                                 title={t('mat_khau_mo_tai_lieu')}
                                 isRequire={true}
                                 isShowMaxLength={false}
