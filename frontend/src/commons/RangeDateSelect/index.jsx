@@ -14,6 +14,12 @@ const RangeDateCustomize = props => {
     const [error, setError] = useState(false);
 
     const handleDateChange = (dates) => {
+        if (!dates || (Array.isArray(dates) && dates.length === 0)) {
+            setError(false);
+            onChange?.([]);
+            return;
+        }
+
         if (!Array.isArray(dates)) {
             onChange?.(dates);
             setError(false);
@@ -25,6 +31,12 @@ const RangeDateCustomize = props => {
         if (!end) {
             setError(false);
             onChange?.([start]);
+            return;
+        }
+
+        if (!start || !end) {
+            setError(false);
+            onChange?.([]);
             return;
         }
 
@@ -41,8 +53,9 @@ const RangeDateCustomize = props => {
         onChange?.([start, end]);
     };
 
+
     return (
-        <Box 
+        <Box
             style={{
                 position: 'relative',
             }}
@@ -66,9 +79,9 @@ const RangeDateCustomize = props => {
             </DatePicker>
             <img className={classes?.iconCalender}
                 src={icons?.CalendarMinimalistic} onClick={() => {
-                    if(datepickerRef.current){
+                    if (datepickerRef.current) {
                         datepickerRef.current.openCalendar();
-                     }
+                    }
                 }} />
 
             {error && (
