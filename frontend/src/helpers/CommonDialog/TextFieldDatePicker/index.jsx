@@ -127,7 +127,7 @@ function DatePickerHelper(props) {
                         </Box>
                     )
                 ) : (
-                    <Box className={classes.titleField} style={{marginBottom: labelMarginBottom}}>
+                    <Box className={classes.titleField} style={{ marginBottom: labelMarginBottom }}>
                         <Box className={classes.title} style={{ ...styleTitle }}>{title}</Box>
                     </Box>
                 )
@@ -137,8 +137,8 @@ function DatePickerHelper(props) {
                     <Box className={classes.require}>Bắt buộc</Box>
                 </Box>
             ) : null}
-        
-            <Box display='flex' style={{position: 'relative'}}>
+
+            <Box display='flex' style={{ position: 'relative' }}>
                 <DatePicker
                     ref={datePickerRef}
                     inputRef={ref}
@@ -176,20 +176,20 @@ function DatePickerHelper(props) {
                     onOpenPickNewDate={false}
                     render={(value, openCalendar) => (
                         <input
-                        value={value}
-                        placeholder={placeholder}
-                        className={clsx(
-                            classes.rootInput,
-                            { [classes.inputStyle]: disabled },
-                            { [classes.rootInputError]: isError }
-                        )}
-                        readOnly={preventClear}
-                        onClick={openCalendar}
-                        onKeyDown={(e) => {
-                            if (preventClear && ['Backspace', 'Delete'].includes(e.key)) {
-                            e.preventDefault();
-                            }
-                        }}
+                            value={value}
+                            placeholder={placeholder}
+                            className={clsx(
+                                classes.rootInput,
+                                { [classes.inputStyle]: disabled },
+                                { [classes.rootInputError]: isError }
+                            )}
+                            readOnly={preventClear}
+                            onClick={openCalendar}
+                            onKeyDown={(e) => {
+                                if (preventClear && ['Backspace', 'Delete'].includes(e.key)) {
+                                    e.preventDefault();
+                                }
+                            }}
                         />
                     )}
                     onChange={(date) => {
@@ -207,16 +207,16 @@ function DatePickerHelper(props) {
                             inputProps.onChange('');
                         }
                     }}
-                    // mapDays={({ date }) => {
-                    //     console.log(date.toDate());
-                    //     if (date.weekDay.index === 0) return {
-                    //       disabled: true,
-                    //       style: { color: "#ccc" }
-                    //     }
-                    // }}
+                // mapDays={({ date }) => {
+                //     console.log(date.toDate());
+                //     if (date.weekDay.index === 0) return {
+                //       disabled: true,
+                //       style: { color: "#ccc" }
+                //     }
+                // }}
                 />
-                {valueDate && (
-                    <Box 
+                {valueDate && !disabled && (
+                    <Box
                         className='clear-value'
                         style={{
                             position: 'absolute',
@@ -231,15 +231,15 @@ function DatePickerHelper(props) {
                             inputProps.onChange('');
                         }}
                     >
-                    <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="css-8mmkcg">
-                        <path 
-                            d="M14.348 14.849c-0.469 0.469-1.229 0.469-1.697 0l-2.651-3.030-2.651 3.029c-0.469 0.469-1.229 0.469-1.697 0-0.469-0.469-0.469-1.229 0-1.697l2.758-3.15-2.759-3.152c-0.469-0.469-0.469-1.228 0-1.697s1.228-0.469 1.697 0l2.652 3.031 2.651-3.031c0.469-0.469 1.228-0.469 1.697 0s0.469 1.229 0 1.697l-2.758 3.152 2.758 3.15c0.469 0.469 0.469 1.229 0 1.698z"
-                            fill="rgba(204, 204, 204, 1)"
-                        />
-                    </svg>
+                        <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" class="css-8mmkcg">
+                            <path
+                                d="M14.348 14.849c-0.469 0.469-1.229 0.469-1.697 0l-2.651-3.030-2.651 3.029c-0.469 0.469-1.229 0.469-1.697 0-0.469-0.469-0.469-1.229 0-1.697l2.758-3.15-2.759-3.152c-0.469-0.469-0.469-1.228 0-1.697s1.228-0.469 1.697 0l2.652 3.031 2.651-3.031c0.469-0.469 1.228-0.469 1.697 0s0.469 1.229 0 1.697l-2.758 3.152 2.758 3.15c0.469 0.469 0.469 1.229 0 1.698z"
+                                fill="rgba(204, 204, 204, 1)"
+                            />
+                        </svg>
                     </Box>
                 )}
-                {isShowIcon && 
+                {isShowIcon &&
                     <img
                         src={icons?.CalendarMinimalistic}
                         style={{
@@ -255,7 +255,7 @@ function DatePickerHelper(props) {
                         }}
                     />
                 }
-                
+
             </Box>
 
             <FormHelperText className={classes.textErrorForm}>
