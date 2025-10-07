@@ -6,7 +6,7 @@ import useStyles from './styles';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 
-const RangeDateCustomize = props => {
+const RangeDateCustomize = (props) => {
     const { onChange, value = [], placeHolder } = props;
     const datepickerRef = useRef(null);
     const classes = useStyles();
@@ -14,35 +14,33 @@ const RangeDateCustomize = props => {
     const [error, setError] = useState(false);
 
     const handleDateChange = (dates) => {
+        // Khi clear toàn bộ
         if (!dates || (Array.isArray(dates) && dates.length === 0)) {
             setError(false);
             onChange?.([]);
             return;
         }
 
+        // Nếu chọn 1 ngày (chưa chọn end)
         if (!Array.isArray(dates)) {
-            onChange?.(dates);
             setError(false);
+            onChange?.([dates]);
             return;
         }
 
         let [start, end] = dates;
 
+        // Nếu chưa chọn end
         if (!end) {
             setError(false);
             onChange?.([start]);
             return;
         }
 
-        if (!start || !end) {
-            setError(false);
-            onChange?.([]);
-            return;
-        }
-
         const startDate = new DateObject(start);
         const endDate = new DateObject(end);
 
+        // Nếu chọn sai thứ tự
         if (startDate > endDate) {
             setError(true);
             onChange?.([start]);
@@ -53,37 +51,24 @@ const RangeDateCustomize = props => {
         onChange?.([start, end]);
     };
 
-
     return (
-        <Box
-            style={{
-                position: 'relative',
-            }}
-        >
+        <Box style={{ position: 'relative' }}>
             <DatePicker
                 ref={datepickerRef}
-                containerStyle={{
-                    color: 'black',
-                    width: '100%'
-                }}
-                format={'DD/MM/YYYY'}
+                containerStyle={{ color: 'black', width: '100%' }}
+                format="DD/MM/YYYY"
                 inputClass={classes?.containerSelect}
                 value={value}
                 onChange={handleDateChange}
                 placeholder={placeHolder}
                 range
-                plugins={[
-                    <DatePanel />
-                ]}>
-
-            </DatePicker>
-            <img className={classes?.iconCalender}
-                src={icons?.CalendarMinimalistic} onClick={() => {
-                    if (datepickerRef.current) {
-                        datepickerRef.current.openCalendar();
-                    }
-                }} />
-
+                plugins={[<DatePanel />]}
+            />
+            <img
+                className={classes?.iconCalender}
+                src={icons?.CalendarMinimalistic}
+                onClick={() => datepickerRef.current?.openCalendar()}
+            />
             {error && (
                 <Typography
                     variant="caption"
