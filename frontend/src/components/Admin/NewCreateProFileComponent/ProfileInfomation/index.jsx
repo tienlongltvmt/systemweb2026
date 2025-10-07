@@ -127,19 +127,19 @@ const ProfileInfomation = (props) => {
     const listConvertAttribute =
         listNewAttribute.length > 0
             ? listNewAttribute.map((item) => {
-                  return {
-                      id: item?.attribute_id,
-                      label: item?.attribute,
-                      value: item?.attribute_id,
-                      isFund: !item?.is_required,
-                      value_ids:
-                          Array.isArray(item?.value_ids) &&
-                          item?.value_ids?.length > 0 &&
-                          item?.value_ids.map((v) => {
-                              return convertObjectValue(v);
-                          }),
-                  };
-              })
+                return {
+                    id: item?.attribute_id,
+                    label: item?.attribute,
+                    value: item?.attribute_id,
+                    isFund: !item?.is_required,
+                    value_ids:
+                        Array.isArray(item?.value_ids) &&
+                        item?.value_ids?.length > 0 &&
+                        item?.value_ids.map((v) => {
+                            return convertObjectValue(v);
+                        }),
+                };
+            })
             : [];
     useEffect(() => {
         if (typePage === 'schedule' && !_.isEmpty(dataDetail)) {
@@ -199,10 +199,10 @@ const ProfileInfomation = (props) => {
             });
             const attrs = Array.isArray(dataDetail.attributes)
                 ? dataDetail.attributes.map((item) => ({
-                      attribute: convertDataOptionTrueFormat(
-                          item?.attribute_value ? item?.attribute_value : item
-                      ),
-                  }))
+                    attribute: convertDataOptionTrueFormat(
+                        item?.attribute_value ? item?.attribute_value : item
+                    ),
+                }))
                 : [];
             setValue('attributes', attrs, {
                 shouldDirty: false,
@@ -617,7 +617,7 @@ const ProfileInfomation = (props) => {
 
     // Xử lý khi chọn chức năng nhiệm vụ
     const handleChangeType = async (event) => {
-        setIsTrueWL &&setIsTrueWL(true);
+        setIsTrueWL && setIsTrueWL(true);
         handleChangeFilterProfile('type_id', event);
 
         //ko hiển thị tab "Ngân sách"
@@ -664,7 +664,7 @@ const ProfileInfomation = (props) => {
         }
     };
 
-    const handleChangeDocument = () => {};
+    const handleChangeDocument = () => { };
 
     return (
         <Box className={classes.root}>
@@ -706,10 +706,9 @@ const ProfileInfomation = (props) => {
                                     placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                     label={t('nhom_chuc_nang')}
                                     handleChange={handleChangeService}
-                                    onChangeSearch={_.debounce(onChangeSearch, 100)}
-                                    isSearching={isSearching}
+                                    // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                     control={control}
-                                    dataOption={isSearching ? [] : listConvertDataSearchService}
+                                    dataOption={listConvertDataSearchService}
                                     name='service_id'
                                     error={_.get(errors, 'service_id', '')}
                                     isDisable={isReadOnly}
@@ -762,12 +761,12 @@ const ProfileInfomation = (props) => {
                                     handleChange={(event) =>
                                         handleChangeFilterProfile('category_id', event)
                                     }
-                                    onChangeSearch={_.debounce(onChangeSearch, 200)}
-                                    isSearching={isSearching}
-                                    dataOption={isSearching ? [] : listConvertDataSearchCategory}
+                                    // onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                    dataOption={listConvertDataSearchCategory}
                                     name='category_id'
                                     error={_.get(errors, 'category_id', '')}
                                     isDisable={isReadOnly}
+                                    placeholderNoData='Không có dữ liệu'
                                     id='category_id'
                                     styles={{
                                         control: (base, state) => ({
@@ -843,7 +842,7 @@ const ProfileInfomation = (props) => {
                                     control={control}
                                     readOnly={false}
                                     handleChange={handleChangeDocument}
-                                    onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                    // onChangeSearch={_.debounce(onChangeSearch, 200)}
                                     dataOption={listDocumentTypeConfig}
                                     name='document_type_id'
                                     error={_.get(errors, 'document_type_id', '')}

@@ -1,0 +1,18 @@
+.mapping-filter {
+    display: flex;
+    gap: 28px;
+    justify-content: space-between;
+    align-items: flex-end;
+
+    &__input {
+        display: flex;
+        gap: 12px;
+        flex: 1;
+    }
+
+    &__button {
+        display: flex;
+        gap: 12px;
+        width: 165px;
+    }
+}

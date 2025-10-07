@@ -53,6 +53,7 @@ export const PATH_ROUTE = {
     configurationTopic: '/request/config-request-type',
     createNewTopic: '/create-new-topic',
     mapping: '/request/config-assignment-rule',
+    createMapping: '/request/create-config-assignment-rule',
     listWorkAssignCode: '/request/config-assignment-code',
     profileCheckChargePerson: '/request/profile-check-charge-person',
     newCreateProfile: '/request/new-cms',
