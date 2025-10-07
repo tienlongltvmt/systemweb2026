@@ -159,7 +159,7 @@ export default function Mainleft(props) {
                     <InputSearchOutline
                         value={searchText}
                         setValue={setSearchText}
-                        handleSearch={()=>{handleGetDataTreeList(searchText)}}
+                        handleSearch={() => { handleGetDataTreeList(searchText) }}
                         placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
                     />
                 </Box>
@@ -191,7 +191,20 @@ export default function Mainleft(props) {
                                         alt='arrow right'
                                     />
                                 )}
-                                {item.name}
+                                <span
+                                    style={{
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 3,
+                                        WebkitBoxOrient: 'vertical',
+                                        overflow: 'hidden',
+                                        textOverflow: 'ellipsis',
+                                        wordBreak: 'break-word',
+                                        width: '100%',
+                                    }}
+                                    title={item.name}
+                                >
+                                    {item.name}
+                                </span>
                             </Typography>
 
                             <Collapse
@@ -230,7 +243,20 @@ export default function Mainleft(props) {
                                                         alt='arrow right'
                                                     />
                                                 )}
-                                                {child.name}
+                                                <span
+                                                    style={{
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        wordBreak: 'break-word',
+                                                        width: '100%',
+                                                    }}
+                                                    title={child.name}
+                                                >
+                                                    {child.name}
+                                                </span>
                                             </Typography>
 
                                             <Collapse in={isOpen} className='grand-child-list'>
@@ -270,13 +296,13 @@ export default function Mainleft(props) {
                                                             e.target.style.opacity = '1';
                                                         }}
                                                     >
-                                                    <Box
-                                                        onClick={() => getDetailWork(job)}
-                                                        onTouchEnd={(e) => {
-                                                            // Ensure tap on touch devices (iPad) triggers detail
-                                                            e.stopPropagation();
-                                                            getDetailWork(job);
-                                                        }}
+                                                        <Box
+                                                            onClick={() => getDetailWork(job)}
+                                                            onTouchEnd={(e) => {
+                                                                // Ensure tap on touch devices (iPad) triggers detail
+                                                                e.stopPropagation();
+                                                                getDetailWork(job);
+                                                            }}
                                                             style={{
                                                                 position: 'relative',
                                                                 display: 'flex',
@@ -293,7 +319,20 @@ export default function Mainleft(props) {
                                                                     {job?.code}
                                                                 </span>
                                                                 <span className='dot'></span>
-                                                                <span>{job?.name_request}</span>
+                                                                <span
+                                                                    style={{
+                                                                        display: '-webkit-box',
+                                                                        WebkitLineClamp: 3,
+                                                                        WebkitBoxOrient: 'vertical',
+                                                                        overflow: 'hidden',
+                                                                        textOverflow: 'ellipsis',
+                                                                        wordBreak: 'break-word',
+                                                                        width: '100%',
+                                                                    }}
+                                                                    title={job?.name_request}
+                                                                >
+                                                                    {job?.name_request}
+                                                                </span>
                                                             </Typography>
                                                         </Box>
                                                         {!isReadOnly && (
