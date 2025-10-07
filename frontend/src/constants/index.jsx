@@ -52,7 +52,9 @@ import NewCreateProFileContainerNew from '@components/Admin/NewCreateProFileComp
 import UserContacts from '@components/Admin/UserContacts';
 import DetailUserContact from '@components/Admin/DetailUserContact';
 import ConfigurationTopic from '@components/MasterData/ConfigurationTopic';
-import MappingComponent from '@components/MasterData/MappingComponent';
+// import MappingComponent from '@components/MasterData/MappingComponent';
+import MappingComponent from '@components/MasterData/MappingComponent/ConfigAssignmentRule';
+import CreateConfigAssignmentRule from '@components/MasterData/MappingComponent/CreateConfigAssignmentRule';
 import NewsPageComponent from '@components/News/NewsPageComponent';
 import ListNewsComponent from '@components/News/ListNewsComponent';
 import NewsDetailComponent from '@components/News/NewsDetailComponent';
@@ -477,7 +479,16 @@ export const ADMIN_ROUTES = [
         pathRoute: PATH_ROUTE.mapping,
         name: 'Quy tắc giao việc và SLA',
         exact: true,
+        // component: MappingComponent,
         component: MappingComponent,
+        module: 'admin',
+    },
+    {
+        id: 1014,
+        pathRoute: PATH_ROUTE.createMapping,
+        name: 'Khai báo Định mức - Quy tắc giao việc',
+        exact: true,
+        component: CreateConfigAssignmentRule,
         module: 'admin',
     },
     {
