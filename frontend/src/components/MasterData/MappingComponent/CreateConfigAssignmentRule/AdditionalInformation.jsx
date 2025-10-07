@@ -6,9 +6,12 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/index';
 
+import AddIcon from '@material-ui/icons/Add';
+import RemoveIcon from '@material-ui/icons/Remove';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+
 function AdditionalInformation(props, ref) {
     const [isExpanded, setIsExpanded] = useState(true);
-
     const {
         formState: { errors },
         control,
@@ -22,9 +25,50 @@ function AdditionalInformation(props, ref) {
         },
     });
 
+    // Logic thuộc tính động
+    const [listPropertys, setListPropertys] = useState([]);
+    const [attributeOrigins, setAttributeOrigins] = useState([]);
+    const [propertyNameOptions, setPropertyNameOptions] = useState([]);
+
+    // Thêm thuộc tính mới
+    const handleAddProperty = () => {
+        setListPropertys((prev) => [
+            ...prev,
+            { propertyName: '', propertyValue: '', propertyValues: [] },
+        ]);
+    };
+    // Xoá thuộc tính
+    const handleRemoveProperty = (index) => {
+        const lst = [...listPropertys];
+        lst.splice(index, 1);
+        const arr = attributeOrigins.filter(
+            (val) => lst.findIndex((property) => property?.propertyName?.id === val?.id) === -1
+        );
+        setPropertyNameOptions(arr);
+        setListPropertys(lst);
+    };
+    // Đổi tên thuộc tính
+    const changePropertyName = (val, index) => {
+        const property = { propertyName: val, propertyValue: '', propertyValues: val?.attValues };
+        listPropertys[index] = property;
+        const arr = attributeOrigins.filter(
+            (val) =>
+                listPropertys.findIndex((property) => property?.propertyName?.id === val?.id) === -1
+        );
+        setPropertyNameOptions(arr);
+        setListPropertys([...listPropertys]);
+    };
+    // Đổi giá trị thuộc tính
+    const changePropertyValue = (val, index) => {
+        const property = { ...listPropertys[index], propertyValue: val };
+        listPropertys[index] = property;
+        setListPropertys([...listPropertys]);
+    };
+
     useImperativeHandle(ref, () => ({
         getValues: () => ({
             ...getValues(),
+            listPropertys,
         }),
     }));
 
@@ -68,9 +112,9 @@ function AdditionalInformation(props, ref) {
                             <path
                                 d='M22 12L15 18L8 12'
                                 stroke='#151515'
-                                stroke-width='1.5'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
+                                strokeWidth='1.5'
+                                strokeLinecap='round'
+                                strokeLinejoin='round'
                             />
                         </svg>
                     </Box>
@@ -100,7 +144,6 @@ function AdditionalInformation(props, ref) {
                                 placeholder='0'
                             />
                         </Box>
-                        
                         <Box flex={1}>
                             <TextFieldDefault
                                 control={control}
@@ -123,6 +166,63 @@ function AdditionalInformation(props, ref) {
                                 placeholder='0'
                             />
                         </Box>
+
+                        {/* Thuộc tính động */}
+                        {listPropertys?.length > 0 &&
+                            listPropertys.map((property, index) => (
+                                <Box
+                                    key={index}
+                                    display='flex'
+                                    style={{ gap: 16 }}
+                                    alignItems='center'
+                                    pt={1}
+                                >
+                                    <Box width={350}>
+                                        <SelectFieldSearch
+                                            name={`propertyName${index}`}
+                                            error=''
+                                            control={control}
+                                            label='Tên thuộc tính'
+                                            placeholder='Chọn thuộc tính'
+                                            value={property?.propertyName}
+                                            setValue={(val) => changePropertyName(val, index)}
+                                            dataOption={propertyNameOptions}
+                                        />
+                                    </Box>
+                                    <Box width={350}>
+                                        <SelectFieldSearch
+                                            name={`propertyValue${index}`}
+                                            error=''
+                                            control={control}
+                                            isMulti={true}
+                                            label='Giá trị thuộc tính'
+                                            placeholder='Chọn giá trị thuộc tính'
+                                            value={property?.propertyValue}
+                                            setValue={(val) => changePropertyValue(val, index)}
+                                            dataOption={property?.propertyValues}
+                                        />
+                                    </Box>
+                                    <Box
+                                        pt={3}
+                                        style={{ cursor: 'pointer' }}
+                                        onClick={() => handleRemoveProperty(index)}
+                                    >
+                                        <RemoveIcon />
+                                    </Box>
+                                </Box>
+                            ))}
+                        {listPropertys?.length !== attributeOrigins?.length && (
+                            <Box
+                                pt={1}
+                                display='flex'
+                                justifyItems='center'
+                                style={{ gap: 8, cursor: 'pointer' }}
+                                onClick={handleAddProperty}
+                            >
+                                <AddIcon />
+                                <Typography>Thêm thuộc tính</Typography>
+                            </Box>
+                        )}
                     </Box>
                 </Collapse>
             </Box>
