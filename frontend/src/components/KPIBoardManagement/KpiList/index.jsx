@@ -41,7 +41,7 @@ export default function PlanList() {
         searchText: "",
         unit: "",
         status: "",
-        planning: null, // mặc định: ngày hiện tại
+        planning: new Date(), // mặc định: ngày hiện tại
     });
 
     // Phân trang
