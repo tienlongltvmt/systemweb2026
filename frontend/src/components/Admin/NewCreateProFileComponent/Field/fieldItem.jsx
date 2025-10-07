@@ -1,5 +1,4 @@
 import React, { useCallback } from 'react';
-
 import iconMinus from '@assets/icon/iconMinus.svg';
 import { Box, Divider, Grid } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
@@ -7,11 +6,11 @@ import Input from '@material-ui/core/Input';
 import useStyles from './styles';
 import * as _ from 'lodash';
 import TextFieldDefault from '@helpers/CommonDialog/TextFieldDefault';
-import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { useTranslation } from 'react-i18next';
 import iconTrash from '@assets/icon/newIconTrash.svg';
 import { useSelector } from 'react-redux';
 import { convertDataListDescription } from '@constants/shared';
+import NumbericTextField from '@newCommon/NumbericTextField';
 
 const ItemField = (props) => {
     const {
@@ -186,7 +185,7 @@ const ItemField = (props) => {
                 <Grid item container className={classes.listBoxFirst}>
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
-                            <NumericInputField
+                            <NumbericTextField
                                 isNoLabel={false}
                                 require
                                 title='Giá trị ngân sách'
@@ -212,7 +211,7 @@ const ItemField = (props) => {
                     </Grid>
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
-                            <NumericInputField
+                            <NumbericTextField
                                 isNoLabel={false}
                                 title='Giá trị tạm ứng'
                                 require
@@ -241,7 +240,7 @@ const ItemField = (props) => {
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
                             <Box className={classes.boxInput}>
-                                <NumericInputField
+                                <NumbericTextField
                                     isNoLabel={false}
                                     title='Giá trị ngân sách đã duyệt'
                                     control={control}
@@ -277,7 +276,7 @@ const ItemField = (props) => {
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
                             <Box className={classes.boxInput}>
-                                <NumericInputField
+                                <NumbericTextField
                                     isNoLabel={false}
                                     title='Giá trị tạm ứng đã duyệt'
                                     control={control}
