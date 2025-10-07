@@ -66,8 +66,12 @@ class HrJob(models.Model):
         local = pytz.timezone('Asia/Ho_Chi_Minh')
         local_date = pytz.utc.localize(datetime.now()).astimezone(local)
         now_integer = int(local_date.strftime('%Y%m%d'))
-        validto = record.get('ValidTo', False)
-        if validto and now_integer > validto:
+        valid_to = record.get('ValidTo', False)
+        valid_from = record.get('ValidFrom', False)
+        if valid_from and now_integer < valid_from:
             return False
-        return bool(record.get('Active'))
+        elif valid_to and now_integer > valid_to:
+            return False
+        else:
+            return True
 
