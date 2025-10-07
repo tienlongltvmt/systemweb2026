@@ -242,7 +242,15 @@ class DailySAPSyncLog(models.Model):
             self.write(res)
             return res
 
-        self.sync_department_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'department',
+            })
+            record.sync_department_sap(sap_data)
+        else:
+            self.sync_department_sap(sap_data)
         return res
 
     def sync_department_sap(self, data):
@@ -479,7 +487,15 @@ class DailySAPSyncLog(models.Model):
             self.write(res)
             return res
 
-        self.sync_position_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'position',
+            })
+            record.sync_position_sap(sap_data)
+        else:
+            self.sync_position_sap(sap_data)
         return res
 
     def sync_position_sap(self, data):
