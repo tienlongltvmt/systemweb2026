@@ -226,6 +226,7 @@ const ItemField = (props) => {
                                     marginTop: 12,
                                     minHeight: 40,
                                 }}
+                                error={_.get(errors, `budget_lines.${index}.advance_amount`, '')}
                                 defaultValue={getValues(`budget_lines.${index}.advance_amount`)}
                                 styleTitle={{
                                     fontSize: 14,
