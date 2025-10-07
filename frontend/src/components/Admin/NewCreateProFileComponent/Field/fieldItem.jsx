@@ -85,7 +85,7 @@ const ItemField = (props) => {
                                 require
                                 control={control}
                                 dataOption={listConvertDataSearchFund}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Đơn vị nhận ngân sách'
                                 placeholder={t('chon_don_vi_nhan_ngan_sach')}
                                 name={`budget_lines.${index}.fund_center_id`}
@@ -109,7 +109,7 @@ const ItemField = (props) => {
                                 // handleChange={handleChange}
                                 control={control}
                                 dataOption={listConvertDataSearchCommitment}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 label='Nhóm phí'
                                 placeholder={t('chon_nhom_phi')}
                                 name={`budget_lines.${index}.commitment_group_id`}
@@ -136,7 +136,7 @@ const ItemField = (props) => {
                                 isNoLabel={false}
                                 placeholder={t('chon_nguon')}
                                 // handleChange={handleChange}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 control={control}
                                 dataOption={listConvertDataSearchDepartment}
                                 label='Nguồn'
@@ -164,7 +164,7 @@ const ItemField = (props) => {
                                 require
                                 isNoLabel={false}
                                 placeholder={t('chon_don_vi_chiu_phi')}
-                                onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                 control={control}
                                 dataOption={listConvertDepartmentPay}
                                 label='Đơn vị chịu chi phí'
@@ -225,6 +225,7 @@ const ItemField = (props) => {
                                     marginTop: 12,
                                     minHeight: 40,
                                 }}
+                                error={_.get(errors, `budget_lines.${index}.advance_amount`, '')}
                                 defaultValue={getValues(`budget_lines.${index}.advance_amount`)}
                                 styleTitle={{
                                     fontSize: 14,

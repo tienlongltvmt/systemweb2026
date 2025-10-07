@@ -245,11 +245,11 @@ const TopicTreeSelect = (props) => {
             {!isNoLabel ? (
                 require ? (
                     <Box display='flex'>
-                        <Typography style={{...styleLabel}} className={classes.title}>{label}</Typography>
+                        <Typography style={{ ...styleLabel }} className={classes.title}>{label}</Typography>
                         <Typography className={classes.required}> &nbsp;*</Typography>
                     </Box>
                 ) : (
-                    <Typography style={{...styleLabel}} className={classes.title}>{label}</Typography>
+                    <Typography style={{ ...styleLabel }} className={classes.title}>{label}</Typography>
                 )
             ) : null}
 
@@ -265,6 +265,28 @@ const TopicTreeSelect = (props) => {
                     style={{ ...textFieldStyle }}
                     InputProps={{
                         disableUnderline: true,
+                        endAdornment: (
+                            <>
+                                {!valueText && !inputProps?.value && (
+                                    <ExpandMore
+                                        style={{
+                                            width: 24,
+                                            height: 24,
+                                            marginLeft: -5,
+                                            cursor: isDisable ? 'default' : 'pointer',
+                                            color: 'hsl(0, 0%, 80%)',
+                                            transition: 'transform 0.2s ease',
+                                            transformOrigin: 'center',
+                                            transform: focusInput ? 'rotate(180deg)' : 'rotate(0deg)',
+                                        }}
+                                        onClick={() => {
+                                            if (isDisable) return;
+                                            setFocusInput(!focusInput);
+                                        }}
+                                    />
+                                )}
+                            </>
+                        ),
                     }}
                     inputProps={{
                         title: valueText,
@@ -280,7 +302,7 @@ const TopicTreeSelect = (props) => {
                             top: 24,
                             cursor: 'pointer',
                             color: 'hsl(0, 0%, 80%)',
-                            zIndex:10,
+                            zIndex: 10,
                         }}
                         onClick={onClear}
                     />
@@ -293,7 +315,7 @@ const TopicTreeSelect = (props) => {
                     onNodeToggle={handleToggle}
                     className={classes.root}
                     style={{
-                      top: isNoLabel ? 52 : 75,
+                        top: isNoLabel ? 52 : 75,
                     }}
                     aria-label='file system navigator'
                     defaultCollapseIcon={<ExpandMore />}

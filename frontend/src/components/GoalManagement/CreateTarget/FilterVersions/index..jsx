@@ -30,18 +30,18 @@ export default function FilterVersions(props) {
             if (componentType === COMPONENT_TYPE.COPPY) {
                 setValue('target', cloneData?.year);
                 setValue('oldVersion', cloneData?.version);
-                setValue('cloneVersion', componentType === COMPONENT_TYPE.COPPY ? cloneData?.version : '');
+                setValue('cloneVersion', componentType === COMPONENT_TYPE.COPPY ? cloneData?.old_version_id?.version : '');
             }
             if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType)) {
-                 setValue('target', detailData?.year);
+                setValue('target', detailData?.year);
                 setValue('oldVersion', detailData?.version);
             }
             if (componentType === COMPONENT_TYPE.CREATE) {
-                 setValue('target', targetObjectCaseAdd?.year);
+                setValue('target', targetObjectCaseAdd?.year);
                 setValue('oldVersion', targetObjectCaseAdd?.version);
             }
             if (componentType === COMPONENT_TYPE.TARGET_SUBMENU) {
-                 setValue('target', dataTargetSubmenu?.year);
+                setValue('target', dataTargetSubmenu?.year);
                 setValue('oldVersion', dataTargetSubmenu?.version);
             }
         }
@@ -57,29 +57,29 @@ export default function FilterVersions(props) {
                     </Typography>
                 </Box> */}
                 <DatePickerHelper
-                        title='Năm kế hoạch'
-                        control={control}
-                        name='target'
-                        error=''
-                        disabled={true}
-                        FormatDateConfig='YYYY'
-                        labelMarginBottom={8}
-                        defaultValue={new Date(getValues('target'), 0, 1)}
-                        onlyYearPicker
-                        isShowIcon={true}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
-                        }}
-                        styleTitle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            lineHeight: 1.5,
-                        }}
-                    />
+                    title='Năm kế hoạch'
+                    control={control}
+                    name='target'
+                    error=''
+                    disabled={true}
+                    FormatDateConfig='YYYY'
+                    labelMarginBottom={8}
+                    defaultValue={new Date(getValues('target'), 0, 1)}
+                    onlyYearPicker
+                    isShowIcon={true}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: '8px',
+                        paddingLeft: '12px',
+                    }}
+                    styleTitle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        lineHeight: 1.5,
+                    }}
+                />
 
-                 <TextFieldDefault
+                <TextFieldDefault
                     title='Version sao chép'
                     control={control}
                     name='cloneVersion'

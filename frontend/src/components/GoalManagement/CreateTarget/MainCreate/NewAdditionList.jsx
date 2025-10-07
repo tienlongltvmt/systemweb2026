@@ -249,7 +249,7 @@ export default function NewAdditionList(props) {
     const handleSelectAll = (checked) => {
         setSelectAll(checked);
         const newSelectedMonths = {};
-        
+
         arrMonthInTheFuture.forEach(element => {
             newSelectedMonths[element] = checked;
         });
@@ -375,7 +375,7 @@ export default function NewAdditionList(props) {
                     src={icons?.NullData}
                     alt='#'
                 />
-                <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới để tiếp tục</Typography>
+                <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới Mục tiêu để tiếp tục</Typography>
             </Box>}
 
             {/* Dropdown Portal - render ra ngoài DOM tree */}

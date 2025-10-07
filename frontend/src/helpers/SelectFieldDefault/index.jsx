@@ -47,6 +47,7 @@ function SelectFieldDefault(props) {
         onScroll,
         hideClearIndicator = false,
         styles = {},
+        placeholderNoData = 'Không tìm thấy kết quả'
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -75,9 +76,9 @@ function SelectFieldDefault(props) {
             outline: 'none',
             '&:focus': { outline: 'none', boxShadow: 'none' },
             '&:focus-visible': { outline: 'none', boxShadow: 'none' },
-            '&:focus-within': { 
+            '&:focus-within': {
                 border: '1px solid #B3CFE7',
-             },
+            },
         }),
         placeholder: (base) => ({
             ...base,
@@ -100,7 +101,7 @@ function SelectFieldDefault(props) {
             boxShadow: 'unset',
         }),
         option: (base, state) => ({
-          ...base,
+            ...base,
             backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
             cursor: 'pointer',
             '&:hover': {
@@ -207,13 +208,13 @@ function SelectFieldDefault(props) {
             const values = props.getValue ? props.getValue() : [];
             const title = Array.isArray(values)
                 ? values
-                      .map((v) => {
-                          const label = v?.label;
-                          const newLabel = typeof label === 'string' ? label?.split('==') : [];
-                          return newLabel?.length > 0 ? t(newLabel[0]) : t(label);
-                      })
-                      .filter(Boolean)
-                      .join(', ')
+                    .map((v) => {
+                        const label = v?.label;
+                        const newLabel = typeof label === 'string' ? label?.split('==') : [];
+                        return newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+                    })
+                    .filter(Boolean)
+                    .join(', ')
                 : '';
             const innerProps = { ...(props.innerProps || {}), title };
             return <components.Control {...props} innerProps={innerProps} />;
@@ -297,8 +298,8 @@ function SelectFieldDefault(props) {
                         isSearching
                             ? 'Đang tìm kiếm'
                             : isLoading
-                            ? 'Đang tải dữ liệu'
-                            : 'Không tìm thấy kết quả'
+                                ? 'Đang tải dữ liệu'
+                                : placeholderNoData
                     }
                     isClearable={!readOnly}
                     menuIsOpen={readOnly ? false : undefined}
@@ -330,8 +331,8 @@ function SelectFieldDefault(props) {
                         MultiValueLabel: MultiValueLabelWithTitle,
                         ...(hideClearIndicator ? { ClearIndicator: () => null } : {}),
                     }}
-                    // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
-                    // defaultMenuIsOpen={true}
+                // onFocus={(val)=>handleFocus ? handleFocus(val) : val}
+                // defaultMenuIsOpen={true}
                 />
                 <FormHelperText className={classes.textErrorForm}>
                     {isError && t(error.message)}

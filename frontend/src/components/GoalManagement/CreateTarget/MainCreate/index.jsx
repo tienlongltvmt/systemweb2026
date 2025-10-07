@@ -74,7 +74,16 @@ export default function MainCreate(props) {
     const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const cloneData = useSelector((state) => state.targetList?.cloneData);
 
-   
+    const recordId =
+        componentType === COMPONENT_TYPE.CREATE
+            ? targetObjectCaseAdd?.id
+            : componentType === COMPONENT_TYPE.TARGET_SUBMENU
+                ? dataTargetSubmenu?.nodeRootId
+                : componentType === COMPONENT_TYPE.COPPY
+                    ? cloneData?.id
+                    : detailData?.id;
+
+
     // Ref để đo chiều cao zone-bottom thực tế
     const zoneBottomRef = useRef(null);
 
@@ -83,12 +92,6 @@ export default function MainCreate(props) {
     };
 
     const handleSearchTargetYearly = () => {
-        const recordId =
-            componentType === COMPONENT_TYPE.CREATE
-                ? targetObjectCaseAdd?.id
-                : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                ? dataTargetSubmenu?.nodeRootId
-                : detailData?.id;
         const params = {
             login: userInfo.login,
             params: {
@@ -111,13 +114,6 @@ export default function MainCreate(props) {
     };
 
     const getChildTarget = (subItemId) => {
-        const recordId =
-            componentType === COMPONENT_TYPE.CREATE
-                ? targetObjectCaseAdd?.id
-                : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                ? dataTargetSubmenu?.nodeRootId
-                : detailData?.id;
-
         const params = {
             login: userInfo.login,
             params: {
@@ -161,9 +157,9 @@ export default function MainCreate(props) {
         };
 
         const callback = (data) => {
-             history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
+            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         };
-        
+
         dispatch(createRequestTarget({ params, callback }));
     };
 
@@ -187,30 +183,30 @@ export default function MainCreate(props) {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
-    
+
     const DropdownPortal = ({ isOpen, position, children }) => {
-            if (!isOpen) return null;
-            if (typeof document === 'undefined' || !document.body) return null; //
-    
-            return ReactDOM.createPortal(
-                <Box
-                    ref={dropdownRef}
-                    style={{
-                        position: 'absolute',
-                        top: position.top,
-                        left: position.left,
-                        zIndex: 1000,
-                    }}
-                >
-                    {children}
-                </Box>,
-                document.body
-            );
-        };
+        if (!isOpen) return null;
+        if (typeof document === 'undefined' || !document.body) return null; //
+
+        return ReactDOM.createPortal(
+            <Box
+                ref={dropdownRef}
+                style={{
+                    position: 'absolute',
+                    top: position.top,
+                    left: position.left,
+                    zIndex: 1000,
+                }}
+            >
+                {children}
+            </Box>,
+            document.body
+        );
+    };
 
     const toggleActions = (itemId, monthInfo) => {
         const targetMonthItem = monthInfo?.detailMonth?.find(item => item.id === itemId);
-        setMonthInfoToEdit({...monthInfo, ...targetMonthItem });
+        setMonthInfoToEdit({ ...monthInfo, ...targetMonthItem });
 
         if (openDropdown === itemId) {
             setOpenDropdown(null);
@@ -228,17 +224,17 @@ export default function MainCreate(props) {
         }
     };
 
-    const handleEditTargetMonth =(monthId)=>{
+    const handleEditTargetMonth = (monthId) => {
         setOpenPopupEdit();
     };
 
-    const handleDeleteTargetMonth =(monthId)=>{
+    const handleDeleteTargetMonth = (monthId) => {
         setIdMonthItemToDelete(monthId);
         setOpenPopupDelete();
     };
 
     const handleConfirmDeleteMonthItem = () => {
-    const params = {
+        const params = {
             login: userInfo.login,
             params: {
                 ids: [Number(idMonthItemToDelete)],
@@ -247,13 +243,13 @@ export default function MainCreate(props) {
         };
         const callback = () => {
             dispatch(getTargetMonth(
-                    {
-                        login: userInfo.login,
-                        params: {
-                            objective_year_id: selectedTargetYearId,
-                        },
-                    }
-                ));
+                {
+                    login: userInfo.login,
+                    params: {
+                        objective_year_id: selectedTargetYearId,
+                    },
+                }
+            ));
             setOpenPopupDelete();
         };
         dispatch(deleteTargetAction({ params, callback }));
@@ -312,7 +308,7 @@ export default function MainCreate(props) {
                             </Box>
 
                             {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            {!isReadOnly && 
+                            {!isReadOnly &&
                                 <AddNewTarget
                                     isReadOnly={isReadOnly}
                                     className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
@@ -337,7 +333,7 @@ export default function MainCreate(props) {
 
                         {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
                             <Box className='monthly-goals'>
-                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px'}}>Mục tiêu tháng</Typography>
+                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Mục tiêu tháng</Typography>
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
                                         const { month } = item;
@@ -371,7 +367,7 @@ export default function MainCreate(props) {
                                                     >
                                                         Tháng {item.month}
                                                     </Typography>
-                                                    {!isReadOnly && !isPast && 
+                                                    {!isReadOnly && !isPast &&
                                                         <Button
                                                             onClick={() => handleCreateNewTask(item)}
                                                             disabled={disabled || isReadOnly}
@@ -405,7 +401,7 @@ export default function MainCreate(props) {
                                                         {item?.detailMonth?.map((task) => (
                                                             <Box
                                                                 className='task-item'
-                                                                style={{ display:'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px'  }}
+                                                                style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
                                                                 key={task.id}
                                                             >
                                                                 <Typography
@@ -421,7 +417,7 @@ export default function MainCreate(props) {
                                                                 >
                                                                     {task.month_objective_name}
                                                                 </Typography>
-                                                               {!isReadOnly && !isPast && 
+                                                                {!isReadOnly && !isPast &&
                                                                     <img
                                                                         ref={(el) => (triggerRefs.current[task.id] = el)}
                                                                         onClick={() => toggleActions(task.id, item)}
@@ -431,13 +427,13 @@ export default function MainCreate(props) {
                                                                     />
                                                                 }
 
-                                                                
+
                                                             </Box>
                                                         ))}
                                                     </Box>
                                                 ) : (
                                                     <Box>
-                                                        {!isReadOnly && !isPast && 
+                                                        {!isReadOnly && !isPast &&
                                                             <Typography
                                                                 className='task-title'
                                                                 style={{
@@ -586,7 +582,7 @@ export default function MainCreate(props) {
                 </Box>
             </Box>
 
-             {/* Modal xác nhận xóa mục tiêu */}
+            {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog
                 open={openPopupDelete}
                 onClose={setOpenPopupDelete}
@@ -627,12 +623,12 @@ export default function MainCreate(props) {
                 </Box>
             </CommonDialog>
 
-            {openPopupEdit && 
-                <PopupEditTargetMonth 
-                    openPopupEdit={openPopupEdit} 
-                    setOpenPopupEdit={setOpenPopupEdit} 
-                    monthInfoToEdit={monthInfoToEdit} 
-                    selectedTargetYearId={selectedTargetYearId} 
+            {openPopupEdit &&
+                <PopupEditTargetMonth
+                    openPopupEdit={openPopupEdit}
+                    setOpenPopupEdit={setOpenPopupEdit}
+                    monthInfoToEdit={monthInfoToEdit}
+                    selectedTargetYearId={selectedTargetYearId}
                 />}
 
         </>
