@@ -74,25 +74,25 @@ const OtherInformation = ({
 
     const listConverDepartment = !_.isEmpty(listDepartment)
         ? listDepartment.map((item) => ({
-              id: item.id,
-              value: item.id,
-              label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
-              description: item?.name_grand_parent
-                  ? `${item?.name_parent} (${item?.name_grand_parent})`
-                  : `${item?.name_parent}`,
-          }))
+            id: item.id,
+            value: item.id,
+            label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+            description: item?.name_grand_parent
+                ? `${item?.name_parent} (${item?.name_grand_parent})`
+                : `${item?.name_parent}`,
+        }))
         : [];
 
     const listConvertDataSearchDepartment =
         !_.isEmpty(dataSearch) && statusSearch.iSearchDepartment
             ? dataSearch.map((item) => ({
-                  id: item.id,
-                  value: item.id,
-                  label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
-                  description: item?.name_grand_parent
-                      ? `${item?.name_parent} (${item?.name_grand_parent})`
-                      : `${item?.name_parent}`,
-              }))
+                id: item.id,
+                value: item.id,
+                label: item?.code ? `[${item.code}] ${item?.name}` : `${item?.name}`,
+                description: item?.name_grand_parent
+                    ? `${item?.name_parent} (${item?.name_grand_parent})`
+                    : `${item?.name_parent}`,
+            }))
             : listConverDepartment;
 
     const listSourcePaid = [
@@ -102,19 +102,19 @@ const OtherInformation = ({
 
     const listConverCommitment = !_.isEmpty(listCommitment)
         ? listCommitment.map((item) => ({
-              id: item.id,
-              value: item.id,
-              label: `[${item.code}] - ${item.name}`,
-          }))
+            id: item.id,
+            value: item.id,
+            label: `[${item.code}] - ${item.name}`,
+        }))
         : [];
 
     const listConvertDataSearchCommitment =
         !_.isEmpty(dataSearch) && statusSearch.iSearchCommitment
             ? dataSearch.map((item) => ({
-                  id: item.id,
-                  value: item.id,
-                  label: `[${item.code}] - ${item.name}`,
-              }))
+                id: item.id,
+                value: item.id,
+                label: `[${item.code}] - ${item.name}`,
+            }))
             : listConverCommitment;
 
     //nguoi chu tri
@@ -130,19 +130,19 @@ const OtherInformation = ({
 
     const listConvertFundCenter = !_.isEmpty(listFundCenter)
         ? listFundCenter.map((item) => ({
-              id: item.id,
-              value: item.id,
-              label: `[${item.code}] - ${item.name}`,
-          }))
+            id: item.id,
+            value: item.id,
+            label: `[${item.code}] - ${item.name}`,
+        }))
         : [];
 
     const listConvertDataSearchFund =
         !_.isEmpty(dataSearch) && statusSearch.iSearchFund
             ? dataSearch.map((item) => ({
-                  id: item.id,
-                  value: item.id,
-                  label: `[${item.code}] - ${item.name}`,
-              }))
+                id: item.id,
+                value: item.id,
+                label: `[${item.code}] - ${item.name}`,
+            }))
             : listConvertFundCenter;
 
     useEffect(() => {
@@ -346,7 +346,7 @@ const OtherInformation = ({
                                 isNoLabel={false}
                                 handleChange={handleClickPartnerDepartment}
                                 control={control}
-                                onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
                                 dataOption={listConvertDataSearchDepartment}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
@@ -368,7 +368,7 @@ const OtherInformation = ({
                                 control={control}
                                 isNoLabel={false}
                                 handleChange={handleClickSUserId}
-                                onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
                                 dataOption={dataOptionUsers}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
@@ -508,7 +508,7 @@ const OtherInformation = ({
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
                                 name='fund_reason_id1'
-                                onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
