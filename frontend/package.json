@@ -103,6 +103,7 @@
     "react-moment": "^1.1.1",
     "react-multi-date-picker": "^4.5.2",
     "react-new-window": "^1.0.1",
+    "react-number-format": "^5.4.4",
     "react-numeric": "^1.0.0",
     "react-pdf": "^10.1.0",
     "react-redux": "^7.2.4",

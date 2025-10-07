@@ -139,17 +139,26 @@ const MyJob = (props) => {
     const [optionColumn, setOptionColumn] = useState(optionsColums[0]);
     const [dashboard, setDashboard] = useState(null);
     const [dataByPeriod, setDataByPeriod] = useState({});
+
     const filter_conditions = {
         project_id: project?.id ? project?.id : undefined,
         deadline_date:
-            deadline && deadline.length > 0
-                ? deadline.map((val) => val.format('YYYY-MM-DD'))
-                : undefined,
-        //time_range: deadline?.key,
+            Array.isArray(deadline) && deadline.length > 0
+            ? deadline
+                .filter((d) => d && typeof d.format === "function")
+                .map((d) => d.format("YYYY-MM-DD"))
+            : undefined,
         period: optionColumn?.key,
         type: groupWork ? groupWork.key : undefined,
         task_type: typeWork ? typeWork.key : undefined,
     };
+
+    useEffect(() => {
+        // Nếu deadline bị clear hoặc invalid thì set lại giá trị mặc định an toàn
+        if (!Array.isArray(deadline) || deadline.length === 0 || !deadline[0]) {
+            setDeadline([firstDay, lastDay]);
+        }
+    }, [deadline]);
     const dataPieChart = useMemo(() => {
 
         const startedOverDeadline = dashboard?.state?.started?.line?.over_deadline?.total_records || 0;

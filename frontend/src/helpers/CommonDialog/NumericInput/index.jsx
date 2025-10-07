@@ -94,10 +94,16 @@ function NumericInputField(props) {
                         decimalPlaces={decimalPlaces}
                         integer={isInteger || false}
                         minimumValue='0'
+                        // onChange={(event, val) => {
+                        //     if (handleOnChange) handleChange(event, val);
+                        //     inputProps.onChange(event);
+                        // }}
                         onChange={(event, val) => {
-                            if (handleOnChange) handleChange(event, val);
-                            inputProps.onChange(event);
+                            const raw = String(val || '').replace(/[^0-9]/g, '');
+                            if (raw.length > 10) return; // dừng lại: không cập nhật lên form
+                            inputProps.onChange(val);    // cập nhật giá trị hợp lệ
                         }}
+
                         disabled={disabled}
                         modifyValueOnWheel={modifyValueOnWheel}
                         value={defaultValue}
