@@ -2624,6 +2624,7 @@ class RequestRequest(models.Model):
 
         sla_tag = self.env['request.sla.rule'].get_rule(request_type, request_category, department, attribute_values, default_urgency)[1]
         performance_standard = 0
+        sla_normal = 0
         counter_unit = {
             'id': 0,
             'name': '',
@@ -2635,6 +2636,7 @@ class RequestRequest(models.Model):
                     [('sla_tag_id', '=', sla_tag.tag_line_id.id)], limit=1)
                 if rule:
                     performance_standard = rule.performance_standard
+                    sla_normal = rule.sla_normal
                     counter_unit = {
                         'id': rule.counter_unit_id.id or 0,
                         'name': rule.counter_unit_id.name or '',
@@ -2651,6 +2653,7 @@ class RequestRequest(models.Model):
             'MESSAGE': _('Got Planned Date & Deadline'),
             'deadline_date': deadline_date,
             'performance_standard': performance_standard,
+            'sla_normal': sla_normal,
             'counter_unit': counter_unit,
             'bas_from_date': date_created.strftime('%Y-%m-%d %H:%M:%S')
         }
