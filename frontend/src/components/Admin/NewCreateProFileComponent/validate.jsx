@@ -7,21 +7,17 @@ const validate = Yup.object().shape({
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     document_type_id: Yup.object().typeError('loai_ho_so_place').required('loai_ho_so_place'),
     isShowPasswordDocument: Yup.boolean(),
-    // password_document: Yup.string().when('isShowPasswordDocument', {
-    //     is: true,
-    //     then: (schema) =>
-    //         schema
-    //             .required('nhap_mat_khau_mo_tai_lieu'),
-    //     // .matches(
-    //     //     passwordRegex,
-    //     //     'Mật khẩu phải 8–24 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt hợp lệ.'
-    //     // ),
-    //     otherwise: (schema) => schema.notRequired(),
-    // }),
-    password_document: Yup.string()
-        .required('Bắt buộc nhập mật khẩu'),
-
-
+    password_document: Yup.string().when('isShowPasswordDocument', {
+        is: true,
+        then: (schema) =>
+            schema
+                .required('nhap_mat_khau_mo_tai_lieu')
+                .matches(
+                    passwordRegex,
+                    'Mật khẩu phải 8–24 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt hợp lệ.'
+                ),
+        otherwise: (schema) => schema.notRequired(),
+    }),
 
 
     // partner_department_id: Yup.object()
