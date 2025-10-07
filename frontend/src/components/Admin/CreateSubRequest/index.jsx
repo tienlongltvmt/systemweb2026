@@ -19,7 +19,7 @@ import { convertDateStringToLocal, getModelName } from '@constants/shared';
 import BoxHeader from '@helpers/BoxHeader';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
 import GroupButton from '@helpers/GroupButton';
-import { DatePickerHelper, LoadingHelper, SelectFieldDefault } from '@helpers/index';
+import { DatePickerHelper, LoadingHelper, SelectFieldDefault, TextFieldDefault } from '@helpers/index';
 import ListTaskComponent from '@helpers/ListTask';
 import PageComponent from '@helpers/PageComponent';
 import { useGetSUser } from '@hook/useGetSUser';
@@ -48,6 +48,7 @@ import Submit from './Submit';
 import validate from './validate';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import icons from '@assets/icon';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
 const listDefaultImpact = [
     {
@@ -128,6 +129,9 @@ const CreateSubRequestComponent = (props) => {
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
     const statusPeronal = useSelector((state) => state.personnel.status);
     const dataCloneWork = useSelector((state) => state?.work?.dataCloneWork);
+    const performance_standard = useSelector((state) => state.config.performance_standard);
+    const counter_unit = useSelector((state) => state.config.counter_unit);
+    const sla_normal = useSelector((state) => state.config.sla_normal);
     const [isPlanned, setIsPlanned] = React.useState(false);
     const [maxDateCreate, setMaxDateCreate] = React.useState('');
     const [minDeadline, setMinDeadline] = React.useState(new Date());
@@ -963,6 +967,11 @@ const CreateSubRequestComponent = (props) => {
         }
     }, [dataSearch]);
 
+    useEffect(() => {
+        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
+        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
+    }, [sla_normal, performance_standard]);
+
     const handleChangeCategoryComponent = (e) => {
         handleChangeCategory(e);
         setMinDeadline(new Date());
@@ -1160,6 +1169,80 @@ const CreateSubRequestComponent = (props) => {
                                                 isShowIcon={true}
                                             />
                                         </Grid>
+                                    </Grid>
+                                </Box>
+                                <Box className={classes.boxFirst}>
+                                    {/* Đơn vị thực hiện + Người thực hiện */}
+                                    <Grid container spacing={2}>
+                                        {
+                                            (sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Định mức thời hạn'}
+                                                        control={control}
+                                                        name="sla_normal"
+                                                        disabled
+                                                        titleWrapperStyle={{
+                                                            marginBottom: 9
+                                                        }}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            (sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Đơn vị tính'}
+                                                        control={control}
+                                                        name="counter_unit"
+                                                        disabled
+                                                        titleWrapperStyle={{
+                                                            marginBottom: 9
+                                                        }}
+                                                        textDefault={counter_unit?.name}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            (sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <NumericInputField
+                                                        title='Số lượng'
+                                                        control={control}
+                                                        require
+                                                        type='number'
+                                                        placeholder='Nhập số lượng'
+                                                        // handleOnChange={budGetAdvance}
+                                                        name={`number_of_artifacts`}
+                                                        isInteger
+                                                        decimalPlaces={0}
+                                                        styleInput={{
+                                                            marginTop: 10,
+                                                            minHeight: 40,
+                                                        }}
+                                                        styleTitle={{
+                                                            fontWeight: 600,
+                                                        }}
+                                                        defaultValue={1}
+                                                        error={_.get(errors, 'number_of_artifacts', '')}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            (sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Định mức hiệu suất'}
+                                                        control={control}
+                                                        name="performance_standard"
+                                                        disabled
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
                                     </Grid>
                                 </Box>
                             </CollapseTaskComponent>

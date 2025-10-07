@@ -176,6 +176,7 @@ function CreateBusiness(props) {
             if (isDayly) {
                 delete dataCreateReq.selected_month;
             }
+
             const paramcreate = {
                 ...dataCreateReq,
                 login: userInfoAruze?.login,
@@ -231,6 +232,12 @@ function CreateBusiness(props) {
                 milestone_id: params.milestone_id?.id,
                 date_created: formatDateTimeToUTC(params.date_created),
             };
+
+            
+
+            if(params.number_of_artifacts) {
+                paramcreate.number_of_artifacts = params.number_of_artifacts;
+            }
 
             if(idPlanConfig) {
               paramcreate.callback = () => {
@@ -304,6 +311,9 @@ function CreateBusiness(props) {
 
             if (params.default_impact?.value === '3') {
                 paramCreate.request_password = params?.password_document;
+            }
+            if(params.number_of_artifacts) {
+                paramCreate.number_of_artifacts = Number(params.number_of_artifacts.toString().replace(/,/g, ''));
             }
 
             let callback = null;
