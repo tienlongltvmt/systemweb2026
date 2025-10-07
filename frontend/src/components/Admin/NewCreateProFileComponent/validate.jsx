@@ -212,10 +212,22 @@ const validate = Yup.object().shape({
                             .test(
                                 'not-empty-or-zero',
                                 'Giá trị tạm ứng phải lớn hơn 0',
-                                (value) => {
-                                return value !== '' && value !== 0 && value !== '0';
-                                }
+                                (value) => value !== '' && value !== '0' && value !== 0
                             )
+                            .test(
+                                'less-than-fund',
+                                'Giá trị tạm ứng không thể lớn hơn giá trị ngân sách',
+                                function (value) {
+                                    const { amount_fund } = this.parent;
+
+                                    const advance = parseFloat(value || '0');
+                                    const fund = parseFloat(amount_fund || '0');
+
+                                    if (isNaN(advance) || isNaN(fund)) return true;
+                                    return advance <= fund;
+                                }
+                            ),
+
                     })
                 )
                 .min(1, 'Cần ít nhất một dòng ngân sách'),

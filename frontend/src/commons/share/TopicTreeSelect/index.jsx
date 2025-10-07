@@ -272,16 +272,19 @@ const TopicTreeSelect = (props) => {
                                         style={{
                                             width: 24,
                                             height: 24,
+                                            marginLeft: -5,
                                             cursor: isDisable ? 'default' : 'pointer',
                                             color: 'hsl(0, 0%, 80%)',
-                                            transition: 'transform 0.2s',
-                                            transform: focusInput ? 'rotate(180deg) translateX(-5px)' : 'translateX(-5px)',
+                                            transition: 'transform 0.2s ease',
+                                            transformOrigin: 'center',
+                                            transform: focusInput ? 'rotate(180deg)' : 'rotate(0deg)',
                                         }}
                                         onClick={() => {
                                             if (isDisable) return;
                                             setFocusInput(!focusInput);
                                         }}
-                                    />)}
+                                    />
+                                )}
                             </>
                         ),
                     }}
