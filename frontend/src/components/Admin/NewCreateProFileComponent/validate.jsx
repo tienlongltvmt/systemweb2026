@@ -1,9 +1,28 @@
 import * as Yup from 'yup';
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_])[A-Za-z\d!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_]{8,24}$/;
+
 const validate = Yup.object().shape({
     service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     document_type_id: Yup.object().typeError('loai_ho_so_place').required('loai_ho_so_place'),
+    isShowPasswordDocument: Yup.boolean(),
+    // password_document: Yup.string().when('isShowPasswordDocument', {
+    //     is: true,
+    //     then: (schema) =>
+    //         schema
+    //             .required('nhap_mat_khau_mo_tai_lieu'),
+    //     // .matches(
+    //     //     passwordRegex,
+    //     //     'Mật khẩu phải 8–24 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt hợp lệ.'
+    //     // ),
+    //     otherwise: (schema) => schema.notRequired(),
+    // }),
+    password_document: Yup.string()
+        .required('Bắt buộc nhập mật khẩu'),
+
+
+
 
     // partner_department_id: Yup.object()
     //   .typeError('Chọn phòng ban chủ trì')

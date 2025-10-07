@@ -187,6 +187,7 @@ const ItemField = (props) => {
                         <Box className={classes.boxMargin}>
                             <NumbericTextField
                                 isNoLabel={false}
+                                maxlength={10}
                                 require
                                 title='Giá trị ngân sách'
                                 control={control}
@@ -213,6 +214,7 @@ const ItemField = (props) => {
                         <Box className={classes.boxMargin}>
                             <NumbericTextField
                                 isNoLabel={false}
+                                maxlength={10}
                                 title='Giá trị tạm ứng'
                                 require
                                 control={control}
@@ -243,6 +245,7 @@ const ItemField = (props) => {
                             <Box className={classes.boxInput}>
                                 <NumbericTextField
                                     isNoLabel={false}
+                                    maxlength={10}
                                     title='Giá trị ngân sách đã duyệt'
                                     control={control}
                                     type='number'
@@ -279,6 +282,7 @@ const ItemField = (props) => {
                             <Box className={classes.boxInput}>
                                 <NumbericTextField
                                     isNoLabel={false}
+                                    maxlength={10}
                                     title='Giá trị tạm ứng đã duyệt'
                                     control={control}
                                     type='number'
