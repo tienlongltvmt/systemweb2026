@@ -565,11 +565,11 @@ class DailySAPSyncLog(models.Model):
                 }
             }
 
-            department_sap_url = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.job_sap_url')
+            job_sap_url = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.job_sap_url')
             headers = {
                 'Content-type': 'application/json',
             }
-            req = requests.post(department_sap_url, auth=auth, data=json.dumps(post_data), headers=headers)
+            req = requests.post(job_sap_url, auth=auth, data=json.dumps(post_data), headers=headers)
             result = req.raise_for_status()
             sap_data = req.json()
         except Exception as e:

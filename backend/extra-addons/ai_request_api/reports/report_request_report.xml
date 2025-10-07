@@ -262,7 +262,7 @@
                                 <td class="text-bold">: <span t-esc="o.service_id.name"/></td>
                             </tr>
                             <tr>
-                                <td class="text-bold">CHỦ ĐỀ</td>
+                                <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
                                 <td class="text-bold">: <span t-esc="o.type_id.name"/></td>
                             </tr>
                         </table>
