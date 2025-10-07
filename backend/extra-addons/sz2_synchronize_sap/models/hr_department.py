@@ -127,9 +127,10 @@ class HrDepartment(models.Model):
         endda = record.get('Endda', False)
         if begda and now_integer < begda:
             return False
-        if endda and now_integer > endda:
+        elif endda and now_integer > endda:
             return False
-        return bool(record.get('Active'))
+        else:
+            return True
 
     def convert_int_to_date(self, str_date):
         if str_date == '99991231':

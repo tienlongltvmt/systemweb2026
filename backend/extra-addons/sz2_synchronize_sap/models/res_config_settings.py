@@ -27,6 +27,7 @@ class ResConfigSettings(models.TransientModel):
     employee_sap_url = fields.Char(string='Url đồng bộ nhân viên', config_parameter='sz2_synchronize_sap.employee_sap_url', default=Constant.EMPLOYEE_SAP_URL)
     department_sap_url = fields.Char(string='Url đồng bộ Phòng ban', config_parameter='sz2_synchronize_sap.department_sap_url', default=Constant.DEPARTMENT_SAP_URL)
     position_sap_url = fields.Char(string='Url đồng bộ Vị trí', config_parameter='sz2_synchronize_sap.position_sap_url', default=Constant.POSITION_SAP_URL)
+    job_sap_url = fields.Char(string='Url đồng bộ Chức danh', config_parameter='sz2_synchronize_sap.job_sap_url', default=Constant.JOB_SAP_URL)
 
     head_of_unit_role = fields.Char(string='Lãnh đạo đơn vị',
                                     config_parameter='sz2_synchronize_sap.head_of_unit_role',
@@ -49,6 +50,7 @@ class ResConfigSettings(models.TransientModel):
             employee_sap_url=ICPSudo.get_param('sz2_synchronize_sap.employee_sap_url', default=Constant.EMPLOYEE_SAP_URL),
             department_sap_url=ICPSudo.get_param('sz2_synchronize_sap.department_sap_url', default=Constant.DEPARTMENT_SAP_URL),
             position_sap_url=ICPSudo.get_param('sz2_synchronize_sap.position_sap_url', default=Constant.POSITION_SAP_URL),
+            job_sap_url=ICPSudo.get_param('sz2_synchronize_sap.job_sap_url', default=Constant.JOB_SAP_URL),
         )
         res['head_of_unit_role'] = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.head_of_unit_role',
                                                                                     default=self._get_default_head_of_unit_role())
@@ -68,4 +70,5 @@ class ResConfigSettings(models.TransientModel):
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.employee_sap_url', self.employee_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.department_sap_url', self.department_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.position_sap_url', self.position_sap_url)
+        self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.job_sap_url', self.job_sap_url)
         self.env['ir.config_parameter'].sudo().set_param('sz2_synchronize_sap.head_of_unit_role', self.head_of_unit_role)
