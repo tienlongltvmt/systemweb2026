@@ -197,6 +197,7 @@ class RequestRequestV2(models.Model):
                 'name': rec.fund_reason_id.name,
             },
             'performance_standard': rec.performance_standard,
+            'number_of_artifacts': rec.number_of_artifacts,
             'counter_unit': {
                 'id': rec.counter_unit_id.id or 0,
                 'name': rec.counter_unit_id.name or '',

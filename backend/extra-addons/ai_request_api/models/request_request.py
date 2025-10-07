@@ -1778,6 +1778,10 @@ class RequestRequest(models.Model):
             'request_count': rec.leaf_request_count if rec.child_ids.ids else None,
             # "process": None if export_excel else rec.process,
             "children": children,
+            'project_management_id': {
+                'id': rec.project_management_id.id or 0,
+                'name': rec.project_management_id.name or '',
+            },
         }
 
         #   Separating to increase performance when exporting excel files
@@ -2273,6 +2277,7 @@ class RequestRequest(models.Model):
                 'name': rec.original_request_id.name or ''
             },
             'performance_standard': rec.performance_standard,
+            'number_of_artifacts': rec.number_of_artifacts,
             'counter_unit': {
                 'id': rec.counter_unit_id.id or 0,
                 'name': rec.counter_unit_id.name or '',
