@@ -97,11 +97,13 @@ class RequestRequest(models.Model):
                 filter_condition = {}
         sort = json.loads(kwargs.get('params', '{}')).get('sort',
                                                           'create_date desc')
+        sort_by = json.loads(kwargs.get('params', '{}')).get('sort_by',
+                                                          'create_date')
         attribute_ids = json.loads(kwargs.get('params', '{}')).get(
             'attribute_ids', [])
         hidden_columns = filter_condition.get('hidden_columns', [])
         data_request, data_attribute = self.build_data_request_request_for_excel(
-            attribute_ids, filter_condition, sort)
+            attribute_ids, filter_condition, sort, sort_by)
         file = self._create_export_excel_file(data_request, data_attribute,
                                               hidden_columns)
         filename = "Báo cáo danh sách công việc.xlsx"
@@ -109,7 +111,7 @@ class RequestRequest(models.Model):
 
     def build_data_request_request_for_excel(self, attribute_ids,
                                              filter_condition=None,
-                                             sort='create_date desc'):
+                                             sort='create_date desc', sort_by='create_date'):
 
         tracking_request_group = filter_condition.get('tracking_request_group',
                                                       False)
@@ -118,7 +120,7 @@ class RequestRequest(models.Model):
                 export_excel=True,
                 export_attributes=attribute_ids).get_data_for_list_api(
                 filter_conditions=filter_condition, page=1, limit=None,
-                sort=sort)
+                sort=sort, sort_by=sort_by)
         else:
             get_requests = self.env['request.request'].with_context(
                 export_excel=True,
