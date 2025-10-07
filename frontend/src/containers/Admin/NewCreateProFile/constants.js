@@ -59,4 +59,6 @@ export const dataDefaultCreateProfile = {
     isAdvance: false,
     fund_reason_id: false,
     isNotWorkflow: false,
+    password_document: '',
+    isShowPasswordDocument: false,
 };
