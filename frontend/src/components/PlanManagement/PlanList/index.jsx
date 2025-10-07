@@ -35,7 +35,7 @@ export default function PlanList() {
         searchText: '',
         unit: '',
         status: '',
-        planning: '',
+        planning: new Date(),
     });
 
     // -------- Paging --------
