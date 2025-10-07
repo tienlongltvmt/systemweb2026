@@ -116,13 +116,20 @@ export const convertTimeStampUTCToLocal = (time, format = 'DD/MM/YYYY HH:mm', no
 
 // dateString: YYYY-MM-DD HH:mm:ss
 export const convertDateStringToLocal = (dateString, formatTime) => {
-    const dateUtc = moment.utc(dateString);
-    const localDate = moment(dateUtc).local();
-    const userInfo = getUserInfoAruze() || {};
-    const { format_lang = {} } = userInfo;
-    // const {datetime_format ="%d-%m-%Y %H:%M:%"} = format_lang;
-    const { datetime_format = 'DD/MM/YYYY HH:mm' } = format_lang;
-    return localDate.format(formatTime ? formatTime : datetime_format);
+  const dateUtc = moment.utc(dateString);
+  const localDate = moment(dateUtc).local();
+
+  const userInfo = getUserInfoAruze() || {};
+  const { format_lang = {} } = userInfo;
+  const { datetime_format = 'DD/MM/YYYY HH:mm' } = format_lang;
+
+  const fmt = formatTime || datetime_format;
+
+  // Nếu format có dùng meridiem (A/a) thì dùng locale 'en' để được AM/PM
+  const needsMeridiem = /A|a/.test(fmt);
+  const m = needsMeridiem ? localDate.clone().locale('en') : localDate;
+
+  return m.format(fmt);
 };
 
 // dateString: DD-MM-YYYY HH:mm:ss

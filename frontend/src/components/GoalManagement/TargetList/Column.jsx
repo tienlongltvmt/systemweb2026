@@ -181,7 +181,7 @@ export const columns = (clickDeleteButton, targetList) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
         },
     },
 ];
