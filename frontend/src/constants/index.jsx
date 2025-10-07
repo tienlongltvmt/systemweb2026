@@ -52,8 +52,8 @@ import NewCreateProFileContainerNew from '@components/Admin/NewCreateProFileComp
 import UserContacts from '@components/Admin/UserContacts';
 import DetailUserContact from '@components/Admin/DetailUserContact';
 import ConfigurationTopic from '@components/MasterData/ConfigurationTopic';
-// import MappingComponent from '@components/MasterData/MappingComponent';
-import MappingComponent from '@components/MasterData/MappingComponent/ConfigAssignmentRule';
+import MappingComponent from '@components/MasterData/MappingComponent';
+// import MappingComponent from '@components/MasterData/MappingComponent/ConfigAssignmentRule';
 import CreateConfigAssignmentRule from '@components/MasterData/MappingComponent/CreateConfigAssignmentRule';
 import NewsPageComponent from '@components/News/NewsPageComponent';
 import ListNewsComponent from '@components/News/ListNewsComponent';
