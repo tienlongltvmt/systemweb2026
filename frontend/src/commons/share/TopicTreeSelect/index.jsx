@@ -267,33 +267,21 @@ const TopicTreeSelect = (props) => {
                         disableUnderline: true,
                         endAdornment: (
                             <>
-                                {valueText && selected && (
-                                    <CloseIcon
+                                {!valueText && !inputProps?.value && (
+                                    <ExpandMore
                                         style={{
-                                            width: 16,
-                                            height: 16,
-                                            cursor: 'pointer',
+                                            width: 24,
+                                            height: 24,
+                                            cursor: isDisable ? 'default' : 'pointer',
                                             color: 'hsl(0, 0%, 80%)',
-                                            marginRight: 4,
-                                            zIndex: 10,
+                                            transition: 'transform 0.2s',
+                                            transform: focusInput ? 'rotate(180deg) translateX(-5px)' : 'translateX(-5px)',
                                         }}
-                                        onClick={onClear}
-                                    />
-                                )}
-                                <ExpandMore
-                                    style={{
-                                        width: 24,
-                                        height: 24,
-                                        cursor: isDisable ? 'default' : 'pointer',
-                                        color: 'hsl(0, 0%, 80%)',
-                                        transition: 'transform 0.2s',
-                                        transform: focusInput ? 'rotate(180deg) translateX(-5px)' : 'translateX(-5px)',
-                                    }}
-                                    onClick={() => {
-                                        if (isDisable) return;
-                                        setFocusInput(!focusInput);
-                                    }}
-                                />
+                                        onClick={() => {
+                                            if (isDisable) return;
+                                            setFocusInput(!focusInput);
+                                        }}
+                                    />)}
                             </>
                         ),
                     }}
