@@ -176,6 +176,11 @@ function CreateService(props) {
                 ? formatDateTimeToUTC(event?.bas_from_date)
                 : undefined,
         };
+
+        if(event.number_of_artifacts) {
+            paramCreate.number_of_artifacts = Number(event.number_of_artifacts.toString().replace(/,/g, ''));
+        }
+
         if (event.default_impact.value === '3') {
             paramCreate.request_password = event?.password_document;
         }

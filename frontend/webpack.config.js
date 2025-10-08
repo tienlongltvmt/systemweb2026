@@ -139,6 +139,7 @@ module.exports = {
             'process.env.URL_SOCKET_CHAT': JSON.stringify(process.env.URL_SOCKET_CHAT),
             'process.env.SYSTEMZ_URL_API': JSON.stringify(process.env.SYSTEMZ_URL_API),
             'process.env.TINY_MCE_KEY': JSON.stringify(process.env.TINY_MCE_KEY),
+            'process.env.ENABLE_WEBSOCKET': JSON.stringify(process.env.ENABLE_WEBSOCKET),
         }),
         new CopyPlugin({
             patterns: [{ from: './src/public/firebase-messaging-sw.js', to: '' }],

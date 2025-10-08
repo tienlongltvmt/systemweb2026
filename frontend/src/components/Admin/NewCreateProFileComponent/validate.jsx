@@ -248,6 +248,15 @@ const validate = Yup.object().shape({
                 .min(1, 'Cần ít nhất một dòng ngân sách'),
         otherwise: (schema) => schema.notRequired(), // nếu không thì bỏ qua validate
     }),
+    number_of_artifacts: Yup.string()
+        .required('Nhập số lượng')
+        .test('min-value', 'Số lượng phải lớn hơn hoặc bằng 1', (value) => {
+            if (!value) return false;
+            // Loại bỏ dấu phẩy phân cách hàng nghìn trước khi chuyển sang số
+            const cleanValue = value.toString().replace(/,/g, '');
+            const numValue = Number(cleanValue);
+            return !isNaN(numValue) && numValue >= 1;
+        }),
 });
 
 export default validate;

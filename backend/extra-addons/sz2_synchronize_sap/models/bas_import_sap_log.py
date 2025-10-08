@@ -200,7 +200,15 @@ class DailySAPSyncLog(models.Model):
                 self.write(res)
                 return res
 
-        self.sync_employee_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'employee',
+            })
+            record.sync_employee_sap(sap_data)
+        else:
+            self.sync_employee_sap(sap_data)
         return res
 
     def get_sap_all_department(self, from_date=False, to_date=False):

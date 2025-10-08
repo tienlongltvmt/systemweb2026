@@ -31,6 +31,8 @@ import Additional from '../Additional';
 import { useGetSUser } from '@hook/useGetSUser';
 import TypographyCustom from '../TypographyCustom';
 import Divider from '@newCommon/Divider';
+import { TextFieldDefault } from '@helpers/index';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -890,6 +892,30 @@ const ProfileInfomation = (props) => {
                                         fontSize: 14,
                                         fontWeight: 500,
                                     }}
+                                />
+                            </Box>
+                        </Grid>
+                        <Grid md={4} item xs={12}>
+                            <Box className={classes.boxSelect}>
+                                <NumericInputField
+                                    title='Số lượng'
+                                    control={control}
+                                    require
+                                    type='number'
+                                    placeholder='Nhập số lượng'
+                                    // handleOnChange={budGetAdvance}
+                                    name={`number_of_artifacts`}
+                                    isInteger
+                                    decimalPlaces={0}
+                                    styleInput={{
+                                        marginTop: 10,
+                                        minHeight: 40,
+                                    }}
+                                    styleTitle={{
+                                        fontWeight: 600,
+                                    }}
+                                    defaultValue={1}
+                                    error={_.get(errors, 'number_of_artifacts', '')}
                                 />
                             </Box>
                         </Grid>

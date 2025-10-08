@@ -6,7 +6,7 @@ import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
 import TableContainer from '@material-ui/core/TableContainer';
 import TableHead from '@mui/material/TableHead';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import useStyles from './styles';
 import { visuallyHidden } from '@mui/utils';
 import PaginationCustom from '../PaginationCustom/PaginationCustom';
@@ -15,6 +15,7 @@ import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { colors } from '@constants/colors';
 import Checkbox from '@newCommon/Checkbox';
+import EmptyTableOverlay from '@commons/CustomizedTable/EmptyTableOverlay';
 
 const TableConfiguration = (props) => {
     const {
@@ -286,6 +287,28 @@ const TableConfiguration = (props) => {
 
     const isSelected = (name) => selected?.indexOf(name) !== -1;
 
+    const isEmptyData = Array.isArray(dataTable) && dataTable.length === 0;
+    const isExistData = Array.isArray(dataTable) && dataTable.length > 0;
+    const refTableContainer = useRef();
+
+    useEffect(() => {
+        if (isEmptyData && refTableContainer.current) {
+            refTableContainer.current.scrollLeft = 0;
+
+            setTimeout(() => {
+                if (refTableContainer.current) {
+                    refTableContainer.current.style.overflowX = 'hidden';
+                    refTableContainer.current.style.overflowY = 'hidden';
+                }
+            }, 0);
+        } else {
+            if (refTableContainer.current) {
+                refTableContainer.current.style.overflowX = 'auto';
+                refTableContainer.current.style.overflowY = 'auto';
+            }
+        }
+    }, [isEmptyData]);
+
     return (
         <div>
             {isShow && (
@@ -320,6 +343,8 @@ const TableConfiguration = (props) => {
                     <TableContainer
                         className={classes.tableContainer}
                         classes={{ root: classes.customTableContainer }}
+                        ref={refTableContainer}
+                        style={{ ...(isEmptyData ? { position: 'relative', height: 'calc(100vh - 431px)'} : {})}}
                     >
                         <Table stickyHeader aria-label='sticky table' className={classes.Table}>
                             <EnhancedTableHead
@@ -333,9 +358,11 @@ const TableConfiguration = (props) => {
                             />
                             {!isLoading && (
                                 <TableBody className={classes.TableBody}>
+                                    {isEmptyData && (
+                                        <EmptyTableOverlay />
+                                    )}
                                     {isPaginationFE
-                                        ? Array.isArray(dataTable) &&
-                                          dataTable.length > 0 &&
+                                        ? isExistData &&
                                           dataTable
                                               ?.slice(
                                                   (page - 1) * rowsPerPage,

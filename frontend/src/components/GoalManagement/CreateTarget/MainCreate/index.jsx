@@ -71,18 +71,9 @@ export default function MainCreate(props) {
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
     const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
-    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
-    const cloneData = useSelector((state) => state.targetList?.cloneData);
 
-    const recordId =
-        componentType === COMPONENT_TYPE.CREATE
-            ? targetObjectCaseAdd?.id
-            : componentType === COMPONENT_TYPE.TARGET_SUBMENU
-                ? dataTargetSubmenu?.nodeRootId
-                : componentType === COMPONENT_TYPE.COPPY
-                    ? cloneData?.id
-                    : detailData?.id;
-
+    const recordId = componentType === COMPONENT_TYPE.TARGET_SUBMENU
+                ? dataTargetSubmenu?.nodeRootId : detailData?.id;
 
     // Ref để đo chiều cao zone-bottom thực tế
     const zoneBottomRef = useRef(null);
@@ -147,10 +138,7 @@ export default function MainCreate(props) {
     };
 
     const handSave = () => {
-        const targetId = componentType === COMPONENT_TYPE.CREATE ? targetObjectCaseAdd?.id : componentType === COMPONENT_TYPE.COPPY
-            ? cloneData?.id
-            : detailData?.id;
-
+        const targetId = detailData?.id;
         const params = {
             login: userInfo.login,
             id: targetId,
@@ -337,10 +325,7 @@ export default function MainCreate(props) {
                                 <Box className='wrap-month'>
                                     {targetMonthList.map((item) => {
                                         const { month } = item;
-                                        const yearByDetail =
-                                            componentType === COMPONENT_TYPE.CREATE
-                                                ? targetObjectCaseAdd?.year
-                                                : detailData?.year;
+                                        const yearByDetail = detailData?.year;
                                         const now = new Date();
                                         const currentMonth = now.getMonth(); // 0-based
                                         const currentYear = now.getFullYear();
