@@ -28,9 +28,9 @@ export const columns = (clickDeleteButton, targetList) => [
                     login: userInfo.login,
                     id,
                 };
-                const callback = () => {
+                const callback = (newId) => {
                     history.push({
-                        pathname: PATH_ROUTE.createTarget,
+                        pathname: `${PATH_ROUTE.createTarget}/${newId}`,
                         state: {
                             componentType: COMPONENT_TYPE.COPPY,
                         },
@@ -44,19 +44,12 @@ export const columns = (clickDeleteButton, targetList) => [
             };
 
             const handleEditTarget = (event) => {
-                const params = {
-                    login: userInfo.login,
-                    id: event.id,
-                };
-                const callback = () => {
-                    history.push({
-                        pathname: PATH_ROUTE.createTarget,
-                        state: {
-                            componentType: COMPONENT_TYPE.EDIT,
-                        },
-                    });
-                };
-                dispatch(getDetailTargetAction({ params, callback }));
+                history.push({
+                    pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
+                    state: {
+                        componentType: COMPONENT_TYPE.EDIT,
+                    },
+                });
             };
 
             const handleDeleteTarget = (event) => {
