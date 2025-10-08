@@ -210,7 +210,7 @@ export const columsProject = [
                   }}
                 >
                   <img
-                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
+                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.showBtn : icons.hiddenBtn}
                     width={32}
                     height={32}
                     onClick={(e) => {

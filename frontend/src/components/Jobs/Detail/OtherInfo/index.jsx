@@ -30,7 +30,7 @@ function OtherInfo({ dataSource }) {
                             ) : <></>
                         }
                         {
-                            dataSource?.author_department_id?.code || dataSource?.create_uid?.name ? (
+                            dataSource?.partner_department_id?.code || dataSource?.s_user_id?.name ? (
                                 <CollapseDetail defaultShow={true} title='Giao việc hộ'>
                                     <Grid className={classes.gridContainer} container>
                                         <Grid item xs={12} md={6}>
@@ -39,7 +39,7 @@ function OtherInfo({ dataSource }) {
                                                     Phòng ban chủ trì:
                                                 </Typography>
                                                 <Typography classNames={classes.valueItem}>
-                                                    {`[${dataSource?.author_department_id?.code}] ${dataSource?.author_department_id?.name}`}
+                                                    {`[${dataSource?.partner_department_id?.code}] ${dataSource?.author_department_id?.name}`}
                                                 </Typography>
                                             </Box>
                                         </Grid>
@@ -50,8 +50,8 @@ function OtherInfo({ dataSource }) {
                                                 </Typography>
                                                 <Typography classNames={classes.valueItem}>
                                                     {dataSource &&
-                                                        dataSource?.create_uid &&
-                                                        dataSource?.create_uid?.name}
+                                                        dataSource?.s_user_id &&
+                                                        dataSource?.s_user_id?.name}
                                                 </Typography>
                                             </Box>
                                         </Grid>
@@ -66,7 +66,7 @@ function OtherInfo({ dataSource }) {
                                         <Grid item xs={12} md={12}>
                                             <Box className={classes.containerItem}>
                                                 <Typography className={classes.titleItem}>
-                                                    Nngày bắt đầu công việc
+                                                    Ngày bắt đầu công việc
                                                 </Typography>
                                                 <Typography classNames={classes.valueItem}>
                                                     {dataSource?.bas_from_date ?

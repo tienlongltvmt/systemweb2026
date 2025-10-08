@@ -293,8 +293,6 @@ function WorkRepeat({
         listOptionSelectDay,
     ]);
 
-    console.log('getValues("frequency")', getValues('frequency'));
-
     useEffect(() => {
         if (typeFrequence && !dataInit?.type) {
             setValue('frequency', typeFrequence);

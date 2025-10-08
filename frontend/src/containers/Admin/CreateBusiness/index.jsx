@@ -134,7 +134,7 @@ function CreateBusiness(props) {
         security_level: false,
         is_request_budget: false,
         unit_code_id: false,
-        bas_from_date: moment(new Date()).format('DD-MM-YYYY HH:mm:ss'),
+        bas_from_date: '',
         isProject: false,
     };
 
@@ -225,14 +225,16 @@ function CreateBusiness(props) {
                 last_month_day: params.last_month_day,
                 last_working_day_of_month:
                     params.typeDateStart?.value === 'lastWorkDayOfMonth' ? true : false,
-                bas_from_date: params?.bas_from_date
-                    ? formatDateTimeToUTC(params?.bas_from_date)
-                    : undefined,
                 project_id: +params.project_id?.id ?? undefined,
                 milestone_id: params.milestone_id?.id,
                 date_created: formatDateTimeToUTC(params.date_created),
             };
 
+            if(params?.isPlanned) {
+              paramcreate.bas_from_date = formatDateTimeToUTC(params?.bas_from_date);
+            } else {
+                delete paramcreate.bas_from_date;
+            }
             
 
             if(params.number_of_artifacts) {
@@ -301,14 +303,17 @@ function CreateBusiness(props) {
                           }
                           return arrAttrValue;
                       }),
-                bas_from_date: params?.bas_from_date
-                    ? formatDateTimeToUTC(params?.bas_from_date)
-                    : undefined,
                 project_id: +params.project_id?.id ?? undefined,
                 milestone_id: params.milestone_id?.id,
                 urgency_reason: params?.urgency_reason || '',
             };
 
+            if(params?.isPlanned) {
+                paramCreate.bas_from_date = formatDateTimeToUTC(params?.bas_from_date);
+              } else {
+                delete paramCreate.bas_from_date;
+              }
+            
             if (params.default_impact?.value === '3') {
                 paramCreate.request_password = params?.password_document;
             }

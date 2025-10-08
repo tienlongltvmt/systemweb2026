@@ -202,7 +202,7 @@ const InviteRatingDialogComponent = (props) => {
                         label={''}
                         showSearchIcon={true}
                         placeholder="Tên hoặc mã nhân viên"
-                        onChange={_.debounce(hanldeSearchUser, 100)}
+                        onChange={_.debounce(hanldeSearchUser, 1000)}
                         value={dataSearch?.data?.params?.keyword || ''}
                         customWidth={'100%'}
                         height={44}
