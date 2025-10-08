@@ -268,6 +268,7 @@ export default makeStyles((theme) => ({
         gap: '12px',
         display: 'flex',
         marginTop: '10px',
+        flexWrap: 'wrap',
     },
     '@media (max-width:750px)': {
         group: {

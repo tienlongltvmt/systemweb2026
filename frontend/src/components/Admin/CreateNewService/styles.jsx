@@ -303,6 +303,7 @@ export default makeStyles((theme) => ({
     gap: 12,
     display: 'flex',
     marginTop: 10,
+    flexWrap: 'wrap',
     [theme.breakpoints.down(750)]: {
       flexDirection: 'column',
     },
