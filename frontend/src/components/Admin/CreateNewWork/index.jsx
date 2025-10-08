@@ -72,6 +72,7 @@ import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Divider from '@newCommon/Divider';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
 const NewWorkComponent = (props) => {
     const {
@@ -135,6 +136,9 @@ const NewWorkComponent = (props) => {
     const dataDeadline = useSelector((state) => state.config.dataDeadline);
     // fix bug bas from date;
     const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
+    const performance_standard = useSelector((state) => state.config.performance_standard);
+    const counter_unit = useSelector((state) => state.config.counter_unit);
+    const sla_normal = useSelector((state) => state.config.sla_normal);
     const statusConfig = useSelector((state) => state.config.status);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
     const statusPeronal = useSelector((state) => state.personnel.status);
@@ -330,13 +334,13 @@ const NewWorkComponent = (props) => {
     const dataOptions = _.isEmpty(listTemplate)
         ? []
         : listTemplate.map((temp) => {
-              const newTemp = {
-                  id: temp.value,
-                  text: temp.label,
-                  icon: folderBoldIcon,
-              };
-              return newTemp;
-          });
+            const newTemp = {
+                id: temp.value,
+                text: temp.label,
+                icon: folderBoldIcon,
+            };
+            return newTemp;
+        });
 
     const handleSaveTemplate = (e) => {
         setIsSaveTemplate(!isSaveTemplate);
@@ -452,7 +456,7 @@ const NewWorkComponent = (props) => {
         if (
             findUser?.detail &&
             String(findUser?.detail?.department_id) !==
-                String(getValues('partner_department_id')?.id)
+            String(getValues('partner_department_id')?.id)
         ) {
             const departmentUser = findUser?.detail;
             setValue('partner_department_id', {
@@ -667,6 +671,11 @@ const NewWorkComponent = (props) => {
     }, [statusConfig]);
 
     useEffect(() => {
+        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
+        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
+    }, [sla_normal, performance_standard]);
+
+    useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
             // nguoi thuc hien
             setValue('assign_department_id', listConvertAssignDepartment[0]);
@@ -844,7 +853,7 @@ const NewWorkComponent = (props) => {
 
     const eleRight = (
         <div style={{ display: 'flex', gap: 12, paddingTop: 0, justifyContent: 'flex-end' }}>
-            <DownloadButton onClick={handleClickDownLoad} iconStyle={{marginRight: '4px'}}/>
+            <DownloadButton onClick={handleClickDownLoad} iconStyle={{ marginRight: '4px' }} />
             <PopupImportFile title='Import công việc' />
         </div>
     );
@@ -970,7 +979,6 @@ const NewWorkComponent = (props) => {
         setActiveUrgency(item?.value);
         setValue('isShowReasonUrgency', false);
         setValue('urgency_reason', '');
-        console.log(item?.id);
 
         if (item?.id === 2) {
             setValue('isShowReasonUrgency', true);
@@ -1005,7 +1013,7 @@ const NewWorkComponent = (props) => {
             onClickSave={handleClickSave}
             showFotter={false}
         >
-            <LoadingHelper onCloseDialog={() => {}} openDialog={statusWork.isLoading} />
+            <LoadingHelper onCloseDialog={() => { }} openDialog={statusWork.isLoading} />
 
             {typeDialog === 'viewFlow' && (
                 <ViewFlowProcess
@@ -1189,6 +1197,80 @@ const NewWorkComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
+                                <Box className={classes.boxFirst}>
+                                    {/* Đơn vị thực hiện + Người thực hiện */}
+                                    <Grid container spacing={2}>
+                                        {
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Định mức thời hạn'}
+                                                        control={control}
+                                                        name="sla_normal"
+                                                        disabled
+                                                        titleWrapperStyle={{
+                                                            marginBottom: 9
+                                                        }}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Đơn vị tính'}
+                                                        control={control}
+                                                        name="counter_unit"
+                                                        disabled
+                                                        titleWrapperStyle={{
+                                                            marginBottom: 9
+                                                        }}
+                                                        textDefault={counter_unit?.name}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <NumericInputField
+                                                        title='Số lượng'
+                                                        control={control}
+                                                        require
+                                                        type='number'
+                                                        placeholder='Nhập số lượng'
+                                                        // handleOnChange={budGetAdvance}
+                                                        name={`number_of_artifacts`}
+                                                        isInteger
+                                                        decimalPlaces={0}
+                                                        styleInput={{
+                                                            marginTop: 10,
+                                                            minHeight: 40,
+                                                        }}
+                                                        styleTitle={{
+                                                            fontWeight: 600,
+                                                        }}
+                                                        defaultValue={1}
+                                                        error={_.get(errors, 'number_of_artifacts', '')}
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                        {
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                                <Grid item xs={12} md={4}>
+                                                    <TextFieldDefault
+                                                        title={'Định mức hiệu suất'}
+                                                        control={control}
+                                                        name="performance_standard"
+                                                        disabled
+                                                    />
+                                                </Grid>
+                                            ) : null
+                                        }
+                                    </Grid>
+                                </Box>
                             </CollapseTaskComponent>
                         </div>
 
@@ -1206,9 +1288,8 @@ const NewWorkComponent = (props) => {
                                 defaultShow
                             >
                                 <Box
-                                    className={`${watch('isFrequency') ? classes.disabled : ''} ${
-                                        classes.columnItem
-                                    }`}
+                                    className={`${watch('isFrequency') ? classes.disabled : ''} ${classes.columnItem
+                                        }`}
                                 >
                                     {/* Checkbox: Giao việc theo dự án */}
                                     <FormControlLabel
@@ -1239,7 +1320,7 @@ const NewWorkComponent = (props) => {
                                                 <Grid item xs={12} md={12}>
                                                     <ProjectTreeSelect
                                                         control={control}
-                                                        handleChange={() => {}}
+                                                        handleChange={() => { }}
                                                         error={_.get(errors, 'project_id', '')}
                                                         active={true}
                                                         is_check_cms={true}
@@ -1390,7 +1471,7 @@ const NewWorkComponent = (props) => {
                                         }
                                         hasInitValue={!_.isEmpty(dataClone?.name_request)}
                                         isProject={isProject}
-                                        
+
                                     />
                                 </Box>
                             </CollapseTaskComponent>
@@ -1498,10 +1579,10 @@ const NewWorkComponent = (props) => {
                                                         active
                                                             ? styleActive
                                                             : {
-                                                                  background: '#ffffff',
-                                                                  border: '1px solid #E3E3E3',
-                                                              }
-                                                              
+                                                                background: '#ffffff',
+                                                                border: '1px solid #E3E3E3',
+                                                            }
+
                                                     }
                                                     onClick={() => handleImpact(index, item)}
                                                 >
@@ -1509,7 +1590,7 @@ const NewWorkComponent = (props) => {
                                                         <img src={icons.iconAccept} alt='' />
                                                     )}
                                                     {item?.label &&
-                                                    item.label.split('-')?.length > 1
+                                                        item.label.split('-')?.length > 1
                                                         ? item.label.split('-')[1]
                                                         : ''}
                                                 </Button>

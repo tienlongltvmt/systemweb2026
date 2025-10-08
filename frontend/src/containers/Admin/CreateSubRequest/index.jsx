@@ -159,6 +159,11 @@ function CreateSubRequest(props) {
             urgency_reason:params?.urgency_reason || '',
             bas_from_date:params?.bas_from_date ? formatDateTimeToUTC(params?.bas_from_date) : undefined
         };
+
+        if(params.number_of_artifacts) {
+            paramCreate.number_of_artifacts = params.number_of_artifacts;
+        }
+
         taskActionCreators.createTask({
             login:userInfoAruze?.login,
             data : {...paramCreate, list_attribute_id: arrAttr, list_attribute_value_id: arrAttrValue }
