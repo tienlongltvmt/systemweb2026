@@ -158,9 +158,11 @@ function* actionCreateObjective(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(createObjectiveApi, params);
         const { status, data } = response;
+        const idNewTarget = data?.result?.DATA?.record?.id;
+        
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                callback && callback();
+                callback && callback(idNewTarget);
                 yield put(createObjectiveSuccess(data.result));
             } else {
                 yield put(createObjectiveFalse(data.result));
@@ -277,9 +279,11 @@ function* actionGetDetailTarget(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getDetailTargetApi, params);
         const { status, data } = response;
+        const idNew = data?.result?.DATA?.id;
+        
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                callback && callback();
+                callback && callback(idNew);
                 yield put(getDetailTargetActionSuccess(data.result));
             } else {
                 yield put(getDetailTargetActionFailed(data.result));
@@ -356,9 +360,11 @@ function* actionGetCloneTarget(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(getCloneTargetApi, params);
         const { status, data } = response;
+        const idNewClone = data?.result?.DATA?.id;
+        
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                callback && callback();
+                callback && callback(idNewClone);
                 yield put(getCloneTargetSuccess(data.result));
             } else {
                 yield put(getCloneTargetFalse(data.result));

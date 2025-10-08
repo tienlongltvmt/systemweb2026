@@ -41,10 +41,7 @@ export default function AddNewTarget(props) {
     });
 
     const dispatch = useDispatch();
-
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
-    const cloneData = useSelector((state) => state.targetList?.cloneData);
 
     const handleAddNewTarget = (values) => {
         const { targetCode, targetName } = values;
@@ -56,10 +53,7 @@ export default function AddNewTarget(props) {
                     year_objective_name: targetName,
                     type_id: selectedTarget?.id,
                     // parent_type_id: selectedTarget?.parent_id?.id,
-                    kpi_objective_year_main_id:
-                        componentType === COMPONENT_TYPE.CREATE
-                            ? targetObjectCaseAdd.id
-                            : componentType === COMPONENT_TYPE.COPPY ? cloneData?.id : detailData?.id,
+                    kpi_objective_year_main_id: detailData?.id
                 },
             },
         };

@@ -203,7 +203,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 1001,
-        pathRoute: PATH_ROUTE.createTarget,
+        pathRoute: `${PATH_ROUTE.createTarget}/:id`,
         name: 'Khai báo mục tiêu',
         exact: true,
         module: 'admin',
