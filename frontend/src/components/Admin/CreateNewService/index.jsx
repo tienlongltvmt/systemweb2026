@@ -902,7 +902,8 @@ const NewServiceComponent = (props) => {
                                                         id='date_assigned'
                                                         requireSignal
                                                         require
-                                                        placeholder='dd/mm/yyyy  HH:mm'
+                                                        isShowIcon={true}
+                                                        placeholder='dd/mm/yyyy HH:mm'
                                                         title={t('dead_line_yeu_cau')}
                                                         control={control}
                                                         name='date_assigned'
@@ -1105,7 +1106,7 @@ const NewServiceComponent = (props) => {
                                 {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: 24 }}> */}
                                 <Grid xs={12} className={classes.gridGroup}>
                                     <Typography className={classes.title_1}>
-                                        Phân loại thông tin
+                                        {t('phan_loai_thong_tin')}
                                     </Typography>
                                     <Box className={classes.group}>
                                         {listDefaultImpact?.length > 0 &&
@@ -1154,7 +1155,7 @@ const NewServiceComponent = (props) => {
                                             textDefault={getValues().password_document}
                                             error={errors}
                                             title={t('mat_khau_mo_tai_lieu')}
-                                            isRequire={false}
+                                            isRequire
                                             isShowMaxLength={false}
                                             name='password_document'
                                             placeholder={t('nhap_mat_khau_mo_tai_lieu')}
