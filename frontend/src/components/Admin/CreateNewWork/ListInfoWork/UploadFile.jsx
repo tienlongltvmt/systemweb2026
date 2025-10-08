@@ -274,8 +274,8 @@ const UploadFileCustom = (props) => {
                                 <p className={classes.labelText2}>Tải lên</p>
                             </div>
                             <div className={classes.labelInfoImg}>
-                                <p className={classes.labelTypeImg}>Hỗ trợ: JPG, PNG</p>
-                                <p className={classes.labelCapaImg}>Dung lượng tối đa: 100MB</p>
+                                <p className={classes.labelTypeImg}>Hỗ trợ: JPG, PNG, PDF, XLS, DOC, PPT </p>
+                                <p className={classes.labelCapaImg}> | Dung lượng tối đa: 100MB</p>
                             </div>
                         </label>
                     </div>

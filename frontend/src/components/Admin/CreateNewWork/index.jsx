@@ -21,6 +21,7 @@ import {
     listDefaultImpact,
     listDefaultUrgency,
     listDefaultSecurity,
+    listOptionAction,
 } from '@constants/defaultValue';
 import { useHistory, useParams } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -621,7 +622,7 @@ const NewWorkComponent = (props) => {
             setIsSearching(false);
         }
     }, [statusTheme]);
-
+    
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             setActiveImpact(dataClone?.default_impact?.value);
@@ -638,6 +639,13 @@ const NewWorkComponent = (props) => {
                 setValue('isShowReasonUrgency', true);
                 setValue('urgency_reason', dataClone?.urgency_reason);
             }
+            
+            if (dataClone?.is_daily) {
+              setValue('frequency', listOptionAction[0]);
+            } else {
+              const type = listOptionAction.find(item => item.value === dataClone.type);
+              setValue('frequency', type);
+          }
         }
     }, [dataClone]);
 
@@ -1605,7 +1613,7 @@ const NewWorkComponent = (props) => {
                                         textDefault={getValues().password_document}
                                         error={errors}
                                         title={t('mat_khau_mo_tai_lieu')}
-                                        isRequire={false}
+                                        isRequire
                                         isShowMaxLength={false}
                                         name='password_document'
                                         placeholder={t('nhap_mat_khau_mo_tai_lieu')}

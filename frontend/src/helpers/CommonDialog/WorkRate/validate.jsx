@@ -19,10 +19,10 @@ const validate = Yup.object().shape({
     quality_of_work: Yup.mixed().when('typeCheck', {
         is: true,
         then: Yup.number()
-            .typeError('Đánh giá chất lương công việc')
+            .typeError('Đánh giá chất lượng công việc')
             .integer()
-            .min(1, 'Đánh giá chất lương công việc')
-            .max(5, 'Đánh giá chất lương công việc'),
+            .min(1, 'Đánh giá chất lượng công việc')
+            .max(5, 'Đánh giá chất lượng công việc'),
     }),
     personal_attitude: Yup.number()
         .typeError('Đánh giá thái độ nhân sự')

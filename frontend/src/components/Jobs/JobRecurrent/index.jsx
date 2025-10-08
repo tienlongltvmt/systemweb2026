@@ -90,7 +90,12 @@ const JobRecurrent = props => {
             const link = document.createElement('a');
             link.href = url;
             link.target = "_blank";
-            link.setAttribute('download', "Công việc định kỳ.xlsx"); //or any other extension
+            const today = new Date();
+            const dd = String(today.getDate()).padStart(2, '0');
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const yyyy = today.getFullYear();
+            const fileName = `Template_cong_viec_dinh_ky_${dd}${mm}${yyyy}.xlsx`;
+            link.setAttribute('download', fileName); //or any other extension
             document.body.appendChild(link);
             link.click();
             setLoadingExportExcell(false);
