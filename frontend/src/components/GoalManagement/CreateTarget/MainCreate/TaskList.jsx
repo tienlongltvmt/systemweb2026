@@ -13,6 +13,7 @@ const TaskList = ({
     filterVersionsRef,
     componentType = COMPONENT_TYPE.CREATE,
     selectedParentId = '',
+    // setSelectedParentId,
     selectedSubItemId = '',
     dataTargetSubmenu,
 }) => {
@@ -76,9 +77,15 @@ const TaskList = ({
                 ? prev.filter((id) => id !== categoryId)
                 : [...prev, categoryId]
         );
+        //toggle vaof parent => if co child => no action
+        // neu ko co child => call api ds muc tieu nam cho parent
+        console.log('categoryId, ', categoryId);
+
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
+        console.log('handleSubItemClick, ', subItemId, subItemData);
+        
         setActiveSubItem(subItemId);
         onSubItemClick?.(subItemId, subItemData);
     };
