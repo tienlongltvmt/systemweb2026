@@ -1219,6 +1219,7 @@ const NewWorkComponent = (props) => {
                                                     marginBottom: 12
                                                 }}
                                                 isShowIcon={true}
+                                                disabled={sla_normal && performance_standard > 0}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1267,7 +1268,7 @@ const NewWorkComponent = (props) => {
                                                         type='number'
                                                         placeholder='Nhập số lượng'
                                                         // handleOnChange={budGetAdvance}
-                                                        name={`number_of_artifacts`}
+                                                        name={'number_of_artifacts'}
                                                         isInteger
                                                         decimalPlaces={0}
                                                         styleInput={{
