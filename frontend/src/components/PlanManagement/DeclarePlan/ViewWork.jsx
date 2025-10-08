@@ -29,7 +29,7 @@ export default function ViewWork(props) {
                     marginBottom: '12px',
                 }}
             >
-                Công việc / <span style={{ color: '#005FAF' }}>{dataDetail?.name}</span>
+                Công việc
             </Typography>
 
             <Box className='view-header' mb={3}>
@@ -138,9 +138,9 @@ export default function ViewWork(props) {
                             <Typography className='text-value'>
                                 {[
                                     dataDetail?.execution_start_date &&
-                                        convertDateStringToLocal(dataDetail?.execution_start_date),
+                                    convertDateStringToLocal(dataDetail?.execution_start_date),
                                     dataDetail?.execution_end_date &&
-                                        convertDateStringToLocal(dataDetail?.execution_end_date),
+                                    convertDateStringToLocal(dataDetail?.execution_end_date),
                                 ]
                                     .filter(Boolean)
                                     .join(' - ')}

@@ -150,7 +150,10 @@ const reducer = (state = initialState, action) => {
             status:{
                 ...statusDefault,
                 isGetDeadline:true
-            }
+            },
+            performance_standard: data.performance_standard,
+            counter_unit: data.counter_unit,
+            sla_normal: data.sla_normal,
         };
     }
     case configInfoTypes.FETCH_GET_DEADLINE_DATE_FAILED: {

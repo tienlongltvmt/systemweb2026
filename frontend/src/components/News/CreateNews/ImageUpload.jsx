@@ -114,7 +114,7 @@ const style = makeStyles((theme) => ({
     labelText: {
         display: 'flex',
         gap: 4,
-        marginBottom: 6
+        marginBottom: 6,
     },
     labelText1: {
         fontSize: 16,
@@ -144,7 +144,7 @@ const style = makeStyles((theme) => ({
         color: colors.brandMainC600,
         paddingRight: 14,
         borderRight: '1px solid #E3E3E3',
-        marginRight: 14
+        marginRight: 14,
     },
     labelCapaImg: {
         fontSize: 14,
@@ -158,25 +158,36 @@ const style = makeStyles((theme) => ({
         border: `1px dashed ${colors.brandSecondC1000}`,
     },
     imageContainerIsView: {
-      display: 'flex',
-      gap: 20,
-      flexWrap: 'wrap',
-      width: '100%',
+        display: 'flex',
+        gap: 20,
+        flexWrap: 'wrap',
+        width: '100%',
     },
     imageItemIsView: {
-      width: 'calc(50% - 10px)',
-      height: 'auto'
+        width: 'calc(50% - 10px)',
+        height: 'auto',
     },
     thumbnailIsView: {
-      width: '100%',
-      height: 'auto',
-      objectFit: 'cover',
-      borderRadius: 12
-    }
+        width: '100%',
+        height: 'auto',
+        objectFit: 'cover',
+        borderRadius: 12,
+    },
 }));
 
 export const ImageUpload = (props) => {
-    const { control, title, setValue, getValues, avatar = '', slideshow = [], disabled, errors, clearErrors, setError } = props;
+    const {
+        control,
+        title,
+        setValue,
+        getValues,
+        avatar = '',
+        slideshow = [],
+        disabled,
+        errors,
+        clearErrors,
+        setError,
+    } = props;
     const [selectedFile, setSelectedFile] = useState();
     const [preview, setPreview] = useState();
     const [allImages, setAllImages] = useState([]);
@@ -197,17 +208,37 @@ export const ImageUpload = (props) => {
         return () => URL.revokeObjectURL(objectUrl);
     }, [selectedFile]);
 
+    // Chỉ cho phép PNG và JPG
+    const acceptImage = 'image/png,image/jpeg';
+
+    // Validate file type khi chọn file
+    const isValidImageType = (file) => {
+        return (
+            file &&
+            (file.type === 'image/png' ||
+                file.type === 'image/jpeg' ||
+                file.name.match(/\.(jpg|jpeg|png)$/i))
+        );
+    };
+
     const processFiles = async (files) => {
         if (!files || files.length === 0) return;
 
         const MAX_IMAGE_SIZE = 100 * 1024 * 1024; // 100MB
-        const imageFiles = Array.from(files).filter((f) => f && f.type && f.type.startsWith('image/'));
-        if (imageFiles.length === 0) return;
+        const imageFiles = Array.from(files).filter((f) => isValidImageType(f));
+        if (imageFiles.length === 0) {
+            setError && setError('avatar', { type: 'custom', message: 'Chỉ hỗ trợ ảnh PNG, JPG.' });
+            return;
+        }
 
         // Lấy file đầu tiên cho avatar
         const firstFile = imageFiles[0];
         if (firstFile.size > MAX_IMAGE_SIZE) {
-            setError && setError('avatar', { type: 'custom', message: 'Ảnh vượt quá 100MB. Vui lòng chọn ảnh khác.' });
+            setError &&
+                setError('avatar', {
+                    type: 'custom',
+                    message: 'Ảnh vượt quá 100MB. Vui lòng chọn ảnh khác.',
+                });
             return;
         }
 
@@ -233,7 +264,11 @@ export const ImageUpload = (props) => {
 
             setValue('slideshow', base64Array);
             if (hasOversize) {
-                setError && setError('slideshow', { type: 'custom', message: 'Một số ảnh slideshow vượt quá 100MB và đã bị bỏ qua.' });
+                setError &&
+                    setError('slideshow', {
+                        type: 'custom',
+                        message: 'Một số ảnh slideshow vượt quá 100MB và đã bị bỏ qua.',
+                    });
             } else {
                 clearErrors && clearErrors('slideshow');
             }
@@ -265,7 +300,8 @@ export const ImageUpload = (props) => {
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(false);
-        const dtFiles = e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
+        const dtFiles =
+            e.dataTransfer && e.dataTransfer.files ? Array.from(e.dataTransfer.files) : [];
         if (dtFiles.length === 0) return;
         await processFiles(dtFiles);
     };
@@ -275,13 +311,16 @@ export const ImageUpload = (props) => {
         const currentAvatar = getValues('avatar') || avatar || '';
         const currentSlideshow = getValues('slideshow') || slideshow || [];
         const images = [];
-        
+
         // Thêm avatar nếu có
         if (currentAvatar && currentAvatar !== '') {
             images.push({
                 type: 'avatar',
-                src: typeof currentAvatar === 'string' && currentAvatar.startsWith('http') ? currentAvatar : `data:image/jpeg;base64,${currentAvatar}`,
-                name: 'Ảnh thumbnail'
+                src:
+                    typeof currentAvatar === 'string' && currentAvatar.startsWith('http')
+                        ? currentAvatar
+                        : `data:image/jpeg;base64,${currentAvatar}`,
+                name: 'Ảnh thumbnail',
             });
         }
 
@@ -290,9 +329,12 @@ export const ImageUpload = (props) => {
             currentSlideshow.forEach((base64Data, index) => {
                 images.push({
                     type: 'slideshow',
-                    src: typeof base64Data === 'string' ? `data:image/jpeg;base64,${base64Data}` : base64Data?.url,
+                    src:
+                        typeof base64Data === 'string'
+                            ? `data:image/jpeg;base64,${base64Data}`
+                            : base64Data?.url,
                     name: `Ảnh slideshow ${index + 1}`,
-                    index: index
+                    index: index,
                 });
             });
         }
@@ -311,8 +353,6 @@ export const ImageUpload = (props) => {
             setPreview(avatar);
         }
     }, [avatar, disabled]);
-    const acceptImage =
-        'image/apng ,image/avif,image/gif,image/jpeg,image/png,image/webp,image/bmp,image/x-icon,image/tiff';
     return (
         <>
             <div>
@@ -329,7 +369,9 @@ export const ImageUpload = (props) => {
                         <div style={{ display: 'flex', flexDirection: 'column' }}>
                             <label
                                 htmlFor='icon-button-photo'
-                                className={`${classes.uploadArea} ${isDragging ? classes.uploadAreaDragging : ''}`}
+                                className={`${classes.uploadArea} ${
+                                    isDragging ? classes.uploadAreaDragging : ''
+                                }`}
                                 onDragOver={handleDragOver}
                                 onDragEnter={handleDragOver}
                                 onDragLeave={handleDragLeave}
@@ -350,82 +392,95 @@ export const ImageUpload = (props) => {
                 )}
 
                 {/* Hiển thị tất cả ảnh theo thứ tự avatar trước, slideshow sau */}
-                {allImages.length > 0 ? 
-                    disabled ?
-                    <div className={classes.imageContainerIsView}>
-                      {allImages?.map((image, index) => (
-                        <div key={index} className={classes.imageItemIsView}>
-                            <img
-                                src={image.src}
-                                alt={image.name}
-                                className={classes.thumbnailIsView}
-                            />
-                        </div>
-                      ))}
-                    </div>
-                    :
-                    <div className={classes.imageContainer}>
-                        {allImages?.map((image, index) => (
-                            <div key={index} className={classes.imageItem}>
-                                <img
-                                    src={image.src}
-                                    alt={image.name}
-                                    className={classes.thumbnail}
-                                />
-                                <div className={classes.imageInfo}>
-                                    <Typography className={classes.fileName}>
-                                        {image.name}
-                                    </Typography>
-                                    <div className={classes.progressContainer}>
-                                        <LinearProgress
-                                            variant="determinate"
-                                            value={100}
-                                            className={classes.progressBar}
-                                        />
-                                    </div>
+                {allImages.length > 0 ? (
+                    disabled ? (
+                        <div className={classes.imageContainerIsView}>
+                            {allImages?.map((image, index) => (
+                                <div key={index} className={classes.imageItemIsView}>
+                                    <img
+                                        src={image.src}
+                                        alt={image.name}
+                                        className={classes.thumbnailIsView}
+                                    />
                                 </div>
-                                <IconButton
-                                    className={classes.closeButton}
-                                    onClick={() => {
-                                        if (image.type === 'avatar') {
-                                            // Xóa avatar
-                                            setValue('avatar', '');
-                                            setSelectedFile(null);
-                                            setPreview(null);
-                                            clearErrors && clearErrors('avatar');
-                                        } else {
-                                            // Xóa ảnh từ slideshow
-                                            const currentSlideshow = getValues('slideshow') || [];
-                                            const newSlideshow = currentSlideshow.filter((_, i) => i !== image.index);
-                                            setValue('slideshow', newSlideshow);
-                                            clearErrors && clearErrors('slideshow');
-                                        }
-                                        
-                                        // Sau khi xóa, tự động sắp xếp lại: ảnh đầu tiên làm avatar, còn lại làm slideshow
-                                        setTimeout(() => {
-                                            const allImages = getAllImages();
-                                            if (allImages.length > 0) {
-                                                // Ảnh đầu tiên trở thành avatar
-                                                const firstImage = allImages[0];
-                                                if (firstImage.type === 'slideshow') {
-                                                    // Nếu ảnh đầu tiên là slideshow, chuyển thành avatar
-                                                    const currentSlideshow = getValues('slideshow') || [];
-                                                    const newSlideshow = currentSlideshow.filter((_, i) => i !== firstImage.index);
-                                                    setValue('slideshow', newSlideshow);
-                                                    setValue('avatar', firstImage.src.split(',')[1]); // Lấy base64 data
-                                                    clearErrors && clearErrors('slideshow');
-                                                    clearErrors && clearErrors('avatar');
-                                                }
+                            ))}
+                        </div>
+                    ) : (
+                        <div className={classes.imageContainer}>
+                            {allImages?.map((image, index) => (
+                                <div key={index} className={classes.imageItem}>
+                                    <img
+                                        src={image.src}
+                                        alt={image.name}
+                                        className={classes.thumbnail}
+                                    />
+                                    <div className={classes.imageInfo}>
+                                        <Typography className={classes.fileName}>
+                                            {image.name}
+                                        </Typography>
+                                        <div className={classes.progressContainer}>
+                                            <LinearProgress
+                                                variant='determinate'
+                                                value={100}
+                                                className={classes.progressBar}
+                                            />
+                                        </div>
+                                    </div>
+                                    <IconButton
+                                        className={classes.closeButton}
+                                        onClick={() => {
+                                            if (image.type === 'avatar') {
+                                                // Xóa avatar
+                                                setValue('avatar', '');
+                                                setSelectedFile(null);
+                                                setPreview(null);
+                                                clearErrors && clearErrors('avatar');
+                                            } else {
+                                                // Xóa ảnh từ slideshow
+                                                const currentSlideshow =
+                                                    getValues('slideshow') || [];
+                                                const newSlideshow = currentSlideshow.filter(
+                                                    (_, i) => i !== image.index
+                                                );
+                                                setValue('slideshow', newSlideshow);
+                                                clearErrors && clearErrors('slideshow');
                                             }
-                                        }, 100);
-                                    }}
-                                >
-                                    <CloseIcon />
-                                </IconButton>
-                            </div>
-                        ))}
-                    </div> : <></>
-                }
+
+                                            // Sau khi xóa, tự động sắp xếp lại: ảnh đầu tiên làm avatar, còn lại làm slideshow
+                                            setTimeout(() => {
+                                                const allImages = getAllImages();
+                                                if (allImages.length > 0) {
+                                                    // Ảnh đầu tiên trở thành avatar
+                                                    const firstImage = allImages[0];
+                                                    if (firstImage.type === 'slideshow') {
+                                                        // Nếu ảnh đầu tiên là slideshow, chuyển thành avatar
+                                                        const currentSlideshow =
+                                                            getValues('slideshow') || [];
+                                                        const newSlideshow =
+                                                            currentSlideshow.filter(
+                                                                (_, i) => i !== firstImage.index
+                                                            );
+                                                        setValue('slideshow', newSlideshow);
+                                                        setValue(
+                                                            'avatar',
+                                                            firstImage.src.split(',')[1]
+                                                        ); // Lấy base64 data
+                                                        clearErrors && clearErrors('slideshow');
+                                                        clearErrors && clearErrors('avatar');
+                                                    }
+                                                }
+                                            }, 100);
+                                        }}
+                                    >
+                                        <CloseIcon />
+                                    </IconButton>
+                                </div>
+                            ))}
+                        </div>
+                    )
+                ) : (
+                    <></>
+                )}
             </div>
             <FormHelperText className={classes.textErrorForm}>
                 {_.get(errors, 'avatar', false) && _.get(errors, 'avatar', false).message}

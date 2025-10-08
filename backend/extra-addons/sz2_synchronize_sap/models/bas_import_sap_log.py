@@ -19,6 +19,7 @@ class BasImportSapLog(models.Model):
     name = fields.Selection([
         ('department', 'Phòng ban'),
         ('position', 'Vị trí'),
+        ('job', 'Chức danh'),
         ('employee', 'Nhân viên')
     ], string='Loại', readonly=True)
     log = fields.Text(string='Log')
@@ -32,8 +33,9 @@ class DailySAPSyncLog(models.Model):
 
     name = fields.Selection([
         ('department', 'Department'),
-        ('position', 'Position'),
+        ('position', 'Position'), # Chức vụ/ vị trí công việc
         ('employee', 'Employee'),
+        ('job', 'Job'), # Chức danh
     ], string='Type', readonly=True, required=True)
     from_date = fields.Date('From date')
     to_date = fields.Date()
@@ -95,6 +97,10 @@ class DailySAPSyncLog(models.Model):
         if self.name == 'employee':
             self.in_queue = True
             res = self.get_sap_all_employee(from_date, to_date)
+
+        if self.name == 'job':
+            self.in_queue = True
+            res = self.get_sap_all_job(from_date, to_date)
 
     def action_cancel(self):
         self.ensure_one()
@@ -242,7 +248,15 @@ class DailySAPSyncLog(models.Model):
             self.write(res)
             return res
 
-        self.sync_department_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'department',
+            })
+            record.sync_department_sap(sap_data)
+        else:
+            self.sync_department_sap(sap_data)
         return res
 
     def sync_department_sap(self, data):
@@ -479,7 +493,15 @@ class DailySAPSyncLog(models.Model):
             self.write(res)
             return res
 
-        self.sync_position_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'position',
+            })
+            record.sync_position_sap(sap_data)
+        else:
+            self.sync_position_sap(sap_data)
         return res
 
     def sync_position_sap(self, data):
@@ -492,6 +514,93 @@ class DailySAPSyncLog(models.Model):
             sap_data = [sap_data]
 
         sap_data = sorted(sap_data, key=lambda d: (str(d['PositionCode']), str(d['ValidTo'])))
+        self.result_length = len(sap_data)
+        if not self.result_length:
+            self.state = 'succeed'
+        # chia đồng bộ IMPORT_BATCH_SIZE users 1 lần
+        a = len(sap_data) // IMPORT_BATCH_SIZE #phần nguyên
+        b = len(sap_data) % IMPORT_BATCH_SIZE #phần dư
+        for i in range(1, a + 1):
+            line_ids = []
+            for x in sap_data[(i-1)*IMPORT_BATCH_SIZE:i*IMPORT_BATCH_SIZE]:
+                line_ids.append((0, False, {'json_sap_value': json.dumps([x]), 'state': 'draft'}))
+
+            queue_vals = {
+                'json_sap_value': json.dumps(sap_data[(i-1)*IMPORT_BATCH_SIZE:i*IMPORT_BATCH_SIZE]),
+                'log_id': self.id,
+                'line_ids': line_ids
+            }
+            queue_record = self.env['sap.update.queue'].create(queue_vals)
+            queue_record.with_delay().action_run()
+        if b > 0:
+            line_ids = []
+            for x in sap_data[a*IMPORT_BATCH_SIZE:]:
+                line_ids.append((0, False, {'json_sap_value': json.dumps([x]), 'state': 'draft'}))
+
+            queue_vals = {
+                'json_sap_value': json.dumps(sap_data[a*IMPORT_BATCH_SIZE:]),
+                'log_id': self.id,
+                'line_ids': line_ids
+            }
+            queue_record = self.env['sap.update.queue'].create(queue_vals)
+            queue_record.with_delay().action_run()
+
+    def get_sap_all_job(self, from_date=False, to_date=False):
+        res = {
+            'name': 'job',
+            'state': 'succeed',
+            'log': '',
+        }
+
+        try:
+            user_name = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.proxy_user')
+            password = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.proxy_pass')
+            auth = HTTPBasicAuth(username=user_name, password=password)
+
+            post_data = {
+                "Header": {
+                    "JobCode": "",
+                    "FromDate": from_date or "19900101",
+                    "ToDate": to_date or "99990101",
+                }
+            }
+
+            job_sap_url = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.job_sap_url')
+            headers = {
+                'Content-type': 'application/json',
+            }
+            req = requests.post(job_sap_url, auth=auth, data=json.dumps(post_data), headers=headers)
+            result = req.raise_for_status()
+            sap_data = req.json()
+        except Exception as e:
+            res.update({
+                'state': 'failure',
+                'log': odoo.tools.exception_to_unicode(e),
+            })
+            self.write(res)
+            return res
+
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'job',
+            })
+            record.sync_job_sap(sap_data)
+        else:
+            self.sync_job_sap(sap_data)
+        return res
+
+    def sync_job_sap(self, data):
+        if not data:
+            self.state = 'succeed'
+            return
+
+        sap_data = data.get('Items', list())
+        if type(sap_data) == dict:
+            sap_data = [sap_data]
+
+        sap_data = sorted(sap_data, key=lambda d: (str(d['JobCode']), str(d['ValidTo'])))
         self.result_length = len(sap_data)
         if not self.result_length:
             self.state = 'succeed'
@@ -549,6 +658,8 @@ class SAPUpdateQueue(models.Model):
                             self.env['hr.department'].action_update_from_sap(item)
                         elif self.log_id.name == 'position':
                             self.env['hr.job'].action_update_from_sap(item)
+                        elif self.log_id.name == 'job':
+                            self.env['hr.position'].action_update_from_sap(item)
                     line.state = 'succeed'
             except Exception as e:
                 fail = True
@@ -583,5 +694,6 @@ class SAPErrorData(models.Model):
     name = fields.Char(string='Error')
     data_type = fields.Selection([('employee', _('Employee')),
                                   ('department', _('Department')),
+                                  ('job', _('Job')),
                                   ('position', _('Position'))])
     json_sap_value = fields.Text(required=True, string='SAP Data')

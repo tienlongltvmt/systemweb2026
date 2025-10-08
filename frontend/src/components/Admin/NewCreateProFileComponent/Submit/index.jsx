@@ -76,7 +76,6 @@ const Submit = (props) => {
     };
     const isNotReadyEdit = handleCheckTypePage(typePage, pathname);
 
-    //x
     const login = getUserInfoAruze()?.login;
 
     const [valueSearch, setValueSearch] = React.useState('');
@@ -256,7 +255,7 @@ const Submit = (props) => {
             serviceId &&
             categoryId &&
             dataCreateProfile?.list_attribute_value_id.filter((item) => item)?.length ===
-                fields?.length &&
+            fields?.length &&
             isGetListAttribute
         ) {
             const payload = {
@@ -495,9 +494,9 @@ const Submit = (props) => {
                                                 active
                                                     ? styleActive
                                                     : {
-                                                          background: '#ffffff',
-                                                          border: '1px solid #E3E3E3',
-                                                      }
+                                                        background: '#ffffff',
+                                                        border: '1px solid #E3E3E3',
+                                                    }
                                             }
                                             onClick={() => handleImpact(index, item)}
                                         >
@@ -510,7 +509,7 @@ const Submit = (props) => {
                                 })}
                         </Box>
 
-                        {getValues().isShowPasswordDocument && (
+                        {getValues('isShowPasswordDocument') && (
                             <TextFieldUrgencyReason
                                 style={{ marginTop: '12px' }}
                                 control={control}
@@ -518,7 +517,7 @@ const Submit = (props) => {
                                 textDefault={getValues().password_document}
                                 error={errors}
                                 title={t('mat_khau_mo_tai_lieu')}
-                                isRequire={false}
+                                isRequire={true}
                                 isShowMaxLength={false}
                                 name='password_document'
                                 placeholder={t('nhap_mat_khau_mo_tai_lieu')}
@@ -637,7 +636,7 @@ const Submit = (props) => {
                                         id='department_id'
                                         readOnly={
                                             getValues('type_id')?.value &&
-                                            getValues('category_id')?.value
+                                                getValues('category_id')?.value
                                                 ? false
                                                 : true
                                         }

@@ -1,9 +1,24 @@
 import * as Yup from 'yup';
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_])[A-Za-z\d!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_]{8,24}$/;
+
 const validate = Yup.object().shape({
     service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     document_type_id: Yup.object().typeError('loai_ho_so_place').required('loai_ho_so_place'),
+    isShowPasswordDocument: Yup.boolean(),
+    password_document: Yup.string().when('isShowPasswordDocument', {
+        is: true,
+        then: (schema) =>
+            schema
+                .required('nhap_mat_khau_mo_tai_lieu')
+                .matches(
+                    passwordRegex,
+                    'Mật khẩu phải 8–24 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt hợp lệ.'
+                ),
+        otherwise: (schema) => schema.notRequired(),
+    }),
+
 
     // partner_department_id: Yup.object()
     //   .typeError('Chọn phòng ban chủ trì')
@@ -212,15 +227,36 @@ const validate = Yup.object().shape({
                             .test(
                                 'not-empty-or-zero',
                                 'Giá trị tạm ứng phải lớn hơn 0',
-                                (value) => {
-                                return value !== '' && value !== 0 && value !== '0';
-                                }
+                                (value) => value !== '' && value !== '0' && value !== 0
                             )
+                            .test(
+                                'less-than-fund',
+                                'Giá trị tạm ứng không thể lớn hơn giá trị ngân sách',
+                                function (value) {
+                                    const { amount_fund } = this.parent;
+
+                                    const advance = parseFloat(value || '0');
+                                    const fund = parseFloat(amount_fund || '0');
+
+                                    if (isNaN(advance) || isNaN(fund)) return true;
+                                    return advance <= fund;
+                                }
+                            ),
+
                     })
                 )
                 .min(1, 'Cần ít nhất một dòng ngân sách'),
         otherwise: (schema) => schema.notRequired(), // nếu không thì bỏ qua validate
     }),
+    number_of_artifacts: Yup.string()
+        .required('Nhập số lượng')
+        .test('min-value', 'Số lượng phải lớn hơn hoặc bằng 1', (value) => {
+            if (!value) return false;
+            // Loại bỏ dấu phẩy phân cách hàng nghìn trước khi chuyển sang số
+            const cleanValue = value.toString().replace(/,/g, '');
+            const numValue = Number(cleanValue);
+            return !isNaN(numValue) && numValue >= 1;
+        }),
 });
 
 export default validate;
