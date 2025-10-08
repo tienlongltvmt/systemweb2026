@@ -1335,3 +1335,18 @@ export const listCheckPermission = [
     '/news/block',
     '/news',
 ];
+
+export const listOptionAction = [
+  {
+      value: 'day',
+      label: 'hang_ngay',
+  },
+  {
+      value: 'week',
+      label: 'hang_tuan',
+  },
+  {
+      value: 'month',
+      label: 'hang_thang',
+  },
+];
