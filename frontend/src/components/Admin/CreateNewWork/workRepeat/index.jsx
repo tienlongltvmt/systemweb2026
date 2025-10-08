@@ -105,6 +105,7 @@ function WorkRepeat({
     isProject,
     showTitleOrCheckBox = true
 }) {
+    console.log('dataInit', dataInit)
     // use location get type on state
     const { t } = useTranslation();
     const location = useLocation();
@@ -297,9 +298,10 @@ function WorkRepeat({
         if (typeFrequence && !dataInit?.type) {
             setValue('frequency', typeFrequence);
         }
-        if (currentDate && !dataInit?.start_date) {
-            setValue('start_date', moment(Date.now()).format('DD/MM/YYYY'));
-        }
+        // Removed auto-setting start_date to current date (SUAP-456)
+        // if (currentDate && !dataInit?.start_date) {
+        //     setValue('start_date', moment(Date.now()).format('DD/MM/YYYY'));
+        // }
     }, [currentDate, typeFrequence]);
 
     useEffect(() => {

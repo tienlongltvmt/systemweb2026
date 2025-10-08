@@ -71,7 +71,7 @@ function SelectFieldDefault(props) {
             // height: 36,
             minHeight: 40,
             borderRadius: 8,
-            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
+            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'}`,
             boxShadow: 'none',
             outline: 'none',
             '&:focus': { outline: 'none', boxShadow: 'none' },

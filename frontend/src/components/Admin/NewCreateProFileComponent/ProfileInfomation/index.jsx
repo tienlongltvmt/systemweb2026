@@ -31,6 +31,7 @@ import Additional from '../Additional';
 import { useGetSUser } from '@hook/useGetSUser';
 import TypographyCustom from '../TypographyCustom';
 import Divider from '@newCommon/Divider';
+import { colors } from '@constants/colors';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -714,12 +715,21 @@ const ProfileInfomation = (props) => {
                                     isDisable={isReadOnly}
                                     id='service_id'
                                     styles={{
-                                        control: (base, state) => ({
-                                            ...base,
-                                            marginTop: 12,
-                                            borderRadius: 8,
-                                            minHeight: 40,
-                                        }),
+                                        control: (base, state) => {
+                                            const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                            return {
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40,
+                                                border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                '&:focus-within': {
+                                                    outline: 'none',
+                                                    boxShadow: 'none',
+                                                    border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                },
+                                            };
+                                        },
                                     }}
                                 />
                             </Box>
@@ -769,12 +779,21 @@ const ProfileInfomation = (props) => {
                                     placeholderNoData='Không có dữ liệu'
                                     id='category_id'
                                     styles={{
-                                        control: (base, state) => ({
-                                            ...base,
-                                            marginTop: 12,
-                                            borderRadius: 8,
-                                            minHeight: 40,
-                                        }),
+                                        control: (base, state) => {
+                                            const hasError = Boolean(_.get(errors, 'category_id', ''));
+                                            return {
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40,
+                                                border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                '&:focus-within': {
+                                                    outline: 'none',
+                                                    boxShadow: 'none',
+                                                    border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                },
+                                            };
+                                        },
                                     }}
                                 />
                             </Box>
@@ -848,12 +867,22 @@ const ProfileInfomation = (props) => {
                                     error={_.get(errors, 'document_type_id', '')}
                                     id='document_type_id'
                                     styles={{
-                                        control: (base, state) => ({
-                                            ...base,
-                                            marginTop: 12,
-                                            borderRadius: 8,
-                                            minHeight: 40,
-                                        }),
+                                        control: (base, state) => {
+                                            const hasError = Boolean(_.get(errors, 'document_type_id', ''));
+                                            return {
+                                                ...base,
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40,
+                                                border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                '&:focus-within': {
+                                                    outline: 'none',
+                                                    boxShadow: 'none',
+                                                    border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                },
+                                            };
+                                        },
+
                                     }}
                                     value={getValues('document_type_id')}
                                 />

@@ -56,6 +56,7 @@ const HeaderDetail = (props) => {
       fontStyle: 'normal',
       fontWeight: 600,
       lineHeight: '120%',
+      wordBreak: 'break-word'
     }
   };
   const typeWork =
@@ -91,107 +92,112 @@ const HeaderDetail = (props) => {
       </div>
     );
   return (
-    <Box display={'flex'} justifyContent={'space-between'} alignItems={'center'}>
-      <Box>
-        <Typography
-          style={{
-            marginBottom: 12.5,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 16,
-          }}
-        >
-          <p style={styleCustom.nameRequest}>
-            {dataSource && dataSource?.name_request ? `${dataSource.name_request} ` : ''}
-          </p>
-          {dataSource && <PrioritizedComponent {...dataSource} />}
-        </Typography>
-        {id && (
-          <Box className={classes.rootStatus}>
-            <div style={{
-              backgroundColor: dataSource?.state?.light_mode?.bg_color,
-              color: dataSource?.state?.light_mode?.label_color,
-              borderRadius: 8,
-              padding: '6px 12px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-              <p style={{
-                fontSize: 14,
-                lineHeight: '150%'
-              }}>{dataSource?.state?.name}</p>
-            </div>
-            <Box className={classes.headingCreateUser}>
-              {dataSource?.parent_id?.id && (
-                <Box style={{ display: 'flex' }}>
-                  <Typography style={{ fontSize: '12px' }}>
-                    {`${typeWorkParent}:`}&nbsp;
-                  </Typography>
-                  <Typography
-                    style={{
-                      fontSize: '12px',
-                      fontWeight: 'bold',
-                      cursor: 'pointer',
+    <Grid container spacing={6}>
+        <Grid item xs={8}>
+            <Box className='ssss'>
+                <Typography
+                style={{
+                    marginBottom: 12.5,
+                    display: 'flex',
+                    alignItems: 'start',
+                    gap: 16,
+                }}
+                >
+                <p style={styleCustom.nameRequest}>
+                    {dataSource && dataSource?.name_request ? `${dataSource.name_request} ` : ''}
+                </p>
+                {dataSource && <PrioritizedComponent {...dataSource} />}
+                </Typography>
+                {id && (
+                <Box className={`${classes.rootStatus} okok`}>
+                    <div style={{
+                    backgroundColor: dataSource?.state?.light_mode?.bg_color,
+                    color: dataSource?.state?.light_mode?.label_color,
+                    borderRadius: 8,
+                    padding: '6px 12px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    }}>
+                    <p style={{
+                        fontSize: 14,
+                        lineHeight: '150%'
+                    }}>{dataSource?.state?.name}</p>
+                    </div>
+                    <Box className={classes.headingCreateUser}>
+                    {dataSource?.parent_id?.id && (
+                        <Box style={{ display: 'flex' }}>
+                        <Typography style={{ fontSize: '12px' }}>
+                            {`${typeWorkParent}:`}&nbsp;
+                        </Typography>
+                        <Typography
+                            style={{
+                            fontSize: '12px',
+                            fontWeight: 'bold',
+                            cursor: 'pointer',
+                            }}
+                            onClick={() => changePage(dataSource?.root_request_id?.id)}
+                        >
+                            {`${dataSource?.root_request_id?.name}`}
+                        </Typography>
+                        </Box>
+                    )}
+                    {dataSource && dataSource?.name && (
+                        <Box style={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography className={classes.typeOfWork}>
+                            &nbsp;{`${typeWork}: `}
+                        </Typography>
+                        <span className={classes.codeOfWork}>
+                            {`${dataSource.name}`}
+                        </span>
+                        </Box>
+                    )}
+                    </Box>
+                    <Box style={{ display: 'flex', alignItems: 'center' }}>
+                    {dataSource?.follower_ids && (
+                        <DropListFollower
+                        control={control}
+                        dataSource={dataSource}
+                        setReload={setReload}
+                        ref={addFollowerRef}
+                        />
+                    )}
+                    </Box>
+                </Box>
+                )}
+            </Box>
+        </Grid>
+
+        <Grid item xs={4}>
+            <Box style={{textAlign: 'right'}}>
+                {isEdit && dataSource?.is_private ? (
+                <CustomizedCheckedLabel label='Private' readOnly checked={true} />
+                ) : null}
+                {
+                listActions?.find(ele => ele.key == 'download_report') && (
+                    <Button
+                    variant='outline'
+                    onClick={() => {
+                        setTypeDialog('download_report');
+                        setVisibleDialog(true);
                     }}
-                    onClick={() => changePage(dataSource?.root_request_id?.id)}
-                  >
-                    {`${dataSource?.root_request_id?.name}`}
-                  </Typography>
-                </Box>
-              )}
-              {dataSource && dataSource?.name && (
-                <Box style={{ display: 'flex', alignItems: 'center' }}>
-                  <Typography className={classes.typeOfWork}>
-                    &nbsp;{`${typeWork}: `}
-                  </Typography>
-                  <span className={classes.codeOfWork}>
-                    {`${dataSource.name}`}
-                  </span>
-                </Box>
-              )}
+                    icon={icons.printerMinimalistic}
+                    >
+                    In tờ trình
+                    </Button>
+                )
+                }
+                {id && dataSource?.state?.code === 'draft' && (
+                <Button
+                    type={isEdit ? '' : 'submit'}
+                    onClick={() => setCheckProcessWorkFlow(true)}
+                >
+                    {'Luồng xử lý'}
+                </Button>
+                )}
             </Box>
-            <Box style={{ display: 'flex', alignItems: 'center' }}>
-              {dataSource?.follower_ids && (
-                <DropListFollower
-                  control={control}
-                  dataSource={dataSource}
-                  setReload={setReload}
-                  ref={addFollowerRef}
-                />
-              )}
-            </Box>
-          </Box>
-        )}
-      </Box>
-      <Box>
-        {isEdit && dataSource?.is_private ? (
-          <CustomizedCheckedLabel label='Private' readOnly checked={true} />
-        ) : null}
-        {
-          listActions?.find(ele => ele.key == 'download_report') && (
-            <Button
-              variant='outline'
-              onClick={() => {
-                setTypeDialog('download_report');
-                setVisibleDialog(true);
-              }}
-              icon={icons.printerMinimalistic}
-            >
-              In tờ trình
-            </Button>
-          )
-        }
-        {id && dataSource?.state?.code === 'draft' && (
-          <Button
-            type={isEdit ? '' : 'submit'}
-            onClick={() => setCheckProcessWorkFlow(true)}
-          >
-            {'Luồng xử lý'}
-          </Button>
-        )}
-      </Box>
-    </Box>
+        </Grid>
+    </Grid>
   );
 };
 export default memo(HeaderDetail);
