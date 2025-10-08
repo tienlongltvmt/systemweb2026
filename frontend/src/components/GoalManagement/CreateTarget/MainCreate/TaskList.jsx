@@ -13,7 +13,6 @@ const TaskList = ({
     filterVersionsRef,
     componentType = COMPONENT_TYPE.CREATE,
     selectedParentId = '',
-    // setSelectedParentId,
     selectedSubItemId = '',
     dataTargetSubmenu,
 }) => {
@@ -71,21 +70,25 @@ const TaskList = ({
         // maxHeight: null,         // Không giới hạn chiều cao tối đa
     });
 
+
     const toggleCategory = (categoryId) => {
         setExpandedCategories((prev) =>
             prev.includes(categoryId)
                 ? prev.filter((id) => id !== categoryId)
                 : [...prev, categoryId]
         );
-        //toggle vaof parent => if co child => no action
-        // neu ko co child => call api ds muc tieu nam cho parent
-        console.log('categoryId, ', categoryId);
+
+        if(dataSrc?.length <= 0) return;
+        const parentItem = dataSrc.find(item => item.id === categoryId);
+        if(parentItem && parentItem?.children?.length <= 0){
+            //clear active subitem
+            setActiveSubItem(null);
+            onSubItemClick?.(categoryId, parentItem);
+        }
 
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
-        console.log('handleSubItemClick, ', subItemId, subItemData);
-        
         setActiveSubItem(subItemId);
         onSubItemClick?.(subItemId, subItemData);
     };

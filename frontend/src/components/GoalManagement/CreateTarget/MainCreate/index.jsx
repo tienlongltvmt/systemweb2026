@@ -66,8 +66,6 @@ export default function MainCreate(props) {
     const [openPopupEdit, setOpenPopupEdit] = useToggle('');
     const [monthInfoToEdit, setMonthInfoToEdit] = useState('');
 
-    const [selectedParentId, setSelectedParentId] = useState(componentType ===  COMPONENT_TYPE.TARGET_SUBMENU ? dataTargetSubmenu?.parent_type_id?.id : '');
-
     const [selectedTarget, setSelectedTarget] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
@@ -264,8 +262,7 @@ export default function MainCreate(props) {
                                 dataSrc={listMissionFunction}
                                 componentType={componentType}
                                 selectedSubItemId={dataTargetSubmenu?.type_id?.id}
-                                selectedParentId={selectedParentId}
-                                // setSelectedParentId={setSelectedParentId}
+                                selectedParentId={dataTargetSubmenu?.parent_type_id?.id}
                                 dataTargetSubmenu={dataTargetSubmenu}
                                 onSubItemClick={handleSubItemClick}
                                 footerRef={zoneBottomRef}
