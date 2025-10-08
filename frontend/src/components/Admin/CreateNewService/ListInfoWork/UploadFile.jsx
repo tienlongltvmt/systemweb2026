@@ -278,7 +278,7 @@ const UploadFileCustom = (props) => {
                                 <svg width="1" height="21" viewBox="0 0 1 21" fill="none" xmlns="http://www.w3.org/2000/svg">
                                     <line x1="0.5" y1="2.18557e-08" x2="0.499999" y2="21" stroke="#E3E3E3"/>
                                 </svg>
-                                <p className={classes.labelCapaImg}>Dung lượng tối đa: 100MB</p>
+                                <p className={classes.labelCapaImg}> | Dung lượng tối đa: 100MB</p>
                             </div>
                         </label>
                     </div>
