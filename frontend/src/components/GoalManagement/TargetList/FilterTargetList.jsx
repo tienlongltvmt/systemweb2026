@@ -24,23 +24,35 @@ export default function FilterTargetList(props) {
     });
     const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.targetList?.unitData);
-
+    const [page, setPage] = useState(1);
+    const [listDataUnit, setListDataUnit] = useState([]);
     useEffect(() => {
         getDepartments();
     }, []);
+    useEffect(() => {
+        setListDataUnit([
+            ...listDataUnit,
+            ...unitData,
+        ]);
+    }, [unitData]);
 
-    const getDepartments = (textSearch) => {
+    const getDepartments = (textSearch, isLoadMore = false, nextPage) => {
         const params = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
                     keyword: textSearch || '',
                 },
-                page: 1,
-                limit: 100,
+                page: isLoadMore ? nextPage : 1,
+                limit: 10,
             },
         };
-        dispatch(getUnitListActionTarget(params));
+        dispatch(getUnitListActionTarget(params, isLoadMore));
+        if (isLoadMore) {
+            setPage(nextPage);
+        } else {
+            setPage(1);
+        }
     };
 
     const onChangeUnit = (val) => {
@@ -66,6 +78,12 @@ export default function FilterTargetList(props) {
 
     const onChangeSearchUnit = ({inputValue})=>{
         getDepartments(inputValue);
+    }
+
+    const handleScrollUnit = (name, distanceScroll) => {
+        if (distanceScroll < 50) {
+            getDepartments(searchParams.unitKeyword || '', true, page + 1);
+        }
     }
 
     return (
@@ -95,10 +113,11 @@ export default function FilterTargetList(props) {
                             placeholder='Tất cả'
                             value={searchParams.unit}
                             // setValue={setUnit}
-                            dataOption={unitData}
+                            dataOption={listDataUnit}
                             labelMarginBottom={12}
                             handleChange={onChangeUnit}
                             onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+                            onScroll={handleScrollUnit}
                         />
                     </Box>
                     <Box>

@@ -50,7 +50,7 @@ export const columsProject = [
         >
           <div style={{ display: 'flex', gap: 7 }}>
             <Tooltip
-              title={item?.state?.name}
+              title={item?.state?.name == 'Đã duyệt' ? 'Đã duyệt' : 'Phê duyệt'}
               placement="top"
               arrow
               slotProps={{

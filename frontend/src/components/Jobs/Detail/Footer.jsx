@@ -725,7 +725,7 @@ const Footer = (props) => {
                         style={{
                             display: listActions?.length > 0 ? 'flex' : 'none',
                             flexWrap: 'nowrap',
-                            gap: '12px',
+                            gap: '10px',
                             justifyContent: (windowSize[0] < 1920 && listActions?.length > 7 || listActions?.length > 9) ? 'flex-start' : 'flex-end',
                             alignItems: 'center',
                             minWidth: 0,
@@ -786,7 +786,7 @@ const Footer = (props) => {
                                     return (
                                         <Button
                                             key={`btn-action-${index}`}
-                                            size={'xlarge'}
+                                            size={'medium'}
                                             variant={checkRenderStyle(item.key)}
                                             onClick={() =>
                                                 handleActionNewButton(item.key, item.name)
@@ -862,7 +862,7 @@ const Footer = (props) => {
                 <>
                     <FormControlLabel
                         className={classes.checkedCustom}
-                        label={t('luu_lam_bieu_mau')}
+                        label={isSaveTemplate ? '' : t('luu_lam_bieu_mau')}
                         control={
                             <Checkbox
                                 icon={<img src={borderCheckBox} alt="" />}
@@ -872,7 +872,7 @@ const Footer = (props) => {
                             />
                         }
                         style={{
-                            marginRight: 12,
+                            marginRight: 0,
                             display: 'inline-flex',
                             alignItems: 'center',
                             color: '#151515',
@@ -897,6 +897,9 @@ const Footer = (props) => {
                                         fontStyle: 'italic',
                                         fontSize: '14px',
                                         opacity: 1,
+                                    }}
+                                    textFieldStyle={{
+                                      width: 140
                                     }}
                                 />
                             </Box>

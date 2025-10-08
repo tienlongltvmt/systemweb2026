@@ -318,7 +318,7 @@ function WorkRateHelper (props) {
     setType('');
     const convertDepartment = convertDepartmentList.filter(item=>department.indexOf(item.label) !== -1).map(item=>item.id);
     if(_.isEmpty(getValues('quality_of_work')) && !isRatingWithQuality){
-        setError('quality_of_work',{type:'manual',message:'Đánh giá chất lương công việc'});
+        setError('quality_of_work',{type:'manual',message:'Đánh giá chất lượng công việc'});
     }
     if(_.isEmpty(getValues('personal_attitude'))){
         setError('personal_attitude',{type:'manual',message:'Đánh giá thái độ nhân sự'});
