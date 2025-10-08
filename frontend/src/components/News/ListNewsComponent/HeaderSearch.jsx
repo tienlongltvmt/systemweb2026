@@ -238,28 +238,6 @@ const HeaderSearchComponent = (props) => {
       count++;
     }
 
-    // Kiểm tra date_submit
-    if (filterWork?.key_word && filterWork.key_word !== '' && filterWork.key_word !== null) {
-      count++;
-    }
-
-    // Kiểm tra filter_status
-    if (filterWork?.filter_status && filterWork.filter_status !== '' && filterWork.filter_status !== null) {
-      count++;
-    }
-
-    // Kiểm tra filter_state
-    if (filterWork?.filter_state && filterWork.filter_state !== '' && filterWork.filter_state !== null) {
-      count++;
-    }
-
-    // Kiểm tra filter_kind_of_news
-    if (filterWork?.filter_kind_of_news
-      && filterWork.filter_kind_of_news !== ''
-      && filterWork.filter_kind_of_news !== null) {
-      count++;
-    }
-
     return count;
   };
 
@@ -817,13 +795,14 @@ const HeaderSearchComponent = (props) => {
             )}
             {
               !isTablet && <div className={classes.boxButtonFilter}>
-                <Button size='small' variant='outline' width={105} onClick={onClickReset}>
+                <Button size='small' variant='outline' width={105} onClick={onClickReset}
+                        disabled={getActiveFilterCount() === 0}
+                >
                   <p className={classes.textSearchButton}>Làm mới</p>
                 </Button>
-                <Button size='small' width={105} onClick={() => {
-                  onClickSearch();
-                  handleFilterClose();
-                }}>
+                <Button size='small' width={105} onClick={handleFilterClose}
+                        disabled={getActiveFilterCount() === 0}
+                >
                   <p className={classes.textSearchButton}>Áp dụng</p>
                 </Button>
               </div>
@@ -831,13 +810,14 @@ const HeaderSearchComponent = (props) => {
           </div>
           {
             isTablet && <div className={classes.boxButtonFilter}>
-              <Button size='small' variant='outline' width={105} onClick={onClickReset}>
+              <Button size='small' variant='outline' width={105} onClick={onClickReset}
+                      disabled={getActiveFilterCount() === 0}
+              >
                 <p className={classes.textSearchButton}>Làm mới</p>
               </Button>
-              <Button size='small' width={105} onClick={() => {
-                onClickSearch();
-                handleFilterClose();
-              }}>
+              <Button size='small' width={105} onClick={handleFilterClose}
+                      disabled={getActiveFilterCount() === 0}
+              >
                 <p className={classes.textSearchButton}>Áp dụng</p>
               </Button>
             </div>
