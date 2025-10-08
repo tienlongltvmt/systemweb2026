@@ -34,20 +34,21 @@ function App() {
 
     const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
 
-    const getToken = async () => {
-        if(!isIOS){
-            try {
-                const messaging = firebase.messaging();
-                const token = await messaging.getToken();
-                setTokenFireBase(token);
-            } catch (error) {
-                console.error(error);
-            }
-        }
-    };
-    React.useEffect(()=>{
-        getToken();
-    },[]);
+    // notice - hide function temporarily
+    // const getToken = async () => {
+    //     if(!isIOS){
+    //         try {
+    //             const messaging = firebase.messaging();
+    //             const token = await messaging.getToken();
+    //             setTokenFireBase(token);
+    //         } catch (error) {
+    //             console.error(error);
+    //         }
+    //     }
+    // };
+    // React.useEffect(()=>{
+    //     getToken();
+    // },[]);
 
     useEffect(() => {
         const initMsal = async () => {

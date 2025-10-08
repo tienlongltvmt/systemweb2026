@@ -151,51 +151,50 @@ function AddWorkPopover(props) {
     const open = Boolean(anchorEl);
     const id = open ? 'simple-popover' : undefined;
 
-    // notice
-
-    const getToken = async () => {
-        // const permistion = await Notification.requestPermission();
-        try {
-            // if (permistion === 'denied') {
-            //     setTokenFireBase(null);
-            // }
-            if (_.isEmpty(getTokenFireBase())) {
-                // const token = await messaging.getToken({vapidKey: process.env.FIREBASE_KEY_PAIR});
-                if (!isIOS) {
-                    try {
-                        const messaging = firebase.messaging();
-                        const token = await messaging.getToken();
-                        if (token) {
-                            dispatch(
-                                userActions.getUserInfoAruze({
-                                    db: process.env.DB_NAME,
-                                    device_token: token,
-                                })
-                            );
-                            pushTokenRocketApi({
-                                type: 'gcm',
-                                value: token,
-                                appName: 'com.sz.systemz',
-                            });
-                            setTokenFireBase(token);
-                        }
-                    } catch (error) {
-                        console.error(error);
-                    }
-                }
-            }
-        } catch (error) {
-            setTokenFireBase(null);
-        }
-    };
+    // notice - hide function temporarily
+    // const getToken = async () => {
+    //     // const permistion = await Notification.requestPermission();
+    //     try {
+    //         // if (permistion === 'denied') {
+    //         //     setTokenFireBase(null);
+    //         // }
+    //         if (_.isEmpty(getTokenFireBase())) {
+    //             // const token = await messaging.getToken({vapidKey: process.env.FIREBASE_KEY_PAIR});
+    //             if (!isIOS) {
+    //                 try {
+    //                     const messaging = firebase.messaging();
+    //                     const token = await messaging.getToken();
+    //                     if (token) {
+    //                         dispatch(
+    //                             userActions.getUserInfoAruze({
+    //                                 db: process.env.DB_NAME,
+    //                                 device_token: token,
+    //                             })
+    //                         );
+    //                         pushTokenRocketApi({
+    //                             type: 'gcm',
+    //                             value: token,
+    //                             appName: 'com.sz.systemz',
+    //                         });
+    //                         setTokenFireBase(token);
+    //                     }
+    //                 } catch (error) {
+    //                     console.error(error);
+    //                 }
+    //             }
+    //         }
+    //     } catch (error) {
+    //         setTokenFireBase(null);
+    //     }
+    // };
     const handleViewNoti = () => {
         setAnchorEl(null);
         changePage.push(`${PATH_ROUTE.notification}`);
     };
 
-    React.useEffect(() => {
-        getToken();
-    }, []);
+    // React.useEffect(() => {
+    //     getToken();
+    // }, []);
     React.useEffect(() => {
         const newVal = numberNoti + 1;
         if (payloadMessage && payloadMessage.data) {
