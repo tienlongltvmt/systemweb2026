@@ -5,6 +5,7 @@ import Select from '@newCommon/Select';
 import { useTranslation } from 'react-i18next';
 import icons from '@assets/icon';
 import clsx from 'clsx';
+import { to } from 'react-spring';
 const CustomizePagination = (props) => {
     const {
         limit = 20,
@@ -62,97 +63,100 @@ const CustomizePagination = (props) => {
 
     return (
         <>
-            <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '14px',
-                    }}
-                >
-                    {' '}
-                    {isShowLimit && (
-                        <>
-                            <Typography className={classes.textDefault}>{t('hien_thi')}</Typography>
-                            {viewLimit ? (
-                                <Typography className={classes.textDefault}>
-                                    {limit > total ? total : limit}
-                                </Typography>
-                            ) : (
-                                <FormControl
-                                    style={{
-                                        width: 84,
-                                        '&. MuiOutlinedInput-root': {
-                                            height: 32,
-                                        },
-                                    }}
-                                >
-                                    <Select
-                                        value={limit}
-                                        style={{ height: 32 }}
-                                        onChange={handleChangeLimit}
-                                        options={dataListLimit}
-                                    >
-                                    </Select>
-                                </FormControl>
-                            )}
-                            <Typography className={classes.textDefault}>
-                                {`/ ${total ? total : 0} ${t('ban_ghi')}`}
-                            </Typography>
-                        </>
-                    )}
-                </div>
-                <div
-                    style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                    }}
-                >
-                    <img width={30} height={30} src={icons.arrowLeft}
-                         onClick={() => {
-                             if(page > 1) {
-                                 handleChangePage(page - 1);
-                             }
-                         }}
-                         alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
-                    <Typography className={classes.textDefault}>Trang</Typography>
-                    <FormControl
+            {total > 20 && (
+                <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
+                    <div
                         style={{
-                            '&. MuiOutlinedInput-root': {
-                                height: 32,
-                            },
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '14px',
                         }}
                     >
-                        <Select
-                            value={page > 0 ? page : 1}
-                            width={78}
-                            height={36}
-                            onChange={(newValue) => {
-                                handleChangePage(newValue.value);
+                        {' '}
+                        {isShowLimit && (
+                            <>
+                                <Typography className={classes.textDefault}>{t('hien_thi')}</Typography>
+                                {viewLimit ? (
+                                    <Typography className={classes.textDefault}>
+                                        {limit > total ? total : limit}
+                                    </Typography>
+                                ) : (
+                                    <FormControl
+                                        style={{
+                                            width: 84,
+                                            '&. MuiOutlinedInput-root': {
+                                                height: 32,
+                                            },
+                                        }}
+                                    >
+                                        <Select
+                                            value={limit}
+                                            style={{ height: 32 }}
+                                            onChange={handleChangeLimit}
+                                            options={dataListLimit}
+                                        >
+                                        </Select>
+                                    </FormControl>
+                                )}
+                                <Typography className={classes.textDefault}>
+                                    {`/ ${total ? total : 0} ${t('ban_ghi')}`}
+                                </Typography>
+                            </>
+                        )}
+                    </div>
+                    <div
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '12px',
+                        }}
+                    >
+                        <img width={30} height={30} src={icons.arrowLeft}
+                            onClick={() => {
+                                if(page > 1) {
+                                    handleChangePage(page - 1);
+                                }
                             }}
-                            options={pageOptions}
-                            selectStyles={{
-                                menuList: (provided) => ({
-                                    ...provided,
-                                    overflowY: 'visible',
-                                }),
+                            alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
+                        <Typography className={classes.textDefault}>Trang</Typography>
+                        <FormControl
+                            style={{
+                                '&. MuiOutlinedInput-root': {
+                                    height: 32,
+                                },
                             }}
-                        />
-                    </FormControl>
-                    <Typography className={classes.textDefault}>
-                        /{count}
-                    </Typography>
-                    <img width={30} height={30} src={icons.arrowRightPagin}
-                         onClick={() => {
-                             if(page < count) {
-                                 handleChangePage(page + 1);
-                             }
-                         }}
-                         alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
-                </div>
-            </Box>
+                        >
+                            <Select
+                                value={page > 0 ? page : 1}
+                                width={78}
+                                height={36}
+                                onChange={(newValue) => {
+                                    handleChangePage(newValue.value);
+                                }}
+                                options={pageOptions}
+                                selectStyles={{
+                                    menuList: (provided) => ({
+                                        ...provided,
+                                        overflowY: 'visible',
+                                    }),
+                                }}
+                            />
+                        </FormControl>
+                        <Typography className={classes.textDefault}>
+                            /{count}
+                        </Typography>
+                        <img width={30} height={30} src={icons.arrowRightPagin}
+                            onClick={() => {
+                                if(page < count) {
+                                    handleChangePage(page + 1);
+                                }
+                            }}
+                            alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
+                    </div>
+                </Box>
+            )}
         </>
+        
     );
 };
 
