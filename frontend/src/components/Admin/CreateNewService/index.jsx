@@ -80,6 +80,7 @@ import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Divider from '@newCommon/Divider';
 import icons from '@assets/icon';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import { colors } from '@constants/colors';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
 const NewServiceComponent = (props) => {
@@ -768,12 +769,21 @@ const NewServiceComponent = (props) => {
                                                         name='service_id'
                                                         error={_.get(errors, 'service_id', '')}
                                                         styles={{
-                                                            control: (base, state) => ({
-                                                                ...base,
-                                                                marginTop: 12,
-                                                                borderRadius: 8,
-                                                                minHeight: 40,
-                                                            }),
+                                                            control: (base, state) => {
+                                                                const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                                                return {
+                                                                    ...base,
+                                                                    marginTop: 12,
+                                                                    borderRadius: 8,
+                                                                    minHeight: 40,
+                                                                    border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                                    '&:focus-within': {
+                                                                        outline: 'none',
+                                                                        boxShadow: 'none',
+                                                                        border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                                    },
+                                                                };
+                                                            },
                                                         }}
                                                     />
                                                 </Box>
@@ -791,47 +801,39 @@ const NewServiceComponent = (props) => {
                                                         typeMenu='service_desk'
                                                         error={_.get(errors, 'type_id', '')}
                                                         textFieldStyle={{
-                                                            marginTop: 9,
+                                                            marginTop: 12,
                                                             minHeight: 40,
                                                             height: 40,
                                                             padding: '4px 0px 7px 15px',
                                                         }}
+                                                        styleLabel={{fontWeight: 500}}
                                                     />
                                                 </Box>
                                             </Grid>
                                             <Grid item md={4} xs={12}>
                                                 <Box className={classes.boxMargin}>
-                                                    <SelectFieldDefault
-                                                        id='category_id'
-                                                        require
-                                                        isNoLabel={false}
-                                                        control={control}
-                                                        register={register}
-                                                        handleChange={handleChangeCategory}
-                                                        isSearching={isSearching}
-                                                        onChangeSearch={_.debounce(
-                                                            onChangeSearch,
-                                                            100
-                                                        )}
-                                                        dataOption={listConvertDataSearchCategory}
-                                                        label={t('loai_cong_viec')}
-                                                        readOnly={
-                                                            getValues('type_id')?.value
-                                                                ? false
-                                                                : true
-                                                        }
-                                                        placeholder={t('chon_loai_cong_viec')}
-                                                        name='category_id'
-                                                        error={_.get(errors, 'category_id', '')}
-                                                        styles={{
-                                                            control: (base, state) => ({
-                                                                ...base,
-                                                                marginTop: 12,
-                                                                borderRadius: 8,
-                                                                minHeight: 40,
-                                                            }),
-                                                        }}
-                                                    />
+                                                <NewTopicTreeSelect
+                                                    name='category_id'
+                                                    control={control}
+                                                    error={_.get(errors, 'category_id', '')}
+                                                    require
+                                                    isNoLabel={false}
+                                                    label={t('loai_cong_viec')}
+                                                    placeholder={t('chon_loai_cong_viec')}
+                                                    data={listConvertDataSearchCategory}
+                                                    handleChange={handleChangeCategory}
+                                                    onChangeSearch={_.debounce(
+                                                        onChangeSearch,
+                                                        100
+                                                    )}
+                                                    textFieldStyle={{
+                                                        marginTop: 12,
+                                                        minHeight: 40,
+                                                        height: 40,
+                                                        padding: '4px 0px 7px 15px',
+                                                    }}
+                                                    styleLabel={{fontWeight: 500}}
+                                                />
                                                 </Box>
                                             </Grid>
                                         </Grid>
@@ -909,12 +911,13 @@ const NewServiceComponent = (props) => {
                                                             !!getValues().date_assigned &&
                                                             isDisabledDateAssign
                                                         }
+                                                        isShowIcon={true}
                                                         selectTimeStamp
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
-                                                        defaultValue={getValues().date_assigned || convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        styleTitle={{ marginBottom: 12 }}
+                                                        defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
+                                                        styleTitle={{ marginBottom: 12, color: '#151515' }}
                                                         textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
                                                     />
                                                 </Box>

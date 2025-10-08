@@ -21,7 +21,8 @@ class GenericAssignPolicyRule(models.Model):
     def _get_published_model_action(self):
         published_model_action = super(GenericAssignPolicyRule, self)._get_published_model_action()
         published_model_action.extend([
-            'create_assignment_rule'
+            'create_assignment_rule',
+            'get_detail',
         ])
         return published_model_action
 
@@ -29,8 +30,69 @@ class GenericAssignPolicyRule(models.Model):
         published_action_permissions = super(GenericAssignPolicyRule, self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assignment_rule': ['ai_masterdata_importer.res_permissions_masterdata_assignment_rule'],
+            'get_detail': ['ai_masterdata_importer.res_permissions_masterdata_assignment_rule'],
         })
         return published_action_permissions
+
+    def get_detail(self):
+        lang = get_lang(self.env)
+        create_date = lang.get_format_datetime_for_api(self.create_date,
+                                                       type='datetime_format')
+        active_from = lang.get_format_datetime_for_api(
+            self.active_from, type='date_format') if self.active_from else False
+        active_to = lang.get_format_datetime_for_api(
+            self.active_to, type='date_format') if self.active_to else False
+        categ = self.categ_ids[:1]
+        data = {
+            'id': self.id,
+            'active': self.active,
+            'request_type': {
+                'id': self.policy_id.type_id.id,
+                'code': self.policy_id.type_id.code,
+                'name': self.policy_id.type_id.name,
+            },
+            'request_category': {
+                'id': categ.id,
+                'code': categ.code,
+                'name': categ.name
+            },
+            'counter_unit': {
+                'id': self.counter_unit_id.id or 0,
+                'name': self.counter_unit_id.name or '',
+                'code': self.counter_unit_id.code or ''
+            },
+            "performance_standard": self.performance_standard,
+            'department': {
+                'id': self.department_id.id,
+                'code': self.department_id.code,
+                'name': self.department_id.name,
+            },
+            'attributes': [{
+                'id': att.attribute_value_id.id,
+                'attr_code': att.attribute_id.code,
+                'attr_name': att.attribute_id.name,
+                'attr_value_code': att.attribute_value_id.code,
+                'attr_value_name': att.attribute_value_id.name
+            } for att in self.attribute_value_ids],
+            'assignment_code': {
+                'id': self.assignment_code_id.id,
+                'code': self.assignment_code_id.code,
+                'employee_code': self.assignment_code_id.employee_code,
+                'employee_name': self.assignment_code_id.employee_name,
+                'employee_email': self.assignment_code_id.employee_mail
+            },
+            'sla_normal': self.sla_normal,
+            'sla_emergency': self.sla_emergency,
+            "create_uid": {
+                "id": self.create_uid.id,
+                "name": self.create_uid.name
+            },
+            "create_date": create_date,
+            "active_from": active_from,
+            "active_to": active_to,
+            "admin": self.admin
+        }
+        return data
 
     def create_assignment_rule(self, values=None):
         if not 'type_id' in values:

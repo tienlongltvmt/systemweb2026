@@ -7,6 +7,7 @@ import ListTaskComponent from '@helpers/ListTask';
 import PageComponent from '@helpers/PageComponent';
 import icons from '@assets/icon';
 import { SelectFieldDefault, DatePickerHelper, LoadingHelper } from '@helpers/index';
+import { colors } from '@constants/colors';
 import { TextFieldDefault } from '@helpers/index';
 import { Box, Grid, Collapse, Typography, Button } from '@material-ui/core';
 import Checkbox from '@newCommon/Checkbox';
@@ -1079,12 +1080,21 @@ const NewWorkComponent = (props) => {
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
                                                 styles={{
-                                                    control: (base, state) => ({
-                                                        ...base,
-                                                        marginTop: 12,
-                                                        borderRadius: 8,
-                                                        minHeight: 40,
-                                                    }),
+                                                    control: (base, state) => {
+                                                        const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                                        return {
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                            '&:focus-within': {
+                                                                outline: 'none',
+                                                                boxShadow: 'none',
+                                                                border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                            },
+                                                        };
+                                                    },
                                                 }}
                                             />
                                         </Grid>
@@ -1122,12 +1132,20 @@ const NewWorkComponent = (props) => {
                                                 name='category_id'
                                                 error={_.get(errors, 'category_id', '')}
                                                 styles={{
-                                                    control: (base, state) => ({
-                                                        ...base,
-                                                        marginTop: 12,
-                                                        borderRadius: 8,
-                                                        minHeight: 40,
-                                                    }),
+                                                    control: (base, state) => {
+                                                        const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                                        return {
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                            '&:focus-within': {
+                                                                outline: 'none',
+                                                                boxShadow: 'none',
+                                                            },
+                                                        }
+                                                    },
                                                 }}
                                             />
                                         </Grid>
