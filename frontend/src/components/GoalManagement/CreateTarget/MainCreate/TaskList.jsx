@@ -70,12 +70,22 @@ const TaskList = ({
         // maxHeight: null,         // Không giới hạn chiều cao tối đa
     });
 
+
     const toggleCategory = (categoryId) => {
         setExpandedCategories((prev) =>
             prev.includes(categoryId)
                 ? prev.filter((id) => id !== categoryId)
                 : [...prev, categoryId]
         );
+
+        if(dataSrc?.length <= 0) return;
+        const parentItem = dataSrc.find(item => item.id === categoryId);
+        if(parentItem && parentItem?.children?.length <= 0){
+            //clear active subitem
+            setActiveSubItem(null);
+            onSubItemClick?.(categoryId, parentItem);
+        }
+
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
