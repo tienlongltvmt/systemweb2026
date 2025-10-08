@@ -234,7 +234,16 @@ const SelectUserAssignment = (props, ref) => {
                     ...base,
                     marginTop: 12,
                     borderRadius: 8,
-                    minHeight: 40
+                    minHeight: 40,
+                    borderColor: props.error
+                    ? '#EE0000'
+                    : state.isFocused
+                    ? '#B3CFE7'
+                    : '#E3E3E3',
+                    '&:focus-within': {
+                        outline: 'none',
+                        boxShadow: 'none',
+                    },
                 }),
             }}
             titleClassName={s.label}

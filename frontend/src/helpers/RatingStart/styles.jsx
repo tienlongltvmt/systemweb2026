@@ -172,7 +172,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
-        justifyContent: 'center',
+        // justifyContent: 'center',
         height: '100%',
         borderRadius: 12,
         padding: 12,
