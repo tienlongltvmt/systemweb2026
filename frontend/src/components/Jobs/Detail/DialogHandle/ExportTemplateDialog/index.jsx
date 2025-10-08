@@ -135,7 +135,7 @@ const ExportTemplateDialog = (props) => {
                 onClick: handleAction,
             }}
             secondaryButton={{
-                text: 'Đóng',
+                text: 'Hủy',
                 variant: 'outline',
                 onClick: closeDialog,
             }}
