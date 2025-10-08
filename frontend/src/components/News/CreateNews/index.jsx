@@ -185,6 +185,7 @@ const CreateNewsComponent = (props) => {
             .finally(() => {
                 fetchDataDetail(id);
                 getListDataComment(id);
+                setOpenDialog(false);
             });
     };
 

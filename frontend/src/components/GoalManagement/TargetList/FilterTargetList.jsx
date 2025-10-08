@@ -30,10 +30,12 @@ export default function FilterTargetList(props) {
         getDepartments();
     }, []);
     useEffect(() => {
-        setListDataUnit([
-            ...listDataUnit,
-            ...unitData,
-        ]);
+        if (Array.isArray(unitData)) {
+            setListDataUnit([
+                ...listDataUnit,
+                ...unitData,
+            ]);
+        }   
     }, [unitData]);
 
     const getDepartments = (textSearch, isLoadMore = false, nextPage) => {

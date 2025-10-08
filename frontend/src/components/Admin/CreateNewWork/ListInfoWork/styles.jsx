@@ -228,7 +228,6 @@ export default makeStyles((theme) => ({
         alignItems:'center'
     },
     warningText:{
-        fontStyle: "italic",
         fontSize: "14px",
         lineHeight: "20px",
         color: "#BDBDBD",

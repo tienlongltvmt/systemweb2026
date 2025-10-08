@@ -29,7 +29,7 @@ export default makeStyles((theme) => ({
         },
     },
     contentInputError: {
-        borderColor: colors.pink,
+        borderColor: colors.redC1,
         width: '100%',
         padding: '0px 8px',
         border: '1px solid',
@@ -111,8 +111,7 @@ export default makeStyles((theme) => ({
         width: '100%',
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
         marginTop: 0,
     },
@@ -122,7 +121,7 @@ export default makeStyles((theme) => ({
         overflowY: 'auto',
     },
     title: {
-        fontSize: 16,
+        fontSize: 14,
         color: '#151515',
     },
     titleVertical: {

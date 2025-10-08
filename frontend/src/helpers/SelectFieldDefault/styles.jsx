@@ -19,7 +19,6 @@ export default makeStyles((theme) => ({
         color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
-        fontWeight: 500,
         lineHeight: '150%',
         letterSpacing: 0,
     },
@@ -40,7 +39,7 @@ export default makeStyles((theme) => ({
         opacity: 1,
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     formControlDisable: {
         '& .select__indicator': {
@@ -51,4 +50,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
     },
+    contentInputError: {
+        borderColor: colors.redC1,
+    }
 }));
