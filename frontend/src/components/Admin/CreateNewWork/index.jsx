@@ -953,7 +953,7 @@ const NewWorkComponent = (props) => {
         {
             id: 1,
             value: '1',
-            label: 'Mức độ quan trọng - Thông thường',
+            label: 'Mức độ quan trọng - Thường',
         },
         {
             id: 2,
