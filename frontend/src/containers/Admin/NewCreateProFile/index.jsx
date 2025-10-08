@@ -879,6 +879,9 @@ const NewCreateProFileContainer = (props) => {
                     personal_responsible_id: params?.nguoi_chu_tri?.id,
                     document_type_id: params?.document_type_id?.id,
                     fund_reason_id: params?.fund_reason_id1?.id,
+                    number_of_artifacts: params?.number_of_artifacts 
+                        ? Number(params.number_of_artifacts.toString().replace(/,/g, ''))
+                        : undefined,
                 },
                 request_id: id ? id : null,
                 login: currentUser,

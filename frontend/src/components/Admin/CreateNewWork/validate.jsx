@@ -90,6 +90,40 @@ const validate = Yup.object().shape({
         is: true,
         then: Yup.string().typeError('nhap_li_do_khan').required('nhap_li_do_khan'),
     }),
+    
+    sla_normal: Yup.mixed().nullable(),
+    performance_standard: Yup.mixed().nullable(),
+    
+    number_of_artifacts: Yup.string().test(
+        'conditional-validation',
+        'Nhập số lượng',
+        function (value) {
+            const { isFrequency, sla_normal, performance_standard } = this.parent;
+            
+            // Điều kiện để validate: isFrequency === true || (isFrequency === false && sla_normal && performance_standard > 0)
+            const shouldValidate = isFrequency || (!isFrequency && sla_normal && performance_standard > 0);
+            
+            // Nếu không cần validate thì pass
+            if (!shouldValidate) {
+                return true;
+            }
+            
+            // Nếu cần validate
+            if (!value) {
+                return this.createError({ message: 'Nhập số lượng' });
+            }
+            
+            // Loại bỏ dấu phẩy phân cách hàng nghìn trước khi chuyển sang số
+            const cleanValue = value.toString().replace(/,/g, '');
+            const numValue = Number(cleanValue);
+            
+            if (isNaN(numValue) || numValue < 1) {
+                return this.createError({ message: 'Số lượng phải lớn hơn hoặc bằng 1' });
+            }
+            
+            return true;
+        }
+    ),
 });
 
 export default validate;
