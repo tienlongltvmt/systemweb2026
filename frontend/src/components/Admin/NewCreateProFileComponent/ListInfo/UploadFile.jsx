@@ -202,7 +202,7 @@ const UploadFileCustom = (props) => {
     }));
 
     const classes = style();
-    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf'];
+    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf', '.ppt', '.doc', '.docx', '.xls'];
 
     const renderButtonUploadFile = () => {
         return (
@@ -362,7 +362,7 @@ const UploadFileCustom = (props) => {
                             const typeFile = checkTypeFile(
                                 item && item.file_name ? item.file_name : item.name ? item.name : ''
                             );
-                            const accpetPreview = ['jpg', 'jpge', 'png', 'pdf'];
+                            const accpetPreview = ['jpg', 'jpeg', 'png', 'pdf', 'ppt', 'doc', 'docx', 'xls'];
                             const isAccpetPreView = accpetPreview.includes(typeFile);
                             return (
                                 <Box className={classes.rootFileUpload}>

@@ -107,7 +107,7 @@ const AdditionalInfo = (props) => {
                     </Typography>
                 </Box>
                 {
-                    dataSource?.request_default_impact == '3' && (
+                    dataSource?.default_impact?.[2].active && (
                         <Box className={classes.boxContainer}>
                             <Typography classNames={classes.valueItem}>
                                 <p>Mật khẩu mở file</p>

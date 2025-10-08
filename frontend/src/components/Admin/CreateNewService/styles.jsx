@@ -315,7 +315,7 @@ export default makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: 14,
+    fontSize: 16,
     lineHeight: '150%',
     padding: '12px 20px 12px 12px',
     fontWeight: 400,
