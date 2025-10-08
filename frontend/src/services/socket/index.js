@@ -7,15 +7,24 @@ import { useEffect } from "react";
 
 /* Variable */
 const URL_ROCKET_CHAT = process.env.URL_SOCKET_CHAT;
+const ENABLE_WEBSOCKET = process.env.ENABLE_WEBSOCKET === 'true';
 const ROCKET_CHAT_INFO = JSON.parse(localStorage.getItem('ROCKET_TOKEN')) || '';
 let messagesCount = 1;
-let rocketChatSocket = new WebSocket(URL_ROCKET_CHAT);
+let rocketChatSocket = null;
+
+if (ENABLE_WEBSOCKET) {
+    rocketChatSocket = new WebSocket(URL_ROCKET_CHAT);
+}
 
 function isOpen(ws) {
   return ws.readyState === ws.OPEN;
 }
 
 export const initRocketChat = (startListeningFunction) => {
+    if (!ENABLE_WEBSOCKET) {
+        return;
+    }
+
   connectRocketChat();
   loginRocketChat();
   getSubcribe();
@@ -43,6 +52,7 @@ export const initRocketChat = (startListeningFunction) => {
 
 /* Connect tới server */
 function connectRocketChat() {
+    if (!ENABLE_WEBSOCKET) return;
   const connectRequest = {
     msg: "connect",
     version: "1",
@@ -55,6 +65,7 @@ function connectRocketChat() {
 }
 /* Đăng nhập tài khoản  */
 function loginRocketChat() {
+    if (!ENABLE_WEBSOCKET) return;
   /* Đăng nhập bằng token rocket.chat user */
   const loginByToken = {
     msg: "method",
@@ -70,6 +81,7 @@ function loginRocketChat() {
 
 /* Danh sách các room của người dùng */
 function getSubcribe() {
+    if (!ENABLE_WEBSOCKET) return;
   let params = {
     msg: "method",
     method: "subscriptions/get",
@@ -85,6 +97,7 @@ function getSubcribe() {
 
 /* Đăng ký nhận tất cả tin nhắn mới */
 function streamRoomMessage() {
+    if (!ENABLE_WEBSOCKET) return;
   let subcribeRoomMess = {
     msg: "sub",
     name: "stream-room-messages",
@@ -104,6 +117,7 @@ function streamRoomMessage() {
 
 /* Lắng nghe khi có tin nhắn mới */
 export function listenMessageRocketChat(dispatch, checkChatWork, lastMessages) {
+    if (!ENABLE_WEBSOCKET) return;
   rocketChatSocket.onmessage = function (e) {
     let response = JSON.parse(e.data);
     // console.log(response);

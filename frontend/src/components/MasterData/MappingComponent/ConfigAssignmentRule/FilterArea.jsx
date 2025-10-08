@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Typography, Button } from '@material-ui/core';
+import { Box, Typography, Grid } from '@material-ui/core';
 
 import { Controller, useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -9,6 +9,8 @@ import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import Popover from '@newCommon/Popover';
+import { RangeDatePicker } from "@commons/ReangeDatePicker";
+import Button from '@newCommon/Button';
 
 export default function FilterArea(props) {
     const {
@@ -26,13 +28,11 @@ export default function FilterArea(props) {
     const [groupWidth, setGroupWidth] = useState(undefined);
     const open = Boolean(anchorEl);
     const id = open ? 'filter-advance' : undefined;
+    const activeFiltersTotal = 1;
 
     const toggleFilterAdvance = () => {
-        if (anchorEl) {
-            setAnchorEl(null);
-            return;
-        }
         const el = groupInputRef.current;
+        console.log('el', el);
         if (el) {
             setAnchorEl(el);
             const width = el.getBoundingClientRect().width;
@@ -45,7 +45,7 @@ export default function FilterArea(props) {
     return (
         <>
             <Box className='mapping-filter'>
-                <Box className='mapping-filter__input'>
+                <Box className='mapping-filter__input' ref={groupInputRef}>
                     <SelectFieldSearch
                         name='unit'
                         error=''
@@ -115,7 +115,7 @@ export default function FilterArea(props) {
                                 border: '1px solid #005FAF',
                             }}
                             iconStyles={{ width: 20, height: 20 }}
-                            total={0}
+                            total={activeFiltersTotal}
                         />
                     </Box>
 
@@ -149,10 +149,10 @@ export default function FilterArea(props) {
                 appendStyle={groupWidth ? { width: `${groupWidth + 68}px` } : undefined}
             >
                 <Box sx={{ width: '100%' }}>
-                    <Box display='flex' alignItems='start' style={{ gap: '16px' }}>
-                        <Box flex={1}>
+                    <Grid container spacing={2}>
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
                             <Controller
-                                name='implement'
+                                name='unit'
                                 control={control}
                                 render={({ field }) => (
                                     <SelectFieldSearch
@@ -165,8 +165,110 @@ export default function FilterArea(props) {
                                     />
                                 )}
                             />
-                        </Box>
-                    </Box>
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='propertyName'
+                                control={control}
+                                render={({ field }) => (
+                                    <SelectFieldSearch
+                                        {...field}
+                                        control={control}
+                                        label='Thuộc tính'
+                                        placeholder='Tất cả'
+                                        dataOption={[{ value: 1, label: 'ABC' }]}
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='propertyValue'
+                                control={control}
+                                render={({ field }) => (
+                                    <SelectFieldSearch
+                                        {...field}
+                                        control={control}
+                                        label='Giá trị thuộc tính'
+                                        placeholder='Tất cả'
+                                        dataOption={[{ value: 1, label: 'ERK' }]}
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='createUser'
+                                control={control}
+                                render={({ field }) => (
+                                    <SelectFieldSearch
+                                        {...field}
+                                        control={control}
+                                        label='Người tạo'
+                                        placeholder='Tất cả'
+                                        dataOption={[{ value: 1, label: 'SangNQ' }]}
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='createDate'
+                                control={control}
+                                render={({ field }) => (
+                                    <RangeDatePicker
+                                        {...field}
+                                        value={field.value}
+                                        onChange={(v) => field.onChange(v)}
+                                        placeHolder='dd/mm/yyyy ~ dd/mm/yyyy'
+                                        title='Ngày tạo'
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='codeTask'
+                                control={control}
+                                render={({ field }) => (
+                                    <SelectFieldSearch
+                                        {...field}
+                                        control={control}
+                                        label='Mã giao việc'
+                                        placeholder='Tất cả'
+                                        dataOption={[{ value: 1, label: 'HN.1023.2025' }]}
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+
+                        <Grid item xs={12} sm={6} md={4} lg={3}>
+                            <Controller
+                                name='implementer'
+                                control={control}
+                                render={({ field }) => (
+                                    <SelectFieldSearch
+                                        {...field}
+                                        control={control}
+                                        label='Người thực hiện'
+                                        placeholder='Tất cả'
+                                        dataOption={[{ value: 1, label: 'NguyenVanA' }]}
+                                        labelMarginBottom={12}
+                                    />
+                                )}
+                            />
+                        </Grid>
+                    </Grid>
 
                     <Box
                         display='flex'
@@ -179,8 +281,9 @@ export default function FilterArea(props) {
                             variant='outline'
                             width={105}
                             // onClick={handleReset}
+                            disabled={activeFiltersTotal === 0}
                         >
-                            Làm mới
+                            <Typography style={{fontSize: 14, fontWeight: 500}}>Làm mới</Typography>
                         </Button>
 
                         <Button
@@ -188,8 +291,9 @@ export default function FilterArea(props) {
                             width={105}
                             backgroundColor='#669FCF'
                             onClick={handleClose}
+                            disabled={activeFiltersTotal === 0}
                         >
-                            Áp dụng
+                            <Typography style={{fontSize: 14, fontWeight: 500}}>Áp dụng</Typography>
                         </Button>
                     </Box>
                 </Box>

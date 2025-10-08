@@ -407,8 +407,10 @@ import arrowUp from '@assets/icon/arrow-up.svg';
 import subtract from '@assets/icon/subtract.svg';
 import newArrowDown from '@assets/icon/arrow-down.svg';
 import likeHeart from '@assets/icon/likeHeart.svg';
+import whiteTrash from '@assets/icon/white-trash.svg';
 
 const icons = {
+    whiteTrash,
     NullData,
     doubleArrowUp,
     arrowUp,

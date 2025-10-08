@@ -61,7 +61,7 @@ export const primitiOptions = [
 
 // ====== Important Options ======
 export const importantOptions = [
-    { id: 1, value: 1, label: 'thong_thuong', key: '1' },
+    { id: 1, value: 1, label: 'thuong', key: '1' },
     { id: 2, value: 2, label: 'quan_trong', key: '2' },
     { id: 3, value: 3, label: 'rat_quan_trong', key: '3' },
 ];

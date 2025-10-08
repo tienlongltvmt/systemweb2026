@@ -1,10 +1,25 @@
 import moment from 'moment';
 import * as Yup from 'yup';
+
+const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_])[A-Za-z\d!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_]{8,24}$/;
+
 const validate = Yup.object().shape({
     service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     user_id: Yup.object().typeError('chon_nguoi_thuc_hien').required('chon_nguoi_thuc_hien'),
+    isShowPasswordDocument: Yup.boolean(),
+    password_document: Yup.string().when('isShowPasswordDocument', {
+        is: true,
+        then: (schema) =>
+            schema
+                .required('nhap_mat_khau_mo_tai_lieu')
+                .matches(
+                    passwordRegex,
+                    'Mật khẩu phải 8–24 ký tự, gồm ít nhất 1 chữ hoa, 1 chữ thường, 1 số và 1 ký tự đặc biệt hợp lệ.'
+                ),
+        otherwise: (schema) => schema.notRequired(),
+    }),
     // Yup.mixed()
     //     .when('isProject', {
     //         is: false,
@@ -90,6 +105,40 @@ const validate = Yup.object().shape({
         is: true,
         then: Yup.string().typeError('nhap_li_do_khan').required('nhap_li_do_khan'),
     }),
+    
+    sla_normal: Yup.mixed().nullable(),
+    performance_standard: Yup.mixed().nullable(),
+    
+    number_of_artifacts: Yup.string().test(
+        'conditional-validation',
+        'Nhập số lượng',
+        function (value) {
+            const { isFrequency, sla_normal, performance_standard } = this.parent;
+            
+            // Điều kiện để validate: isFrequency === true || (isFrequency === false && sla_normal && performance_standard > 0)
+            const shouldValidate = isFrequency || (!isFrequency && sla_normal && performance_standard > 0);
+            
+            // Nếu không cần validate thì pass
+            if (!shouldValidate) {
+                return true;
+            }
+            
+            // Nếu cần validate
+            if (!value) {
+                return this.createError({ message: 'Nhập số lượng' });
+            }
+            
+            // Loại bỏ dấu phẩy phân cách hàng nghìn trước khi chuyển sang số
+            const cleanValue = value.toString().replace(/,/g, '');
+            const numValue = Number(cleanValue);
+            
+            if (isNaN(numValue) || numValue < 1) {
+                return this.createError({ message: 'Số lượng phải lớn hơn hoặc bằng 1' });
+            }
+            
+            return true;
+        }
+    ),
 });
 
 export default validate;

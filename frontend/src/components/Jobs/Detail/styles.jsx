@@ -119,7 +119,6 @@ export default makeStyles((theme) => ({
         gap: 12,
         alignItems: 'center',
         flex: '0 0 auto',
-        minWidth: 200,
         height: 60,
         [theme.breakpoints.down('sm')]: {
             flex: '0 0 auto',

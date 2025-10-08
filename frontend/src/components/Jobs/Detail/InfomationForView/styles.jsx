@@ -13,7 +13,6 @@ export default makeStyles((theme) => ({
   },
   boxContainerRow: {
     display: 'flex',
-    justifyContent: 'space-between',
     paddingBottom: 20,
     borderBottom: '1px dashed #E3E3E3',
   },

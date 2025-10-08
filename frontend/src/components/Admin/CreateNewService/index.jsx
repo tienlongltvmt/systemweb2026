@@ -81,6 +81,7 @@ import Divider from '@newCommon/Divider';
 import icons from '@assets/icon';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { colors } from '@constants/colors';
+import NumericInputField from '@helpers/CommonDialog/NumericInput';
 
 const NewServiceComponent = (props) => {
     const {
@@ -141,15 +142,17 @@ const NewServiceComponent = (props) => {
     const dataCommon = useSelector((state) => state.common.dataCommon);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
     const statusPeronal = useSelector((state) => state.personnel.status);
-
+    const performance_standard = useSelector((state) => state.config.performance_standard);
+    const counter_unit = useSelector((state) => state.config.counter_unit);
+    const sla_normal = useSelector((state) => state.config.sla_normal);
     const listTemplate = getTemplate('service_desk') || [];
     const dataOptions = _.isEmpty(listTemplate)
         ? []
         : listTemplate.map((temp) => ({
-              id: temp.value,
-              text: temp.label,
-              icon: folderBoldIcon,
-          }));
+            id: temp.value,
+            text: temp.label,
+            icon: folderBoldIcon,
+        }));
 
     // refs
     const userRef = useRef();
@@ -361,6 +364,11 @@ const NewServiceComponent = (props) => {
         }
     };
 
+    useEffect(() => {
+        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
+        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
+    }, [sla_normal, performance_standard]);
+    
     const handleClickUserId = (d) => {
         if (isProject) {
             const { data = {} } = d;
@@ -701,7 +709,7 @@ const NewServiceComponent = (props) => {
                             <Box
                                 style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}
                             >
-                                <Typography className={classes.heading} style={{width: 'auto'}}>
+                                <Typography className={classes.heading} style={{ width: 'auto' }}>
                                     {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
                                 <BoxHeader
@@ -914,6 +922,77 @@ const NewServiceComponent = (props) => {
                                                 </Box>
                                             </Grid>
                                         </Grid>
+                                        <Grid container spacing={2}>
+                                            {
+                                                (sla_normal && performance_standard > 0) ? (
+                                                    <Grid item xs={12} md={4}>
+                                                        <TextFieldDefault
+                                                            title={'Định mức thời hạn'}
+                                                            control={control}
+                                                            name="sla_normal"
+                                                            disabled
+                                                            titleWrapperStyle={{
+                                                                marginBottom: 9
+                                                            }}
+                                                        />
+                                                    </Grid>
+                                                ) : null
+                                            }
+                                            {
+                                                (sla_normal && performance_standard > 0) ? (
+                                                    <Grid item xs={12} md={4}>
+                                                        <TextFieldDefault
+                                                            title={'Đơn vị tính'}
+                                                            control={control}
+                                                            name="counter_unit"
+                                                            disabled
+                                                            titleWrapperStyle={{
+                                                                marginBottom: 9
+                                                            }}
+                                                            textDefault={counter_unit?.name}
+                                                        />
+                                                    </Grid>
+                                                ) : null
+                                            }
+                                            {
+                                                (sla_normal && performance_standard > 0) ? (
+                                                    <Grid item xs={12} md={4}>
+                                                        <NumericInputField
+                                                            title='Số lượng'
+                                                            control={control}
+                                                            require
+                                                            type='number'
+                                                            placeholder='Nhập số lượng'
+                                                            // handleOnChange={budGetAdvance}
+                                                            name={`number_of_artifacts`}
+                                                            isInteger
+                                                            decimalPlaces={0}
+                                                            styleInput={{
+                                                                marginTop: 10,
+                                                                minHeight: 40,
+                                                            }}
+                                                            styleTitle={{
+                                                                fontWeight: 600,
+                                                            }}
+                                                            defaultValue={1}
+                                                            error={_.get(errors, 'number_of_artifacts', '')}
+                                                        />
+                                                    </Grid>
+                                                ) : null
+                                            }
+                                            {
+                                                (sla_normal && performance_standard > 0) ? (
+                                                    <Grid item xs={12} md={4}>
+                                                        <TextFieldDefault
+                                                            title={'Định mức hiệu suất'}
+                                                            control={control}
+                                                            name="performance_standard"
+                                                            disabled
+                                                        />
+                                                    </Grid>
+                                                ) : null
+                                            }
+                                        </Grid>
                                     </Box>
 
                                     {/* Field array attributes */}
@@ -1035,14 +1114,14 @@ const NewServiceComponent = (props) => {
                                                     String(item?.value) === String(activeImpact);
                                                 const styleActive = active
                                                     ? {
-                                                          background: '#ffffff',
-                                                          color: '#005FAF',
-                                                          border: '1px solid #005FAF',
-                                                      }
+                                                        background: '#ffffff',
+                                                        color: '#005FAF',
+                                                        border: '1px solid #005FAF',
+                                                    }
                                                     : {
-                                                          background: '#ffffff',
-                                                          border: '1px solid #E3E3E3',
-                                                      };
+                                                        background: '#ffffff',
+                                                        border: '1px solid #E3E3E3',
+                                                    };
                                                 return (
                                                     <Button
                                                         key={`impact-${index}`}
