@@ -1605,7 +1605,7 @@ const NewWorkComponent = (props) => {
                                         textDefault={getValues().password_document}
                                         error={errors}
                                         title={t('mat_khau_mo_tai_lieu')}
-                                        isRequire={false}
+                                        isRequire
                                         isShowMaxLength={false}
                                         name='password_document'
                                         placeholder={t('nhap_mat_khau_mo_tai_lieu')}
