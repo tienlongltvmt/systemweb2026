@@ -42,6 +42,7 @@ export default function MainCreate(props) {
         dataTargetSubmenu,
         filterVersionsRef,
         selectedTargetYearId,
+        idFromUrl,
     } = props;
 
     const {
@@ -90,7 +91,7 @@ export default function MainCreate(props) {
                 filter_conditions: {
                     type_id: selectedTarget?.id,
                     keyword: targetYearly,
-                    objective_id: recordId,
+                    objective_id: recordId || idFromUrl,
                 },
             },
         };
@@ -112,7 +113,7 @@ export default function MainCreate(props) {
                 filter_conditions: {
                     type_id: subItemId,
                     keyword: searchValue,
-                    objective_id: recordId,
+                    objective_id: recordId || idFromUrl,
                 },
             },
         };

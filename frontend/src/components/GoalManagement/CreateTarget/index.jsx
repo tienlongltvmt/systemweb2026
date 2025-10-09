@@ -231,6 +231,7 @@ export default function CreateTarget() {
                 setComponentTypeNew={setComponentTypeNew}
                 dataTargetSubmenu={dataTargetSubmenu}
                 filterVersionsRef={filterVersionsRef}
+                idFromUrl={id}
             />
 
             {/* Popup thêm mới mục tiêu tháng */}
@@ -295,7 +296,7 @@ export default function CreateTarget() {
                                             placeholder={'Nhập mục tiêu'}
                                             isNoLabel
                                             showSearchIcon={false}
-                                            style={{ height: 40 }}
+                                            style={{ height: f40 }}
                                         />
                                     </Box>
                                 </Box> */}
