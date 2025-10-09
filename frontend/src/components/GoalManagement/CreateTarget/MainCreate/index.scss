@@ -20,6 +20,14 @@
         font-weight: 600;
         color: #151515;
     }
+    &.active {
+        background-color: #f2f6fa;
+        color: #005faf;
+
+        .category-title {
+            color: #1976d2;
+        }
+    }
 }
 
 .category-number {
