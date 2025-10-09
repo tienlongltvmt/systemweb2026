@@ -12,8 +12,7 @@ import clx from 'clsx';
 const StaffForm = (props) => {
     const classes = useStyles();
 
-    const { avatar, name, user_department, positionName, id, handleChooseUser, selectUser, active } = props;
-
+    const { avatar, name, user_department, position, id, handleChooseUser, selectUser, active } = props;
 
     return (
         <Box className={clx(classes.staffInfo, {
@@ -24,7 +23,15 @@ const StaffForm = (props) => {
                 <div className={classes.formInfoStaff}>
                     <Box className={active ? classes.txtNameStaff : classes.disabledText}>{name}</Box>
                     <Box className={classes.txtDepartmentName} >
-                        {`${user_department?.name}` + `${_.isEmpty(positionName) ? '' : ` - ${positionName}`}`}
+                        {`${user_department?.name}`}
+                        {
+                            position?.name ?
+                                <span
+                                    style={{ paddingLeft: 8, marginLeft: 8, borderLeft: '1px solid #E3E3E3' }}>
+                                    {position?.name}
+                                </span>
+                                : null
+                        }
                     </Box>
                 </div>
             </Box>
