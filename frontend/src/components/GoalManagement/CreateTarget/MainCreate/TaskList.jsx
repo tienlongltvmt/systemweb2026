@@ -96,6 +96,7 @@ const TaskList = ({
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
+        setActiveParentItem(null); 
         setActiveSubItem(subItemId);
         onSubItemClick?.(subItemId, subItemData);
     };
