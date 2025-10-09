@@ -5,6 +5,8 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from 'react-router';
 
 export default function Footer(props) {
 
@@ -16,7 +18,7 @@ export default function Footer(props) {
     });
 
     const { handleSave } = props;
-
+    const history = useHistory();
     const [isChecked, setIsChecked] = useState(true);
 
     return (
@@ -60,6 +62,7 @@ export default function Footer(props) {
                         minWidth: 'unset',
                         textTransform: 'capitalize',
                     }}
+                    onClick={() => history.push(PATH_ROUTE.mapping)}
                 >
                     Huỷ
                 </Button>
