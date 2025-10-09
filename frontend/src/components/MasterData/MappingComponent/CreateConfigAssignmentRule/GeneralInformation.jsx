@@ -497,7 +497,11 @@ function GeneralInformation(props, ref) {
                                             else newList[idx] = newEntry;
                                             setListPropertys(newList);
                                         }}
-                                        dataOption={propertyNameOptions}
+                                        dataOption={propertyNameOptions.filter(
+                                            (opt) =>
+                                                // chỉ hiển thị các option chưa chọn ở dòng khác hoặc là chính option đang chọn
+                                                !listPropertys.some((p) => p.rowId !== rowId && p.propertyName?.id === opt.id),
+                                        )}
                                     />
                                 </Grid>
 
