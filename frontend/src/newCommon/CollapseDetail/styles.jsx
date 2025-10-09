@@ -31,7 +31,7 @@ export default makeStyles((theme) => ({
     },
     '& .MuiAccordionSummary-content .MuiTypography-root': {
       fontSize: '16px',
-      fontWeight: '600',
+      fontWeight: '400',
       color: colors.systemBlack,
       lineHeight: '150%',
     },
