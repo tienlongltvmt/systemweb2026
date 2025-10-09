@@ -152,7 +152,8 @@
                                 }
 
                                 .dot {
-                                    display: inline-block;
+                                    display: inline-flex;
+                                    flex-shrink: 0;
                                     width: 4px;
                                     height: 4px;
                                     background: #677383;

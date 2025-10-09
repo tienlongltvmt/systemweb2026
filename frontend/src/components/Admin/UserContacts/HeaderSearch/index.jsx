@@ -40,6 +40,7 @@ const HeaderSearch = (props) => {
     //  useState
     const [isSearching, setIsSearching] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
+    const [focusedFields, setFocusedFields] = useState(new Set());
     // useSelector data
     const dataCommon = useSelector((state) => state.common.dataCommon);
     const statusCommon = useSelector((state) => state.common.status);
@@ -125,6 +126,14 @@ const HeaderSearch = (props) => {
     };
     //  sử dụng để click vào filed select and call api nếu key có tồn tại
     const handleFocus = (name) => {
+        // Prevent API call if this field has already been focused
+        if (focusedFields.has(name)) {
+            return;
+        }
+        
+        // Mark field as focused
+        setFocusedFields(prev => new Set([...prev, name]));
+        
         setIsLoading(true);
         const { actionCommonRequest, actionResetDataCommon } = commonActions;
         const key = getKeyByFiledNameContact(name);
@@ -166,7 +175,10 @@ const HeaderSearch = (props) => {
     //  sử dụng search filed
     const handleSearch = (data) => {
         const { inputValue, fieldName } = data;
-        if (!_.isEmpty(String(inputValue))) {
+        const trimmedValue = String(inputValue).trim();
+        
+        // Only search if input has at least 4 characters
+        if (!_.isEmpty(trimmedValue) && trimmedValue.length >= 4) {
             setIsSearching(true);
             let keySearch = '';
             if (fieldName.split('.')?.length > 2) {
@@ -175,11 +187,11 @@ const HeaderSearch = (props) => {
                 keySearch = getKeyByFiledNameContact(fieldName);
             }
             setParamsSearch({
-                key_word: String(inputValue).trim(),
+                key_word: trimmedValue,
                 key: keySearch,
             });
-        }
-        if (_.isEmpty(String(inputValue))) {
+        } else if (_.isEmpty(trimmedValue)) {
+            // Reset search when input is empty
             setIsSearching(false);
             setParamsSearch({
                 key_word: '',
@@ -187,6 +199,7 @@ const HeaderSearch = (props) => {
             });
             dispatch(commonActions.actionRestDataSearch());
         }
+        // If input has 1-3 characters, do nothing (don't search)
     };
     // loading list select option
     useEffect(() => {
@@ -202,7 +215,7 @@ const HeaderSearch = (props) => {
     });
     // effect check search bởi keyword và filed name
     useEffect(() => {
-        if (!_.isEmpty(paramsSearch.key_word) && !_.isEmpty(paramsSearch.key)) {
+        if (!_.isEmpty(paramsSearch.key_word) && !_.isEmpty(paramsSearch.key) && paramsSearch.key_word.length >= 4) {
             const timeOutId = setTimeout(() => {
                 const { actionCommonSearchRequest } = commonActions;
                 const payloadSearch = {
@@ -317,7 +330,11 @@ const HeaderSearch = (props) => {
             </Box>
 
             {showFilter && (
-                <Box className={classes.overlayWrap}>
+                <Box 
+                    className={classes.overlayWrap}
+                    onClick={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                >
                     <Grid container spacing={2} className={classes.searchBox}>
                         {!_.isEmpty(fieldsList) &&
                             fieldsList
@@ -366,7 +383,11 @@ const HeaderSearch = (props) => {
                                             id={item.label}
                                             error={_.get(errors, item.name, '')}
                                             name={item.name}
-                                            handleFocus={() => handleFocus(item.name)}
+                                            handleFocus={(e) => {
+                                                e?.preventDefault?.();
+                                                e?.stopPropagation?.();
+                                                handleFocus(item.name);
+                                            }}
                                             onChangeSearch={handleSearch}
                                             dataOption={isLoading || isSearching ? [] : dataOption}
                                             isLoading={isLoading}
