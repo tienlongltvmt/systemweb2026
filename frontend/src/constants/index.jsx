@@ -477,9 +477,8 @@ export const ADMIN_ROUTES = [
     {
         id: 25,
         pathRoute: PATH_ROUTE.mapping,
-        name: 'Quy tắc giao việc và SLA',
+        name: 'Định mức - Quy tắc giao việc',
         exact: true,
-        // component: MappingComponent,
         component: MappingComponent,
         module: 'admin',
     },

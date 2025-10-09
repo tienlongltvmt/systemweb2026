@@ -21,7 +21,9 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
                                                 control,
                                                 defaultValue = '',
                                                 require,
-                                                requireSignal, }) {
+                                                requireSignal,
+                                                classesOverride = {},
+                                            }) {
     const {
         field: { value, onChange, ref },
     } = useController({
@@ -129,7 +131,7 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
                         size="small"
                         placeholder="Chọn bộ phận"
                         inputRef={ref}
-                        className={classes.selectedDepartment}
+                        className={`${classes.selectedDepartment} ${classesOverride.selectedDepartment || ''}`}
                         InputProps={{
                             readOnly: true,
                             endAdornment: (
