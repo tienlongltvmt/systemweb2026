@@ -908,6 +908,7 @@ function NewCreateProFile(props) {
                                 typePage={typePage}
                                 watch={watch}
                                 hiddenDeadLineApproved={true}
+                                hiddenVeryImportantImpact
                             />
                         </Box>
                     </Box>

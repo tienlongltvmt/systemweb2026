@@ -26,7 +26,7 @@ const AddTagDialog = (props) => {
     const [userList, setUserList] = useState([]);
     const [listUserDefault, setListDefaultUser] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
     const [totalRecord, setTotalRecord] = useState();
     const [page, setPage] = useState(1);
     const [error, setError] = useState();
@@ -168,6 +168,7 @@ const AddTagDialog = (props) => {
     }, [page]);
 
     const handleCallDataDefault = (page) => {
+        setIsLoading(true);
         const payload = {
             data: {
                 login: userInfoAruze.login,
@@ -254,8 +255,19 @@ const AddTagDialog = (props) => {
                     </Typography>
                 </Box>
                 {dataSearch && dataSearch?.data?.params?.keyword !== '' && userList?.length <= 0 ? (
-                    <Box className={classes.listStaffSearch}>{t('khong_tim_thay_ket_qua')}</Box>
+                    isSearching ? (
+                        <Box className={classes.listStaffSearch} style={{ textAlign: 'center' }}>
+                            <CircularProgress size={30} />
+                        </Box>
+                    ) : (
+                        <Box className={classes.listStaffSearch}>{t('khong_tim_thay_ket_qua')}</Box>
+                    )
                 ) : (
+                    !dataSearch && isLoading && (listUserDefault?.length <= 0 && userList?.length <= 0) ? (
+                        <Box className={classes.listStaffSearch} style={{ textAlign: 'center' }}>
+                            <CircularProgress size={30} />
+                        </Box>
+                    ) : (
                     <Box className={classes.listStaff} onScroll={handleScroll} ref={boxRef}>
                         {error && (
                             <Box style={{ textAlign: 'center' }}>
@@ -284,6 +296,7 @@ const AddTagDialog = (props) => {
                             </div>
                         )}
                     </Box>
+                    )
                 )}
             </div>
         </DialogActionComponent>

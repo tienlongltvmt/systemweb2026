@@ -61,6 +61,7 @@ const Submit = (props) => {
         setCategoryId,
         checkTypeNotWF,
         hiddenDeadLineApproved = false,
+        hiddenVeryImportantImpact
     } = props;
 
     const { t } = useTranslation();
@@ -102,6 +103,7 @@ const Submit = (props) => {
 
     const defaultUrgency = ['1', '2'];
     const defaultImpact = ['1', '2', '3'];
+    const defaultImpactHiddenVeryImportant = ['1', '2'];
 
     //x
 
@@ -138,7 +140,11 @@ const Submit = (props) => {
     // list quan trọng
     const listImpactConfig = useSelector((state) => state.config.dataImpactConfig);
     const listImpactCovert = convertProperty(
-        listImpactConfig?.length > 0 ? listImpactConfig : defaultImpact,
+        hiddenVeryImportantImpact
+            ? defaultImpactHiddenVeryImportant
+            : listImpactConfig?.length > 0
+                ? listImpactConfig
+                : defaultImpact,
         'impact'
     );
     const isReadOnly = id ? true : false;
@@ -237,10 +243,16 @@ const Submit = (props) => {
         });
     };
 
+    useEffect(() => {
+        setActiveImpact(dataCreateProfile?.default_impact);
+        hiddenVeryImportantImpact && setValue('default_impact', dataCreateProfile?.default_impact);
+    }, [dataCreateProfile]);
+
     const handleImpact = (index, item) => {
         if (isNotReadyEdit) return;
         setActiveImpact(item?.value);
         handleChangeFilterProfile('default_impact', item);
+        hiddenVeryImportantImpact && setValue('default_impact', item.value);
 
         setValue('isShowPasswordDocument', false);
         setValue('password_document', '');

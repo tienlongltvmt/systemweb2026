@@ -110,5 +110,8 @@ export default makeStyles((theme) => ({
     activeBoxStyle: {
       border: `1px solid ${colors.brandSecondC1000}`,
       borderRadius: 16
+    },
+    cssContentDialog: {
+      maxHeight: 480,
     }
 }));

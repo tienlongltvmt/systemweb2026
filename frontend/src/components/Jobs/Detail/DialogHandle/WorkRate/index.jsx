@@ -38,7 +38,7 @@ const MenuProps = {
 
 function WorkRateHelper(props) {
   const classes = useStyles();
-  const { onClickLeft, filterWork, onCloseDialog, openDialog, request_id, typeDialog, setReload,setTypeDialog } = props;
+  const { onClickLeft, filterWork, onCloseDialog, openDialog, request_id, typeDialog, setReload, setTypeDialog } = props;
   // const dataDetailRate?.DATA = useSelector((state=>state.work.detailEvalution))
   const [department, setDepartment] = React.useState([]);
   const dataDetailRate = useSelector((state => state.common.dataDetail));
@@ -447,9 +447,17 @@ function WorkRateHelper(props) {
 
                   {typeDialog == 'department_reviews' ?
                     (<Typography style={{ fontWeight: 'bold', color: '#292D32' }}>
-                      Đánh giá cho phòng ban</Typography>) :
+                      Đánh giá cho phòng ban
+                      <span style={{
+                        color: '#F64E60',
+                        fontSize: 14
+                      }}>*</span>
+                    </Typography>) :
                     (<Typography style={{ fontWeight: '500', color: colors.systemBlack, fontSize: 18 }}>
-                      Người thực hiện
+                      Người thực hiện <span style={{
+                        color: '#F64E60',
+                        fontSize: 14
+                      }}>*</span>
                     </Typography>)}
                   <div>
                     {typeDialog == 'department_reviews' ? (
@@ -478,12 +486,12 @@ function WorkRateHelper(props) {
                             displayEmpty
                             renderValue={(selected) => {
                               if (!selected?.length > 0) {
-                                return <em style={{ color: '#7C8694', fontStyle: 'normal' }}>Chọn phòng ban</em>; 
+                                return <em style={{ color: '#7C8694', fontStyle: 'normal' }}>Chọn phòng ban</em>;
                               }
                               return selected;
                             }}
                           >
-                            
+
                             {Array.isArray(convertDepartmentList) &&
                               convertDepartmentList?.length > 0 &&
                               convertDepartmentList.map((item) => {
@@ -499,33 +507,33 @@ function WorkRateHelper(props) {
                                 );
                               })}
                           </Select>
-                           {!!errors.request_deparment && (
-                             <FormHelperText style={{color: '#EE0000', fontSize: 12, marginTop: 0}}>{errors.request_deparment?.message}</FormHelperText>
-                           )}
+                          {!!errors.request_deparment && (
+                            <FormHelperText style={{ color: '#EE0000', fontSize: 12, marginTop: 0 }}>{errors.request_deparment?.message}</FormHelperText>
+                          )}
                         </FormControl>
 
-                         {department?.length > 0 && (
-                            <IconButton
-                              size="small"
-                              onClick={() => {
-                                setDepartment([]);
-                                setValue('request_deparment', []);
-                              }}
-                              style={{
-                                position: 'absolute',
-                                right: 10,
-                                top: '50%',
-                                transform: 'translateY(-50%)',
-                                zIndex: 1,
-                                padding: 40,
-                                width: 24,
-                                height: 24,
-                                color: '#888',
-                              }}
-                            >
-                              <ClearIcon fontSize="small" />
-                            </IconButton>
-                          )}
+                        {department?.length > 0 && (
+                          <IconButton
+                            size="small"
+                            onClick={() => {
+                              setDepartment([]);
+                              setValue('request_deparment', []);
+                            }}
+                            style={{
+                              position: 'absolute',
+                              right: 10,
+                              top: '50%',
+                              transform: 'translateY(-50%)',
+                              zIndex: 1,
+                              padding: 40,
+                              width: 24,
+                              height: 24,
+                              color: '#888',
+                            }}
+                          >
+                            <ClearIcon fontSize="small" />
+                          </IconButton>
+                        )}
                       </Box>
                     ) :
                       <div className={classes.boxProfile}>
@@ -559,6 +567,7 @@ function WorkRateHelper(props) {
                   row
                   text="Tiến độ công việc"
                   process
+                  require
                 // error={_.get(errors, 'progress_rate', '')}
                 />
               </Box>
@@ -575,6 +584,7 @@ function WorkRateHelper(props) {
                   text="Thái độ nhân sự"
                   attribute
                   error={_.get(errors, 'personal_attitude', '')}
+                  require
                 />
                 <TextFieldDefault
                   placeholder='Nhập nội dung đánh giá'
@@ -619,6 +629,7 @@ function WorkRateHelper(props) {
                       control={control}
                       text="Chất lượng công việc"
                       error={_.get(errors, 'quality_of_work', '')}
+                      require
                     />
                   </Box>
                   <TextFieldDefault

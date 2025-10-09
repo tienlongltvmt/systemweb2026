@@ -775,7 +775,13 @@ function Detail(props) {
     }
 
     return (
-        <PageComponent showAll onClickSave={onClickSave} handleSubmit={handleSubmit}>
+        <PageComponent
+        showAll
+        onClickSave={onClickSave}
+        handleSubmit={handleSubmit}
+        showFotter={false}
+        paddingX={'0 60px 100px 60px'}
+        >
             <LoadingHelper
                 openDialog={isLoadingGetData || workStatus?.isLoading}
                 onCloseDialog={() => setIsLoadingGetData(false)}
@@ -851,11 +857,15 @@ function Detail(props) {
                                                 />
                                             )}
                                         </CollapseTaskComponent>
-                                        <div className={classes.otherInfoContainer}>
-                                            <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
-                                                <OtherInfo dataSource={dataSource} />
-                                            </CollapseTaskComponent>
-                                        </div>
+                                        {
+                                          dataSource?.type?.code == 'cms' ?
+                                            <div className={classes.otherInfoContainer}>
+                                                <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
+                                                    <OtherInfo dataSource={dataSource} />
+                                                </CollapseTaskComponent>
+                                            </div>
+                                          : null
+                                        }
                                     </Box>
                                     <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3}>
                                         {loadingTab && (

@@ -194,6 +194,7 @@ const InviteRatingDialogComponent = (props) => {
                 onClick: closeDialog,
                 width: '180px',
             }}
+            appendDialogContentStyle={classes.cssContentDialog}
         >
             <div className={classes.rootInvite}>
 
