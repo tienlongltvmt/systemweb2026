@@ -102,10 +102,15 @@ class KPIMasterDataCreateRequestRule(models.Model):
             return ''
 
     def _prepare_base_request_vals(self):
+        assign_user_id = False
+        default_assign_config = self.env['request.request'].default_assign_user(self.type_id.id, self.category_id.id, self.assign_department_id.id, [])
+        if default_assign_config and isinstance(default_assign_config, dict) and 'user_id' in default_assign_config and isinstance(default_assign_config.get('user_id'), dict):
+            assign_user_id = default_assign_config.get('user_id', {}).get('id', False)
         return {
             "category_id": self.category_id.id,
             "service_id": self.service_id.id,
             "type_id": self.type_id.id,
+            "user_id": assign_user_id,
             "document_type_id": self.document_type_id.id if self.document_type_id else False,
             "date_created": fields.Datetime.now(),
             "type": self.request_type,
