@@ -485,7 +485,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 1014,
-        pathRoute: PATH_ROUTE.createMapping,
+        pathRoute: `${PATH_ROUTE.createMapping}/:id?`,
         name: 'Khai báo Định mức - Quy tắc giao việc',
         exact: true,
         component: CreateConfigAssignmentRule,
