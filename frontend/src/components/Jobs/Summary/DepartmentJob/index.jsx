@@ -165,13 +165,13 @@ const DepartmentJob = (props) => {
         dashboard?.request_by_user_data?.forEach((element) => {
             const name = element.name;
             const data = element.data;
-            tmp.push({ xField: name, type: t('can_tiep_nhan'), value: data.started_count });
-            tmp.push({ xField: name, type: t('dang_thuc_hien'), value: data.doing_count });
-            tmp.push({ xField: name, type: t('thuc_hien_lai'), value: data.refuse_done_count });
-            tmp.push({ xField: name, type: t('cho_xac_nhan'), value: data.waiting_done_count });
-            tmp.push({ xField: name, type: t('hoan_thanh'), value: data.closed_count });
-            tmp.push({ xField: name, type: t('huy'), value: data.flag_cancel_count });
             tmp.push({ xField: name, type: t('tu_choi'), value: data.flag_reject_count });
+            tmp.push({ xField: name, type: t('huy'), value: data.flag_cancel_count });
+            tmp.push({ xField: name, type: t('hoan_thanh'), value: data.closed_count });
+            tmp.push({ xField: name, type: t('thuc_hien_lai'), value: data.refuse_done_count });
+            tmp.push({ xField: name, type: t('dang_thuc_hien'), value: data.doing_count });
+            tmp.push({ xField: name, type: t('can_tiep_nhan'), value: data.started_count });
+            tmp.push({ xField: name, type: t('cho_xac_nhan'), value: data.waiting_done_count });
         });
         return tmp;
     }, [dashboard, t]);

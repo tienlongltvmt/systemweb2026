@@ -62,25 +62,25 @@ const optionsColums = [
     {
         id: 1,
         value: 1,
-        label: 'Ngày',
+        label: 'Theo ngày',
         key: 'days',
     },
     {
         id: 2,
         value: 2,
-        label: 'Tháng',
+        label: 'Theo tháng',
         key: 'months',
     },
     {
         id: 3,
         value: 3,
-        label: 'Quý',
+        label: 'Theo quý',
         key: 'quarters',
     },
     {
         id: 4,
         value: 4,
-        label: 'Năm',
+        label: 'Theo năm',
         key: 'years',
     },
 ];
@@ -145,8 +145,8 @@ const MyJob = (props) => {
         deadline_date:
             Array.isArray(deadline) && deadline.length > 0
             ? deadline
-                .filter((d) => d && typeof d.format === "function")
-                .map((d) => d.format("YYYY-MM-DD"))
+                .filter((d) => d && typeof d.format === 'function')
+                .map((d) => d.format('YYYY-MM-DD'))
             : undefined,
         period: optionColumn?.key,
         type: groupWork ? groupWork.key : undefined,
@@ -192,13 +192,13 @@ const MyJob = (props) => {
     const dataColums = useMemo(() => {
         const temp = [];
         for (const [key, value] of Object.entries(dataByPeriod)) {
-            temp.push({ xField: key, type: 'Chờ xác nhận', value: value.waiting_done_count });
-            temp.push({ xField: key, type: 'Cần tiếp nhận', value: value.started_count });
-            temp.push({ xField: key, type: 'Đang thực hiện', value: value.doing_count });
-            temp.push({ xField: key, type: 'Thực hiện lại', value: value.refuse_done_count });
-            temp.push({ xField: key, type: 'Hoàn thành', value: value.closed_count });
-            temp.push({ xField: key, type: 'Hủy', value: value.flag_cancel_count });
             temp.push({ xField: key, type: 'Từ chối', value: value.flag_reject_count });
+            temp.push({ xField: key, type: 'Hủy', value: value.flag_cancel_count });
+            temp.push({ xField: key, type: 'Hoàn thành', value: value.closed_count });
+            temp.push({ xField: key, type: 'Thực hiện lại', value: value.refuse_done_count });
+            temp.push({ xField: key, type: 'Đang thực hiện', value: value.doing_count });
+            temp.push({ xField: key, type: 'Cần tiếp nhận', value: value.started_count });
+            temp.push({ xField: key, type: 'Chờ xác nhận', value: value.waiting_done_count });
         }
         return temp;
     }, [dataByPeriod]);

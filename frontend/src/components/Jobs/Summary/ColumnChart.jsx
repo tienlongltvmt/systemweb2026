@@ -22,7 +22,7 @@ const ColumnChart = props => {
     });
     const config = {
         data,
-        color: ['#EAEBEE', '#E0E0E0', '#006FEE', '#005FAF', '#00CD66', '#EE0000', '#A60000'],
+        color: ['#A60000', '#EE0000', '#00CD66', '#005FAF', '#006FEE', '#E0E0E0', '#EAEBEE'],
         xField: 'xField',
         yField: 'value',
         seriesField: 'type',
