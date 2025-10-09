@@ -1,26 +1,53 @@
-import CustomizedTable from "@commons/CustomizedTable";
+import CustomizedTable from '@commons/CustomizedTable';
 import React, { useMemo } from 'react';
 import { convertDateStringToLocal } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import icons from "@assets/icon";
+import icons from '@assets/icon';
 import useStyles from './styles';
-import { useHistory, useLocation } from 'react-router';
-import { Checkbox, Typography } from '@material-ui/core';
+import { useHistory } from 'react-router';
+import { Typography } from '@material-ui/core';
 import ActiveBoxComponent from '@commons/ActiveBoxComponent';
+import { Box } from '@material-ui/core';
 
 const TableMapping = props => {
-    const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, filterWork, isLoading} = props;
+    const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, filterWork, isLoading, onHandleDelete} = props;
     const classes = useStyles();
     const history = useHistory();
-    const location = useLocation();
 
     const columns = useMemo(() => {
         return [
             {
+                id: 1,
+                title: '',
+                key: 'action',
+                isClickRow:false,
+                minWidth: 70,
+                render: (row) => {
+                    return (
+                        <Box style={{ display:'flex', justifyContent:'center' }}>
+                            <img
+                                src={icons.editBtn}
+                                style={{ width: 32, height: 32, }}
+                                onClick={() =>
+                                    history.push({
+                                        pathname: `${PATH_ROUTE.createMapping}/${row.id}`,
+                                    })
+                                }
+                            />
+                            {/*<img*/}
+                            {/*    src={icons.deleteBtn}*/}
+                            {/*    style={{ width: 32, height: 32, }}*/}
+                            {/*    onClick={() => onHandleDelete(row)}*/}
+                            {/*/>*/}
+                        </Box>
+                    );
+                },
+            },
+            {
                 id: 2,
                 title: 'Đơn vị',
                 key: 'department',
-                minWidth: 200,
+                minWidth: 178,
                 render: (row) => {
                     return (
                         <>{row?.department?.name || ''}</>
@@ -29,9 +56,9 @@ const TableMapping = props => {
             },
             {
                 id: 3,
-                title: 'Chức năng nhiệm vụ',
+                title: 'CNNV',
                 key: 'work_type',
-                minWidth: 200,
+                minWidth: 184,
                 render: (row) => {
                     return (
                         <>{row?.request_type?.name || ''}</>
@@ -42,7 +69,7 @@ const TableMapping = props => {
                 id: 4,
                 title: 'Loại công việc',
                 key: 'work_type',
-                minWidth: 150,
+                minWidth: 221,
                 render: (row) => {
                     return (
                         <>{row?.request_category?.name || ''}</>
@@ -51,22 +78,68 @@ const TableMapping = props => {
             },
             {
                 id: 5,
-                title: 'Mã giao việc',
-                key: 'work_code',
-                minWidth: 150,
+                title: 'Đơn vị tính',
+                key: 'counter_unit',
+                minWidth: 194,
                 render: (row) => {
                     return (
-                        <>
-                            {row?.assignment_code?.code || ''}
-                        </>
+                        <>{row?.counter_unit?.name || ''}</>
                     );
                 },
             },
             {
-                id: 14,
+                id: 6,
+                title: 'Định mức hiệu suất',
+                key: 'performance_standard',
+                minWidth: 125,
+                render: (row) => {
+                    return (
+                        <>{row?.performance_standard || '0'}</>
+                    );
+                },
+            },
+            {
+                id: 7,
+                title: 'Định mức thời gian thực hiện',
+                key: 'sla_normal',
+                minWidth: 160,
+                render: (row) => {
+                    return (
+                        <>{row?.sla_normal || '0'}</>
+                    );
+                },
+            },
+            {
+                id: 8,
+                title: 'Trạng thái',
+                key: 'state',
+                minWidth: 217,
+                render: (row) => {
+                    return (
+                        <ActiveBoxComponent
+                            active={row?.active}
+                        />
+                    );
+                },
+            },
+            {
+                id: 9,
+                title: 'Mã giao việc',
+                key: 'work_code',
+                minWidth: 217,
+                render: (row) => {
+                    return (
+                        <Box style={{ color: '#005FAF' }}>
+                            {row?.assignment_code?.code || ''}
+                        </Box>
+                    );
+                },
+            },
+            {
+                id: 10,
                 title: 'Người thực hiện',
                 key: 'user',
-                minWidth: 200,
+                minWidth: 217,
                 render: (row) => {
                     return (
                         <>
@@ -76,8 +149,8 @@ const TableMapping = props => {
                 },
             },
             {
-                id: 6,
-                title: 'Tên thuộc tính',
+                id: 11,
+                title: 'Thuộc tính',
                 key: 'attributes',
                 minWidth: 250,
                 render: (row) => {
@@ -107,12 +180,7 @@ const TableMapping = props => {
                                         }}
                                     >
                                         <Typography style={{ whiteSpace: 'nowrap' }}>
-                                        {attribute?.attr_name ? `${attribute?.attr_name}: ` : ''}
-                                        </Typography>
-                                        <Typography noWrap className={classes.heading}>
-                                        {attribute?.attr_value_name
-                                            ? attribute?.attr_value_name
-                                            : ''}
+                                        {attribute?.attr_name ? `${attribute?.attr_name}` : ''}
                                         </Typography>
                                     </p>
                                     </div>
@@ -123,9 +191,9 @@ const TableMapping = props => {
                 },
             },
             {
-                id: 7,
-                title: 'Mã thuộc tính',
-                key: 'attribute_ids',
+                id: 12,
+                title: 'Giá trị thuộc tính',
+                key: 'attributes_value',
                 minWidth: 250,
                 render: (row) => {
                     return (
@@ -133,148 +201,79 @@ const TableMapping = props => {
                             {Array.isArray(row?.attributes) &&
                                 row?.attributes?.length > 0 &&
                                 row?.attributes.map((attribute) => {
-                                return (
-                                    <div
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        width: '100%',
-                                    }}
-                                    >
-                                    <p
-                                        style={{
-                                        fontSize: 14,
-                                        fontFamily: 'Noto Sans,sans-serif',
-                                        lineHeight: '20px',
-                                        margin: 0,
-                                        display: 'inline-flex',
-                                        maxWidth: '250px',
-                                        whiteSpace: 'nowrap',
-                                        marginBottom: 12,
-                                        }}
-                                    >
-                                        <Typography style={{ whiteSpace: 'nowrap' }}>
-                                        {attribute?.attr_name ? `${attribute?.attr_name}: ` : ''}&nbsp;
-                                        </Typography>
-                                        <Typography noWrap className={classes.heading}>
-                                        {attribute?.attr_value_code
-                                            ? attribute?.attr_value_code
-                                            : ''}
-                                        </Typography>
-                                    </p>
-                                    </div>
-                                );
-                            })}
+                                    return (
+                                        <div
+                                            style={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                width: '100%',
+                                            }}
+                                        >
+                                            <p
+                                                style={{
+                                                    fontSize: 14,
+                                                    fontFamily: 'Noto Sans,sans-serif',
+                                                    lineHeight: '20px',
+                                                    margin: 0,
+                                                    display: 'inline-flex',
+                                                    maxWidth: '250px',
+                                                    whiteSpace: 'nowrap',
+                                                    marginBottom: 12,
+                                                }}
+                                            >
+                                                <Typography style={{ whiteSpace: 'nowrap' }}>
+                                                    {attribute?.attr_value_name
+                                                        ? attribute?.attr_value_name
+                                                        : ''}
+                                                </Typography>
+                                            </p>
+                                        </div>
+                                    );
+                                })}
                         </>
                     );
                 },
             },
             {
-                id: 8,
-                title: 'Admin',
-                key: 'admin',
-                minWidth: 150,
-                render: (row) => {
-                    return (
-                        <>
-                           <Checkbox
-                                color="primary"
-                                checked={row?.admin}
-                                inputProps={{
-                                    'aria-label': 'select all desserts',
-                                }}
-                                sx={{
-                                    '& .MuiSvgIcon-root': { fontSize: 24 },
-                                    color: '#B3B3B3',
-                                    '&.Mui-checked': {
-                                    color: '#4F4F4F',
-                                    },
-                                    '& .MuiCheckbox-indeterminate': {
-                                    color: '#4F4F4F !important',
-                                    background: '#4F4F4F !important',
-                                    },
-                                }}
-                            />
-                        </>
-                    );
-                },
-            },
-            {
-                id: 9,
+                id: 13,
                 title: 'Ngày hiệu lực',
-                key: 'project_id',
+                key: 'active_from',
                 minWidth: 230,
                 render: (row) => {
-                    const newTimeSplitFrom = row?.active_from ? row?.active_from.split("-") : '';
-                    const newTimeSplitTo = row?.active_to ? row?.active_to.split("-") : '';
-                
-                    const dateActiveForm = Array.isArray(newTimeSplitFrom) && newTimeSplitFrom?.length > 0 ?  `${newTimeSplitFrom[2]}/${newTimeSplitFrom[1]}/${newTimeSplitFrom[0]}`:''
-                    const dateActiveTo = Array.isArray(newTimeSplitTo) && newTimeSplitTo?.length > 0 ?  `${newTimeSplitTo[2]}/${newTimeSplitTo[1]}/${newTimeSplitTo[0]}`:''
+                    const newTimeSplitFrom = row?.active_from ? row?.active_from.split('-') : '';
+                    const newTimeSplitTo = row?.active_to ? row?.active_to.split('-') : '';
+
+                    const dateActiveForm = Array.isArray(newTimeSplitFrom) && newTimeSplitFrom?.length > 0 ?  `${newTimeSplitFrom[2]}/${newTimeSplitFrom[1]}/${newTimeSplitFrom[0]}`:'';
+                    const dateActiveTo = Array.isArray(newTimeSplitTo) && newTimeSplitTo?.length > 0 ?  `${newTimeSplitTo[2]}/${newTimeSplitTo[1]}/${newTimeSplitTo[0]}`:'';
                     return <>{row?.active_from && row?.active_to
                         ? `${dateActiveForm} ~ ${dateActiveTo}`
                         : dateActiveForm
-                        ? dateActiveForm
-                        : dateActiveTo
-                        ? dateActiveTo
-                        : ''}</>;
+                            ? dateActiveForm
+                            : dateActiveTo
+                                ? dateActiveTo
+                                : ''}</>;
                 },
             },
             {
-                id: 10,
-                title: 'Trạng thái',
-                key: 'state',
-                minWidth: 150,
-                render: (row) => {
-                    return (
-                                <ActiveBoxComponent 
-                                    active={row?.active} 
-                                />
-                            );
-                },
-            },
-            {
-                id: 11,
+                id: 14,
                 title: 'Người tạo',
                 key: 'create_uid',
-                minWidth: 170,
+                minWidth: 217,
                 render: (row) => {
                     return <>{row?.create_uid?.name || false}</>;
                 },
             },
             {
-                id: 12,
+                id: 15,
                 title: 'Ngày tạo',
                 key: 'create_date',
-                minWidth: 150,
+                minWidth: 217,
                 render: (row) => {
                     return <>{row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}</>;
                 },
             },
-            {
-                id: 13,
-                title: 'Hành động',
-                key: 'action',
-                sticky: true,
-                minWidth: 70,
-                render: (row) => {
-                    return (
-                        <>
-                                <img
-                                    src={icons.iconEditWorkFlow}
-                                    style={{ marginRight: '8px', cursor: 'pointer' }}
-                                    onClick={() =>
-                                        history.push({
-                                            pathname: `${PATH_ROUTE.mapping}/${row.id}`,
-                                            state: { item:row, filterWork, urlPrev: location.pathname },
-                                        })
-                                    }
-                                />
-                            </>
-                    );
-                },
-            },
         ];
-    }, [dataSource, filterWork])
+    }, [dataSource, filterWork]);
 
     return (
             <CustomizedTable 
@@ -287,9 +286,11 @@ const TableMapping = props => {
                 order={order}
                 orderBy={orderBy} 
                 setOrderBy={setOrderBy}
-                isLoading={isLoading}>  
-            </CustomizedTable>
-    )
-}
+                isLoading={isLoading}
+                checkboxHeaderWidth="56px"
+                checkboxHeaderAlign="center"
+            />
+    );
+};
 
-export default TableMapping
+export default TableMapping;

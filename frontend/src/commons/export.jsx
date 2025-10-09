@@ -36,7 +36,7 @@ export const ExportExcelAction = (
           const link = document.createElement('a');
           link.href = url;
           link.target = "_blank";
-          let nameDownload = nameFileDownload + moment(Date.now()).format('DD/MM/YYYY') + '.xlsx';
+          let nameDownload = nameFileDownload + moment(Date.now()).format('DDMMYYYY') + '.xlsx';
           link.setAttribute('download', nameDownload); //or any other extension
           document.body.appendChild(link);
           link.click();
