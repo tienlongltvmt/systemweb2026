@@ -1521,6 +1521,7 @@ const CreateSubRequestComponent = (props) => {
                                         error={errors}
                                         title={t('mat_khau_mo_tai_lieu')}
                                         isRequire={false}
+                                        maxLength={24}
                                         isShowMaxLength={false}
                                         name='password_document'
                                         placeholder={t('nhap_mat_khau_mo_tai_lieu')}
