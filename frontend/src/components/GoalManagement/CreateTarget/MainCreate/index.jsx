@@ -296,7 +296,7 @@ export default function MainCreate(props) {
                                     setValue={setTargetYearly}
                                     placeholder='Mục tiêu năm'
                                     handleSearch={handleSearchTargetYearly}
-                                    disabled={!selectedTaskItem}
+                                    // disabled={!selectedTaskItem}
                                 />
                             </Box>
 
