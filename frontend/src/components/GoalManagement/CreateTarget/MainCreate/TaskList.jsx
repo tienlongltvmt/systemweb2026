@@ -19,6 +19,7 @@ const TaskList = ({
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
     const detailData = useSelector((state) => state?.targetList?.detailData);
+    const [activeParentItem, setActiveParentItem] = useState(null);
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
@@ -72,6 +73,9 @@ const TaskList = ({
 
 
     const toggleCategory = (categoryId) => {
+        //clear active subitem
+        setActiveSubItem(null);
+
         setExpandedCategories((prev) =>
             prev.includes(categoryId)
                 ? prev.filter((id) => id !== categoryId)
@@ -81,9 +85,12 @@ const TaskList = ({
         if(dataSrc?.length <= 0) return;
         const parentItem = dataSrc.find(item => item.id === categoryId);
         if(parentItem && parentItem?.children?.length <= 0){
-            //clear active subitem
-            setActiveSubItem(null);
+            
+            //set active menu parent
+            setActiveParentItem(categoryId); 
             onSubItemClick?.(categoryId, parentItem);
+        }else {
+            setActiveParentItem(categoryId);
         }
 
     };
@@ -105,7 +112,7 @@ const TaskList = ({
                 dataSrc.map((category) => (
                     <Box key={category.id}>
                         {/* Category Header */}
-                        <Box className='category-item' onClick={() => toggleCategory(category.id)}>
+                        <Box className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} onClick={() => toggleCategory(category.id)}>
                             <Typography className='category-title'>{category.name}</Typography>
                             <Typography
                                 className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''
