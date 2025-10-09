@@ -3,24 +3,18 @@ export const stateOptions =
         {
             id: 1,
             value: 1,
-            label: 'tat_ca',
-            key: 'all'
-        },
-        {
-            id: 2,
-            value: 2,
             label: 'cho_phe_duyet',
             key: 'offer'
         },
         {
-            id: 3,
-            value: 3,
+            id: 2,
+            value: 2,
             label: 'da_phe_duyet',
             key: 'app'
         },
         {
-            id: 4,
-            value: 4,
+            id: 3,
+            value: 3,
             label: 'tu_choi',
             key: 'refuse'
         }

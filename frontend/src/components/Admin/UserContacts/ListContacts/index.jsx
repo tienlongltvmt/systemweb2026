@@ -29,7 +29,7 @@ const ListContacts = (props) => {
                     <Box mb={1} height='calc(100vh - 250px)' display='flex' justifyContent='center' alignItems='center' flexDirection="column"
                         style={{ borderRadius: 10, backgroundColor: '#EAEBEE', boxShadow: '0px -0.7px 0.45px rgba(17, 41, 63, 0.14), 0px 0.8px 2.5px rgba(17, 41, 63, 0.32)', padding: 8}}>
                         <img src={icons.emptyData} alt="" style={{ width: 64, height: 64, marginBottom: 8 }}/>
-                        <Typography style={{ color: '#8694A5', fontSize: 14, fontWeight: 400 }}>Không có dữ liệu</Typography>
+                        <Typography style={{ color: '#8694A5', fontSize: 14, fontWeight: 400 }}>Không tìm kiếm được kết quả phù hợp trong danh bạ</Typography>
                     </Box>
                         
                 }

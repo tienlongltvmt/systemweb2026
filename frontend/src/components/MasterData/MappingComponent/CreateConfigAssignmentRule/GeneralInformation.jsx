@@ -12,6 +12,7 @@ import { getUserInfoAruze } from "@commons/storage";
 import { convertDataList } from "@constants/shared";
 import * as Yup from "yup";
 import { toastSuccess, toastFail } from "@commons/utils";
+import AutoSelect from "./AutoSelect";
 // ======================= VALIDATE =======================
 export const validateGeneralInformation = Yup.object().shape({
     unit: Yup.object().typeError("Vui lòng chọn đơn vị").required("Vui lòng chọn đơn vị"),
@@ -209,6 +210,7 @@ function GeneralInformation(props, ref) {
         }
     }, [unit]);
 
+
     // ------------------ FETCH ATTRIBUTES WHEN SELECT FUNCTION TASK ------------------
     useEffect(() => {
         if (!functionTask?.id) return;
@@ -393,6 +395,7 @@ function GeneralInformation(props, ref) {
                                 value={unit}
                                 setValue={setUnit}
                                 dataOption={unitOrigins}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -416,6 +419,7 @@ function GeneralInformation(props, ref) {
                                 }}
                                 dataOption={functionTaskOrigins}
                                 require
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -431,6 +435,7 @@ function GeneralInformation(props, ref) {
                                 setValue={setWorkType}
                                 dataOption={workTypeOrigins}
                                 require
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -445,6 +450,7 @@ function GeneralInformation(props, ref) {
                                 setValue={setValueCounterUnitIds}
                                 dataOption={valueCounterUnitIdOrigins}
                                 require
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
@@ -459,6 +465,7 @@ function GeneralInformation(props, ref) {
                                 setValue={setCodeTask}
                                 dataOption={codeTaskOptions.length ? codeTaskOptions : codeTaskOrigins}
                                 require
+                                labelMarginBottom={12}
                             />
                         </Grid>
                     </Grid>
@@ -506,25 +513,22 @@ function GeneralInformation(props, ref) {
                                 </Grid>
 
                                 <Grid item xs={12} md={8}>
-                                    <Box style={{ display: "flex", gap: 24, justifyContent: "space-between" }}>
-                                        <SelectFieldSearch
-                                            key={`propertyValue_${rowId}_${current.propertyValue?.[0]?.id || "none"}`}
-                                            name={`propertyValue_${rowId}`}
-                                            control={control}
-                                            isMulti
-                                            placeholder="Chọn giá trị"
-                                            value={current.propertyValue}
-                                            setValue={(val) => {
-                                                const idx = listPropertys.findIndex((p) => p.rowId === rowId);
-                                                if (idx === -1) return;
+                                    <Box style={{ display: "flex", justifyContent: "space-between" }}>
+                                        <AutoSelect
+                                            dataOption={current.propertyValues}
+                                            listSelected={current.propertyValue}
+                                            setListSelected={(data) => {
+                                                const i = listPropertys.findIndex((p) => p.rowId === rowId);
+                                                if (i === -1) return;
                                                 const newList = [...listPropertys];
-                                                newList[idx] = {
-                                                    ...newList[idx],
-                                                    propertyValue: Array.isArray(val) ? val : [],
+                                                newList[i] = {
+                                                    ...newList[i],
+                                                    propertyValue: Array.isArray(data) ? data : [],
                                                 };
                                                 setListPropertys(newList);
                                             }}
-                                            dataOption={current.propertyValues}
+                                            placeholder="Chọn giá trị"
+                                            handleChangeSearch={() => {}}
                                         />
                                         {idx > 0 && (
                                             <Button
@@ -532,6 +536,7 @@ function GeneralInformation(props, ref) {
                                                     setListPropertys((prev) => prev.filter((p) => p.rowId !== rowId));
                                                     setPropertyRows((prev) => prev.filter((id) => id !== rowId));
                                                 }}
+                                                className="btn-del-property"
                                             >
                                                 <svg
                                                     width="24"
