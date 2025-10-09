@@ -3,7 +3,7 @@ import { fade, makeStyles, Theme } from '@material-ui/core/styles';
 export default makeStyles((theme) => ({
     footer: {
         width: '100%',
-        height: 100,
+        height: 60,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',

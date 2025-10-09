@@ -196,7 +196,7 @@ const UploadFileCustom = (props) => {
     }));
 
     const classes = style();
-    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf'];
+    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf', '.ppt', '.doc', '.docx', '.xls'];
     
     
     const handleChangeFile = async (e) => {
