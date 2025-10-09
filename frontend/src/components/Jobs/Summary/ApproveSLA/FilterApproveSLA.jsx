@@ -136,7 +136,7 @@ const FilterApproveSLA = props => {
                                 error=''
                                 control={control}
                                 label={t('nguoi_de_xuat')}
-                                placeholder={t('chon_nguoi_de_xuat')}
+                                placeholder={t('tat_ca')}
                                 value={filters.suggest}
                                 setValue={(val) => updateFilter('suggest', val)}
                                 dataOption={users}
@@ -151,7 +151,7 @@ const FilterApproveSLA = props => {
                                 error=''
                                 control={control}
                                 label={t('trang_thai')}
-                                placeholder={t('chon_trang_thai')}
+                                placeholder={t('tat_ca')}
                                 value={filters.state}
                                 setValue={(val) => updateFilter('state', val)}
                                 dataOption={stateOptions}
@@ -163,20 +163,9 @@ const FilterApproveSLA = props => {
                 </Grid>
 
                 <Grid item xs={12} sm={12} md={12} lg={2} className={classes.buttonFilter}>
-                    <Button size='small'
-                            variant='outline'
-                            width={110}
-                            height={40}
-                            onClick={() => {
-                                resetFilters();
-                                handSearch(defaultCondition, true);
-                            }}
-                    >
-                        <p className={classes.textButton}>Làm mới</p>
-                    </Button>
                     <Button
                         size='small'
-                        width={110}
+                        width={130}
                         height={40}
                         backgroundColor={'#669FCF'}
                         onClick={() => {
@@ -184,7 +173,7 @@ const FilterApproveSLA = props => {
                                 type: filters.workType ? filters.workType.key : undefined,
                                 keyword: filters.contentSearch,
                                 user_ids: filters.suggest ? [filters.suggest.id] : undefined,
-                                state: filters.state ? filters.state?.key : undefined,
+                                state: filters.state ? filters.state?.key : 'all',
                             });
                         }}
                     >

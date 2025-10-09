@@ -390,10 +390,10 @@ const HeaderSearch = (props) => {
                                                 e?.stopPropagation?.();
                                                 handleFocus(item.name);
                                             }}
-                                            onChangeSearch={handleSearch}
-                                            dataOption={isLoading || isSearching ? [] : dataOption}
-                                            isLoading={isLoading}
-                                            isSearching={isSearching}
+                                            // onChangeSearch={handleSearch}
+                                            dataOption={dataOption}
+                                            // isLoading={isLoading}
+                                            // isSearching={isSearching}
                                             isDisable={false}
                                             styles={{
                                                 control: (base, state) => ({

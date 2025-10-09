@@ -144,7 +144,7 @@ const FilterJobCommon = props => {
                         error=''
                         control={control}
                         label={t('nguoi_thuc_hien')}
-                        placeholder={t('chon_nguoi_thuc_hien')}
+                        placeholder={t('tat_ca')}
                         value={filters.implement}
                         setValue={(val) => updateFilter('implement', val)}
                         dataOption={usersData}
@@ -166,21 +166,10 @@ const FilterJobCommon = props => {
                 </Grid>
 
                 <Grid item xs={12} sm={12} md={6} lg={3} className={classes.buttonFilter}>
-                    <Button size='small'
-                            variant='outline'
-                            width={110}
-                            height={40}
-                            onClick={() => {
-                                resetFilters();
-                                handSearch(defaultCondition, true);
-                            }}
-                    >
-                        <p className={classes.textButton}>Làm mới</p>
-                    </Button>
                     <Box>
                         <Button
                             size='small'
-                            width={110}
+                            width={130}
                             height={40}
                             backgroundColor={'#669FCF'}
                             onClick={() => {

@@ -528,6 +528,7 @@ const Submit = (props) => {
                                 handleOnChange={onChangePassword}
                                 textDefault={getValues().password_document}
                                 error={errors}
+                                maxLength={24}
                                 title={t('mat_khau_mo_tai_lieu')}
                                 isRequire={true}
                                 isShowMaxLength={false}
