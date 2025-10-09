@@ -39,7 +39,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontSize: '14px',
+        fontSize: '16px',
         lineHeight: '150%',
         padding: '12px 20px 12px 12px',
         fontWeight: 400,
@@ -54,6 +54,7 @@ export default makeStyles((theme) => ({
         gap: '12px',
         display: 'flex',
         marginTop: '10px',
+        flexWrap: 'wrap',
     },
     '@media (max-width:750px)': {
         group: {

@@ -363,6 +363,7 @@ class RequestRequestV2(models.Model):
             'default_urgency': default_urgency,
             'bas_limit_time': rec.get_bas_limit_time_format(),
             'default_impact': default_impact,
+            'request_default_impact': rec.default_impact,
             'po_code': rec.po_code or '',
         }
         return res

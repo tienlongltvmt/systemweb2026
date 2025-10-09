@@ -22,7 +22,7 @@ export default function Footer(props) {
     return (
         <Box className='create-mapping-footer'>
             <Box className='footer-left'>
-                <Checkbox
+                {/* <Checkbox
                     checked={isChecked}
                     onChange={(e) => setIsChecked(e.target.checked)}
                     showLabel={false}
@@ -46,7 +46,7 @@ export default function Footer(props) {
                         placeholder='Tên biểu mẫu'
                         isNoLabel
                     />
-                )}
+                )} */}
             </Box>
 
             <Box className='footer-right'>

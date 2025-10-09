@@ -7,6 +7,7 @@ import ListTaskComponent from '@helpers/ListTask';
 import PageComponent from '@helpers/PageComponent';
 import icons from '@assets/icon';
 import { SelectFieldDefault, DatePickerHelper, LoadingHelper } from '@helpers/index';
+import { colors } from '@constants/colors';
 import { TextFieldDefault } from '@helpers/index';
 import { Box, Grid, Collapse, Typography, Button } from '@material-ui/core';
 import Checkbox from '@newCommon/Checkbox';
@@ -21,6 +22,7 @@ import {
     listDefaultImpact,
     listDefaultUrgency,
     listDefaultSecurity,
+    listOptionAction,
 } from '@constants/defaultValue';
 import { useHistory, useParams } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -621,7 +623,7 @@ const NewWorkComponent = (props) => {
             setIsSearching(false);
         }
     }, [statusTheme]);
-
+    
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             setActiveImpact(dataClone?.default_impact?.value);
@@ -638,6 +640,13 @@ const NewWorkComponent = (props) => {
                 setValue('isShowReasonUrgency', true);
                 setValue('urgency_reason', dataClone?.urgency_reason);
             }
+            
+            if (dataClone?.is_daily) {
+              setValue('frequency', listOptionAction[0]);
+            } else {
+              const type = listOptionAction.find(item => item.value === dataClone.type);
+              setValue('frequency', type);
+          }
         }
     }, [dataClone]);
 
@@ -953,7 +962,7 @@ const NewWorkComponent = (props) => {
         {
             id: 1,
             value: '1',
-            label: 'Mức độ quan trọng - Thông thường',
+            label: 'Mức độ quan trọng - Thường',
         },
         {
             id: 2,
@@ -1071,12 +1080,21 @@ const NewWorkComponent = (props) => {
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
                                                 styles={{
-                                                    control: (base, state) => ({
-                                                        ...base,
-                                                        marginTop: 12,
-                                                        borderRadius: 8,
-                                                        minHeight: 40,
-                                                    }),
+                                                    control: (base, state) => {
+                                                        const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                                        return {
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                            '&:focus-within': {
+                                                                outline: 'none',
+                                                                boxShadow: 'none',
+                                                                border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                            },
+                                                        };
+                                                    },
                                                 }}
                                             />
                                         </Grid>
@@ -1114,12 +1132,20 @@ const NewWorkComponent = (props) => {
                                                 name='category_id'
                                                 error={_.get(errors, 'category_id', '')}
                                                 styles={{
-                                                    control: (base, state) => ({
-                                                        ...base,
-                                                        marginTop: 12,
-                                                        borderRadius: 8,
-                                                        minHeight: 40,
-                                                    }),
+                                                    control: (base, state) => {
+                                                        const hasError = Boolean(_.get(errors, 'service_id', ''));
+                                                        return {
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                            '&:focus-within': {
+                                                                outline: 'none',
+                                                                boxShadow: 'none',
+                                                            },
+                                                        }
+                                                    },
                                                 }}
                                             />
                                         </Grid>
@@ -1193,6 +1219,7 @@ const NewWorkComponent = (props) => {
                                                     marginBottom: 12
                                                 }}
                                                 isShowIcon={true}
+                                                disabled={sla_normal && performance_standard > 0}
                                             />
                                         </Grid>
                                     </Grid>
@@ -1241,7 +1268,7 @@ const NewWorkComponent = (props) => {
                                                         type='number'
                                                         placeholder='Nhập số lượng'
                                                         // handleOnChange={budGetAdvance}
-                                                        name={`number_of_artifacts`}
+                                                        name={'number_of_artifacts'}
                                                         isInteger
                                                         decimalPlaces={0}
                                                         styleInput={{
@@ -1605,7 +1632,7 @@ const NewWorkComponent = (props) => {
                                         textDefault={getValues().password_document}
                                         error={errors}
                                         title={t('mat_khau_mo_tai_lieu')}
-                                        isRequire={false}
+                                        isRequire
                                         isShowMaxLength={false}
                                         name='password_document'
                                         placeholder={t('nhap_mat_khau_mo_tai_lieu')}

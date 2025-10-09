@@ -203,7 +203,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 1001,
-        pathRoute: PATH_ROUTE.createTarget,
+        pathRoute: `${PATH_ROUTE.createTarget}/:id`,
         name: 'Khai báo mục tiêu',
         exact: true,
         module: 'admin',
@@ -484,7 +484,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 1014,
-        pathRoute: PATH_ROUTE.createMapping,
+        pathRoute: `${PATH_ROUTE.createMapping}/:id?`,
         name: 'Khai báo Định mức - Quy tắc giao việc',
         exact: true,
         component: CreateConfigAssignmentRule,

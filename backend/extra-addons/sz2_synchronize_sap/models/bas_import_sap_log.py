@@ -200,7 +200,15 @@ class DailySAPSyncLog(models.Model):
                 self.write(res)
                 return res
 
-        self.sync_employee_sap(sap_data)
+        if not self:
+            record = self.create({
+                'from_date': from_date or "1990-01-01",
+                'to_date': to_date or "9999-01-01",
+                'name': 'employee',
+            })
+            record.sync_employee_sap(sap_data)
+        else:
+            self.sync_employee_sap(sap_data)
         return res
 
     def get_sap_all_department(self, from_date=False, to_date=False):
@@ -330,14 +338,15 @@ class DailySAPSyncLog(models.Model):
         sap_data = data
         if type(data) == dict:
             if 'Items' in data:
-                sap_data = data.get('Items', list())
-            sap_data = [sap_data]
+                sap_data = data.get('Items', list()) # data.get('Items') là list
+            else:
+                sap_data = [sap_data]
 
         self.result_length = len(sap_data)
         if not self.result_length:
             self.state = 'succeed'
         # sap_data = sorted(sap_data, key=lambda d: (d['WorkEmail'], d['StartDate']))
-        sap_data = sorted(sap_data, key=lambda d: d['Pernr'] if type(d['Pernr']) == 'string' else int(d['Pernr']))
+        sap_data = sorted(sap_data, key=lambda d: d['MainPernr'] if type(d['MainPernr']) == 'string' else int(d['MainPernr']))
         sap_data = self._group_sap_data_by_employee(sap_data)
         self._create_queues(sap_data)
 
@@ -358,7 +367,7 @@ class DailySAPSyncLog(models.Model):
         # We assume each employee have unique work email and it's never change
         grouped_data = {}
         for employee_info in sap_data:
-            if 'WorkEmail' not in employee_info or 'Pernr' not in employee_info or ('StartDate' not in employee_info and 'start_date' not in employee_info):
+            if 'WorkEmail' not in employee_info or 'MainPernr' not in employee_info:
                 self._log_error_date('Lack of employee info from SAP api', 'employee', employee_info)
                 continue
             if employee_info['WorkEmail'] in grouped_data:
@@ -368,7 +377,7 @@ class DailySAPSyncLog(models.Model):
 
         # Then we need to sort positions by StartDate for each employee
         for key in grouped_data:
-            grouped_data[key].sort(key=lambda i: str(i.get('StartDate', i.get('start_date', ''))))
+            grouped_data[key].sort(key=lambda i: str(i.get('MainPernr', i.get('MainPernr', ''))))
             # if any('StartDate' in info for info in grouped_data[key]):
             #     grouped_data[key].sort(key=lambda i: str(i['StartDate']))
             # else:

@@ -64,16 +64,9 @@ export default function NewAdditionList(props) {
     const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
-    const cloneData = useSelector((state) => state.targetList?.cloneData);
     const childData = useSelector((state) => state?.targetList?.childData);
 
-    const year_props =
-        componentType === COMPONENT_TYPE.CREATE
-            ? targetObjectCaseAdd?.year
-            : componentType === COMPONENT_TYPE.COPPY
-                ? cloneData?.year
-                : detailData?.year || '2025';
+    const year_props = detailData?.year || '2025';
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {

@@ -86,15 +86,15 @@ export default function TargetList() {
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        planningYear: new Date(),
+        planningYear: '',
         status: '',
     });
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
     const loading = useSelector((state) => state?.targetList?.status?.isLoading);
+    const isLoadingGetList = useSelector((state) => state?.targetList?.status?.isLoadingGetList);
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
-    const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
 
     const handleSearch = () => {
         const params = {
@@ -174,9 +174,9 @@ export default function TargetList() {
     
 
     const handleContinue = (data) => {
-        const callback = () => {
+        const callback = (id) => {
             history.push({
-                pathname: PATH_ROUTE.createTarget,
+                pathname: `${PATH_ROUTE.createTarget}/${id}`,
                 state: {
                     componentType: COMPONENT_TYPE.CREATE,
                     yearlyGoal: data?.yearlyGoal,
@@ -202,36 +202,29 @@ export default function TargetList() {
     const handleClickRow = (id) => {
         const isValidItem = targetList?.find(item => item.id === id);
         if(isValidItem){
-            const params = {
-                login: userInfo.login,
-                id,
-            };
-            const callback = () => {
-                history.push({
-                    pathname: PATH_ROUTE.createTarget,
+            history.push({
+                    pathname: `${PATH_ROUTE.createTarget}/${id}`,
                     state: {
                         componentType: COMPONENT_TYPE.DETAIL,
                         state: getStateByRootId(targetList, id),
                     },
-                });
-            };
-            dispatch(getDetailTargetAction({ params, callback }));
+            });
         } else {
             if (targetList?.length <= 0) return;
-                const nodeRootId = findParentIdByChildId(targetList, id);
-                const version = findParentId(targetList, id)?.version;
-                const year = findParentId(targetList, id)?.year;
-                const state = findParentId(targetList, id)?.state;
-                const item = findNodeById(targetList, id);
+            const nodeRootId = findParentIdByChildId(targetList, id);
+            const version = findParentId(targetList, id)?.version;
+            const year = findParentId(targetList, id)?.year;
+            const state = findParentId(targetList, id)?.state;
+            const item = findNodeById(targetList, id);
 
-                history.push({
-                    pathname: PATH_ROUTE.createTarget,
-                    state: {
-                        componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                        dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
-                        state: getStateByRootId(targetList, nodeRootId),
-                    },
-                });
+            history.push({
+                pathname: `${PATH_ROUTE.createTarget}/${nodeRootId}`,
+                state: {
+                    componentType: COMPONENT_TYPE.TARGET_SUBMENU,
+                    dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
+                    state: getStateByRootId(targetList, nodeRootId),
+                },
+            });
         }
     };
 
@@ -241,6 +234,7 @@ export default function TargetList() {
     );
 
     const handleConfirmDeleteTarget = () => {
+        setOpenDeleteTargetModal();
         const params = {
             login: userInfo.login,
             params: {
@@ -251,7 +245,6 @@ export default function TargetList() {
 
         const callback = () => {
             handleSearch();
-            setOpenDeleteTargetModal();
         };
         dispatch(deleteTargetAction({ params, callback }));
     };
@@ -260,7 +253,7 @@ export default function TargetList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingDetail} />
+            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingGetList} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}

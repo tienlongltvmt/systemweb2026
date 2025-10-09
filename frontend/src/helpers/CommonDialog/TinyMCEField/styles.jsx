@@ -106,10 +106,8 @@ export default makeStyles(() => ({
   },
 
   textErrorForm: {
-    fontStyle: "italic",
-    color: colors.pink,
+    color: colors.redC1,
     fontSize: 12,
-    marginTop: 4,
   },
 
   titleField: {

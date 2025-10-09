@@ -736,7 +736,7 @@ class HrEmployeeBase(models.AbstractModel):
         val = {
             'employee_status': employee_status,
             'name': i.get('Name', ''),
-            'employee_code': i.get('Pernr', False),
+            'employee_code': i.get('Pernr', False) or i.get('MainPernr', False),
             'work_email': work_email,
             'department_id': department_id,
             'job_id': job_id,

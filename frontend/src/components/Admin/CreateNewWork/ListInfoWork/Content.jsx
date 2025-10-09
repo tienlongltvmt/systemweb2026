@@ -27,7 +27,7 @@ const Content = (props) => {
                 isNoLabel={false}
                 title={t('tieu_de')}
                 style={{ color: 'red' }}
-                placeholder={t('nhap_tieu_de')}
+                placeholder='Tiêu đề bài viết'
                 control={control}
                 name="name_request"
                 error={_.get(errors, 'name_request', '')}
@@ -45,13 +45,13 @@ const Content = (props) => {
               <TinyMCEFieldCustom
                 idError="request_text"
                 handleOnChange={handleOnChangeText}
-                placeholder={t('them_mo_ta')}
+                // placeholder={t('them_mo_ta')}
                 control={control}
                 multiline
                 rows={3}
                 name="request_text_validate"
                 error={_.get(errors, 'request_text_validate', '')}
-                defaultValue={dataContentProfile}
+                defaultValue={dataContentProfile || ''}
                 disabled={!isDisabled && id}
                 maxLength={35000}
                 minHeight={300}

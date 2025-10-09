@@ -13,21 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router';
 import useStyles from '../styles';
 import * as _ from 'lodash';
-
-const listOptionAction = [
-    {
-        value: 'day',
-        label: 'hang_ngay',
-    },
-    {
-        value: 'week',
-        label: 'hang_tuan',
-    },
-    {
-        value: 'month',
-        label: 'hang_thang',
-    },
-];
+import { listOptionAction } from '@constants/defaultValue';
 
 export const listOptionSelectDay = [
     {
@@ -105,6 +91,7 @@ function WorkRepeat({
     isProject,
     showTitleOrCheckBox = true
 }) {
+    console.log('dataInit', dataInit)
     // use location get type on state
     const { t } = useTranslation();
     const location = useLocation();
@@ -286,20 +273,34 @@ function WorkRepeat({
                 const type = listOptionAction.find(item => item.value === dataInit.type);
                 setTypeFreqence(type);
                 setValue('frequency', type);
+                console.log('frequency', getValues('frequency'));
             }
             setValue('start_date', convertDateToShow(dataInit.start_date));
             setValue('end_date', dataInit.end_date ? moment(dataInit.end_date).format('DD/MM/YYYY') : false);
 
         }
-    }, [dataInit, hasInitValue, listOptionSelectDay]);
+    }, [
+        dataInit?.selected_week_day,
+        dataInit?.selected_month,
+        dataInit?.selected_day_in_month,
+        dataInit?.last_working_day_of_month,
+        dataInit?.last_month_day,
+        dataInit?.is_daily,
+        dataInit?.type,
+        dataInit?.start_date,
+        dataInit?.end_date,
+        hasInitValue,
+        listOptionSelectDay,
+    ]);
 
     useEffect(() => {
         if (typeFrequence && !dataInit?.type) {
             setValue('frequency', typeFrequence);
         }
-        if (currentDate && !dataInit?.start_date) {
-            setValue('start_date', moment(Date.now()).format('DD/MM/YYYY'));
-        }
+        // Removed auto-setting start_date to current date (SUAP-456)
+        // if (currentDate && !dataInit?.start_date) {
+        //     setValue('start_date', moment(Date.now()).format('DD/MM/YYYY'));
+        // }
     }, [currentDate, typeFrequence]);
 
     useEffect(() => {

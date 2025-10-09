@@ -12,14 +12,14 @@ import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import BoxStatus from '@helpers/BoxStatus';
 import { LoadingHelper, TextFieldDefault } from '@helpers/index';
-
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
-
+import { useParams } from 'react-router-dom';
 import {
     getRequestTypesForObjective,
     getTargetMonth,
     addTargetForMonthAction,
+    getDetailTargetAction,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -31,29 +31,31 @@ export default function CreateTarget() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const location = useLocation();
-    const {
-        componentType = COMPONENT_TYPE.DETAIL,
-        dataTargetSubmenu = '',
-        state = '',
-    } = location?.state;
 
-    const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
-        componentType || state !== STATE.DRAFF
-    );
+    const DEFAULT_COMPONENT_TYPE = COMPONENT_TYPE.DETAIL;
+    const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
+    const dataTargetSubmenu = location?.state?.dataTargetSubmenu || '';
+    const state = location?.state?.state || '';
+
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthItem, setSelectedMonthItem] = useState(null);
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
+    const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
+
+    const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
+        componentTypeNew || state !== STATE.DRAFF
+    );
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
+    const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
     const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
-    const targetObjectCaseAdd = useSelector((state) => state.targetList?.targetObjectCaseAdd);
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const cloneData = useSelector((state) => state?.targetList?.cloneData);
 
     // Ref để đo chiều cao FilterVersions thực tế
     const filterVersionsRef = useRef(null);
+    const { id } = useParams();
 
     // Form for edit target modal
     const {
@@ -71,6 +73,11 @@ export default function CreateTarget() {
     // Get list chức năng nhiệm vụ
     useEffect(() => {
         handleSearchFunction();
+        const params = {
+            login: userInfo.login,
+            id,
+        };
+        dispatch(getDetailTargetAction({ params }));
     }, []);
 
     //
@@ -183,26 +190,24 @@ export default function CreateTarget() {
     };
 
     const renderTitle = () => {
-        if (componentType === COMPONENT_TYPE.CREATE) return 'Khai báo mục tiêu';
-        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType))
-            return `Mục tiêu năm ${detailData?.year || ''}`;
-        if (componentType === COMPONENT_TYPE.COPPY) return `Mục tiêu năm ${cloneData?.year || ''}`;
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+        if (componentTypeNew === COMPONENT_TYPE.TARGET_SUBMENU)
             return `Mục tiêu năm ${dataTargetSubmenu?.year || ''}`;
+        if(COMPONENT_TYPE.DETAIL === componentTypeNew){
+            return `Mục tiêu năm ${detailData?.year || ''}`;
+        }
+        else
+            return 'Khai báo mục tiêu';
     };
 
     const findBoxId = () => {
-        if (componentType === COMPONENT_TYPE.CREATE) return targetObjectCaseAdd?.state;
-        if ([COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.EDIT].includes(componentType))
-            return detailData?.state;
-        if (componentType === COMPONENT_TYPE.COPPY)  return cloneData?.state;
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+        if (componentTypeNew === COMPONENT_TYPE.TARGET_SUBMENU)
             return dataTargetSubmenu?.state;
+        else return detailData?.state;
     };
 
     return (
         <MainLayout>
-            <LoadingHelper openDialog={isLoadingMission} />
+            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail} />
 
             <Box style={{ marginBottom: '22px' }}>
                 <h1 className='page-title'>{renderTitle()}</h1>
@@ -210,7 +215,7 @@ export default function CreateTarget() {
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions componentType={componentType} dataTargetSubmenu={dataTargetSubmenu} />
+            <FilterVersions componentType={componentTypeNew} dataTargetSubmenu={dataTargetSubmenu} />
 
             <MainCreate
                 isReadOnly={isReadOnly}
@@ -222,7 +227,8 @@ export default function CreateTarget() {
                 // onTaskItemSelect={handleTaskItemSelect}
                 // selectedTaskItem={selectedTaskItem}
                 selectedTargetYearId={selectedTargetId}
-                componentType={componentType}
+                componentType={componentTypeNew}
+                setComponentTypeNew={setComponentTypeNew}
                 dataTargetSubmenu={dataTargetSubmenu}
                 filterVersionsRef={filterVersionsRef}
             />

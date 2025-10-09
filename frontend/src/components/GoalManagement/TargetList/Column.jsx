@@ -28,9 +28,9 @@ export const columns = (clickDeleteButton, targetList) => [
                     login: userInfo.login,
                     id,
                 };
-                const callback = () => {
+                const callback = (newId) => {
                     history.push({
-                        pathname: PATH_ROUTE.createTarget,
+                        pathname: `${PATH_ROUTE.createTarget}/${newId}`,
                         state: {
                             componentType: COMPONENT_TYPE.COPPY,
                         },
@@ -44,19 +44,12 @@ export const columns = (clickDeleteButton, targetList) => [
             };
 
             const handleEditTarget = (event) => {
-                const params = {
-                    login: userInfo.login,
-                    id: event.id,
-                };
-                const callback = () => {
-                    history.push({
-                        pathname: PATH_ROUTE.createTarget,
-                        state: {
-                            componentType: COMPONENT_TYPE.EDIT,
-                        },
-                    });
-                };
-                dispatch(getDetailTargetAction({ params, callback }));
+                history.push({
+                    pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
+                    state: {
+                        componentType: COMPONENT_TYPE.EDIT,
+                    },
+                });
             };
 
             const handleDeleteTarget = (event) => {
@@ -116,6 +109,21 @@ export const columns = (clickDeleteButton, targetList) => [
 
     {
         id: 2,
+        title: 'Mã tờ trình',
+        key: 'request_id',
+        minWidth: 125,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box style={{ color: '#005FAF' }}>
+                    {row?.request_id?.name ? row?.request_id?.name : ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 3,
         title: 'Mã version',
         key: 'version',
         minWidth: 225,
@@ -133,7 +141,7 @@ export const columns = (clickDeleteButton, targetList) => [
     },
 
     {
-        id: 3,
+        id: 4,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 180,
@@ -145,7 +153,7 @@ export const columns = (clickDeleteButton, targetList) => [
     },
 
     {
-        id: 4,
+        id: 5,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 295,
@@ -175,7 +183,7 @@ export const columns = (clickDeleteButton, targetList) => [
     },
 
     {
-        id: 5,
+        id: 6,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 180,

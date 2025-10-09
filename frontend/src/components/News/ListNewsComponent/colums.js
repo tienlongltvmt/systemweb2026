@@ -50,7 +50,7 @@ export const columsProject = [
         >
           <div style={{ display: 'flex', gap: 7 }}>
             <Tooltip
-              title={item?.state?.name}
+              title={item?.state?.name == 'Đã duyệt' ? 'Đã duyệt' : 'Phê duyệt'}
               placement="top"
               arrow
               slotProps={{
@@ -210,7 +210,7 @@ export const columsProject = [
                   }}
                 >
                   <img
-                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.hiddenBtn : icons.showBtn}
+                    src={item.status == listStatusNews.REMOVE_PUBLIC ? icons.showBtn : icons.hiddenBtn}
                     width={32}
                     height={32}
                     onClick={(e) => {
