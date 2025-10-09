@@ -18,7 +18,7 @@ export const importantOptions =
         {
             id: 1,
             value: 1,
-            label: 'thong_thuong',
+            label: 'thuong',
             key: '1'
         },
         {
