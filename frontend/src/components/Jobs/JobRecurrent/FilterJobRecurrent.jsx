@@ -67,6 +67,8 @@ const { t } = useTranslation();
   const groupInputRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [groupWidth, setGroupWidth] = useState(undefined);
+  const [totalRecordPerformer, setTotalRecordPerformer] = useState(0);
+  const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
   const open = Boolean(anchorEl);
   const id = open ? "filter-job" : undefined;
 
@@ -106,6 +108,8 @@ const { t } = useTranslation();
       }));
       setUsersData(lst);
       setCreateUsersData(lst);
+      setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
+      setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
       setUsersPage(1);
       setCreateUsersPage(1);
       setUsersHasMore(records.length >= 100);
@@ -156,11 +160,13 @@ const { t } = useTranslation();
       // nếu đang search implement → cập nhật usersData
       if (fieldName === "implement") {
         setUsersData(lst);
+        setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
         setImplementQuery(inputValue.trim());
         setUsersPage(1);
         setUsersHasMore(records.length >= 50);
       } else if (fieldName === "createUser") {
         setCreateUsersData(lst);
+        setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
         setCreateUserQuery(inputValue.trim());
         setCreateUsersPage(1);
         setCreateUsersHasMore(records.length >= 50);
@@ -194,6 +200,7 @@ const { t } = useTranslation();
         };
         const res = await commonApi(payload);
         const records = res?.data?.result?.DATA?.records || [];
+        setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
         const more = records.map((val) => ({
           id: val.id,
           value: val.id,
@@ -232,6 +239,7 @@ const { t } = useTranslation();
         };
         const res = await commonApi(payload);
         const records = res?.data?.result?.DATA?.records || [];
+        setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
         const more = records.map((val) => ({
           id: val.id,
           value: val.id,
@@ -500,6 +508,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                     onScroll={onScrollLoadMore}
                     isLoadMore={usersLoadingMore}
                     labelMarginBottom={12}
+                    totalRecord={totalRecordPerformer}
                   />
                 )}
               />
@@ -521,7 +530,8 @@ const handleSearchWorkType = async ({inputValue}) => {
                     isSearching={isSearching}
                     onScroll={onScrollLoadMore}
                     isLoadMore={createUsersLoadingMore}
-                  labelMarginBottom={12}
+                    labelMarginBottom={12}
+                    totalRecord={totalRecordCreateUser}
                   />
                 )}
               />

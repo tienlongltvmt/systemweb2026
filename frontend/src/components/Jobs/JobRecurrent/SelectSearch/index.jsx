@@ -34,7 +34,7 @@ function SelectSearch(props) {
         menuPosition,
         styles = {},
         onScroll,
-
+        totalRecord,
         titleClassName,
         labelMarginBottom = 0,
     } = props;
@@ -59,7 +59,7 @@ function SelectSearch(props) {
                 menuListRef.current.querySelector('div').onscroll = (event) => {
                     const target = event.target;
                     const distanceScroll = target.scrollHeight - (target.scrollTop + target.clientHeight);
-                    onScroll && onScroll(name, distanceScroll);
+                    Number(totalRecord) > dataOption?.length &&onScroll && onScroll(name, distanceScroll);
                 };
             }
         }, [menuListRef]);

@@ -276,7 +276,7 @@ const AddTagDialog = (props) => {
                                 </FormHelperText>
                             </Box>
                         )}
-                        {dataShow?.length > 0 && (
+                        {dataShow?.length > 0 ? (
                             <Box paddingRight={1}>
                                 {dataShow.map((item) => {
                                     return (
@@ -289,7 +289,7 @@ const AddTagDialog = (props) => {
                                     );
                                 })}
                             </Box>
-                        )}
+                        ) : <Box className={classes.listStaffSearch}>{t('khong_tim_thay_ket_qua')}</Box>}
                         {isLoading && (
                             <div className={classes.loadMore}>
                                 <CircularProgress />
