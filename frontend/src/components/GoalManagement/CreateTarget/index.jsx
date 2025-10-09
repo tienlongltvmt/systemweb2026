@@ -37,14 +37,16 @@ export default function CreateTarget() {
     const dataTargetSubmenu = location?.state?.dataTargetSubmenu || '';
     const state = location?.state?.state || '';
 
-    const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
-        componentType || state !== STATE.DRAFF
-    );
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthItem, setSelectedMonthItem] = useState(null);
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
+    const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
+
+    const isReadOnly = [COMPONENT_TYPE.DETAIL, COMPONENT_TYPE.TARGET_SUBMENU].includes(
+        componentTypeNew || state !== STATE.DRAFF
+    );
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
@@ -188,9 +190,9 @@ export default function CreateTarget() {
     };
 
     const renderTitle = () => {
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+        if (componentTypeNew === COMPONENT_TYPE.TARGET_SUBMENU)
             return `Mục tiêu năm ${dataTargetSubmenu?.year || ''}`;
-        if(COMPONENT_TYPE.DETAIL === componentType){
+        if(COMPONENT_TYPE.DETAIL === componentTypeNew){
             return `Mục tiêu năm ${detailData?.year || ''}`;
         }
         else
@@ -198,7 +200,7 @@ export default function CreateTarget() {
     };
 
     const findBoxId = () => {
-        if (componentType === COMPONENT_TYPE.TARGET_SUBMENU)
+        if (componentTypeNew === COMPONENT_TYPE.TARGET_SUBMENU)
             return dataTargetSubmenu?.state;
         else return detailData?.state;
     };
@@ -213,7 +215,7 @@ export default function CreateTarget() {
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
-            <FilterVersions componentType={componentType} dataTargetSubmenu={dataTargetSubmenu} />
+            <FilterVersions componentType={componentTypeNew} dataTargetSubmenu={dataTargetSubmenu} />
 
             <MainCreate
                 isReadOnly={isReadOnly}
@@ -225,7 +227,8 @@ export default function CreateTarget() {
                 // onTaskItemSelect={handleTaskItemSelect}
                 // selectedTaskItem={selectedTaskItem}
                 selectedTargetYearId={selectedTargetId}
-                componentType={componentType}
+                componentType={componentTypeNew}
+                setComponentTypeNew={setComponentTypeNew}
                 dataTargetSubmenu={dataTargetSubmenu}
                 filterVersionsRef={filterVersionsRef}
             />
