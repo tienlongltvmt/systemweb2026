@@ -22,6 +22,7 @@ const TextFieldUrgencyReason = (props) => {
         isRequire = true,
         isShowMaxLength = true,
         name,
+        maxLength = 150,
         type
     } = props;
     const { t } = useTranslation();
@@ -41,7 +42,7 @@ const TextFieldUrgencyReason = (props) => {
             requireSignal
             require={isRequire}
             handleOnChange={handleOnChange}
-            maxLength={150}
+            maxLength={maxLength}
             textDefault={textDefault}
             isCountLength={isShowMaxLength}
             disabled={disabled}

@@ -2,6 +2,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import useStyles from './styles';
 import { Typography, Grid, Box } from '@material-ui/core';
+import { ClickAwayListener } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import * as _ from 'lodash';
@@ -330,12 +331,13 @@ const HeaderSearch = (props) => {
             </Box>
 
             {showFilter && (
-                <Box 
-                    className={classes.overlayWrap}
-                    onClick={(e) => e.stopPropagation()}
-                    onMouseDown={(e) => e.stopPropagation()}
-                >
-                    <Grid container spacing={2} className={classes.searchBox}>
+                <ClickAwayListener onClickAway={() => setShowFilter(false)}>
+                    <Box 
+                        className={classes.overlayWrap}
+                        onClick={(e) => e.stopPropagation()}
+                        onMouseDown={(e) => e.stopPropagation()}
+                    >
+                        <Grid container spacing={2} className={classes.searchBox}>
                         {!_.isEmpty(fieldsList) &&
                             fieldsList
                                 .filter((item) => (item.visible ? item.visible() : true))
@@ -388,10 +390,10 @@ const HeaderSearch = (props) => {
                                                 e?.stopPropagation?.();
                                                 handleFocus(item.name);
                                             }}
-                                            onChangeSearch={handleSearch}
-                                            dataOption={isLoading || isSearching ? [] : dataOption}
-                                            isLoading={isLoading}
-                                            isSearching={isSearching}
+                                            // onChangeSearch={handleSearch}
+                                            dataOption={dataOption}
+                                            // isLoading={isLoading}
+                                            // isSearching={isSearching}
                                             isDisable={false}
                                             styles={{
                                                 control: (base, state) => ({
@@ -423,8 +425,9 @@ const HeaderSearch = (props) => {
                                 }}
                             />
                         </Grid>
-                    </Grid>
-                </Box>
+                        </Grid>
+                    </Box>
+                </ClickAwayListener>
             )}
         </Box>
     );
