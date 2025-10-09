@@ -29,7 +29,7 @@ const ItemTreeBusiness = (props) => {
     return (
         <Box display={'flex'}>
             <Box width='30px' marginTop='-8px'>
-                <Box display={'flex'}>
+                <Box display={'flex'} sx={{marginLeft: 12}}>
                     <CustomizedCheckedLabel
                         checked={
                             Array.isArray(checkedType)

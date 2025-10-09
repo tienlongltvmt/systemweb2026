@@ -118,7 +118,7 @@ const Footer = (props) => {
                 request_id: +id,
                 name: nameTemplate,
             },
-        });
+        }, () => setIsSaveTemplate(false));
         setValue('name_clone', '');
         setNameTemplate('');
     };
