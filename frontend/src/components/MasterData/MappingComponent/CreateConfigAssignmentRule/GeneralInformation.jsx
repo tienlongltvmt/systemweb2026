@@ -310,34 +310,45 @@ function GeneralInformation(props, ref) {
         const data = pendingAttributesRef.current;
         pendingAttributesRef.current = null;
 
-        const converted = data.map((att, index) => {
+        // 🧩 Gộp các attribute có cùng attr_code
+        const grouped = data.reduce((acc, curr) => {
+            const key = curr.attr_code;
+            if (!acc[key]) acc[key] = [];
+            acc[key].push(curr);
+            return acc;
+        }, {});
+
+        const converted = Object.values(grouped).map((group, index) => {
+            const first = group[0];
             const attDef = attributeOrigins.find((a) => {
                 const match = a.label?.match(/^\[(.*?)\]/);
-                return match && match[1] === att.attr_code;
+                return match && match[1] === first.attr_code;
             });
 
-            const matchedValue =
-                attDef?.attValues?.find((v) => v.label.includes(att.attr_value_name) || String(v.value) === String(att.attr_value_code)) ||
-                null;
-
-            const valueObj = matchedValue || {
-                id: att.attr_value_code,
-                value: att.attr_value_code,
-                label: `[${att.attr_value_code}] - ${att.attr_value_name}`,
-            };
+            // ✅ Map tất cả các attr_value trong cùng attr_code
+            const selectedValues = group.map((att) => {
+                const matchedValue = attDef?.attValues?.find(
+                    (v) => v.label.includes(att.attr_value_name) || String(v.value) === String(att.attr_value_code),
+                ) || {
+                    id: att.attr_value_code,
+                    value: att.attr_value_code,
+                    label: `[${att.attr_value_code}] - ${att.attr_value_name}`,
+                };
+                return matchedValue;
+            });
 
             return {
                 rowId: index,
                 propertyName: attDef
                     ? { ...attDef, attValues: attDef.attValues }
                     : {
-                          id: att.id,
-                          value: att.id,
-                          label: `[${att.attr_code}] - ${att.attr_name}`,
-                          attValues: [valueObj],
+                          id: first.id,
+                          value: first.id,
+                          label: `[${first.attr_code}] - ${first.attr_name}`,
+                          attValues: selectedValues,
                       },
-                propertyValue: [valueObj],
-                propertyValues: attDef?.attValues?.length ? attDef.attValues : [valueObj],
+                propertyValue: selectedValues,
+                propertyValues: attDef?.attValues?.length ? attDef.attValues : selectedValues,
             };
         });
 
