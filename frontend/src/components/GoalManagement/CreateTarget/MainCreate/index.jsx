@@ -38,6 +38,7 @@ export default function MainCreate(props) {
         listMissionFunction,
         isReadOnly,
         componentType,
+        setComponentTypeNew,
         dataTargetSubmenu,
         filterVersionsRef,
         selectedTargetYearId,
@@ -241,6 +242,10 @@ export default function MainCreate(props) {
             setOpenPopupDelete();
         };
         dispatch(deleteTargetAction({ params, callback }));
+    };
+
+    const handleEdit = ()=>{
+        setComponentTypeNew(COMPONENT_TYPE.EDIT);
     };
 
     return (
@@ -530,6 +535,18 @@ export default function MainCreate(props) {
                             >
                                 Đóng
                             </Button>
+                            {componentType === COMPONENT_TYPE.DETAIL && <ButtonContainer
+                                onClick={handleEdit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color:  '#005FAF' }}
+                                style={{
+                                    backgroundColor:  '#fff',
+                                    borderRadius: '50px',
+                                    padding: '10px 24px',
+                                    height: 'auto',
+                                    border: '1px solid rgb(47, 128, 237)'
+                                }}
+                                title='Chỉnh sửa'
+                            />}
                         </Box>
                     )}
 
