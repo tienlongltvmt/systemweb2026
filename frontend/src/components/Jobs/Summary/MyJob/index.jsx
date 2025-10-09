@@ -20,23 +20,17 @@ const jobOptions = [
     {
         id: 1,
         value: 1,
-        label: 'tat_ca',
-        key: undefined,
-    },
-    {
-        id: 2,
-        value: 4,
         label: 'ho_so',
         key: 'cms',
     },
     {
-        id: 3,
+        id: 2,
         value: 2,
         label: 'giao_viec',
         key: 'task',
     },
     {
-        id: 4,
+        id: 3,
         value: 3,
         label: 'dich_vu_ho_tro',
         key: 'service_desk',
@@ -51,8 +45,8 @@ const typeWorks = [
         key: 'received',
     },
     {
-        id: 1,
-        value: 1,
+        id: 2,
+        value: 2,
         label: 'cong_viec_di',
         key: 'created',
     },
@@ -134,7 +128,7 @@ const MyJob = (props) => {
     const [projectData, setProjectData] = useState([]);
     const [deadline, setDeadline] = useState([firstDay, lastDay]);
     //const [deadline, setDeadLine] = useState(deadlineOptions[4]);
-    const [groupWork, setGroupWork] = useState(jobOptions[0]);
+    const [groupWork, setGroupWork] = useState(null);
     const [typeWork, setTypeWork] = useState(null);
     const [optionColumn, setOptionColumn] = useState(optionsColums[0]);
     const [dashboard, setDashboard] = useState(null);
@@ -429,7 +423,7 @@ const MyJob = (props) => {
                     <Box>
                         <SelectFieldSearch
                             label={t('nhom_cong_viec')}
-                            placeholder={t('chon_nhom_cong_viec')}
+                            placeholder={t('tat_ca')}
                             control={control}
                             name="group_work"
                             error=""
@@ -444,7 +438,7 @@ const MyJob = (props) => {
                     <Box>
                         <SelectFieldSearch
                             label={t('loai_cong_viec')}
-                            placeholder={t('chon_loai_cong_viec')}
+                            placeholder={t('tat_ca')}
                             control={control}
                             name="type_work"
                             error=""
