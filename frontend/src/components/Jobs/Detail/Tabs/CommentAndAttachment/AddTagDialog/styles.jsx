@@ -97,7 +97,7 @@ export default makeStyles((theme) => ({
 
         fontSize:20,
         lineHeight:'24px',
-        marginTop: 48,
+        marginTop: 4,
     },
     boxUserChoose:{
         display:'flex',
