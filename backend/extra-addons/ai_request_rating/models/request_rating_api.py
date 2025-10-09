@@ -309,6 +309,7 @@ class RequestRequest(models.Model):
                 'id': user.id,
                 'name': user.name,
                 'email': user.email,
+                'position': self.get_user_position(user, user.current_department_id),
                 'user_department': {
                     'id': user.current_department_id.id or 0,
                     'name': user.current_department_id.name or ''
@@ -318,6 +319,22 @@ class RequestRequest(models.Model):
                 'login': user.login,
             })
         return invite_users, total_records
+
+    def get_user_position(self, user, department_id):
+        position_data = {
+            'id': user.employee_id.job_id.id or 0,
+            'name': user.employee_id.job_id.name or '',
+            'code': user.employee_id.job_id.code or '',
+        }
+        if department_id:
+            current_position = user.employee_id.employee_position_ids.filtered(
+            lambda p: p.department_id.id == department_id.id)
+            if current_position and current_position[0].job_id:
+                position_data['id'] = current_position[0].job_id.id
+                position_data['name'] = current_position[0].job_id.name
+                position_data['code'] = current_position[0].job_id.code
+        return position_data
+
 
     def open_rating_invitation(self, keyword=False, limit=15, page=1, sort=False):
         self.ensure_one()
