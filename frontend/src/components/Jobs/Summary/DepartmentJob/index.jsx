@@ -316,13 +316,13 @@ const DepartmentJob = (props) => {
     };
 
     const statusList = [
-        { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE' },
-        { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0' },
-        { label: 'Đang thực hiện', value: dashboard?.state?.doing?.total_records || 0, color: '#006FEE' },
-        { label: 'Thực hiện lại', value: dashboard?.state?.refuse_done?.total_records || 0, color: '#005FAF' },
-        { label: 'Hoàn thành', value: dashboard?.state?.closed?.total_records || 0, color: '#00CD66' },
-        { label: 'Huỷ', value: dashboard?.state?.flag_cancel?.total_records || 0, color: '#EE0000' },
-        { label: 'Từ chối', value: dashboard?.state?.flag_reject?.total_records || 0, color: '#A60000' },
+        { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE', ids: dashboard?.state?.waiting_done?.ids },
+        { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0', ids: dashboard?.state?.started?.ids },
+        { label: 'Đang thực hiện', value: dashboard?.state?.doing?.total_records || 0, color: '#006FEE', ids: dashboard?.state?.doing?.ids },
+        { label: 'Thực hiện lại', value: dashboard?.state?.refuse_done?.total_records || 0, color: '#005FAF', ids: dashboard?.state?.refuse_done?.ids },
+        { label: 'Hoàn thành', value: dashboard?.state?.closed?.total_records || 0, color: '#00CD66', ids: dashboard?.state?.closed?.ids },
+        { label: 'Huỷ', value: dashboard?.state?.flag_cancel?.total_records || 0, color: '#EE0000', ids: dashboard?.state?.flag_cancel?.ids },
+        { label: 'Từ chối', value: dashboard?.state?.flag_reject?.total_records || 0, color: '#A60000', ids: dashboard?.state?.flag_reject?.ids },
     ];
 
     const evaluationData  = [
@@ -478,6 +478,7 @@ const DepartmentJob = (props) => {
             {/* Tổng công việc và trạng thái từng phần */}
             <WorkSummaryCard
                 total={dashboard?.total_records?.total_records}
+                ids={dashboard?.total_records?.ids}
                 statusList={statusList}
             />
 
