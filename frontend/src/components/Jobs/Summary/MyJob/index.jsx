@@ -62,25 +62,25 @@ const optionsColums = [
     {
         id: 1,
         value: 1,
-        label: 'Ngày',
+        label: 'Theo ngày',
         key: 'days',
     },
     {
         id: 2,
         value: 2,
-        label: 'Tháng',
+        label: 'Theo tháng',
         key: 'months',
     },
     {
         id: 3,
         value: 3,
-        label: 'Quý',
+        label: 'Theo quý',
         key: 'quarters',
     },
     {
         id: 4,
         value: 4,
-        label: 'Năm',
+        label: 'Theo năm',
         key: 'years',
     },
 ];
@@ -145,8 +145,8 @@ const MyJob = (props) => {
         deadline_date:
             Array.isArray(deadline) && deadline.length > 0
             ? deadline
-                .filter((d) => d && typeof d.format === "function")
-                .map((d) => d.format("YYYY-MM-DD"))
+                .filter((d) => d && typeof d.format === 'function')
+                .map((d) => d.format('YYYY-MM-DD'))
             : undefined,
         period: optionColumn?.key,
         type: groupWork ? groupWork.key : undefined,
@@ -192,13 +192,13 @@ const MyJob = (props) => {
     const dataColums = useMemo(() => {
         const temp = [];
         for (const [key, value] of Object.entries(dataByPeriod)) {
-            temp.push({ xField: key, type: 'Chờ xác nhận', value: value.waiting_done_count });
-            temp.push({ xField: key, type: 'Cần tiếp nhận', value: value.started_count });
-            temp.push({ xField: key, type: 'Đang thực hiện', value: value.doing_count });
-            temp.push({ xField: key, type: 'Thực hiện lại', value: value.refuse_done_count });
-            temp.push({ xField: key, type: 'Hoàn thành', value: value.closed_count });
-            temp.push({ xField: key, type: 'Hủy', value: value.flag_cancel_count });
             temp.push({ xField: key, type: 'Từ chối', value: value.flag_reject_count });
+            temp.push({ xField: key, type: 'Hủy', value: value.flag_cancel_count });
+            temp.push({ xField: key, type: 'Hoàn thành', value: value.closed_count });
+            temp.push({ xField: key, type: 'Thực hiện lại', value: value.refuse_done_count });
+            temp.push({ xField: key, type: 'Đang thực hiện', value: value.doing_count });
+            temp.push({ xField: key, type: 'Cần tiếp nhận', value: value.started_count });
+            temp.push({ xField: key, type: 'Chờ xác nhận', value: value.waiting_done_count });
         }
         return temp;
     }, [dataByPeriod]);
@@ -337,13 +337,13 @@ const MyJob = (props) => {
     };
 
     const statusList = [
-        { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE' },
-        { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0' },
-        { label: 'Đang thực hiện', value: dashboard?.state?.doing?.total_records || 0, color: '#006FEE' },
-        { label: 'Thực hiện lại', value: dashboard?.state?.refuse_done?.total_records || 0, color: '#005FAF' },
-        { label: 'Hoàn thành', value: dashboard?.state?.closed?.total_records || 0, color: '#00CD66' },
-        { label: 'Huỷ', value: dashboard?.state?.flag_cancel?.total_records || 0, color: '#EE0000' },
-        { label: 'Từ chối', value: dashboard?.state?.flag_reject?.total_records || 0, color: '#A60000' },
+        { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE', ids: dashboard?.state?.waiting_done?.ids },
+        { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0', ids: dashboard?.state?.started?.ids },
+        { label: 'Đang thực hiện', value: dashboard?.state?.doing?.total_records || 0, color: '#006FEE', ids: dashboard?.state?.doing?.ids },
+        { label: 'Thực hiện lại', value: dashboard?.state?.refuse_done?.total_records || 0, color: '#005FAF', ids: dashboard?.state?.refuse_done?.ids },
+        { label: 'Hoàn thành', value: dashboard?.state?.closed?.total_records || 0, color: '#00CD66', ids: dashboard?.state?.closed?.ids },
+        { label: 'Huỷ', value: dashboard?.state?.flag_cancel?.total_records || 0, color: '#EE0000', ids: dashboard?.state?.flag_cancel?.ids },
+        { label: 'Từ chối', value: dashboard?.state?.flag_reject?.total_records || 0, color: '#A60000', ids: dashboard?.state?.flag_reject?.ids },
     ];
 
     const evaluationData  = [
@@ -474,6 +474,7 @@ const MyJob = (props) => {
             {/* Tổng công việc và trạng thái từng phần */}
             <WorkSummaryCard
                 total={dashboard?.total_records?.total_records}
+                ids={dashboard?.total_records?.ids}
                 statusList={statusList}
             />
 

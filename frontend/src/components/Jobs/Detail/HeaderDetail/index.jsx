@@ -126,16 +126,12 @@ const HeaderDetail = (props) => {
                     </div>
                     <Box className={classes.headingCreateUser}>
                     {dataSource?.parent_id?.id && (
-                        <Box style={{ display: 'flex' }}>
-                        <Typography style={{ fontSize: '12px' }}>
+                        <Box style={{ display: 'flex', alignItems: 'center' }}>
+                        <Typography className={classes.typeOfWork}>
                             {`${typeWorkParent}:`}&nbsp;
                         </Typography>
-                        <Typography
-                            style={{
-                            fontSize: '12px',
-                            fontWeight: 'bold',
-                            cursor: 'pointer',
-                            }}
+                        <Typography className={classes.codeOfWork}
+                        style={{borderRight: 'unset'}}
                             onClick={() => changePage(dataSource?.root_request_id?.id)}
                         >
                             {`${dataSource?.root_request_id?.name}`}

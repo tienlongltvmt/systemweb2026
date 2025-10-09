@@ -545,6 +545,7 @@ function WorkRateHelper (props) {
                                     text="Thái độ nhân sự"
                                     attribute
                                     error={_.get(errors, 'personal_attitude', '')}
+                                    require
                                 />
                                 <TextFieldDefault 
                                     placeholder='Nhập nội dung đánh giá'
@@ -556,7 +557,7 @@ function WorkRateHelper (props) {
                                     textDefault={textCommentAttribute}
                                     handleOnChange={handleOnChange}
                                     isNoLabel
-                                    maxLength={1000}
+                                    maxLength={500}
                                 />
                                 <Box className={classes.boxMargin} style={{
                                     marginTop: 8
@@ -589,6 +590,7 @@ function WorkRateHelper (props) {
                                     control={control}
                                     text="Chất lượng công việc"
                                     error={_.get(errors, 'quality_of_work', '')}
+                                    require
                                 />
                             </Box>
                             <TextFieldDefault 
@@ -601,7 +603,7 @@ function WorkRateHelper (props) {
                                 textDefault={textComment}
                                 handleOnChange={handleOnChange}
                                 isNoLabel
-                                maxLength={1000}
+                                maxLength={500}
                             />
                             <Box className={classes.boxMargin} style={{
                                 margin: '8px 0'
