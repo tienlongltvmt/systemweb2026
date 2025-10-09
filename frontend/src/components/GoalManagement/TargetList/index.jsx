@@ -93,6 +93,7 @@ export default function TargetList() {
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
     const loading = useSelector((state) => state?.targetList?.status?.isLoading);
+    const isLoadingGetList = useSelector((state) => state?.targetList?.status?.isLoadingGetList);
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
 
     const handleSearch = () => {
@@ -252,7 +253,7 @@ export default function TargetList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={loading || isLoadingClone} />
+            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingGetList} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}

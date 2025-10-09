@@ -5,6 +5,7 @@ const initialState = {
     errors: null,
     status: {
         isLoading: false,
+        isLoadingGetList: false,
         isLoadingDetail: false,
         isLoadingChild: false,
         isLoadingClone: false,
@@ -26,6 +27,7 @@ const statusDefault = {
     isLoadingDetail: false,
     isLoadingChild: false,
     isLoadingClone: false,
+    isLoadingGetList: false,
     isLoadingMission: false,
 };
 const reducer = (state = initialState, action) => {
@@ -84,7 +86,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: true,
+                    isLoadingGetList: true,
                 },
             };
         }

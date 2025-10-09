@@ -3,6 +3,9 @@ import { Typography, Box } from '@material-ui/core';
 import { TruncateText } from '@helpers';
 import './truncate-text.css';
 import './index.scss';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
+import { useHistory } from 'react-router-dom';
 
 export const getChildrenColumns = (renderMonthCell) => {
     const cols = [
@@ -24,11 +27,23 @@ export const getChildrenColumns = (renderMonthCell) => {
             minWidth: 160,
             align: 'center',
             headerStyle: { textAlign: 'center' },
-            render: (row) => (
-                <Typography className='textEllips' title={row?.objective_month_item?.code} style={{ color: '#151515' }}>
-                    {row?.objective_month_item?.code ?? ''}
-                </Typography>
-            ),
+            render: (row) => {
+                const history = useHistory();
+                const handleChange = () => {
+                    const newId = row?.objective_month_item?.id;                    
+                    history.push({
+                        pathname: `${PATH_ROUTE.createTarget}/${newId}`,
+                        state: {
+                            componentType: COMPONENT_TYPE.DETAIL,
+                        },
+                    });
+                };
+                return (
+                    <Typography onClick={handleChange} className='textEllips' title={row?.objective_month_item?.code} style={{ color: '#005FAF' }}>
+                        {row?.objective_month_item?.code ?? ''}
+                    </Typography>
+                );
+            },
         },
         {
             id: 'c3',
