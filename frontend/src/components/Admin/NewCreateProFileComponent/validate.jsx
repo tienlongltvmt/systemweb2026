@@ -226,7 +226,7 @@ const validate = Yup.object().shape({
                             .required('Nhập giá trị tạm ứng')
                             .test(
                                 'not-empty-or-zero',
-                                'Giá trị tạm ứng phải lớn hơn 0',
+                                'Nhập giá trị tạm ứng',
                                 (value) => value !== '' && value !== '0' && value !== 0
                             )
                             .test(

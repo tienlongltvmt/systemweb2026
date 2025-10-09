@@ -1164,6 +1164,7 @@ const NewServiceComponent = (props) => {
                                             title={t('mat_khau_mo_tai_lieu')}
                                             isRequire
                                             isShowMaxLength={false}
+                                            maxLength={24}
                                             name='password_document'
                                             placeholder={t('nhap_mat_khau_mo_tai_lieu')}
                                             type='password'
