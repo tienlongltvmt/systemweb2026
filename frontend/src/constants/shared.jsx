@@ -125,18 +125,6 @@ export const convertDateStringToLocal = (dateString, formatTime) => {
   const { format_lang = {} } = userInfo;
   let { datetime_format = "DD/MM/YYYY HH:mm" } = format_lang;
 
-  if (datetime_format.includes("%")) {
-    datetime_format = datetime_format
-      .replace(/%Y/g, "YYYY")
-      .replace(/%y/g, "YY")
-      .replace(/%m/g, "MM")
-      .replace(/%d/g, "DD")
-      .replace(/%H/g, "HH")
-      .replace(/%M/g, "mm")
-      .replace(/%S/g, "ss")
-      .replace(/%p/gi, "A"); // meridiem
-  }
-
   const fmt = formatTime || datetime_format;
 
   const needsMeridiem = /A|a/.test(fmt);
