@@ -90,7 +90,8 @@ class Importer(http.Controller):
                 filter_condition = request.jsonrequest.get('filter_condition')
                 limit = request.jsonrequest.get('limit')
                 page = request.jsonrequest.get('page')
-                data = env['generic.assign.policy'].list_assignment_rule(filter_condition, limit=limit, page=page)
+                sort = request.jsonrequest.get('sort', 'create_date DESC')
+                data = env['generic.assign.policy'].list_assignment_rule(filter_condition, limit=limit, page=page, sort=sort)
                 res = {
                     'RESULT': 'SUCCESS',
                     'DATA': data,

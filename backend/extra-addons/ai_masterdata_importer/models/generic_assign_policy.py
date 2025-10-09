@@ -726,7 +726,7 @@ class GenericAssignPolicy(models.Model):
             }
 
     @api.model
-    def list_assignment_rule(self, filter_condition=None, limit=None, page=None):
+    def list_assignment_rule(self, filter_condition=None, limit=None, page=None, sort='create_date DESC'):
         """
         filter_condition = {
             "request_type_id": int, // id CNNV, optional
@@ -779,7 +779,7 @@ class GenericAssignPolicy(models.Model):
             domain.append(("related_workflow_line_ids", "=", related_workflow_line_id))
 
         offset = ((page - 1) * limit) if isinstance(page, int) and isinstance(limit, int) else None
-        assignment_rules = self.env['generic.assign.policy.rule'].search(domain, limit=limit, offset=offset)
+        assignment_rules = self.env['generic.assign.policy.rule'].search(domain, limit=limit, offset=offset, order=sort)
         assignment_rule_count = self.env['generic.assign.policy.rule'].search_count(domain)
 
         result = []
