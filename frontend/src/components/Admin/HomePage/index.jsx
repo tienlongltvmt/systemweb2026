@@ -221,7 +221,8 @@ const ProfileComponent = (props) => {
             <div className={`${classes.container} container-root`}>
                 <div className={`${classes.dashboardContainer} dasboard-container`}>
                     <div className={`${classes.sliderWrapper} slider-wrapper`}>
-                        <Slider {...settings}>
+                        {imagesHotNews?.length > 0 ? (
+                            <Slider {...settings}>
                             {imagesHotNews.map((item, index) => (
                                 <div key={index} className={classes.slickSlide}>
                                     <div
@@ -330,6 +331,21 @@ const ProfileComponent = (props) => {
                                 </div>
                             ))}
                         </Slider>
+                        ) : (
+                            <div style={{ 
+                                height: "100%", 
+                                width: '100%', 
+                                display:'flex', 
+                                justifyContent: 'center', 
+                                alignItems: 'center', 
+                                color: '#151515',
+                                fontWeight: 500, 
+                                }}
+                            >
+                                Không có dữ liệu
+                            </div>
+                        )}
+                        
                     </div>
 
                     <div className={`${classes.dashboardCardWork} dashboard-cardwork`}>
