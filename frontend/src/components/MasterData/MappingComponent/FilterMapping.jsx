@@ -105,13 +105,11 @@ const FilterMapping = (props) => {
     useEffect(() => {
         if (!filters) return;
 
-        console.log('filters ===> ', filters);
-
         setFilterWork(prev => ({
             ...prev,
             filter_condition: {
                 ...prev.filter_condition,
-                active: filters.active?.value,
+                active: filters.active ? filters.active.value : 'all',
                 department_id: filters.department?.id,
                 request_categ_id: filters.category_id?.id || undefined,
                 request_type_id: filters.type_ids?.id || undefined,
