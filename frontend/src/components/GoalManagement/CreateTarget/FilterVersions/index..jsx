@@ -31,9 +31,9 @@ export default function FilterVersions(props) {
                 setValue('target', dataTargetSubmenu?.year);
                 setValue('oldVersion', dataTargetSubmenu?.version);
             }
-            if (componentType === COMPONENT_TYPE.COPPY) {
+            // if (componentType === COMPONENT_TYPE.COPPY) {
                 setValue('cloneVersion', detailData?.old_version_id?.version );
-            }
+            // }
             
             setValue('target', detailData?.year);
             setValue('oldVersion', detailData?.version);

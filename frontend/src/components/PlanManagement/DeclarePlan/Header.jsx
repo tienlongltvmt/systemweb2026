@@ -33,7 +33,8 @@ export default function Header(props) {
             setValue('oldVersion', detailData?.version);
             setValue(
                 'cloneVersion',
-                componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
+                // componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
+                detailData?.old_version_id?.version
             );
             setValue('boxStatus', detailData?.state);
         }

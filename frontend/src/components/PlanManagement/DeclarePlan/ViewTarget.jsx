@@ -3,7 +3,7 @@ import { Box, Typography } from '@material-ui/core';
 import ReactDOM from 'react-dom';
 
 import { icons } from '@assets/index';
-import BoxStatusWork from '@helpers/BoxStatusWork';
+// import BoxStatusWork from '@helpers/BoxStatusWork';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import { convertDateStringToLocal } from '@constants/shared';
 
@@ -106,7 +106,7 @@ export default function ViewTarget(props) {
                             >
                                 {dataDetail?.code}
                             </Typography>
-                            {dataDetail?.state ? <BoxStatusWork status={dataDetail?.state} /> : ''}
+                            {/* {dataDetail?.state ? <BoxStatusWork status={dataDetail?.state} /> : ''} */}
                         </Box>
                         
                         {!isReadOnly && 
