@@ -63,6 +63,7 @@ const RangeDateCustomize = (props) => {
                 placeholder={placeHolder}
                 range
                 plugins={[<DatePanel />]}
+                editable={false}
             />
             <img
                 className={classes?.iconCalender}
