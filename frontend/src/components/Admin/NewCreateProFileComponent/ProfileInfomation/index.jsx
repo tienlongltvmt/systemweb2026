@@ -295,7 +295,7 @@ const ProfileInfomation = (props) => {
             ) {
                 setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
             }
-            if (!after_tax_value || !pre_tax_value) {
+            if (after_tax_value || pre_tax_value) {
                 setValue('collapseGiaTri', true);
                 setValue('after_tax_value', after_tax_value);
                 setValue('pre_tax_value', pre_tax_value);

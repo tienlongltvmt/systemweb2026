@@ -229,7 +229,7 @@ const NewServiceComponent = (props) => {
 
     const listConvertDataSearchCategory =
         !_.isEmpty(dataSearch) && statusSearch.iSearchCategory
-            ? convertDataListDescription(dataSearch)
+            ? convertDataList(dataSearch)
             : listConvertCategory;
 
     const listConvertDataSearchDepartment =
@@ -812,28 +812,35 @@ const NewServiceComponent = (props) => {
                                             </Grid>
                                             <Grid item md={4} xs={12}>
                                                 <Box className={classes.boxMargin}>
-                                                <NewTopicTreeSelect
-                                                    name='category_id'
-                                                    control={control}
-                                                    error={_.get(errors, 'category_id', '')}
-                                                    require
-                                                    isNoLabel={false}
-                                                    label={t('loai_cong_viec')}
-                                                    placeholder={t('chon_loai_cong_viec')}
-                                                    data={listConvertDataSearchCategory}
-                                                    handleChange={handleChangeCategory}
-                                                    onChangeSearch={_.debounce(
-                                                        onChangeSearch,
-                                                        100
-                                                    )}
-                                                    textFieldStyle={{
-                                                        marginTop: 12,
-                                                        minHeight: 40,
-                                                        height: 40,
-                                                        padding: '4px 0px 7px 15px',
-                                                    }}
-                                                    styleLabel={{fontWeight: 500}}
-                                                />
+                                                    <SelectFieldDefault
+                                                        require
+                                                        name='category_id'
+                                                        placeholder={t('chon_loai_cong_viec')}
+                                                        label={t('loai_cong_viec')}
+                                                        control={control}
+                                                        handleChange={handleChangeCategory}
+                                                        dataOption={listConvertDataSearchCategory}
+                                                        error={_.get(errors, 'category_id', '')}
+                                                        placeholderNoData='Không có dữ liệu'
+                                                        id='category_id'
+                                                        styles={{
+                                                            control: (base, state) => {
+                                                                const hasError = Boolean(_.get(errors, 'category_id', ''));
+                                                                return {
+                                                                    ...base,
+                                                                    marginTop: 12,
+                                                                    borderRadius: 8,
+                                                                    minHeight: 40,
+                                                                    border: `1px solid ${hasError ? colors.redC1 : (state.isFocused ? '#B3CFE7' : '#e3e3e3')} !important`,
+                                                                    '&:focus-within': {
+                                                                        outline: 'none',
+                                                                        boxShadow: 'none',
+                                                                        border: `1px solid ${hasError ? colors.redC1 : '#B3CFE7'} !important`,
+                                                                    },
+                                                                };
+                                                            },
+                                                        }}
+                                                    />
                                                 </Box>
                                             </Grid>
                                         </Grid>
