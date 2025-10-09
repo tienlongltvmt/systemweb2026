@@ -3,8 +3,11 @@ import { Box, Typography, Divider, Grid } from '@mui/material';
 import Button from '@newCommon/Button';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from 'react-router';
+import { Link } from 'react-router-dom';
+import { setIdTasksSummary } from '@commons/storage';
+import queryString from 'query-string';
 
-export default function WorkSummaryCard({ total, statusList = [] }) {
+export default function WorkSummaryCard({ total, ids, statusList = [] }) {
     let history = useHistory();
     return (
         <Box
@@ -21,13 +24,24 @@ export default function WorkSummaryCard({ total, statusList = [] }) {
             <Box display="flex" justifyContent="space-between" alignItems="center" mb={2}>
                 <Typography style={{ fontWeight: 600, fontSize: 16, color: '#151515' }}>
                     Tổng công việc
-                    <Typography
-                        component="span"
-                        style={{ fontWeight: 600, fontSize: 28, color: '#000000', marginLeft: 24 }}
+                    <Link
+                        style={{ textDecoration: 'none' }}
+                        to={{
+                            pathname: '/request/lookup',
+                            search: queryString.stringify({ redirectSummary: true }),
+                        }}
+                        target="_blank"
+                        onClick={() => setIdTasksSummary(ids || [])}
                     >
-                        {total} công việc
-                    </Typography>
+                        <Typography
+                            component="span"
+                            style={{ fontWeight: 600, fontSize: 28, color: '#000000', marginLeft: 24 }}
+                        >
+                            {total} công việc
+                        </Typography>
+                    </Link>
                 </Typography>
+
                 <Button
                     size='small'
                     variant='outline'
@@ -63,34 +77,45 @@ export default function WorkSummaryCard({ total, statusList = [] }) {
                             lg // dùng flex để giãn đều
                             sx={{ display: 'flex', flexDirection: 'column', position: 'relative', }}
                         >
-                            <Box display="flex" alignItems="center" mb={0.5}>
-                                <Box
-                                    sx={{
-                                        width: 12,
-                                        height: 12,
-                                        borderRadius: '50%',
-                                        bgcolor: item.color,
-                                        mr: 1.5
-                                    }}
-                                />
-                                <Typography sx={{ fontSize: 14, fontWeight: 400, color: '#000000' }}>
-                                    {item.label}
-                                </Typography>
-                            </Box>
-                            <Box display="flex" alignItems="center" mb={0.5}>
-                                <Box
-                                    sx={{
-                                        width: 12,
-                                        height: 12,
-                                        borderRadius: '50%',
-                                        bgcolor: 'transparent',
-                                        mr: 1.5
-                                    }}
-                                />
-                                <Typography sx={{ fontSize: 20, fontWeight: 600, color: '#000000' }}>
-                                    {item.value}
-                                </Typography>
-                            </Box>
+                            <Link
+                                style={{ textDecoration: 'none' }}
+                                to={{
+                                    pathname: '/request/lookup',
+                                    search: queryString.stringify({ redirectSummary: true }),
+                                }}
+                                target="_blank"
+                                onClick={() => setIdTasksSummary(item.ids || [])}
+                            >
+                                <Box display="flex" alignItems="center" mb={0.5}>
+                                    <Box
+                                        sx={{
+                                            width: 12,
+                                            height: 12,
+                                            borderRadius: '50%',
+                                            bgcolor: item.color,
+                                            mr: 1.5
+                                        }}
+                                    />
+                                    <Typography sx={{ fontSize: 14, fontWeight: 400, color: '#000000' }}>
+                                        {item.label}
+                                    </Typography>
+                                </Box>
+                                <Box display="flex" alignItems="center" mb={0.5}>
+                                    <Box
+                                        sx={{
+                                            width: 12,
+                                            height: 12,
+                                            borderRadius: '50%',
+                                            bgcolor: 'transparent',
+                                            mr: 1.5
+                                        }}
+                                    />
+                                    <Typography sx={{ fontSize: 20, fontWeight: 600, color: '#000000' }}>
+                                        {item.value}
+                                    </Typography>
+                                </Box>
+                            </Link>
+
                             <Divider
                                 orientation="vertical"
                                 flexItem
