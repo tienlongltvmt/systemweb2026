@@ -1,4 +1,4 @@
-import { makeStyles } from "@material-ui/styles";
+import { makeStyles } from '@material-ui/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles(theme => ({
@@ -7,7 +7,6 @@ export default makeStyles(theme => ({
         display: 'flex',
         alignItems: 'center',
         gap: 12,
-        alignItems: 'flex-end',
     },
     statusActionValidated: {
         backgroundColor: 'rgba(39, 174, 96, 0.1);',
@@ -102,4 +101,44 @@ export default makeStyles(theme => ({
         textAlign: 'left',
         display: 'flex',
       },
+    buttonContainer: {
+        display:'flex',
+        alignItems: 'end',
+        justifyContent: 'right',
+    },
+    buttonGroup: {
+        display: 'flex',
+        gap: 12,
+        alignItems: 'end',
+        justifyContent: 'flex-start',
+        position: 'relative',
+    },
+    boxFilterSearchNumber: {
+        position: 'absolute',
+        top: 0,
+        left: 28,
+        backgroundColor: colors.redC1,
+        color: colors.white,
+        width: 20,
+        height: 20,
+        borderRadius: '50%',
+        textAlign: 'center',
+        zIndex: 5,
+    },
+    boxButtonFilter: {
+        display: 'flex',
+        justifyContent: 'center',
+        gap: 12,
+        marginTop: 8,
+    },
+    textSearchButton: {
+        margin: 0,
+        fontSize: 14,
+        fontWeight: 500,
+    },
+    customSelectedDepartment: {
+        '& .MuiOutlinedInput-root': {
+            minHeight: 40,
+        },
+    },
 }))

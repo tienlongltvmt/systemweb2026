@@ -63,7 +63,7 @@ const CustomizePagination = (props) => {
 
     return (
         <>
-            {total > 20 && (
+            {/*{total > 20 && (*/}
                 <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
                     <div
                         style={{
@@ -154,7 +154,7 @@ const CustomizePagination = (props) => {
                             alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
                     </div>
                 </Box>
-            )}
+            {/*)}*/}
         </>
         
     );
