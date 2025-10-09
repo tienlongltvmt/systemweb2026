@@ -410,7 +410,6 @@ const InfomationForView = (props) => {
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
                                         <p className={classes.valueItem}>
-                                            chưa có
                                         </p>
                                     </Box>
                                 </Grid>
@@ -418,7 +417,6 @@ const InfomationForView = (props) => {
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>Hiệu suất thực tế</Typography>
                                         <p className={classes.valueItem}>
-                                            chưa có
                                         </p>
                                     </Box>
                                 </Grid>

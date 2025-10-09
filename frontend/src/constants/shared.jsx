@@ -713,7 +713,7 @@ export const LoadRocketChatIframe = (tokenRocket) => {
     }
 };
 
-export const actionSaveTemplate = (data) => {
+export const actionSaveTemplate = (data, callback) => {
     const payload = {
         data,
         key: 'request.template',
@@ -723,6 +723,7 @@ export const actionSaveTemplate = (data) => {
         .then((response) => {
             if (response?.data?.result?.RESULT === 'SUCCESS') {
                 toastSuccess(response?.data?.result?.MESSAGE ?? 'Tạo biểu mẫu thành công');
+                callback();
             } else {
                 toastFail(response?.data?.result?.MESSAGE ?? 'Tạo biểu mẫu thất bại');
             }

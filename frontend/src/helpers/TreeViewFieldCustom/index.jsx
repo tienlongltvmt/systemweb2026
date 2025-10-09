@@ -11,6 +11,7 @@ import {
 import { TreeItem, TreeView } from '@material-ui/lab';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
+import CloseIcon from '@material-ui/icons/Close';
 import useStyles from '@helpers/TreeViewFieldCustom/styles';
 import { useController } from 'react-hook-form';
 import icons from '@assets/icon';
@@ -62,6 +63,13 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
     };
 
     const handleSelectAll = () => handleSelectNode(null);
+
+    // Xóa lựa chọn hiện tại
+    const handleClearSelection = () => {
+        onChange(null);
+        onSelect?.(null);
+        setOpen(false);
+    };
 
     // Tìm kiếm
     const filterTree = (nodes, query) => {
@@ -134,6 +142,21 @@ export default function TreeViewFieldCustom({ name, label, data = [], onSelect, 
                             readOnly: true,
                             endAdornment: (
                                 <InputAdornment position="end">
+                                    {value ? (
+                                        <IconButton
+                                            size="small"
+                                            aria-label="Xóa lựa chọn"
+                                            tabIndex={-1}
+                                            style={{ marginRight: 6 }}
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                handleClearSelection();
+                                            }}
+                                        >
+                                            <CloseIcon fontSize="small" />
+                                        </IconButton>
+                                    ) : null}
                                     <IconButton size="small">
                                         <CustomArrowIcon />
                                     </IconButton>

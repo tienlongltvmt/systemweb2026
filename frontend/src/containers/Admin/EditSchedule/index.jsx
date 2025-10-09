@@ -71,6 +71,7 @@ function EditSchedulePage() {
             selected_day_in_month: params.selected_day_in_month, // [1,2,3]
             last_working_day_of_month: params.last_working_day_of_month,
             last_month_day: params.last_month_day,
+            default_impact: params.default_impact,
             is_daily: isDayly ? true : false
         }
         dispatch(updateScheduleRequest(paramsUpdate));

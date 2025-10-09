@@ -9,78 +9,7 @@ function OtherInfo({ dataSource }) {
     return (
         <div className={classes.root}>
             {
-                dataSource?.type?.code == 'task' ? (
-                    <>
-                        {
-                            dataSource?.project_id?.code || dataSource?.project_id?.name ? (
-                                <CollapseDetail defaultShow={true} title='Giao việc theo dự án'>
-                                    <Grid className={classes.gridContainer} container>
-                                        <Grid item xs={12} md={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Dự án
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {dataSource?.project_id?.code} - {dataSource?.project_id?.name}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </CollapseDetail>
-                            ) : <></>
-                        }
-                        {
-                            dataSource?.partner_department_id?.code || dataSource?.s_user_id?.name ? (
-                                <CollapseDetail defaultShow={true} title='Giao việc hộ'>
-                                    <Grid className={classes.gridContainer} container>
-                                        <Grid item xs={12} md={6}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Phòng ban chủ trì:
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {`[${dataSource?.partner_department_id?.code}] ${dataSource?.author_department_id?.name}`}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                        <Grid item xs={12} md={6}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Người chủ trì:
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {dataSource &&
-                                                        dataSource?.s_user_id &&
-                                                        dataSource?.s_user_id?.name}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </CollapseDetail>
-                            ) : <></>
-                        }
-                        {
-                            dataSource?.bas_from_date ? (
-                                <CollapseDetail defaultShow={true} title='Giao việc theo kế hoạch'>
-                                    <Grid className={classes.gridContainer} container>
-                                        <Grid item xs={12} md={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Ngày bắt đầu công việc
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {dataSource?.bas_from_date ?
-                                                        convertDateStringToLocal(dataSource?.bas_from_date) :
-                                                        ''}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </CollapseDetail>
-                            ) : <></>
-                        }
-                    </>
-                ) : dataSource?.type?.code == 'cms' ? (
+                dataSource?.type?.code == 'cms' ? (
                     <>
                         {
                             dataSource?.create_uid?.user_department_id?.name ?
@@ -114,20 +43,6 @@ function OtherInfo({ dataSource }) {
                                 </CollapseDetail>
                                 : <></>
                         }
-                        {/* <CollapseDetail defaultShow={true} title='Trình vượt cấp'>
-                <Grid className={classes.gridContainer} container>
-                    <Grid item xs={12} md={12}>
-                        <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>
-                                Lý do vượt cấp
-                            </Typography>
-                            <Typography classNames={classes.valueItem}>
-                                chưa biết
-                            </Typography>
-                        </Box>
-                    </Grid>
-                </Grid>
-            </CollapseDetail> */}
                         {
                             dataSource?.fund_lines?.length > 0 && (
                                 <CollapseDetail defaultShow={true} title='Bổ sung ngân sách'>
@@ -271,7 +186,7 @@ function OtherInfo({ dataSource }) {
                 ) : <></>
             }
         </div>
-    )
+    );
 }
 
-export default OtherInfo
+export default OtherInfo;
