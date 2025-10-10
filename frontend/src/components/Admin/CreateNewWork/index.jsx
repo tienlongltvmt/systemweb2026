@@ -1404,6 +1404,13 @@ const NewWorkComponent = (props) => {
                                                             marginTop: 12,
                                                             borderRadius: 8,
                                                             minHeight: 40,
+                                                            boxShadow: 'none'
+                                                        }),
+                                                        singleValue: (base) => ({
+                                                            ...base,
+                                                            fontSize: '14px',
+                                                            fontWeight: '400',
+                                                            color: '#333333',
                                                         }),
                                                     }}
                                                 />
@@ -1425,6 +1432,13 @@ const NewWorkComponent = (props) => {
                                                             marginTop: 12,
                                                             borderRadius: 8,
                                                             minHeight: 40,
+                                                            boxShadow: 'none'
+                                                        }),
+                                                        singleValue: (base) => ({
+                                                            ...base,
+                                                            fontSize: '14px',
+                                                            fontWeight: '400',
+                                                            color: '#333333',
                                                         }),
                                                     }}
                                                 />
