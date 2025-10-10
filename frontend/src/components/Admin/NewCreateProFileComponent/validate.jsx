@@ -160,7 +160,20 @@ const validate = Yup.object().shape({
             .required('gia_tri_sau_thue_place')
             .test('not-empty-or-zero', 'Nhập giá trị sau thuế', (value) => {
                 return value !== '' && value !== 0 && value !== '0';
-            }),
+            })
+            .test(
+                'less-than-fund',
+                'Giá trị sau thuế không thể lớn hơn giá trị trước thuế',
+                function (value) {
+                    const { pre_tax_value } = this.parent;
+
+                    const afterTax = parseFloat(value || '0');
+                    const preTax = parseFloat(pre_tax_value || '0');
+
+                    if (isNaN(afterTax) || isNaN(preTax)) return true;
+                    return afterTax <= preTax;
+                }
+            ),
     }),
 
     fund_reason_id1: Yup.mixed().when('collapseNganSach', {
