@@ -213,6 +213,7 @@ const UserContacts = () => {
                     setValue={setValue}
                     typeView={typeView}
                     setTypeView={setTypeView}
+                    watch={watch}
                 />
                 <ListContacts
                     dataShow={data}

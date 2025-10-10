@@ -91,7 +91,6 @@ function WorkRepeat({
     isProject,
     showTitleOrCheckBox = true
 }) {
-    console.log('dataInit', dataInit)
     // use location get type on state
     const { t } = useTranslation();
     const location = useLocation();
@@ -417,7 +416,14 @@ function WorkRepeat({
                                             ...base,
                                             marginTop: 12,
                                             borderRadius: 8,
-                                            minHeight: 40
+                                            minHeight: 40,
+                                            boxShadow: 'none'
+                                        }),
+                                        singleValue: (base) => ({
+                                            ...base,
+                                            fontSize: '14px',
+                                            fontWeight: '400',
+                                            color: '#333333',
                                         }),
                                     }}
                                 />

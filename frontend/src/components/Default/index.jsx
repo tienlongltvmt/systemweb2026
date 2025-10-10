@@ -6,7 +6,7 @@ function DefaultComponent(props) {
     const { children } = props;
     const classes = useStyles();
     return (
-        <div className={classes.blockContent}>
+        <div className={`${classes.blockContent} permission-login`}>
             <Box display='flex' flexDirection='column' className={classes.blockChildren}>
                 {children}
             </Box>
