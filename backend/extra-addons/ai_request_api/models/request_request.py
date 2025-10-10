@@ -3151,10 +3151,12 @@ class RequestRequest(models.Model):
         @return:
         """
 
+        department = False
         if department_id:
             if not isinstance(department_id, int):
                 raise ValidationError(_('Invalid department_id!'))
-            if not self.env['hr.department'].search([('id', '=', department_id)]):
+            department = self.env['hr.department'].search([('id', '=', department_id)])
+            if not department:
                 raise ValidationError(_('Sai thông tin Phòng ban thực hiện!'))
         else:
             raise MissingError(_('Không thấy thông tin Phòng ban thực hiện!'))
@@ -3197,6 +3199,10 @@ class RequestRequest(models.Model):
         }
         if user_id.id:
             return_data['user_id'] = {'id': user_id.id, 'name': user_id.name}
+        # trường hợp không tìm thấy người duyệt thì default là trường phòng
+        else:
+            if department and department.manager_id and department.manager_id.user_id:
+                return_data['user_id'] = {'id': department.manager_id.user_id.id, 'name': department.manager_id.user_id.name}
         return return_data
 
     def get_returned_requests(self, filter_conditions={}, page=1, limit=20, sort=False):
