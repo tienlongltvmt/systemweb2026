@@ -191,7 +191,15 @@ const Tabs = (props, ref) => {
     return (
         <>
             {labels?.length > 0 ? (
-                <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />
+                <CustomizedTabs
+                  labels={labels}
+                  valueTab={valueTab}
+                  setValueTab={setValueTab} 
+                  hiddenAlertTriangle={
+                    (dataSource?.attachments?.original?.length == 0 && filesProgessing?.length == 0)
+                     ? true 
+                     : false}
+                />
             ) : undefined}
             {tabSelect && tabSelect.key === tabKeys.cms_content_tab && (
                 <RequestContentComponent
