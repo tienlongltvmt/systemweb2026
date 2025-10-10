@@ -945,6 +945,7 @@ const ProfileInfomation = (props) => {
                                     }}
                                     defaultValue={1}
                                     error={_.get(errors, 'number_of_artifacts', '')}
+                                    blockZero={true}
                                 />
                             </Box>
                         </Grid>

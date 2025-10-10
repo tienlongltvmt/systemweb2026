@@ -68,7 +68,7 @@ export const PATH_ROUTE = {
     viewProject: '/request/view-project',
     projectDashboard: '/project/dashboard',
     detailRequestNew: '/request/detail',
-    userContacts: '/contact/list',
+    userContacts: '/contact/contacts',
     newsList: '/news/list',
     searchNews: '/news/search-news',
     newsBlock: '/news/block',
