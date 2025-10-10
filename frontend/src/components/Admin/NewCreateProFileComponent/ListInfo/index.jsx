@@ -22,6 +22,7 @@ import DialogListFile from '@helpers/DialogListFile';
 import TableRelatedFund from './TableRelatedFund';
 import { useTranslation } from 'react-i18next';
 import PreviewUploadFile from '@newCommon/PreviewUploadFile';
+import icons from '@assets/icon';
 
 const ListInfo = (props) => {
     const {
@@ -583,7 +584,14 @@ const ListInfo = (props) => {
                                           }
                                 }
                             >
-                                {t(item)}
+                                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  {t(item)}
+                                {
+                                  (item === 'file_dinh_kem' && dataCreateProfile?.files?.length == 0)
+                                  ? <img src={icons.dangerTriangle} width={20} height={20} /> 
+                                  : null
+                                }
+                                </span>
                             </p>
                         );
                     })}
