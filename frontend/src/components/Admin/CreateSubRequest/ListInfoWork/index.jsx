@@ -9,6 +9,7 @@ import * as workActions from '@actions/work';
 import UploadFile from '@components/Admin/NewCreateProject/ListInfoProject/UploadFile';
 import { useTranslation } from 'react-i18next';
 import UploadFileCustom from './UploadFile'
+import icons from '@assets/icon';
 
 const ListInfoWork = (props) => {
     const {
@@ -131,7 +132,14 @@ const ListInfoWork = (props) => {
                                         : { minWidth: 'unset', marginLeft: '-1px' }
                                 }
                             >
-                                {t(item)}
+                                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                  {t(item)}
+                                  {
+                                    (item === 'file_dinh_kem' && fileUpload?.length == 0)
+                                    ? <img src={icons.dangerTriangle} width={20} height={20} /> 
+                                    : null
+                                  }
+                                </span>
                             </p>
                         );
                     })}

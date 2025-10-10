@@ -78,9 +78,9 @@ const UserContacts = () => {
         getValues,
         formState: { errors },
         setError,
+        watch,
         reset,
         setValue,
-        watch
     } = useForm({
         defaultValues: {
             keyword: '',
@@ -217,6 +217,7 @@ const UserContacts = () => {
                 />
                 <ListContacts
                     dataShow={data}
+                    watch={watch}
                     page={page}
                     handleChangePage={handleChangePage}
                     totalRecord={total}

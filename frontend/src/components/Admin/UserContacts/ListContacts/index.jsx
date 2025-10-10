@@ -8,8 +8,9 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import Button from '@newCommon/Button';
 
 const ListContacts = (props) => {
-    const { dataShow = [], page = 1, handleChangePage, totalRecord, dataFilter, typeView} = props;
+    const { dataShow = [], page = 1, handleChangePage, totalRecord, dataFilter, typeView, watch} = props;
 
+    const selectedDepartments = watch('department_id');
     return (
         <Box style={{minHeight: 'calc(100vh - 305px)'}}>
             {typeView === 'grid' && 
@@ -19,7 +20,7 @@ const ListContacts = (props) => {
                     {dataShow.map((item) => {
                         return (
                             <Grid key={item.id} lg={3} md={4} sm={6} xs={12} item>
-                                <CardItemView data={item} dataFilter={dataFilter}/>
+                                <CardItemView data={item} dataFilter={dataFilter} selectedDepartments={selectedDepartments}/>
                             </Grid>
                         );
                     })}
@@ -49,25 +50,36 @@ export default ListContacts;
 
 const CardItemView = (props) => {
     const classes = useStyles();
-    const { data, key} = props;
+    const { data, key, selectedDepartments} = props;
     const {
         id,
         name = '',
         avatar = '',
         work_email = '',
         job = {},
-        list_parent_department_dict
+        department,
     } = data;
-
-    const departmentLast = () => {
-        if(list_parent_department_dict && list_parent_department_dict.length > 0) {
-            return list_parent_department_dict[list_parent_department_dict.length - 1];
-        }
-    }
-    const departmentContact = departmentLast();
+    
 
     const onViewDetail = () => {
-        const url = `${PATH_ROUTE.userContacts}/${id}`;
+        const selected = Array.isArray(selectedDepartments)
+            ? selectedDepartments
+            : selectedDepartments
+            ? [selectedDepartments]
+            : [];
+
+        const selectedId = selected.map(item => Number(item.id));
+
+        const params = new URLSearchParams();
+        let url = '';
+
+        if (selectedId.length > 0) {
+            selectedId.forEach(id => params.append('selectedId', id));
+            url = `${PATH_ROUTE.userContacts}/${id}?${params.toString()}`;
+        } else {
+            url = `${PATH_ROUTE.userContacts}/${id}`;
+        }
+
         window.open(url, '_blank');
     };
 
@@ -89,7 +101,7 @@ const CardItemView = (props) => {
                 <Typography className={classes.name}>{name}</Typography>
                 <Typography className={classes.jobLine}>
                   <span>
-                    {departmentContact?.name}
+                    {department?.name}
                   </span>
                     {'  |  '}
                     <span>{job?.name}</span>
