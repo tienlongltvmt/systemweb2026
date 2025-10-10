@@ -68,7 +68,8 @@ const DiaLogActionComponent = (props, ref) => {
     listProtectFileAttchments,
     handleChangeProtectedAttachment,
     isNotScroll,
-    unsetOverflow
+    unsetOverflow,
+    overFlowVisible
   } = props;
   const userInfoAruze = getUserInfoAruze();
   const classes = useStyles();
@@ -234,7 +235,7 @@ const DiaLogActionComponent = (props, ref) => {
             }
             {headRight && headRight}
           </DialogTitle>
-          <DialogContent onScroll={onScroll} className={clsx({[classes.contentNotScroll]:isNotScroll,[classes.overFlowUnset]:unsetOverflow})} style={{overflow:unsetOverflow ? 'unset' : ''}}>
+          <DialogContent onScroll={onScroll} className={clsx({[classes.contentNotScroll]:isNotScroll,[classes.overFlowUnset]:unsetOverflow,[classes.overFlowVisible]:overFlowVisible})} style={{overflow:unsetOverflow ? 'unset' : ''}}>
             {children}
             {showUpload === true && (
               <Box style={{ marginTop: 8 }}>

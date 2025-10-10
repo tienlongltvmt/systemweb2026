@@ -1,5 +1,4 @@
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
-import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import { Box, Grid } from '@material-ui/core';
 import * as _ from 'lodash';
 import React, { useEffect } from 'react';
@@ -7,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import useStyles from './styles';
 import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
+import { SelectFieldDefault, DatePickerHelper, TextFieldDefault } from '@helpers/index';
 
 const ItemForm = (props) => {
     const {
@@ -132,6 +132,62 @@ const ItemForm = (props) => {
 
     return (
         <>
+            {type === 'action_wait_done' || type === 'action_done'  && (
+                <Grid item container className={classes.reAssignment} spacing={1}>
+                    <Grid md={6} xs={12} item>
+                        <Box className={classes.boxMargin}>
+                            <DatePickerHelper
+                                id='employee_actual_complete_date'
+                                requireSignal
+                                require
+                                title={'Thời gian hoàn thành thực tế'}
+                                placeholder={t('dd/mm/yyyy  hh:mm')}
+                                control={control}
+                                name='employee_actual_complete_date'
+                                error={_.get(errors, 'employee_actual_complete_date', '')}
+                                minDate={new Date()}
+                                textFieldStyle={{
+                                    minHeight: 40,
+                                    height: 40,
+                                    padding: '4px 0px 7px 15px',
+                                }}
+                                styleTitle={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    marginBottom: 12
+                                }}
+                                isShowIcon={true}
+                            />
+                        </Box>
+                    </Grid>
+                    <Grid md={6} xs={12} item>
+                        <Box className={classes.boxMargin}>
+                            <TextFieldDefault
+                                control={control}
+                                name="actual_performance"
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                                textFieldStyle={{
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: 8,
+                                    padding: '1px 12px',
+                                }}
+                                error={_.get(errors, 'actual_performance', '')}
+                                title="Hiệu suất thực tế"
+                                labelMarginBottom={12}
+                                require
+                                type="number"
+                                placeholder="Nhập số giờ"
+                            />
+                        </Box>
+                    </Grid>
+                </Grid>
+            )}
+
             {type === 'action_reassign' && (
                 <Grid item container className={classes.reAssignment} spacing={1}>
                     <Grid md={6} xs={12} item>
@@ -151,6 +207,21 @@ const ItemForm = (props) => {
                                 name='assign_department'
                                 error={_.get(errors, 'assign_department', '')}
                                 checkBoxDepartment={checkBoxDepartment}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                        boxShadow: 'none'
+                                    }),
+                                    singleValue: (base) => ({
+                                        ...base,
+                                        fontSize: '14px',
+                                        fontWeight: '400',
+                                        color: '#333333',
+                                    }),
+                                }}
                             />
                         </Box>
                     </Grid>
@@ -170,6 +241,21 @@ const ItemForm = (props) => {
                                 error={_.get(errors, 'user_id', '')}
                                 onChangeSearch={onChangeSearch}
                                 handleChange={handleChangeUser}
+                                styles={{
+                                    control: (base, state) => ({
+                                        ...base,
+                                        marginTop: 12,
+                                        borderRadius: 8,
+                                        minHeight: 40,
+                                        boxShadow: 'none'
+                                    }),
+                                    singleValue: (base) => ({
+                                        ...base,
+                                        fontSize: '14px',
+                                        fontWeight: '400',
+                                        color: '#333333',
+                                    }),
+                                }}
                             />
                         </Box>
                     </Grid>

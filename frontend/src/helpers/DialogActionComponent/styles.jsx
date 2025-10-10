@@ -109,6 +109,9 @@ export default makeStyles((theme) => ({
     overFlowUnset: {
         overflow: 'unset',
     },
+    overFlowVisible: {
+        overflowY: 'visible !important',
+    },
     containerImportFile: {
       display: 'flex',
       alignItems: 'center',
