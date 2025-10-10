@@ -53,6 +53,7 @@ class RequestRequest(models.Model):
             'get_data_for_parent_request',
             'get_data_for_detail_api',
             'reset_request_password',
+            'check_request_creator',
             'has_workflow',
             'preview_request_workflow_steps',
             'get_returned_requests',
@@ -76,6 +77,7 @@ class RequestRequest(models.Model):
             'update_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_data_for_detail_api': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'reset_request_password': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'check_request_creator': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'get_returned_requests': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'has_workflow': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'preview_request_workflow_steps': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -2611,6 +2613,9 @@ class RequestRequest(models.Model):
 
         if not check_result and len(request_rating) == 0:
             raise AccessError('Bạn không có quyền nhìn bản ghi này!')
+
+    def check_request_creator(self):
+        return self.env.user.id == self.create_uid.id
 
     def reset_request_password(self, new_password):
         if self.env.user.id != self.create_uid.id:

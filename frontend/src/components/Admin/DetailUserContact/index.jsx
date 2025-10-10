@@ -1,5 +1,5 @@
 // created by vandao on 20/04/2022;
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, withRouter } from 'react-router';
 import { compose } from 'redux';
 import useStyles from './styles';
@@ -22,6 +22,7 @@ import { Select, MenuItem } from '@mui/material';
 import clsx from 'clsx';
 import { getDataDiagram } from './DiagramOrganization/actions';
 import PageComponent from '@helpers/PageComponent';
+ import { useLocation } from 'react-router-dom';
 
 const DetailUserContact = () => {
     const classes = useStyles();
@@ -33,16 +34,25 @@ const DetailUserContact = () => {
     const [open, setOpen] = useState(false);
     const login = getUserInfoAruze()?.login;
     const dispatch = useDispatch();
+    const location = useLocation();
+
+    const selectedIds = useMemo(() => {
+        const params = new URLSearchParams(location.search);
+        return params.getAll('selectedId').map(Number);
+    }, [location.search]) || [];
+
+
+
     useEffect(() => {
-        if (id) {
+        if (id && selectedIds?.length > 0) {
             const payload = {
-                data: { login, params: { id: +id } },
+                data: { login, params: { id: +id }, search_department_ids: selectedIds },
                 key: 'hr.employee',
                 method: 'get_contact_info',
             };
             handlerApiCommon(payload);
         }
-    }, [id]);
+    }, [id, selectedIds]);
 
     useEffect(() => {
         if (dataDetail?.positions?.length) {

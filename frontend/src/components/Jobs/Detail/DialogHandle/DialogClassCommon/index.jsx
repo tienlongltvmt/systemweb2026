@@ -24,13 +24,15 @@ const checkTypeAction = (type) => {
     }
 };
 class DialogClassCommon {
-    constructor(title, request_id, closeDialog, privateWF = false) {
+    constructor(title, request_id, closeDialog, privateWF = false, titleTxtArea = '', placeHolderTxtArea = '') {
         this.title = title;
         this.dispatch = useDispatch();
         this.login = getUserInfoAruze()?.login;
         this.request_id = request_id;
         this.closeDialog = closeDialog;
         this.privateWF = privateWF; // Trường hợp public, private wf
+        this.titleTxtArea = titleTxtArea;
+        this.placeHolderTxtArea = placeHolderTxtArea;
     }
 
     async actionUploadFile(files, type, allowPublicAttachment, listFilePublic) {
@@ -204,10 +206,14 @@ class DialogClassCommon {
         useEffect(() => {
             if (typeDialog) {
                 if (typeDialog === 'confirm_done') {
-                    console.log(1);
                     setValue('isRequire', false);
                 } else {
                     setValue('isRequire', true);
+                    if (typeDialog === 'action_wait_done' || typeDialog === 'action_done') {
+                        setValue('isActionWaitDoneRequire', true);
+                    } else {
+                        setValue('isActionWaitDoneRequire', false);
+                    }
                 }
             }
         }, [typeDialog]);
@@ -227,6 +233,7 @@ class DialogClassCommon {
                 allowPublicAttchment={allowPublicAttachment}
                 require={isRequire}
                 requireSignal={isRequire}
+                overFlowVisible
                 handleAction={(data, files, filesWFPrivate, editorWFPrivate, listFilePublic) => {
                     handleClose();
                     this.actionHandler(data, files, typeDialog, setLoadingAction, filesWFPrivate, editorWFPrivate, listFilePublic, allowPublicAttachment,setReload);
@@ -249,6 +256,8 @@ class DialogClassCommon {
                     require={isRequire}
                     requireSignal={isRequire}
                     isTextArea
+                    title={this.titleTxtArea}
+                    placeholder={this.placeHolderTxtArea}
                     {...{
                         control,
                         register,

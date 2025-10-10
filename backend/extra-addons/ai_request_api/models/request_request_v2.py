@@ -227,7 +227,7 @@ class RequestRequestV2(models.Model):
         rec.check_detail_request_security()
 
         # check password
-        if rec.default_impact == '3':
+        if rec.default_impact == '3' and self.env.user.id != rec.create_uid.id:
             if request_password is None or not request_password:
                 raise ValidationError('Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!')
             else:

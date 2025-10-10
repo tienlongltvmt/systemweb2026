@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 // import iconAttachActive from '@assets/icon/iconAttachActive.svg';
 // import ExportPdfComponent from '@components/Admin/DetailBusiness/ExportPdf';
 import UploadFileCustom from './UploadFile';
+import icons from '@assets/icon';
 
 const ListInfoWork = (props) => {
   const {
@@ -140,7 +141,14 @@ const ListInfoWork = (props) => {
                     : {}
                 }
               >
-                {t(item)}
+                <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {t(item)}
+                  {
+                  (item === 'file_dinh_kem' && fileUpload?.length == 0)
+                  ? <img src={icons.dangerTriangle} width={20} height={20} /> 
+                    : null
+                  }
+                 </span>
               </p>
             );
           })}
