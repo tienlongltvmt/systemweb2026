@@ -376,10 +376,12 @@ const NewWorkComponent = (props) => {
     useEffect(() => {
       if(isCreateFrequence) {
         setListOptionImpact(listImpactNoVeryImportant);
-        setValue('default_impact', listImpactNoVeryImportant[0]);
-        setValue('isShowPasswordDocument', false);
-        setActiveImpact(listImpactNoVeryImportant[0]?.value);
-        setValue('password_document', '');
+        if(activeImpact == '3') {
+          setValue('default_impact', listImpactNoVeryImportant[0]);
+          setValue('isShowPasswordDocument', false);
+          setActiveImpact(listImpactNoVeryImportant[0]?.value);
+          setValue('password_document', '');
+        }
       } else {
         setListOptionImpact(listDefaultImpact);
       }
