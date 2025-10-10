@@ -1,6 +1,8 @@
 import * as workActions from '@actions/work';
 import { waitRateApi } from '@services/apis/work';
 import DialogClassCommon from '../DialogClassCommon';
+import { convertDateStringLocalToISOUTC } from '@constants/shared';
+
 class WaitDone extends DialogClassCommon {
     run(data, _, resultDataFile, __, setLoadingAction) {
         setLoadingAction(true);
@@ -10,6 +12,8 @@ class WaitDone extends DialogClassCommon {
                 request_id: this.request_id,
                 attachment_ids: resultDataFile?.data?.result?.attachment_ids || [],
                 wait_done_reason: data?.reason,
+                actual_performance: data?.actual_performance,
+                employee_actual_complete_date: convertDateStringLocalToISOUTC(data?.employee_actual_complete_date),
             },
         };
         waitRateApi(payload)
@@ -25,7 +29,7 @@ class WaitDone extends DialogClassCommon {
 }
 
 const WaitDoneDialogComponent = (props) => {
-    const dialog = new WaitDone('y_kien_thuc_hien', props.id, props.closeDialog, props.privateWF);
+    const dialog = new WaitDone('y_kien_thuc_hien', props.id, props.closeDialog, props.privateWF, 'Nhập ý kiến', 'Nhập ý kiến');
     return dialog.render(props);
 };
 
