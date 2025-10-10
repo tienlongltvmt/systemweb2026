@@ -179,7 +179,7 @@ export const columsProject = [
             {
               item?.state?.code == 'approved' ?
                 <Tooltip
-                  title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Bỏ công khai' : 'Công khai'}
+                  title={item.status == listStatusNews.REMOVE_PUBLIC ? 'Công khai' : 'Bỏ công khai'}
                   arrow
                   placement="top"
                   slotProps={{

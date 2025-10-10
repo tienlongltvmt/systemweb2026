@@ -268,7 +268,29 @@ const HeaderSearch = (props) => {
     }, [statusCommon]);
 
     const [showFilter, setShowFilter] = useState(false);
+    const [hasFilterData, setHasFilterData] = useState(false);
+    const [resetKey, setResetKey] = useState(0);
     const toggleFilter = () => setShowFilter((p) => !p);
+
+    useEffect(() => {
+        const subscription = watch((values) => {
+            // Loại bỏ các giá trị rỗng, null, undefined
+            const hasValue = Object.values(values).some(
+                (val) => {
+                    if (val === '' || val === null || val === undefined) {
+                        return false;
+                    }
+                    if (typeof val === 'object' && val !== null) {
+                        return Object.keys(val).length > 0 && Object.values(val).some(v => v !== '' && v !== null && v !== undefined);
+                    }
+                    return true;
+                }
+            );
+            setHasFilterData(hasValue);
+        });
+        return () => subscription.unsubscribe();
+    }, [watch]);
+
 
     const handleReset = (department) => {
         const commonResetValues = {
@@ -279,6 +301,11 @@ const HeaderSearch = (props) => {
 
         // reset form
         reset(commonResetValues);
+        
+        // Force re-render tất cả các SelectFieldDefault component
+        setResetKey(prev => prev + 1);
+        
+        setHasFilterData(false);
 
         // build payload
         const payload = {
@@ -300,6 +327,10 @@ const HeaderSearch = (props) => {
         setDataFilter(payload);
         handlerApiCommon(payload);
         setValue('department_id', department || '');
+        
+        setTimeout(() => {
+            setHasFilterData(false);
+        }, 100);
     };
 
     return (
@@ -378,6 +409,7 @@ const HeaderSearch = (props) => {
 
                                     {item.type === 'selection' && (
                                         <SelectFieldDefault
+                                            key={`${item.name}-${resetKey}`}
                                             control={control}
                                             placeholder={item.placeholder}
                                             require={item.required}
@@ -400,6 +432,7 @@ const HeaderSearch = (props) => {
                                                     ...base,
                                                     marginTop: 12,
                                                     borderRadius: 8,
+                                                    boxShadow: 'none' 
                                                 }),
                                             }}
                                         />
@@ -410,10 +443,11 @@ const HeaderSearch = (props) => {
                         <Grid item xs={12} lg={3} className={classes.buttonGroup}>
                             <ButtonAccept
                                 title="Làm mới"
-                                styleCustom={styleCustom.buttonSecondary}
+                                styleCustom={!hasFilterData ? styleCustom.buttonDisabled : styleCustom.buttonSecondary}
                                 type="button"
                                 control={control}
                                 onClick={() => handleReset(department)}
+                                disabled={!hasFilterData}
                             />
                             <ButtonAccept
                                 title="Tìm kiếm"
@@ -463,6 +497,21 @@ const styleCustom = {
         },
         title: {
             color: '#005FAF',
+            fontSize: 16,
+            fontWeight: 500,
+        },
+    },
+    buttonDisabled: {
+        button: {
+            background: '#FFFFFF',
+            width: 144,
+            height: 44,
+            borderRadius: 50,
+            border: '1px solid #CCCCCC',
+            cursor: 'not-allowed',
+        },
+        title: {
+            color: '#999999',
             fontSize: 16,
             fontWeight: 500,
         },

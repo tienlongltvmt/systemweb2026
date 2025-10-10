@@ -23,5 +23,9 @@ const useStyles = makeStyles({
         width: '100%',
         height: '100%',
     },
+    blockChildren: {
+        width: '100%',
+        height: '100%',
+    }
 });
 export default useStyles;
