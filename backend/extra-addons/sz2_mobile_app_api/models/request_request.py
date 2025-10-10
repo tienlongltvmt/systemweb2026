@@ -1164,7 +1164,7 @@ class RequestRequest(models.Model):
         return _('Từ chối xác nhận hoàn thành thành công.')
 
     # action cho xac nhan hoan thanh request
-    def api_action_wait_done(self, request_id, wait_done_reason='', attachment_ids=None):
+    def api_action_wait_done(self, request_id, wait_done_reason='', attachment_ids=None, actual_performance=0, employee_actual_complete_date=False):
         if attachment_ids is None:
             attachment_ids = []
         user = self.env.user
@@ -1177,7 +1177,7 @@ class RequestRequest(models.Model):
             raise ValueError(_('Không tìm thấy công việc!'))
 
         waiting_done = request.action_waiting_done(wait_done_reason=wait_done_reason,
-                                                   attachment_ids=attachment_ids)
+                                                   attachment_ids=attachment_ids, actual_performance=actual_performance, employee_actual_complete_date=employee_actual_complete_date)
         if waiting_done == True:
             flag_waiting_done = True
 

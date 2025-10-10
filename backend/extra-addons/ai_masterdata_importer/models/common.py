@@ -463,8 +463,8 @@ def create_generic_assign_policy_file(records, sheet, title2, text1, text3, text
     if max_attribute_column > 1:
         sheet.merge_range(4, 8, 4, 7 + max_attribute_column, 'Thuộc tính', title2)
         sheet.write(4, 8 + max_attribute_column, 'Quy tắc giao việc Admin', title2)
-        sheet.write(4, 9 + max_attribute_column, 'SLA thường', title2)
-        sheet.write(4, 10 + max_attribute_column, 'SLA Khẩn', title2)
+        sheet.write(4, 9 + max_attribute_column, 'Định mức thời gian thực hiện', title2)
+        sheet.write(4, 10 + max_attribute_column, 'Định mức hiệu suất', title2)
         sheet.write(4, 11 + max_attribute_column, 'Ngày Hiệu lực', title2)
         sheet.write(4, 12 + max_attribute_column, 'Trạng thái', title2)
         sheet.write(4, 13 + max_attribute_column, 'Người tạo', title2)
@@ -472,8 +472,8 @@ def create_generic_assign_policy_file(records, sheet, title2, text1, text3, text
     else:
         sheet.write(4, 8, 'Thuộc tính', title2)
         sheet.write(4, 9, 'Quy tắc giao việc Admin', title2)
-        sheet.write(4, 10, 'SLA thường', title2)
-        sheet.write(4, 11, 'SLA Khẩn', title2)
+        sheet.write(4, 10, 'Định mức thời gian thực hiện', title2)
+        sheet.write(4, 11, 'Định mức hiệu suất', title2)
         sheet.write(4, 12, 'Ngày Hiệu lực', title2)
         sheet.write(4, 13, 'Trạng thái', title2)
         sheet.write(4, 14, 'Người tạo', title2)
@@ -551,7 +551,7 @@ def create_generic_assign_policy_file(records, sheet, title2, text1, text3, text
         col += 1
         sheet.write(row, col + max_attribute_column, rec.sla_normal or 0, text4)
         col += 1
-        sheet.write(row, col + max_attribute_column, rec.sla_emergency or 0, text4)
+        sheet.write(row, col + max_attribute_column, rec.performance_standard or 0, text4)
         col += 1
         sheet.write(row, col + max_attribute_column, str(active_from_date) + ' ~ ' + str(active_to_date), text1)
         col += 1
