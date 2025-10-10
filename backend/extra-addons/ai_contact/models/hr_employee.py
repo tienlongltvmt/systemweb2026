@@ -63,11 +63,11 @@ class HrJob(models.Model):
         ])
         return published_model_action
 
-    def get_contact_job_list(self, keyword=None, department_id=None, limit=20, page=1, sort='name ASC', count=False):
+    def get_contact_job_list(self, keyword=None, department_ids=None, limit=20, page=1, sort='name ASC', count=False):
         offset = limit * (page - 1)
         domain = [('active', '=', True)]
-        if department_id is not None:
-            domain.append(('department_id', '=', department_id))
+        if department_ids is not None:
+            domain.append(('department_id', 'in', department_ids))
         if keyword is not None:
             domain.append(('name', 'ilike', keyword))
         jobs = self.env['hr.job'].search(domain, limit=limit, offset=offset, order=sort)
