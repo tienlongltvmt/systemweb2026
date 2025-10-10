@@ -201,7 +201,7 @@ class HrEmployee(models.Model):
         self.env.cr.commit()
         redis_connector.remove(key_in_cache)
 
-    def get_detail_data(self, employee_id, param_count_view=True):
+    def get_detail_data(self, employee_id, param_count_view=True, search_department_ids=[]):
         record = self.env['hr.employee'].search([('id', '=', employee_id)])
         # count_view = record.get_count_view_employee(increase=param_count_view)
         count_view = 1 # default = 1 do không dùng tham số này, tránh gọi func get count view để sinh ra job queue
@@ -214,16 +214,9 @@ class HrEmployee(models.Model):
         if len(list_parent_department_dict) >= 3:
             list_parent_department_dict = list_parent_department_dict[len(list_parent_department_dict) - 3:]
 
-        job = {
-            'id': record.job_id.id or 0,
-            'name': record.job_id.name or '',
-            'code': record.job_id.code or ''
-        }
-        department = {
-            'id': record.department_id.id or 0,
-            'name': record.department_id.name or '',
-            'code': record.department_id.code or ''
-        }
+        employee_department = record.department_id
+        employee_job = record.job_id
+
         rank = {
             'id': record.rank_id.id or 0,
             'code': record.rank_id.code or '',
@@ -236,6 +229,10 @@ class HrEmployee(models.Model):
         }
         positions = []
         for position in record.employee_position_ids:
+            if len(search_department_ids) > 0 and employee_department.id not in search_department_ids:
+                if position.department_id.id in search_department_ids:
+                    employee_department = position.department_id
+                    employee_job = position.job_id
             is_main = False
             if position.job_id == record.job_id and position.department_id == record.department_id:
                 is_main = True
@@ -254,6 +251,17 @@ class HrEmployee(models.Model):
                 'address_office': record.address_office or '',
                 'is_main': is_main,
             })
+
+        department = {
+            'id': employee_department.id or 0,
+            'name': employee_department.name or '',
+            'code': employee_department.code or ''
+        }
+        job = {
+            'id': employee_job.id or 0,
+            'name': employee_job.name or '',
+            'code': employee_job.code or ''
+        }
 
         data = {
             "job": job,
@@ -328,8 +336,8 @@ class HrEmployee(models.Model):
             'total_records': count
         }
 
-    def get_contact_info(self, id):
-        data = self.get_detail_data(employee_id=id)
+    def get_contact_info(self, id, search_department_ids=[]):
+        data = self.get_detail_data(employee_id=id, search_department_ids=search_department_ids)
         return {
             'DATA': data
         }
@@ -366,6 +374,7 @@ class HrEmployee(models.Model):
 
         # Only show active employee in the list
         department_id = filter_conditions.get('department_id', False)
+        department_ids = filter_conditions.get('department_ids', False)
         job_id = filter_conditions.get('job_id', False)
         keyword = filter_conditions.get('keyword', False)
         phone = filter_conditions.get('phone', False)
@@ -374,7 +383,9 @@ class HrEmployee(models.Model):
         month_birthday = filter_conditions.get('month_birthday', False)
 
         if keyword:
-            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip())])
+            domain.extend(['|', '|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip()), ('work_email', 'ilike', keyword.strip())])
+        if department_ids:
+            domain.extend(['|', ('department_id', 'child_of', department_ids), ('employee_position_ids.department_id', 'child_of', department_ids)])
         if department_id:
             domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
         if job_id:
@@ -427,9 +438,17 @@ class HrEmployee(models.Model):
         total_record = len(count_employee_list)
 
         data = []
+        # xử lý case đang lọc theo phòng ban nào cần hiển thị phòng ban/chức vụ
+        # của nhân viên tương ứng vơ phòng ban đó do có trường hợp kiêm nhiệm
+        if filter_conditions.get('department_id', False):
+            search_department_ids = [filter_conditions.get('department_id', 0)]
+        elif filter_conditions.get('department_ids', False):
+            search_department_ids = filter_conditions.get('department_ids', [])
+        else:
+            search_department_ids = []
         for rec in employee_list:
             employee = self.env['hr.employee'].sudo().search([('id', '=', rec['id'])])
-            result = employee.get_detail_data(employee_id=employee.id, param_count_view=False)
+            result = employee.get_detail_data(employee_id=employee.id, param_count_view=False, search_department_ids=search_department_ids)
             data.append(result)
 
         last_page = total_record <= offset + limit

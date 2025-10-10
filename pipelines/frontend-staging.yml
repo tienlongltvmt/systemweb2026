@@ -8,7 +8,7 @@ pool:
 trigger:
   branches:
     include:
-    - uat
+    - staging
   paths:
     include:
     - frontend
@@ -22,7 +22,7 @@ variables:
   # Service Connections
   #===============================
   dockerRegistryServiceConnection: devsuperappcrsea01
-  kubernetesServiceEndpoint: stg-superapp-aks-sea-01
+  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
   #===============================
   # Build Variables
   #===============================

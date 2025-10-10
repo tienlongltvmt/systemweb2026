@@ -54,6 +54,10 @@ class RequestTemplate(models.Model):
     def save_template(self, request_id, name, type=None):
         search_request_request = self.env['request.request'].search([('id', '=', request_id)], limit=1)
         if search_request_request:
+            # check xem user hiện tại đã lưu biểu mẫu công việc với tên tương tự chưa
+            duplicate_records = self.env['request.template'].search_count([('name', '=', name), ('create_uid', '=', self.env.user.id)])
+            if duplicate_records > 0:
+                raise UserError('Dữ liệu không hợp lệ!')
             template = self.env['request.template'].create({
                 'name': name,
                 'request_id': request_id,
