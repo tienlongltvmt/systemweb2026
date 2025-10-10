@@ -408,8 +408,10 @@ import subtract from '@assets/icon/subtract.svg';
 import newArrowDown from '@assets/icon/arrow-down.svg';
 import likeHeart from '@assets/icon/likeHeart.svg';
 import whiteTrash from '@assets/icon/white-trash.svg';
+import permisionLogin from '@assets/icon/permision-login.svg';
 
 const icons = {
+    permisionLogin,
     whiteTrash,
     NullData,
     doubleArrowUp,
