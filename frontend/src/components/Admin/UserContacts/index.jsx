@@ -80,6 +80,7 @@ const UserContacts = () => {
         setError,
         reset,
         setValue,
+        watch
     } = useForm({
         defaultValues: {
             keyword: '',
@@ -212,6 +213,7 @@ const UserContacts = () => {
                     setValue={setValue}
                     typeView={typeView}
                     setTypeView={setTypeView}
+                    watch={watch}
                 />
                 <ListContacts
                     dataShow={data}

@@ -6,20 +6,21 @@ export default makeStyles((theme)=>({
         justifyContent: 'center',
         alignItems: 'center',
         flexDirection:'column',
-        marginTop:100,
-        textAlign:'center'
+        width:'100%',
+        height:'100%',
+        background: '#fff'
     },
     ButtonBack:{
-        width: '253px',
-        height: '40px',
-        borderRadius:6,
-        backgroundColor: '#007FFF',
+        borderRadius:50,
+        backgroundColor: '#005FAF',
+        padding: '7.5px 28px',
         '&:hover':{
             backgroundColor: '#007FFF',
         }
     },
     txtGoBack:{
         color:colors?.white,
-        fontSize:16,fontWeight:'bold',
+        fontSize:14,
+        fontWeight:500,
     }
 }));

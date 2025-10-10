@@ -4,7 +4,7 @@ import React from 'react';
 import { styles } from './styles';
 
 const ButtonAccept = (props) => {
-  const { title,onClick,styleCustom,type } = props
+  const { title,onClick,styleCustom,type, disabled } = props
   return (
     <>
       <ButtonActions
@@ -13,6 +13,7 @@ const ButtonAccept = (props) => {
         style={{...styles.buttonAccept,...styleCustom?.button}}
         title={title? title : 'Tạo Mới'} 
         titleStyles={{...styles.titleDialog,...styleCustom?.title}}
+        disabled={disabled}
       />
     </>
   );
