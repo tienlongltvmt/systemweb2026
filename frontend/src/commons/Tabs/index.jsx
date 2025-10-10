@@ -64,7 +64,7 @@ const useStyles = makeStyles((theme) => ({
 
 export default function CustomizedTabs(props) {
     const classes = useStyles();
-    const { valueTab = 1, setValueTab, labels = [], handleChange } = props;
+    const { valueTab = 1, setValueTab, labels = [], handleChange, hiddenAlertTriangle } = props;
     const { t } = useTranslation();
     const handleChangeTab = (event, newValue) => {
         setValueTab(newValue);
@@ -86,7 +86,9 @@ export default function CustomizedTabs(props) {
                   gap: 8
                 }}>
                   <p>{label}</p>
-                  <img src={icons.dangerTriangle} width={20} height={20} />
+                  {
+                    hiddenAlertTriangle ? '' : <img src={icons.dangerTriangle} width={20} height={20} />
+                  }
                 </div>} className={classes.buttonTabStyles} />;
               } else {
                 return <Tab key={label} label={t(label)} className={classes.buttonTabStyles} />;
