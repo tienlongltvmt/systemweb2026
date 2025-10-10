@@ -91,7 +91,6 @@ function WorkRepeat({
     isProject,
     showTitleOrCheckBox = true
 }) {
-    console.log('dataInit', dataInit)
     // use location get type on state
     const { t } = useTranslation();
     const location = useLocation();
