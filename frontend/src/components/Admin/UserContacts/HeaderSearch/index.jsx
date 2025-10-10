@@ -308,22 +308,29 @@ const HeaderSearch = (props) => {
 
     useEffect(() => {
         const subscription = watch((values) => {
-            // Loại bỏ các giá trị rỗng, null, undefined
-            const hasValue = Object.values(values).some(
-                (val) => {
-                    if (val === '' || val === null || val === undefined) {
-                        return false;
-                    }
-                    if (typeof val === 'object' && val !== null) {
-                        return Object.keys(val).length > 0 && Object.values(val).some(v => v !== '' && v !== null && v !== undefined);
-                    }
-                    return true;
+            const hasValue = Object.entries(values).some(([key, val]) => {
+                if (val === null || val === undefined) return false;
+
+                if (key === 'department_id') {
+                    const depId = typeof val === 'object' ? val?.id : val;
+                    return Boolean(depId) && String(depId) !== String(department?.id || '');
                 }
-            );
+
+                if (typeof val === 'string') {
+                    return val.trim().length > 0;
+                }
+                if (Array.isArray(val)) {
+                    return val.length > 0;
+                }
+                if (typeof val === 'object') {
+                    return Boolean(val?.id || val?.value);
+                }
+                return Boolean(val);
+            });
             setHasFilterData(hasValue);
         });
         return () => subscription.unsubscribe();
-    }, [watch]);
+    }, [watch, department]);
 
 
     const handleReset = (department) => {
