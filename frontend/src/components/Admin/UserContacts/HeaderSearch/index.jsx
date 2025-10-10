@@ -18,13 +18,13 @@ import icons from '@assets/icon';
 import TreeViewFieldCustom from '@helpers/TreeViewFieldCustom';
 import { commonApi } from '@apis/common';
 import { toastFail } from '@commons/utils';
+import TreeViewFieldCustomMulti from '@newCommon/TreeViewFieldCustomMulti';
 
 const HeaderSearch = (props) => {
     // const not change
     const {
         control,
         errors,
-        watch,
         reset,
         dataFilter,
         setDataFilter,
@@ -35,6 +35,9 @@ const HeaderSearch = (props) => {
     } = props;
     const classes = useStyles();
     const { ButtonAccept } = GroupButton;
+
+    
+
 
     //dispatch action
     const dispatch = useDispatch();
@@ -365,7 +368,7 @@ const HeaderSearch = (props) => {
                                     )}
 
                                     {item.type === 'treeview' && (
-                                        <TreeViewFieldCustom
+                                        <TreeViewFieldCustomMulti
                                             name={item.name}
                                             label={item.label}
                                             require={item.required}
@@ -373,6 +376,7 @@ const HeaderSearch = (props) => {
                                             onSelect={handleSelectNode}
                                             isLoading={isLoading}
                                             control={control}
+                                            isMulti 
                                         />
                                     )}
 
