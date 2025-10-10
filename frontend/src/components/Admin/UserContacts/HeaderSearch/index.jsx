@@ -58,6 +58,7 @@ const HeaderSearch = (props) => {
         !_.isEmpty(dataSearch) && dataSearch.length > 0
             ? convertDataListDescriptionContact(dataSearch)
             : convertCommonData;
+
     //
     const login = getUserInfoAruze()?.login;
     const userInfo = getUserInfoAruze();
@@ -114,9 +115,28 @@ const HeaderSearch = (props) => {
         fetchTreeDepartments();
     }, [department]);
 
-    const handleSelectNode = (node) => {
-        // console.log('Node chọn:', node);
+
+    useEffect(() => {
+    const handleClickOutside = (event) => {
+        const selectElements = document.querySelectorAll('.select__control, .select__menu');
+
+        const isClickInsideSelect = Array.from(selectElements).some((el) =>
+            el.contains(event.target)
+        );
+
+        if (!isClickInsideSelect) {
+            setFocusedFields(new Set()); 
+        }
     };
+
+    document.addEventListener('mousedown', handleClickOutside);
+
+    return () => {
+        document.removeEventListener('mousedown', handleClickOutside);
+    };
+}, []);
+
+
 
     //
     const checkMethod = (key) => {
@@ -158,6 +178,15 @@ const HeaderSearch = (props) => {
                 },
             };
         }
+        const selectedDepartments = watch('department_id');
+        const selected = Array.isArray(selectedDepartments)
+            ? selectedDepartments
+            : selectedDepartments
+            ? [selectedDepartments]
+            : [];
+
+        const selectedId = selected?.map(item => Number(item.id));
+
         if (key === 'hr.job') {
             payload = {
                 login,
@@ -165,11 +194,12 @@ const HeaderSearch = (props) => {
                     page: 1,
                     limit: 20,
                     count: true,
-                    department_id:userInfo?.department_id,
+                    department_ids: selectedId?.length > 0 ? selectedId : undefined,
                     keyword: '',
                 },
             };
         }
+
         if (!key || key == '') {
             dispatch(actionResetDataCommon());
             setIsLoading(false);
@@ -220,7 +250,7 @@ const HeaderSearch = (props) => {
     });
     // effect check search bởi keyword và filed name
     useEffect(() => {
-        if (!_.isEmpty(paramsSearch.key_word) && !_.isEmpty(paramsSearch.key) && paramsSearch.key_word.length >= 4) {
+        if (!_.isEmpty(paramsSearch.key_word) && !_.isEmpty(paramsSearch.key)) {
             const timeOutId = setTimeout(() => {
                 const { actionCommonSearchRequest } = commonActions;
                 const payloadSearch = {
@@ -370,7 +400,7 @@ const HeaderSearch = (props) => {
                     <Box 
                         className={classes.overlayWrap}
                         onClick={(e) => e.stopPropagation()}
-                        onMouseDown={(e) => e.stopPropagation()}
+                        // onMouseDown={(e) => e.stopPropagation()}
                     >
                         <Grid container spacing={2} className={classes.searchBox}>
                         {!_.isEmpty(fieldsList) &&
@@ -405,7 +435,6 @@ const HeaderSearch = (props) => {
                                             label={item.label}
                                             require={item.required}
                                             data={treeDepartmentData}
-                                            onSelect={handleSelectNode}
                                             isLoading={isLoading}
                                             control={control}
                                             isMulti 
