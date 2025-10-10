@@ -87,7 +87,7 @@ const TextareaAutosizeCustom = (props) => {
         >
             {!isNoLabel ? (
                 require ? (
-                    <Box display="flex" style={{ justifyContent: 'space-between' }}>
+                    <Box display="flex" style={{ justifyContent: 'space-between', marginBottom: 12 }}>
                         <div style={styleDivTitle}>
                             <Typography className={classes.titleVertical}>{title}</Typography>
                             <Typography className={classes.required}> &nbsp;*</Typography>
@@ -117,6 +117,7 @@ const TextareaAutosizeCustom = (props) => {
                             display: 'flex',
                             justifyContent: 'space-between',
                             position: 'relative',
+                            marginBottom: 12
                         }}
                     >
                         <div style={styleDivTitle}>

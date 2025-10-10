@@ -10,7 +10,7 @@ import { createRequestAction } from '@services/actions/planList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 
-const FooterCpn = ({ componentType, isReadOnly }) => {
+const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
     const {
         formState: { errors },
         control,
@@ -42,6 +42,7 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                     padding: '28px 20px',
                     background: '#fff',
                     borderTop: '1px solid #e3e3e3',
+                    gap: '16px'
                 }}
             >
                 <Button
@@ -58,6 +59,19 @@ const FooterCpn = ({ componentType, isReadOnly }) => {
                 >
                     Đóng
                 </Button>
+
+                <ButtonContainer
+                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                    style={{
+                        backgroundColor: '#fff',
+                        border: '1px solid #005FAF',
+                        borderRadius: '50px',
+                        padding: '10px 24px',
+                        height: 'auto',
+                    }}
+                    onClick={handleEdit}
+                    title='Chỉnh sửa'
+                />
             </Box>
         );
     }

@@ -38,8 +38,9 @@ export default function TreeViewFieldCustomMulti({
         name,
         control,
         rules: { required: require || requireSignal },
-        defaultValue,
+        defaultValue: defaultValue ?? (isMulti ? [] : null),
     });
+
 
     const classes = useStyles();
     const [expanded, setExpanded] = useState([]);
@@ -72,7 +73,7 @@ export default function TreeViewFieldCustomMulti({
 
     const handleToggle = (e, nodeIds) => setExpanded(nodeIds);
 
-    const handleSelectAll = () => handleSelectNode(isMulti ? [ALL_NODE] : null);
+    // const handleSelectAll = () => handleSelectNode(isMulti ? [ALL_NODE] : null);
 
     const filterTree = (nodes, query) => {
         if (!query) return nodes;
@@ -140,11 +141,12 @@ export default function TreeViewFieldCustomMulti({
                         size="small"
                         inputRef={ref}
                         onClick={() => setOpen((prev) => !prev)}
-                        value=""  
+                        value=""
+                        placeholder={Array.isArray(value) && value.length > 0 ? '' : 'Tất cả'}
                         className={`${classes.selectedDepartment} ${classesOverride.selectedDepartment || ''}`}
                         InputProps={{
                             readOnly: true,
-                            startAdornment: (
+                            startAdornment: Array.isArray(value) && value.length > 0 ? (
                                 <div
                                     style={{
                                         boxSizing: 'border-box',
@@ -153,20 +155,18 @@ export default function TreeViewFieldCustomMulti({
                                         cursor: 'pointer',
                                     }}
                                 >
-                                    {Array.isArray(value) && value.length > 0 ? (
-                                    value.map((item) => (
-                                        <Chip
-                                        key={item.id}
-                                        label={item.name}
-                                        size="small"
-                                        onDelete={(e) => handleDeleteChip(item, e)}
-                                        />
-                                    ))
-                                    ) : (
-                                    <Chip label={ALL_NODE.name} size="small" />
+                                    {Array.isArray(value) && value.length > 0 && (
+                                        value.map((item) => (
+                                            <Chip
+                                            key={item.id}
+                                            label={item.name}
+                                            size="small"
+                                            onDelete={(e) => handleDeleteChip(item, e)}
+                                            />
+                                        ))
                                     )}
                                 </div>
-                                ),
+                                ) : null,
                             endAdornment: (
                                 <InputAdornment position="end">
                                     {(isMulti ? value?.length > 0 : !!value) && (
@@ -182,7 +182,7 @@ export default function TreeViewFieldCustomMulti({
                                             <CloseIcon fontSize="small" />
                                         </IconButton>
                                     )}
-                                    <IconButton size="small">
+                                    <IconButton size="small" style={{ opacity: 0.5 }}>
                                         <CustomArrowIcon />
                                     </IconButton>
                                 </InputAdornment>
@@ -211,7 +211,7 @@ export default function TreeViewFieldCustomMulti({
                                 </div>
                             ) : (
                                 <>
-                                        <div
+                                        {/* <div
                                             onClick={handleSelectAll}
                                             style={{
                                                 padding: '8px 12px',
@@ -221,7 +221,7 @@ export default function TreeViewFieldCustomMulti({
                                             }}
                                         >
                                             {ALL_NODE.name}
-                                        </div>
+                                        </div> */}
 
                                     {/* Search */}
                                     <TextField
