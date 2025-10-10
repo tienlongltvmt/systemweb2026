@@ -3,7 +3,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { convertDateStringToLocal } from '@constants/shared';
 import TableCellComponent from '@helpers/TableCellComponent';
 import TableCellIcon from '@helpers/TableCellIcon';
-import { Box, TableCell } from '@material-ui/core';
+import { Box, TableCell, Typography } from '@material-ui/core';
 import { cloneWork } from '@services/actions/work';
 import React from 'react';
 import { useDispatch } from 'react-redux';
@@ -83,6 +83,13 @@ export const columns = [
         key: 'request_name',
         minWidth: 280,
         isSortable: false,
+         render: (row) => {
+            return (
+                <Typography style={{ wordBreak: 'break-word' }}>
+                    {row?.request_name ? row.request_name : ''}
+                </Typography>
+            );
+        },
     },
 
     {

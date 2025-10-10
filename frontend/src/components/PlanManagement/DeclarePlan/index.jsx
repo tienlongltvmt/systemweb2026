@@ -35,10 +35,11 @@ export default function DeclarePlan() {
     const DEFAULT_COMPONENT_TYPE = COMPONENT_TYPE.VIEW_DETAIL;
 
     const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
+    const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
     const pageRoot = location?.state?.pageRoot || '';
     const monthItemId = location?.state?.monthItemId || '';
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
-        componentType
+        componentTypeNew
     );
 
     // id lấy từ url
@@ -66,7 +67,7 @@ export default function DeclarePlan() {
     useEffect(() => {
         if (
             [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT].includes(
-                componentType
+                componentTypeNew
             ) &&
             pageRoot === PAGE_ROOT.PLAN
         ) {
@@ -86,7 +87,7 @@ export default function DeclarePlan() {
     useEffect(() => {
         if (
             [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
-                componentType
+                componentTypeNew
             )
         ) {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
@@ -107,7 +108,11 @@ export default function DeclarePlan() {
         if(detailData?.department_id?.id){
             getWorkList('');
         }
-    }, [detailData]);
+        if(componentTypeNew === COMPONENT_TYPE.EDIT){
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR)
+        }
+        
+    }, [detailData, componentTypeNew]);
 
     
     useEffect(() => {
@@ -209,12 +214,16 @@ export default function DeclarePlan() {
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
 
+    const handleEdit = () => {
+        setComponentTypeNew(COMPONENT_TYPE.EDIT);
+    }
+
     return (
         <MainLayout>
             <Box className='wrap-declare-plan'>
                 <Header
                     pageRoot={pageRoot}
-                    componentType={componentType}
+                    componentType={componentTypeNew}
                     isReadOnly={isReadOnly}
                 />
 
@@ -223,14 +232,14 @@ export default function DeclarePlan() {
                         className='wrap-drag-drop'
                         style={{
                             gap:
-                                componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                            componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                 sidebarType === SIDEBAR_TYPE.HIDE
                                     ? 0
                                     : 12,
                         }}
                     >
                         <Mainleft
-                            componentType={componentType}
+                            componentType={componentTypeNew}
                             isReadOnly={isReadOnly}
                             selectedMonthItemId={selectedMonthItemId}
                             setSelectedMonthItemId={setSelectedMonthItemId}
@@ -245,22 +254,22 @@ export default function DeclarePlan() {
                             className='main-right rounded'
                             style={{
                                 width:
-                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
                                         ? '0px'
                                         : '603px',
                                 opacity:
-                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
                                         ? 0
                                         : 1,
                                 pointerEvents:
-                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
                                         ? 'none'
                                         : 'auto',
                                 padding:
-                                    componentType === COMPONENT_TYPE.VIEW_DETAIL &&
+                                componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
                                         ? '0px'
                                         : '18px 18px 18px 16px',
@@ -272,11 +281,11 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CREATE,
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
-                                ].includes(componentType) &&
+                                ].includes(componentTypeNew) &&
                                     sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
                                         <ListWork
                                             getWorkList={getWorkList}
-                                            componentType={componentType}
+                                            componentType={componentTypeNew}
                                             id={id}
                                             isReadOnly={isReadOnly}
                                         />
@@ -286,7 +295,7 @@ export default function DeclarePlan() {
                             {
                                 // Xem mục tiêu
                                 [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
-                                    componentType
+                                    componentTypeNew
                                 ) &&
                                     sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
                                         <ViewTarget
@@ -305,7 +314,11 @@ export default function DeclarePlan() {
                         </Box>
                     </Box>
 
-                    <FooterCpn componentType={componentType} isReadOnly={isReadOnly} />
+                    <FooterCpn 
+                        componentType={componentTypeNew} 
+                        isReadOnly={isReadOnly}
+                        handleEdit={handleEdit}
+                    />
                 </Box>
             </Box>
 
