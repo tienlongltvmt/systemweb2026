@@ -3,9 +3,9 @@
 export const listFiled = (department) => [
     {
         name: 'keyword',
-        label: 'Tên hoặc mã nhân viên',
+        label: 'Tên hoặc email',
         required: false,
-        placeholder: 'Nhập tên, email hoặc mã....',
+        placeholder: 'Nhập tên, email nhân viên',
         type:'text',
         maxLength:256,
     },

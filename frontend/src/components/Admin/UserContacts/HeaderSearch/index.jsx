@@ -408,6 +408,7 @@ const HeaderSearch = (props) => {
                                             onSelect={handleSelectNode}
                                             isLoading={isLoading}
                                             control={control}
+                                            defaultValue={[]}
                                             isMulti 
                                         />
                                     )}
