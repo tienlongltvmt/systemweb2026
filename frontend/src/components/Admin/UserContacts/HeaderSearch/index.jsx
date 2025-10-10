@@ -444,6 +444,7 @@ const HeaderSearch = (props) => {
                                             data={treeDepartmentData}
                                             isLoading={isLoading}
                                             control={control}
+                                            defaultValue={[]}
                                             isMulti 
                                         />
                                     )}

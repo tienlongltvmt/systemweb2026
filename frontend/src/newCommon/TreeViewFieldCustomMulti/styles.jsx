@@ -14,17 +14,22 @@ export default makeStyles((theme) => ({
             paddingBottom: 2,
             minHeight: 44,
             '&:hover .MuiOutlinedInput-notchedOutline': {
-                borderColor: '#B3CFE7',
+                borderColor: '#E3E3E3',
             },
             '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
                 borderColor: '#E3E3E3',
-            },
+            }
         },
         '& .MuiInputBase-input': {
             cursor: 'default',
         },
         '& .MuiOutlinedInput-notchedOutline':{
             borderColor: '#E3E3E3',
+        },
+        '& .MuiInputBase-input::placeholder': {
+            color: '#7C8694',
+            fontStyle: 'normal',
+            opacity: 1,
         },
     },
     arrowDown: {
