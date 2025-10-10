@@ -132,7 +132,7 @@ const ItemForm = (props) => {
 
     return (
         <>
-            {type === 'action_wait_done' || type === 'action_done'  && (
+            {(type === 'action_wait_done' || type === 'action_done')  && (
                 <Grid item container className={classes.reAssignment} spacing={1}>
                     <Grid md={6} xs={12} item>
                         <Box className={classes.boxMargin}>
