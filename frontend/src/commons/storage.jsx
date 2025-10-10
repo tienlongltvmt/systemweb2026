@@ -121,7 +121,7 @@ const handleCheckPath = (p) => {
         case 'news-post':
             return 'news';
         case 'contact':
-            return 'news';
+            return 'contact';
         case 'chat':
             return 'news';
         case 'home-page':

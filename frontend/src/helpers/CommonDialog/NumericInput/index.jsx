@@ -31,6 +31,7 @@ function NumericInputField(props) {
         idError,
         modifyValueOnWheel = false,
         styleTitle,
+        blockZero = false
     } = props;
     const classes = useStyles();
     const {
@@ -45,11 +46,43 @@ function NumericInputField(props) {
     });
     const isError = Boolean(error);
 
-    const handleChange = (event, data) => {
-        const valueInput = event.nativeEvent.data || data; //nativeEvent ????
-        const ConvertVal = String(valueInput).replace(/[^0-9]/g, '');
-        handleOnChange(name, Number(ConvertVal));
-        return valueInput;
+    // const handleChange = (event, data) => {
+    //     const valueInput = event.nativeEvent.data || data; //nativeEvent ????
+    //     const ConvertVal = String(valueInput).replace(/[^0-9]/g, '');
+    //     handleOnChange(name, Number(ConvertVal));
+    //     return valueInput;
+    // };
+
+      // 🧩 CHẶN PHÍM 0 NGAY TỪ LÚC GÕ
+    const handleKeyDown = (e) => {
+        console.log(blockZero);
+        
+        if (!blockZero) return; // nếu không bật thì bỏ qua
+            const key = e.key;
+            const selectionStart = e.target.selectionStart;
+            const currentValue = e.target.value;
+
+            // nếu người dùng gõ phím "0" khi input đang trống -> ngăn nhập
+            if (key === '0' && selectionStart === 0 && !currentValue) {
+            e.preventDefault();
+        }
+    };
+
+    // 🧩 XỬ LÝ KHI THAY ĐỔI GIÁ TRỊ
+    const handleChange = (event, val) => {
+        const raw = String(val || '').replace(/[^0-9]/g, '');
+
+        if (raw.length > 10) return;
+
+        // ✅ Nếu blockZero bật → chặn nhập 0 hoặc các chuỗi bắt đầu bằng 0
+        if (blockZero) {
+            if (raw === '0' || /^0\d+/.test(raw)) {
+                return; // không cập nhật form
+            }
+        }
+
+        // ✅ Cập nhật form bình thường nếu hợp lệ
+        inputProps.onChange?.(val);
     };
     return (
         <>
@@ -98,11 +131,17 @@ function NumericInputField(props) {
                         //     if (handleOnChange) handleChange(event, val);
                         //     inputProps.onChange(event);
                         // }}
-                        onChange={(event, val) => {
-                            const raw = String(val || '').replace(/[^0-9]/g, '');
-                            if (raw.length > 10) return; // dừng lại: không cập nhật lên form
-                            inputProps.onChange(val);    // cập nhật giá trị hợp lệ
-                        }}
+                        // onChange={(event, val) => {
+                        //     const raw = String(val || '').replace(/[^0-9]/g, '');
+                        //     if (raw.length > 10) return; // dừng lại: không cập nhật lên form
+                        //     console.log(typeof raw, 'rawraw')
+                        //     // if (raw === '0' || /^0\d+/.test(raw)) {
+                        //     //     return; // Không cập nhật state -> input không thay đổi
+                        //     // }
+                        //     inputProps.onChange(val);    // cập nhật giá trị hợp lệ
+                        // }}
+                        onKeyDown={handleKeyDown}
+                        onChange={handleChange}
 
                         disabled={disabled}
                         modifyValueOnWheel={modifyValueOnWheel}
