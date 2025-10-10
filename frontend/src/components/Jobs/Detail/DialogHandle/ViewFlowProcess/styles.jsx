@@ -2,6 +2,14 @@ import { makeStyles } from '@material-ui/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
+    rootTrees: {
+      '& .MuiTreeItem-content': {
+        flexDirection: 'row-reverse'
+      },
+      '& .MuiTreeItem-content .MuiTypography-root': {
+        fontWeight: 600
+      }
+    },
     styleTrees:{
         background: '#F2F3F4',
         padding: '8px 8px',
@@ -103,7 +111,7 @@ export default makeStyles((theme) => ({
       alignItems: 'center',
     },
     iconClock:{
-      width: 14, height: 14,cursor:'pointer'
+      width: 18, height: 18,cursor:'pointer'
     },
     txtClock:{
       fontSize:12,fontWeight:'400',

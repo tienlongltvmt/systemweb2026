@@ -152,7 +152,7 @@ const ViewFlowProcess = (props) => {
             <Grid className={classes.rootHeaderTree}>
               <Grid item xs={12} md={12} lg={12}>
                 { item?.stage?.step ?
-                    <Box pb={1}><Typography style={{ color: '#A96E2D', fontWeight: '600', fontSize: '12px' }}>Bước {item?.stage?.step}</Typography></Box>
+                    <Box pb={1}><Typography style={{ color: '#97A3B2', fontWeight: '600', fontSize: '14px' }}>Bước {item?.stage?.step}</Typography></Box>
                     : null
                 }
                     <div className='process_work'>
@@ -229,7 +229,7 @@ const ViewFlowProcess = (props) => {
             title='Luồng xử lý'
             showUpload={false}
             btnRight={false}
-            titleButtonLeft='Đóng'
+            titleButtonLeft='Hủy'
         >
             <Box className={classes.root}>
               {

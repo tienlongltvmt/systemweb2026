@@ -19,9 +19,6 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import * as _ from 'lodash';
 import validate from './validate';
 import {
-    listDefaultImpact,
-    listDefaultUrgency,
-    listDefaultSecurity,
     listOptionAction,
 } from '@constants/defaultValue';
 import { useHistory, useParams } from 'react-router';
@@ -34,6 +31,7 @@ import {
     getModelName,
     convertDateStringToLocal,
     convertObjectValue,
+    convertDateToShow,
 } from '@constants/shared';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
 import { getTemplate } from '@commons/storage';
@@ -75,6 +73,36 @@ import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Divider from '@newCommon/Divider';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+
+const listDefaultImpact = [
+  {
+      id: 1,
+      value: '1',
+      label: 'Mức độ quan trọng - Thường',
+  },
+  {
+      id: 2,
+      value: '2',
+      label: 'Mức độ quan trọng - Quan trọng',
+  },
+  {
+      id: 3,
+      value: '3',
+      label: 'Mức độ quan trọng - Rất quan trọng',
+  },
+];
+const listImpactNoVeryImportant = [
+  {
+      id: 1,
+      value: '1',
+      label: 'Mức độ quan trọng - Thường',
+  },
+  {
+      id: 2,
+      value: '2',
+      label: 'Mức độ quan trọng - Quan trọng',
+  },
+];
 
 const NewWorkComponent = (props) => {
     const {
@@ -330,6 +358,7 @@ const NewWorkComponent = (props) => {
     const [minDeadline, setMinDeadline] = React.useState(new Date());
     const [isUnitCode, setIsUnitCode] = React.useState(false);
     const [errorElementId, setErrorElementId] = useState('');
+    const [listOptionImpact, setListOptionImpact] = useState([]);
 
     const listTemplate = getTemplate('task') || [];
 
@@ -343,6 +372,18 @@ const NewWorkComponent = (props) => {
             };
             return newTemp;
         });
+
+    useEffect(() => {
+      if(isCreateFrequence) {
+        setListOptionImpact(listImpactNoVeryImportant);
+        setValue('default_impact', listImpactNoVeryImportant[0]);
+        setValue('isShowPasswordDocument', false);
+        setActiveImpact(listImpactNoVeryImportant[0]?.value);
+        setValue('password_document', '');
+      } else {
+        setListOptionImpact(listDefaultImpact);
+      }
+    },[isCreateFrequence]);
 
     const handleSaveTemplate = (e) => {
         setIsSaveTemplate(!isSaveTemplate);
@@ -639,6 +680,12 @@ const NewWorkComponent = (props) => {
             if (dataClone?.default_urgency?.id === 2) {
                 setValue('isShowReasonUrgency', true);
                 setValue('urgency_reason', dataClone?.urgency_reason);
+            }
+            if(dataClone?.start_date) {
+            setValue('start_date', convertDateToShow(dataClone.start_date));
+            }
+            if(dataClone?.end_date) {
+            setValue('end_date', convertDateToShow(dataClone.end_date));
             }
             
             if (dataClone?.is_daily) {
@@ -958,23 +1005,7 @@ const NewWorkComponent = (props) => {
             label: 'Mức độ ưu tiên - Khẩn cấp',
         },
     ];
-    const listDefaultImpact = [
-        {
-            id: 1,
-            value: '1',
-            label: 'Mức độ quan trọng - Thường',
-        },
-        {
-            id: 2,
-            value: '2',
-            label: 'Mức độ quan trọng - Quan trọng',
-        },
-        {
-            id: 3,
-            value: '3',
-            label: 'Mức độ quan trọng - Rất quan trọng',
-        },
-    ];
+
     const handleImpact = (index, item) => {
         setActiveImpact(item?.value);
         setValue('isShowPasswordDocument', false);
@@ -1512,7 +1543,6 @@ const NewWorkComponent = (props) => {
                                 marginBottom: 16,
                             }}
                         >
-                            {/* <CollapseTaskComponent title={t("noi_dung")} defaultShow newCmsFunc={true}> */}
                             <ListInfoWork
                                 setErrorElementId={setErrorElementId}
                                 errorElementId={errorElementId}
@@ -1528,7 +1558,6 @@ const NewWorkComponent = (props) => {
                                 createSuccess={createSuccess}
                                 handleOnChangeText={handleOnChangeText}
                             />
-                            {/* </CollapseTaskComponent> */}
                         </div>
                     </Grid>
 
@@ -1536,60 +1565,13 @@ const NewWorkComponent = (props) => {
                     <Grid item xs={12} md={4}>
                         <Grid className={classes.listGroup}>
                             <div className={classes.title}>Thông tin bổ sung</div>
-                            {/* <Typography className={classes.title_1}>{t("muc_do_uu_tien")}</Typography>
-                            <Grid xs={12} className={classes.gridGroup}>
-                                <Box className={classes.group}>
-                                    {listDefaultUrgency?.length > 0 &&
-                                        listDefaultUrgency.map((item, index) => {
-                                            const active = item?.value === activeUrgency;
-                                            const styleActive = {
-                                                background: "#ffffff",
-                                                color: "#005FAF",
-                                                border: "1px solid #005FAF",
-                                            };
-
-                                            return (
-                                                <Button
-                                                    key={`urgency-${index}`}
-                                                    variant="contained"
-                                                    className={classes.Button}
-                                                    style={
-                                                        active
-                                                            ? styleActive
-                                                            : {
-                                                                  background: "#ffffff",
-                                                                  border: "1px solid #E3E3E3",
-                                                              }
-                                                    }
-                                                    onClick={() => handleUrgency(index, item)}
-                                                >
-                                                    {active && <img src={icons.iconAccept} alt="" />}
-                                                    {item?.label && item?.label.split("-")?.length > 1 ? item.label.split("-")[1] : ""}
-                                                </Button>
-                                            );
-                                        })}
-                                </Box>
-                                <Box>
-                                    {getValues().isShowReasonUrgency && (
-                                        <TextFieldUrgencyReason
-                                            style={{ marginTop: "24px" }}
-                                            name="urgency_reason"
-                                            control={control}
-                                            handleOnChange={() => {}}
-                                            textDefault={getValues().urgency_reason}
-                                            error={errors}
-                                        />
-                                    )}
-                                </Box>
-                            </Grid> */}
-                            {/* <Grid xs={12} className={classes.gridGroup} style={{ marginTop: "24px" }}> */}
                             <Grid xs={12} className={classes.gridGroup}>
                                 <Typography className={classes.title_1}>
                                     {t('phan_loai_thong_tin')}
                                 </Typography>
                                 <Box className={classes.group}>
-                                    {listDefaultImpact?.length > 0 &&
-                                        listDefaultImpact.map((item, index) => {
+                                    {listOptionImpact?.length > 0 &&
+                                        listOptionImpact.map((item, index) => {
                                             const active = item?.value === activeImpact;
                                             const styleActive = {
                                                 background: '#ffffff',
