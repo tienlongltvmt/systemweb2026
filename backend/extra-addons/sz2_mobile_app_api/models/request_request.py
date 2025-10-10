@@ -1189,7 +1189,7 @@ class RequestRequest(models.Model):
             raise ValidationError(_('Xác nhận hoàn thành công việc không thành công!'))
 
     # action xac nhan hoan thanh request
-    def api_action_done(self, request_id, done_reason='', action_type='', files=None):
+    def api_action_done(self, request_id, done_reason='', action_type='', files=None, actual_performance=0, employee_actual_complete_date=False):
         if files is None:
             files = []
 
@@ -1222,7 +1222,10 @@ class RequestRequest(models.Model):
         else:
             #   Action hoan thanh cong viec
             request.action_close(done_reason)
-
+            request.write({
+                'actual_performance': actual_performance,
+                'employee_actual_complete_date': employee_actual_complete_date,
+            })
         if action_type == 'confirmApproved':
             return _('Phê duyệt công việc thành công.')
         else:
