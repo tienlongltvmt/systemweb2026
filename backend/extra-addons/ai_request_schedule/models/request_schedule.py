@@ -777,6 +777,7 @@ class RequestSchedule(models.Model):
         last_working_day_of_month = json_value.get('last_working_day_of_month', None)
         last_month_day = json_value.get('last_month_day', None)
         is_daily = json_value.get('is_daily', None)
+        default_impact = json_value.get('default_impact', None)
 
         if not schedule_id:
             return 'ERROR', 'Thiếu param schedule_id!'
@@ -846,6 +847,8 @@ class RequestSchedule(models.Model):
                 vals['is_daily'] = True
             else:
                 vals['is_daily'] = False
+        if default_impact is not None:
+            vals['default_impact'] = default_impact
 
         if 'start_date' in vals or 'end_date' in vals:
             res = {

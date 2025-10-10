@@ -43,6 +43,8 @@
             <field name="deadline_date" position="after">
                 <field name="bas_change_deadline" invisible="1"/>
                 <field name="type" readonly="1"/>
+                <field name="actual_performance"/>
+                <field name="employee_actual_complete_date"/>
                 <field name="display_type" readonly="1"/>
                 <field name="flag_cancel" invisible="1"/>
                 <field name="flag_active" invisible="1"/>

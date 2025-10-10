@@ -248,6 +248,9 @@ class RequestRequest(models.Model):
     after_tax_value = fields.Char(string="Giá trị sau thuế")
     request_password = fields.Char(string="Request Password")
     performance_standard = fields.Float(string=_('Định mức hiệu suất'))
+    actual_performance = fields.Float(string=_('Hiệu suất thực tế'))
+    employee_actual_complete_date = fields.Datetime(string=_('Ngày hoàn thành thực tế'), help="Ngày hoàn thành do người dùng nhập ở popup Đồng ý")
+
     counter_unit_id = fields.Many2one(
         comodel_name='request.artifact.counter.unit', string=_('Đơn vị tính'))
 
@@ -1950,7 +1953,7 @@ class RequestRequest(models.Model):
             'context': {'default_request_id': self.id},
         }
 
-    def action_waiting_done(self, wait_done_reason='', **kwargs):
+    def action_waiting_done(self, wait_done_reason='', actual_performance=0, employee_actual_complete_date=False, **kwargs):
         self.ensure_one()
         # if self.parent_id and self.parent_stage_id and not self.parent_stage_id.approved and not self.tag_id:
         stage_wd = self.env['request.stage'].search([('waiting_done', '=', True)], limit=1)
@@ -1963,6 +1966,8 @@ class RequestRequest(models.Model):
             'date_before_complete': datetime.now(),
             'wait_done_user_id': self.env.user.id,
             'wait_done_datetime': datetime.now(),
+            'actual_performance': actual_performance,
+            'employee_actual_complete_date': employee_actual_complete_date,
         }
         if wait_done_reason:
             vals['wait_done_reason'] = wait_done_reason
