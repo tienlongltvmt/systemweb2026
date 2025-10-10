@@ -8,6 +8,7 @@ import { apiGetRequestGeneralInfo } from '@services/apis/work';
 import { useParams } from 'react-router';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
+import { useSelector } from 'react-redux';
 
 const InfomationForView = (props) => {
     const { dataSource, setDataSource } = props;
@@ -16,6 +17,8 @@ const InfomationForView = (props) => {
     const { t } = useTranslation();
     const { login } = getUserInfoAruze();
     const [loading, setLoading] = useState(false);
+    // Saga
+    const statusWork = useSelector(state => state.work.status);
     const getRequestGeneralInfo = async () => {
         setLoading(true);
         const res = await apiGetRequestGeneralInfo({
@@ -33,10 +36,10 @@ const InfomationForView = (props) => {
         }
     };
     useEffect(() => {
-        if (id) {
+        if (id && (statusWork?.isWorkReassign || id)) {
             getRequestGeneralInfo();
         }
-    }, [id]);
+    }, [id, statusWork?.isWorkReassign]);
 
     if (loading)
         return (
