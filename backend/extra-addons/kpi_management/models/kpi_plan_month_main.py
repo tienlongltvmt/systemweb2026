@@ -6,6 +6,7 @@ import xlsxwriter
 from io import BytesIO
 import base64
 from odoo.tools.misc import get_lang
+from odoo.osv import expression
 
 
 class KpiPlanMonthMain(models.Model):
@@ -50,6 +51,7 @@ class KpiPlanMonthMain(models.Model):
             'get_objective_month_item_detail',
             'update_request_kpi_for_plan',
             'get_list',
+            'get_request_for_plan',
             'get_data_for_list',
             'clone_plan',
             'export_plan',
@@ -82,6 +84,9 @@ class KpiPlanMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_plan_user',
                 'kpi_management.res_permissions_kpi_plan_setting'],
             'get_list': [
+                'kpi_management.res_permissions_kpi_plan_user',
+                'kpi_management.res_permissions_kpi_plan_setting'],
+            'get_request_for_plan': [
                 'kpi_management.res_permissions_kpi_plan_user',
                 'kpi_management.res_permissions_kpi_plan_setting'],
             'get_data_for_list': [
@@ -663,3 +668,43 @@ class KpiPlanMonthMain(models.Model):
         request.create_attachment_request(f"{name_request}.xlsx",
                                           attachment_file_b64data, None)
         return request.id
+
+    def get_request_for_plan(self, filter_conditions=None, page=1, limit=20,
+                             sort='create_date desc',
+                             sort_by='create_date desc'):
+        # 1: công việc do người dùng là người tạo và có trạng thái = "Chờ tiếp nhận"
+        # 2: công việc có trạng thái "chờ tiếp nhận" và có đơn vị xử lý là đơn vị của người tạo kế hoạch
+        request_env = self.env['request.request']
+
+        # lọc trạng thái chờ tiếp nhận
+        domain = ['&', '&',
+                  ('status', '=', 'started'),
+                  ('user_id', '!=', self.env.user.id),
+                  '|',
+                  ('parent_id', '!=', False),
+                  ('type', '!=', 'cms')]
+        # lọc người tạo hoặc đơn vị thực hiện
+        assign_department_ids = filter_conditions.get('assign_department_ids', False)
+        if assign_department_ids:
+            domain = expression.AND(
+                [domain, ['|', ('create_uid', '=', self.env.user.id),
+                          ('assign_department', 'in', assign_department_ids)]])
+        else:
+            domain = expression.AND(
+                [domain, [('create_uid', '=', self.env.user.id)]])
+        keyword = filter_conditions.get('keyword', False)
+        if keyword and keyword.strip() != '':
+            keyword = keyword.strip()
+            domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
+                                              ('name_request', 'ilike',
+                                               keyword)]])
+        offset = limit * (page - 1) if (limit and page) else None
+        result, rec_all_count = request_env.get_request_not_group_by(domain,
+                                                              offset=offset,
+                                                              limit=limit,
+                                                              sort=sort,
+                                                              sort_by=sort_by)
+        return {
+            'data': result,
+            'total_record': rec_all_count,
+        }

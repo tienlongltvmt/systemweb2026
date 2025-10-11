@@ -81,7 +81,7 @@
     </record>
 
     <record id="field_history_SLA_tab" model="access.info.screen.field">
-        <field name="name">Lịch sử SLA</field>
+        <field name="name">Lịch sử định mức thời hạn</field>
         <field name="key">history_SLA_tab</field>
         <field name="sequence" eval="40"/>
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>

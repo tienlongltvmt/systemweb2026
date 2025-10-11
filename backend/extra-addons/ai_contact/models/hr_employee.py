@@ -376,6 +376,7 @@ class HrEmployee(models.Model):
         department_id = filter_conditions.get('department_id', False)
         department_ids = filter_conditions.get('department_ids', False)
         job_id = filter_conditions.get('job_id', False)
+        job_ids = filter_conditions.get('job_ids', False)
         keyword = filter_conditions.get('keyword', False)
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
@@ -390,6 +391,8 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
         if job_id:
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
+        if job_ids:
+            domain.extend(['|', ('job_id', 'in', job_ids), ('employee_position_ids.job_id', 'in', job_ids)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
         if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
