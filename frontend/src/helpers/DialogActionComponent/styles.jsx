@@ -72,7 +72,7 @@ export default makeStyles((theme) => ({
     },
     textButton: {
         margin: 0,
-        fontSize: 14,
+        fontSize: 16,
         fontWeight: 500,
     },
     heading: {

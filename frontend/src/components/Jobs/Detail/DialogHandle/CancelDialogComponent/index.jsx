@@ -71,11 +71,11 @@ const CancelDialogComponent = (props) => {
     const renderTitle = () =>{
         switch(dataNew?.type?.code){
             case 'cms':
-            return t('ho_so')
+            return ('hồ sơ')
             case 'task':
-            return t('giao_viec')
+            return ('giao việc')
             case 'service_desk':
-            return t('dich_vu_ho_tro')
+            return ('dịch vụ hỗ trợ')
             default:
             return
         }
@@ -88,7 +88,7 @@ const CancelDialogComponent = (props) => {
             showUpload={true}
             handleAction={(data, files) => handleCancelWork(data, files,typeDialog)}
             isNotSubmit={false}
-            titleButtonLeft={'Đóng'}
+            titleButtonLeft={'Huỷ'}
             titleButtonRight={'Đồng ý hủy'}
             title={`Hủy ${renderTitle()}`}
             ref={ref}

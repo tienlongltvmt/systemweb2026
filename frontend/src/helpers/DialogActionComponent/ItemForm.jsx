@@ -267,7 +267,7 @@ const ItemForm = (props) => {
                         <TextareaAutosizeCustom
                             title={title ? title : 'Nội dung'}
                             require={require}
-                            placeholder={placeholder ? placeholder : 'Nội dung'}
+                            placeholder={placeholder ? placeholder : 'Nhập lý do huỷ hồ sơ'}
                             control={control}
                             name='reason_validate'
                             error={_.get(errors, 'reason_validate', '')}

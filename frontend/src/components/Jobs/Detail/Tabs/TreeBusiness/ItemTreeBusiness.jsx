@@ -365,6 +365,7 @@ const Item = (props) => {
                                     <img className={classes?.iconClock} src={icons?.iconClock} />
                                     <Typography className={classes?.txtClockSLA}>
                                         {item?.bas_limit_time}
+                                        {/* {item?.sla_normal} */}
                                     </Typography>
                                 </Box>
                             </Tooltip>

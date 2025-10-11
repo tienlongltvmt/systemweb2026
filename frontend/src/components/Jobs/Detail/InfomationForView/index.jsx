@@ -60,19 +60,19 @@ const InfomationForView = (props) => {
                 <Grid item md={12} xs={12}>
                     <Box className={classes.boxContainerRow}>
                         <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>Nhóm chức năng:</Typography>
+                            <Typography className={classes.titleItem}>Nhóm chức năng</Typography>
                             <p className={classes.valueItem}>
                                 {dataSource?.service_id?.name || false}
                             </p>
                         </Box>
                         <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>{t('chu_de')}:</Typography>
+                            <Typography className={classes.titleItem}>{t('chu_de')}</Typography>
                             <p className={classes.valueItem}>
                                 {dataSource?.request_type?.name || false}
                             </p>
                         </Box>
                         <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>{t('loai_cong_viec')}:</Typography>
+                            <Typography className={classes.titleItem}>{t('loai_cong_viec')}</Typography>
                             <p className={classes.valueItem}>
                                 {dataSource?.category_id?.name || false}
                             </p>
@@ -86,7 +86,7 @@ const InfomationForView = (props) => {
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>
-                                            {t('phong_ban_yeu_cau')}:
+                                            {t('phong_ban_yeu_cau')}
                                         </Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource &&
@@ -98,7 +98,7 @@ const InfomationForView = (props) => {
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>
-                                            {t('nguoi_yeu_cau')}:
+                                            {t('nguoi_yeu_cau')}
                                         </Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource &&
@@ -125,14 +125,14 @@ const InfomationForView = (props) => {
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow}>
                                 <Box className={classes.containerItem}>
-                                    <Typography className={classes.titleItem}>Loại hồ sơ:</Typography>
+                                    <Typography className={classes.titleItem}>Loại hồ sơ</Typography>
                                     <p className={classes.valueItem}>
                                         {dataSource?.category_id?.name || ''}
                                     </p>
                                 </Box>
                                 <Box className={classes.containerItem}>
                                     <Typography className={classes.titleItem}>
-                                        {t('phong_ban_yeu_cau')}:
+                                        {t('phong_ban_yeu_cau')}
                                     </Typography>
                                     <p className={classes.valueItem}>
                                         {dataSource &&
@@ -142,7 +142,7 @@ const InfomationForView = (props) => {
                                 </Box>
                                 <Box className={classes.containerItem}>
                                     <Typography className={classes.titleItem}>
-                                        {t('nguoi_yeu_cau')}:
+                                        {t('nguoi_yeu_cau')}
                                     </Typography>
                                     <p className={classes.valueItem}>
                                         {dataSource &&
@@ -233,16 +233,18 @@ const InfomationForView = (props) => {
                     ) : (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('du_an')}:</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.project_id?.code && dataSource?.project_id?.name
-                                                ? `[${dataSource?.project_id?.code}] - ${dataSource?.project_id?.name}`
-                                                : dataSource?.project_id?.name}
-                                        </p>
-                                    </Box>
-                                </Grid>
+                                {
+                                    dataSource?.project_id?.code && dataSource?.project_id?.name && (
+                                        <Grid item md={4} xs={12}>
+                                            <Box className={classes.containerItem}>
+                                                <Typography className={classes.titleItem}>{t('du_an')}</Typography>
+                                                <p className={classes.valueItem}>
+                                                    {`[${dataSource?.project_id?.code}] - ${dataSource?.project_id?.name}`}
+                                                </p>
+                                            </Box>
+                                        </Grid>
+                                    )
+                                }
                                 {
                                     dataSource?.counter_unit?.name && (
                                         <Grid item md={4} xs={12}>
@@ -255,6 +257,14 @@ const InfomationForView = (props) => {
                                         </Grid>
                                     )
                                 }
+                                <Grid item md={4} xs={12}>
+                                    <Box className={classes.containerItem}>
+                                        <Typography className={classes.titleItem}>Số lượng</Typography>
+                                        <p className={classes.valueItem}>
+                                            {dataSource?.number_of_artifacts}
+                                        </p>
+                                    </Box>
+                                </Grid>
                             </Box>
                         </Grid>
                     )
@@ -308,7 +318,7 @@ const InfomationForView = (props) => {
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>
-                                            {t('thoi_gian_bat_dau')}:
+                                            {t('thoi_gian_bat_dau')}
                                         </Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.bas_from_date
@@ -348,7 +358,7 @@ const InfomationForView = (props) => {
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>
-                                            {t('thoi_gian_bat_dau')}:
+                                            {t('thoi_gian_bat_dau')}
                                         </Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.bas_from_date
@@ -367,7 +377,7 @@ const InfomationForView = (props) => {
                                 </Grid>
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}:</Typography>
+                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.deadline_date
                                                 ? convertDateStringToLocal(dataSource?.deadline_date)
@@ -401,7 +411,7 @@ const InfomationForView = (props) => {
                             }}>
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}:</Typography>
+                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.deadline_date
                                                 ? convertDateStringToLocal(dataSource?.deadline_date)
@@ -433,7 +443,7 @@ const InfomationForView = (props) => {
                             }}>
                                 <Grid item md={12} xs={12}>
                                     <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}:</Typography>
+                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.deadline_date
                                                 ? convertDateStringToLocal(dataSource?.deadline_date)
