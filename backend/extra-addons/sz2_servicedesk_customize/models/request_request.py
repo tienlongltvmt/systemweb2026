@@ -424,45 +424,34 @@ class RequestRequest(models.Model):
             from_date + timedelta(hours=diff_hour), to_date + timedelta(hours=diff_hour), compute_time)
         return working_time
 
-    # @api.depends('deadline_date', 'bas_from_date', 'sla_tag_id', 'calendar_id', 'compute_time')
-    @api.depends('sla_tag_id')
+    @api.depends('deadline_date', 'bas_from_date', 'sla_tag_id', 'calendar_id', 'compute_time')
     def compute_bas_limit_time(self):
         """
 
         @return:
         """
-        # for rec in self:
-        #     # Actually, this function still depends on type_id, but it will not be changed after created,
-        #     # so we not need to put it in dependencies
-        #     if rec.sla_tag_id.id:
-        #         # Get sla rule if this request have a mapped configured SLA
-        #         resource_calendar = rec.calendar_id
-        #         compute_time = rec.compute_time
-        #     else:
-        #         # If it not have any configured SLA, we will get default SLA for request type
-        #         resource_calendar = False
-        #         compute_time = 'calendar'
-        #         # request_type_id = rec.type_id.id
-        #         # sla_rule = self.env['request.sla.rule'].search([('request_type_id', '=', request_type_id)], limit=1)
-        #         # resource_calendar = sla_rule.sla_calendar_id
-        #         # compute_time = sla_rule.compute_time
-        #     if rec.bas_from_date and rec.deadline_date:
-        #         rec.bas_limit_time = self.calculate_working_time(
-        #             from_date=rec.bas_from_date, to_date=rec.deadline_date,
-        #             resource_calendar=resource_calendar, compute_time=compute_time
-        #         )
-        #     else:
-        #         rec.bas_limit_time = 0
-
-        # Lấy theo cấu hình ở Quy tắc giao việc
         for rec in self:
-            bas_limit_time = 0
-            if rec.sla_tag_id and rec.sla_tag_id.tag_line_id:
-                rule = self.env['generic.assign.policy.rule'].search(
-                    [('sla_tag_id', '=', rec.sla_tag_id.tag_line_id.id)], limit=1)
-                if rule:
-                    bas_limit_time = rule.sla_normal
-            rec.bas_limit_time = bas_limit_time
+            # Actually, this function still depends on type_id, but it will not be changed after created,
+            # so we not need to put it in dependencies
+            if rec.sla_tag_id.id:
+                # Get sla rule if this request have a mapped configured SLA
+                resource_calendar = rec.calendar_id
+                compute_time = rec.compute_time
+            else:
+                # If it not have any configured SLA, we will get default SLA for request type
+                resource_calendar = False
+                compute_time = 'calendar'
+                # request_type_id = rec.type_id.id
+                # sla_rule = self.env['request.sla.rule'].search([('request_type_id', '=', request_type_id)], limit=1)
+                # resource_calendar = sla_rule.sla_calendar_id
+                # compute_time = sla_rule.compute_time
+            if rec.bas_from_date and rec.deadline_date:
+                rec.bas_limit_time = self.calculate_working_time(
+                    from_date=rec.bas_from_date, to_date=rec.deadline_date,
+                    resource_calendar=resource_calendar, compute_time=compute_time
+                )
+            else:
+                rec.bas_limit_time = 0
 
     def compute_flag_refuse(self):
         for r in self:
@@ -747,7 +736,7 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            # self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -1442,8 +1431,8 @@ class RequestRequest(models.Model):
                     wait_done_record.state = "refuse"
                     wait_done_record.reason_reject = "Công việc đã bị hủy!"
 
-        if self.deadline_date and 'deadline_date' in vals:
-            self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+        # if self.deadline_date and 'deadline_date' in vals:
+        #     self._check_deadline_date_coincide_holiday_public(self.deadline_date)
 
     def write(self, val):
         self._hook_before_write(val)

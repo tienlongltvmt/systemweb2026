@@ -12,9 +12,24 @@ import SelectFieldSearch from "@commons/SelectFieldSearch";
 
 // ================== VALIDATION SCHEMA ==================
 const validateAdditionalInfo = Yup.object().shape({
-    performanceStandard: Yup.number().typeError("Nhập định mức hiệu suất").required("Nhập định mức hiệu suất"),
+    performanceStandard: Yup.number()
+        .typeError("Nhập định mức hiệu suất")
+        .required("Nhập định mức hiệu suất")
+        .moreThan(0, "Cần nhập định mức lớn hơn 0"),
 
-    slaNormal: Yup.number().typeError("Nhập định mức thời hạn").required("Nhập định mức thời hạn"),
+    slaNormal: Yup.number()
+        .typeError("Nhập định mức thời hạn")
+        .required("Nhập định mức thời hạn")
+        .moreThan(0, "Cần nhập định mức lớn hơn 0")
+        .test(
+            "sla-gte-performance",
+            "Định mức thời hạn phải >= Định mức hiệu suất",
+            function (value) {
+                const { performanceStandard } = this.parent;
+                if (value == null || performanceStandard == null) return true;
+                return Number(value) >= Number(performanceStandard);
+            }
+        ),
 });
 
 function AdditionalInformation(props, ref) {
