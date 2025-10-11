@@ -55,10 +55,10 @@ def _create_insider_news_list_file(records, sheet, title1, title2, text1, text2)
     sheet.write(4, 3, 'Nhóm tin', title2)
     sheet.write(4, 4, 'Ngày tạo', title2)
     sheet.write(4, 5, 'Người tạo', title2)
-    sheet.write(4, 6, 'Người duyệt', title2)
-    sheet.write(4, 7, 'Ngày đăng', title2)
-    sheet.write(4, 8, 'Trạng thái', title2)
-    sheet.write(4, 9, 'Tình trạng', title2)
+    sheet.write(4, 6, 'Ngày đăng', title2)
+    sheet.write(4, 7, 'Trạng thái', title2)
+    sheet.write(4, 8, 'Tình trạng', title2)
+    sheet.write(4, 9, 'Người duyệt', title2)
     sheet.write(4, 10, 'Lượt xem', title2)
     sheet.write(4, 11, 'Lượt yêu thích', title2)
     sheet.write(4, 12, 'Lượt bình luận', title2)
@@ -77,13 +77,13 @@ def _create_insider_news_list_file(records, sheet, title1, title2, text1, text2)
         col += 1
         sheet.write(row, col, rec['author']['email'], text1)  # Người tạo
         col += 1
-        sheet.write(row, col, rec['author_approve']['email'], text1)  # Người duyệt
-        col += 1
         sheet.write(row, col, rec['date_submit'], text1)  # Ngày đăng
         col += 1
         sheet.write(row, col, rec['state'], text1)  # Trạng thái
         col += 1
         sheet.write(row, col, rec['status'], text1)  # Tình trạng
+        col += 1
+        sheet.write(row, col, rec['author_approve']['email'], text1)  # Người duyệt
         col += 1
         sheet.write(row, col, rec['count_view'], text2)  # Lượt xem
         col += 1

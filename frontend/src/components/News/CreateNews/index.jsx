@@ -1098,6 +1098,9 @@ const CreateNewsComponent = (props) => {
                                             error={_.get(errors, "content_preview", "")}
                                             defaultValue={dataDetail?.DATA?.content}
                                             disabled={isView}
+                                            styleComponent={{
+                                                marginBottom: '40px'
+                                            }}
                                             minHeight={600}
                                             showImageUpdate={true}
                                             onImageUploadBefore={async (files, info, uploadHandler) => {

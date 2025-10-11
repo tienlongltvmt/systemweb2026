@@ -2348,7 +2348,7 @@ class RequestRequest(models.Model):
 
         if wait_offer_id:
             raise ValidationError(
-                "Không thể điều chỉnh Định mức thời hạn do công việc này đang có một đề xuất điều chỉnh SLA chưa được phê duyệt!")
+                "Không thể điều chỉnh Deadline do công việc này đang có một đề xuất điều chỉnh Deadline chưa được phê duyệt!")
 
         if isinstance(deadline_date, str):
             convert_deadline_date = datetime.strptime(deadline_date, '%Y-%m-%d %H:%M:%S')
