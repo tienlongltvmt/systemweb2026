@@ -11,9 +11,9 @@ export default makeStyles((theme) => ({
       }
     },
     styleTrees:{
-        background: '#F2F3F4',
-        padding: '8px 8px',
-        borderRadius: '10px',
+        background: '#F6F6F6',
+        padding: '16px 20px',
+        borderRadius: '12px',
         marginBottom: '16px',
         width: '729px',
     },
@@ -39,21 +39,19 @@ export default makeStyles((theme) => ({
         display:'flex',
         flexDirection:'column',
         gap:16,
-        border: "1px solid #E7E7E7",
         background: "#FFFFFF",
-        borderRadius: "8px",
+        borderRadius: "16px",
         position:'relative',
-        padding: '0 16px',
+        padding: '4px 20px',
     },
     rootElementChidlrenTree: {
       display:'flex',
       flexDirection:'column',
       gap:16,
-      border: "1px solid #E7E7E7",
       background: "#FFFFFF",
-      borderRadius: "8px",
+      borderRadius: "16px",
       position:'relative',
-      padding: '0 16px',
+      padding: '4px 20px',
       width: '100%',
       marginBottom: '16px'
     },
@@ -98,7 +96,7 @@ export default makeStyles((theme) => ({
       }
     },
     avatarStyle:{
-      width:36, height:36, borderRadius:'50%',
+      width:44, height:44, borderRadius:'50%',
       marginRight:5
     },
     boxIconValue:{
@@ -111,11 +109,13 @@ export default makeStyles((theme) => ({
       alignItems: 'center',
     },
     iconClock:{
-      width: 18, height: 18,cursor:'pointer'
+      width: 24, height: 24,cursor:'pointer'
     },
     txtClock:{
-      fontSize:12,fontWeight:'400',
-      color:colors?.rareGray,
+      fontSize:14,
+      fontWeight:'400',
+      color: '#7C8694',
+      lineHeight: '150%',
     },
     roundch:{
         background: "#7E7E7E",
@@ -135,7 +135,8 @@ export default makeStyles((theme) => ({
       color:colors?.rareGray,
     },
     txtUsername:{
-      fontSize:14,fontWeight:'400',
+      fontSize:14,fontWeight:'600',
+      color: '#151515',
     },
     divUser:{
       display:'flex',
