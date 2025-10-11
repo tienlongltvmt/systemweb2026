@@ -312,8 +312,17 @@ const HeaderSearch = (props) => {
                 if (val === null || val === undefined) return false;
 
                 if (key === 'department_id') {
-                    const depId = typeof val === 'object' ? val?.id : val;
-                    return Boolean(depId) && String(depId) !== String(department?.id || '');
+                    if (Array.isArray(val)) {
+                        if (val.length === 0) return false;
+                        if (val.length === 1 && department?.id) {
+                            return String(val[0]?.id) !== String(department.id);
+                        }
+                        return true;
+                    } else if (typeof val === 'object' && val !== null) {
+                        const depId = val?.id;
+                        return Boolean(depId) && String(depId) !== String(department?.id || '');
+                    }
+                    return Boolean(val);
                 }
 
                 if (typeof val === 'string') {
@@ -336,7 +345,7 @@ const HeaderSearch = (props) => {
     const handleReset = (department) => {
         const commonResetValues = {
             keyword: '',
-            department_id: department ? department : '',
+            department_id: [],
             job_id: '',
         };
 
@@ -367,7 +376,7 @@ const HeaderSearch = (props) => {
 
         setDataFilter(payload);
         handlerApiCommon(payload);
-        setValue('department_id', department || '');
+        setValue('department_id', []);
         
         setTimeout(() => {
             setHasFilterData(false);
