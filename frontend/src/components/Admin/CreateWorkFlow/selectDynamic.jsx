@@ -133,6 +133,9 @@ const DynamicAtt = ({
                         //  onChangeSearch={_.debounce(onChangeSearch, 100)}
                         defaultValue={selectField.attribute_id}
                         label="Tên thuộc tính"
+                        styleLabel={{
+                            marginBottom: 12
+                        }}
                         placeholder="Tên thuộc tính"
                         name={`optimize-${index}`}
                     />
@@ -143,7 +146,7 @@ const DynamicAtt = ({
                     className={clsx(classes.multilpleSelect,{[classes.errorField]:isError})}
                     style={{ padding: 4 }}
                 >
-                    <Typography style={{color: '#000000'}}>Giá trị thuộc tính</Typography>
+                    <Typography style={{color: '#000000', marginBottom: 12}}>Giá trị thuộc tính</Typography>
                     <div>
                         
                         { Array.isArray(listOption) && <AutoSelect 

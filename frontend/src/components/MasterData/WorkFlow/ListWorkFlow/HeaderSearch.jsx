@@ -412,7 +412,6 @@ const HeaderSearch = (props) => {
                     labelMarginBottom={12}
                 /> */}
                 <NewTopicTreeSelect
-                    require
                     handleChange={(event) => handleChooseOptions('request_type_id', event)}
                     control={control}
                     serviceId={watch('service_id')}
@@ -420,7 +419,7 @@ const HeaderSearch = (props) => {
                     id='request_type_id'
                     typeMenu='task'
                     textFieldStyle={{
-                        // marginTop: 12,
+                        marginTop: 12,
                         minHeight: 40,
                         height: 40,
                         padding: '4px 26px 7px 15px',
