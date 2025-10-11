@@ -851,6 +851,16 @@ const ProfileInfomation = (props) => {
                                 content={dataDetail?.user?.name}
                             />
                         </Grid>
+                        
+                        { dataDetail?.number_of_artifacts && (
+                            <Grid md={4} xs={12}>
+                                <TypographyCustom
+                                    title={'Số lượng'}
+                                    content={dataDetail?.number_of_artifacts}
+                                />
+                            </Grid>
+                        )}
+                        
                     </>
                 ) : (
                     <>
