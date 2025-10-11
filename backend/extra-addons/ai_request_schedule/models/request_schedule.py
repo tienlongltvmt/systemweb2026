@@ -53,6 +53,7 @@ class RequestSchedule(models.Model):
     is_daily = fields.Boolean(string="Daily")
     bas_limit_time = fields.Float(string="Bas Limit Time")
     sla_tag_id = fields.Many2one(comodel_name='kind.line.tag.line', string=_('SLA Tag'))
+    number_of_artifacts = fields.Integer(string='Số lượng', default=1)
 
     def _get_default_impact_label(self):
         self.ensure_one()
@@ -221,6 +222,7 @@ class RequestSchedule(models.Model):
         is_daily = json_value.get('is_daily', False)
         assign_date = json_value.get('assign_date', False)
         deadline_date = json_value.get('deadline_date', False)
+        number_of_artifacts = json_value.get('number_of_artifacts', 1)
         list_attribute_id = json_value.get('list_attribute_id', [])
         list_attribute_value_id = json_value.get('list_attribute_value_id', [])
 
@@ -319,6 +321,7 @@ class RequestSchedule(models.Model):
             'is_daily': is_daily,
             'bas_limit_time': bas_limit_time,
             'author_department_id': author_department_id,
+            'number_of_artifacts': number_of_artifacts,
             'sla_tag_id': sla_tag.id if sla_tag else False
         }
 
@@ -564,6 +567,7 @@ class RequestSchedule(models.Model):
                     'name': rec.last_request_id.name
                 },
                 "request_count": rec.request_count,
+                "number_of_artifacts": rec.number_of_artifacts,
             }
             res['create_user'] = create_user
             res['department'] = department
@@ -735,6 +739,7 @@ class RequestSchedule(models.Model):
             "default_urgency": record.default_urgency,
             "description": record.description,
             "create_date": record.create_date,
+            "number_of_artifacts": record.number_of_artifacts,
             "is_daily": record.is_daily
         }
         res['create_user'] = create_user
@@ -778,6 +783,7 @@ class RequestSchedule(models.Model):
         last_month_day = json_value.get('last_month_day', None)
         is_daily = json_value.get('is_daily', None)
         default_impact = json_value.get('default_impact', None)
+        number_of_artifacts = json_value.get('number_of_artifacts', None)
 
         if not schedule_id:
             return 'ERROR', 'Thiếu param schedule_id!'
@@ -849,6 +855,8 @@ class RequestSchedule(models.Model):
                 vals['is_daily'] = False
         if default_impact is not None:
             vals['default_impact'] = default_impact
+        if number_of_artifacts is not None:
+            vals['number_of_artifacts'] = number_of_artifacts
 
         if 'start_date' in vals or 'end_date' in vals:
             res = {
@@ -931,6 +939,7 @@ class RequestSchedule(models.Model):
             "default_impact": self.default_impact,
             "default_urgency": self.default_urgency,
             "request_text": self.description,
+            "number_of_artifacts": self.number_of_artifacts,
             "deadline_date": deadline_date,
             "sla_tag_id": self.sla_tag_id.id if self.sla_tag_id else False
         }
