@@ -128,7 +128,7 @@ export const columns =
         },
         {
             id: 10,
-            title: 'SLA cũ',
+            title: 'Định mức thời hạn cũ',
             key: 'sla_old',
             minWidth: 150,
             render: (row) => {
@@ -141,7 +141,7 @@ export const columns =
         },
         {
             id: 11,
-            title: 'SLA mới',
+            title: 'Định mức thời hạn mới',
             key: 'sla_new',
             minWidth: 150,
             render: (row) => {
