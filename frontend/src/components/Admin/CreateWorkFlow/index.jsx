@@ -26,6 +26,7 @@ import CustomizedCheckedLabel from '@commons/Checked/CustomizedCheckedLabel';
 import { TextFieldDefault } from '@helpers/index';
 import TableHistory from './TableHistory';
 import { commonApi } from '@services/apis/common';
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -82,6 +83,7 @@ const CreateWorkFlowComponent = (props) => {
     const dataSearchListDepartment = useSelector((state) => state.assignCode.dataSearchDepartment);
     const statusCreate = useSelector((state) => state.workFlow.status.isCreateWorkFlow);
     const dataType = useSelector((state) => state.configTopic.listConfigurationTopic);
+    console.log(dataType, '111111');
     const dataCategoryRequest = useSelector((state) => state.workFlow.listCategoryVersion2);
     const statusSearch = useSelector((state) => state.search.status);
     const [defaultCodeWF, setDefaultCodeWF] = useState(null);
@@ -905,13 +907,16 @@ const CreateWorkFlowComponent = (props) => {
                                             <SelectFieldDefault
                                                 require
                                                 isNoLabel={false}
-                                                placeholder='Chọn nhóm chức năng'
+                                                placeholder='Chọn nhóm chức năng 1'
                                                 handleChange={handleChangeService}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 control={control}
                                                 dataOption={listConvertDataSearchService}
                                                 isSearching={isSearching}
                                                 label='Nhóm chức năng'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
                                                 disabled={state?.type === 'edit' ? true : false}
@@ -921,7 +926,7 @@ const CreateWorkFlowComponent = (props) => {
                                     </Grid>
                                     <Grid md={5} xs={12}>
                                         <Box className={classes.boxMargin}>
-                                            <SelectFieldDefault
+                                            {/* <SelectFieldDefault
                                                 require
                                                 isNoLabel={false}
                                                 placeholder='Chọn chức năng nhiệm vụ'
@@ -936,6 +941,26 @@ const CreateWorkFlowComponent = (props) => {
                                                 error={_.get(errors, 'type_id', '')}
                                                 disabled={state?.type === 'edit' ? true : false}
                                                 isDisable={state?.type === 'edit' ? true : false}
+                                            /> */}
+                                            <NewTopicTreeSelect
+                                                require
+                                                handleChange={onChangeTheme}
+                                                control={control}
+                                                serviceId={watch('service_id')}
+                                                name='type_id'
+                                                id='type_id'
+                                                typeMenu='task'
+                                                error={_.get(errors, 'type_id', '')}
+                                                textFieldStyle={{
+                                                    marginTop: 12,
+                                                    minHeight: 40,
+                                                    height: 40,
+                                                    padding: '4px 26px 7px 15px',
+                                                }}
+                                                styleLabel={{
+                                                    fontSize: 14,
+                                                    fontWeight: 500,
+                                                }}
                                             />
                                         </Box>
                                     </Grid>
@@ -955,6 +980,9 @@ const CreateWorkFlowComponent = (props) => {
                                                         : listConvertDataSearchCategoryRequest
                                                 }
                                                 label='Loại công việc'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 placeholder='Chọn loại công việc'
                                                 name='category_id'
                                                 error={_.get(errors, 'category_id', '')}
@@ -975,6 +1003,9 @@ const CreateWorkFlowComponent = (props) => {
                                                 isSearching={isSearching}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 label='Đơn vị'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 placeholder='Đơn vị'
                                                 name='assign_department_id'
                                             />

@@ -316,7 +316,7 @@ export default function Mainleft(props) {
                                                             />
                                                             <Typography className='grand-child-title'>
                                                                 <span className='txt-code'>
-                                                                    {job?.code}
+                                                                    {job?.name}
                                                                 </span>
                                                                 <span className='dot'></span>
                                                                 <span

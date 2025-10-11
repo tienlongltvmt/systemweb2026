@@ -157,7 +157,7 @@
 
 
     <record id="button_adjust_sla" model="model.button">
-        <field name="name">Điều chỉnh SLA</field>
+        <field name="name">Điều chỉnh Deadline</field>
         <field name="key">adjust_sla</field>
         <field name="sequence">180</field>
         <field name="model">request.request</field>

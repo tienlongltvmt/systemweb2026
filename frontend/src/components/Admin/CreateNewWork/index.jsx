@@ -1261,7 +1261,7 @@ const NewWorkComponent = (props) => {
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
@@ -1276,7 +1276,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
@@ -1292,7 +1292,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
+                                            (sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <NumericInputField
                                                         title='Số lượng'
@@ -1318,7 +1318,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Định mức hiệu suất'}

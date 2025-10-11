@@ -90,7 +90,8 @@ function SelectFieldDefault(props) {
         onScroll,
         hideClearIndicator = false,
         styles = {},
-        placeholderNoData = 'Không tìm thấy kết quả'
+        placeholderNoData = 'Không tìm thấy kết quả',
+        styleLabel
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -251,7 +252,7 @@ function SelectFieldDefault(props) {
                                 [classes.BoxCheckboxDepartment]: checkBoxDepartment,
                             })}
                         >
-                            <Box display='flex'>
+                            <Box display='flex' style={{...styleLabel}}>
                                 <Typography className={clsx(classes.title, 'custom-title-style')}>
                                     {label}
                                 </Typography>
@@ -260,7 +261,7 @@ function SelectFieldDefault(props) {
                             {checkBoxDepartment && checkBoxDepartment()}
                         </Box>
                     ) : (
-                        <Typography className={clsx(classes.title, 'custom-title-style')}>
+                        <Typography style={{...styleLabel}} className={clsx(classes.title, 'custom-title-style')}>
                             {label}
                         </Typography>
                     )

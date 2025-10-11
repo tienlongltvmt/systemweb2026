@@ -38,6 +38,7 @@ const RichTextEditor = (props) => {
     initMCE = {},
     onImageUploadBefore,
     showImageUpdate,
+    styleComponent = {},
   } = props;
 
   const classes = useStyles();
@@ -133,10 +134,11 @@ const RichTextEditor = (props) => {
         [classes.editorShellError]: isError,
         [classes.editorShellHighlight]: isHighLight,
       })}
+      style={styleComponent}
     >
       {!isNoLabel && (
         <Box className={classes.titleField}>
-          <Typography className={classes.titleVertical}>{title}</Typography>
+          <Typography className={classes.titleVertical}>{title} {require && <span style={{color: '#EE0000', fontWeight: 500, fontSize: '14px'}}>*</span>}</Typography>
           {isSuggest && titleSuggest && (
             <Tooltip title={titleSuggest} arrow placement="top">
               <span />
@@ -202,7 +204,7 @@ const RichTextEditor = (props) => {
       </div>
 
       <FormHelperText className={classes.textErrorForm} id={idError}>
-        {isError && t(error?.message)}
+        {isError && error?.message}
       </FormHelperText>
     </Box>
   );

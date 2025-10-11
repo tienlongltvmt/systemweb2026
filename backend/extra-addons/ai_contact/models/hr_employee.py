@@ -201,7 +201,7 @@ class HrEmployee(models.Model):
         self.env.cr.commit()
         redis_connector.remove(key_in_cache)
 
-    def get_detail_data(self, employee_id, param_count_view=True, search_department_ids=[]):
+    def get_detail_data(self, employee_id, param_count_view=True, search_department_ids=[], search_job_ids=[]):
         record = self.env['hr.employee'].search([('id', '=', employee_id)])
         # count_view = record.get_count_view_employee(increase=param_count_view)
         count_view = 1 # default = 1 do không dùng tham số này, tránh gọi func get count view để sinh ra job queue
@@ -231,6 +231,10 @@ class HrEmployee(models.Model):
         for position in record.employee_position_ids:
             if len(search_department_ids) > 0 and employee_department.id not in search_department_ids:
                 if position.department_id.id in search_department_ids:
+                    employee_department = position.department_id
+                    employee_job = position.job_id
+            if len(search_department_ids) == 0 and len(search_job_ids) > 0 and employee_job.id not in search_job_ids:
+                if position.job_id.id in search_job_ids:
                     employee_department = position.department_id
                     employee_job = position.job_id
             is_main = False
@@ -336,8 +340,8 @@ class HrEmployee(models.Model):
             'total_records': count
         }
 
-    def get_contact_info(self, id, search_department_ids=[]):
-        data = self.get_detail_data(employee_id=id, search_department_ids=search_department_ids)
+    def get_contact_info(self, id, search_department_ids=[], search_job_ids=[]):
+        data = self.get_detail_data(employee_id=id, search_department_ids=search_department_ids, search_job_ids=search_job_ids)
         return {
             'DATA': data
         }
@@ -376,6 +380,7 @@ class HrEmployee(models.Model):
         department_id = filter_conditions.get('department_id', False)
         department_ids = filter_conditions.get('department_ids', False)
         job_id = filter_conditions.get('job_id', False)
+        job_ids = filter_conditions.get('job_ids', False)
         keyword = filter_conditions.get('keyword', False)
         phone = filter_conditions.get('phone', False)
         email = filter_conditions.get('email', False)
@@ -390,6 +395,8 @@ class HrEmployee(models.Model):
             domain.extend(['|', ('department_id', 'child_of', department_id), ('employee_position_ids.department_id', 'child_of', department_id)])
         if job_id:
             domain.extend(['|', ('job_id', '=', job_id), ('employee_position_ids.job_id', '=', job_id)])
+        if job_ids:
+            domain.extend(['|', ('job_id', 'in', job_ids), ('employee_position_ids.job_id', 'in', job_ids)])
         if birthday:
             domain.extend([('date_birthday', '=', str(birthday.strip()[5:]))])
         if month_birthday and 1 <= month_birthday <= 12 and isinstance(month_birthday, int):
@@ -446,9 +453,14 @@ class HrEmployee(models.Model):
             search_department_ids = filter_conditions.get('department_ids', [])
         else:
             search_department_ids = []
+
+        if filter_conditions.get('job_ids', False):
+            search_job_ids = filter_conditions.get('job_ids', [])
+        else:
+            search_job_ids = []
         for rec in employee_list:
             employee = self.env['hr.employee'].sudo().search([('id', '=', rec['id'])])
-            result = employee.get_detail_data(employee_id=employee.id, param_count_view=False, search_department_ids=search_department_ids)
+            result = employee.get_detail_data(employee_id=employee.id, param_count_view=False, search_department_ids=search_department_ids, search_job_ids=search_job_ids)
             data.append(result)
 
         last_page = total_record <= offset + limit

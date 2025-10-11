@@ -356,7 +356,7 @@ const Item = (props) => {
                                 </div>
                             </Typography>
                             <Tooltip
-                                title={'SLA'}
+                                title={'Định mức thời hạn'}
                                 arrow
                                 placement='top-start'
                                 TransitionComponent={Zoom}

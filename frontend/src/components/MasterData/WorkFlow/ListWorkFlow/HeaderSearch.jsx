@@ -14,6 +14,7 @@ import { getListDepartmentApi } from '@services/apis/assignCode';
 import { getListCategoryV2 } from "@services/apis/workflow";
 import ButtonSearch from '@components/MasterData/ButtonSearch';
 import TextFieldDefault from "@commons/TextFieldDefault";
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 
 const listOptionAction = [
     {
@@ -49,7 +50,7 @@ const listOptionMapping = [
 const HeaderSearch = (props) => {
     const { handleChangeFilterWork, filterWork, actionSearchWorkFlow, contentSearch, setContentSearch } = props;
     const classes = useStyles();
-    const { control } = useForm();
+    const { control, watch, setValue } = useForm();
     //contants
     const userInfo = getUserInfoAruze()?.login;
     // state
@@ -123,6 +124,7 @@ const HeaderSearch = (props) => {
     //choose
     const handleChooseOptions = (key, value) => {
         if (key == 'service_id') {
+            setValue('request_type_id', '');
             getListRequestType({
                 ...dataSearchType,
                 service_ids: value?.value ? [value?.value] : [],
@@ -397,7 +399,7 @@ const HeaderSearch = (props) => {
                     value={filterWork?.value['service_id']}
                     labelMarginBottom={12}
                 />
-                <SelectFieldSearch
+                {/* <SelectFieldSearch
                     name={'request_type_id'}
                     control={control}
                     placeholder="Chọn CNNV"
@@ -408,6 +410,24 @@ const HeaderSearch = (props) => {
                     handleChange={(event) => handleChooseOptions('request_type_id', event)}
                     value={filterWork?.value['request_type_id']}
                     labelMarginBottom={12}
+                /> */}
+                <NewTopicTreeSelect
+                    handleChange={(event) => handleChooseOptions('request_type_id', event)}
+                    control={control}
+                    serviceId={watch('service_id')}
+                    name='request_type_id'
+                    id='request_type_id'
+                    typeMenu='task'
+                    textFieldStyle={{
+                        marginTop: 12,
+                        minHeight: 40,
+                        height: 40,
+                        padding: '4px 26px 7px 15px',
+                    }}
+                    styleLabel={{
+                        fontSize: 14,
+                        fontWeight: 500,
+                    }}
                 />
                 <SelectFieldSearch
                     name={'department_id'}
