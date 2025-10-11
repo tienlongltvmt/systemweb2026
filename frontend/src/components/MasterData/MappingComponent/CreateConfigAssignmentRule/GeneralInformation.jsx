@@ -13,6 +13,8 @@ import { convertDataList } from "@constants/shared";
 import * as Yup from "yup";
 import { toastSuccess, toastFail } from "@commons/utils";
 import AutoSelect from "./AutoSelect";
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+
 // ======================= VALIDATE =======================
 export const validateGeneralInformation = Yup.object().shape({
     unit: Yup.object().typeError("Vui lòng chọn đơn vị").required("Vui lòng chọn đơn vị"),
@@ -46,6 +48,7 @@ function GeneralInformation(props, ref) {
         getValues,
         setValue,
         trigger,
+        watch
     } = useForm({
         mode: "onChange",
         resolver: yupResolver(validateGeneralInformation),
@@ -400,7 +403,7 @@ function GeneralInformation(props, ref) {
                         </Grid>
 
                         <Grid item xs={12} md={4}>
-                            <SelectFieldSearch
+                            {/* <SelectFieldSearch
                                 name="functionTask"
                                 isDisable={id ? true : false}
                                 error={_.get(errors, "functionTask", "")}
@@ -420,6 +423,33 @@ function GeneralInformation(props, ref) {
                                 dataOption={functionTaskOrigins}
                                 require
                                 labelMarginBottom={12}
+                            /> */}
+                            <NewTopicTreeSelect
+                                require
+                                handleChange={(val) => {
+                                    setFunctionTask(val);
+                                    // 🧹 reset thuộc tính mỗi khi đổi functionTask
+                                    setAttributeOrigins([]);
+                                    setPropertyNameOptions([]);
+                                    setListPropertys([]);
+                                    setPropertyRows([0]);
+                                }}
+                                control={control}
+                                // serviceId={watch('service_id')}
+                                typeProps={true}
+                                name='type_ids'
+                                id='type_ids'
+                                typeMenu='task'
+                                textFieldStyle={{
+                                    marginTop: 12,
+                                    minHeight: 40,
+                                    height: 40,
+                                    padding: '4px 26px 7px 15px',
+                                }}
+                                styleLabel={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                }}
                             />
                         </Grid>
 
