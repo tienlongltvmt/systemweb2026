@@ -736,7 +736,7 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            # self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -1431,8 +1431,8 @@ class RequestRequest(models.Model):
                     wait_done_record.state = "refuse"
                     wait_done_record.reason_reject = "Công việc đã bị hủy!"
 
-        if self.deadline_date and 'deadline_date' in vals:
-            self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+        # if self.deadline_date and 'deadline_date' in vals:
+        #     self._check_deadline_date_coincide_holiday_public(self.deadline_date)
 
     def write(self, val):
         self._hook_before_write(val)

@@ -3636,7 +3636,7 @@ class RequestRequest(models.Model):
 
     def offer_change_deadline(self, deadline_date, reason=False):
         convert_string_to_datetime = datetime.strptime(deadline_date, '%Y-%m-%d %H:%M:%S')
-        self._check_deadline_date_coincide_holiday_public(convert_string_to_datetime)
+        # self._check_deadline_date_coincide_holiday_public(convert_string_to_datetime)
         res = super(RequestRequest, self).offer_change_deadline(deadline_date, reason)
         return res
 
