@@ -70,6 +70,7 @@ const DialogContent = withStyles((theme) => ({
             justifyContent: 'flex-start !important',
         },
         maxHeight: '80vh',
+        overflowX: 'hidden',
     },
 }))(MuiDialogContent);
 
