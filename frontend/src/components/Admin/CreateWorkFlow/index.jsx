@@ -914,6 +914,9 @@ const CreateWorkFlowComponent = (props) => {
                                                 dataOption={listConvertDataSearchService}
                                                 isSearching={isSearching}
                                                 label='Nhóm chức năng'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
                                                 disabled={state?.type === 'edit' ? true : false}
@@ -949,7 +952,7 @@ const CreateWorkFlowComponent = (props) => {
                                                 typeMenu='task'
                                                 error={_.get(errors, 'type_id', '')}
                                                 textFieldStyle={{
-                                                    // marginTop: 12,
+                                                    marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
                                                     padding: '4px 26px 7px 15px',
@@ -977,6 +980,9 @@ const CreateWorkFlowComponent = (props) => {
                                                         : listConvertDataSearchCategoryRequest
                                                 }
                                                 label='Loại công việc'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 placeholder='Chọn loại công việc'
                                                 name='category_id'
                                                 error={_.get(errors, 'category_id', '')}
@@ -997,6 +1003,9 @@ const CreateWorkFlowComponent = (props) => {
                                                 isSearching={isSearching}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 label='Đơn vị'
+                                                styleLabel={{
+                                                    marginBottom: 12
+                                                }}
                                                 placeholder='Đơn vị'
                                                 name='assign_department_id'
                                             />
