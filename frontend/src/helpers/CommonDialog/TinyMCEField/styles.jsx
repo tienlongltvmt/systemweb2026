@@ -48,7 +48,7 @@ export default makeStyles(() => ({
     // Content area
     "& .se-wrapper": {
       border: "none !important",
-      minHeight: 300,
+      // minHeight: 300,
       borderBottomLeftRadius: 16,
       borderBottomRightRadius: 16,
       background: colors.white,

@@ -277,7 +277,7 @@ class RequestRequest(models.Model):
         sheet.write(3, 7, 'Tính chất', style_dict['table_header_center'])
         sheet.write(3, 8, 'Đơn vị yêu cầu', style_dict['table_header_center'])
         sheet.write(3, 9, 'Deadline', style_dict['table_header_center'])
-        sheet.write(3, 10, 'SLA', style_dict['table_header_center'])
+        sheet.write(3, 10, 'Định mức thời hạn', style_dict['table_header_center'])
         sheet.write(3, 11, 'Tiến độ', style_dict['table_header_center'])
         sheet.write(3, 12, 'Đơn vị thực hiện',
                     style_dict['table_header_center'])

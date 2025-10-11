@@ -146,6 +146,7 @@ const ItemForm = (props) => {
                                 name='employee_actual_complete_date'
                                 error={_.get(errors, 'employee_actual_complete_date', '')}
                                 minDate={new Date()}
+                                selectTimeStamp
                                 textFieldStyle={{
                                     minHeight: 40,
                                     height: 40,
