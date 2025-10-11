@@ -137,11 +137,7 @@ export default function DeclarePlan() {
                 page: 1,
                 sort: 'create_date desc',
                 filter_conditions: {
-                    active_to_noti: true,
-                    group_parent: false,
-                    unassign: true,   
-                    assign_department_ids: [detailData?.department_id?.id],
-                    status: [ 'started' ],
+                    assign_department_ids: [Number(detailData?.department_id?.id || 0)],
                     keyword,
                 },
             },
