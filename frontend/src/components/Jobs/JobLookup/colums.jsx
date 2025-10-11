@@ -191,9 +191,9 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 13,
-            title: 'sla',
+            title: 'Định mức thời hạn',
             key: 'bas_limit_time',
-            minWidth: 70,
+            minWidth: 110,
             render: (row) => {
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>

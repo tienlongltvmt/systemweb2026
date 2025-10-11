@@ -46,6 +46,7 @@ import _ from 'lodash';
 import PageComponent from '@helpers/PageComponent';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import AdditionalInfo from './AdditionalInfo';
+import { commonApi } from '@services/apis/common';
 import OtherInformation from '@components/Admin/NewCreateProFileComponent/OtherInformation';
 import OtherInfo from './OtherInfo';
 import UploadFileRootDialog from './DialogHandle/UploadFileRootDialog';
@@ -125,7 +126,8 @@ function Detail(props) {
     const [loadingSubtask, setLoadingSubtask] = useState(false);
     const [loadingAdditionalRequest, setLoadingAdditionalRequest] = useState(false);
 
-    const [openDialogPassword, setOpenDialogPassword] = useState(params?.required ? true : false);
+    const [openDialogPassword, setOpenDialogPassword] = useState(false);
+    const [checkedCreator, setCheckedCreator] = useState(false);
     const [enterPassword, setEnterPassword] = useState({
         value: '',
         error: ''
@@ -659,8 +661,39 @@ function Detail(props) {
         changeDocumentTitle(title);
     }, [dataSource]);
 
+    // Check creator before deciding to open password dialog (when required)
     useEffect(() => {
-        if (!openDialogPassword) {
+        if (params?.required) {
+            const payload = {
+                data: {
+                    login: userInfo?.login,
+                    id: id
+                },
+                key: 'request.request',
+                method: 'check_request_creator',
+            };
+            commonApi(payload)
+                .then((res) => {
+                    const { RESULT = '', STATUS_CODE = '', DATA = false } = res?.data?.result || {};
+                    if (RESULT === 'SUCCESS' && STATUS_CODE === '00' && DATA === true) {
+                        setOpenDialogPassword(false);
+                    } else {
+                        setOpenDialogPassword(true);
+                    }
+                })
+                .catch(() => {
+                    setOpenDialogPassword(true);
+                })
+                .finally(() => {
+                    setCheckedCreator(true);
+                });
+        } else {
+            setCheckedCreator(true);
+        }
+    }, [id, params?.required]);
+
+    useEffect(() => {
+        if (!openDialogPassword && (!params?.required || checkedCreator)) {
             if (reload || id) {
                 if (reload) {
                     dispatch(actionResetWorkStart());
@@ -677,7 +710,7 @@ function Detail(props) {
                 setReload(false);
             }
         }
-    }, [reload, id, openDialogPassword]);
+    }, [reload, id, openDialogPassword, checkedCreator]);
 
     useEffect(() => {
         if (errors && Object.keys(errors)?.length > 0) {
@@ -764,7 +797,7 @@ function Detail(props) {
 
     const onCloseDialogPassword = () => {
         history.push(PATH_ROUTE.businessCompleted);
-    }
+    };
 
     const handleChangePasswordPassword = () => {
         if(!enterPassword.value) {
@@ -772,7 +805,7 @@ function Detail(props) {
             return;
         }
         setOpenDialogPassword(false);
-    }
+    };
 
     return (
         <PageComponent

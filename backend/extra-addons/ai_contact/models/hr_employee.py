@@ -383,7 +383,7 @@ class HrEmployee(models.Model):
         month_birthday = filter_conditions.get('month_birthday', False)
 
         if keyword:
-            domain.extend(['|', '|', ('name', 'ilike', keyword.strip()), ('barcode', 'ilike', keyword.strip()), ('work_email', 'ilike', keyword.strip())])
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('work_email', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend(['|', ('department_id', 'child_of', department_ids), ('employee_position_ids.department_id', 'child_of', department_ids)])
         if department_id:

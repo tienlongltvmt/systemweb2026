@@ -116,7 +116,7 @@ const DiaLogActionComponent = (props, ref) => {
       <div className={classes.containerImportFile}>
         <img src={icons.iconAddFile} width={24} height={24} />
         <Typography style={styleCustom} component="span">
-          Thêm file
+          Nhập file
         </Typography>
       </div>
     );

@@ -146,6 +146,7 @@ const ItemForm = (props) => {
                                 name='employee_actual_complete_date'
                                 error={_.get(errors, 'employee_actual_complete_date', '')}
                                 minDate={new Date()}
+                                selectTimeStamp
                                 textFieldStyle={{
                                     minHeight: 40,
                                     height: 40,
@@ -267,7 +268,7 @@ const ItemForm = (props) => {
                         <TextareaAutosizeCustom
                             title={title ? title : 'Nội dung'}
                             require={require}
-                            placeholder={placeholder ? placeholder : 'Nội dung'}
+                            placeholder={placeholder ? placeholder : 'Nhập lý do huỷ hồ sơ'}
                             control={control}
                             name='reason_validate'
                             error={_.get(errors, 'reason_validate', '')}
