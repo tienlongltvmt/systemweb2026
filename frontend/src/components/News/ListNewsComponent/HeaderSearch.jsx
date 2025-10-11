@@ -228,13 +228,17 @@ const HeaderSearchComponent = (props) => {
       count++;
     }
 
-    // Kiểm tra date_created
-    if (filterWork?.date_created && filterWork.date_created !== '' && filterWork.date_created !== null) {
+    if (
+      Array.isArray(filterWork?.date_created) &&
+      filterWork.date_created.every(d => d && d !== 'undefined')
+    ) {
       count++;
     }
-
     // Kiểm tra date_submit
-    if (filterWork?.date_submit && filterWork.date_submit !== '' && filterWork.date_submit !== null) {
+    if (
+      Array.isArray(filterWork?.date_submit) &&
+      filterWork.date_submit.every(d => d && d !== 'undefined')
+    ) {
       count++;
     }
 

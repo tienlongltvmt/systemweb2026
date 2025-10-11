@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { getListRequestTypesApi } from '@services/apis/configurationTopic';
 import { getListCategoryV2 } from '@apis/workflow';
 import { activeOptions } from './activeOptions';
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 
 const FilterMapping = (props) => {
     const { onClickSearch, filterWork, setFilterWork } = props;
@@ -566,7 +567,7 @@ const FilterMapping = (props) => {
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
+                            {/* <SelectFieldSearch
                                 name='type_ids'
                                 error=''
                                 control={control}
@@ -579,6 +580,26 @@ const FilterMapping = (props) => {
                                 isSearching={isSearching}
                                 isClearable={true}
                                 labelMarginBottom={12}
+                            /> */}
+                            <NewTopicTreeSelect
+                                require
+                                handleChange={(val) => updateFilter('type_ids', val)}
+                                control={control}
+                                // serviceId={watch('service_id')}
+                                typeProps={true}
+                                name='type_ids'
+                                id='type_ids'
+                                typeMenu='task'
+                                textFieldStyle={{
+                                    marginTop: 12,
+                                    minHeight: 40,
+                                    height: 40,
+                                    padding: '4px 26px 7px 15px',
+                                }}
+                                styleLabel={{
+                                    fontSize: 14,
+                                    fontWeight: 500,
+                                }}
                             />
                         </Grid>
 
