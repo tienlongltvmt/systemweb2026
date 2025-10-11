@@ -45,40 +45,41 @@ const VideoDetail = ({ videoInfo, onClose }) => {
     }
 
     const renderVideo = (url) => {
-        console.log('url', url);
         if (!url) return null;
-
-        // YouTube
-        if (url.includes("youtube.com") || url.includes("youtu.be")) {
-            const videoId = url.includes("v=")
-            ? url.split("v=")[1]?.split("&")[0]
-            : url.split("/").pop();
+    
+        // --- Xử lý YouTube ---
+        const youtubeRegex =
+            /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    
+        const match = url.match(youtubeRegex);
+        if (match && match[1]) {
+            const videoId = match[1];
             return (
-            <iframe
-                src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
-                width="100%"
-                height="400"
-                frameBorder="0"
-                allow="autoplay; encrypted-media"
-                allowFullScreen
-                className="you-video-detail"
-                title="YouTube Video"
-            ></iframe>
+                <iframe
+                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                    width="100%"
+                    height="400"
+                    frameBorder="0"
+                    allow="autoplay; encrypted-media"
+                    allowFullScreen
+                    className="you-video-detail"
+                    title="YouTube Video"
+                ></iframe>
             );
         }
-
-        // File video trực tiếp (.mp4, .webm, ...)
-        if (url.match(/\.(mp4|webm|ogg)$/)) {
+    
+        // --- Xử lý video file (.mp4, .webm, ...) ---
+        if (url.match(/\.(mp4|webm|ogg)$/i)) {
             return (
-            <video width="100%" height="400" controls autoPlay>
-                <source src={url} type={`video/${url.split(".").pop()}`} />
-            </video>
+                <video width="100%" height="400" controls autoPlay>
+                    <source src={url} type={`video/${url.split(".").pop()}`} />
+                </video>
             );
         }
-
-        // Các loại khác
-        return null
+    
+        return null;
     };
+    
 
     const handleFavoriteTimeline = async () => {
         try {
