@@ -176,20 +176,20 @@ const HistorySLAComponent = (props) => {
                                         </div>
                                         <img />
                                         <div className={classes.historyDeadlineItem}>
-                                            <p className={classes.historyDeadlineItemTitle}>SLA </p>
+                                            <p className={classes.historyDeadlineItemTitle}>Định mức thời hạn cũ: </p>
                                             <p className={classes.historyDeadlineItemValue}>{item?.request_sla}</p>
                                         </div>
                                     </div>
                                     <img />
                                     <div className={classes.historyDeadlineContainer}>
                                         <div className={classes.historyDeadlineItem}>
-                                            <p className={classes.historyDeadlineItemTitle}>Deadline cũ: </p>
+                                            <p className={classes.historyDeadlineItemTitle}>Deadline mới: </p>
                                             <p className={classes.historyDeadlineItemValue}>
                                                 {convertDateToFormat(item?.deadline_date, 'DD/MM/YYYY')}
                                             </p>
                                         </div>
                                         <div className={classes.historyDeadlineItem}>
-                                            <p className={classes.historyDeadlineItemTitle}>SLA </p>
+                                            <p className={classes.historyDeadlineItemTitle}>Định mức thời hạn mới: </p>
                                             <p className={classes.historyDeadlineItemValue}>{item?.recommend_sla}</p>
                                         </div>
                                     </div>
