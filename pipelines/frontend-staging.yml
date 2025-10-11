@@ -8,7 +8,7 @@ pool:
 trigger:
   branches:
     include:
-    - staging
+    - uat
   paths:
     include:
     - frontend
