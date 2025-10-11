@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { Box, Typography } from "@material-ui/core";
 import { useParams } from "react-router-dom";
+import { useHistory } from 'react-router';
 
 import * as settingCommonAction from "@services/actions/settingCommon";
 import { PATH_ROUTE } from "@constants/pathRoute";
@@ -21,7 +22,7 @@ export default function CreateConfigAssignmentRule() {
     const { id } = useParams(); // ✅ Lấy id từ URL nếu có
     const [saving, setSaving] = useState(false);
     const [loadingDetail, setLoadingDetail] = useState(false);
-
+    const history = useHistory();
     const generalRef = useRef(null);
     const additionalRef = useRef(null);
     const userInfo = getUserInfoAruze();
@@ -184,6 +185,7 @@ export default function CreateConfigAssignmentRule() {
                 param,
                 () => {
                   toastSuccess(id ? "Cập nhật thành công!" : "Tạo mới thành công!")
+                  !id && history.push(PATH_ROUTE.mapping)
                 },
                 () => {},
                 id
