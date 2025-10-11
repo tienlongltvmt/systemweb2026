@@ -85,16 +85,19 @@ const UserContacts = () => {
         defaultValues: {
             keyword: '',
             department_id: '',
-            job_id: '',
+            job_ids: '',
         },
     });
     const onClickSearch = (values) => {
+        console.log('values, ', values);
+        
         let data;
+        const jobSelected = values?.job_ids?.length > 0 ? values?.job_ids.map(item => Number(item?.id || 0)) : undefined;
         data = {
             ...values,
             keyword: values?.keyword.trim(),
             department_id: values?.department_id ? values?.department_id?.id : '',
-            job_id: values?.job_id ? values?.job_id?.id : '',
+            job_ids: jobSelected,
         };
         let payload = { ...dataFilter };
 

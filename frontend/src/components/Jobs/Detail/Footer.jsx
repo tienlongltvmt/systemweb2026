@@ -931,6 +931,7 @@ const Footer = (props) => {
                         WebkitOverflowScrolling: 'touch',
                         width: '100%',
                         display: 'inline-flex',
+                        justifyContent: 'flex-end',
                     }}
                 >
                     {renderGroupButton()}

@@ -346,7 +346,7 @@ const HeaderSearch = (props) => {
         const commonResetValues = {
             keyword: '',
             department_id: [],
-            job_id: '',
+            job_ids: '',
         };
 
         // reset form
@@ -466,6 +466,7 @@ const HeaderSearch = (props) => {
                                             require={item.required}
                                             label={item.label}
                                             id={item.label}
+                                            isMulti
                                             error={_.get(errors, item.name, '')}
                                             name={item.name}
                                             handleFocus={(e) => {
