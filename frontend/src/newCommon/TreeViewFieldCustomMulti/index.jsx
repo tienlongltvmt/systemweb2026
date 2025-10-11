@@ -149,19 +149,27 @@ export default function TreeViewFieldCustomMulti({
                             startAdornment: Array.isArray(value) && value.length > 0 ? (
                                 <div
                                     style={{
-                                        boxSizing: 'border-box',
+                                        display: 'flex',
+                                        flexWrap: 'wrap',
+                                        gap: 4,
                                         alignItems: 'center',
-                                        width: '100%',
-                                        cursor: 'pointer',
+                                        flex: 1,
+                                        maxWidth: '100%',
                                     }}
                                 >
                                     {Array.isArray(value) && value.length > 0 && (
                                         value.map((item) => (
                                             <Chip
-                                            key={item.id}
-                                            label={item.name}
-                                            size="small"
-                                            onDelete={(e) => handleDeleteChip(item, e)}
+                                                key={item.id}
+                                                label={item.name}
+                                                size="small"
+                                                onDelete={(e) => handleDeleteChip(item, e)}
+                                                style={{
+                                                    maxWidth: 200, 
+                                                    textOverflow: 'ellipsis',
+                                                    overflow: 'hidden',
+                                                    whiteSpace: 'nowrap',
+                                                }}
                                             />
                                         ))
                                     )}
