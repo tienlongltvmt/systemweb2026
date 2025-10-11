@@ -906,7 +906,8 @@ const CreateNewsComponent = (props) => {
             <PageComponent
                 showAll onClickSave={onClickSave}
                 handleSubmit={handleSubmit}
-                paddingX={isTablet && '0 24px'}>
+                showFotter={false}
+                paddingX={isTablet ? '0 24px' : '0 60px 116px 60px'}>
                 <DialogNews
                     open={openDialog}
                     type={typeDialog}
@@ -1005,89 +1006,6 @@ const CreateNewsComponent = (props) => {
                                         maxLength={500}
                                     />
                                     <Grid item xs={12} md={12}>
-                                        {/* <TinyMCEFieldCustom
-                                            require
-                                            // requireSignal
-                                            handleOnChange={_.debounce(handleOnChangeContent, 300)}
-                                            title={'Nội dung'}
-                                            placeholder={t('nhap_noi_dung_bai_dang')}
-                                            control={control}
-                                            multiline
-                                            rows={3}
-                                            name='content_preview'
-                                            error={_.get(errors, 'content_preview', '')}
-                                            defaultValue={dataDetail?.DATA?.content}
-                                            disabled={isView}
-                                            initMCE={{
-                                                menubar: true,
-                                                plugins: [
-                                                    'code',
-                                                    'advlist autolink lists link charmap preview anchor',
-                                                    'searchreplace visualblocks code fullscreen',
-                                                    'insertdatetime media table paste code help wordcount image',
-                                                    'textcolor colorpicker',
-                                                ],
-                                                toolbar:
-                                                    'code | undo redo | styleselect | fontsizeselect | fontselect | alignleft aligncenter alignright alignjustify | outdent indent | bullist numlist | forecolor | backcolor',
-                                                // 'removeformat | help',
-                                                selector: 'textarea',
-                                                paste_data_images: true,
-                                                images_upload_credentials: true,
-                                                automatic_uploads: false,
-                                                block_unsupported_drop: false,
-                                                file_picker_types: 'file image media',
-                                                default_link_target: '_blank',
-                                                target_list: false,
-                                                font_formats:
-                                                    'Andale Mono=andale mono,times; Arial=arial,helvetica,sans-serif; Arial Black=arial black,avant garde; Book Antiqua=book antiqua,palatino; Comic Sans MS=comic sans ms,sans-serif; Courier New=courier new,courier; Georgia=georgia,palatino; Helvetica=helvetica; Impact=impact,chicago; Oswald=oswald; Symbol=symbol; Tahoma=tahoma,arial,helvetica,sans-serif; Terminal=terminal,monaco; Times New Roman=times new roman,times; Trebuchet MS=trebuchet ms,geneva; Verdana=verdana,geneva; Webdings=webdings; Wingdings=wingdings,zapf dingbats',
-                                                content_style:
-                                                    `@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap'); body { font-family: Inter; font-size:14px; ${isView ? 'cursor: context-menu;' : ''}`,
-                                                fontsize_formats:
-                                                    '8px 10px 12px 14px 16px 18px 24px 32px 36px 40px 56px',
-                                                file_picker_callback: function (cb, value, meta) {
-                                                    var input = document.createElement('input');
-                                                    input.setAttribute('type', 'file');
-                                                    input.setAttribute('accept', 'image/*');
-                                                    // input.setAttribute('multiple','true');
-                                                    input.onchange = function () {
-                                                        const formData = new FormData();
-                                                        formData.append('login', userInfo.login);
-                                                        for (let i = 0; i < this.files.length; i++) {
-                                                            formData.append('file', this.files[i]);
-                                                        }
-                                                        uploadFileToBlobAuze(formData)
-                                                            .then((response) => {
-                                                                if (response) {
-                                                                    const { data = {} } = response;
-                                                                    const {
-                                                                        RESULT = '',
-                                                                        MESSAGE = '',
-                                                                        DATA,
-                                                                        STATUS_CODE = '',
-                                                                    } = data;
-                                                                    if (
-                                                                        STATUS_CODE === '00' &&
-                                                                        RESULT === 'SUCCESS' &&
-                                                                        DATA?.length === 1
-                                                                    ) {
-                                                                        cb(DATA[0]?.url, { title: DATA[0]?.file });
-                                                                    } else {
-                                                                        toastFail(
-                                                                            MESSAGE
-                                                                                ? MESSAGE
-                                                                                : t('da_co_loi_khi_upload_anh')
-                                                                        );
-                                                                    }
-                                                                }
-                                                            })
-                                                            .catch((error) => {
-                                                                console.error(error, '<<<<<<<<--- error');
-                                                            });
-                                                    };
-                                                    input.click();
-                                                },
-                                            }}
-                                        /> */}
                                         <TinyMCEFieldCustom
                                             require
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
@@ -1101,7 +1019,7 @@ const CreateNewsComponent = (props) => {
                                             styleComponent={{
                                                 marginBottom: '40px'
                                             }}
-                                            minHeight={600}
+                                            minHeight={250}
                                             showImageUpdate={true}
                                             onImageUploadBefore={async (files, info, uploadHandler) => {
                                                 const formData = new FormData();
