@@ -171,18 +171,18 @@ const ViewFlowProcess = (props) => {
                                     }
                                     <div className={classes.divUser}>
                                       <Box style={{ display: 'flex' }}>
-                                        <Typography style={{ fontWeight: 500 }} className={classes?.txtUsername}>{item?.user?.name || ''}</Typography>
+                                        <Typography className={classes?.txtUsername}>{item?.user?.name || ''}</Typography>
                                         
-                                        &nbsp;<Typography style={{ fontWeight: 500 }}> | {item?.department?.name}</Typography>
+                                        &nbsp;<Typography className={classes?.txtUsername}> | {item?.department?.name}</Typography>
                                       </Box>
                                       
                                       <Box style={{ display: 'flex' }}>
                                         { item?.deadline_date && <>
                                         <Typography className={classes?.txtClock}>{item?.deadline_date ? convertDateStringToLocal(item?.deadline_date) : ''}</Typography>
-                                        <Box className={classes.roundch}></Box>
+                                        <Box>-</Box>
                                         </>
                                         }
-                                        <Typography className={classes.categoryName}>{item?.request_category?.name || ''}</Typography>
+                                        <Typography className={classes.txtClock}>{item?.request_category?.name || ''}</Typography>
                                       </Box>
                                     </div>
                                   </Box>
@@ -190,7 +190,7 @@ const ViewFlowProcess = (props) => {
                                   <Box style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                     <Box className={classes?.styleSLA} style={{ width: 48 }}>
                                       {item?.sla && <>
-                                      <img className={classes?.iconClock} src={icons?.iconSLAPreview} />
+                                      <img className={classes?.iconClock} src={icons?.clockCircle} />
                                       <Typography className={classes?.txtClockSLA}>{item?.sla}</Typography>
                                       </>
                                       }
