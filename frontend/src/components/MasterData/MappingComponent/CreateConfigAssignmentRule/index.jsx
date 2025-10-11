@@ -132,7 +132,7 @@ export default function CreateConfigAssignmentRule() {
             // ✅ Gọi trigger validate ở cả hai form
             const isValidGeneral = await generalRef.current?.trigger?.();
             const isValidAdditional = await additionalRef.current?.trigger?.();
-
+            
             if (!isValidGeneral || !isValidAdditional) {
                 toastFail("Vui lòng điền đầy đủ thông tin bắt buộc");
                 // Scroll đến phần đầu tiên có lỗi (UX tốt hơn)

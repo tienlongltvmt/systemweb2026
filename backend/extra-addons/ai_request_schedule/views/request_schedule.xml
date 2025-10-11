@@ -34,6 +34,7 @@
                                 <field name="attribute_ids" widget="many2many_tags"/>
                                 <field name="attribute_value_ids" widget="many2many_tags"/>
                                 <field name="bas_limit_time"/>
+                                <field name="number_of_artifacts"/>
                                 <field name="sla_tag_id"/>
                             </group>
                         </group>

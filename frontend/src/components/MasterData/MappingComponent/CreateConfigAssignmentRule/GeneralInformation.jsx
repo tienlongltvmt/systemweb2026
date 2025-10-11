@@ -434,11 +434,12 @@ function GeneralInformation(props, ref) {
                                     setListPropertys([]);
                                     setPropertyRows([0]);
                                 }}
+                                error={_.get(errors, "functionTask", "")}
                                 control={control}
                                 // serviceId={watch('service_id')}
                                 typeProps={true}
-                                name='type_ids'
-                                id='type_ids'
+                                name='functionTask'
+                                id='functionTask'
                                 typeMenu='task'
                                 textFieldStyle={{
                                     marginTop: 12,
