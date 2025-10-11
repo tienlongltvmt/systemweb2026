@@ -1,5 +1,5 @@
 import { Box, Grid, Typography } from '@material-ui/core';
-import React, { useState } from 'react';
+  import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router';
 import useStyles from './styles';
@@ -18,6 +18,7 @@ const AdditionalInfo = (props) => {
     const { id } = useParams();
     const { t } = useTranslation();
     const [openDialog, setOpenDialog] = useState(false);
+    const [isCreator, setIsCreator] = useState(false);
     const [newPassword, setNewPassword] = useState({
         value: '',
         error: ''
@@ -27,6 +28,26 @@ const AdditionalInfo = (props) => {
         error: ''
     });
     const objImpact = showIconImpact(dataSource?.default_impact?.find((item) => item?.active)?.code);
+
+    useEffect(() => {
+        const payload = {
+            data: {
+                id: id,
+            },
+            key: 'request.request',
+            method: 'check_request_creator',
+        };
+        commonApi(payload)
+            .then((res) => {
+                const { DATA = false, RESULT = '', STATUS_CODE = '' } = res?.data?.result || {};
+                if (RESULT === 'SUCCESS' && STATUS_CODE === '00') {
+                    setIsCreator(Boolean(DATA));
+                } else {
+                    setIsCreator(false);
+                }
+            })
+            .catch(() => setIsCreator(false));
+    }, [id]);
 
     const changePassword = () => {
         const payload = {
@@ -118,7 +139,9 @@ const AdditionalInfo = (props) => {
                                 justifyContent: 'space-between'
                             }}>
                                 <p>********</p>
-                                <Button onClick={() => setOpenDialog(true)} size='small' variant='outline'>Đổi mật khẩu</Button>
+                                {isCreator && (
+                                    <Button onClick={() => setOpenDialog(true)} size='small' variant='outline'>Đổi mật khẩu</Button>
+                                )}
                             </Typography>
                         </Box>
                     )
