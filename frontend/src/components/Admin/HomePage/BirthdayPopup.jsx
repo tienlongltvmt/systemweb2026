@@ -20,7 +20,7 @@ const BirthdayPopup = ({ month = new Date().getMonth() + 1, onClose }) => {
   const loginUid = getUserInfoAruze()?.uid?.toString();
 
   const getMeta = (item) => {
-    const unit = item?.department?.code || "";
+    const unit = item?.department?.name || "";
     const dateStr = item?.birthday ? moment(item.birthday).format("DD/MM") : "";
     return [unit, dateStr].filter(Boolean).join(" – ");
   };

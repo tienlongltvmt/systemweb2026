@@ -17,6 +17,7 @@ import images from "@assets/images";
 import BirthdayPopup from "./BirthdayPopup";
 import QrCode from "./QrCode";
 import { Link, useHistory } from "react-router-dom";
+import { Tooltip } from "@material-ui/core";
 
 const ProfileComponent = (props) => {
     const { onClickSave } = props;
@@ -199,7 +200,7 @@ const ProfileComponent = (props) => {
     }
 
     const getMeta = (item) => {
-        const unit = item?.department?.code || "";
+        const unit = item?.department?.name || "";
         return unit;
     };
 
@@ -506,12 +507,16 @@ const ProfileComponent = (props) => {
                                                             style={{ borderRadius: "50%" }}
                                                         />
                                                         <div className={classes.birthdayNameWrapper}>
-                                                            <div className={classes.birthdayName}>
-                                                                {u.name}
-                                                                {isLogin ? <b> (Bạn)</b> : null}
-                                                            </div>
+                                                            <Tooltip title={u.name || ""} placement="top">
+                                                                <div className={classes.birthdayName}>
+                                                                    {u.name}
+                                                                    {isLogin ? <b> (Bạn)</b> : null}
+                                                                </div>
+                                                            </Tooltip>
                                                             {/* Thêm dòng code/mã nhân sự ở đây */}
-                                                            <div className={classes.birthdayCode}>{getMeta(u)}</div>
+                                                            <Tooltip title={getMeta(u) || ""} placement="top">
+                                                                <div className={classes.birthdayCode}>{getMeta(u)}</div>
+                                                            </Tooltip>
                                                         </div>
                                                     </div>
 
