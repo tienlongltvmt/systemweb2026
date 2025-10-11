@@ -29,7 +29,7 @@ const WarningDialogSLA = (props) => {
         >
             <div className={classes.warning}>
                 <img src={icons.warningCancel} alt="" />
-                <Typography className={classes.warningText}>Công việc hiện tại chưa có Deadline. Vui lòng nhập Deadline cho công việc trước khi tiếp nhận!</Typography>
+                <Typography className={classes.warningText}>Công việc hiện tại chưa có hoặc đã quá hạn xử lý. Để xử lý công việc, vui lòng chọn "Đồng ý" để đề xuất thời hạn deadline mới cho công việc.</Typography>
             </div>
         </DialogActionComponent>
     )
