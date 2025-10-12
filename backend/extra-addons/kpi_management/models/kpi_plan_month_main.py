@@ -676,13 +676,20 @@ class KpiPlanMonthMain(models.Model):
         # 2: công việc có trạng thái "chờ tiếp nhận" và có đơn vị xử lý là đơn vị của người tạo kế hoạch
         request_env = self.env['request.request']
 
-        # lọc trạng thái chờ tiếp nhận
-        domain = ['&', '&',
+        domain = []
+        # lọc trạng thái chờ tiếp nhận của task con
+        domain_status = ['&', '&',
                   ('status', '=', 'started'),
                   ('user_id', '!=', self.env.user.id),
                   '|',
                   ('parent_id', '!=', False),
                   ('type', '!=', 'cms')]
+
+        # lọc trạng thái chờ tiếp nhận của task cha
+        domain_status = expression.OR(
+            [domain_status, [('parent_id', '=', False),
+                             ('status', '=', 'doing'),
+                             ('user_id', '!=', self.env.user.id)]])
         # lọc người tạo hoặc đơn vị thực hiện
         assign_department_ids = filter_conditions.get('assign_department_ids', False)
         if assign_department_ids:
@@ -699,12 +706,14 @@ class KpiPlanMonthMain(models.Model):
                                               ('name_request', 'ilike',
                                                keyword)]])
         offset = limit * (page - 1) if (limit and page) else None
-        result, rec_all_count = request_env.get_request_not_group_by(domain,
-                                                              offset=offset,
-                                                              limit=limit,
-                                                              sort=sort,
-                                                              sort_by=sort_by)
+        domain = expression.AND([domain, domain_status])
+        request_records = request_env.search(domain, offset=offset, limit=limit, order=sort)
+        total_requests = request_env.search_count(domain)
+        results = []
+        for request in request_records:
+            results.append(request.get_request_data_for_list(get_children=False,
+                                                             limit_recs=False))
         return {
-            'data': result,
-            'total_record': rec_all_count,
+            'data': results,
+            'total_record': total_requests,
         }
