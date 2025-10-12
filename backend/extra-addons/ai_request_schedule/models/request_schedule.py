@@ -227,7 +227,8 @@ class RequestSchedule(models.Model):
         list_attribute_value_id = json_value.get('list_attribute_value_id', [])
 
         assign_date = datetime.strptime(assign_date, DEFAULT_SERVER_DATETIME_FORMAT)
-        deadline_date = datetime.strptime(deadline_date, DEFAULT_SERVER_DATETIME_FORMAT)
+        if deadline_date:
+            deadline_date = datetime.strptime(deadline_date, DEFAULT_SERVER_DATETIME_FORMAT)
 
         attribute_ids = self.env['bas.attribute']
         if list_attribute_id:
@@ -259,10 +260,13 @@ class RequestSchedule(models.Model):
             resource_calendar = False
             compute_time = 'calendar'
 
-        bas_limit_time = self.env['request.request'].calculate_working_time(
-            from_date=assign_date, to_date=deadline_date,
-            resource_calendar=resource_calendar, compute_time=compute_time
-        )
+        if deadline_date:
+            bas_limit_time = self.env['request.request'].calculate_working_time(
+                from_date=assign_date, to_date=deadline_date,
+                resource_calendar=resource_calendar, compute_time=compute_time
+            )
+        else:
+            bas_limit_time = limit_time * 60
 
         selected_week_day_ids = False
         selected_month_day_ids = False
