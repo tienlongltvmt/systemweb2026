@@ -34,6 +34,7 @@ class HrDepartment(models.Model):
         employee_obj = self.env['hr.employee']
         department_obj = self.env['hr.department']
         user_obj = self.env['hr.department']
+        employee_position_obj = self.env['hr.employee.position'] # list vị trí của nhân viên
         department_role = self.env['res.user.department_roles']
 
         parent_department_code = record.get('ParentID', '')
@@ -41,6 +42,10 @@ class HrDepartment(models.Model):
         active_from = record.get('Begda', False)
         active_to = record.get('Endda', False)
         head_unit_id = record.get('HeadofUnit', False)
+        # https://itservices.eurowindow-holding.com/browse/SUAP-1004
+        #  SAP returns the position code in the HeadofUnit field, so head_unit_id is position code.
+        if not head_unit_id:
+            _logger.info(f"Missing HeadofUnit for department {record.get('DepartmentID', '')}")
         if active_from:
             active_from = self.convert_int_to_date(str(active_from))
         if active_to:
@@ -51,8 +56,11 @@ class HrDepartment(models.Model):
             # if not parent_id:
             #     raise UserError(_('Parent department "{}" Not found!').format(parent_department_code))
 
-        manager_id = record.get('EmployeeID', False) and employee_obj.search(
-            [('barcode', '=', record.get('EmployeeID', False))], limit=1).id or False
+        # manager_id = record.get('EmployeeID', False) and employee_obj.search(
+        #     [('barcode', '=', record.get('EmployeeID', False))], limit=1).id or False
+        manager_id = employee_position_obj.search([('job_id.code', '=', head_unit_id)], order='employee_code desc', limit=1).employee_id or False
+        if not manager_id:
+            _logger.info(f'Manager not found {head_unit_id}')
 
         active = self.__get_active(record)
         val = {
@@ -62,7 +70,7 @@ class HrDepartment(models.Model):
             'company_code': record.get('CompanyCode', ''),
             'company_code_name': record.get('CompanyName', ''),
             'name_short': record.get('DepartmentCode', ''),
-            'manager_id': manager_id,
+            'manager_id': manager_id.id,
             'active': active,
             'active_from': active_from,
             'active_to': active_to
@@ -86,31 +94,20 @@ class HrDepartment(models.Model):
         head_of_unit_code = self.env['ir.config_parameter'].sudo().get_param('sz2_synchronize_sap.head_of_unit_role', False)
         if head_of_unit_code:
             head_role = self.env['res.roles'].search([('code', '=', head_of_unit_code)], limit=1)
-            delete_all = False
             #   TH add tay trên UI sẽ có is_manual = True
             domain_role = [('department_id', '=', department_id.id),
                            ('role_id', '=', head_role.id),
                            ('is_manual', '=', False)]
             record_department_role = department_role.search(domain_role)
-            user_head_unit_id = employee_obj.search([('barcode', '=', head_unit_id)], limit=1).user_id or False
-            if head_unit_id:
-                #   th có lãnh đạo
-                if user_head_unit_id and user_head_unit_id not in record_department_role.mapped('user_id'):
-                    val_role = {
-                        'department_id': department_id.id,
-                        'role_id': head_role.id,
-                        'user_id': user_head_unit_id.id,
-                        'is_manual': False,
-                    }
-                    new_department_role = department_role.create(val_role)
-                    _logger.info(f"CREATE new HeadOfUnit (department_roles_id {new_department_role.id})")
-            else:
-                delete_all = True
-            #   xóa các record lãnh đạo cũ
-            role_unlink = record_department_role.filtered(lambda x: x.user_id != user_head_unit_id)
-            if delete_all:
-                role_unlink = record_department_role
-            role_unlink.unlink()
+            if manager_id and manager_id.user_id and manager_id.user_id not in record_department_role.mapped('user_id'):
+                val_role = {
+                    'department_id': department_id.id,
+                    'role_id': head_role.id,
+                    'user_id': manager_id.user_id.id,
+                    'is_manual': False,
+                }
+                new_department_role = department_role.create(val_role)
+                _logger.info(f"CREATE new HeadOfUnit (department_roles_id {new_department_role.id})")
             _logger.info(f"END update HeadOfUnit")
 
         # Check to Change Inactive Current Department for User
