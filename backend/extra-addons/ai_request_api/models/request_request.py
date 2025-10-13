@@ -2280,6 +2280,10 @@ class RequestRequest(models.Model):
             },
             'performance_standard': rec.performance_standard,
             'number_of_artifacts': rec.number_of_artifacts,
+            'actual_performance': rec.actual_performance,
+            'employee_actual_complete_date': lang.get_format_datetime_for_api(
+                rec.employee_actual_complete_date,
+                type='datetime_format') or '',
             'counter_unit': {
                 'id': rec.counter_unit_id.id or 0,
                 'name': rec.counter_unit_id.name or '',
