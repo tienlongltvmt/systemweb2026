@@ -271,7 +271,7 @@ const CustomizedGroupTable = (props) => {
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
-                            {Array.isArray(dataSource) &&
+                            {Array.isArray(dataSource) && dataSource.length > 0 ? (
                                 dataSource.map((row, index) => {
                                     const { id, children = [], request_id } = row; //request_id dùng để redirect detail trong tab phê duyệt SLA thống kê chung
                                     const isOpen =
@@ -519,7 +519,35 @@ const CustomizedGroupTable = (props) => {
                                             ) : null}
                                         </>
                                     );
-                                })}
+                                })
+                            ) : (
+                                <TableRow>
+                                    <TableCell 
+                                        colSpan={fullColSpan} 
+                                        align="center"
+                                        sx={{
+                                            padding: '150px 16px',
+                                            textAlign: 'center',
+                                            color: '#666',
+                                            fontSize: '14px',
+                                            borderBottom: 'none !important',
+                                            '&.MuiTableCell-root': {
+                                                borderBottom: 'none !important'
+                                            }
+                                        }}
+                                    >
+                                        <img src={icons.emptyData} alt="#" style={{ width: 64, height: 64, marginBottom: 8 }}/>
+                                        <Typography 
+                                            style={{ 
+                                                fontSize: 14, 
+                                                color: '#666',
+                                            }}
+                                        >
+                                            Không có dữ liệu
+                                        </Typography>
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     )}
                 </Table>

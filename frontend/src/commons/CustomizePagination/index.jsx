@@ -63,7 +63,7 @@ const CustomizePagination = (props) => {
 
     return (
         <>
-            {/*{total > 20 && (*/}
+            {total > 0 && (
                 <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
                     <div
                         style={{
@@ -104,57 +104,61 @@ const CustomizePagination = (props) => {
                             </>
                         )}
                     </div>
-                    <div
-                        style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '12px',
-                        }}
-                    >
-                        <img width={30} height={30} src={icons.arrowLeft}
-                            onClick={() => {
-                                if(page > 1) {
-                                    handleChangePage(page - 1);
-                                }
-                            }}
-                            alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
-                        <Typography className={classes.textDefault}>Trang</Typography>
-                        <FormControl
-                            style={{
-                                '&. MuiOutlinedInput-root': {
-                                    height: 32,
-                                },
-                            }}
-                        >
-                            <Select
-                                value={page > 0 ? page : 1}
-                                width={78}
-                                height={36}
-                                onChange={(newValue) => {
-                                    handleChangePage(newValue.value);
+                    {
+                        page > 0 && (
+                            <div
+                                style={{
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '12px',
                                 }}
-                                options={pageOptions}
-                                selectStyles={{
-                                    menuList: (provided) => ({
-                                        ...provided,
-                                        overflowY: 'visible',
-                                    }),
-                                }}
-                            />
-                        </FormControl>
-                        <Typography className={classes.textDefault}>
-                            /{count}
-                        </Typography>
-                        <img width={30} height={30} src={icons.arrowRightPagin}
-                            onClick={() => {
-                                if(page < count) {
-                                    handleChangePage(page + 1);
-                                }
-                            }}
-                            alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
-                    </div>
+                            >
+                                <img width={30} height={30} src={icons.arrowLeft}
+                                    onClick={() => {
+                                        if(page > 1) {
+                                            handleChangePage(page - 1);
+                                        }
+                                    }}
+                                    alt="icon-arrow-left" style={{marginRight: 16, cursor: 'pointer'}} />
+                                <Typography className={classes.textDefault}>Trang</Typography>
+                                <FormControl
+                                    style={{
+                                        '&. MuiOutlinedInput-root': {
+                                            height: 32,
+                                        },
+                                    }}
+                                >
+                                    <Select
+                                        value={page > 0 ? page : 1}
+                                        width={78}
+                                        height={36}
+                                        onChange={(newValue) => {
+                                            handleChangePage(newValue.value);
+                                        }}
+                                        options={pageOptions}
+                                        selectStyles={{
+                                            menuList: (provided) => ({
+                                                ...provided,
+                                                overflowY: 'visible',
+                                            }),
+                                        }}
+                                    />
+                                </FormControl>
+                                <Typography className={classes.textDefault}>
+                                    /{count}
+                                </Typography>
+                                <img width={30} height={30} src={icons.arrowRightPagin}
+                                    onClick={() => {
+                                        if(page < count) {
+                                            handleChangePage(page + 1);
+                                        }
+                                    }}
+                                    alt="icon-arrow-right"  style={{marginLeft: 16, cursor: 'pointer'}}/>
+                            </div>
+                        )
+                    }
                 </Box>
-            {/*)}*/}
+            )}
         </>
         
     );

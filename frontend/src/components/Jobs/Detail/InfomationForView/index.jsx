@@ -108,7 +108,7 @@ const InfomationForView = (props) => {
                                     </Box>
                                 </Grid>
                                 {
-                                    dataSource?.number_of_artifacts && (
+                                    dataSource?.counter_unit?.id > 0 && (
                                         <Grid item md={4} xs={12}>
                                             <Box className={classes.containerItem}>
                                                 <Typography className={classes.titleItem}>Số lượng</Typography>
@@ -217,7 +217,7 @@ const InfomationForView = (props) => {
                                     )
                                 }
                                 {
-                                    dataSource?.number_of_artifacts && (
+                                    dataSource?.counter_unit?.id > 0 && (
                                         <Grid item md={4} xs={12}>
                                             <Box className={classes.containerItem}>
                                                 <Typography className={classes.titleItem}>Số lượng</Typography>
