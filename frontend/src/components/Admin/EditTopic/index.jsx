@@ -687,6 +687,7 @@ const EditTopicComponent = (props) => {
                     onChangeSearch={_.debounce(onChangeSearch, 100)}
                     label="Chức năng nhiệm vụ cha"
                     name="parent_code"
+                    styleLabel={{marginBottom: 12}}
                   />
                 </Box>
               </Grid>
@@ -702,6 +703,7 @@ const EditTopicComponent = (props) => {
                     disabled={true}
                     FormatDateConfig="DD/MM/YYYY"
                     defaultValue={getValues('active_from')}
+                    styleTitle={{marginBottom: 12}}
                   />
                 </Box>
               </Grid>
@@ -717,6 +719,7 @@ const EditTopicComponent = (props) => {
                     disabled={true}
                     FormatDateConfig="DD/MM/YYYY"
                     defaultValue={getValues('active_to')}
+                    styleTitle={{marginBottom: 12}}
                   />
                 </Box>
               </Grid>
@@ -733,6 +736,7 @@ const EditTopicComponent = (props) => {
                       handleChooseOptions('active', event)
                     }
                     defaultValue={dataActive}
+                    styleLabel={{marginBottom: 12}}
                   />
                 </Box>
               </Grid>
@@ -748,6 +752,7 @@ const EditTopicComponent = (props) => {
                     FormatDateConfig="DD/MM/YYYY hh:mm"
                     disabled={true}
                     defaultValue={getValues('create_date')}
+                    styleTitle={{marginBottom: 12}}
                   />
                 </Box>
               </Grid>
