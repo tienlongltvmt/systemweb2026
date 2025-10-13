@@ -633,7 +633,7 @@ class KPIAssignMonthMain(models.Model):
             author_department.id, self.env.user.employee_id.id, year, month,
             'assign')
         create_request_rule = create_request_rule_env.search(
-            create_request_rule_domain, limit=1)
+            create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo trình hồ sơ!')
         request_vals = create_request_rule._prepare_base_request_vals()
@@ -645,6 +645,7 @@ class KPIAssignMonthMain(models.Model):
         attachment_file_data = self._create_export_excel_file()
         attachment_file_b64data = base64.b64encode(
             attachment_file_data.read())
-        request.create_attachment_request(f"{name_request}.xlsx",
+        file_name = f"Banggiao_{self.version}"
+        request.create_attachment_request(f"{file_name}.xlsx",
                                           attachment_file_b64data, None)
         return request.id
