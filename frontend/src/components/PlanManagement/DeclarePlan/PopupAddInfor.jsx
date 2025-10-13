@@ -135,7 +135,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
                 width: '128px',
             }}
         >
-            <Box style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <Box style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 30 }}>
                 <TextFieldDefault
                     title='Mục tiêu tháng'
                     control={control}
