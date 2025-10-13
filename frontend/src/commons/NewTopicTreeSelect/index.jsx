@@ -95,7 +95,7 @@ const NewTopicTreeSelect = (props) => {
     const fetchDataSearch = async (data) => {
         const payload = {
             type_menu: typeMenu,
-            service_ids: [serviceId?.id],
+            service_ids: typeProps ? [] : [serviceId?.id],
             limit: 200,
             ...data,
         };

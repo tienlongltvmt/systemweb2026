@@ -279,12 +279,16 @@ const InfomationForView = (props) => {
                                     flexWrap: 'wrap'
                                 }}>
                                     {
-                                        dataSource?.counter_unit?.name && (
+                                        dataSource?.bas_from_date && (
                                             <Grid item md={4} xs={12}>
                                                 <Box className={classes.containerItem}>
-                                                    <Typography className={classes.titleItem}>Đơn vị tính</Typography>
+                                                    <Typography className={classes.titleItem}>
+                                                        {t('thoi_gian_bat_dau')}
+                                                    </Typography>
                                                     <p className={classes.valueItem}>
-                                                        {dataSource?.counter_unit?.name}
+                                                        {dataSource?.bas_from_date
+                                                            ? convertDateStringToLocal(dataSource?.bas_from_date)
+                                                            : ''}
                                                     </p>
                                                 </Box>
                                             </Grid>
@@ -293,13 +297,9 @@ const InfomationForView = (props) => {
                                     {dataSource?.counter_unit?.id !== 0 && 
                                         <Grid item md={4} xs={12}>
                                             <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    {t('thoi_gian_bat_dau')}
-                                                </Typography>
+                                                <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
                                                 <p className={classes.valueItem}>
-                                                    {dataSource?.bas_from_date
-                                                        ? convertDateStringToLocal(dataSource?.bas_from_date)
-                                                        : ''}
+                                                    {dataSource?.bas_limit_time}
                                                 </p>
                                             </Box>
                                         </Grid>
