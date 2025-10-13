@@ -16,7 +16,7 @@ import * as _ from 'lodash';
 import * as Yup from 'yup';
 import { convertKpiList, convertKpiListFollow } from '../constant';
 
-export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDataTreeList }) {
+export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDataTreeList, id }) {
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const schema = Yup.object().shape({
@@ -97,7 +97,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
             login: userInfo.login,
             params: {
                 item_id: selectedItem?.monthId || '',
-                plan_id: detailData?.id || '',
+                plan_id: detailData?.id || Number(id),
                 data: {
                     request_id: selectedItem?.request?.id,
                     kpi_criteria_ids: resulArr,
