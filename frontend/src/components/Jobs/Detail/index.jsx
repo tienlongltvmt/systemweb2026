@@ -891,7 +891,7 @@ function Detail(props) {
                                             )}
                                         </CollapseTaskComponent>
                                         {
-                                          dataSource?.type?.code == 'cms' ?
+                                          dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
                                             <div className={classes.otherInfoContainer}>
                                                 <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
                                                     <OtherInfo dataSource={dataSource} />

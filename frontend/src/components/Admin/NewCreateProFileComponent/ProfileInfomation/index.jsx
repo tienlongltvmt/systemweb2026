@@ -75,6 +75,7 @@ const ProfileInfomation = (props) => {
         setTypeId,
         setCategoryId,
         setCheckTypeNotWF,
+        setIsLoadingBindingClone
     } = props;
     const [listAttribute, setListAttribute] = useState([]);
 
@@ -266,6 +267,7 @@ const ProfileInfomation = (props) => {
                 request_type = {},
                 deadline_date = '',
                 //trinh ho
+                created_by_id = {},
                 author_department_id = {},
                 personal_responsible_id = {},
                 //ngan sach
@@ -285,13 +287,19 @@ const ProfileInfomation = (props) => {
             setValue('document_type_id', documentType);
 
             //trinh ho
-            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0) {
+            if(Object.keys(created_by_id)?.length > 0 && Object.keys(personal_responsible_id)?.length > 0) {
+                if(created_by_id.id !== personal_responsible_id.id) {
+                    setValue('collapseTrinhHo', true);
+                }
+            }
+
+            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0 && getValues('collapseTrinhHo') === true) {
                 setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
-                setValue('collapseTrinhHo', true);
             }
             if (
                 Object.keys(personal_responsible_id)?.length > 0 &&
-                personal_responsible_id.id !== 0
+                personal_responsible_id.id !== 0 &&
+                getValues('collapseTrinhHo') === true
             ) {
                 setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
             }
@@ -358,6 +366,8 @@ const ProfileInfomation = (props) => {
             if (processWork?.type?.code === 'cms') {
                 setValue('is_fund', detailTheme?.is_fund);
             }
+
+            setIsLoadingBindingClone(false);
         }
     }, [processWork, listTheme]);
 
