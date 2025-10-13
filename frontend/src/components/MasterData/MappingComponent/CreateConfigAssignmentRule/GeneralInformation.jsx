@@ -451,6 +451,7 @@ function GeneralInformation(props, ref) {
                                     fontSize: 14,
                                     fontWeight: 500,
                                 }}
+                                countByChildren
                             />
                         </Grid>
 
