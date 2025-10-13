@@ -176,6 +176,7 @@ function* actionDeletePlan(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa kế hoạch thành công');
                 if (typeof callback === 'function') {
                     yield call(callback);
                 }
@@ -216,7 +217,7 @@ function* actionAddPlanSaga(action) {
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Thêm kế hoạch thành công!');
+                // toastSuccess('Thêm kế hoạch thành công!');
                 callback && callback(id);
                 yield put(addPlanActionSuccess(data.result));
             } else {
@@ -401,7 +402,7 @@ function* actionCreateRequestSaga(action) {
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                callback && callback();
+                yield call(callback(data.result.DATA));
                 toastSuccess('Trình hiệu lực thành công!');
             } else {
                 yield put(fetchError(data.result));

@@ -249,6 +249,12 @@ export default function TargetList() {
         dispatch(deleteTargetAction({ params, callback }));
     };
 
+    const handleYearBlur = (fieldName, value) => {
+        const numericValue = Number(value);
+        if (!Number.isNaN(numericValue) && numericValue < currentYear) {
+            setFormValue(fieldName, currentYear);
+        }
+    };
     
 
     return (
@@ -329,6 +335,11 @@ export default function TargetList() {
                         value={watch('yearlyGoal')}
                         setValue={(val, fieldName) => setFormValue(fieldName, val)}
                         type='number'
+                        inputProps={{
+                            min: currentYear,
+                        }}
+                        maxLength={4}
+                        handleOnBlur={handleYearBlur}
                         labelMarginBottom={8}
                         error={_.get(errors, 'yearlyGoal', '')}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}

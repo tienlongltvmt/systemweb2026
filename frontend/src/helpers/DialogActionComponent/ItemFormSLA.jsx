@@ -87,7 +87,7 @@ const ItemFormSLA = (props) => {
         value={!openDialog ? '' : false}
         maxLength={5000}
         isCountLength={true}
-        minHeight={250}
+        minHeight={200}
         typeShow="dialog"
         onFocus={onFocus}
       />

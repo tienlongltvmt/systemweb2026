@@ -444,6 +444,7 @@ const CreateNewsComponent = (props) => {
             error={_.get(errors, 'reason', '')}
             handleOnChange={handleOnChangeReason}
             rows={4}
+            maxLength={500}
         />;
     };
 
