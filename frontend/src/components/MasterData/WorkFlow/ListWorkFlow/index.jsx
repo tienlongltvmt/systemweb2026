@@ -148,7 +148,7 @@ const ListWorkFlow = (props) => {
                 page: 1,
                 filter_condition: {
                     ...filterWork.filter_condition,
-                    [key]: value?.value,
+                    [key]: key == 'request_type_id' ? +value?.value: value?.value,
                 },
                 value: {
                     ...filterWork.value,
