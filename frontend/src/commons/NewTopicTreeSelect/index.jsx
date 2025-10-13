@@ -13,7 +13,9 @@ const getTotalPage = (total, limit) => {
 };
 
 const NewTopicTreeSelect = (props) => {
-    const { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, typeProps = false, ...rest } = props;
+    const 
+      { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, typeProps = false, countByChildren, ...rest }
+     = props;
     const [data, setData] = useState([]);
     const [isLoadMore, setLoadMore] = useState(false);
     const [pagination, setPagination] = useState({
@@ -64,6 +66,18 @@ const NewTopicTreeSelect = (props) => {
         }
     }, [serviceId?.id]);
     
+    function countAllChildren(nodes) {
+      let count = 0;
+    
+      for (const node of nodes) {
+        if (Array.isArray(node.children) && node.children.length > 0) {
+          count += node.children.length; // cộng số lượng children hiện tại
+          count += countAllChildren(node.children); // đệ quy nếu có children lồng
+        }
+      }
+      return count;
+    }
+
     useEffect(() => {
          if(typeProps) {
             const p = { ...pagination, page: 1 };
@@ -72,10 +86,11 @@ const NewTopicTreeSelect = (props) => {
             fetchData(p);
          }
     }, []);
-
+    
     const onScroll = useCallback(
         (event) => {
-            const checkLength = data?.length < 200;
+          const lengthDataTree = countByChildren ? countAllChildren(data) + data?.length : data?.length;
+            const checkLength = lengthDataTree < 200;
             if (checkLength) return;
             let element = event.target;
             const bottom = element.scrollHeight - element.scrollTop * 1.2 < element.clientHeight;
