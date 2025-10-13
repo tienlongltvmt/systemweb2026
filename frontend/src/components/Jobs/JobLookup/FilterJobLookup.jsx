@@ -77,7 +77,7 @@ const FilterJobLookup = props => {
         nature: '',
         status: '',
         state: !isRedirectSummary
-            ? stateOptions?.filter(val => !stateConfig.excludedIds.includes(val.id))
+            ? []
             : []
     });
 

@@ -42,10 +42,8 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
             id: detailData?.id,
         };
 
-        const callback = () => {
-            history.push({
-                pathname: `${PATH_ROUTE.planConfig}`,
-            });
+        const callback = (data) => {
+            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         };
         dispatch(createRequestAction({ params, callback }));
     };
