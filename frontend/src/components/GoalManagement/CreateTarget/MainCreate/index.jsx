@@ -11,7 +11,7 @@ import { useHistory } from 'react-router-dom';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { Button } from '@mui/material';
-import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '@components/GoalManagement/constant';
 import { useDispatch, useSelector } from 'react-redux';
 import { LoadingHelper } from '@helpers/index';
 import { getUserInfoAruze } from '@commons/storage';
@@ -536,7 +536,7 @@ export default function MainCreate(props) {
                             >
                                 Đóng
                             </Button>
-                            {componentType === COMPONENT_TYPE.DETAIL && <ButtonContainer
+                            {componentType === COMPONENT_TYPE.DETAIL && detailData?.state === STATE.DRAFF && <ButtonContainer
                                 onClick={handleEdit}
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color:  '#005FAF' }}
                                 style={{
@@ -566,7 +566,7 @@ export default function MainCreate(props) {
                                     textTransform: 'capitalize',
                                 }}
                             >
-                                Hủy
+                                Đóng
                             </Button>
 
                             <ButtonContainer
