@@ -440,7 +440,6 @@ function GeneralInformation(props, ref) {
                                 typeProps={true}
                                 name='functionTask'
                                 id='functionTask'
-                                typeMenu='task'
                                 textFieldStyle={{
                                     marginTop: 12,
                                     minHeight: 40,
