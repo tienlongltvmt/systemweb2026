@@ -331,6 +331,7 @@ const NewCreateProFileContainer = (props) => {
     const convertDataDetail = (data) => {
         setServiceId(data?.service_id?.id);
         setTypeId(data?.request_type?.id);
+        setCategoryId(data?.category_id?.id);
         const impact =
             data?.default_impact?.length > 0
                 ? data?.default_impact?.find((i) => i.active)?.code
