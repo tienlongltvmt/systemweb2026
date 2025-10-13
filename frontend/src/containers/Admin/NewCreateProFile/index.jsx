@@ -150,6 +150,7 @@ const NewCreateProFileContainer = (props) => {
     const [listErrorFiles, setlistErrorFiles] = useState([]);
     const [listfileRejections, setlistfileRejections] = useState([]);
     const [errorElementId, setErrorElementId] = useState('');
+    const [isLoadingBindingClone, setIsLoadingBindingClone] = React.useState(false);
 
         // Set Breadcrumb
         useEffect(() => {
@@ -1705,6 +1706,7 @@ const NewCreateProFileContainer = (props) => {
         history.push({ pathname: PATH_ROUTE.newCreateProfile, state: { id } });
         setIdClone(request_id);
         cloneWork({ request_id });
+        setIsLoadingBindingClone(true);
     };
 
     const paramsForm = (data) => {
@@ -1961,6 +1963,8 @@ const NewCreateProFileContainer = (props) => {
             processWorkFlow={processWorkFlow}
             setTypeDialog={setTypeDialog}
             setVisibleDialog={setVisibleDialog}
+            isLoadingBindingClone={isLoadingBindingClone}
+            setIsLoadingBindingClone={setIsLoadingBindingClone}
         />
     );
 };
