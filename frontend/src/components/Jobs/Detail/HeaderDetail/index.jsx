@@ -94,7 +94,7 @@ const HeaderDetail = (props) => {
   return (
     <Grid container spacing={6}>
         <Grid item xs={8}>
-            <Box className='ssss'>
+            <Box>
                 <Typography
                 style={{
                     marginBottom: 12.5,
@@ -109,7 +109,7 @@ const HeaderDetail = (props) => {
                 {dataSource && <PrioritizedComponent {...dataSource} />}
                 </Typography>
                 {id && (
-                <Box className={`${classes.rootStatus} okok`}>
+                <Box className={`${classes.rootStatus}`}>
                     <div style={{
                     backgroundColor: dataSource?.state?.light_mode?.bg_color,
                     color: dataSource?.state?.light_mode?.label_color,
