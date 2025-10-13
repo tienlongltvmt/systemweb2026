@@ -22,6 +22,12 @@ export const SIDEBAR_TYPE = {
     HIDE: 'HIDE',
 };
 
+export const STATE = {
+    DRAFF: 'draft',
+    ACTIVE: 'active',
+    PENDING: 'wait',
+    EXPIRED: 'inactive',
+};
 
 export const convertKpiList = (listData, kpi_noneCode = false) => {
     if (listData?.length <= 0) return [];

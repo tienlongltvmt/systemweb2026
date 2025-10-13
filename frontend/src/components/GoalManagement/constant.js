@@ -13,7 +13,7 @@ export const DELETE_TYPE = {
 };
 
 export const STATE = {
-    DRAFF: 'draff',
+    DRAFF: 'draft',
     ACTIVE: 'active',
     PENDING: 'wait',
     EXPIRED: 'inactive',

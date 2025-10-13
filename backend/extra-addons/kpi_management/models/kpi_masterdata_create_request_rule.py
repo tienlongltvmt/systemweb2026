@@ -19,7 +19,7 @@ class KPIMasterDataCreateRequestRule(models.Model):
     active = fields.Boolean('Active', default=True)
     valid_from = fields.Date('Valid From')
     valid_to = fields.Date('Valid To')
-    year = fields.Integer('Year', required=True)
+    year = fields.Integer('Year')
     month = fields.Selection(selection=[('1', _('Tháng 1')),
                                         ('2', _('Tháng 2')),
                                         ('3', _('Tháng 3')),
@@ -60,14 +60,14 @@ class KPIMasterDataCreateRequestRule(models.Model):
     def _prepare_rule_config_domain(self, department_id, employee_id, year,
                                     month, type):
         domain = []
-        if year:
-            domain.append(('year', '=', year))
-        if month:
-            domain.append(('month', '=', month))
+        # if year:
+        #     domain.append(('year', '=', year))
+        # if month:
+        #     domain.append(('month', '=', month))
         if type:
             domain.append(('type', '=', type))
-        if employee_id:
-            domain.append(('responsible_employee_id', '=', employee_id))
+        # if employee_id:
+        #     domain.append(('responsible_employee_id', '=', employee_id))
         if department_id:
             domain.extend(['|', ('author_department_id', '=', department_id),
                            ('responsible_department_id', '=', department_id)])
