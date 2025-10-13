@@ -597,7 +597,6 @@ function WorkRateHelper(props) {
                   handleOnChange={handleOnChange}
                   isNoLabel
                   maxLength={500}
-                  require
                 />
                 <Box className={classes.boxMargin} style={{
                   marginTop: 8
