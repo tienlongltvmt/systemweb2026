@@ -113,7 +113,7 @@ const FilterMapping = (props) => {
                 active: filters.active ? filters.active.value : 'all',
                 department_id: filters.department?.id,
                 request_categ_id: filters.category_id?.id || undefined,
-                request_type_id: filters.type_ids?.id || undefined,
+                request_type_id: +filters.type_ids?.id || undefined,
             },
         }));
     }, [filters]);
