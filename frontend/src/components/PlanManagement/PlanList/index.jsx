@@ -74,8 +74,8 @@ export default function PlanList() {
         });
     };
 
-    // -------- Search --------
-    const handleSearch = useCallback(() => {
+    const handleSearch = ()=> {
+        setPage(1);
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
         const req = {
             login: userInfo.login,
@@ -89,13 +89,12 @@ export default function PlanList() {
                         ? [String(searchParams.status.code)]
                         : null,
                 },
-                page,
+                page: 1,
                 limit,
             },
         };
-
         dispatch(getPlanListAction(req));
-    }, [page, limit, searchParams]);
+    }
 
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');

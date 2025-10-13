@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { COMPONENT_TYPE } from '../constant';
+import { COMPONENT_TYPE, STATE } from '../constant';
 import { useHistory } from 'react-router-dom';
 import { createRequestAction } from '@services/actions/planList';
 import { useDispatch, useSelector } from 'react-redux';
@@ -31,57 +31,7 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
             pathname: `${PATH_ROUTE.planConfig}`,
         });
     };
-
-    if (isReadOnly) {
-        return (
-            <Box
-                className='footer-right'
-                style={{
-                    display: 'flex',
-                    justifyContent: 'flex-end',
-                    padding: '28px 20px',
-                    background: '#fff',
-                    borderTop: '1px solid #e3e3e3',
-                    gap: '16px'
-                }}
-            >
-                <Button
-                    style={{
-                        padding: '0',
-                        background: 'transparent',
-                        color: '#005FAF',
-                        fontSize: '16px',
-                        fontWeight: '600',
-                        minWidth: 'unset',
-                        textTransform: 'capitalize',
-                    }}
-                    onClick={handleClose}
-                >
-                    Đóng
-                </Button>
-
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
-                    style={{
-                        backgroundColor: '#fff',
-                        border: '1px solid #005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 24px',
-                        height: 'auto',
-                    }}
-                    onClick={handleEdit}
-                    title='Chỉnh sửa'
-                />
-            </Box>
-        );
-    }
-
-    const handleCancel = () => {
-        history.push({
-                pathname: `${PATH_ROUTE.planConfig}`,
-        });
-    };
-
+    
     const onChangeCheckbox = () => {
         setShowFormName(!showFormName);
     };
@@ -115,10 +65,25 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
                         minWidth: 'unset',
                         textTransform: 'capitalize',
                     }}
-                    onClick={handleCancel}
+                    onClick={handleClose}
                 >
-                    Huỷ
+                    Đóng
                 </Button>
+
+                {isReadOnly && detailData?.state === STATE.DRAFF &&
+                    <ButtonContainer
+                        styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                        style={{
+                            backgroundColor: '#fff',
+                            border: '1px solid #005FAF',
+                            borderRadius: '50px',
+                            padding: '10px 24px',
+                            height: 'auto',
+                        }}
+                        onClick={handleEdit}
+                        title='Chỉnh sửa'
+                    />
+                }
 
                 {[COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.CREATE].includes(componentType)  && <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
