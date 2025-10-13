@@ -54,6 +54,8 @@ const InfomationForView = (props) => {
                 <CircularProgress />
             </div>
         );
+        console.log(dataSource, "dataSource");
+        
     return (
         <Box className={classes.root}>
             <Grid container spacing={1}>
@@ -127,7 +129,7 @@ const InfomationForView = (props) => {
                                 <Box className={classes.containerItem}>
                                     <Typography className={classes.titleItem}>Loại hồ sơ</Typography>
                                     <p className={classes.valueItem}>
-                                        {dataSource?.category_id?.name || ''}
+                                        {dataSource?.document_type_id?.name || ''}
                                     </p>
                                 </Box>
                                 <Box className={classes.containerItem}>
