@@ -11,38 +11,39 @@ function OtherInfo({ dataSource }) {
             {
                 dataSource?.type?.code == 'cms' ? (
                     <>
-                        {
-                            dataSource?.create_uid?.user_department_id?.name ?
-                                <CollapseDetail defaultShow={true} title='Trình hộ'>
-                                    <Grid className={classes.gridContainer} container>
-                                        <Grid item xs={12} md={6}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Phòng ban chủ trì:
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {dataSource &&
-                                                        dataSource?.create_uid?.user_department_id &&
-                                                        dataSource?.create_uid?.user_department_id?.name}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                        <Grid item xs={12} md={6}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>
-                                                    Người chủ trì:
-                                                </Typography>
-                                                <Typography classNames={classes.valueItem}>
-                                                    {dataSource &&
-                                                        dataSource?.create_uid &&
-                                                        dataSource?.create_uid?.name}
-                                                </Typography>
-                                            </Box>
-                                        </Grid>
-                                    </Grid>
-                                </CollapseDetail>
-                                : <></>
-                        }
+                        {/* Không hiển thị vùng trình hộ do thông tin đã hiển thị tại phòng ban yêu cầu, người yêu cầu */}
+                        {/*{*/}
+                        {/*    dataSource?.create_uid?.user_department_id?.name ?*/}
+                        {/*        <CollapseDetail defaultShow={true} title='Trình hộ'>*/}
+                        {/*            <Grid className={classes.gridContainer} container>*/}
+                        {/*                <Grid item xs={12} md={6}>*/}
+                        {/*                    <Box className={classes.containerItem}>*/}
+                        {/*                        <Typography className={classes.titleItem}>*/}
+                        {/*                            Phòng ban chủ trì:*/}
+                        {/*                        </Typography>*/}
+                        {/*                        <Typography classNames={classes.valueItem}>*/}
+                        {/*                            {dataSource &&*/}
+                        {/*                                dataSource?.create_uid?.user_department_id &&*/}
+                        {/*                                dataSource?.create_uid?.user_department_id?.name}*/}
+                        {/*                        </Typography>*/}
+                        {/*                    </Box>*/}
+                        {/*                </Grid>*/}
+                        {/*                <Grid item xs={12} md={6}>*/}
+                        {/*                    <Box className={classes.containerItem}>*/}
+                        {/*                        <Typography className={classes.titleItem}>*/}
+                        {/*                            Người chủ trì:*/}
+                        {/*                        </Typography>*/}
+                        {/*                        <Typography classNames={classes.valueItem}>*/}
+                        {/*                            {dataSource &&*/}
+                        {/*                                dataSource?.create_uid &&*/}
+                        {/*                                dataSource?.create_uid?.name}*/}
+                        {/*                        </Typography>*/}
+                        {/*                    </Box>*/}
+                        {/*                </Grid>*/}
+                        {/*            </Grid>*/}
+                        {/*        </CollapseDetail>*/}
+                        {/*        : <></>*/}
+                        {/*}*/}
                         {
                             dataSource?.fund_lines?.length > 0 && (
                                 <CollapseDetail defaultShow={true} title='Bổ sung ngân sách'>
