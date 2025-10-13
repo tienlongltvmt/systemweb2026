@@ -1226,35 +1226,37 @@ const NewWorkComponent = (props) => {
                                                 ref={userRef}
                                             />
                                         </Grid>
-                                        <Grid item xs={12} md={4}>
-                                            <DatePickerHelper
-                                                className={classes.serviceId}
-                                                id='date_assigned'
-                                                requireSignal
-                                                require
-                                                title={t('dead_line_yeu_cau')}
-                                                placeholder={t('dd/mm/yyyy  HH:mm')}
-                                                control={control}
-                                                name='date_assigned'
-                                                error={_.get(errors, 'date_assigned', '')}
-                                                handleChangeDate={handleChangeDeadline}
-                                                defaultValue={getValues().date_assigned}
-                                                minDate={minDeadline}
-                                                textFieldStyle={{
-                                                    minHeight: 40,
-                                                    height: 40,
-                                                    padding: '4px 0px 7px 15px',
-                                                }}
-                                                styleTitle={{
-                                                    fontSize: 14,
-                                                    fontWeight: 500,
-                                                    color: '#151515',
-                                                    marginBottom: 12
-                                                }}
-                                                isShowIcon={true}
-                                                disabled={sla_normal && performance_standard > 0}
-                                            />
-                                        </Grid>
+                                        {!watch('isFrequency') && 
+                                            <Grid item xs={12} md={4}>
+                                                <DatePickerHelper
+                                                    className={classes.serviceId}
+                                                    id='date_assigned'
+                                                    requireSignal
+                                                    require
+                                                    title={t('dead_line_yeu_cau')}
+                                                    placeholder={t('dd/mm/yyyy  HH:mm')}
+                                                    control={control}
+                                                    name='date_assigned'
+                                                    error={_.get(errors, 'date_assigned', '')}
+                                                    handleChangeDate={handleChangeDeadline}
+                                                    defaultValue={getValues().date_assigned}
+                                                    minDate={minDeadline}
+                                                    textFieldStyle={{
+                                                        minHeight: 40,
+                                                        height: 40,
+                                                        padding: '4px 0px 7px 15px',
+                                                    }}
+                                                    styleTitle={{
+                                                        fontSize: 14,
+                                                        fontWeight: 500,
+                                                        color: '#151515',
+                                                        marginBottom: 12
+                                                    }}
+                                                    isShowIcon={true}
+                                                    disabled={sla_normal && performance_standard > 0}
+                                                />
+                                            </Grid>
+                                        }
                                     </Grid>
                                 </Box>
                                 <Box className={classes.boxFirst}>
