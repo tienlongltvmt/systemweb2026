@@ -36,8 +36,15 @@ const validate = Yup.object().shape({
     topicName: Yup.string()
     .typeError('Nhập tên chức năng nhiệm vụ')
     .required('Nhập tên chức năng nhiệm vụ'),
-    groupFunction: Yup.object()
-    .typeError('Chọn nhóm chức năng')
+    groupFunction: Yup.mixed()
+    .test('is-valid-group-function', 'Chọn nhóm chức năng', function(value) {
+        // Kiểm tra nếu là array (multi-select)
+        if (Array.isArray(value)) {
+            return value.length > 0;
+        }
+        // Kiểm tra nếu là object (single-select)
+        return value && value.id;
+    })
     .required('Chọn nhóm chức năng')
 });
 
@@ -325,24 +332,31 @@ const ActionTopic = (props) => {
 
         useEffect(() => {
             if(groupFunction) {
-                const param = {
-                    login: userInfo.login,
-                    page: 1,
-                    limit: 100,
-                    active: true,
-                    service_ids: [groupFunction?.id],
-                    type_menu: 'cms'
-                }
-                axiosBodyToAPI('POST', `${API_END_POINT}/v2/request_types/list`, param).then(res => {
-                    if(res?.data?.result?.RESULT === 'SUCCESS') {
-                        const data = res?.data?.result?.DATA || [];
-                        const convertData = convertDataList(data);
-                        setTopicFathers(convertData);
-                        setTopicFatherOrigins(convertData);
+                // Xử lý cả trường hợp isMulti (array) và single (object)
+                const serviceIds = Array.isArray(groupFunction) 
+                    ? groupFunction.map(item => item?.id).filter(id => id) // Lấy tất cả id từ array
+                    : [groupFunction?.id]; // Lấy id từ object
+                
+                if(serviceIds.length > 0) {
+                    const param = {
+                        login: userInfo.login,
+                        page: 1,
+                        limit: 100,
+                        active: true,
+                        service_ids: serviceIds,
+                        type_menu: 'cms'
                     }
-                }).catch(err => console.log(err))
-                .finally(() => {
-                })
+                    axiosBodyToAPI('POST', `${API_END_POINT}/v2/request_types/list`, param).then(res => {
+                        if(res?.data?.result?.RESULT === 'SUCCESS') {
+                            const data = res?.data?.result?.DATA || [];
+                            const convertData = convertDataList(data);
+                            setTopicFathers(convertData);
+                            setTopicFatherOrigins(convertData);
+                        }
+                    }).catch(err => console.log(err))
+                    .finally(() => {
+                    })
+                }
             }
         },[groupFunction])
 
@@ -418,12 +432,17 @@ const ActionTopic = (props) => {
         }
 
         const handleAction = () => {
+            // Xử lý groupFunction cho cả trường hợp single và multi
+            const serviceIds = Array.isArray(groupFunction) 
+                ? groupFunction.map(item => item?.id).filter(id => id)
+                : [groupFunction?.id];
+                
             const param = {
                 login: userInfo.login,
                 params: {
                    code: topicCode,
                    name: topicName,
-                   services: [groupFunction?.id],
+                   services: serviceIds,
                    parent_id: topicFather ? topicFather?.id : undefined,
                    // from_active: deadline && deadline.length > 0 ? deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
                    // to_active: deadline && deadline.length > 0 ? deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
@@ -533,6 +552,7 @@ const ActionTopic = (props) => {
                                             value={groupFunction}
                                             setValue={setGroupFunction}
                                             dataOption={isSearching ? groupFunctions : groupFunctionOrigins}
+                                            isMulti
                                         />
                                     </Box>
                                     <Box width={350}>
