@@ -40,7 +40,9 @@
             border-radius: 8px;
             font-size: 14px;
             outline: none;
-
+            font-family: "Inter", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
             &.input-error {
                 border-color: red;
             }

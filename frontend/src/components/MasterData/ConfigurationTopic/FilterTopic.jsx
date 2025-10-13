@@ -189,6 +189,7 @@ const FilterTopic = (props) => {
                             onChangeSearch={_.debounce(onChangeSearch, 20)}
                             isSearching={isSearching}
                             labelMarginBottom={12}
+                            isMulti={true}
                         />
                     </Box>
                     <Box width={250}>
