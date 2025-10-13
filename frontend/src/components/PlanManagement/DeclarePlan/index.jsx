@@ -326,6 +326,7 @@ export default function DeclarePlan() {
                 <PopupAddInfor
                     open={openPopup}
                     onClose={setOpenPopup}
+                    id={id}
                     selectedItem={selectedItem}
                     handleGetDataTreeList={handleGetDataTreeList}
                 />
