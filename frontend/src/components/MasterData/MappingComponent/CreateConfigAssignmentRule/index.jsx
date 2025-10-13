@@ -167,7 +167,7 @@ export default function CreateConfigAssignmentRule() {
                       login: userInfo?.login || "",
                       params: {
                           values: {
-                              type_id: generalValues?.functionTask?.id,
+                              type_id: Number(generalValues?.functionTask?.id),
                               category_id: [generalValues?.workType?.id || []],
                               assignment_code_id: generalValues?.codeTask,
                               department_id: generalValues?.unit?.id,
