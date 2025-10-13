@@ -104,7 +104,7 @@ const Select = ({
                         {label}
                     </span>
                     {(require || requireSignal) && (
-                        <span style={{ color: '#d32f2f' }}>*</span>
+                        <span style={{ color: '#ee0000' }}>*</span>
                     )}
                 </div>
             )}
