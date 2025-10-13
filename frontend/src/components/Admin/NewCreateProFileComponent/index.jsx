@@ -122,6 +122,8 @@ function NewCreateProFile(props) {
         serviceChangeID,
         setTypeDialog,
         setVisibleDialog,
+        isLoadingBindingClone,
+        setIsLoadingBindingClone
     } = props;
     const classes = useStyles();
     const userLogged = getUserInfoAruze()?.uid;
@@ -1172,7 +1174,7 @@ function NewCreateProFile(props) {
         >
             <LoadingHelper
                 onCloseDialog={handleClose}
-                openDialog={openLoading | isLoadingUpdateSchedule | statusWork.isLoadingClone}
+                openDialog={openLoading | isLoadingUpdateSchedule | statusWork.isLoadingClone | isLoadingBindingClone}
             />
             {isCheckRole ? (
                 <>
@@ -1387,6 +1389,7 @@ function NewCreateProFile(props) {
                                         setTypeId={setTypeId}
                                         setCategoryId={setCategoryId}
                                         setCheckTypeNotWF={setCheckTypeNotWF}
+                                        setIsLoadingBindingClone={setIsLoadingBindingClone}
                                     />
                                     {/* <Additional
                                         control={control}

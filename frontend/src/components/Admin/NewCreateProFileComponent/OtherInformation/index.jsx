@@ -331,11 +331,21 @@ const OtherInformation = ({
                 <FormControlLabel
                     className={classes.checkedCustom}
                     register='collapseTrinhHo'
-                    onClick={() => {
-                        setValue('collapseTrinhHo', !collapseTrinhHo);
-                    }}
-                    checked={collapseTrinhHo}
-                    control={<Checkbox checked={collapseTrinhHo} />}
+                    control={
+                        <Checkbox
+                            checked={!!collapseTrinhHo}
+                            onChange={(e) => {
+                                const isChecked = e.target.checked;
+                                setValue('collapseTrinhHo', isChecked);
+
+                                // Nếu checkbox bị bỏ chọn → reset 2 field
+                                if (!isChecked) {
+                                    setValue('phong_ban_chu_tri', null);
+                                    setValue('nguoi_chu_tri', null);
+                                }
+                            }}
+                        />
+                    }
                     label={t('trinh_ho')}
                 />
                 <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
