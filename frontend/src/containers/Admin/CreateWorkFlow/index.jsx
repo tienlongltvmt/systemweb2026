@@ -339,7 +339,7 @@ function WorkFlowContainer(props) {
                 general: {
                     is_private: params.is_private,
                     service_id: serviceId,
-                    subject_id: typeId,
+                    subject_id: Number(typeId),
                     category_id: categoryId,
                     department_id:
                         params?.assign_department_id && params?.assign_department_id?.id

@@ -28,14 +28,26 @@ const validate = Yup.object().shape({
     //             .required('Chọn người thực hiện'),
     //         otherwise:  Yup.object().nullable(true),
     // }),
+    
+    frequency: Yup.mixed().when('isFrequency', {
+        is: true,
+        then: Yup.object().typeError('chon_tan_suat').required('chon_tan_suat'),
+        // otherwise: Yup.object().nullable()
+    }),
+
     date_assigned: Yup.string()
-        .typeError('chon_deadline_yeu_cau')
-        .required('chon_deadline_yeu_cau')
-        .test(
-            'is-valid-date',
-            'Sai định dạng deadline, định dạng đúng là DD/MM/YYYY HH:mm',
-            (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
-        ),
+        .when('isFrequency', {
+            is: (val) => val === false || val === null || val === undefined,
+            then: Yup.string()
+                .typeError('chon_deadline_yeu_cau')
+                .required('chon_deadline_yeu_cau')
+                .test(
+                    'is-valid-date',
+                    'Sai định dạng deadline, định dạng đúng là DD/MM/YYYY HH:mm',
+                    (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
+                ),
+            }),
+
     name_request: Yup.string()
         .required('nhap_tieu_de')
         .typeError('nhap_tieu_de')
@@ -69,11 +81,6 @@ const validate = Yup.object().shape({
         is: true,
         then: Yup.object().typeError('chon_ma_co_so').required('chon_ma_co_so'),
         otherwise: Yup.object().nullable(),
-    }),
-    frequency: Yup.mixed().when('isFrequency', {
-        is: true,
-        then: Yup.object().typeError('chon_tan_suat').required('chon_tan_suat'),
-        // otherwise: Yup.object().nullable()
     }),
     end_date: Yup.mixed().when('isFrequency', {
         is: true,
