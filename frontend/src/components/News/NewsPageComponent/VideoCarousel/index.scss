@@ -110,13 +110,15 @@
       width: 8px;
       height: 8px;
       margin: 0 4px;
-      background: #ccc;
+      background: #CCDFEF;
       border-radius: 50%;
       transition: all 0.2s;
+      opacity: 1;
 
       &-active {
-        background: #007bff;
-        transform: scale(1.2);
+        background: #005FAF;
+        width: 32px;
+        border-radius: 10px;
       }
     }
   }
