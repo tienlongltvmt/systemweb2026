@@ -15,6 +15,7 @@ export default makeStyles((theme) => ({
     display: 'flex',
     paddingBottom: 20,
     borderBottom: '1px dashed #E3E3E3',
+    marginBottom: 12
   },
   containerItem: {
     display: 'flex',
