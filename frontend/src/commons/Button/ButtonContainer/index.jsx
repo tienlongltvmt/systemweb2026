@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Button from '@material-ui/core/Button';
 import useStyles from './styles';
 import { Box, CircularProgress, Typography } from '@material-ui/core';
 import { Tooltip } from '@mui/material';
+import debounce from 'lodash/debounce';
 
 const ButtonContainer = (props) => {
     const {
@@ -48,23 +49,25 @@ const ButtonContainer = (props) => {
         }
     };
 
+    const handleClickDebounced = useCallback(() =>
+    debounce((e) => {
+        if (isMobile && showTooltip) {
+            handleTooltipOpen();
+            setTimeout(() => {
+                onClick && onClick(e);
+            }, 300);
+        } else {
+            onClick && onClick(e);
+        }
+    }, 500), []
+);
+ 
+
     const renderButton = () => {
         return (
             <Button
                 className={classes.container}
-                onClick={(e) => {
-                    if (isMobile && showTooltip) {
-                        // Nếu là mobile và showTooltip = true, hiển thị tooltip trước khi thực hiện onClick
-                        handleTooltipOpen();
-                        // Delay onClick để người dùng kịp đọc tooltip
-                        setTimeout(() => {
-                            onClick && onClick(e);
-                        }, 300);
-                    } else {
-                        // Trên desktop thì hoạt động bình thường
-                        onClick && onClick(e);
-                    }
-                }}
+                onClick={handleClickDebounced}
                 style={style}
                 variant='contained'
                 disableElevation
