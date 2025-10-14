@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, CircularProgress, Grid, Tooltip, Typography, Zoom } from '@material-ui/core';
 import { icons, images } from '@assets';
-import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
+import { convertDateStringToLocal, getAvatarUrl, getPerArtifactTime } from '@constants/shared';
 import { Divider } from '@mui/material';
 import useStyles from './styles';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
@@ -187,33 +187,7 @@ const Item = (props) => {
         };
     };
 
-     const formatMinutesToTimeString = (totalMinutes) => {
-        const hours = Math.floor(totalMinutes / 60);
-        const minutes = Math.round(totalMinutes % 60);
-        const paddedHours = String(hours).padStart(2, '0');
-        const paddedMinutes = String(minutes).padStart(2, '0');
-        return `${paddedHours}h${paddedMinutes}`;
-    };
-
-
-
-    const parseTimeToMinutes = (timeString) => {
-        if (!timeString) return 0;
-        const hourMatch = timeString.match(/(\d+)h/);
-        const minuteMatch = timeString.match(/(\d+)(?!.*\d)/);
-
-        const hours = hourMatch ? parseInt(hourMatch[1]) : 0;
-        const minutes = minuteMatch ? parseInt(minuteMatch[1]) : 0;
-
-        return hours * 60 + minutes;
-    };
-
-    const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
-        const totalMinutes = parseTimeToMinutes(bas_limit_time);
-        if (!number_of_artifacts || number_of_artifacts === 0) return '-';
-        const perArtifactMinutes = totalMinutes / number_of_artifacts;
-        return formatMinutesToTimeString(perArtifactMinutes);
-    };
+    // moved to shared helpers
 
     return (
         <Box>

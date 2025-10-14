@@ -1357,6 +1357,12 @@ const CreateSubRequestComponent = (props) => {
                                                             borderRadius: 8,
                                                             minHeight: 40,
                                                         }),
+                                                        singleValue: (base) => ({
+                                                            ...base,
+                                                            fontSize: '14px',
+                                                            fontWeight: '400',
+                                                            color: '#333333',
+                                                        }),
                                                     }}
                                                 />
                                             </Grid>
@@ -1377,6 +1383,12 @@ const CreateSubRequestComponent = (props) => {
                                                             marginTop: 12,
                                                             borderRadius: 8,
                                                             minHeight: 40,
+                                                        }),
+                                                        singleValue: (base) => ({
+                                                            ...base,
+                                                            fontSize: '14px',
+                                                            fontWeight: '400',
+                                                            color: '#333333',
                                                         }),
                                                     }}
                                                 />

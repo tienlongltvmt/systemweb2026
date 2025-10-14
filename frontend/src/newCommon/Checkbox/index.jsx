@@ -56,6 +56,7 @@ const Checkbox = ({
         <Box 
             display="flex" 
             alignItems="center" 
+            justifyContent='center'
             style={containerStyle}
         >
             <DefaultCheckbox
