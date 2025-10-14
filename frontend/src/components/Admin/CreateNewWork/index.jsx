@@ -1056,7 +1056,7 @@ const NewWorkComponent = (props) => {
             onClickSave={handleClickSave}
             showFotter={false}
         >
-            <LoadingHelper onCloseDialog={() => { }} openDialog={statusWork.isLoading} />
+            <LoadingHelper onCloseDialog={() => { }} openDialog={statusWork.isLoading || isLoading} />
 
             {typeDialog === 'viewFlow' && (
                 <ViewFlowProcess
