@@ -401,7 +401,7 @@ const CommentAndAttachComponent = (props) => {
                                                 </Typography>
                                             </Box>
                                         </Box>
-                                        <Box container className={classes.blockFile}>
+                                        <Box container className={classes.blockFile} style={{paddingLeft: '80px'}}>
                                             <Grid container item md={12} xs={12}>
                                                 {
                                                     item?.attachments && item?.attachments.length > 0
