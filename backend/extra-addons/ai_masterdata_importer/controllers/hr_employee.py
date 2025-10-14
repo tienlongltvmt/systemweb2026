@@ -79,7 +79,20 @@ class HrEmployeeController(Controller):
             return request.make_response(json.dumps(res), headers=[
                 ('Content-Type', 'application/json')])
         try:
-            res = env['hr.employee'].import_data_from_file(filedata)
+            data_type = request.params['data_type']
+            if data_type not in ['employee', 'job', 'department']:
+                return {
+                    'RESULT': 'ERROR',
+                    'DATA': {},
+                    'MESSAGE': 'Loại dữ liệu không hợp lệ!',
+                    'STATUS_CODE': '04'
+                }
+            if data_type == 'employee':
+                res = env['hr.employee'].import_data_from_file(filedata)
+            elif data_type == 'job':
+                res = env['hr.employee'].import_hr_job_from_file(filedata)
+            else:
+                res = env['hr.employee'].import_hr_department_from_file(filedata)
             return request.make_response(json.dumps(res), headers=[
                 ('Content-Type', 'application/json')])
         except Exception as e:
