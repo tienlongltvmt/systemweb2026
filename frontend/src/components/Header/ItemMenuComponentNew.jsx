@@ -11,15 +11,15 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useDispatch, useSelector } from 'react-redux';
 import { colors } from '@constants/colors';
 // import { getDefaultList } from "./index";
+import { matchMenuRoute } from '@commons/utils';
+
 export const ItemNormalNew = (props) => {
     const { pathRoute, id, name, iconLight, iconDark, open, external, newtab } = props;
 
     const classes = useStyle();
     const location = useLocation();
     const history = useHistory();
-    const isActive = location.pathname === pathRoute || 
-                    (pathRoute !== '/' && location.pathname.startsWith(pathRoute + '/')) ||
-                    (pathRoute === '/' && location.pathname === '/');
+    const isActive = matchMenuRoute(location.pathname, pathRoute);
     const handleSwitchLink = () => {
         if (external) {
             // if external link, open in new tab or current tab
@@ -130,7 +130,9 @@ export const ItemTreeNew = (props) => {
     const listRouteChild = child.map(
         (e) => MAP_MENU_OBJECT[e.key] && MAP_MENU_OBJECT[e.key].pathRoute
     );
-    const isActive = listRouteChild.indexOf(location.pathname) !== -1;
+    const isActive = listRouteChild.some(
+        (route) => route && matchMenuRoute(location.pathname, route)
+    );
     const isNewBlock = location.pathname?.split('/')[1] === PATH_ROUTE.newsBlock?.split('/')[1];
     return (
         <StyledTreeViewFather
@@ -152,13 +154,8 @@ export const ItemTreeNew = (props) => {
                             : MAP_MENU_OBJECT[item.key]
                             ? MAP_MENU_OBJECT[item.key].pathRoute
                             : '#';
-                    const isActive =
-                        (item?.id &&
-                            item?.id === Number(splitPathName[splitPathName?.length - 1])) ||
-                        (item?.key === MAP_MENU_OBJECT[item?.key]?.key &&
-                            location.pathname === MAP_MENU_OBJECT[item?.key]?.pathRoute)
-                            ? true
-                            : false;
+                    const isActive = matchMenuRoute(location.pathname, pathName);
+
                     return (
                         <StyledTreeItem
                             isActive={isActive}
