@@ -351,9 +351,9 @@ const Filter = (props) => {
                      <Box width={220}>
                      <SelectFieldSearch
                          name={'check_cms'}
-                         label="Trình hồ sơ"
+                         label="Tờ trình"
                          control={control}
-                         placeholder="Chọn trình hồ sơ"
+                         placeholder="Chọn tờ trình"
                          dataOption={listCheckCmsOption || []}
                          handleChange={(event) => handleChangeFilterProject('check_cms', event)}
                          value={filterProject?.value['check_cms']}

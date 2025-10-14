@@ -13,7 +13,7 @@ export const filterOptions = [
     { id: filterValue.region, label: 'Khu vực' },
     { id: filterValue.sync_sap, label: 'Trạng thái đồng bộ' },
     { id: filterValue.create_date, label: 'Ngày tạo' },
-    { id: filterValue.check_cms, label: 'Trình hồ sơ' },
+    { id: filterValue.check_cms, label: 'Tờ trình' },
 ];
 
 export const listOptionAction = [

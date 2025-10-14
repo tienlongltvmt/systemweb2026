@@ -317,7 +317,7 @@ export default function ListWork(props) {
                                 fontSize: '12px',
                                 fontWeight: '400',
                             }}
-                            title='Trình hồ sơ'
+                            title='Tờ trình'
                             className='btn-in-dropdown'
                         />
 

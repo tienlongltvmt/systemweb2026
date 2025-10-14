@@ -159,7 +159,7 @@ const NewCreateProFileContainer = (props) => {
               settingCommonAction.setBreadcrumb([
                   { label: 'EWH', path: '/home-page' },
                   { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
-                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới trình hồ sơ' },
+                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới tờ trình' },
               ])
           );
           return () => {
