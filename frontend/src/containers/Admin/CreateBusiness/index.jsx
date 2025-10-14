@@ -199,9 +199,7 @@ function CreateBusiness(props) {
                     ? null
                     : params?.selected_week_day, // ['monday', 'friday'']
                 selected_day_in_month: params.selected_day_in_month, // [1,2,3]
-                department_id: !checkedAssignWork
-                    ? Number(params.assign_department_id.value)
-                    : false,
+                department_id: Number(params.assign_department_id.value),
                 user_id: Number(params.user_id?.value),
                 default_impact: params.default_impact?.value, // muc do quan trong
                 default_urgency: params?.default_urgency?.value
@@ -264,9 +262,7 @@ function CreateBusiness(props) {
         } else {
             const paramCreate = {
                 ...dataItem,
-                assign_department_id: !checkedAssignWork
-                    ? Number(params.assign_department_id.value)
-                    : false, // phong ban thuc hien
+                assign_department_id: Number(params.assign_department_id.value), // phong ban thuc hien
                 category_id: Number(params.category_id?.value), // loai cong viec
                 default_impact: params.default_impact?.value, // muc do quan trong
                 default_urgency: params?.default_urgency?.value
