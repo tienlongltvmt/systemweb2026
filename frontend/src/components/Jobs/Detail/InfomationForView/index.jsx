@@ -1,7 +1,7 @@
 import { Box, CircularProgress, Grid, Tooltip, Typography, Zoom } from '@material-ui/core';
 import React, { memo, useEffect, useState } from 'react';
 import useStyles from './styles';
-import { convertDateStringToLocal } from '@constants/shared';
+import { convertDateStringToLocal, getPerArtifactTime } from '@constants/shared';
 import icons from '@assets/icon';
 import { useTranslation } from 'react-i18next';
 import { apiGetRequestGeneralInfo } from '@services/apis/work';
@@ -41,7 +41,6 @@ const InfomationForView = (props) => {
         }
     }, [id, statusWork?.isWorkReassign]);
 
-
     if (loading)
         return (
             <div
@@ -55,7 +54,6 @@ const InfomationForView = (props) => {
                 <CircularProgress />
             </div>
         );
-        console.log(dataSource, "dataSource");
         
     return (
         <Box className={classes.root}>
@@ -298,10 +296,10 @@ const InfomationForView = (props) => {
                                     }
                                     {dataSource?.counter_unit?.id !== 0 && 
                                         <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
+                                            <Box className={`${classes.containerItem} giao-viec`}>
                                                 <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
                                                 <p className={classes.valueItem}>
-                                                    {dataSource?.bas_limit_time}
+                                                    {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
                                                 </p>
                                             </Box>
                                         </Grid>
@@ -339,10 +337,10 @@ const InfomationForView = (props) => {
                                     </Box>
                                 </Grid>
                                 <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
+                                    <Box className={`${classes.containerItem} dich-vu-noi-bo`}>
                                         <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
                                         <p className={classes.valueItem}>
-                                            {dataSource?.bas_limit_time}
+                                            {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
                                         </p>
                                     </Box>
                                 </Grid>
@@ -379,7 +377,7 @@ const InfomationForView = (props) => {
                                     </Box>
                                 </Grid>
                                 <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
+                                    <Box className={`${classes.containerItem} ho-so`}>
                                         <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
                                         <p className={classes.valueItem}>
                                             {dataSource?.bas_limit_time}

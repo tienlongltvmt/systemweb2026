@@ -34,7 +34,7 @@ export default function CardContentVertical({
                 className={clsx('image-container-vertical', isPosterNews)}
                 style={{
                     // maxWidth: componentConfig.imageSz.width,
-                    maxHeight: componentConfig.imageSz.height,
+                    height: componentConfig.imageSz.height,
                 }}
             >
                 <img
