@@ -712,10 +712,10 @@ class KpiObjectiveYearMain(models.Model):
     def check_editable(self):
         return self.state == 'draft' and self.year >= fields.Date.today().year
 
-    # Tạo trình hồ sơ
+    # Tạo tờ trình
     def create_request(self):
         if self.state != 'draft':
-            raise ValidationError('Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+            raise ValidationError('Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
             raise ValidationError('Mục tiêu đã được trình!')
         # ít nhất 1 tháng trong năm có mục tiêu
@@ -735,7 +735,7 @@ class KpiObjectiveYearMain(models.Model):
         create_request_rule = create_request_rule_env.search(
             create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
-            raise ValidationError('Chưa cấu hình quy tắc tạo trình hồ sơ!')
+            raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
         name_request = create_request_rule.get_name_request(year, False,
                                                             self.version)
