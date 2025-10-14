@@ -2204,6 +2204,19 @@ class RequestRequest(models.Model):
                 'id': rec.document_type_id.id or 0,
                 'name': rec.document_type_id.name or '',
             },
+            "created_by_id": {
+                "id": rec.created_by_id.id or 0,
+                "name": rec.created_by_id.name or '',
+                "status": self._employee_status_info(rec.created_by_id.employee_id.employee_status),
+                "avatar": rec.created_by_id.get_avatar_url(),
+                "login": rec.created_by_id.login or '',
+                "email": rec.created_by_id.email or '',
+                "user_department_id": {
+                    'id': rec.created_by_id.current_department_id.id,
+                    'name': rec.created_by_id.current_department_id.name,
+                    'code': rec.created_by_id.current_department_id.code or '',
+                }
+            },
             'request_type': {
                 'id': rec.type_id.id or 0,
                 'name': rec.type_id.name or '',
@@ -2240,7 +2253,7 @@ class RequestRequest(models.Model):
                 'user_department_id': {
                     'id': create_uid.current_department_id.id,
                     'name': create_uid.current_department_id.name,
-                    'code': rec.create_uid.current_department_id.code or '',
+                    'code': create_uid.current_department_id.code or '',
                 }
             },
             "user_id": {
@@ -2414,7 +2427,7 @@ class RequestRequest(models.Model):
             "subtask": group_subtasks[key]
         }
 
-    def _get_request_subtasks(self, task, org_level):
+    def _get_request_subtasks(self, task, org_level, view_type="web"):
         """
         @param task:
         @param org_level:
@@ -2443,7 +2456,10 @@ class RequestRequest(models.Model):
                 
         for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
             if not subtask._is_additional_request():
-                self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=False, get_attachment_list=False, verify_protected_reason=False)
+                if view_type == 'app':
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=True, get_attachment_list=True, verify_protected_reason=True)
+                else:
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=False, get_attachment_list=False, verify_protected_reason=False)
 
         for key in dict_children:
             list_subtasks.append(self._get_subtask_group_info(key, dict_children))
