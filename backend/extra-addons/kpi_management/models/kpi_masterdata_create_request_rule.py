@@ -5,7 +5,7 @@ from odoo import fields, models, _, api
 
 class KPIMasterDataCreateRequestRule(models.Model):
     _name = 'kpi.masterdata.create.request.rule'
-    _description = 'Cấu hình tạo trình hồ sơ'
+    _description = 'Cấu hình tạo tờ trình'
     _inherit = ['mail.thread']
 
     # key filter
