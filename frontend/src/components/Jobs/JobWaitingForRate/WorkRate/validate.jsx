@@ -3,8 +3,13 @@ const validate = Yup.object().shape({
     typeCheck: Yup.boolean(),
     comment_attitude: Yup.string().required('Nhập nội dung đánh giá')
         .max(500, 'Nhập nội dung đánh giá (500 ký tự)'),
-    comment: Yup.string().required('Nhập nội dung đánh giá')
-        .max(500, 'Nhập nội dung đánh giá (500 ký tự)'),
+    comment: Yup.mixed().when('typeCheck', {
+        is: true,
+        then: Yup.string()
+            .typeError('Nhập nội dung đánh giá')
+            .required('Nhập nội dung đánh giá')
+            .max(500, 'Nhập nội dung đánh giá (500 ký tự)'),
+    }),
     quality_of_work: Yup.mixed().when('typeCheck', {
         is: true,
         then: Yup.number()
