@@ -2,6 +2,7 @@ import * as workActions from '@actions/work';
 import { waitRateApi } from '@services/apis/work';
 import DialogClassCommon from '../DialogClassCommon';
 import { convertDateStringLocalToISOUTC } from '@constants/shared';
+import { toastSuccess } from '@commons/utils';
 
 class WaitDone extends DialogClassCommon {
     run(data, _, resultDataFile, __, setLoadingAction) {
@@ -19,6 +20,7 @@ class WaitDone extends DialogClassCommon {
         waitRateApi(payload)
             .then((res) => {
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess(res?.data?.result?.DATA ? res?.data?.result?.DATA  : 'Xác nhận hoàn thành xong!');
                     this.closeDialog(true);
                 } else {
                     setLoadingAction(false);
