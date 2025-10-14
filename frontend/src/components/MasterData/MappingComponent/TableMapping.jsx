@@ -161,12 +161,22 @@ const TableMapping = props => {
                 key: 'attributes',
                 minWidth: 250,
                 render: (row) => {
-                    const attrNames = Array.isArray(row?.attributes)
-                        ? row.attributes.map((a) => a.attr_name).filter(Boolean)
-                        : [];
+                    if (!Array.isArray(row?.attributes) || row.attributes.length === 0) return null;
 
+                    const grouped = row.attributes.reduce((acc, item) => {
+                        if (!acc[item.attr_code]) {
+                            acc[item.attr_code] = {
+                                attr_name: item.attr_name,
+                                values: [],
+                            };
+                        }
+                        acc[item.attr_code].values.push(item.attr_value_name);
+                        return acc;
+                    }, {});
+
+                    const attrNames = Object.values(grouped).map((g) => g.attr_name);
                     const htmlText = attrNames.join('<br/>');
-                    const fullText = attrNames.join(', ');
+                    const fullText = attrNames.join(' | ');
                     return (
                         <TruncatedTooltipText
                             fullText={fullText}
@@ -188,7 +198,7 @@ const TableMapping = props => {
                         : [];
 
                     const htmlText = attrValueName.join('<br/>');
-                    const fullText = attrValueName.join(', ');
+                    const fullText = attrValueName.join(' | ');
                     return (
                         <TruncatedTooltipText
                             fullText={fullText}
