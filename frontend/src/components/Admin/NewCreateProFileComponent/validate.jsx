@@ -35,8 +35,8 @@ const validate = Yup.object().shape({
         .required('nhap_tieu_de')
         .max(150, 'nhap_tieu_de (150 ký tự)'),
     request_text_validate: Yup.string()
-        .required('nhap_mo_ta_cong_viec')
-        .max(35000, 'nhap_mo_ta_cong_viec_nho_hon_8000_ki_tu'),
+        .required('Nhập mô tả công việc')
+        .max(35000, 'Nhập mô tả công việc nhỏ hơn 35000 kí tự'),
     // fund_reason_id: Yup.mixed().when('is_fund', {
     //     is: true,
     //     then: Yup.object().nullable(true),

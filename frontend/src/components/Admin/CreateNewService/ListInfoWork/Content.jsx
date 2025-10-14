@@ -67,7 +67,6 @@ const Content = (props) => {
                 defaultValue={dataContentProfile || getValues('request_text')}
                 maxLength={35000}
                 minHeight={300}
-                require
                 isCountLength
                 error={_.get(errors, "request_text_validate", "")}
                 disabled={!isDisabled && id}
