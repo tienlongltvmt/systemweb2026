@@ -84,6 +84,16 @@ export default function DeclarePlan() {
         }
     }, [pageRoot]);
 
+    useEffect( () => {
+        // khi vao detail, auto select muc tieu thang dau tien
+        if(componentType === COMPONENT_TYPE.VIEW_DETAIL && treeData?.length > 0) {
+            if(treeData[0]?.month_items?.length > 0){
+                setSelectedMonthItemId(treeData[0]?.month_items[0]?.id);
+                setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+            }
+        }
+    }, [treeData]);
+
     useEffect(() => {
         if (
             [COMPONENT_TYPE.CLONE, COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CREATE].includes(
