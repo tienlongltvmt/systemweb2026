@@ -1601,6 +1601,7 @@ export const getDeadlineStatus = (deadlineDate, showRemaining = true) => {
 const SPECIAL_MENU_MAP = {
     '/request/config-workflow': ['/request/create-workflow'],
     '/request/lookup': ['/request/detail/'],
+    '/request/config-attribute': ['/request/create-attribute'],
 };
 
 // Active menu
