@@ -336,14 +336,16 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={`${classes.containerItem} dich-vu-noi-bo`}>
-                                        <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                        <p className={classes.valueItem}>
-                                            {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
-                                        </p>
-                                    </Box>
-                                </Grid>
+                                {dataSource?.counter_unit?.id !== 0 && 
+                                    <Grid item md={4} xs={12}>
+                                        <Box className={`${classes.containerItem} dich-vu-noi-bo`}>
+                                            <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
+                                            <p className={classes.valueItem}>
+                                                {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
+                                            </p>
+                                        </Box>
+                                    </Grid>
+                                }
                                 {
                                     dataSource?.performance_standard > 0 && (
                                         <Grid item md={4} xs={12}>
@@ -359,9 +361,9 @@ const InfomationForView = (props) => {
                             </Box>
                         </Grid>
                     ) : (
+                        <>
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow} style={{
-                                borderBottom: 'unset',
                                 flexWrap: 'wrap'
                             }}>
                                 <Grid item md={4} xs={12}>
@@ -376,14 +378,16 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={`${classes.containerItem} ho-so`}>
-                                        <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.bas_limit_time}
-                                        </p>
-                                    </Box>
-                                </Grid>
+                                {dataSource?.counter_unit?.id !== 0 && 
+                                    <Grid item md={4} xs={12}>
+                                        <Box className={`${classes.containerItem} ho-so`}>
+                                            <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
+                                            <p className={classes.valueItem}>
+                                                {dataSource?.bas_limit_time}
+                                            </p>
+                                        </Box>
+                                    </Grid>
+                                }
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>{t('deadline')}</Typography>
@@ -394,6 +398,13 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
+                            </Box>
+                        </Grid>
+
+                        <Grid item md={12} xs={12}>
+                            <Box className={classes.boxContainerRow} style={{
+                                borderBottom: 'unset',
+                            }}>
                                 {
                                     dataSource?.performance_standard > 0 && (
                                         <Grid item md={4} xs={12}>
@@ -408,6 +419,7 @@ const InfomationForView = (props) => {
                                 }
                             </Box>
                         </Grid>
+                        </>
                     )
                 }
                 {/* hàng thứ 5 */}
