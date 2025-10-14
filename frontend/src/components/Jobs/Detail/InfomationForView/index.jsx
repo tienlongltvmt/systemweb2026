@@ -248,18 +248,6 @@ const InfomationForView = (props) => {
                                         </Grid>
                                     )
                                 }
-                                {
-                                    dataSource?.counter_unit?.name && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Đơn vị tính</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.counter_unit?.name}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>Số lượng</Typography>
@@ -268,6 +256,18 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
+                                {dataSource?.employee_actual_complete_date && (
+                                    <Grid item md={4} xs={12}>
+                                        <Box className={classes.containerItem}>
+                                            <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
+                                            <p className={classes.valueItem}>
+                                            {dataSource?.employee_actual_complete_date
+                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
+                                                : ''}
+                                            </p>
+                                        </Box>
+                                    </Grid>
+                                )}
                             </Box>
                         </Grid>
                     )
@@ -435,6 +435,9 @@ const InfomationForView = (props) => {
                                         <Box className={classes.containerItem}>
                                             <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
                                             <p className={classes.valueItem}>
+                                            {dataSource?.employee_actual_complete_date
+                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
+                                                : ''}
                                             </p>
                                         </Box>
                                     </Grid>
@@ -444,6 +447,7 @@ const InfomationForView = (props) => {
                                         <Box className={classes.containerItem}>
                                             <Typography className={classes.titleItem}>Hiệu suất thực tế</Typography>
                                             <p className={classes.valueItem}>
+                                              {dataSource?.actual_performance > 0 ? `${dataSource?.actual_performance}h` : ''}
                                             </p>
                                         </Box>
                                     </Grid>
@@ -456,7 +460,7 @@ const InfomationForView = (props) => {
                                 borderBottom: 'unset',
                                 flexWrap: 'wrap'
                             }}>
-                                <Grid item md={12} xs={12}>
+                                <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>{t('deadline')}</Typography>
                                         <p className={classes.valueItem}>
@@ -466,6 +470,28 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
+                                {dataSource?.employee_actual_complete_date && (
+                                    <Grid item md={4} xs={12}>
+                                        <Box className={classes.containerItem}>
+                                            <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
+                                            <p className={classes.valueItem}>
+                                            {dataSource?.employee_actual_complete_date
+                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
+                                                : ''}
+                                            </p>
+                                        </Box>
+                                    </Grid>
+                                )}
+                                {dataSource?.actual_performance > 0 && (
+                                    <Grid item md={4} xs={12}>
+                                        <Box className={classes.containerItem}>
+                                            <Typography className={classes.titleItem}>Hiệu suất thực tế</Typography>
+                                            <p className={classes.valueItem}>
+                                              {dataSource?.actual_performance > 0 ? `${dataSource?.actual_performance}h` : ''}
+                                            </p>
+                                        </Box>
+                                    </Grid>
+                                )}
                             </Box>
                         </Grid>
                     ) : <></>
