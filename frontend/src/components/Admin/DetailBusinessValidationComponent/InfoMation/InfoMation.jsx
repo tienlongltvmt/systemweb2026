@@ -109,8 +109,8 @@ const InfoMation = (props) => {
             <SelectFieldDefault
               require
               isNoLabel={false}
-              label="Lý do trình hồ sơ"
-              placeholder="Chọn lý do trình hồ sơ"
+              label="Lý do tờ trình"
+              placeholder="Chọn lý do tờ trình"
               control={control}
               name="fund_reason_id"
               handleChange={(event) => {

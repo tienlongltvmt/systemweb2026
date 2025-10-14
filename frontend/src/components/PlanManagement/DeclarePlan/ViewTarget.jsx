@@ -306,7 +306,7 @@ export default function ViewTarget(props) {
                                 fontSize: '12px',
                                 fontWeight: '400',
                             }}
-                            title='Trình hồ sơ'
+                            title='Tờ trình'
                             className='btn-in-dropdown'
                         />
 

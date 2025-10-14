@@ -938,7 +938,7 @@ function NewCreateProFile(props) {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: PATH_ROUTE.homePage },
                 { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
-                { label: 'Tạo mới trình hồ sơ', path: PATH_ROUTE.newCreateProfile },
+                { label: 'Tạo mới tờ trình', path: PATH_ROUTE.newCreateProfile },
             ])
         );
         return () => {
