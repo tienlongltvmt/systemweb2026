@@ -153,6 +153,7 @@ const reducer = (state = initialState, action) => {
             },
             performance_standard: data.performance_standard,
             counter_unit: data.counter_unit,
+            counter_unit_name: data.counter_unit?.name,
             sla_normal: data.sla_normal,
         };
     }

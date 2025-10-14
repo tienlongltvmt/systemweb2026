@@ -168,6 +168,7 @@ const NewWorkComponent = (props) => {
     const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
     const performance_standard = useSelector((state) => state.config.performance_standard);
     const counter_unit = useSelector((state) => state.config.counter_unit);
+    const counter_unit_name = useSelector((state) => state.config.counter_unit_name);
     const sla_normal = useSelector((state) => state.config.sla_normal);
     const statusConfig = useSelector((state) => state.config.status);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
@@ -731,8 +732,8 @@ const NewWorkComponent = (props) => {
     useEffect(() => {
         setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
         setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
-    }, [sla_normal, performance_standard]);
-
+        setValue('counter_unit_name', counter_unit_name ? counter_unit_name : '');
+    }, [sla_normal, performance_standard, counter_unit_name]);
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
             // nguoi thuc hien
@@ -1283,7 +1284,7 @@ const NewWorkComponent = (props) => {
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
                                                         control={control}
-                                                        name="counter_unit"
+                                                        name="counter_unit_name"
                                                         disabled
                                                         titleWrapperStyle={{
                                                             marginBottom: 9
