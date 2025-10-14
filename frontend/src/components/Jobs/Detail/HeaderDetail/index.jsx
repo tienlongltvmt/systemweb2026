@@ -177,9 +177,9 @@ const HeaderDetail = (props) => {
                         setTypeDialog('download_report');
                         setVisibleDialog(true);
                     }}
-                    icon={icons.printerMinimalistic}
+                    icon={icons.ExportExcelV2}
                     >
-                    In tờ trình
+                    Tải tờ trình
                     </Button>
                 )
                 }

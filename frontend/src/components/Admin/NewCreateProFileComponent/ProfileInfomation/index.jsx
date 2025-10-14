@@ -287,19 +287,19 @@ const ProfileInfomation = (props) => {
             setValue('document_type_id', documentType);
 
             //trinh ho
+            let isTrinhHo = false;
             if(Object.keys(created_by_id)?.length > 0 && Object.keys(personal_responsible_id)?.length > 0) {
-                if(created_by_id.id !== personal_responsible_id.id) {
-                    setValue('collapseTrinhHo', true);
-                }
+                isTrinhHo = created_by_id.id !== personal_responsible_id.id;
+                setValue('collapseTrinhHo', isTrinhHo);
             }
 
-            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0 && getValues('collapseTrinhHo') === true) {
+            if (Object.keys(author_department_id)?.length > 0 && author_department_id.id !== 0 && isTrinhHo) {
                 setValue('phong_ban_chu_tri', convertObjectValue(author_department_id, true));
             }
             if (
                 Object.keys(personal_responsible_id)?.length > 0 &&
                 personal_responsible_id.id !== 0 &&
-                getValues('collapseTrinhHo') === true
+                isTrinhHo
             ) {
                 setValue('nguoi_chu_tri', convertObjectValue(personal_responsible_id, true));
             }
