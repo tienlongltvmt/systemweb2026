@@ -3,16 +3,16 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 pool:
-  name: 'dev-superapp-vm-sea-02'
+  name: 'prod-superapp-vm-sea-02'
 
 trigger:
   branches:
     include:
-    - test
+    - master
   paths:
     include:
     - backend
-    - pipelines/backend-test.yml
+    - pipelines/backend-production.yml
 
 resources:
 - repo: self
@@ -22,13 +22,14 @@ variables:
   #===============================
   # Service Connections
   #===============================
-  dockerRegistryServiceConnection: devsuperappcrsea01
-  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
+  dockerRegistryServiceConnection: prodsuperappcrsea01
+  kubernetesServiceEndpoint: prod-superapp-aks-sea-01
+
   #===============================
   # Build Variables
   #===============================
-  imageRepository: 'myewh/test/backend'
-  containerRegistry: 'devsuperappcrsea01.azurecr.io'
+  imageRepository: 'myewh/prod/backend'
+  containerRegistry: 'prodsuperappcrsea01.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/backend/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)/backend'
   certName: 'DigiCertGlobalRootCA.crt.pem'
@@ -46,6 +47,7 @@ stages:
         targetType: 'inline'
         script: |
           sed -i 's/PSQLCERT/$(certName)/g' $(buildContext)/Dockerfile && cat $(buildContext)/Dockerfile
+          sed -i 's/devsuperappcrsea01/prodsuperappcrsea01/g' $(buildContext)/Dockerfile && cat $(buildContext)/Dockerfile
     - task: Docker@2
       displayName: Build and push an image to container registry
       inputs:
@@ -62,8 +64,8 @@ stages:
   dependsOn: Build
   jobs:
   - deployment: deploy
-    displayName: Deploy to test environment
-    environment: test
+    displayName: Deploy to production environment
+    environment: production
     strategy:
       runOnce:
         deploy:
@@ -74,6 +76,6 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: myewh-test
-              arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewg
+              arguments: image deployment/myewgbe myewgbe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
