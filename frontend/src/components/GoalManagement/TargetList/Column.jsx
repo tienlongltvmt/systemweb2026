@@ -63,7 +63,7 @@ export const columns = (clickDeleteButton, targetList) => [
             const handleExportExcel = (event) => {
                 const el = getRootElement(targetList, event.id);
                 
-                const fileName = `MucTieuCongViec_${el?.department_id?.code}_${el?.year}`;
+                const fileName = `MucTieu_${el?.version}`;
                 const params = {
                     login: userInfo.login,
                     id: event.id,

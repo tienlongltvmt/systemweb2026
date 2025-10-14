@@ -143,9 +143,10 @@ const TextFieldDefault = (props) => {
                 InputProps={{
                     disableUnderline: true,
                     classes: {
-                        input: placeholderClasses.input, // 👈 style placeholder ở đây
+                        input: placeholderClasses.input,
                     },
                 }}
+                inputProps={props.inputProps || {}}
                 onChange={(val) => {
                     handleChange(val);
                     inputProps.onChange(val);
