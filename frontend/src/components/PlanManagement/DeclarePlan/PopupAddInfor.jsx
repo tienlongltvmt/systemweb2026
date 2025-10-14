@@ -15,13 +15,15 @@ import {
 import * as _ from 'lodash';
 import * as Yup from 'yup';
 import { convertKpiList, convertKpiListFollow } from '../constant';
+import { toastSuccess } from '@commons/utils';
+import { makeStyles } from '@material-ui/styles';
 
 export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDataTreeList, id }) {
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const schema = Yup.object().shape({
-        kpi: Yup.object().nullable().required('Chọn KPI'),
-        result: Yup.array().min(1, 'Chọn ít nhất một tiêu chí').required('Chọn tiêu chí'),
+        kpi: Yup.object().typeError('Chọn KPI').required('Chọn KPI'),
+        result: Yup.array().typeError('Chọn tiêu chí').min(1, 'Chọn ít nhất một tiêu chí').required('Chọn tiêu chí'),
     });
 
     const {
@@ -37,6 +39,8 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
             result: selectedItem?.request?.required_outcome || [],
         },
     });
+
+    const classes = useStyles();
 
     // Watch form values để lấy giá trị hiện tại
     const kpiValue = watch('kpi');
@@ -85,6 +89,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
     const handleChangeKpi = (val, name) => {
         setValue(name, val);
         onLoadKipFollow(val.id);
+        setValue('result', null);
     };
     const handleChangeKpiFollow = (val, name) => {
         setValue(name, val);
@@ -108,6 +113,7 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
         const callback = () => {
             handleGetDataTreeList();
             onClose();
+            toastSuccess('Cập nhật công việc, tiêu chí KPI thành công');
         };
         dispatch(updateRequestAction({ params, callback }));
     };
@@ -134,6 +140,8 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
                 onClick: onClose,
                 width: '128px',
             }}
+            appendDialogContentStyle={classes.overFlowVisible}
+            appendPaperStyle={classes.overFlowVisible}
         >
             <Box style={{ display: 'flex', flexDirection: 'column', gap: 20, marginBottom: 30 }}>
                 <TextFieldDefault
@@ -208,3 +216,9 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
         </CommonDialog>
     );
 }
+
+const useStyles = makeStyles(() => ({
+    overFlowVisible:{
+        overflow: 'visible !important',
+    },
+}));
