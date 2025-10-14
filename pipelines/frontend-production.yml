@@ -3,16 +3,16 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 pool:
-  name: 'dev-superapp-vm-sea-02'
+  name: 'prod-superapp-vm-sea-02'
 
 trigger:
   branches:
     include:
-    - test
+    - master
   paths:
     include:
     - frontend
-    - pipelines/frontend-test.yml
+    - pipelines/frontend-production.yml
 
 resources:
 - repo: self
@@ -21,13 +21,14 @@ variables:
   #===============================
   # Service Connections
   #===============================
-  dockerRegistryServiceConnection: devsuperappcrsea01
-  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
+  dockerRegistryServiceConnection: prodsuperappcrsea01
+  kubernetesServiceEndpoint: prod-superapp-aks-sea-01
+
   #===============================
   # Build Variables
   #===============================
-  imageRepository: 'myewh/test/frontend'
-  containerRegistry: 'devsuperappcrsea01.azurecr.io'
+  imageRepository: 'myewh/prod/frontend'
+  containerRegistry: 'prodsuperappcrsea01.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/frontend/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)/frontend'
   tag: '$(Build.BuildNumber)'
@@ -55,13 +56,14 @@ stages:
         tags: |
           $(tag)
           latest
+
 - stage: Deploy
   displayName: Deploy stage
   dependsOn: Build
   jobs:
   - deployment: deploy
-    displayName: Deploy to test environment
-    environment: test
+    displayName: Deploy to production environment
+    environment: production
     strategy:
       runOnce:
         deploy:
@@ -72,6 +74,6 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: myewh-test
-              arguments: image deployment/myewhfe myewhfe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewg
+              arguments: image deployment/myewgfe myewgfe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
