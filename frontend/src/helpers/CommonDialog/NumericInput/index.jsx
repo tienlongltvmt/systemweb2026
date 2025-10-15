@@ -55,7 +55,6 @@ function NumericInputField(props) {
 
       // 🧩 CHẶN PHÍM 0 NGAY TỪ LÚC GÕ
     const handleKeyDown = (e) => {
-        console.log(blockZero);
         
         if (!blockZero) return; // nếu không bật thì bỏ qua
             const key = e.key;
@@ -63,7 +62,7 @@ function NumericInputField(props) {
             const currentValue = e.target.value;
 
             // nếu người dùng gõ phím "0" khi input đang trống -> ngăn nhập
-            if (key === '0' && selectionStart === 0 && !currentValue) {
+            if (key === '0' && selectionStart === 0 ) {
             e.preventDefault();
         }
     };
@@ -71,7 +70,6 @@ function NumericInputField(props) {
     // 🧩 XỬ LÝ KHI THAY ĐỔI GIÁ TRỊ
     const handleChange = (event, val) => {
         const raw = String(val || '').replace(/[^0-9]/g, '');
-
         if (raw.length > 10) return;
 
         // ✅ Nếu blockZero bật → chặn nhập 0 hoặc các chuỗi bắt đầu bằng 0
