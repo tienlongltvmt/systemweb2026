@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 
 import MainLayout from '@commons/MainLayout';
@@ -9,6 +9,14 @@ import Footer from './Footer';
 import './index.scss';
 
 export default function CreatePersonalKPI() {
+    const tableRef = useRef(null);
+
+    const handleSave = () => {
+        if (tableRef.current && tableRef.current.getData) {
+            const data = tableRef.current.getData();
+            console.log('data>>>:', data);
+        }
+    };
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
@@ -26,9 +34,9 @@ export default function CreatePersonalKPI() {
                 </Typography>
 
                 <Box className='wrap-rounded'>
-                    <DeclareDeliveryTable />
+                    <DeclareDeliveryTable ref={tableRef} />
 
-                    <Footer />
+                    <Footer onSave={handleSave} />
                 </Box>
             </Box>
         </MainLayout>

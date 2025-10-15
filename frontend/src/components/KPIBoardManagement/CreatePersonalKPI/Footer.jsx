@@ -10,6 +10,7 @@ import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 
 export default function Footer(props) {
+    const { onSave } = props;
     const {
         formState: {},
         control,
@@ -101,6 +102,7 @@ export default function Footer(props) {
                         height: 'auto',
                     }}
                     title='Gửi'
+                    onClick={() => onSave && onSave()}
                 />
             </Box>
         </Box>
