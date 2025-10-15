@@ -717,7 +717,7 @@ const ProfileInfomation = (props) => {
                                 <SelectFieldDefault
                                     require
                                     placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
-                                    label={t('nhom_chuc_nang')}
+                                    label='Nhóm chức năng/nhiệm vụ'
                                     handleChange={handleChangeService}
                                     // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                     control={control}
@@ -763,7 +763,7 @@ const ProfileInfomation = (props) => {
                                         marginTop: 12,
                                         minHeight: 40,
                                         height: 40,
-                                        padding: '4px 0px 7px 15px',
+                                        padding: '4px 28x 7px 15px',
                                     }}
                                     styleLabel={{
                                         fontSize: 14,
