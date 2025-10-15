@@ -88,6 +88,8 @@ function SelectFieldDefault(props) {
         isLoading,
         isMulti,
         onScroll,
+        disableLocalFilter = false,
+        triggerSearchOnBlur = false,
         hideClearIndicator = false,
         styles = {},
         placeholderNoData = 'Không tìm thấy kết quả',
@@ -234,6 +236,13 @@ function SelectFieldDefault(props) {
                 fieldName: props.name,
                 inputValue: inputValue || '',
             });
+            return;
+        }
+        if (triggerSearchOnBlur && (action === 'input-blur' || action === 'menu-close')) {
+            onChangeSearch({
+                fieldName: props.name,
+                inputValue: '',
+            });
         }
     };
     return (
@@ -282,8 +291,9 @@ function SelectFieldDefault(props) {
                         inputProps.onChange(handleChange ? handleChangeSelect(val) : val)
                     }
                     // onClick={inputProps.onClick || null}
-                    options={isSearching ? [] : dataOption}
+                    options={dataOption}
                     onInputChange={handleInputChange}
+                    filterOption={disableLocalFilter ? () => true : undefined}
                     classNamePrefix='select'
                     styles={{ ...customStyles, ...styles }}
                     theme={(theme) => ({

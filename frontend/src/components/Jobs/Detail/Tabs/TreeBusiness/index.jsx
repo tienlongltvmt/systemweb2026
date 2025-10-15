@@ -81,6 +81,7 @@ const TreeBusiness = (props) => {
         loadingAdditionalRequest,
         loadingSubTaskDetail,
         loadingRequestDetail,
+        dataSource,
     } = props;
     const { t } = useTranslation();
     const { id } = useParams();
@@ -321,6 +322,7 @@ const TreeBusiness = (props) => {
                                                                                     checkedType={
                                                                                         checkedType
                                                                                     }
+                                                                                    dataSource={dataSource}
                                                                                 />
                                                                             </>
                                                                         }
@@ -365,6 +367,7 @@ const TreeBusiness = (props) => {
                                                                                                     handleShowPopupAction={
                                                                                                         handleShowPopupAction
                                                                                                     }
+                                                                                                    dataSource={dataSource}
                                                                                                 />
                                                                                             }
                                                                                         />
@@ -435,6 +438,7 @@ const TreeBusiness = (props) => {
                                                             handleShowPopupAction
                                                         }
                                                         loadingDetail={loadingRequestDetail}
+                                                        dataSource={dataSource}
                                                     />
                                                 }
                                             </>
