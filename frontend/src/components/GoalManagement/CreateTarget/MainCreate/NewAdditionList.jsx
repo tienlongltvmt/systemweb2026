@@ -21,6 +21,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
 import Checkbox from '@newCommon/Checkbox';
 import { getFutureMonths } from '@components/GoalManagement/helper';
+import { toastSuccess } from '@commons/utils';
 
 export default function NewAdditionList(props) {
     const {
@@ -126,7 +127,6 @@ export default function NewAdditionList(props) {
     };
 
     const handleTargetClick = (target) => {
-
         if (!target) return;
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
@@ -134,6 +134,9 @@ export default function NewAdditionList(props) {
     };
 
     const toggleActions = (itemId) => {
+        const itemSelect = childData.find(item => item.id === itemId) || '';
+        setSelectedTargetYear(itemSelect);
+        
         if (openDropdown === itemId) {
             setOpenDropdown(null);
         } else {
@@ -209,6 +212,7 @@ export default function NewAdditionList(props) {
     const onSubmitEdit = (values) => {
         const { targetName } = values;
         if (!isSelectedTargetYear) return;
+        
         const params = {
             params: {
                 objective_year_id: isSelectedTargetYear?.id,
@@ -218,6 +222,7 @@ export default function NewAdditionList(props) {
             },
         };
         const callback = () => {
+            toastSuccess('Sửa mục tiêu năm thành công!');
             getChildTarget(selectedTarget?.id);
             setOpenEditTargetPopup();
         };
