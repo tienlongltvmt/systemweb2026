@@ -166,7 +166,7 @@ function DialogComponent(props) {
                                 {
                                   <Button
                                     variant='outline'
-                                    onClick={handleRating}
+                                    onClick={handleRating ? handleRating : handleCloseDialog}
                                     className={classes.cancel}
                                     style={styleReRating}
                                 >
