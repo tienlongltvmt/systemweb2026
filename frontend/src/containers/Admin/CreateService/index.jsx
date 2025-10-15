@@ -24,12 +24,11 @@ import {
     convertTimeStampLocalToUTC,
     formatDateTimeToUTC,
 } from '@constants/shared';
-import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import * as getListRequestAction from '@actions/configurationTopic';
 import * as commonActions from '@actions/common';
 import { LoadingHelper } from '@helpers/';
-import { useLocation } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router';
 import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
 
 function CreateService(props) {
@@ -724,6 +723,8 @@ function CreateService(props) {
                 setIsLoading(false);
                 handleChangeRouter(dataCreateWork.request_id);
             }
+
+            handleRefreshData();
         }
     }, [statusWork]);
 
