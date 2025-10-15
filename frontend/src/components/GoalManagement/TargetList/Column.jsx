@@ -157,7 +157,7 @@ export const columns = (clickDeleteButton, targetList) => [
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 295,
-        align: 'center',
+        align: 'left',
         isSortable: false,
         render: (row) => {
             return (
@@ -165,7 +165,7 @@ export const columns = (clickDeleteButton, targetList) => [
                     <Box
                         display={'flex'}
                         alignItems={'center'}
-                        justifyContent={'center'}
+                        justifyContent={'left'}
                         style={{ gap: '12px' }}
                     >
                         <img
