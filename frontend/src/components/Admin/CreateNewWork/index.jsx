@@ -1307,6 +1307,7 @@ const NewWorkComponent = (props) => {
                                                         name={'number_of_artifacts'}
                                                         isInteger
                                                         decimalPlaces={0}
+                                                        blockZero={true}
                                                         styleInput={{
                                                             marginTop: 10,
                                                             minHeight: 40,
