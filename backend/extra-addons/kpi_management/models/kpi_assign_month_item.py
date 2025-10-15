@@ -13,21 +13,21 @@ class KPIAssignMonthItem(models.Model):
     objective_month_item_id = fields.Many2one('kpi.objective.year.month.item',
                                               'Mục tiêu cụ thể trong tháng')
     assign_ratio = fields.Float('Trọng số')
-    assign_amount = fields.Char('Chỉ tiêu giao')
+    assign_amount = fields.Float('Chỉ tiêu giao')
     note = fields.Char(string="Thông tin tham chiếu/Ghi chú")
     employee_id = fields.Many2one('hr.employee', 'Nhân viên')
     department_id = fields.Many2one('hr.department', 'Phòng ban/Đơn vị')
 
-    @api.constrains('assign_ratio')
-    def _check_assign_ratio(self):
-        for rec in self:
-            if rec.kpi_id and rec.kpi_id.kpi_type:
-                if rec.kpi_id.kpi_type == 'positive':
-                    if rec.assign_ratio < rec.kpi_id.ratio:
-                        raise ValidationError('Trọng số không hợp lệ!')
-                elif rec.kpi_id.kpi_type == 'negative':
-                    if rec.assign_ratio > rec.kpi_id.ratio:
-                        raise ValidationError('Trọng số không hợp lệ!')
+    # @api.constrains('assign_ratio')
+    # def _check_assign_ratio(self):
+    #     for rec in self:
+    #         if rec.kpi_id and rec.kpi_id.kpi_type:
+    #             if rec.kpi_id.kpi_type == 'positive':
+    #                 if rec.assign_ratio < rec.kpi_id.ratio:
+    #                     raise ValidationError('Trọng số không hợp lệ!')
+    #             elif rec.kpi_id.kpi_type == 'negative':
+    #                 if rec.assign_ratio > rec.kpi_id.ratio:
+    #                     raise ValidationError('Trọng số không hợp lệ!')
 
     def get_detail(self):
         return {
