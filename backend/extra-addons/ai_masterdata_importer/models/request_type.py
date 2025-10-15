@@ -566,8 +566,14 @@ class RequestType(models.Model):
         lang = get_lang(self.env)
         create_date = lang.get_format_datetime_for_api(self.create_date, type='datetime_format')
 
-        service_id = self.service_ids[0].id if self.service_ids else False
-        service_name = self.service_ids[0].name if self.service_ids else False
+        # service_id = self.service_ids[0].id if self.service_ids else False
+        # service_name = self.service_ids[0].name if self.service_ids else False
+        services_data = []
+        for service in self.service_ids:
+            services_data.append({
+                'id': service.id,
+                'name': service.name,
+            })
         from_active = lang.get_format_datetime_for_api(
             self.from_active, type='date_format') if self.from_active else False
         to_active = lang.get_format_datetime_for_api(
@@ -582,10 +588,7 @@ class RequestType(models.Model):
                 "name": self.parent_id.name,
                 "code": self.parent_id.code
             },
-            "service_ids": {
-                "id": service_id,
-                "name": service_name
-            },
+            "service_ids": services_data,
             "category_ids": categ_list,
             "attribute_ids": attr_list,
             "is_fund": self.is_fund,
