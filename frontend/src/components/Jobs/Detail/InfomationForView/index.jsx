@@ -378,16 +378,15 @@ const InfomationForView = (props) => {
                                         </p>
                                     </Box>
                                 </Grid>
-                                {dataSource?.counter_unit?.id !== 0 && 
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={`${classes.containerItem} ho-so`}>
-                                            <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                            <p className={classes.valueItem}>
-                                                {dataSource?.bas_limit_time}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                }
+                                {/* nếu là giao việc || dịch vụ nội bộ thì convert lại, còn hồ sơ thì giữ nguyên giá trị từ API */}
+                                <Grid item md={4} xs={12}>
+                                    <Box className={`${classes.containerItem} ho-so`}>
+                                        <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
+                                        <p className={classes.valueItem}>
+                                            {dataSource?.bas_limit_time}
+                                        </p>
+                                    </Box>
+                                </Grid>
                                 <Grid item md={4} xs={12}>
                                     <Box className={classes.containerItem}>
                                         <Typography className={classes.titleItem}>{t('deadline')}</Typography>
