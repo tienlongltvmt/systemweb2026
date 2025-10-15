@@ -121,7 +121,17 @@ import JobEvaluation from '@components/Admin/JobEvaluationManagement/JobEvaluati
 import CreateJobEvaluation from '@components/Admin/JobEvaluationManagement/AddNewReview';
 import KPIEvaluation from '@components/Admin/KPIEvaluationManagement/KPIEvaluation';
 import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNewReview';
+import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 export const ADMIN_ROUTES = [
+    {
+        id: 1015,
+        pathRoute: PATH_ROUTE.createPersonalKPI,
+        name: 'Thêm mới bảng giao KPI cá nhân',
+        exact: true,
+        module: 'admin',
+        component: CreatePersonalKPI,
+    },
+
     {
         id: 1002,
         pathRoute: PATH_ROUTE.planConfig,

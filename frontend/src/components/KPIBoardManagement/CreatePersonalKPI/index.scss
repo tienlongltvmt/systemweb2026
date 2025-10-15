@@ -1,0 +1,14 @@
+.create-personal-kpi {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .header-area {
+        .header-info {
+            display: flex;
+            align-items: start;
+            max-width: 834px;
+            gap: 24px;
+        }
+    }
+}
