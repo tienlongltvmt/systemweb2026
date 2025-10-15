@@ -181,6 +181,9 @@ const CommentAndAttachComponent = (props) => {
                 request_id,
                 ...dataComment,
             };
+
+            dispatch(commentActions.createComment(params));
+
             setDataComment({
                 comment: '',
                 files: [],
@@ -189,10 +192,12 @@ const CommentAndAttachComponent = (props) => {
                 isCheckfileMax: false,
                 isCheckTypeFileNotSupported: false,
             });
+
+            resetField('comment');
+            setDisable(false); 
             setlistAcceptFiles([]);
             setlistErrorFiles([]);
             setlistfileRejections([]);
-            dispatch(commentActions.createComment(params));
         }
     };
 
@@ -454,7 +459,19 @@ const CommentAndAttachComponent = (props) => {
                                 >
                                     <img src={icons.addTag} width={36} height={36} alt='addTag' />
                                 </Box>
-                                <img src={icons.Paperclip} width={24} height={24} alt='addTag' />
+                                {/* <img src={icons.Paperclip} width={24} height={24} alt='addTag' /> */}
+                                <Box
+                                    {...getRootProps()}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    <input {...getInputProps()} />
+                                    <img src={icons.Paperclip} width={24} height={24} alt='addTag' />
+                                </Box>
                             </Box>
                         </div>
                         {/* <TinyMCEFieldCustom
@@ -510,7 +527,7 @@ const CommentAndAttachComponent = (props) => {
                             </Box>
                         </Box>
                     </Box>
-                    <Dropzone
+                    {/* <Dropzone
                         onDrop={(acceptedFiles) => {
                             const newFiles =
                                 acceptedFiles?.length > 0
@@ -564,7 +581,7 @@ const CommentAndAttachComponent = (props) => {
                                 </>
                             );
                         }}
-                    </Dropzone>
+                    </Dropzone> */}
                     <PreviewFile handleRemoveFile={removeItem} listItem={stateComment?.files} />
                     <Grid container spacing={2} className={classes?.fileErrorContainer}>
                         <Grid item xs={12} md={6}>

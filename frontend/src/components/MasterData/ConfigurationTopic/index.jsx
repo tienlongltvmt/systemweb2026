@@ -38,7 +38,7 @@ const ConfigurationTopic = props => {
     const [total, setTotal] = React.useState(0);
 
     //Filter
-    const [service, setService] = useState('');
+    const [service, setService] = useState([]);
     const [active, setActive] = useState({
       value: 'true',
       label: 'Hiệu lực',
@@ -115,11 +115,16 @@ const ConfigurationTopic = props => {
     }, [location?.state])
 
     useEffect(() => {
+      let result = []
+      if(service.length > 0) {
+        result = service?.map(item => item.id);
+      }
+      
       const filterClassify = classify?.length > 0 ? formatValueClassify(classify) : {}
       const param= {
                 type_menu: 'cms',
                 filter_condition: {...filterClassify},
-                service_ids: service?.value ? [service?.value] : "",
+                service_ids: result ? result : [],
                 active: active?.value === 'true' ? true : active?.value === 'false' ? false : active?.value,
                 keyword: contentSearch,
                 limit: limit,

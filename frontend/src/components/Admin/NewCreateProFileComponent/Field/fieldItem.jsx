@@ -29,7 +29,9 @@ const ItemField = (props) => {
         watch_budget_lines,
         setValue,
         onChangeSearch,
+        onScroll,
         dataBudgetDefault,
+        isLoadingFund,
     } = props;
 
     const classes = useStyles();
@@ -85,7 +87,11 @@ const ItemField = (props) => {
                                 require
                                 control={control}
                                 dataOption={listConvertDataSearchFund}
-                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                onChangeSearch={onChangeSearch}
+                                onScroll={onScroll}
+                                isLoading={isLoadingFund}
+                                disableLocalFilter
+                                triggerSearchOnBlur
                                 label='Đơn vị nhận ngân sách'
                                 placeholder={t('chon_don_vi_nhan_ngan_sach')}
                                 name={`budget_lines.${index}.fund_center_id`}
