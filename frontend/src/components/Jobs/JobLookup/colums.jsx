@@ -197,7 +197,9 @@ export const getColumns = (t, natureOptions) =>
             render: (row) => {
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>
-                        {row?.bas_limit_time || ''}
+                        {(['task','service_desk'].includes(row?.display_type) && row?.counter_unit?.id === 0)
+                            ? '0h00'
+                            : (row?.bas_limit_time || '')}
                     </Box>
                 );
 
