@@ -25,10 +25,10 @@ class RequestSLARule(models.Model):
             for sla_rule in sla_rules:
                 if sla_rule.department_id.id == department.id \
                         and request_category.id in sla_rule.categ_ids.ids \
-                        and set(sla_rule.attr_value_ids.ids).issubset(attribute_values.ids) \
-                        and max_attribute_values_number < len(sla_rule.attr_value_ids.ids):
+                        and set(attribute_values.ids).issubset(sla_rule.attr_value_ids.ids) \
+                        and max_attribute_values_number < len(attribute_values.ids):
                     sla_rule_with_maximum_attribute_values = sla_rule
-                    max_attribute_values_number = len(sla_rule.attr_value_ids.ids)
+                    max_attribute_values_number = len(attribute_values.ids)
             sla_tags = sla_rule_with_maximum_attribute_values.mapped('tag_line_ids').filtered(
                 lambda x: x.default_urgency == '0' or x.default_urgency == urgency
             ).sorted(lambda x: x.default_urgency, reverse=True)
