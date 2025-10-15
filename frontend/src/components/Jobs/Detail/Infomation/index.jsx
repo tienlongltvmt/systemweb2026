@@ -612,7 +612,7 @@ const InfomationForEdit = (props) => {
                     <Grid item md={4} xs={12} className={classes.GridFiled}>
                         <SelectField
                             handleChange={handleProfile}
-                            placeholder={dataReturnProfile?.returned_request_ids.length > 0 || !isEdit ? "Nhập mã hồ sơ trả lại" : ''}
+                            placeholder={dataReturnProfile?.returned_request_ids.length > 0 || !isEdit ? "Nhập mã tờ trình trả lại" : ''}
                             label="Hồ sơ trả lại"
                             onChangeSearch={_.debounce(onChangeSearch, 100)}
                             control={control}

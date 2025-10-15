@@ -81,7 +81,7 @@ const TemplatePdf = (props) => {
                             <View style={styles?.viewInfoDepartment}>
                                 <Text style={styles?.txtVNSlogan2}>ZZZ GROUP</Text>
                                 <Text style={styles?.txtDepartmentName}>{generalInfo?.partner_department_id ? generalInfo?.partner_department_id : generalInfo?.author_department_id}</Text>
-                                <Text style={styles?.txtCodeRequest}>Mã hồ sơ: {renderNameRequest()}</Text>
+                                <Text style={styles?.txtCodeRequest}>Mã tờ trình: {renderNameRequest()}</Text>
                             </View>
                         </View>
                         <View style={styles?.viewVietnam}>
