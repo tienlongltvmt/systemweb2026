@@ -234,12 +234,13 @@ function EditTopicContainer(props) {
               return { id: cate.id, cms: cate.cms, service_desk: cate.service_desk, task: cate.task };
             })
         : [];
+    const result = state?.item?.service_ids?.map(item => item.id)
     const payloadUpdate = {
       login: userInfoAruze?.login,
       ids: [state.item.id],
       data: {
         name: params.type_id,
-        service_ids: [state?.item?.service_ids?.id],
+        service_ids: result,
         attribute_ids: selectedAttributesTable?.length > 0 ? selectedAttributesTable : [],
         categ_ids: valueCategory || [],
         active: params?.active && params?.active?.value === 'true' ? true : false,
