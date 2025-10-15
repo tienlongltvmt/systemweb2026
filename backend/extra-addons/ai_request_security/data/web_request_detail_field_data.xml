@@ -41,7 +41,7 @@
     </record>
 
     <record id="field_process_result_tab" model="access.info.screen.field">
-        <field name="name">Kết quả xử lý</field>
+        <field name="name">Quá trình xử lý</field>
         <field name="key">process_result</field>
         <field name="sequence" eval="15"/>
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>

@@ -81,7 +81,7 @@ const InfomationForView = (props) => {
                     </Box>
                 </Grid>
                 {
-                    dataSource?.type?.code == 'task' ? (
+                    dataSource?.display_type == 'task' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow}>
                                 <Grid item md={4} xs={12}>
@@ -157,7 +157,7 @@ const InfomationForView = (props) => {
                 }
                 {/* hàng thứ 3 */}
                 {
-                    dataSource?.type?.code == 'task' ? (
+                    dataSource?.display_type == 'task' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow}>
                                 <Grid item md={4} xs={12}>
@@ -194,7 +194,7 @@ const InfomationForView = (props) => {
                                 }
                             </Box>
                         </Grid>
-                    ) : dataSource?.type?.code == 'service_desk' ? (
+                    ) : dataSource?.display_type == 'service_desk' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow}>
                                 <Grid item md={4} xs={12}>
@@ -272,7 +272,7 @@ const InfomationForView = (props) => {
                 }
                 {/* hàng thứ 4 */}
                 {
-                    dataSource?.type?.code == 'task' ? (
+                    dataSource?.display_type == 'task' ? (
                         <Grid item md={12} xs={12}>
                             {(dataSource?.counter_unit?.name || dataSource?.counter_unit?.id !== 0 || dataSource?.performance_standard > 0) && 
                                 <Box className={classes.boxContainerRow} style={{
@@ -319,7 +319,7 @@ const InfomationForView = (props) => {
                                 </Box>
                             }
                         </Grid>
-                    ) : dataSource?.type?.code == 'service_desk' ? (
+                    ) : dataSource?.display_type == 'service_desk' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow} style={{
                                 flexWrap: 'wrap'
@@ -424,7 +424,7 @@ const InfomationForView = (props) => {
                 }
                 {/* hàng thứ 5 */}
                 {
-                    dataSource?.type?.code == 'task' ? (
+                    dataSource?.display_type == 'task' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow} style={{
                                 borderBottom: 'unset',
@@ -464,7 +464,7 @@ const InfomationForView = (props) => {
                                 )}
                             </Box>
                         </Grid>
-                    ) : dataSource?.type?.code == 'service_desk' ? (
+                    ) : dataSource?.display_type == 'service_desk' ? (
                         <Grid item md={12} xs={12}>
                             <Box className={classes.boxContainerRow} style={{
                                 borderBottom: 'unset',
