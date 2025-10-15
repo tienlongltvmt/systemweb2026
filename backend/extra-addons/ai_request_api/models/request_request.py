@@ -1774,6 +1774,11 @@ class RequestRequest(models.Model):
             "user_id": {
                 "name": rec.user_id.name or '',
             },
+            'counter_unit': {
+                'id': rec.counter_unit_id.id or 0,
+                'name': rec.counter_unit_id.name or '',
+                'code': rec.counter_unit_id.code or ''
+            },
             'default_impact': default_impact,
             'default_urgency': default_urgency,
             'request_done_count': rec.leaf_request_done_count if rec.child_ids.ids else None,
