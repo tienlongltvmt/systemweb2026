@@ -70,7 +70,6 @@ export default function CustomizedTabs(props) {
         setValueTab(newValue);
         handleChange && handleChange(newValue);
     };
-    console.log(labels,'labels');
     return (
         <Tabs
             variant="scrollable"
