@@ -47,7 +47,10 @@ const ConfirmDoneDiaLogComponent = (props) => {
     const dialog = new ConfirmDoneDialogClass(
         'Ý kiến xác nhận hoàn thành',
         props.id,
-        props.closeDialog
+        props.closeDialog,
+        false,
+        '',
+       'Nhập ý kiến xác nhận hoàn thành'
     );
     return dialog.render(props);
 };
