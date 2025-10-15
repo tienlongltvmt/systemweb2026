@@ -181,6 +181,9 @@ const CommentAndAttachComponent = (props) => {
                 request_id,
                 ...dataComment,
             };
+
+            dispatch(commentActions.createComment(params));
+
             setDataComment({
                 comment: '',
                 files: [],
@@ -189,10 +192,12 @@ const CommentAndAttachComponent = (props) => {
                 isCheckfileMax: false,
                 isCheckTypeFileNotSupported: false,
             });
+
+            resetField('comment');
+            setDisable(false); 
             setlistAcceptFiles([]);
             setlistErrorFiles([]);
             setlistfileRejections([]);
-            dispatch(commentActions.createComment(params));
         }
     };
 
