@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Box, FormControlLabel, Typography, Grid, Collapse } from '@material-ui/core';
 import { useTranslation } from 'react-i18next';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
@@ -62,6 +62,10 @@ const OtherInformation = ({
         type_menu: 'task',
     };
     const [paramsSearch, setParamsSearch] = useState(paramsSearchDefault);
+    const pageSizeRef = useRef(100);
+    const fundPageRef = useRef(1);
+    const [fundOptions, setFundOptions] = useState([]);
+    const [isLoadingFund, setIsLoadingFund] = useState(false);
     const dataServiceId = watch('service_id');
 
     const dataSearch = useSelector((state) => state.search.dataSearch);
@@ -109,7 +113,7 @@ const OtherInformation = ({
         : [];
 
     const listConvertDataSearchCommitment =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchCommitment
+        !_.isEmpty(dataSearch) && statusSearch.isSearchCommitment
             ? dataSearch.map((item) => ({
                 id: item.id,
                 value: item.id,
@@ -137,25 +141,57 @@ const OtherInformation = ({
         : [];
 
     const listConvertDataSearchFund =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchFund
+        statusSearch.isSearchFund
             ? dataSearch.map((item) => ({
                 id: item.id,
                 value: item.id,
                 label: `[${item.code}] - ${item.name}`,
             }))
-            : listConvertFundCenter;
+            : fundOptions.length > 0
+                ? fundOptions
+                : listConvertFundCenter;
+
+    useEffect(() => {
+        if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
+            const timeoutId = setTimeout(() => {
+                dispatch(searchActions.search({ ...paramsSearch }));
+            }, 500);
+            return () => clearTimeout(timeoutId);
+        }
+    }, [searchKey, paramsSearch]);
+
+    useEffect(() => {
+        const isSearch = statusSearch?.isLoading;
+        if (!isSearch) {
+            setIsSearching(false);
+        }
+    }, [statusSearch]);
 
     useEffect(() => {
         const payload = {
             login: userInfoAruze.login,
-            limit: 100, // todo next page select
-            page: 1,
+            limit: pageSizeRef.current,
+            page: fundPageRef.current,
         };
-        dispatch(getListDepartment(payload));
-        dispatch(getListFundCenter(payload));
-        dispatch(getListCommitment(payload));
+        dispatch(getListDepartment({ ...payload }));
+        dispatch(getListFundCenter({ ...payload }));
+        dispatch(getListCommitment({ ...payload }));
         // dispatch(getListReason(payload));
     }, []);
+
+    // Append/replace local dropdown options when new pages arrive (only when not searching)
+    useEffect(() => {
+        if (statusSearch.isSearchFund) return;
+        if (fundPageRef.current > 1) {
+            setFundOptions((prev) => _.uniqBy([...(prev || []), ...listConvertFundCenter], 'id'));
+        } else {
+            setFundOptions(listConvertFundCenter);
+        }
+        setIsLoadingFund(false);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [listFundCenter]);
+
+    // keep commitment logic unchanged (no local pagination/loading)
 
     useEffect(() => {
         getListFundReasonBudget();
@@ -214,6 +250,7 @@ const OtherInformation = ({
     const dataItem = [];
 
     const onChangeSearch = (params) => {
+      console.log('params', params);
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -269,6 +306,26 @@ const OtherInformation = ({
             dispatch(commonActions.actionRestDataSearch());
             dispatch(themeActions.resetSearchThemeGroupBy());
         }
+    };
+
+    const onScroll = (name, distanceScroll) => {
+        if (distanceScroll > 0) return;
+        // Avoid paginating while in search mode
+        if (statusSearch.isSearchFund || statusSearch.isSearchCommitment) return;
+
+        if (String(name).includes('fund_center_id')) {
+            const nextPage = fundPageRef.current + 1;
+            fundPageRef.current = nextPage;
+            setIsLoadingFund(true);
+            dispatch(
+                getListFundCenter({
+                    login: userInfoAruze.login,
+                    limit: pageSizeRef.current,
+                    page: nextPage,
+                })
+            );
+        }
+        // no pagination for commitment_group_id
     };
 
     const handleClickSUserId = (data) => {
@@ -569,7 +626,9 @@ const OtherInformation = ({
                         watch_budget_lines={watch_budget_lines}
                         isSearching={isSearching}
                         listConvertDataSearchDepartment={listSourcePaid}
-                        onChangeSearch={onChangeSearch}
+                        onChangeSearch={_.debounce(onChangeSearch, 400)}
+                        onScroll={onScroll}
+                        isLoadingFund={isLoadingFund}
                         {...{ control, register, dataItem, getValues, setValue, errors }}
                     />
                     <Divider style={{ marginTop: '16px', marginBottom: '16px' }} />

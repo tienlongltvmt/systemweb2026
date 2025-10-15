@@ -18,6 +18,8 @@ const FieldArrays = (props) => {
         listConvertDataSearchDepartment,
         fieldsName,
         onChangeSearch,
+        onScroll,
+        isLoadingFund,
         isSearching,
     } = props;
     const { t } = useTranslation();
@@ -56,6 +58,8 @@ const FieldArrays = (props) => {
                         listConvertDataSearchCommitment={listConvertDataSearchCommitment}
                         listConvertDataSearchDepartment={listConvertDataSearchDepartment}
                         onChangeSearch={onChangeSearch}
+                        onScroll={onScroll}
+                        isLoadingFund={isLoadingFund}
                         setValue={setValue}
                         getValues={getValues}
                     />

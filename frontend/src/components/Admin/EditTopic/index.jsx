@@ -187,7 +187,7 @@ const EditTopicComponent = (props) => {
       setValue('description',currentData?.description)
       setValue(
         'service_id',
-        currentData?.service_ids?.name ? currentData?.service_ids?.name : '',
+        currentData?.service_ids.length > 0 ? currentData?.service_ids?.map(item => item.name).join(", ") : '',
         { shouldValidate: true }
       );
       setValue('code', currentData?.code, { shouldValidate: true });

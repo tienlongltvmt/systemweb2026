@@ -224,6 +224,7 @@ const Tabs = (props, ref) => {
                     showListUser={showListUser}
                     root_request_id={root_request_id}
                     setTypeDialog={setTypeDialog}
+                    dataSource={dataSource}
                     setDataSource={setDataSource}
                     loadingSubtask={loadingSubtask}
                     loadingAdditionalRequest={loadingAdditionalRequest}

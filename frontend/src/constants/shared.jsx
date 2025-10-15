@@ -928,31 +928,37 @@ export const encodeSpecialChars = (value) => {
   return encodeURIComponent(value);
 };
 
-// Convert minutes number to HH:mm string, zero-padded
-export const formatMinutesToTimeString = (totalMinutes) => {
-    const mins = Number(totalMinutes);
-    if (!Number.isFinite(mins) || mins < 0) return '00:00';
-    const hours = Math.floor(mins / 60);
-    const minutes = mins % 60;
-    const hh = String(hours).padStart(2, '0');
-    const mm = String(minutes).padStart(2, '0');
-    return `${hh}:${mm}`;
-};
-
-// Parse HH:mm string to minutes number
 export const parseTimeToMinutes = (timeString) => {
     if (!timeString || typeof timeString !== 'string') return 0;
-    const [hStr = '0', mStr = '0'] = timeString.split(':');
+
+    const cleaned = timeString.replace('h', ':');
+    const [hStr = '0', mStr = '0'] = cleaned.split(':');
     const hours = parseInt(hStr, 10) || 0;
     const minutes = parseInt(mStr, 10) || 0;
+
     return hours * 60 + minutes;
 };
 
-// Compute time per artifact as HH:mm given total time (HH:mm) and quantity
+export const formatMinutesToTimeString = (totalMinutes) => {
+    const mins = Number(totalMinutes);
+    if (!Number.isFinite(mins) || mins < 0) return '00h00';
+
+    const hours = Math.floor(mins / 60);
+    const minutes = mins % 60;
+
+    const hh = String(hours).padStart(2, '0');
+    const mm = String(minutes).padStart(2, '0');
+
+    return `${hh}h${mm}`;
+};
+
 export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
     const totalMinutes = parseTimeToMinutes(bas_limit_time);
     const qty = Number(number_of_artifacts) || 0;
+
     if (qty <= 0) return formatMinutesToTimeString(0);
+
     const perArtifactMinutes = Math.floor(totalMinutes / qty);
+
     return formatMinutesToTimeString(perArtifactMinutes);
 };
