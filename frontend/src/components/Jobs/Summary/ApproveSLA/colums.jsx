@@ -55,7 +55,7 @@ export const columns =
         },
         {
             id: 3,
-            title: 'Mã hồ sơ/Công việc',
+            title: 'Mã tờ trình/Công việc',
             key: 'request_number',
             minWidth: 193,
             render: (row) => {

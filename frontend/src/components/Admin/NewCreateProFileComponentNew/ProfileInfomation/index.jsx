@@ -460,7 +460,7 @@ const ProfileInfomation = (props) => {
                         <TextFieldDefault
                             isNoLabel={false}
                             title="Hồ sơ liên quan"
-                            placeholder="Nhập mã hồ sơ liên quan"
+                            placeholder="Nhập mã tờ trình liên quan"
                             control={control}
                             name="related_fund_id"
                             disabled={isReadOnly}
