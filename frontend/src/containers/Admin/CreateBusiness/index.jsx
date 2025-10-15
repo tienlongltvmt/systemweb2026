@@ -28,7 +28,6 @@ import {
     convertDateStringLocalToISOUTC,
     convertDateToSubmit,
 } from '@constants/shared';
-import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import * as _ from 'lodash';
 import { convertAttr, formatDateTimeToUTC } from '../../../constants/shared';
@@ -40,7 +39,7 @@ import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
 import { LoadingHelper } from '@helpers/';
 import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
-import { useLocation } from 'react-router-dom';
+import { useHistory, useLocation } from 'react-router';
 
 function CreateBusiness(props) {
     const {
@@ -349,10 +348,10 @@ function CreateBusiness(props) {
         handleRefreshData();
     }, []);
 
-    const closeDialog = () => {
-        setVisibleDialog(false);
-        setTypeDialog('');
-    };
+    // const closeDialog = () => {
+    //     setVisibleDialog(false);
+    //     setTypeDialog('');
+    // };
 
     const handleRefreshData = () => {
         const { resetWork, actionResetContentProfile } = workActionCreators;
@@ -960,11 +959,13 @@ function CreateBusiness(props) {
             } else {
                 setIsLoading(false);
                 if (isCreateFrequence) {
-                    return handleChangeRouterSchedule(dataCreateWork.record_id);
+                    handleChangeRouterSchedule(dataCreateWork.record_id);
                 } else {
-                    return handleChangeRouter(dataCreateWork.request_id);
+                    handleChangeRouter(dataCreateWork.request_id);
                 }
             }
+
+            handleRefreshData();
         }
     }, [statusWork]);
 
