@@ -348,7 +348,7 @@ function CreateSubRequest(props) {
             project_management_id: false,
             limit: 100,
             page: 1});
-        if (assignDepartmentValue && !userValue) {
+        if (assignDepartmentValue && !userValue && categoryId) {
             personnelActionsCreators.getDefaultAssignUser({
                 login: userInfoAruze?.login,
                 request_type: 'task',
