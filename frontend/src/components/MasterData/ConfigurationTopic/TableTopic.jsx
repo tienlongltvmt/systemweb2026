@@ -38,7 +38,7 @@ const TableTopic = props => {
                 render: (row) => {
                     return (
                         <>
-                            {row?.service_ids?.name || ''}
+                            {row?.service_ids?.map(item => item.name).join(", ") || ''}
                         </>
                     );
                 },
