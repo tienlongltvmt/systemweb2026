@@ -47,7 +47,14 @@ class RejectDone extends DialogClassCommon {
 }
 
 const RejectDoneDialogComponent = (props) => {
-    const dialog = new RejectDone('Ý kiến từ chối xác nhận', props.id, props.closeDialog);
+    const dialog = new RejectDone(
+      'Ý kiến từ chối xác nhận',
+       props.id,
+       props.closeDialog,
+       false,
+       '',
+      'Nhập ý kiến từ chối xác nhận'
+    );
     return dialog.render(props);
 };
 

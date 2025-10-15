@@ -159,7 +159,7 @@ const NewCreateProFileContainer = (props) => {
               settingCommonAction.setBreadcrumb([
                   { label: 'EWH', path: '/home-page' },
                   { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
-                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới trình hồ sơ' },
+                  { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới tờ trình' },
               ])
           );
           return () => {
@@ -331,6 +331,7 @@ const NewCreateProFileContainer = (props) => {
     const convertDataDetail = (data) => {
         setServiceId(data?.service_id?.id);
         setTypeId(data?.request_type?.id);
+        setCategoryId(data?.category_id?.id);
         const impact =
             data?.default_impact?.length > 0
                 ? data?.default_impact?.find((i) => i.active)?.code

@@ -52,6 +52,8 @@ const CreateNewsComponent = (props) => {
         resolver: yupResolver(validate),
     });
 
+    console.log('errors', errors)
+
     const location = useLocation();
     const urlParams = new URLSearchParams(location.search);
     const actionType = urlParams.get('actionType');
@@ -376,6 +378,7 @@ const CreateNewsComponent = (props) => {
                 return;
             }
         }
+
         handleActionNews(values);
     };
 
@@ -405,6 +408,10 @@ const CreateNewsComponent = (props) => {
         setIsVideo(!isVideo);
         setValue('video_news', !isVideo);
         setValue('video_link', '');
+        // Clear error when toggling
+        if (!isVideo) {
+            clearErrors('video_link');
+        }
     };
     const onChangeSearch = (params) => {
         setSearching(false);
@@ -444,6 +451,7 @@ const CreateNewsComponent = (props) => {
             error={_.get(errors, 'reason', '')}
             handleOnChange={handleOnChangeReason}
             rows={4}
+            maxLength={500}
         />;
     };
 

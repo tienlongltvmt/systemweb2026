@@ -81,6 +81,7 @@ const TreeBusiness = (props) => {
         loadingAdditionalRequest,
         loadingSubTaskDetail,
         loadingRequestDetail,
+        dataSource,
     } = props;
     const { t } = useTranslation();
     const { id } = useParams();
@@ -292,7 +293,10 @@ const TreeBusiness = (props) => {
                                                                         content={
                                                                             <>
                                                                                 <ItemTreeBusiness
-                                                                                    item={child}
+                                                                                    item={{
+                                                                                        ...child,
+                                                                                        number_of_artifacts: item.number_of_artifacts
+                                                                                    }}
                                                                                     changePageSubTask={
                                                                                         changePageSubTask
                                                                                     }
@@ -318,6 +322,7 @@ const TreeBusiness = (props) => {
                                                                                     checkedType={
                                                                                         checkedType
                                                                                     }
+                                                                                    dataSource={dataSource}
                                                                                 />
                                                                             </>
                                                                         }
@@ -337,9 +342,10 @@ const TreeBusiness = (props) => {
                                                                                             }
                                                                                             content={
                                                                                                 <ItemTreeBusiness
-                                                                                                    item={
-                                                                                                        item
-                                                                                                    }
+                                                                                                    item={{
+                                                                                                        ...item,
+                                                                                                        number_of_artifacts: child.number_of_artifacts
+                                                                                                    }}
                                                                                                     changePageSubTask={
                                                                                                         changePageSubTask
                                                                                                     }
@@ -361,6 +367,7 @@ const TreeBusiness = (props) => {
                                                                                                     handleShowPopupAction={
                                                                                                         handleShowPopupAction
                                                                                                     }
+                                                                                                    dataSource={dataSource}
                                                                                                 />
                                                                                             }
                                                                                         />
@@ -431,6 +438,7 @@ const TreeBusiness = (props) => {
                                                             handleShowPopupAction
                                                         }
                                                         loadingDetail={loadingRequestDetail}
+                                                        dataSource={dataSource}
                                                     />
                                                 }
                                             </>

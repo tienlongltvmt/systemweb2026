@@ -22,7 +22,7 @@
     </record>
 
     <record id="mobile_field_process_result_tab" model="access.info.screen.field.mobile">
-        <field name="name">Kết quả xử lý</field>
+        <field name="name">Quá trình xử lý</field>
         <field name="key">mobile_process_result_tab</field>
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
         <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>

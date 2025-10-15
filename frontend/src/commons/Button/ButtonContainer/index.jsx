@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Button from '@material-ui/core/Button';
 import useStyles from './styles';
 import { Box, CircularProgress, Typography } from '@material-ui/core';
 import { Tooltip } from '@mui/material';
+import debounce from 'lodash/debounce';
 
 const ButtonContainer = (props) => {
     const {
@@ -48,9 +49,10 @@ const ButtonContainer = (props) => {
         }
     };
 
+
     const renderButton = () => {
         return (
-            <Button
+             <Button
                 className={classes.container}
                 onClick={(e) => {
                     if (isMobile && showTooltip) {

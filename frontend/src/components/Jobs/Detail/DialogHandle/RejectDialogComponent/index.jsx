@@ -24,7 +24,10 @@ export class RejectDialog extends DialogClassCommon {
 }
 
 const RejectDialogComponent = (props) => {
-    const dialog = new RejectDialog('Ý kiến trả lại',props.id, props.closeDialog);
+    const dialog = new RejectDialog('Ý kiến trả lại',props.id, props.closeDialog,
+      false,
+      '',
+     'Nhập ý kiến trả lại');
     return dialog.render(props);
 }
 

@@ -1068,8 +1068,9 @@ const Footer = (props) => {
                     id={+id}
                     allowPublicAttachment={dataSource?.allow_public_protected_attachments}
                     setLoadingAction={setLoadingAction}
+                    placeHolderTxtArea='Nhập ý kiến thực hiện'
                 />
-            )}
+           )}
             {typeDialog == 'reject_done' && (
                 <RejectDoneDialogComponent
                     openDialog={visibleDialog}

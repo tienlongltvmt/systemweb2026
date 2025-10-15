@@ -26,15 +26,15 @@ export default function CardContentVertical({
         <div
             className={`content-card-container-vertical ${customClassName}`}
             style={{
-                maxWidth: componentConfig.componentSz.width,
+                // maxWidth: componentConfig.componentSz.width,
                 maxHeight: componentConfig.componentSz.height,
             }}
         >
             <div
                 className={clsx('image-container-vertical', isPosterNews)}
                 style={{
-                    maxWidth: componentConfig.imageSz.width,
-                    maxHeight: componentConfig.imageSz.height,
+                    // maxWidth: componentConfig.imageSz.width,
+                    height: componentConfig.imageSz.height,
                 }}
             >
                 <img
@@ -45,7 +45,7 @@ export default function CardContentVertical({
                         e.target.onerror = null;
                         e.target.src = images.noImage;
                     }}
-                    style={{ height: componentConfig.imageSz.height }}
+                    // style={{ height: componentConfig.imageSz.height }}
                     onClick={handleClickNews}
                 />
             </div>

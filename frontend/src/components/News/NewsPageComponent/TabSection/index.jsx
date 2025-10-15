@@ -21,7 +21,8 @@ export default function TabSection({ tabInfo = [] }) {
 
     const configNormalSz = {
         componentSz: {
-            width: '840px',
+            // width: '840px',
+            width: '100%',
             height: '160px',
         },
         imageSz: {
@@ -100,7 +101,7 @@ export default function TabSection({ tabInfo = [] }) {
         <Box
             sx={{
                 width: '100%',
-                maxWidth: 840,
+                maxWidth: '100%',
                 mx: 'auto',
                 pb: 4,
             }}

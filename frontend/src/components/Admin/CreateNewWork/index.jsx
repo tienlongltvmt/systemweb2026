@@ -168,6 +168,7 @@ const NewWorkComponent = (props) => {
     const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
     const performance_standard = useSelector((state) => state.config.performance_standard);
     const counter_unit = useSelector((state) => state.config.counter_unit);
+    const counter_unit_name = useSelector((state) => state.config.counter_unit_name);
     const sla_normal = useSelector((state) => state.config.sla_normal);
     const statusConfig = useSelector((state) => state.config.status);
     const dataDefaultAssignUser = useSelector((state) => state.personnel?.dataAssignUser);
@@ -731,8 +732,8 @@ const NewWorkComponent = (props) => {
     useEffect(() => {
         setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
         setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
-    }, [sla_normal, performance_standard]);
-
+        setValue('counter_unit_name', counter_unit_name ? counter_unit_name : '');
+    }, [sla_normal, performance_standard, counter_unit_name]);
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
             // nguoi thuc hien
@@ -1055,7 +1056,7 @@ const NewWorkComponent = (props) => {
             onClickSave={handleClickSave}
             showFotter={false}
         >
-            <LoadingHelper onCloseDialog={() => { }} openDialog={statusWork.isLoading} />
+            <LoadingHelper onCloseDialog={() => { }} openDialog={statusWork.isLoading || isLoading} />
 
             {typeDialog === 'viewFlow' && (
                 <ViewFlowProcess
@@ -1263,7 +1264,7 @@ const NewWorkComponent = (props) => {
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
@@ -1278,12 +1279,12 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
                                                         control={control}
-                                                        name="counter_unit"
+                                                        name="counter_unit_name"
                                                         disabled
                                                         titleWrapperStyle={{
                                                             marginBottom: 9
@@ -1294,7 +1295,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
+                                            ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <NumericInputField
                                                         title='Số lượng'
@@ -1306,6 +1307,7 @@ const NewWorkComponent = (props) => {
                                                         name={'number_of_artifacts'}
                                                         isInteger
                                                         decimalPlaces={0}
+                                                        blockZero={true}
                                                         styleInput={{
                                                             marginTop: 10,
                                                             minHeight: 40,
@@ -1320,7 +1322,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
                                                 <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Định mức hiệu suất'}

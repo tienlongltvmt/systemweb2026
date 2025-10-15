@@ -97,6 +97,14 @@ export default function TargetList() {
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
 
     const handleSearch = () => {
+        if(page !== 1){
+            setPage(1);
+        }else{
+            fetchDataList();
+        }
+    };
+
+    const fetchDataList = ()=>{
         const params = {
             login: userInfo.login,
             params: {
@@ -125,7 +133,7 @@ export default function TargetList() {
     const cols = React.useMemo(() => columns(clickDeleteButton, targetList), [targetList]);
 
     useEffect(() => {
-        handleSearch();
+        fetchDataList();
     }, [page, limit]);
 
     const renderMonthCell = (items = []) => {
@@ -170,8 +178,6 @@ export default function TargetList() {
         }
         return null;
     }
-
-    
 
     const handleContinue = (data) => {
         const callback = (id) => {
@@ -249,6 +255,12 @@ export default function TargetList() {
         dispatch(deleteTargetAction({ params, callback }));
     };
 
+    const handleYearBlur = (fieldName, value) => {
+        const numericValue = Number(value);
+        if (!Number.isNaN(numericValue) && numericValue < currentYear) {
+            setFormValue(fieldName, currentYear);
+        }
+    };
     
 
     return (
@@ -329,6 +341,11 @@ export default function TargetList() {
                         value={watch('yearlyGoal')}
                         setValue={(val, fieldName) => setFormValue(fieldName, val)}
                         type='number'
+                        inputProps={{
+                            min: currentYear,
+                        }}
+                        maxLength={4}
+                        handleOnBlur={handleYearBlur}
                         labelMarginBottom={8}
                         error={_.get(errors, 'yearlyGoal', '')}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}

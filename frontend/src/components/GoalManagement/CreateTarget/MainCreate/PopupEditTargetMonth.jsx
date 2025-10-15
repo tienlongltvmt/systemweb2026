@@ -9,6 +9,7 @@ import React from 'react';
 import { getUserInfoAruze } from '@commons/storage';
 import { addTargetForMonthAction, getTargetMonth } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
+import { toastSuccess } from '@commons/utils';
 
 const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit, selectedTargetYearId})=>{
     
@@ -43,6 +44,7 @@ const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit,
             },
         };
         const callback = () => {
+            toastSuccess('Sửa mục tiêu tháng thành công!');
             setOpenPopupEdit();
             const params = {
                 login: userInfo.login,

@@ -798,7 +798,7 @@ const CreateProject = () => {
                                             />
                                         }
                                         name="check_cms"
-                                        label="Trình hồ sơ"
+                                        label="Tờ trình"
                                         style={{ color: '#343434' }}
                                     />
                                 </FormGroup>

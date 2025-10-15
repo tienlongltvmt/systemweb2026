@@ -77,7 +77,7 @@ const FilterJobLookup = props => {
         nature: '',
         status: '',
         state: !isRedirectSummary
-            ? stateOptions?.filter(val => !stateConfig.excludedIds.includes(val.id))
+            ? []
             : []
     });
 
@@ -494,7 +494,7 @@ const FilterJobLookup = props => {
                                 dataOption={dataOptionsState}
                                 listSelected={filters.state}
                                 setListSelected={(value, item) => handleSetState(value, item)}
-                                placeholder={'Chọn trạng thái'}
+                                placeholder={'Tất cả'}
                                 handleChangeSearch={() => {}}
                             />
                         </Grid>

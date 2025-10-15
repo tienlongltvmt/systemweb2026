@@ -231,7 +231,7 @@
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
     <record id="systemz_menu_request_new_cms" model="access.menu">
-        <field name="name">Tạo trình hồ sơ</field>
+        <field name="name">Tạo tờ trình</field>
         <field name="url">REQUEST_NEW_CMS</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>

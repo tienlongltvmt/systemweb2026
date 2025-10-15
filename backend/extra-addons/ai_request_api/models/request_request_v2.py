@@ -377,10 +377,10 @@ class RequestRequestV2(models.Model):
         subtask_detail = self.with_context(current_request_id=self.id)._get_request_subtask_detail(rec,org_level)
         return subtask_detail
 
-    def get_request_subtasks(self,org_level=4):
+    def get_request_subtasks(self,org_level=4, view_type="web"):
         rec = self
         rec.check_detail_request_security()
-        childern = self.with_context(current_request_id=self.id)._get_request_subtasks(rec,org_level)
+        childern = self.with_context(current_request_id=self.id)._get_request_subtasks(rec,org_level, view_type)
         res = {
             'children': childern
         }

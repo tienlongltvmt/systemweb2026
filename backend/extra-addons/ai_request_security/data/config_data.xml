@@ -51,14 +51,14 @@
     </record>
 
     <record id="button_action_execute_done" model="model.button">
-        <field name="name">Thực hiện</field>
+        <field name="name">Đồng ý</field>
         <field name="key">action_execute_done</field>
         <field name="sequence">51</field>
         <field name="model">request.request</field>
     </record>
 
     <record id="button_action_wait_done" model="model.button">
-        <field name="name">Thực hiện</field>
+        <field name="name">Đồng ý</field>
         <field name="key">action_wait_done</field>
         <field name="sequence">60</field>
         <field name="model">request.request</field>
@@ -72,16 +72,30 @@
     </record>
 
     <record id="button_action_refuse_done" model="model.button">
-        <field name="name">Từ chối hoan thanh</field>
+        <field name="name">Từ chối hoàn thành</field>
         <field name="key">action_refuse_done</field>
         <field name="sequence">75</field>
         <field name="model">request.request</field>
     </record>
 
     <record id="button_action_reject" model="model.button">
-        <field name="name">Trả lại</field>
+        <field name="name">Không đồng ý</field>
         <field name="key">action_reject</field>
         <field name="sequence">80</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_rating_department" model="model.button">
+        <field name="name">Đánh giá phòng ban</field>
+        <field name="key">rating_department</field>
+        <field name="sequence">130</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <record id="button_rate_user" model="model.button">
+        <field name="name">Đánh giá cá nhân</field>
+        <field name="key">rate_user</field>
+        <field name="sequence">140</field>
         <field name="model">request.request</field>
     </record>
 

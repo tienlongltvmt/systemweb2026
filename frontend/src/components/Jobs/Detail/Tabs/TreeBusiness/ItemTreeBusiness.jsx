@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box, CircularProgress, Grid, Tooltip, Typography, Zoom } from '@material-ui/core';
 import { icons, images } from '@assets';
-import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
+import { convertDateStringToLocal, getAvatarUrl, getPerArtifactTime } from '@constants/shared';
 import { Divider } from '@mui/material';
 import useStyles from './styles';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import StateComponent from '../../StateComponent';
 
 const ItemTreeBusiness = (props) => {
-    const { checkedType, handleSelectedFileExport } = props;
+    const { checkedType, handleSelectedFileExport, dataSource } = props;
     const classes = useStyles();
 
     const isActive = props?.item?.request_active === true ? true : false;
@@ -88,6 +88,7 @@ const ItemTreeBusiness = (props) => {
                                                 addtional={true}
                                                 item={data}
                                                 isActive={isHightLightText}
+                                                dataSource={dataSource}
                                             />
                                         </Box>
                                     );
@@ -115,8 +116,10 @@ const Item = (props) => {
         isActive,
         handleShowPopupAction,
         loadingDetail,
+        dataSource,
     } = props;
     const { id, name, attachments, reason = '', state = {}, user_id = {} } = item;
+
     const classes = useStyles();
     const isLoadMore = ids.includes(id);
     const dataViewStage = state?.light_mode;
@@ -186,6 +189,8 @@ const Item = (props) => {
             __html: string,
         };
     };
+
+    // moved to shared helpers
 
     return (
         <Box>
@@ -355,20 +360,22 @@ const Item = (props) => {
                                     }}>{state?.name}</p>
                                 </div>
                             </Typography>
-                            <Tooltip
-                                title={'Định mức thời hạn'}
-                                arrow
-                                placement='top-start'
-                                TransitionComponent={Zoom}
-                            >
-                                <Box className={classes?.styleSLA} style={{ width: 48 }}>
-                                    <img className={classes?.iconClock} src={icons?.iconClock} />
-                                    <Typography className={classes?.txtClockSLA}>
-                                        {item?.bas_limit_time}
-                                        {/* {item?.sla_normal} */}
-                                    </Typography>
-                                </Box>
-                            </Tooltip>
+                            {/* SUAP-1069 Tại tab Quá trình xử lý, ẩn trường Định mức thời hạn với những công việc KHÔNG có quy tắc giao việc */}
+                            {dataSource?.counter_unit?.id !== 0 && 
+                                <Tooltip
+                                    title={'Định mức thời hạn'}
+                                    arrow
+                                    placement='top-start'
+                                    TransitionComponent={Zoom}
+                                >
+                                    <Box className={classes?.styleSLA} style={{ width: 48 }}>
+                                        <img className={classes?.iconClock} src={icons?.iconClock} />
+                                        <Typography className={classes?.txtClockSLA}>
+                                            {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}
+                                        </Typography>
+                                    </Box>
+                                </Tooltip>
+                            }
                         </Box>
                     </Box>
                 </Grid>

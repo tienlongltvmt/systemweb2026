@@ -155,7 +155,7 @@ function WorkRateHelper(props) {
         ...star,
         personal_attitude: value || 0,
       });
-      setValue('comment_attitude', '');
+      // setValue('comment_attitude', '');
     }
     // if (name === 'progress_rate') {
     //     clearErrors('progress_rate');
@@ -422,14 +422,14 @@ function WorkRateHelper(props) {
         handleSubmit={handleSubmit}
         onClickSave={handleSubmitRate}
         actionBottom
-        titleReRating={openDialog == 'department_reviews' && isRating ? 'Lưu & đánh giá phòng ban khác' : 'Mời đánh giá'}
+        titleReRating={openDialog == 'department_reviews' && isRating ? 'Lưu & đánh giá phòng ban khác' : 'Đóng'}
         bottomLeftTitle='Mời đánh giá'
         onClickLeft={() => clickInvite()}
         bottomRightTitle='Đánh giá'
         rating={isRating}
         hidebutton={true}
         isPopUpRating={true}
-        handleRating={openDialog == 'department_reviews' && isRating ? handleRating : handleInviteRating}
+        handleRating={openDialog == 'department_reviews' && isRating ? handleRating : null}
         // styleReRating={{ width: '250px', color: '#E1AE34', background: '#fff', border: '1px solid #E1AE34' }}
         // styleButtonLeft={{ color: '#4C8BFF', background: '#fff', border: '1px solid #4C8BFF' }}
         maxWidth={586}
@@ -597,7 +597,6 @@ function WorkRateHelper(props) {
                   handleOnChange={handleOnChange}
                   isNoLabel
                   maxLength={500}
-                  require
                 />
                 <Box className={classes.boxMargin} style={{
                   marginTop: 8

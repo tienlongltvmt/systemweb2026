@@ -19,6 +19,17 @@ const validate = Yup.object().shape({
         .typeError('Vui lòng chọn avatar')
         .required('Vui lòng chọn avatar')
     }),
+    video_link: Yup.string()
+        .when('video_news', {
+            is: true,
+            then: Yup.string()
+                .required('Vui lòng nhập link video')
+                .matches(
+                    /^(https?:\/\/[^\s]+)$/i,
+                    'Vui lòng nhập đúng định dạng link'
+                ),
+            otherwise: Yup.string()
+        }),
 }); 
 
 export default validate;

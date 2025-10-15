@@ -76,13 +76,19 @@ class HrEmployee(models.Model):
         if data:
             book = xlrd.open_workbook(file_contents=data)
             sheet = book.sheets()[0]
+            index = 1
             for row in range(sheet.nrows):
+                if index == 1:
+                    index += 1
+                    continue
                 department_code = sheet.cell_value(row, 0)
                 employee_code = sheet.cell_value(row, 1)
                 manager_email = sheet.cell_value(row, 2)
                 employee_name = sheet.cell_value(row, 3)
                 position_code = sheet.cell_value(row, 4) # Mã vị trí
                 work_email = sheet.cell_value(row, 5)
+                date_join_company = sheet.cell_value(row, 6)
+                birthday = sheet.cell_value(row, 7)
                 employee_val = {
                     "MainPernr": employee_code,
                     "Pernr": employee_code,
@@ -105,7 +111,92 @@ class HrEmployee(models.Model):
                     # "socialInsuranceNo": "",
                     # "addressOffice": ""
                 }
+                if date_join_company:
+                    employee_val['JoinDate'] = date_join_company
+                if birthday:
+                    employee_val['Birthday'] = birthday
                 self.action_update_from_sap(employee_val)
             return {
                 'RESULT': 'SUCCESS'
+            }
+
+    def import_hr_department_from_file(self, data=None):
+        if data:
+            record_ids = []
+            book = xlrd.open_workbook(file_contents=data)
+            sheet = book.sheets()[0]
+            index = 1
+            for row in range(sheet.nrows):
+                if index == 1:
+                    index += 1
+                    continue
+                department_name = sheet.cell_value(row, 0)
+                department_code = sheet.cell_value(row, 1)
+                parent_code = sheet.cell_value(row, 2) or ''
+                org_level = sheet.cell_value(row, 3) or 1
+                manager_code = sheet.cell_value(row, 4) or ''
+                manager_id = False
+                parent_id = False
+                if parent_code:
+                    parent_record = self.env['hr.department'].search([('code', '=', str(parent_code))], limit=1)
+                    if parent_record:
+                        parent_id = parent_record.id
+                if manager_code:
+                    manager = self.env['hr.employee'].search([('barcode', '=', str(manager_code))], limit=1)
+                    if manager:
+                        manager_id = manager.id
+                department_val = {
+                    "name": department_name,
+                    "code": department_code,
+                    "org_level": int(org_level),
+                    "manager_id": manager_id,
+                    "parent_id": parent_id,
+                    "active": True,
+                }
+                department = self.env['hr.department'].search([('code', '=', department_code)], limit=1)
+                if department:
+                    department.write(department_val)
+                else:
+                    department = self.env['hr.department'].create(department_val)
+                record_ids.append(department.id)
+                index += 1
+            return {
+                'RESULT': 'SUCCESS',
+                'DATA': record_ids
+            }
+
+    def import_hr_job_from_file(self, data=None):
+        if data:
+            book = xlrd.open_workbook(file_contents=data)
+            sheet = book.sheets()[0]
+            record_ids = []
+            index = 1
+            for row in range(sheet.nrows):
+                if index == 1:
+                    index += 1
+                    continue
+                job_name = sheet.cell_value(row, 0)
+                job_code = sheet.cell_value(row, 1)
+                department_code = sheet.cell_value(row, 2)
+                department_id = False
+                if department_code:
+                    department = self.env['hr.department'].search([('code', '=', department_code)], limit=1)
+                    if department:
+                        department_id = department.id
+                job_val = {
+                    "name": job_name,
+                    "code": job_code,
+                    "department_id": department_id,
+                    "active": True,
+                }
+                job = self.env['hr.job'].search([('code', '=', job_code)], limit=1)
+                if job:
+                    job.write(job_val)
+                else:
+                    job = self.env['hr.job'].create(job_val)
+                record_ids.append(job.id)
+                index += 1
+            return {
+                'RESULT': 'SUCCESS',
+                'DATA': record_ids
             }

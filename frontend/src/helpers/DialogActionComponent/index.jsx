@@ -69,7 +69,8 @@ const DiaLogActionComponent = (props, ref) => {
     handleChangeProtectedAttachment,
     isNotScroll,
     unsetOverflow,
-    overFlowVisible
+    overFlowVisible,
+    WidthTitleBtnLeft
   } = props;
   const userInfoAruze = getUserInfoAruze();
   const classes = useStyles();
@@ -359,7 +360,7 @@ const DiaLogActionComponent = (props, ref) => {
             btnLeft &&
               <Button size='small'
                       variant='outline'
-                      width={120}
+                      width={WidthTitleBtnLeft ? WidthTitleBtnLeft : 120}
                       height={44}
                       onClick={onVisible}
               >

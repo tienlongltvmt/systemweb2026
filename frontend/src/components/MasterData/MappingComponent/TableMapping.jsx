@@ -8,6 +8,7 @@ import { useHistory } from 'react-router';
 import { Typography } from '@material-ui/core';
 import ActiveBoxComponent from '@commons/ActiveBoxComponent';
 import { Box } from '@material-ui/core';
+import TruncatedTooltipText from '@components/Jobs/JobLookup/TruncatedTooltipText';
 
 const TableMapping = props => {
     const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, filterWork, isLoading, onHandleDelete} = props;
@@ -60,8 +61,14 @@ const TableMapping = props => {
                 key: 'work_type',
                 minWidth: 184,
                 render: (row) => {
+                    const fullText = row?.request_type?.name || '';
                     return (
-                        <>{row?.request_type?.name || ''}</>
+                    <TruncatedTooltipText
+                        fullText={fullText}
+                        maxLine={3}
+                    >
+                        {fullText}
+                    </TruncatedTooltipText>
                     );
                 },
             },
@@ -154,39 +161,29 @@ const TableMapping = props => {
                 key: 'attributes',
                 minWidth: 250,
                 render: (row) => {
+                    if (!Array.isArray(row?.attributes) || row.attributes.length === 0) return null;
+
+                    const grouped = row.attributes.reduce((acc, item) => {
+                        if (!acc[item.attr_code]) {
+                            acc[item.attr_code] = {
+                                attr_name: item.attr_name,
+                                values: [],
+                            };
+                        }
+                        acc[item.attr_code].values.push(item.attr_value_name);
+                        return acc;
+                    }, {});
+
+                    const attrNames = Object.values(grouped).map((g) => g.attr_name);
+                    const htmlText = attrNames.join('<br/>');
+                    const fullText = attrNames.join(' | ');
                     return (
-                        <>
-                            {Array.isArray(row?.attributes) &&
-                                row?.attributes?.length > 0 &&
-                                row?.attributes.map((attribute) => {
-                                return (
-                                    <div
-                                    style={{
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        width: '100%',
-                                    }}
-                                    >
-                                    <p
-                                        style={{
-                                        fontSize: 14,
-                                        fontFamily: 'Noto Sans,sans-serif',
-                                        lineHeight: '20px',
-                                        margin: 0,
-                                        display: 'inline-flex',
-                                        maxWidth: '250px',
-                                        whiteSpace: 'nowrap',
-                                        marginBottom: 12,
-                                        }}
-                                    >
-                                        <Typography style={{ whiteSpace: 'nowrap' }}>
-                                        {attribute?.attr_name ? `${attribute?.attr_name}` : ''}
-                                        </Typography>
-                                    </p>
-                                    </div>
-                                );
-                            })}
-                        </>
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            <span dangerouslySetInnerHTML={{ __html: htmlText }} />
+                        </TruncatedTooltipText>
                     );
                 },
             },
@@ -196,41 +193,19 @@ const TableMapping = props => {
                 key: 'attributes_value',
                 minWidth: 250,
                 render: (row) => {
+                    const attrValueName = Array.isArray(row?.attributes)
+                        ? row.attributes.map((a) => a.attr_value_name).filter(Boolean)
+                        : [];
+
+                    const htmlText = attrValueName.join('<br/>');
+                    const fullText = attrValueName.join(' | ');
                     return (
-                        <>
-                            {Array.isArray(row?.attributes) &&
-                                row?.attributes?.length > 0 &&
-                                row?.attributes.map((attribute) => {
-                                    return (
-                                        <div
-                                            style={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                width: '100%',
-                                            }}
-                                        >
-                                            <p
-                                                style={{
-                                                    fontSize: 14,
-                                                    fontFamily: 'Noto Sans,sans-serif',
-                                                    lineHeight: '20px',
-                                                    margin: 0,
-                                                    display: 'inline-flex',
-                                                    maxWidth: '250px',
-                                                    whiteSpace: 'nowrap',
-                                                    marginBottom: 12,
-                                                }}
-                                            >
-                                                <Typography style={{ whiteSpace: 'nowrap' }}>
-                                                    {attribute?.attr_value_name
-                                                        ? attribute?.attr_value_name
-                                                        : ''}
-                                                </Typography>
-                                            </p>
-                                        </div>
-                                    );
-                                })}
-                        </>
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            <span dangerouslySetInnerHTML={{ __html: htmlText }} />
+                        </TruncatedTooltipText>
                     );
                 },
             },

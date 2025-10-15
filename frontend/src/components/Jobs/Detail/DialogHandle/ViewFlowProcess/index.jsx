@@ -230,6 +230,7 @@ const ViewFlowProcess = (props) => {
             showUpload={false}
             btnRight={false}
             titleButtonLeft='Hủy'
+            WidthTitleBtnLeft={180}
         >
             <Box className={classes.root}>
               {

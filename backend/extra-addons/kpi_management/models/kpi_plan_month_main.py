@@ -629,11 +629,11 @@ class KpiPlanMonthMain(models.Model):
                 year == current_year and int(month) < current_month):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
 
-    # Tạo trình hồ sơ
+    # Tạo tờ trình
     def create_request(self):
         if self.state != 'draft':
             raise ValidationError(
-                'Chỉ có thể trình hồ sơ ở trạng thái đang soạn thảo!')
+                'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
             raise ValidationError('Kế hoạch đã được trình!')
         # tất cả các mục tiêu của tháng phải gán ít nhất 1 công việc
@@ -655,7 +655,7 @@ class KpiPlanMonthMain(models.Model):
         create_request_rule = create_request_rule_env.search(
             create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
-            raise ValidationError('Chưa cấu hình quy tắc tạo trình hồ sơ!')
+            raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
         name_request = create_request_rule.get_name_request(year, month,
                                                             self.version)

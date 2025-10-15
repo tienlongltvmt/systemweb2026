@@ -1595,3 +1595,33 @@ export const getDeadlineStatus = (deadlineDate, showRemaining = true) => {
 
     return '';
 };
+
+
+// Trường hợp ngoại lệ khi không dùng prefix
+const SPECIAL_MENU_MAP = {
+    '/request/config-workflow': ['/request/create-workflow'],
+    '/request/lookup': ['/request/detail/'],
+    '/request/config-attribute': ['/request/create-attribute'],
+};
+
+// Active menu
+export const matchMenuRoute = (currentPath, basePath) => {
+    const normalize = (p) => p.replace(/\/+$/, '');
+    currentPath = normalize(currentPath);
+    basePath = normalize(basePath);
+    if (currentPath === basePath) return true;
+
+    const baseName = basePath.split('/').pop();
+    const createPattern = basePath.replace(baseName, `create-${baseName}`);
+
+    // Check ngoại lệ
+    const exceptions = SPECIAL_MENU_MAP[basePath];
+    if (exceptions?.some((ex) => currentPath.startsWith(ex))) {
+        return true;
+    }
+
+    return (
+        currentPath.startsWith(`${basePath}/`) ||
+        currentPath.startsWith(createPattern)
+    );
+};

@@ -75,7 +75,14 @@ export default function PlanList() {
     };
 
     const handleSearch = ()=> {
-        setPage(1);
+        if(page !== 1){
+            setPage(1);
+        }else{
+            fetchDataList();
+        }
+    };
+
+    const fetchDataList = () => {
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
         const req = {
             login: userInfo.login,
@@ -89,12 +96,12 @@ export default function PlanList() {
                         ? [String(searchParams.status.code)]
                         : null,
                 },
-                page: 1,
+                page,
                 limit,
             },
         };
         dispatch(getPlanListAction(req));
-    }
+    };
 
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
@@ -125,7 +132,7 @@ export default function PlanList() {
     const handImportExcel = () => {};
 
     useEffect(() => {
-        handleSearch();
+        fetchDataList();
     }, [page, limit]);
 
     useEffect(() => {

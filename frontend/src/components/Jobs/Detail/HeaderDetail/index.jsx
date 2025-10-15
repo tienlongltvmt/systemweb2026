@@ -28,7 +28,7 @@ const HeaderDetail = (props) => {
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
-    cms: 'Mã hồ sơ',
+    cms: 'Mã tờ trình',
     service_desk: 'Mã dịch vụ',
   };
 
@@ -177,9 +177,9 @@ const HeaderDetail = (props) => {
                         setTypeDialog('download_report');
                         setVisibleDialog(true);
                     }}
-                    icon={icons.printerMinimalistic}
+                    icon={icons.ExportExcelV2}
                     >
-                    In tờ trình
+                    Tải tờ trình
                     </Button>
                 )
                 }

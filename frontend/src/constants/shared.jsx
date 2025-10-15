@@ -927,3 +927,38 @@ export const encodeSpecialChars = (value) => {
   if (typeof value !== 'string') return value;
   return encodeURIComponent(value);
 };
+
+export const parseTimeToMinutes = (timeString) => {
+    if (!timeString || typeof timeString !== 'string') return 0;
+
+    const cleaned = timeString.replace('h', ':');
+    const [hStr = '0', mStr = '0'] = cleaned.split(':');
+    const hours = parseInt(hStr, 10) || 0;
+    const minutes = parseInt(mStr, 10) || 0;
+
+    return hours * 60 + minutes;
+};
+
+export const formatMinutesToTimeString = (totalMinutes) => {
+    const mins = Number(totalMinutes);
+    if (!Number.isFinite(mins) || mins < 0) return '00h00';
+
+    const hours = Math.floor(mins / 60);
+    const minutes = mins % 60;
+
+    const hh = String(hours).padStart(2, '0');
+    const mm = String(minutes).padStart(2, '0');
+
+    return `${hh}h${mm}`;
+};
+
+export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
+    const totalMinutes = parseTimeToMinutes(bas_limit_time);
+    const qty = Number(number_of_artifacts) || 0;
+
+    if (qty <= 0) return formatMinutesToTimeString(0);
+
+    const perArtifactMinutes = Math.floor(totalMinutes / qty);
+
+    return formatMinutesToTimeString(perArtifactMinutes);
+};
