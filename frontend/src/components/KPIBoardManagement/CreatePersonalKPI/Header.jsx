@@ -18,7 +18,7 @@ export default function Header(props) {
     const { title } = props;
 
     return (
-        <Box className='header-area'>
+        <Box className='header-area' mb={3}>
             <Typography
                 component={'h1'}
                 style={{
@@ -35,11 +35,11 @@ export default function Header(props) {
             <Box className='header-info'>
                 <Box flex={1}>
                     <DatePickerHelper
-                        disabled
                         title='Kỳ lập bảng giao'
                         control={control}
                         name='planning'
                         error=''
+                        placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
                         defaultValue={''}

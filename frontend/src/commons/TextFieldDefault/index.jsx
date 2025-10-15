@@ -13,6 +13,7 @@ const usePlaceholderStyles = makeStyles(() => ({
         color: '#7C8694 !important',
       ...(props?.stylePlaceholder || {}),
     },
+    textAlign: props?.center ? 'center' : 'inherit',
   }),
 }));
 
@@ -43,7 +44,7 @@ const TextFieldDefault = (props) => {
         stylePlaceholder
     } = props;
     const classes = useStyles();
-    const placeholderClasses = usePlaceholderStyles({ stylePlaceholder });
+    const placeholderClasses = usePlaceholderStyles({ stylePlaceholder, center: props?.center });
     const {
         field: { ref, ...inputProps },
         fieldState: { invalid, isTouched, isDirty },
