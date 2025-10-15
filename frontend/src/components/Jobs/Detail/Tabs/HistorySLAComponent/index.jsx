@@ -171,27 +171,27 @@ const HistorySLAComponent = (props) => {
                                         <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Deadline cũ: </p>
                                             <p className={classes.historyDeadlineItemValue}>
-                                                {convertDateToFormat(item?.old_deadline_date, 'DD/MM/YYYY')}
+                                                {convertDateToFormat(item?.old_deadline_date, 'DD/MM/YYYY hh:mm')}
                                             </p>
                                         </div>
                                         <img />
-                                        <div className={classes.historyDeadlineItem}>
+                                        {/* <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Định mức thời hạn cũ: </p>
                                             <p className={classes.historyDeadlineItemValue}>{item?.request_sla}</p>
-                                        </div>
+                                        </div> */}
                                     </div>
                                     <img />
                                     <div className={classes.historyDeadlineContainer}>
                                         <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Deadline mới: </p>
                                             <p className={classes.historyDeadlineItemValue}>
-                                                {convertDateToFormat(item?.deadline_date, 'DD/MM/YYYY')}
+                                                {convertDateToFormat(item?.deadline_date, 'DD/MM/YYYY hh:mm')}
                                             </p>
                                         </div>
-                                        <div className={classes.historyDeadlineItem}>
+                                        {/* <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Định mức thời hạn mới: </p>
                                             <p className={classes.historyDeadlineItemValue}>{item?.recommend_sla}</p>
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                                 {
