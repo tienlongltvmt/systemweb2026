@@ -97,6 +97,14 @@ export default function TargetList() {
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
 
     const handleSearch = () => {
+        if(page !== 1){
+            setPage(1);
+        }else{
+            fetchDataList();
+        }
+    };
+
+    const fetchDataList = ()=>{
         const params = {
             login: userInfo.login,
             params: {
@@ -125,7 +133,7 @@ export default function TargetList() {
     const cols = React.useMemo(() => columns(clickDeleteButton, targetList), [targetList]);
 
     useEffect(() => {
-        handleSearch();
+        fetchDataList();
     }, [page, limit]);
 
     const renderMonthCell = (items = []) => {
@@ -170,8 +178,6 @@ export default function TargetList() {
         }
         return null;
     }
-
-    
 
     const handleContinue = (data) => {
         const callback = (id) => {
