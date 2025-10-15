@@ -49,25 +49,24 @@ const ButtonContainer = (props) => {
         }
     };
 
-    const handleClickDebounced = useCallback(() =>
-    debounce((e) => {
-        if (isMobile && showTooltip) {
-            handleTooltipOpen();
-            setTimeout(() => {
-                onClick && onClick(e);
-            }, 300);
-        } else {
-            onClick && onClick(e);
-        }
-    }, 500), []
-);
- 
 
     const renderButton = () => {
         return (
-            <Button
+             <Button
                 className={classes.container}
-                onClick={handleClickDebounced}
+                onClick={(e) => {
+                    if (isMobile && showTooltip) {
+                        // Nếu là mobile và showTooltip = true, hiển thị tooltip trước khi thực hiện onClick
+                        handleTooltipOpen();
+                        // Delay onClick để người dùng kịp đọc tooltip
+                        setTimeout(() => {
+                            onClick && onClick(e);
+                        }, 300);
+                    } else {
+                        // Trên desktop thì hoạt động bình thường
+                        onClick && onClick(e);
+                    }
+                }}
                 style={style}
                 variant='contained'
                 disableElevation
