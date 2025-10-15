@@ -1701,13 +1701,14 @@ const NewCreateProFileContainer = (props) => {
         }
     }, [convertDepartmentList]);
 
-    const handleCloneWork = (event) => {
+    const handleCloneWork = async (event) => {
         const request_id = +event?.id;
         const { cloneWork } = workActionCreators;
         history.push({ pathname: PATH_ROUTE.newCreateProfile, state: { id } });
         setIdClone(request_id);
         cloneWork({ request_id });
         setIsLoadingBindingClone(true);
+        return true;
     };
 
     const paramsForm = (data) => {

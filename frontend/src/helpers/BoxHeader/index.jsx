@@ -67,6 +67,13 @@ function BoxHeader(props) {
         setAnchorEl(null);
     };
 
+    const handleClickClone = async (item) => {
+        const result = await onCLickLink(item);
+        if (result) {
+            handleClosePopover();
+        }
+    };
+
     const location = useLocation();
     const getType = (type) => {
         switch (type) {
@@ -289,7 +296,7 @@ function BoxHeader(props) {
                                                             role={undefined}
                                                             dense
                                                             button
-                                                            onClick={() => onCLickLink(item)}
+                                                            onClick={() => handleClickClone(item)}
                                                             className={classes.item}
                                                             style={{
                                                                 padding: '12px 0',
