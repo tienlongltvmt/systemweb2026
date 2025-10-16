@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box } from '@material-ui/core';
 import { getUserInfoAruze } from '@commons/storage';
-import { statusTarget } from '@constants/options';
+import { statusTargetKPI } from '@constants/options';
 import { getUnitListAction } from '@services/actions/kpiList';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -150,7 +150,7 @@ export default function FilterKpi(props) {
                     label='Trạng thái'
                     placeholder='Tất cả'
                     value={searchParams.status}
-                    dataOption={statusTarget}
+                    dataOption={statusTargetKPI}
                     labelMarginBottom={12}
                     handleChange={onChangeStatus}
                 />
