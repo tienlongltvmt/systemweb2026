@@ -7,7 +7,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 import { useDispatch, useSelector } from 'react-redux';
-import { createRecordForKpiLead } from '@services/actions/teamleaderKpiAction';
+import { createRecordForKpiLead } from '@services/actions/teamLeaderKpiAction';
 import { getUserInfoAruze } from '@commons/storage';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from "react-router";
