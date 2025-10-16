@@ -4,6 +4,8 @@ import { useLocation } from "react-router-dom";
 import { getUserInfoAruze } from "@commons/storage";
 import { useDispatch, useSelector } from "react-redux";
 import { useHistory } from "react-router";
+import * as settingCommonAction from "@services/actions/settingCommon";
+
 
 import { PATH_ROUTE } from "@constants/pathRoute";
 import MainLayout from '@commons/MainLayout';
@@ -31,24 +33,27 @@ export default function CreatePersonalKPI() {
     const month = query.get("month");
     const type = query.get("type");
     const id = query.get("id");
-    const version = query.get("version");
-    const oldVersion = query.get("oldVersion");
     const state = query.get("state");
     const hook = query.get("hook");
     const [dataList, setDataList] = useState([]);
-    const [dataParent, setDataParent] = useState({
-            year,
-            month,
-            type,
-            id,
-            version,
-            oldVersion,
-            state,
-            hook
-        });
+    const [dataParent, setDataParent] = useState({});
 
     const isDetail = hook === "detail";
     console.log(isDetail, 'isDetail');
+    let title = ''
+    switch (hook) {
+        case 'add':
+            title = 'Thêm mới bảng giao KPI';
+            break;
+        case 'edit':
+            title = 'Chỉnh sửa bảng giao KPI';
+            break;
+        case 'detail':
+            title = 'Chi tiết bảng giao KPI';
+            break;
+        default:
+            break;
+    }
     
 
 
@@ -79,6 +84,7 @@ export default function CreatePersonalKPI() {
         };
         const callback = (data) => {
             setDataList(data.items);
+            setDataParent(data)
         }
         dispatch(getDetailKpiAction(req, callback));
 
@@ -149,10 +155,28 @@ export default function CreatePersonalKPI() {
             history.push(`${PATH_ROUTE.kpiBoardManagement}`);
         }));
     }
+    const onEdit = () => {
+        history.push(
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${type}&id=${id}&hook=edit&state=${state}`
+        );
+    }
+    // Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: "EWH", path: "/home-page" },
+                { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
+                { label: `${title}`, path:  ""},
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
-                <Header title='Thêm mới bảng giao KPI' />
+                <Header month={month} year={year} version={dataParent?.version} dataParent={dataParent} title={title} />
 
                 <Typography
                     style={{
@@ -168,7 +192,7 @@ export default function CreatePersonalKPI() {
                 <Box className='wrap-rounded'>
                     <DeclareDeliveryTable dataParent={dataParent} dataList={dataList} id={id} isDetail={isDetail} ref={tableRef} />
 
-                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} onSave={handleSave}/>
+                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} state={state} onSave={handleSave} onEdit={onEdit}/>
                 </Box>
             </Box>
         </MainLayout>

@@ -13,7 +13,7 @@ import { useHistory } from "react-router";
 import { PATH_ROUTE } from "@constants/pathRoute";
 
 export default function Footer(props) {
-    const { onSaveDraff, onSave, isDetail, onEdit } = props;
+    const { onSaveDraff, onSave, isDetail, onEdit, state } = props;
     const {
         formState: {},
         control,
@@ -117,7 +117,7 @@ export default function Footer(props) {
                         onClick={() => onSave && onSave()}
                     />
                 )}
-                {/* {isDetail && (
+                {(isDetail && state !='confirmed') && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{
@@ -129,7 +129,7 @@ export default function Footer(props) {
                         title='Chỉnh sửa'
                         onClick={() => onEdit && onEdit()}
                     />
-                )} */}
+                )}
                 
             </Box>
         </Box>

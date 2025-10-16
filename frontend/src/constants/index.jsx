@@ -125,6 +125,15 @@ import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI'
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 export const ADMIN_ROUTES = [
     {
+        id: 1009,
+        pathRoute: PATH_ROUTE.kpiBoardTeamLead,
+        name: 'Bảng giao KPI Team Lead',
+        exact: true,
+        module: 'admin',
+        component: KpiList,
+    },
+
+    {
         id: 1015,
         pathRoute: PATH_ROUTE.createPersonalKPI,
         name: 'Thêm mới bảng giao KPI cá nhân',
@@ -205,6 +214,7 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: KpiList,
     },
+
     {
         id: 1003,
         pathRoute: `${PATH_ROUTE.createPlanConfig}/:id`,
