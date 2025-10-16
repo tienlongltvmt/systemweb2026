@@ -160,6 +160,10 @@ function CreateSubRequest(props) {
             bas_from_date:params?.bas_from_date ? formatDateTimeToUTC(params?.bas_from_date) : undefined
         };
 
+        if (params.default_impact?.value === '3') {
+            paramCreate.request_password = params?.password_document;
+        }
+
         if(params.number_of_artifacts) {
             paramCreate.number_of_artifacts = params.number_of_artifacts;
         }
