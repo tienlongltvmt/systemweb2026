@@ -122,6 +122,7 @@ import CreateJobEvaluation from '@components/Admin/JobEvaluationManagement/AddNe
 import KPIEvaluation from '@components/Admin/KPIEvaluationManagement/KPIEvaluation';
 import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNewReview';
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
+import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 export const ADMIN_ROUTES = [
     {
         id: 1015,
@@ -130,6 +131,15 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: CreatePersonalKPI,
+    },
+
+    {
+        id: 1016,
+        pathRoute: PATH_ROUTE.createTeamLeadKPI,
+        name: 'Thêm mới bảng giao Trưởng bộ phận',
+        exact: true,
+        module: 'admin',
+        component: CreateTeamLeadKPI,
     },
 
     {
