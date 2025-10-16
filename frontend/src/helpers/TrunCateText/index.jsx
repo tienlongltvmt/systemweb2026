@@ -10,6 +10,7 @@ import { Typography, Tooltip } from '@material-ui/core';
  * @param {object} typographyProps - Props cho Typography component
  * @param {object} tooltipProps - Props cho Tooltip component
  * @param {string} tooltipMaxWidth - Chiều rộng tối đa của tooltip (mặc định: '300px')
+ * @param {object} styleTitle - Inline style cho Typography (dùng cho MUI v4)
  * @returns {JSX.Element} - Component Typography với text đã truncate
  */
 const TruncateText = ({
@@ -19,12 +20,13 @@ const TruncateText = ({
     showTooltip = true,
     typographyProps = {},
     tooltipProps = {},
-    tooltipMaxWidth = '300px'
+    tooltipMaxWidth = '300px',
+    styleTitle = {},
 }) => {
     // Kiểm tra nếu text ngắn hơn maxLength thì không cần truncate
     if (!text || text.length <= maxLength) {
         return (
-            <Typography {...typographyProps}>
+            <Typography {...typographyProps} style={{ ...styleTitle }}>
                 {text}
             </Typography>
         );
@@ -36,7 +38,7 @@ const TruncateText = ({
     // Nếu không hiển thị tooltip, chỉ return text đã truncate
     if (!showTooltip) {
         return (
-            <Typography {...typographyProps}>
+            <Typography {...typographyProps} style={{ ...styleTitle }}>
                 {truncatedText}
             </Typography>
         );
@@ -57,7 +59,7 @@ const TruncateText = ({
             } 
             {...tooltipProps}
         >
-            <Typography {...typographyProps}>
+            <Typography {...typographyProps} style={{...styleTitle}}>
                 {truncatedText}
             </Typography>
         </Tooltip>
