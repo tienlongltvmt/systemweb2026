@@ -75,7 +75,7 @@ export default makeStyles((theme) => ({
     inputStyle: {
         width: '100%',
         height: 40,
-        border: `1px solid ${colors.borderColorInput}`,
+        border: `1px solid ${colors.otherBorderC1}`,
         borderRadius: 10,
         textAlign: 'justify',
         fontFamily: 'inherit',
@@ -83,7 +83,7 @@ export default makeStyles((theme) => ({
         color: colors.colorText,
         outline: 'none',
         backgroundColor: `${colors.smokeWhite}`,
-        paddingLeft: 10,
+        paddingLeft: 8,
     },
     required: {
         color: theme.palette.error.main,
