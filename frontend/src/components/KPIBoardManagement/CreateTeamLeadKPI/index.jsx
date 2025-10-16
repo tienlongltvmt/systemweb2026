@@ -8,7 +8,7 @@ import DeclareDeliveryTable from './DeclareDeliveryTable';
 import { getUserInfoAruze } from '@commons/storage';
 import './index.scss';
 import { useDispatch, useSelector } from 'react-redux';
-import { getDetailKpiRecord, getKpiListEmployee, getListKpiMainLeft } from '@services/actions/teamleaderKpiAction';
+import { getDetailKpiRecord, getKpiListEmployee, getListKpiMainLeft } from '@services/actions/teamLeaderKpiAction';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { LoadingHelper } from '@helpers/index';
