@@ -61,7 +61,10 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                     year: event.year,
                     month: event.month,
                     id: event.id,
-                    state: event.state
+                    unit: event?.department_id?.name || '',
+                    state: event.state,
+                    version: event?.version,
+                    oldVersion: event?.old_version_id?.version || '',
                 });
             };
 
