@@ -1,3 +1,4 @@
+import { logOutApi } from '@services/apis/user';
 import * as teamLeadKpiTypes from '@types/teamLeader';
 
 const initialState = {
@@ -92,6 +93,8 @@ const reducer = (state = initialState, action) => {
             };
         }
         case teamLeadKpiTypes.FETCH_LIST_KPI_MAINLEFT_SUCCESS: {
+            console.log('FETCH_LIST_KPI_MAINLEFT_SUCCESS');
+
             return {
                 ...state,
                 status: statusDefault,
@@ -147,7 +150,7 @@ const reducer = (state = initialState, action) => {
         }
         case teamLeadKpiTypes.CREATE_RECORD_FOR_KPI_SUCCESS: {
             console.log('CREATE_RECORD_FOR_KPI_SUCCESS');
-            
+
             return {
                 ...state,
                 status: statusDefault,

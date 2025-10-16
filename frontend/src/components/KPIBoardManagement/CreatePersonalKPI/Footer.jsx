@@ -15,7 +15,7 @@ import { PATH_ROUTE } from "@constants/pathRoute";
 export default function Footer(props) {
     const { onSaveDraff, onSave, isDetail, onEdit, state } = props;
     const {
-        formState: {},
+        formState: { },
         control,
     } = useForm({
         resolver: yupResolver(),
@@ -117,7 +117,7 @@ export default function Footer(props) {
                         onClick={() => onSave && onSave()}
                     />
                 )}
-                {(isDetail && state !='confirmed') && (
+                {(isDetail && state != 'confirmed') && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{
@@ -130,7 +130,7 @@ export default function Footer(props) {
                         onClick={() => onEdit && onEdit()}
                     />
                 )}
-                
+
             </Box>
         </Box>
     );
