@@ -68,10 +68,9 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                     onContinue({
                         year: planningYear,
                         month: selectedMonth,
-                        type: selectType.code,
                     }),
                 width: '128px',
-                disabled: !selectedMonth || !selectType?.code,
+                disabled: !selectedMonth,
             }}
             secondaryButton={{
                 text: 'Hủy',
@@ -155,18 +154,6 @@ export default function PopupPlanningPeriod({ open, onClose, onContinue }) {
                         );
                     })}
                 </Box>
-
-                <SelectFieldSearch
-                    name='selectType'
-                    error=''
-                    control={control}
-                    label='Loại bảng giao'
-                    placeholder='Tất cả'
-                    value={selectType}
-                    dataOption={statusMember}
-                    labelMarginBottom={12}
-                    handleChange={onChangeStatus}
-                />
             </Box>
         </CommonDialog>
     );

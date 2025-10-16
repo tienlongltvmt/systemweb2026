@@ -1,27 +1,45 @@
 import React, { useState } from 'react';
 import { Box, Button } from '@material-ui/core';
-
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
+import { useDispatch, useSelector } from 'react-redux';
+import { createRecordForKpiLead } from '@services/actions/teamleaderKpiAction';
+import { getUserInfoAruze } from '@commons/storage';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function Footer(props) {
+    const { id } = props;
     const {
         formState: {},
         control,
     } = useForm({
         resolver: yupResolver(),
     });
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+
 
     const [showFormName, setShowFormName] = useState(true);
 
+    const handleCreate = ()=>{
+        const params = {
+            login: userInfo.login,
+            id: Number(id),
+        };
+        const callback = (data) => {
+            console.log('data, ', data);
+            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
+        };
+        dispatch(createRecordForKpiLead({params, callback}));
+    };
+
     return (
         <Box className='wrap-bottom'>
-            <Box display={'flex'} style={{ gap: '12px' }}>
+            {/* <Box display={'flex'} style={{ gap: '12px' }}>
                 <Checkbox checked={showFormName} label='Lưu làm biểu mẫu' />
                 <TextFieldDefault
                     isNoLabel
@@ -59,8 +77,8 @@ export default function Footer(props) {
                     }}
                     title='Lưu'
                 />
-            </Box>
-
+            </Box> */}
+            <Box />
             <Box className='bottom-right'>
                 <ButtonContainer
                     styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
@@ -71,6 +89,7 @@ export default function Footer(props) {
                         height: 'auto',
                     }}
                     title='Trình hiệu lực'
+                    onClick={handleCreate}
                 />
             </Box>
         </Box>

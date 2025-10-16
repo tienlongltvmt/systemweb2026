@@ -5,13 +5,21 @@ const initialState = {
     status: {
         isLoadingList: false,
         isLoadingDetail: false,
+        isLoadingMainLeft: false,
+        isLoadingListEmployee: false,
+        isLoadingTrinhHieuLuc: false,
     },
     totalData: 0,
     teamLeadList: [],
     detailTeamLead: {},
+    mainLeftData: [],
+    listEmployee: [],
 };
 const statusDefault = {
     isLoadingList: false,
+    isLoadingMainLeft: false,
+    isLoadingTrinhHieuLuc: false,
+    isLoadingListEmployee: false,
     isLoadingDetail: false,
 };
 const reducer = (state = initialState, action) => {
@@ -27,7 +35,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case teamLeadKpiTypes.FETCH_LIST_KPI_DASHBOARD_SUCCESS: {
-            console.log('FETCH_LIST_KPI_DASHBOARD_SUCCESS, ', action.payload.params);
             return {
                 ...state,
                 status: statusDefault,
@@ -57,7 +64,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case teamLeadKpiTypes.GET_DETAIL_KPI_DASHBOARD_SUCCESS: {
-            console.log('FETCH_LIST_KPI_DASHBOARD_SUCCESS, ', action.payload.params.DATA);
             return {
                 ...state,
                 status: statusDefault,
@@ -72,6 +78,87 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
                 totalData: 0,
                 detailTeamLead: {},
+            };
+        }
+
+        // main left
+        case teamLeadKpiTypes.FETCH_LIST_KPI_MAINLEFT: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingMainLeft: true,
+                },
+            };
+        }
+        case teamLeadKpiTypes.FETCH_LIST_KPI_MAINLEFT_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                mainLeftData: action.payload.params.DATA.records,
+            };
+        }
+        case teamLeadKpiTypes.FETCH_LIST_KPI_MAINLEFT_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                mainLeftData: [],
+            };
+        }
+
+        // list employee
+        case teamLeadKpiTypes.FETCH_LIST_EMPLOYEE_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingListEmployee: true,
+                },
+            };
+        }
+        case teamLeadKpiTypes.FETCH_LIST_EMPLOYEE_KPI_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                listEmployee: action.payload.params.DATA.records,
+            };
+        }
+        case teamLeadKpiTypes.FETCH_LIST_EMPLOYEE_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                listEmployee: [],
+            };
+        }
+
+        // trinh hieu luc
+        case teamLeadKpiTypes.CREATE_RECORD_FOR_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTrinhHieuLuc: true,
+                },
+            };
+        }
+        case teamLeadKpiTypes.CREATE_RECORD_FOR_KPI_SUCCESS: {
+            console.log('CREATE_RECORD_FOR_KPI_SUCCESS');
+            
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case teamLeadKpiTypes.CREATE_RECORD_FOR_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
 

@@ -1,4 +1,4 @@
-import React, { forwardRef, useImperativeHandle, useState } from 'react';
+import React, { forwardRef, useImperativeHandle, useState, useEffect } from 'react';
 import {
     Box,
     Table,
@@ -27,42 +27,38 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
         resolver: yupResolver(),
     });
 
+    const { dataParent, dataList } = props;
+    
+
     const [openGroups, setOpenGroups] = useState({});
+    const [data, setData] = useState([]);
 
     const toggleGroup = (group) => {
         setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
     };
+    const convertKpiList = (data) => {
+        // console.log(data, 'datadata');
+        
+        if (!data?.lines) return [];
 
-    const data = [
-        {
-            id: 1,
-            group: 'MT.2025.001 - GoLive hệ sinh thái SUPPER APP EWH',
-            items: [
-                {
-                    id: 11,
-                    kpi: 'Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trọng của Tập đoàn trong kỳ.',
-                    weight: 0,
-                    target: 0,
-                    note: 'Ghi chú là ghi chú',
-                },
-                {
-                    id: 111,
-                    kpi: 'Tỷ lệ downtime ngoài kế hoạch máy chủ EWH trong kỳ',
-                    weight: 0,
-                    target: 0,
-                    note: '',
-                },
-            ],
-        },
-        { id: 2, group: 'Quản lý Triển khai CNTT', items: [] },
-        { id: 3, group: 'Quản lý Vận hành CNTT', items: [] },
-        { id: 4, group: 'Quản lý Triển khai BNC', items: [] },
-        { id: 5, group: 'Quản lý Vận hành JAV', items: [] },
-        { id: 6, group: 'Quản lý Triển khai KHJD', items: [] },
-        { id: 7, group: 'Quản lý Vận hành LDK', items: [] },
-        { id: 8, group: 'Quản lý Triển khai LDKD', items: [] },
-        { id: 9, group: 'Quản lý Vận hành JFJD', items: [] },
-    ];
+        return data.lines.map(line => ({
+            id: line.objective_month_item_id,
+            group: `${line.objective_month_item_code} - ${line.objective_month_item_name}`,
+            items: (line.kpi_data || []).map(kpi => ({
+            id: kpi.id,
+            kpi: kpi.name,
+            weight: 0,
+            target: 0,
+            note: "",
+            })),
+        }));
+    };
+
+    useEffect(() => {
+        console.log(dataList, 'dataList');
+        const result = convertKpiList(dataList);
+        setData(result);
+    }, [dataList]); 
 
     // Expose getData to parent
     useImperativeHandle(ref, () => ({
@@ -381,6 +377,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                         control={control}
                                                         name={`weight_${item.id}`}
                                                         textDefault={item.weight}
+                                                        defaultValue={0}
                                                         placeholder='Nhập trọng số'
                                                         type='number'
                                                         center

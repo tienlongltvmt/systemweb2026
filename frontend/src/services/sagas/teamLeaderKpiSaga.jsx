@@ -1,4 +1,5 @@
 
+import { toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess } from '@services/actions/teamleaderKpiAction';
 import { createKpiDashboardApi, createKpiForEmployeeApi, createRecordForKpiLeadApi, fetchListKpiDashboardApi, fetchListKpiEmployeeApi, getDetailRecordApi, getListMainLeftApi } from '@services/apis/teamLeaderKpiApi';
@@ -32,11 +33,11 @@ function* actionCreateKpiDashboardSaga(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(createKpiDashboardApi, params);
         const { status, data } = response;
-        // const id = data?.result?.DATA?.record?.id;
+        const dataRecord = data?.result?.DATA;
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // callback && callback(id);
+                callback && callback(dataRecord);
                 yield put(createKpiListDashboardSuccess(data.result));
             } else {
                 yield put(createKpiListDashboardFailed(data.result));
@@ -132,12 +133,11 @@ function* actionCreateRecordForKpiSaga(action) {
         const { params, callback } = action.payload.params;
         const response = yield call(createRecordForKpiLeadApi, params);
         const { status, data } = response;
-        // const id = data?.result?.DATA?.record?.id;
-
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // callback && callback(id);
                 yield put(createRecordForKpiLeadSuccess(data.result));
+                yield call(callback(data.result.DATA));
+                toastSuccess('Trình hiệu lực thành công!');
             } else {
                 yield put(createRecordForKpiLeadFailed(data.result));
             }

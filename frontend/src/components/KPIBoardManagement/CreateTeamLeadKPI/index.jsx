@@ -8,30 +8,83 @@ import DeclareDeliveryTable from './DeclareDeliveryTable';
 import { getUserInfoAruze } from '@commons/storage';
 import './index.scss';
 import { useDispatch, useSelector } from 'react-redux';
-import { getDetailKpiRecord } from '@services/actions/teamleaderKpiAction';
-
+import { getDetailKpiRecord, getKpiListEmployee, getListKpiMainLeft } from '@services/actions/teamleaderKpiAction';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { LoadingHelper } from '@helpers/index';
 export default function CreateTeamLeadKPI() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
-        const planList = useSelector((state) => state?.teamLeader?.planList);
+    const mainLeftData = useSelector((state) => state?.teamLeader?.mainLeftData);
+    const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee);
+    const isLoadingCreate = useSelector((state) => state?.teamLeader?.status?.isLoadingTrinhHieuLuc);
     
+    // const detailData = useSelector((state) => state?.kpiList?.detailData);
+
+    const query = new URLSearchParams(location.search);
+    const year = query.get("year");
+    const month = query.get("month");
+    const type = query.get("type");
+    const id = query.get("id");
+    const version = query.get("version");
+    const oldVersion = query.get("oldVersion");
+    const state = query.get("state");
+    const unit = query.get("unit");
+    const hook = query.get("hook");
+    
+    console.log('mainLeftData, ', mainLeftData);
+    console.log('listEmployee, ', listEmployee);
 
     useEffect(()=>{
-        getDetailRecord();
+        getListMainLeft();
+        getListEmployee();
     },[]);
 
-    const getDetailRecord = ()=>{
+    const getListMainLeft = ()=>{
         const params = {
             login: userInfo.login,
-            id: 24,
+            id: Number(id),
+            params: {
+                filter_conditions: {
+                    keyword: '',
+                }
+            }
         };
-         dispatch(getDetailKpiRecord({params}));
+         dispatch(getListKpiMainLeft({params}));
     };
 
+    const getListEmployee = ()=>{
+        const params = {
+            login: userInfo.login,
+            id: Number(id),
+            params: {
+                filter_conditions: {
+                    keyword: '',
+                }
+            }
+        };
+         dispatch(getKpiListEmployee({params}));
+    };
+
+    useEffect(() => {
+            dispatch(
+                settingCommonAction.setBreadcrumb([
+                    { label: 'EWH', path: '/home-page' },
+                    { label: 'Bảng giao KPI', path: PATH_ROUTE.kpiBoardTeamLead },
+                    { label: 'Khai báo' },
+                ])
+            );
+            return () => {
+                dispatch(settingCommonAction.clearBreadcrumb());
+                dispatch({ type: 'RESET_KPI_TEAM_LEAD' });
+            };
+        }, []);
+    
     return (
         <MainLayout>
+            <LoadingHelper openDialog={isLoadingCreate} />
             <Box className='create-teamlead-kpi'>
-                <Header title='Thêm mới bảng giao KPI' />
+                <Header title='Thêm mới bảng giao KPI' year={year} month={month} version={version} oldVersion={oldVersion} state={state} hook={hook} unit={unit} />
 
                 <Typography
                     style={{
@@ -47,7 +100,7 @@ export default function CreateTeamLeadKPI() {
                 <Box className='wrap-rounded'>
                     <DeclareDeliveryTable />
 
-                    <Footer />
+                    <Footer id={id} />
                 </Box>
             </Box>
         </MainLayout>
