@@ -10,7 +10,7 @@ import { createRequestAction } from '@services/actions/planList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 
-const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
+const FooterCpn = ({ componentType, isReadOnly, handleEdit, id }) => {
     const {
         formState: { errors },
         control,
@@ -39,7 +39,7 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit }) => {
     const onClickCreateRequest = () => {
         const params = {
             login: userInfo.login,
-            id: detailData?.id,
+            id: Number(id) || detailData?.id,
         };
 
         const callback = (data) => {
