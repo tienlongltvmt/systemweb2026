@@ -9,6 +9,8 @@ import {
     API_CREATE_ASSIGNMENT_TABLE,
     API_MEMBER_GROUP_KPI_LIST,
     API_CREATE_ASSIGNED_TARGET,
+    API_UPDATE_ASSIGNED_TARGET,
+    API_SUBMIT_ASSIGNED_TARGET,
     API_DETAIL_KPI,
     API_DELETE_KPI,
     API_DEPARTMENT_GROUP_KPI_LIST,
@@ -52,6 +54,12 @@ export const createAssignmentTableApi = (data) => {
 };
 export const createAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_ASSIGNED_TARGET, data);
+}
+export const updateAssignedTargetsApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_ASSIGNED_TARGET, data);
+}
+export const submitAssignedTargetsApi = (data) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_ASSIGNED_TARGET, data);
 }
 export const getMemberGroupKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_MEMBER_GROUP_KPI_LIST, data);

@@ -41,7 +41,9 @@ const TextFieldDefault = (props) => {
         isTel,
         suffixComponent,
         textFieldStyle,
-        stylePlaceholder
+        stylePlaceholder,
+        blockZeroNegative,
+        limitNumber
     } = props;
     const classes = useStyles();
     const placeholderClasses = usePlaceholderStyles({ stylePlaceholder, center: props?.center });
@@ -154,7 +156,18 @@ const TextFieldDefault = (props) => {
                 }}
                 onBlur={(val) => inputProps.onBlur(handleOnBlur ? handleBlur(val) : val)}
                 onInput={(e) => {
-                    if (maxLength) return (e.target.value = e.target.value.slice(0, maxLength));
+                // ✅ Giới hạn độ dài ký tự
+                if (maxLength) e.target.value = e.target.value.slice(0, maxLength);
+
+                // ✅ Nếu bật limitNumber và là input number
+                if (limitNumber && type === 'number') {
+                    const val = parseFloat(e.target.value);
+
+                    // ❌ Không cho nhập số âm, 0, hoặc > 100
+                    if (isNaN(val) || val <= 0 || val > 100) {
+                    e.target.value = '';
+                    }
+                }
                 }}
             />
 

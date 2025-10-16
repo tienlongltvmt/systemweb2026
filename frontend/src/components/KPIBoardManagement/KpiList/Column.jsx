@@ -1,7 +1,7 @@
 import React from 'react';
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
-import BoxStatus from '@helpers/BoxStatus';
+import BoxStatus from './BoxStatus';
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
@@ -60,10 +60,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 handleEdit({
                     year: event.year,
                     month: event.month,
-                    type: event.assign_target,
                     id: event.id,
-                    version: event.version,
-                    oldVersion: event.old_version_id.version,
                     state: event.state
                 });
             };
