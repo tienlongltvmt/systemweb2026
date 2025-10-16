@@ -3,15 +3,16 @@ import { Box, Typography } from '@material-ui/core';
 import { useLocation } from "react-router-dom";
 import { getUserInfoAruze } from "@commons/storage";
 import { useDispatch, useSelector } from "react-redux";
+import { useHistory } from "react-router";
 
+import { PATH_ROUTE } from "@constants/pathRoute";
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import DeclareDeliveryTable from './DeclareDeliveryTable';
 import Footer from './Footer';
 import { 
-    getKpiListAction, 
-    deleteKpiAction, 
     createAssignmentTableAction,
+    createAssignedTargetsAction,
     getDetailKpiAction
 } from "@services/actions/kpiList";
 
@@ -22,6 +23,7 @@ export default function CreatePersonalKPI() {
     const location = useLocation();
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
+    const history = useHistory();
 
     // ===================== LẤY PARAM TỪ ROUTE =====================
     const query = new URLSearchParams(location.search);
@@ -45,7 +47,9 @@ export default function CreatePersonalKPI() {
             hook
         });
 
-    const isVersionMode = hook === "version";
+    const isDetail = hook === "detail";
+    console.log(isDetail, 'isDetail');
+    
 
 
     const handleContinueProcessing = () => {
@@ -68,17 +72,83 @@ export default function CreatePersonalKPI() {
         dispatch(createAssignmentTableAction(req, type, callback));
     };
 
+    const handleDetail = useCallback(() => {
+        const req = {
+            login: userInfo.login,
+            id: id
+        };
+        const callback = (data) => {
+            setDataList(data.items);
+        }
+        dispatch(getDetailKpiAction(req, callback));
+
+        
+    }, [history]);
+
 
     useEffect(() => {
-            handleContinueProcessing();
-    }, []); 
+            if(!id) {
+                handleContinueProcessing();
+            } else {
+                handleDetail();
+            }
+    }, [id]); 
 
-    const handleSave = () => {
+    const handleSaveDraff = async() => {
         if (tableRef.current && tableRef.current.getData) {
-            const data = tableRef.current.getData();
-            console.log('data>>>:', data);
+            const data = await tableRef.current.getData();
+            if (!data) return;
+            let params = {};
+            if(!id) {
+                const items = data?.rows.map(row => ({
+                    kpi_id: row.itemId,
+                    objective_month_item_id: row.groupId,
+                    assign_ratio: Number(row.weight) || 0,
+                    assign_amount: Number(row.target) || 0,
+                    note: row.note || ""
+                }));
+            
+                params = {
+                    "login": userInfo.login,
+                    "params": {
+                        "data": {
+                            "kpi_plan_id": dataList.kpi_plan_id,
+                            "items": items
+                        }
+                    }
+                }
+            } else {
+                const items = data?.rows.map(row => ({
+                    item_id: row.itemId,
+                    assign_ratio: Number(row.weight) || 0,
+                    assign_amount: Number(row.target) || 0,
+                    note: row.note || ""
+                }));
+                params = {
+                    "login": userInfo.login,
+                    "id": id,
+                    "params": {
+                        "items_data": items
+                    }
+                }
+            }
+            
+            
+            dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
+                history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+            }));
         }
     };
+
+    const handleSave = () => {
+        const params = {
+            "login": userInfo.login,
+            "id": id,
+        }
+        dispatch(createAssignedTargetsAction(params, id, 'submit', () => {
+            history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+        }));
+    }
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
@@ -96,9 +166,9 @@ export default function CreatePersonalKPI() {
                 </Typography>
 
                 <Box className='wrap-rounded'>
-                    <DeclareDeliveryTable dataParent={dataParent} dataList={dataList} ref={tableRef} />
+                    <DeclareDeliveryTable dataParent={dataParent} dataList={dataList} id={id} isDetail={isDetail} ref={tableRef} />
 
-                    <Footer onSave={handleSave} />
+                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} onSave={handleSave}/>
                 </Box>
             </Box>
         </MainLayout>

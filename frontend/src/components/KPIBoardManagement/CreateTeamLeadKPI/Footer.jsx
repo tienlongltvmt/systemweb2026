@@ -10,6 +10,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { createRecordForKpiLead } from '@services/actions/teamleaderKpiAction';
 import { getUserInfoAruze } from '@commons/storage';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from "react-router";
 
 export default function Footer(props) {
     const { id } = props;
@@ -21,6 +22,7 @@ export default function Footer(props) {
     });
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const history = useHistory();
 
 
     const [showFormName, setShowFormName] = useState(true);
@@ -31,7 +33,6 @@ export default function Footer(props) {
             id: Number(id),
         };
         const callback = (data) => {
-            console.log('data, ', data);
             history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         };
         dispatch(createRecordForKpiLead({params, callback}));
