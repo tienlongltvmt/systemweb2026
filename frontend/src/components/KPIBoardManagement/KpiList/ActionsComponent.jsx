@@ -8,7 +8,7 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 export default function ActionsComponent(props) {
-    const  { handAddNew, handExportExcell, handImportExcel, month, year } = props
+    const  { handAddNew, handExportExcell, handImportExcel, month, year, unitType } = props
     return (
         <Box className='wrap-plan-actions'>
             <Box className='page-title'>

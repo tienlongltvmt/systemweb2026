@@ -8,12 +8,13 @@ import MainLayout from "@commons/MainLayout";
 import FilterKpi from "./FilterKpi";
 import ActionsComponent from "./ActionsComponent";
 import CustomizedGroupTable from "@commons/CustomizedGroupTable";
-import getChildrenColumns from "./ChildrenColumns";
+// import getChildrenColumns from "./ChildrenColumns";
 import CustomizePagination from "@commons/CustomizePagination";
 import PopupPlanningPeriod from "./PopupPlanningPeriod";
 import CommonDialog from "@newCommon/Dialog";
 import useToggle from "@newCommon/useToggle";
 import { LoadingHelper } from '@helpers/index';
+import { useLocation } from "react-router-dom";
 
 // Assets / Helpers
 import { icons } from "@assets/index";
@@ -34,6 +35,8 @@ export default function PlanList() {
     const history = useHistory();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const location = useLocation();
+    
 
     // ===================== STATE LOCAL =====================
     // Bộ lọc tìm kiếm
@@ -58,6 +61,14 @@ export default function PlanList() {
     // Table chọn dòng
     const [selected, setSelected] = useState([]);
 
+    // type đơn vị
+    const [unitType, setUnitType] = useState('assign-config');
+    useEffect(() => {
+        const arr = location.pathname.split("/").filter(Boolean);
+        setUnitType(arr[1] || "assign-config");
+    }, [location.pathname]);
+
+
     // ===================== STATE REDUX =====================
     const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
     const kpiList = useSelector((state) => state?.kpiList?.kpiList);
@@ -66,7 +77,6 @@ export default function PlanList() {
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
     const getYearMonthFromPlanning = (planning) => {
-        console.log("planning", typeof planning);
         
         if(planning === null || planning === undefined || planning === "") {
             return { year: "", month: "" };
@@ -87,7 +97,6 @@ export default function PlanList() {
     const { year, month } = getYearMonthFromPlanning(searchParams.planning);
     // ===================== SEARCH LIST =====================
     const handleSearch = useCallback(() => {
-        
         const { year, month } = getYearMonthFromPlanning(searchParams.planning);
 
         const req = {
@@ -95,7 +104,7 @@ export default function PlanList() {
             params: {
                 filter_conditions: {
                     keyword: searchParams.searchText || "",
-                    department_ids: searchParams.unit?.id ? [searchParams.unit.id] : null,
+                    department_ids: (searchParams.unit?.id && unitType !='assign-config') ? [searchParams.unit.id] : null,
                     year,
                     month,
                     state_list: searchParams.status?.code ? [String(searchParams.status.code)] : null,
@@ -105,7 +114,7 @@ export default function PlanList() {
             },
         };
 
-        dispatch(getKpiListAction(req));
+        dispatch(getKpiListAction(req, unitType));
     }, [dispatch, userInfo.login, searchParams, page, limit]);
 
     // ===================== EDIT KPI =====================
@@ -172,29 +181,18 @@ export default function PlanList() {
     const handAddNew = () => setOpenApplyMonth(true);
     const handleClosePopup = () => setOpenApplyMonth(false);
 
-    const handleContinueProcessing = ({ year, month, type }) => {
+    const handleContinueProcessing = ({ year, month }) => {
         setOpenApplyMonth(false);
-
-        const req = {
-            login: userInfo.login,
-            params: {
-                data: {
-                    year,
-                    month,
-                    assign_target: type,
-                    department_id: userInfo.department_id,
-                },
-            },
-        };
-
-        // Callback: chuyển route sang màn CreateAssignConfig
-        const callback = (data) => {
-            history.push(
-                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${data.record.assign_target}&id=${data.record.id}&version=${data.record.version}&hook=add&state=draft`
-            );
-        };
-
-        dispatch(createAssignmentTableAction(req, callback));
+        switch (unitType) {
+            case 'assign-config':
+                history.push(
+                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&version=fake&hook=add&state=draft`
+                );
+                break;
+            default:
+                break;
+        }
+        
     };
 
     // ===================== EXPORT / IMPORT =====================
@@ -208,10 +206,10 @@ export default function PlanList() {
 
     // ===================== TABLE COLUMNS =====================
     const cols = useMemo(
-        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink),
-        [handleEdit, handleClone, handleVersion, handleClickLink]
+        () => columns(clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink, unitType),
+        [handleEdit, handleClone, handleVersion, handleClickLink, unitType]
     );
-    const childrenColumns = useMemo(() => getChildrenColumns(), []);
+    // const childrenColumns = useMemo(() => getChildrenColumns(), []);
 
     // ===================== LIFECYCLE =====================
 
@@ -241,7 +239,8 @@ export default function PlanList() {
             <FilterKpi 
                 handleSearch={handleSearch} 
                 searchParams={searchParams} 
-                setSearchParams={setSearchParams} 
+                setSearchParams={setSearchParams}
+                unitType={unitType}
             />
 
             {/* Action buttons: thêm, export, import */}
@@ -256,12 +255,13 @@ export default function PlanList() {
             {/* Bảng dữ liệu KPI */}
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={(row) => console.log("row", row)}
                 isHasCheckbox={false}
                 selected={selected}
                 setSelected={setSelected}
                 columns={cols}
-                childrenColumns={childrenColumns}
+                // childrenColumns={childrenColumns}
                 dataSource={kpiList}
                 checkboxHeaderAlign="center"
                 checkboxCellAlign="center"
@@ -290,7 +290,8 @@ export default function PlanList() {
             <PopupPlanningPeriod 
                 open={openApplyMonth} 
                 onClose={handleClosePopup} 
-                onContinue={handleContinueProcessing} 
+                onContinue={handleContinueProcessing}
+                unitType={unitType}
             />
 
             {/* Modal xác nhận xóa KPI */}

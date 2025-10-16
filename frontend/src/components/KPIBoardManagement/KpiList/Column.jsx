@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink, unitType) => [
     {
         id: 1,
         title: '',
@@ -35,8 +35,6 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 };
                 // Callback cho clone (giữ nguyên logic)
                 const callback = (event) => {
-                    console.log('event', event);
-                    
                     handleClone({
                         month: events.month,
                         year: events.year,
@@ -92,17 +90,17 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         isDisabled={isDisabled}
                     />
 
-                    <ButtonIcon
+                    {/* <ButtonIcon
                         iconSvg={icons?.iconDuplicate}
                         titleTooltip="Sao chép"
                         onClick={() => handleCloneKpi(row)}
-                    />
+                    /> */}
 
-                    <ButtonIcon
+                    {/* <ButtonIcon
                         iconSvg={icons?.ExportExcelV2}
                         titleTooltip="Xuất Excel"
                         onClick={() => handleExportExcel(row)}
-                    />
+                    /> */}
                 </Box>
             );
         },
@@ -119,7 +117,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         },
     },
 
-    {
+    unitType !=='assign-config' && ({
         id: 3,
         title: 'Mã tờ trình',
         key: 'submission_code',
@@ -128,7 +126,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         render: (row) => {
             return <Box style={{ color: '#005FAF' }} onClick={() => handleClickLink(row)}>{row?.request_id?.name || ''}</Box>;
         },
-    },
+    }),
 
     {
         id: 4,
@@ -168,4 +166,4 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
             return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
         },
     },
-];
+].filter(Boolean);
