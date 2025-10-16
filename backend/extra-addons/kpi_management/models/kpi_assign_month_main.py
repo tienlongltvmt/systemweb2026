@@ -52,6 +52,7 @@ class KPIAssignMonthMain(models.Model):
         published_model_action.extend([
             'create_assign',
             'create_request',
+            'update_division_assign',
             'assign_kpi',
             'unassign_kpi',
             'delete_assign',
@@ -85,6 +86,8 @@ class KPIAssignMonthMain(models.Model):
             'create_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_division_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'update_division_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_update_assign_ratio': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
@@ -521,7 +524,7 @@ class KPIAssignMonthMain(models.Model):
             if self.assign_target == 'employee':
                 for item in self.item_ids:
                     items.append(item.get_detail())
-        return {
+        result = {
             'id': self.id,
             'assign_target': self.assign_target,
             'year': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year or 0,
@@ -554,6 +557,21 @@ class KPIAssignMonthMain(models.Model):
                 'name': self.request_ids[0].name if self.request_ids else '',
             },
         }
+        if self.assign_target == 'division':
+            # Todo tạm thời lấy thông tin năm/ tháng từ version để ko tạo trường mới, đợi sửa phần kế hoạch sẽ mapping
+            if self.version:
+                version_parts = self.version.split('.')
+                yymm = version_parts[2]
+                year = 2000 + int(yymm[:2])
+                month = yymm[2:]
+                result['year'] = year
+                result['month'] = month
+            result['department_id'] = {
+                'id': self.department_id.id or 0,
+                'name': self.department_id.name or '',
+                'code': self.department_id.code or '',
+            }
+        return result
 
     def delete_assign(self, assign_id):
         if not assign_id:
@@ -588,8 +606,8 @@ class KPIAssignMonthMain(models.Model):
                  ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend(
-                [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
-                  'in', department_ids)])
+                ['|', ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
+                  'in', department_ids), ('department_id', 'in', department_ids),])
         if year:
             domain.extend(
                 [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
@@ -1012,6 +1030,7 @@ class KPIAssignMonthMain(models.Model):
              ('kpi_assign_id.kpi_plan_id', '=', self.kpi_plan_id.id)]
 
     # ------------------ Xử lý bảng giao Khối -------------------------------
+    department_id = fields.Many2one('hr.department', 'Khối')
 
     # API lấy dữ liệu KPI nhóm theo mục tiêu cụ thể trong tháng (màn khai báo bảng giao cá nhân)
     def get_division_assign_data_for_create(self, data):
@@ -1059,6 +1078,7 @@ class KPIAssignMonthMain(models.Model):
         # Mục tiêu
         assign_vals = {
             'assign_target': 'division',
+            'department_id': department_id,
             'version': self._generate_assign_code(department_id, year,
                                                   str(month), 'division'),
             'item_ids': []
@@ -1083,7 +1103,6 @@ class KPIAssignMonthMain(models.Model):
     # API lấy chi tiết bảng giao Khối
     def get_division_assign_detail(self):
         items_dict = {}
-        result = {}
         lines = []
         for item in self.item_ids:
             department_id = item.department_id.id or 0
@@ -1098,6 +1117,7 @@ class KPIAssignMonthMain(models.Model):
                 'code': item.objective_month_item_id.month_objective_code or '',
             }
             kpi_info = {
+                'item_id': item.id,
                 'id': kpi_id,
                 'name': item.kpi_id.kpi_name or '',
                 'code': item.kpi_id.kpi_code or '',
@@ -1138,3 +1158,18 @@ class KPIAssignMonthMain(models.Model):
         detail_data = self.get_detail()
         detail_data['items'] = lines
         return detail_data
+
+    def update_division_assign(self, items_data):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa bản ghi đang soạn thảo!')
+        for item in items_data:
+            item_id = item.get('item_id', False)
+            item_vals = {
+                'assign_ratio': item.get('assign_ratio', 0),
+                'assign_amount': item.get('assign_amount', 0)
+            }
+            for item_record in self.item_ids:
+                if item_record.id == item_id:
+                    item_record.write(item_vals)
+                    break
+        return self.get_detail()
