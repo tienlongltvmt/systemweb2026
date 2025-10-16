@@ -81,6 +81,11 @@ export const statusTarget = [
     { id: 4, value: 3, label: 'Hết hiệu lực', key: 'expire', code: 'inactive' },
 ];
 
+export const statusTargetKPI = [
+    { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
+    { id: 2, value: 1, label: 'Xác nhận', key: 'confirmed', code: 'confirmed' },
+];
+
 export const statusMember = [
     { id: 1, value: 0, label: 'Cá nhân', key: 'employee', code: 'employee' },
     { id: 2, value: 1, label: 'Đơn vị', key: 'department', code: 'department' },
