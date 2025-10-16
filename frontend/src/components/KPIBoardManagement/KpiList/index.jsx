@@ -118,33 +118,29 @@ export default function PlanList() {
     }, [dispatch, userInfo.login, searchParams, page, limit]);
 
     // ===================== EDIT KPI =====================
-    const handleEdit = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
-        const req = {
-            login: userInfo.login,
-            id: id
-        };
-        const callback = (data) => {
-            history.push(
-                `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${data.old_version_id.version}&hook=edit&state=${state}`
-            );
+    const handleEdit = useCallback(({ year, month, id, state }) => {
+        switch (unitType) {
+            case 'assign-config':
+                history.push(
+                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&hook=edit&state=${state}`
+                );
+                break;
+            default:
+                break;
         }
-        dispatch(getDetailKpiAction(req, callback));
-
-        
     }, [history]);
 
     // ===================== CLONE KPI =====================
     const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
         );
     }, [history]);
 
     // ===================== XEM VERSION KPI =====================
     const handleVersion = useCallback((event) => {
-        
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
+            `${PATH_ROUTE.createPersonalKPI}?year=${event.year}&month=${event.month}&type=${unitType}&id=${event.id}&hook=detail&state=${event.state}`
         );
     }, [history]);
 
@@ -186,7 +182,7 @@ export default function PlanList() {
         switch (unitType) {
             case 'assign-config':
                 history.push(
-                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&version=fake&hook=add&state=draft`
+                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&hook=add&state=draft`
                 );
                 break;
             default:
