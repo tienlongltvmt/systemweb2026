@@ -13,7 +13,7 @@ const usePlaceholderStyles = makeStyles(() => ({
         color: '#7C8694 !important',
       ...(props?.stylePlaceholder || {}),
     },
-    textAlign: props?.center ? 'center' : 'inherit',
+    textAlign: props?.center ? 'center' : 'left',
   }),
 }));
 
