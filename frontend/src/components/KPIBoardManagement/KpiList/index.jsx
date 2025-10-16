@@ -120,28 +120,24 @@ export default function PlanList() {
     }, [dispatch, userInfo.login, searchParams, page, limit, unitType]);
 
     // ===================== EDIT KPI =====================
-    const handleEdit = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
-        const req = {
-            login: userInfo.login,
-            id: id
-        };
-        const callback = (data) => {
-            if(unitType === UNIT_TYPE.TEAM_LEAD){
+    
+    const handleEdit = useCallback(({ year, month, id, unit, state, version, oldVersion }) => {
+        switch (unitType) {
+            case 'assign-config':
                 history.push(
-                    `${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${data.old_version_id?.version}&hook=edit&state=${state}&unit=${data?.department_id?.name}`
+                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&hook=edit&state=${state}`
                 );
-            }
-            else{
-                history.push(
-                    `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${data.old_version_id.version}&hook=edit&state=${state}`
-                );
-            }
-           
-        }
-        dispatch(getDetailKpiAction(req, callback));
+                break;
 
-        
-    }, [unitType]);
+            case UNIT_TYPE.TEAM_LEAD:
+                history.push(
+                    `${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}&unit=${unit}`
+                );
+                break;
+            default:
+                break;
+        }
+    }, [history, unitType]);
 
     // ===================== CLONE KPI =====================
     const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
@@ -152,7 +148,7 @@ export default function PlanList() {
             return;
         }
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
         );
     }, [unitType]);
 
@@ -160,12 +156,12 @@ export default function PlanList() {
     const handleVersion = useCallback((event) => {
         if(unitType === UNIT_TYPE.TEAM_LEAD){
             history.push(
-                `${PATH_ROUTE.createTeamLeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
+                `${PATH_ROUTE.createTeamLeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}&unit=${event?.department_id?.name}`
             );
             return;
         }
         history.push(
-            `${PATH_ROUTE.createAssignConfig}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
+            `${PATH_ROUTE.createPersonalKPI}?year=${event.year}&month=${event.month}&type=${unitType}&id=${event.id}&hook=detail&state=${event.state}`
         );
     }, [unitType]);
 
@@ -207,7 +203,7 @@ export default function PlanList() {
         switch (unitType) {
             case 'assign-config':
                 history.push(
-                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&version=fake&hook=add&state=draft`
+                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&hook=add&state=draft`
                 );
                 break;
 
@@ -223,7 +219,7 @@ export default function PlanList() {
                     },
                 };
                 const callback = (data)=>{
-                    history.push(`${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${unitType}&version=${data?.version}&hook=add&state=draft&unit=${data?.department_id?.name}`);
+                    history.push(`${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&id=${data?.id}&type=${unitType}&version=${data?.version}&hook=add&state=draft&unit=${data?.department_id?.name}`);
                 };
                 dispatch(createKpiListDashboard({params, callback}));
                 

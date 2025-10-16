@@ -191,10 +191,12 @@ export const createAssignmentTableFailed = (error) => ({
 });
 
 //tạo chi tieu giao
-export const createAssignedTargetsAction = (params, callback) => ({
+export const createAssignedTargetsAction = (params, id, type, callback) => ({
     type: kpiListTypes.CREATE_ASSIGNED_TARGETS,
     payload: {
         params,
+        id,
+        type,
         callback
     },
 });
