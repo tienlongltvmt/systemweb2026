@@ -111,9 +111,9 @@ export default function PopupAddInfor({ open, onClose, selectedItem, handleGetDa
         };
 
         const callback = () => {
-            handleGetDataTreeList();
             onClose();
             toastSuccess('Cập nhật công việc, tiêu chí KPI thành công');
+            handleGetDataTreeList();
         };
         dispatch(updateRequestAction({ params, callback }));
     };
