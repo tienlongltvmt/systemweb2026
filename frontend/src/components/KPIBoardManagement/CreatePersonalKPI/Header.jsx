@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Typography } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
@@ -11,11 +11,22 @@ export default function Header(props) {
     const {
         formState: {},
         control,
+        setValue,
+        getValues
     } = useForm({
         resolver: yupResolver(),
     });
 
-    const { title } = props;
+    const { title, month, year, dataParent, version } = props;
+
+    const defaultPlanningDate = month && year 
+    ? new Date(year, month - 1, 1)   // month - 1 vì JS Date tính tháng từ 0
+    : new Date();
+
+    useEffect(() => {
+            setValue('versionCode', version);
+            setValue('copyVersion', dataParent.old_version_id?.version);
+        }, [version, dataParent]);
 
     return (
         <Box className='header-area' mb={3}>
@@ -42,7 +53,7 @@ export default function Header(props) {
                         placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
-                        defaultValue={''}
+                        defaultValue={defaultPlanningDate}
                         onlyMonthPicker
                         isShowIcon={true}
                         textFieldStyle={{
@@ -63,7 +74,7 @@ export default function Header(props) {
                         title='Version sao chép'
                         control={control}
                         name='copyVersion'
-                        defaultValue={''}
+                        defaultValue={getValues('copyVersion')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -86,7 +97,7 @@ export default function Header(props) {
                         title='Mã version'
                         control={control}
                         name='versionCode'
-                        defaultValue={''}
+                        defaultValue={getValues('versionCode')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,

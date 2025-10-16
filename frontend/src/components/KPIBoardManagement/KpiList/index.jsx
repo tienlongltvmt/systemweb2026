@@ -31,7 +31,7 @@ import { columns } from "./Column";
 
 import "./index.scss";
 import { UNIT_TYPE } from "../constant";
-import { createKpiListDashboard } from "@services/actions/teamleaderKpiAction";
+import { createKpiListDashboard } from "@services/actions/teamLeaderKpiAction";
 
 export default function PlanList() {
     const history = useHistory();
