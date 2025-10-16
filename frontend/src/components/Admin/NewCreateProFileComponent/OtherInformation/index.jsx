@@ -460,12 +460,16 @@ const OtherInformation = ({
                 <FormControlLabel
                     className={classes.checkedCustom}
                     register='collapseVuotcap'
-                    onClick={() => {
-                        setValue('collapseVuotcap', !collapseVuotcap);
-                    }}
-                    checked={collapseVuotcap}
-                    control={<Checkbox checked={collapseVuotcap} />}
                     label={t('vuot_cap')}
+                    control={
+                        <Checkbox
+                            checked={!!collapseVuotcap}
+                            onChange={(e) => {
+                                const isChecked = e.target.checked;
+                                setValue('collapseVuotcap', isChecked);
+                            }}
+                        />
+                    }
                 />
                 <Collapse in={collapseVuotcap} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
@@ -499,12 +503,16 @@ const OtherInformation = ({
                     <FormControlLabel
                         className={classes.checkedCustom}
                         register='collapseGiaTri'
-                        onClick={() => {
-                            setValue('collapseGiaTri', !collapseGiaTri);
-                        }}
-                        checked={collapseGiaTri}
-                        control={<Checkbox checked={collapseGiaTri} />}
                         label={t('gia_tri_truoc_sau_thue')}
+                        control={
+                            <Checkbox
+                                checked={!!collapseGiaTri}
+                                onChange={(e) => {
+                                    const isChecked = e.target.checked;
+                                    setValue('collapseGiaTri', isChecked);
+                                }}
+                            />
+                        }
                     />
                     <Collapse in={collapseGiaTri} timeout={200} className={classes.columnItemChild}>
                         <Grid container spacing={2}>
@@ -558,12 +566,16 @@ const OtherInformation = ({
                 <FormControlLabel
                     className={classes.checkedCustom}
                     register='collapseNganSach'
-                    onClick={() => {
-                        setValue('collapseNganSach', !collapseNganSach);
-                    }}
-                    checked={collapseNganSach}
-                    control={<Checkbox checked={collapseNganSach} />}
                     label={t('bo_sung_ngan_sach')}
+                    control={
+                        <Checkbox
+                            checked={!!collapseNganSach}
+                            onChange={(e) => {
+                                const isChecked = e.target.checked;
+                                setValue('collapseNganSach', isChecked);
+                            }}
+                        />
+                    }
                 />
                 <Collapse in={collapseNganSach} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>

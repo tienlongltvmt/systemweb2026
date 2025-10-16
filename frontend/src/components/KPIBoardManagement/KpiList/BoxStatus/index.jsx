@@ -18,6 +18,30 @@ const showPlanStatus = (key) => {
                 value: 'confirmed'
             };
 
+        case 'wait':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'wait'
+            };
+
+        case 'active':
+        return {
+            label: 'Hiệu lực',
+            bgr: '#C5FFE2',
+            color: '#00882D',
+            value: 'active'
+        };
+
+        case 'inactive':
+            return {
+                label: 'Hết hiệu lực',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: 'inactive'
+            };
+
         default:
             break;
     }
