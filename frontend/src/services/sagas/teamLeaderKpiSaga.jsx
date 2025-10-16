@@ -1,0 +1,159 @@
+
+import { fetchError } from '@services/actions/common';
+import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess } from '@services/actions/teamleaderKpiAction';
+import { createKpiDashboardApi, createKpiForEmployeeApi, createRecordForKpiLeadApi, fetchListKpiDashboardApi, fetchListKpiEmployeeApi, getDetailRecordApi, getListMainLeftApi } from '@services/apis/teamLeaderKpiApi';
+import { CREATE_KPI_DASHBOARD, CREATE_KPI_FOR_EMPLOYEE, CREATE_RECORD_FOR_KPI, FETCH_LIST_EMPLOYEE_KPI, FETCH_LIST_KPI_DASHBOARD, FETCH_LIST_KPI_MAINLEFT, GET_DETAIL_KPI_DASHBOARD } from '@services/types/teamLeader';
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+
+function* actionGetKpiListDashboardSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(fetchListKpiDashboardApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(getKpiListDashboardSuccess(data.result));
+            } else {
+                yield put(getKpiListDashboardFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+
+function* actionCreateKpiDashboardSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(createKpiDashboardApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(createKpiListDashboardSuccess(data.result));
+            } else {
+                yield put(createKpiListDashboardFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionFetchEmployeeListSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(fetchListKpiEmployeeApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(getKpiListEmployeeSuccess(data.result));
+            } else {
+                yield put(getKpiListEmployeeFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetDetailRecordSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getDetailRecordApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(getDetailKpiRecordSuccess(data.result));
+            } else {
+                yield put(getDetailKpiRecordFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetMainLeftSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(getListMainLeftApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(getListKpiMainLeftSuccess(data.result));
+            } else {
+                yield put(getListKpiMainLeftFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateKpiForEmployeeSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(createKpiForEmployeeApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(createKpiForEmployeeSuccess(data.result));
+            } else {
+                yield put(createKpiForEmployeeFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateRecordForKpiSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(createRecordForKpiLeadApi, params);
+        const { status, data } = response;
+        // const id = data?.result?.DATA?.record?.id;
+
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // callback && callback(id);
+                yield put(createRecordForKpiLeadSuccess(data.result));
+            } else {
+                yield put(createRecordForKpiLeadFailed(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+
+export function* watchTeamLeaderKpi() {
+    yield takeLatest(FETCH_LIST_KPI_DASHBOARD, actionGetKpiListDashboardSaga);
+    yield takeLatest(CREATE_KPI_DASHBOARD, actionCreateKpiDashboardSaga);
+    yield takeLatest(FETCH_LIST_EMPLOYEE_KPI, actionFetchEmployeeListSaga);
+    yield takeLatest(GET_DETAIL_KPI_DASHBOARD, actionGetDetailRecordSaga);
+    yield takeLatest(FETCH_LIST_KPI_MAINLEFT, actionGetMainLeftSaga);
+    yield takeLatest(CREATE_KPI_FOR_EMPLOYEE, actionCreateKpiForEmployeeSaga);
+    yield takeLatest(CREATE_RECORD_FOR_KPI, actionCreateRecordForKpiSaga);
+}
