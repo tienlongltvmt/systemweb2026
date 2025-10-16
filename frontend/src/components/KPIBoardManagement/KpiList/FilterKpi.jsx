@@ -21,7 +21,7 @@ export default function FilterKpi(props) {
         resolver: yupResolver({}),
     });
 
-    const { handleSearch, searchParams, setSearchParams } = props;
+    const { handleSearch, searchParams, setSearchParams, unitType } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.kpiList?.unitData);
@@ -127,19 +127,21 @@ export default function FilterKpi(props) {
                         lineHeight: 1.5,
                     }}
                 />
-
-                <SelectFieldSearch
-                    name='unit'
-                    error=''
-                    control={control}
-                    label='Đơn vị'
-                    placeholder='Tất cả'
-                    value={searchParams.unit}
-                    dataOption={unitData}
-                    labelMarginBottom={12}
-                    handleChange={onChangeUnit}
-                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
-                />
+                {unitType !== 'assign-config' && (
+                    <SelectFieldSearch
+                        name='unit'
+                        error=''
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Tất cả'
+                        value={searchParams.unit}
+                        dataOption={unitData}
+                        labelMarginBottom={12}
+                        handleChange={onChangeUnit}
+                        onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+                    />
+                )}
+                
 
                 <SelectFieldSearch
                     name='status'

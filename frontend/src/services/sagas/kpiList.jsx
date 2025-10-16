@@ -62,18 +62,26 @@ import { call, put, takeLatest, select } from 'redux-saga/effects';
 
 //TargetList
 function* actionGetKpiList(action) {
+    const { params, unitType } = action.payload;
     try {
-        const { params } = action.payload;
-        const response = yield call(getKpiListApi, params);
-        const { status, data } = response;
-        if (status === 200) {
-            if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getKpiListSuccess(data.result));
-            } else {
-                yield put(getKpiListFailed(data.result));
-                yield put(fetchError(data.result));
-            }
+        switch (unitType) {
+            case 'assign-config':
+                const response = yield call(getKpiListApi, params);
+                const { status, data } = response;
+                if (status === 200) {
+                    if (data && data.result.RESULT === 'SUCCESS') {
+                        yield put(getKpiListSuccess(data.result));
+                    } else {
+                        yield put(getKpiListFailed(data.result));
+                        yield put(fetchError(data.result));
+                    }
+                }
+                break;
+        
+            default:
+                break;
         }
+        
     } catch (error) {
         yield put(fetchError(error));
     }
@@ -226,22 +234,30 @@ function* actionGetGroupKpiList(action) {
 }
 
 function* actionCreateAssignmentTable(action) {
+    const { params, unitType, callback } = action.payload;
+
     try {
-        const { params, callback } = action.payload;
-        const response = yield call(createAssignmentTableApi, params);
-        const { status, data } = response;
-        if (status === 200) {
-            if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(createAssignmentTableSuccess(data.result));
-                toastSuccess('Tạo bảng giao KPI thành công!');
-                if (typeof callback === 'function') {
-                    yield call(callback(data.result.DATA));
+        switch (unitType) {
+            case 'assign-config':
+                const response = yield call(createAssignmentTableApi, params);
+                const { status, data } = response;
+                if (status === 200) {
+                    if (data && data.result.RESULT === 'SUCCESS') {
+                        yield put(createAssignmentTableSuccess(data.result));
+                        if (typeof callback === 'function') {
+                            yield call(callback(data.result.DATA));
+                        }
+                    } else {
+                        yield put(createAssignmentTableFailed(data.result));
+                        yield put(fetchError(data.result));
+                    }
                 }
-            } else {
-                yield put(createAssignmentTableFailed(data.result));
-                yield put(fetchError(data.result));
-            }
+                break;
+        
+            default:
+                break;
         }
+        
     } catch (error) {
         yield put(fetchError(error));
     }

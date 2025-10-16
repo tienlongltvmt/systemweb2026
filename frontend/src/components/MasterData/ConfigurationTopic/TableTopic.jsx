@@ -202,8 +202,10 @@ const TableTopic = props => {
                 order={order}
                 orderBy={orderBy} 
                 setOrderBy={setOrderBy}
-                isLoading={isLoading}>  
-            </CustomizedTable>
+                isLoading={isLoading}
+                checkboxHeaderWidth="56px"
+                checkboxHeaderAlign="center"
+            />
     )
 }
 
