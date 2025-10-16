@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
@@ -63,6 +63,7 @@ export default function DeclarePlan() {
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
     const [informationWork, setInformationWork] = useState(null);
     const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
+    const refDetailData = useRef();
 
     useEffect(() => {
         if (
@@ -112,6 +113,9 @@ export default function DeclarePlan() {
     }, []);
 
     useEffect(() => {
+        if(detailData?.id){
+           refDetailData.current = detailData;
+        }
         if(detailData?.objective_month_main_id?.id){
             handleGetDataTreeList();
         }
@@ -121,7 +125,6 @@ export default function DeclarePlan() {
         if(componentTypeNew === COMPONENT_TYPE.EDIT){
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR)
         }
-        
     }, [detailData, componentTypeNew]);
 
     
@@ -147,7 +150,7 @@ export default function DeclarePlan() {
                 page: 1,
                 sort: 'create_date desc',
                 filter_conditions: {
-                    assign_department_ids: [Number(detailData?.department_id?.id || 0)],
+                    assign_department_ids: [Number(refDetailData.current?.department_id?.id || detailData?.department_id?.id)],
                     keyword,
                 },
             },
@@ -161,7 +164,7 @@ export default function DeclarePlan() {
             id: Number(id),
             params: {
                 filter_conditions: {
-                    objective_month_main_id: detailData?.objective_month_main_id?.id,
+                    objective_month_main_id: refDetailData.current?.objective_month_main_id?.id || detailData?.objective_month_main_id?.id,
                     keyword: val || '',
                 },
             },
@@ -324,6 +327,7 @@ export default function DeclarePlan() {
                         componentType={componentTypeNew} 
                         isReadOnly={isReadOnly}
                         handleEdit={handleEdit}
+                        id={id}
                     />
                 </Box>
             </Box>
