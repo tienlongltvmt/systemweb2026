@@ -211,7 +211,32 @@ export default function CreateTarget() {
 
             <Box style={{ marginBottom: '22px' }}>
                 <h1 className='page-title'>{renderTitle()}</h1>
-                <BoxStatus status={findBoxId()} />
+
+                <Box style={{ display: 'flex', gap: 16,  }}>
+                    <Box>
+                        <BoxStatus status={findBoxId()} />
+                    </Box>
+
+                    {detailData?.request_id?.id > 0 && (
+                        <Box display="flex" alignItems="center">
+                            <Typography
+                                style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
+                            >
+                                Mã tờ trình:
+                            </Typography>
+                            <Typography
+                                style={{
+                                    color: '#005FAF',
+                                    cursor: 'pointer',
+                                    fontWeight: 600,
+                                }}
+                                onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData?.request_id?.id}`, '_blank')}
+                            >
+                                {detailData?.request_id?.name}
+                            </Typography>
+                        </Box>
+                    )}
+                </Box>
             </Box>
 
             {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
