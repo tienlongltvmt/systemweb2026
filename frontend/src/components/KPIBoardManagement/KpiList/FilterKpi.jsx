@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box } from '@material-ui/core';
 import { getUserInfoAruze } from '@commons/storage';
-import { statusTargetKPI } from '@constants/options';
+import { statusTarget, statusTargetKPI } from '@constants/options';
 import { getUnitListAction } from '@services/actions/kpiList';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -11,6 +11,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { DatePickerHelper } from '@helpers/';
+import { UNIT_TYPE } from '../constant';
 
 export default function FilterKpi(props) {
     const {
@@ -150,7 +151,7 @@ export default function FilterKpi(props) {
                     label='Trạng thái'
                     placeholder='Tất cả'
                     value={searchParams.status}
-                    dataOption={statusTargetKPI}
+                    dataOption={unitType === UNIT_TYPE.TEAM_LEAD ? statusTarget : statusTargetKPI}
                     labelMarginBottom={12}
                     handleChange={onChangeStatus}
                 />

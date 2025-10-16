@@ -10,6 +10,7 @@ export const PATH_ROUTE = {
     createAssignConfig: '/request/create-assign-config',
     planConfig: '/request/plan-config',
     kpiBoardManagement: '/request/assign-config',
+    kpiBoardTeamLead: '/request/assign-department-config',
     createPlanConfig: '/request/create-plan-config',
     targetList: '/request/objective-config',    
     createTarget: '/request/create-objective-config',
