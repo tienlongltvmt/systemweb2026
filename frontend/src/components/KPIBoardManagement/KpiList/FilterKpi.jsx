@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box } from '@material-ui/core';
 import { getUserInfoAruze } from '@commons/storage';
-import { statusTarget } from '@constants/options';
+import { statusTarget, statusTargetKPI } from '@constants/options';
 import { getUnitListAction } from '@services/actions/kpiList';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -11,6 +11,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { DatePickerHelper } from '@helpers/';
+import { UNIT_TYPE } from '../constant';
 
 export default function FilterKpi(props) {
     const {
@@ -21,7 +22,7 @@ export default function FilterKpi(props) {
         resolver: yupResolver({}),
     });
 
-    const { handleSearch, searchParams, setSearchParams } = props;
+    const { handleSearch, searchParams, setSearchParams, unitType } = props;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.kpiList?.unitData);
@@ -127,19 +128,21 @@ export default function FilterKpi(props) {
                         lineHeight: 1.5,
                     }}
                 />
-
-                <SelectFieldSearch
-                    name='unit'
-                    error=''
-                    control={control}
-                    label='Đơn vị'
-                    placeholder='Tất cả'
-                    value={searchParams.unit}
-                    dataOption={unitData}
-                    labelMarginBottom={12}
-                    handleChange={onChangeUnit}
-                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
-                />
+                {unitType !== 'assign-config' && (
+                    <SelectFieldSearch
+                        name='unit'
+                        error=''
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Tất cả'
+                        value={searchParams.unit}
+                        dataOption={unitData}
+                        labelMarginBottom={12}
+                        handleChange={onChangeUnit}
+                        onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+                    />
+                )}
+                
 
                 <SelectFieldSearch
                     name='status'
@@ -148,7 +151,7 @@ export default function FilterKpi(props) {
                     label='Trạng thái'
                     placeholder='Tất cả'
                     value={searchParams.status}
-                    dataOption={statusTarget}
+                    dataOption={unitType === UNIT_TYPE.TEAM_LEAD ? statusTarget : statusTargetKPI}
                     labelMarginBottom={12}
                     handleChange={onChangeStatus}
                 />

@@ -4,10 +4,11 @@ export const setAssignTypeAction = (payload) => ({
   type: kpiListTypes.SET_ASSIGN_TYPE,
   payload,
 })
-export const getKpiListAction = (params) => ({
+export const getKpiListAction = (params, unitType) => ({
     type: kpiListTypes.FETCH_KPI_LIST,
     payload: {
         params,
+        unitType
     },
 });
 export const getKpiListSuccess = (params) => ({
@@ -168,10 +169,11 @@ export const getMemberGroupKpiListFailed = (error) => ({
 
 
 //tạo bảng giao
-export const createAssignmentTableAction = (params, callback) => ({
+export const createAssignmentTableAction = (params, unitType, callback) => ({
     type: kpiListTypes.CREATE_ASSIGNMENT_TABLE,
     payload: {
         params,
+        unitType,
         callback
     },
 });
@@ -189,10 +191,12 @@ export const createAssignmentTableFailed = (error) => ({
 });
 
 //tạo chi tieu giao
-export const createAssignedTargetsAction = (params, callback) => ({
+export const createAssignedTargetsAction = (params, id, type, callback) => ({
     type: kpiListTypes.CREATE_ASSIGNED_TARGETS,
     payload: {
         params,
+        id,
+        type,
         callback
     },
 });

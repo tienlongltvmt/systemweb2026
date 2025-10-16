@@ -41,6 +41,7 @@ import videosReducer from './videos';
 import targetListReducer from './targetList';
 import planListReducer from './planList';
 import kpiListReducer from './kpiList';
+import teamLeaderReducer from './teamLeaderReducer';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -82,7 +83,8 @@ const reducer = combineReducers({
     videos: videosReducer,
     targetList: targetListReducer,
     planList: planListReducer,
-    kpiList: kpiListReducer
+    kpiList: kpiListReducer,
+    teamLeader: teamLeaderReducer,
 });
 
 const rootReducer = (state, action) => {

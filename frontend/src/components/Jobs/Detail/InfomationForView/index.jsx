@@ -9,6 +9,7 @@ import { useParams } from 'react-router';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { useSelector } from 'react-redux';
+import { InfoRow } from './InfoRow';
 
 const InfomationForView = (props) => {
     const { dataSource, setDataSource } = props;
@@ -54,457 +55,208 @@ const InfomationForView = (props) => {
                 <CircularProgress />
             </div>
         );
-        
+
+    const displayType = dataSource?.display_type;
+    const getDate = (d) => (d ? convertDateStringToLocal(d) : '');
+
+    const infoItems = [
+        ...(displayType === 'task'
+            ? [
+                { label: 'Phòng ban thực hiện', value: dataSource?.assign_department_id?.name },
+                {
+                    label: 'Người thực hiện',
+                    value: dataSource?.user_id?.name,
+                    visible: !!dataSource?.user_id?.name,
+                },
+                {
+                    label: dataSource?.counter_unit?.id > 0 ? 'Số lượng' : 'Đơn vị tính',
+                    value: dataSource?.counter_unit?.name,
+                    visible: !!(
+                        dataSource?.counter_unit?.name ||
+                        dataSource?.counter_unit?.id !== 0 ||
+                        dataSource?.performance_standard > 0
+                    ),
+                },
+                {
+                    label: t('thoi_gian_bat_dau'),
+                    value: getDate(dataSource?.bas_from_date),
+                    visible: !!dataSource?.bas_from_date,
+                },
+                {
+                    label: 'Định mức thời hạn',
+                    value: getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts),
+                    extraClass: 'giao-viec',
+                    visible: dataSource?.counter_unit?.id !== 0,
+                },
+                {
+                    label: 'Định mức hiệu suất',
+                    value: dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : '',
+                    visible: dataSource?.performance_standard > 0,
+                },
+                { label: t('deadline'), value: getDate(dataSource?.deadline_date) },
+                {
+                    label: 'Thời gian hoàn thành thực tế',
+                    value: getDate(dataSource?.employee_actual_complete_date),
+                    visible: !!dataSource?.employee_actual_complete_date,
+                },
+                {
+                    label: 'Hiệu suất thực tế',
+                    value:
+                        dataSource?.actual_performance > 0
+                            ? `${dataSource?.actual_performance}h`
+                            : '',
+                    visible: dataSource?.actual_performance > 0,
+                },
+            ]
+            : displayType === 'service_desk' ?
+                [
+                    { label: 'Phòng ban thực hiện', value: dataSource?.assign_department_id?.name },
+                    {
+                        label: 'Người thực hiện',
+                        value: dataSource?.user_id?.name,
+                        visible: !!dataSource?.user_id?.name,
+                    },
+                    {
+                        label: 'Số lượng',
+                        value: dataSource?.number_of_artifacts,
+                        visible: dataSource?.counter_unit?.id > 0,
+                    },
+                    {
+                        label: t('thoi_gian_bat_dau'),
+                        value: getDate(dataSource?.bas_from_date),
+                        visible: !!dataSource?.bas_from_date,
+                    },
+                    {
+                        label: 'Định mức thời hạn',
+                        value: getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts),
+                        extraClass: 'dich-vu-noi-bo',
+                        visible: dataSource?.counter_unit?.id !== 0,
+                    },
+                    {
+                        label: 'Định mức hiệu suất',
+                        value: dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : '',
+                        visible: dataSource?.performance_standard > 0,
+                    },
+                    { label: t('deadline'), value: getDate(dataSource?.deadline_date) },
+                    {
+                        label: 'Thời gian hoàn thành thực tế',
+                        value: getDate(dataSource?.employee_actual_complete_date),
+                        visible: !!dataSource?.employee_actual_complete_date,
+                    },
+                    {
+                        label: 'Hiệu suất thực tế',
+                        value:
+                            dataSource?.actual_performance > 0
+                                ? `${dataSource?.actual_performance}h`
+                                : '',
+                        visible: dataSource?.actual_performance > 0,
+                    },
+                ]
+                :
+                // displayType === 'cms'
+                [
+                    {
+                        label: t('du_an'),
+                        value:
+                            dataSource?.project_id?.code && dataSource?.project_id?.name
+                                ? `[${dataSource?.project_id?.code}] - ${dataSource?.project_id?.name}`
+                                : '',
+                        visible: !!(dataSource?.project_id?.code && dataSource?.project_id?.name),
+                    },
+                    { label: 'Số lượng', value: dataSource?.number_of_artifacts },
+                    {
+                        label: 'Thời gian hoàn thành thực tế',
+                        value: getDate(dataSource?.employee_actual_complete_date),
+                        visible: !!dataSource?.employee_actual_complete_date,
+                    },
+                    {
+                        label: t('thoi_gian_bat_dau'),
+                        value: getDate(dataSource?.bas_from_date),
+                        visible: !!dataSource?.bas_from_date,
+                    },
+                    {
+                        label: 'Định mức thời hạn',
+                        value: dataSource?.bas_limit_time,
+                        extraClass: 'ho-so',
+                        visible: dataSource?.counter_unit?.id !== 0,
+                    },
+                    {
+                        label: 'Định mức hiệu suất',
+                        value: dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : '',
+                        visible: dataSource?.performance_standard > 0,
+                    },
+                    {
+                        label: t('deadline'),
+                        value: getDate(dataSource?.deadline_date),
+                        visible: !!dataSource?.deadline_date,
+                    },
+                ]),
+    ];
+
+    const chunkArray = (array, size) => {
+        const result = [];
+        for (let i = 0; i < array.length; i += size) {
+            result.push(array.slice(i, i + size));
+        }
+        return result;
+    };
+
+    // Lọc visible trước khi chia
+    const visibleItems = infoItems.filter(item => item.visible !== false);
+    const infoRows = chunkArray(visibleItems, 3);
+
     return (
         <Box className={classes.root}>
             <Grid container spacing={1}>
-                <Grid item md={12} xs={12}>
-                    <Box className={classes.boxContainerRow}>
-                        <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>Nhóm chức năng</Typography>
-                            <p className={classes.valueItem}>
-                                {dataSource?.service_id?.name || false}
-                            </p>
-                        </Box>
-                        <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>{t('chu_de')}</Typography>
-                            <p className={classes.valueItem}>
-                                {dataSource?.request_type?.name || false}
-                            </p>
-                        </Box>
-                        <Box className={classes.containerItem}>
-                            <Typography className={classes.titleItem}>{t('loai_cong_viec')}</Typography>
-                            <p className={classes.valueItem}>
-                                {dataSource?.category_id?.name || false}
-                            </p>
-                        </Box>
-                    </Box>
-                </Grid>
-                {
-                    dataSource?.display_type == 'task' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>
-                                            {t('phong_ban_yeu_cau')}
-                                        </Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource &&
-                                                dataSource?.author_department_id &&
-                                                dataSource?.author_department_id?.name}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>
-                                            {t('nguoi_yeu_cau')}
-                                        </Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource &&
-                                                dataSource?.create_uid &&
-                                                dataSource?.create_uid?.name}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {
-                                    dataSource?.number_of_artifacts && dataSource?.counter_unit?.id !== 0 && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Số lượng</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.number_of_artifacts}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                            </Box>
-                        </Grid>
-                    ) : (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow}>
-                                <Box className={classes.containerItem}>
-                                    <Typography className={classes.titleItem}>Loại hồ sơ</Typography>
-                                    <p className={classes.valueItem}>
-                                        {dataSource?.document_type_id?.name || ''}
-                                    </p>
-                                </Box>
-                                <Box className={classes.containerItem}>
-                                    <Typography className={classes.titleItem}>
-                                        {t('phong_ban_yeu_cau')}
-                                    </Typography>
-                                    <p className={classes.valueItem}>
-                                        {dataSource &&
-                                            dataSource?.author_department_id &&
-                                            dataSource?.author_department_id?.name}
-                                    </p>
-                                </Box>
-                                <Box className={classes.containerItem}>
-                                    <Typography className={classes.titleItem}>
-                                        {t('nguoi_yeu_cau')}
-                                    </Typography>
-                                    <p className={classes.valueItem}>
-                                        {dataSource &&
-                                            dataSource?.create_uid &&
-                                            dataSource?.create_uid?.name}
-                                    </p>
-                                </Box>
-                            </Box>
-                        </Grid>
-                    )
-                }
-                {/* hàng thứ 3 */}
-                {
-                    dataSource?.display_type == 'task' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>Phòng ban thực hiện</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.assign_department_id?.name}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {
-                                    dataSource?.user_id?.name && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Người thực hiện</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.user_id?.name}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                                {
-                                    dataSource?.counter_unit?.name && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Đơn vị tính</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.counter_unit?.name}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                            </Box>
-                        </Grid>
-                    ) : dataSource?.display_type == 'service_desk' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>Phòng ban thực hiện</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.assign_department_id?.name}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {
-                                    dataSource?.user_id?.name && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Người thực hiện</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.user_id?.name}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                                {
-                                    dataSource?.counter_unit?.id > 0 && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Số lượng</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.number_of_artifacts}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                            </Box>
-                        </Grid>
-                    ) : (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow}>
-                                {
-                                    dataSource?.project_id?.code && dataSource?.project_id?.name && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>{t('du_an')}</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {`[${dataSource?.project_id?.code}] - ${dataSource?.project_id?.name}`}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>Số lượng</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.number_of_artifacts}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {dataSource?.employee_actual_complete_date && (
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={classes.containerItem}>
-                                            <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
-                                            <p className={classes.valueItem}>
-                                            {dataSource?.employee_actual_complete_date
-                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
-                                                : ''}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                )}
-                            </Box>
-                        </Grid>
-                    )
-                }
-                {/* hàng thứ 4 */}
-                {
-                    dataSource?.display_type == 'task' ? (
-                        <Grid item md={12} xs={12}>
-                            {(dataSource?.counter_unit?.name || dataSource?.counter_unit?.id !== 0 || dataSource?.performance_standard > 0) && 
-                                <Box className={classes.boxContainerRow} style={{
-                                    flexWrap: 'wrap'
-                                }}>
-                                    {
-                                        dataSource?.bas_from_date && (
-                                            <Grid item md={4} xs={12}>
-                                                <Box className={classes.containerItem}>
-                                                    <Typography className={classes.titleItem}>
-                                                        {t('thoi_gian_bat_dau')}
-                                                    </Typography>
-                                                    <p className={classes.valueItem}>
-                                                        {dataSource?.bas_from_date
-                                                            ? convertDateStringToLocal(dataSource?.bas_from_date)
-                                                            : ''}
-                                                    </p>
-                                                </Box>
-                                            </Grid>
-                                        )
-                                    }
-                                    {dataSource?.counter_unit?.id !== 0 && 
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={`${classes.containerItem} giao-viec`}>
-                                                <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    }
-                                    {
-                                        dataSource?.performance_standard > 0 && (
-                                            <Grid item md={4} xs={12}>
-                                                <Box className={classes.containerItem}>
-                                                    <Typography className={classes.titleItem}>Định mức hiệu suất</Typography>
-                                                    <p className={classes.valueItem}>
-                                                        {dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : ''}
-                                                    </p>
-                                                </Box>
-                                            </Grid>
-                                        )
-                                    }
-                                </Box>
-                            }
-                        </Grid>
-                    ) : dataSource?.display_type == 'service_desk' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow} style={{
-                                flexWrap: 'wrap'
-                            }}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>
-                                            {t('thoi_gian_bat_dau')}
-                                        </Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.bas_from_date
-                                                ? convertDateStringToLocal(dataSource?.bas_from_date)
-                                                : ''}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {dataSource?.counter_unit?.id !== 0 && 
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={`${classes.containerItem} dich-vu-noi-bo`}>
-                                            <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                            <p className={classes.valueItem}>
-                                                {getPerArtifactTime(dataSource?.bas_limit_time, dataSource?.number_of_artifacts)}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                }
-                                {
-                                    dataSource?.performance_standard > 0 && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Định mức hiệu suất</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : ''}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                            </Box>
-                        </Grid>
-                    ) : (
-                        <>
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow} style={{
-                                flexWrap: 'wrap'
-                            }}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>
-                                            {t('thoi_gian_bat_dau')}
-                                        </Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.bas_from_date
-                                                ? convertDateStringToLocal(dataSource?.bas_from_date)
-                                                : ''}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {/* nếu là giao việc || dịch vụ nội bộ thì convert lại, còn hồ sơ thì giữ nguyên giá trị từ API */}
-                                <Grid item md={4} xs={12}>
-                                    <Box className={`${classes.containerItem} ho-so`}>
-                                        <Typography className={classes.titleItem}>Định mức thời hạn</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.bas_limit_time}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.deadline_date
-                                                ? convertDateStringToLocal(dataSource?.deadline_date)
-                                                : ''}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                            </Box>
-                        </Grid>
+                {/* ===== Hàng 1 ===== */}
+                <InfoRow
+                    classes={classes}
+                    items={[
+                        { label: 'Nhóm chức năng', value: dataSource?.service_id?.name },
+                        { label: t('chu_de'), value: dataSource?.request_type?.name },
+                        { label: t('loai_cong_viec'), value: dataSource?.category_id?.name },
+                    ]}
+                />
 
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow} style={{
-                                borderBottom: 'unset',
-                            }}>
-                                {
-                                    dataSource?.performance_standard > 0 && (
-                                        <Grid item md={4} xs={12}>
-                                            <Box className={classes.containerItem}>
-                                                <Typography className={classes.titleItem}>Định mức hiệu suất</Typography>
-                                                <p className={classes.valueItem}>
-                                                    {dataSource?.performance_standard > 0 ? `${dataSource?.performance_standard}h` : ''}
-                                                </p>
-                                            </Box>
-                                        </Grid>
-                                    )
-                                }
-                            </Box>
-                        </Grid>
-                        </>
-                    )
-                }
-                {/* hàng thứ 5 */}
-                {
-                    dataSource?.display_type == 'task' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow} style={{
-                                borderBottom: 'unset',
-                                flexWrap: 'wrap'
-                            }}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.deadline_date
-                                                ? convertDateStringToLocal(dataSource?.deadline_date)
-                                                : ''}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {dataSource?.employee_actual_complete_date && (
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={classes.containerItem}>
-                                            <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
-                                            <p className={classes.valueItem}>
-                                            {dataSource?.employee_actual_complete_date
-                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
-                                                : ''}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                )}
-                                {dataSource?.actual_performance > 0 && (
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={classes.containerItem}>
-                                            <Typography className={classes.titleItem}>Hiệu suất thực tế</Typography>
-                                            <p className={classes.valueItem}>
-                                              {dataSource?.actual_performance > 0 ? `${dataSource?.actual_performance}h` : ''}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                )}
-                            </Box>
-                        </Grid>
-                    ) : dataSource?.display_type == 'service_desk' ? (
-                        <Grid item md={12} xs={12}>
-                            <Box className={classes.boxContainerRow} style={{
-                                borderBottom: 'unset',
-                                flexWrap: 'wrap'
-                            }}>
-                                <Grid item md={4} xs={12}>
-                                    <Box className={classes.containerItem}>
-                                        <Typography className={classes.titleItem}>{t('deadline')}</Typography>
-                                        <p className={classes.valueItem}>
-                                            {dataSource?.deadline_date
-                                                ? convertDateStringToLocal(dataSource?.deadline_date)
-                                                : ''}
-                                        </p>
-                                    </Box>
-                                </Grid>
-                                {dataSource?.employee_actual_complete_date && (
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={classes.containerItem}>
-                                            <Typography className={classes.titleItem}>Thời gian hoàn thành thực tế</Typography>
-                                            <p className={classes.valueItem}>
-                                            {dataSource?.employee_actual_complete_date
-                                                ? convertDateStringToLocal(dataSource?.employee_actual_complete_date)
-                                                : ''}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                )}
-                                {dataSource?.actual_performance > 0 && (
-                                    <Grid item md={4} xs={12}>
-                                        <Box className={classes.containerItem}>
-                                            <Typography className={classes.titleItem}>Hiệu suất thực tế</Typography>
-                                            <p className={classes.valueItem}>
-                                              {dataSource?.actual_performance > 0 ? `${dataSource?.actual_performance}h` : ''}
-                                            </p>
-                                        </Box>
-                                    </Grid>
-                                )}
-                            </Box>
-                        </Grid>
-                    ) : <></>
-                }
+                {/* ===== Hàng 2 ===== */}
+                {displayType === 'task' && (
+                    <InfoRow
+                        classes={classes}
+                        items={[
+                            { label: t('phong_ban_yeu_cau'), value: dataSource?.author_department_id?.name },
+                            { label: t('nguoi_yeu_cau'), value: dataSource?.create_uid?.name },
+                            {
+                                label: 'Số lượng',
+                                value: dataSource?.number_of_artifacts,
+                                visible: dataSource?.counter_unit?.id !== 0,
+                            },
+                        ]}
+                    />
+                )}
+
+                {(displayType === 'service_desk' || displayType === 'cms') && (
+                    <InfoRow
+                        classes={classes}
+                        items={[
+                            // Chỉ hiển thị "Loại hồ sơ" nếu là CMS
+                            ...(displayType === 'cms'
+                                ? [{ label: 'Loại hồ sơ', value: dataSource?.document_type_id?.name }]
+                                : []),
+                            { label: t('phong_ban_yeu_cau'), value: dataSource?.author_department_id?.name },
+                            { label: t('nguoi_yeu_cau'), value: dataSource?.create_uid?.name },
+                        ]}
+                    />
+                )}
+
+                {/* ===== Hàng 3–5 (auto layout) ===== */}
+                {infoRows.map((rowItems, index) => (
+                    <InfoRow
+                        classes={classes}
+                        items={rowItems}
+                        borderBottom={index !== infoRows.length - 1}
+                    />
+                ))}
+
             </Grid>
         </Box>
     );

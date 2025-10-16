@@ -8,9 +8,12 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
+import { useLocation } from "react-router-dom";
+import { useHistory } from "react-router";
+import { PATH_ROUTE } from "@constants/pathRoute";
 
 export default function Footer(props) {
-    const { onSave } = props;
+    const { onSaveDraff, onSave, isDetail, onEdit, state } = props;
     const {
         formState: {},
         control,
@@ -18,8 +21,12 @@ export default function Footer(props) {
         resolver: yupResolver(),
     });
 
-    const [showFormName, setShowFormName] = useState(true);
+    const history = useHistory();
 
+    const [showFormName, setShowFormName] = useState(true);
+    const handleCancel = () => {
+        history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+    }
     return (
         <Box className='wrap-bottom'>
             <Box display={'flex'} style={{ gap: '12px' }}>
@@ -73,37 +80,57 @@ export default function Footer(props) {
                         minWidth: 'unset',
                         textTransform: 'capitalize',
                     }}
+                    onClick={handleCancel}
                 >
                     Hủy
                 </Button>
-                <ButtonIconText
-                    style={{
-                        alignTtems: 'center',
-                        width: 'unset',
-                        height: 'unset',
-                        padding: '9px 28px',
-                        background: 'transparent',
-                        borderRadius: '50px',
-                        border: '1px solid #005FAF',
-                    }}
-                    styleTitle={{
-                        color: '#005FAF',
-                        fontSize: '16px',
-                        fontWeight: '600',
-                    }}
-                    title='Lưu nháp'
-                />
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 46px',
-                        height: 'auto',
-                    }}
-                    title='Gửi'
-                    onClick={() => onSave && onSave()}
-                />
+                {!isDetail && (
+                    <ButtonIconText
+                        style={{
+                            alignTtems: 'center',
+                            width: 'unset',
+                            height: 'unset',
+                            padding: '9px 28px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                        }}
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                        }}
+                        title='Lưu nháp'
+                        onClick={() => onSaveDraff && onSaveDraff()}
+                    />
+                )}
+                {!isDetail && (
+                    <ButtonContainer
+                        styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                        style={{
+                            backgroundColor: '#005FAF',
+                            borderRadius: '50px',
+                            padding: '10px 46px',
+                            height: 'auto',
+                        }}
+                        title='Gửi'
+                        onClick={() => onSave && onSave()}
+                    />
+                )}
+                {(isDetail && state !='confirmed') && (
+                    <ButtonContainer
+                        styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                        style={{
+                            backgroundColor: '#005FAF',
+                            borderRadius: '50px',
+                            padding: '10px 46px',
+                            height: 'auto',
+                        }}
+                        title='Chỉnh sửa'
+                        onClick={() => onEdit && onEdit()}
+                    />
+                )}
+                
             </Box>
         </Box>
     );

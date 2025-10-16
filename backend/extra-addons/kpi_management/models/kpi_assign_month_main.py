@@ -52,6 +52,7 @@ class KPIAssignMonthMain(models.Model):
         published_model_action.extend([
             'create_assign',
             'create_request',
+            'update_division_assign',
             'assign_kpi',
             'unassign_kpi',
             'delete_assign',
@@ -70,6 +71,11 @@ class KPIAssignMonthMain(models.Model):
             'get_employee_assign_list',
             'confirm_employee_assign',
             'create_department_assign',
+            'create_update_assign_ratio',
+            'create_division_assign',
+            'get_division_assign_detail',
+            'get_division_assign_data_for_create',
+            'get_kpi_assign_data',
         ])
         return published_model_action
 
@@ -78,6 +84,19 @@ class KPIAssignMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'create_division_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'update_division_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'create_update_assign_ratio': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'get_division_assign_data_for_create': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'get_division_assign_detail': [
+                'kpi_management.res_permissions_kpi_assign_user',
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'get_kpi_assign_data': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_request': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
@@ -330,13 +349,9 @@ class KPIAssignMonthMain(models.Model):
             raise ValidationError(
                 'Chỉ có thể chỉnh sửa bản ghi đang soạn thảo!')
         # cập nhật bảng giao cá nhân
-        assign_item = self.env['kpi.assign.month.item'].search(
-            [('kpi_id', '=', kpi_id),
-             ('objective_month_item_id', '=', objective_month_item_id),
-             ('employee_id', '=', employee_id),
-             ('kpi_assign_id.assign_target', '=', 'employee'),
-             ('kpi_assign_id.employee_assign_state', '=', 'confirmed'),
-             ('kpi_assign_id.kpi_plan_id', '=', self.kpi_plan_id.id)])
+        domain = self.prepare_kpi_assign_amount(kpi_id, objective_month_item_id,
+                                                employee_id)
+        assign_item = self.env['kpi.assign.month.item'].search(domain)
         if not assign_item:
             raise ValidationError('Không tìm thấy bảng giao cá nhân đã gửi của nhân viên!')
         else:
@@ -392,6 +407,11 @@ class KPIAssignMonthMain(models.Model):
     def get_kpi_detail(self, rec, objective_month_item_id):
         assignment_data, total_assign_amount = self.get_kpi_assign_employee_list(
             objective_month_item_id, rec.id)
+        department_assign_ratio = 0
+        for item in self.item_ids:
+            if item.kpi_id == rec and item.objective_month_item_id.id == objective_month_item_id:
+                department_assign_ratio = item.assign_ratio
+                break
         return {
             'id': rec.id,
             'name': rec.kpi_name or '',
@@ -401,6 +421,7 @@ class KPIAssignMonthMain(models.Model):
             'ratio': rec.ratio,
             'kpi_type': rec.kpi_type or '',
             'total_assign_amount': total_assign_amount,
+            'department_assign_ratio': department_assign_ratio,
             'assignments': assignment_data,
         }
 
@@ -503,7 +524,7 @@ class KPIAssignMonthMain(models.Model):
             if self.assign_target == 'employee':
                 for item in self.item_ids:
                     items.append(item.get_detail())
-        return {
+        result = {
             'id': self.id,
             'assign_target': self.assign_target,
             'year': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year or 0,
@@ -536,6 +557,21 @@ class KPIAssignMonthMain(models.Model):
                 'name': self.request_ids[0].name if self.request_ids else '',
             },
         }
+        if self.assign_target == 'division':
+            # Todo tạm thời lấy thông tin năm/ tháng từ version để ko tạo trường mới, đợi sửa phần kế hoạch sẽ mapping
+            if self.version:
+                version_parts = self.version.split('.')
+                yymm = version_parts[2]
+                year = 2000 + int(yymm[:2])
+                month = yymm[2:]
+                result['year'] = year
+                result['month'] = month
+            result['department_id'] = {
+                'id': self.department_id.id or 0,
+                'name': self.department_id.name or '',
+                'code': self.department_id.code or '',
+            }
+        return result
 
     def delete_assign(self, assign_id):
         if not assign_id:
@@ -570,8 +606,8 @@ class KPIAssignMonthMain(models.Model):
                  ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend(
-                [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
-                  'in', department_ids)])
+                ['|', ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
+                  'in', department_ids), ('department_id', 'in', department_ids),])
         if year:
             domain.extend(
                 [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
@@ -816,6 +852,7 @@ class KPIAssignMonthMain(models.Model):
     # Tạo bảng giao cá nhân
     def create_employee_assign(self, data):
         kpi_plan_id = data.get('kpi_plan_id', False)
+        employee_id = data.get('employee_id', self.env.user.employee_id.id)
         items = data.get('items', [])
         if not kpi_plan_id:
             raise ValidationError('Thiếu thông tin ID kế hoạch!')
@@ -845,7 +882,7 @@ class KPIAssignMonthMain(models.Model):
                 'objective_month_item_id': objective_month_item_id,
                 'assign_ratio': item.get('assign_ratio', 0),
                 'assign_amount': item.get('assign_amount', 0),
-                'employee_id': self.env.user.employee_id.id,
+                'employee_id': employee_id,
                 'note': item.get('note', ''),
             }))
         record = self.create(assign_vals)
@@ -945,3 +982,194 @@ class KPIAssignMonthMain(models.Model):
         }
         assign = self.create(assign_vals)
         return assign.get_detail()
+
+    # Cập nhật trọng số
+    def create_update_assign_ratio(self, data):
+        kpi_id = data.get('kpi_id', False)
+        assign_ratio = data.get('assign_ratio', 0)
+        objective_month_item_id = data.get('objective_month_item_id', False)
+        department_id = data.get('department_id', False)
+        if self.assign_target == 'division' and not department_id:
+            raise ValidationError('Thiếu dữ liệu ID phòng ban!')
+        if not kpi_id or not objective_month_item_id:
+            raise ValidationError('Thiếu dữ liệu!')
+        items_vals = {
+            'kpi_assign_id': self.id,
+            'kpi_id': kpi_id,
+            'objective_month_item_id': objective_month_item_id,
+            'assign_ratio': assign_ratio,
+            'department_id': department_id,
+        }
+        record_domain = [('kpi_assign_id', '=', self.id), ('kpi_id', '=', kpi_id),
+                         ('objective_month_item_id', '=', objective_month_item_id)]
+        if department_id:
+            record_domain.append(('department_id', '=', department_id))
+        record = self.env['kpi.assign.month.item'].search(record_domain, limit=1)
+        if record:
+            record.write(items_vals)
+        else:
+            record = self.env['kpi.assign.month.item'].create(items_vals)
+        return record.id
+
+    # chi tiết giao KPI
+    def get_kpi_assign_data(self, kpi_id, objective_month_item_id, employee_id):
+        domain = self.prepare_kpi_assign_amount(kpi_id, objective_month_item_id, employee_id)
+        assign_item = self.env['kpi.assign.month.item'].search(domain)
+        if not assign_item:
+            raise ValidationError(
+                'Không tìm thấy bảng giao cá nhân đã gửi của nhân viên!')
+        else:
+            return assign_item.get_detail()
+
+    def prepare_kpi_assign_amount(self, kpi_id, objective_month_item_id, employee_id):
+        return [('kpi_id', '=', kpi_id),
+             ('objective_month_item_id', '=', objective_month_item_id),
+             ('employee_id', '=', employee_id),
+             ('kpi_assign_id.assign_target', '=', 'employee'),
+             ('kpi_assign_id.employee_assign_state', '=', 'confirmed'),
+             ('kpi_assign_id.kpi_plan_id', '=', self.kpi_plan_id.id)]
+
+    # ------------------ Xử lý bảng giao Khối -------------------------------
+    department_id = fields.Many2one('hr.department', 'Khối')
+
+    # API lấy dữ liệu KPI nhóm theo mục tiêu cụ thể trong tháng (màn khai báo bảng giao cá nhân)
+    def get_division_assign_data_for_create(self, data):
+        year = data.get('year', False)
+        month = data.get('month', False)
+        department_id = data.get('department_id', False)
+        if not year or not month or not department_id:
+            raise ValidationError('Thiếu dữ liệu!')
+        #lấy danh sách đơn vị con
+        all_departments = self.env['hr.department'].search([('id', 'child_of', department_id)])
+        # tìm các bảng giao của đơn vị con
+        kpi_assigns = self.env['kpi.assign.month.main'].search(
+            [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
+              '=', year), ('assign_target', '=', 'department'),
+             ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
+              'in', all_departments.ids), ('state', '=', 'active'),
+             ('kpi_plan_id.kpi_objective_month_main_id.month', '=', month)])
+        result = []
+        for assign in kpi_assigns:
+            department_info = {
+                'id': assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id or 0,
+                'name': assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '',
+                'code': assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.code or '',
+            }
+            department_assign = assign.get_master_data_kpi({})
+            result.append({
+                'department_info': department_info,
+                'lines': department_assign.get('records', [])
+            })
+        return {
+            'lines': result,
+        }
+
+    # Tạo bảng giao
+    def create_division_assign(self, data):
+        year = data.get('year', False)
+        month = data.get('month', False)
+        department_id = data.get('department_id', False)
+        items = data.get('items', [])
+        if not items:
+            raise ValidationError('Không có dữ liệu để tạo bảng giao!')
+        if not year or not month or not department_id:
+            raise ValidationError('Dữ liệu không hợp lệ!')
+        self._validate_record_by_time(year, month)
+        # Mục tiêu
+        assign_vals = {
+            'assign_target': 'division',
+            'department_id': department_id,
+            'version': self._generate_assign_code(department_id, year,
+                                                  str(month), 'division'),
+            'item_ids': []
+        }
+        for item in items:
+            kpi_id = item.get('kpi_id', False)
+            objective_month_item_id = item.get('objective_month_item_id', False)
+            department_id = item.get('department_id', False)
+            if not kpi_id or not objective_month_item_id:
+                raise ValidationError(
+                    'Thiếu thông tin KPI hoặc ID mục tiêu tháng!')
+            assign_vals['item_ids'].append((0, 0, {
+                'kpi_id': kpi_id,
+                'objective_month_item_id': objective_month_item_id,
+                'department_id': department_id,
+                'assign_ratio': item.get('assign_ratio', 0),
+                'assign_amount': item.get('assign_amount', 0),
+            }))
+        record = self.create(assign_vals)
+        return record.get_detail()
+
+    # API lấy chi tiết bảng giao Khối
+    def get_division_assign_detail(self):
+        items_dict = {}
+        lines = []
+        for item in self.item_ids:
+            department_id = item.department_id.id or 0
+            objective_month_item_id = item.objective_month_item_id.id or 0
+            kpi_id = item.kpi_id.id or 0
+            department_info = {
+                'name': item.department_id.name or '',
+                'code': item.department_id.code or '',
+            }
+            objective_month_item_info = {
+                'name': item.objective_month_item_id.month_objective_name or '',
+                'code': item.objective_month_item_id.month_objective_code or '',
+            }
+            kpi_info = {
+                'item_id': item.id,
+                'id': kpi_id,
+                'name': item.kpi_id.kpi_name or '',
+                'code': item.kpi_id.kpi_code or '',
+                'assign_ratio': item.assign_ratio or 0,
+                'assign_amount': item.assign_amount or 0,
+            }
+            objective_month_item_all_info = {
+                'id': objective_month_item_id,
+                'name': objective_month_item_info['name'],
+                'code': objective_month_item_info['code'],
+                'kpi_ids': [kpi_id],
+                'children': [kpi_info]
+            }
+            if department_id not in items_dict:
+                items_dict[department_id] = {
+                    'name': department_info['name'],
+                    'code': department_info['code'],
+                    'objective_month_item_ids': [objective_month_item_id],
+                    'lines': [objective_month_item_all_info]
+                }
+            else:
+                if objective_month_item_id not in items_dict[department_id]['objective_month_item_ids']:
+                    items_dict[department_id]['objective_month_item_ids'].append(objective_month_item_id)
+                    items_dict[department_id]['lines'].append(objective_month_item_all_info)
+                else:
+                    for objective_month_item_obj in items_dict[department_id]['lines']:
+                        if objective_month_item_obj.get('id', False) == objective_month_item_id:
+                            objective_month_item_obj['children'].append(kpi_info)
+        for department_id in items_dict:
+            lines.append({
+                'department_info': {
+                    'id': department_id,
+                    'name': items_dict[department_id]['name'],
+                    'code': items_dict[department_id]['code'],
+                    'lines': items_dict[department_id]['lines']
+                }
+            })
+        detail_data = self.get_detail()
+        detail_data['items'] = lines
+        return detail_data
+
+    def update_division_assign(self, items_data):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa bản ghi đang soạn thảo!')
+        for item in items_data:
+            item_id = item.get('item_id', False)
+            item_vals = {
+                'assign_ratio': item.get('assign_ratio', 0),
+                'assign_amount': item.get('assign_amount', 0)
+            }
+            for item_record in self.item_ids:
+                if item_record.id == item_id:
+                    item_record.write(item_vals)
+                    break
+        return self.get_detail()

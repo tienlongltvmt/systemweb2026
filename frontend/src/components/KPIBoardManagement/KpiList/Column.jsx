@@ -1,7 +1,7 @@
 import React from 'react';
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
-import BoxStatus from '@helpers/BoxStatus';
+import BoxStatus from './BoxStatus';
 
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 
-export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink, unitType) => [
     {
         id: 1,
         title: '',
@@ -35,8 +35,6 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 };
                 // Callback cho clone (giữ nguyên logic)
                 const callback = (event) => {
-                    console.log('event', event);
-                    
                     handleClone({
                         month: events.month,
                         year: events.year,
@@ -62,11 +60,11 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 handleEdit({
                     year: event.year,
                     month: event.month,
-                    type: event.assign_target,
                     id: event.id,
-                    version: event.version,
-                    oldVersion: event.old_version_id.version,
-                    state: event.state
+                    unit: event?.department_id?.name || '',
+                    state: event.state,
+                    version: event?.version,
+                    oldVersion: event?.old_version_id?.version || '',
                 });
             };
 
@@ -92,17 +90,17 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         isDisabled={isDisabled}
                     />
 
-                    <ButtonIcon
+                    {/* <ButtonIcon
                         iconSvg={icons?.iconDuplicate}
                         titleTooltip="Sao chép"
                         onClick={() => handleCloneKpi(row)}
-                    />
+                    /> */}
 
-                    <ButtonIcon
+                    {/* <ButtonIcon
                         iconSvg={icons?.ExportExcelV2}
                         titleTooltip="Xuất Excel"
                         onClick={() => handleExportExcel(row)}
-                    />
+                    /> */}
                 </Box>
             );
         },
@@ -119,7 +117,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         },
     },
 
-    {
+    unitType !=='assign-config' && ({
         id: 3,
         title: 'Mã tờ trình',
         key: 'submission_code',
@@ -128,7 +126,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         render: (row) => {
             return <Box style={{ color: '#005FAF' }} onClick={() => handleClickLink(row)}>{row?.request_id?.name || ''}</Box>;
         },
-    },
+    }),
 
     {
         id: 4,
@@ -168,4 +166,4 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
             return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
         },
     },
-];
+].filter(Boolean);

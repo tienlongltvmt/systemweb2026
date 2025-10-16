@@ -1,11 +1,12 @@
-import CustomizedTable from "@commons/CustomizedTable";
+import CustomizedTable from '@commons/CustomizedTable';
 import React, { useMemo } from 'react';
 import { convertDateStringToLocal } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import icons from "@assets/icon";
+import icons from '@assets/icon';
 import useStyles from './styles';
 import { useHistory, useLocation } from 'react-router';
 import ActiveBoxComponent from '@commons/ActiveBoxComponent';
+import TruncatedTooltipText from '@components/Jobs/JobLookup/TruncatedTooltipText';
 
 const TableTopic = props => {
     const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, filterWork, isLoading} = props;
@@ -19,8 +20,19 @@ const TableTopic = props => {
                 id: 2,
                 title: 'Mã chức năng nhiệm vụ',
                 key: 'code',
-                minWidth: 200,
+                minWidth: 215,
                 isSortable: true,
+                render: (row) => {
+                    const fullText = row?.code || '';
+                    return (
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
+                    );
+                },
             },
             {
                 id: 3,
@@ -28,6 +40,17 @@ const TableTopic = props => {
                 key: 'name',
                 minWidth: 250,
                 isSortable: true,
+                render: (row) => {
+                    const fullText = row?.name || '';
+                    return (
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
+                    );
+                },
             },
             {
                 id: 4,
@@ -36,10 +59,14 @@ const TableTopic = props => {
                 minWidth: 200,
                 isSortable: true,
                 render: (row) => {
+                    const fullText = row?.service_ids?.map(item => item.name).join(', ') || '';
                     return (
-                        <>
-                            {row?.service_ids?.map(item => item.name).join(", ") || ''}
-                        </>
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
                     );
                 },
             },
@@ -47,12 +74,16 @@ const TableTopic = props => {
                 id: 5,
                 title: 'Mã loại công việc',
                 key: 'category_ids',
-                minWidth: 150,
+                minWidth: 160,
                 render: (row) => {
+                    const fullText = row?.category_ids.join(', ') || '';
                     return (
-                        <>
-                            {row?.category_ids.join(', ')}
-                        </>
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
                     );
                 },
             },
@@ -62,10 +93,14 @@ const TableTopic = props => {
                 key: 'attribute_ids',
                 minWidth: 150,
                 render: (row) => {
+                    const fullText = row?.attribute_ids.join(', ') || '';
                     return (
-                        <>
-                            {row?.attribute_ids.join(', ')}
-                        </>
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
                     );
                 },
             },
@@ -109,7 +144,15 @@ const TableTopic = props => {
                 minWidth: 170,
                 isSortable: true,
                 render: (row) => {
-                    return <>{row?.create_uid?.name || false}</>;
+                    const fullText = row?.create_uid?.name || '';
+                    return (
+                        <TruncatedTooltipText
+                            fullText={fullText}
+                            maxLine={3}
+                        >
+                            {fullText}
+                        </TruncatedTooltipText>
+                    );
                 },
             },
             {
@@ -159,8 +202,10 @@ const TableTopic = props => {
                 order={order}
                 orderBy={orderBy} 
                 setOrderBy={setOrderBy}
-                isLoading={isLoading}>  
-            </CustomizedTable>
+                isLoading={isLoading}
+                checkboxHeaderWidth="56px"
+                checkboxHeaderAlign="center"
+            />
     )
 }
 
