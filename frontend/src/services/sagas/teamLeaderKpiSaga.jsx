@@ -1,7 +1,7 @@
 
 import { toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
-import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess } from '@services/actions/teamleaderKpiAction';
+import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess } from '@services/actions/teamLeaderKpiAction';
 import { createKpiDashboardApi, createKpiForEmployeeApi, createRecordForKpiLeadApi, fetchListKpiDashboardApi, fetchListKpiEmployeeApi, getDetailRecordApi, getListMainLeftApi } from '@services/apis/teamLeaderKpiApi';
 import { CREATE_KPI_DASHBOARD, CREATE_KPI_FOR_EMPLOYEE, CREATE_RECORD_FOR_KPI, FETCH_LIST_EMPLOYEE_KPI, FETCH_LIST_KPI_DASHBOARD, FETCH_LIST_KPI_MAINLEFT, GET_DETAIL_KPI_DASHBOARD } from '@services/types/teamLeader';
 import { call, put, takeLatest } from 'redux-saga/effects';
