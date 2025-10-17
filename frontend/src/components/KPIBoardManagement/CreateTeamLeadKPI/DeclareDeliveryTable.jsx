@@ -30,7 +30,7 @@ export default function DeclareDeliveryTable(props) {
     const userInfo = getUserInfoAruze();
     const location = useLocation();
 
-    const { textSearch, setTextSearch, getListMainLeft, rootId, year, month } = props;
+    const { textSearch, setTextSearch, getListMainLeft, rootId, year, month, hook } = props;
 
     const mainLeftData = useSelector((state) => state?.teamLeader?.mainLeftData) || [];
     const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee) || [];
@@ -452,6 +452,7 @@ export default function DeclareDeliveryTable(props) {
                                                             >
                                                                 {/* {child?.ratio} */}
                                                                 <TextField
+                                                                    
                                                                     type="number"
                                                                     variant="outlined"
                                                                     size="small"
@@ -459,6 +460,7 @@ export default function DeclareDeliveryTable(props) {
                                                                     onChange={(e) => handleChange(row.id, child.id, 'department_assign_ratio', e.target.value)}
                                                                     onBlur={(e) => handleBlur(row.id, child.id, 'department_assign_ratio', e.target.value)}
                                                                     sx={{ width: '70px' }}
+                                                                    disabled={hook == 'version'}
                                                                     inputProps={{
                                                                         style: { textAlign: 'center', fontSize: 13 },
                                                                         min: 0,
