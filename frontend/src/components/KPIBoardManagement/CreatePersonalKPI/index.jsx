@@ -28,9 +28,6 @@ export default function CreatePersonalKPI() {
     const history = useHistory();
 
 
-    const paramsUrl = new URLSearchParams(location.search);
-    const backUrl = paramsUrl.get('backUrl');
-
     // ===================== LẤY PARAM TỪ ROUTE =====================
     const query = new URLSearchParams(location.search);
     const year = query.get("year");
@@ -39,7 +36,9 @@ export default function CreatePersonalKPI() {
     const id = query.get("id");
     const state = query.get("state");
     const hook = query.get("hook");
+    const employee = query.get("employee");
     const isFromTeamLead = query.get("isFromTeamLead");
+    const backUrl = query.get('backUrl');
     const [dataList, setDataList] = useState([]);
     const [dataParent, setDataParent] = useState({});
 
@@ -118,16 +117,29 @@ export default function CreatePersonalKPI() {
                     assign_amount: Number(row.target) || 0,
                     note: row.note || ""
                 }));
-
-                params = {
-                    "login": userInfo.login,
-                    "params": {
-                        "data": {
-                            "kpi_plan_id": dataList.kpi_plan_id,
-                            "items": items
+                if(employee && isFromTeamLead) {
+                    params = {
+                        "login": userInfo.login,
+                        "params": {
+                            "data": {
+                                "kpi_plan_id": dataList.kpi_plan_id,
+                                "employee_id": employee,
+                                "items": items
+                            }
+                        }
+                    }
+                } else {
+                    params = {
+                        "login": userInfo.login,
+                        "params": {
+                            "data": {
+                                "kpi_plan_id": dataList.kpi_plan_id,
+                                "items": items
+                            }
                         }
                     }
                 }
+                
             } else {
                 const items = data?.rows.map(row => ({
                     item_id: row.itemId,
@@ -162,22 +174,34 @@ export default function CreatePersonalKPI() {
                 assign_amount: Number(row.target) || 0,
                 note: row.note || ""
             }));
-
-            const params = {
-                "login": userInfo.login,
-                "params": {
-                    "data": {
-                        "kpi_plan_id": dataList.kpi_plan_id,
-                        "items": items
-                    },
-                    "confirm": true
+            let params = {};
+            if(employee && isFromTeamLead) {
+                params = {
+                    "login": userInfo.login,
+                    "params": {
+                        "data": {
+                            "kpi_plan_id": dataList.kpi_plan_id,
+                            "employee_id": employee,
+                            "items": items
+                        },
+                        "confirm": true
+                    }
+                }
+            } else {
+                params = {
+                    "login": userInfo.login,
+                    "params": {
+                        "data": {
+                            "kpi_plan_id": dataList.kpi_plan_id,
+                            "items": items
+                        },
+                        "confirm": true
+                    }
                 }
             }
 
-
-
             dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
-                history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+                isFromTeamLead ? history.push(decodeURIComponent(backUrl)) : history.push(`${PATH_ROUTE.kpiBoardManagement}`);
             }));
         }
     }
