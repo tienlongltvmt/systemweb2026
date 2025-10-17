@@ -13,8 +13,8 @@ const getSchema = (data) => {
     const shape = {};
     data.forEach((group) => {
         group.items.forEach((item) => {
-            const weightKey = `weight_${item.id}`;
-            const targetKey = `target_${item.id}`;
+            const weightKey = `weight_${group.id}_${item.id}`;
+            const targetKey = `target_${group.id}_${item.id}`;
 
             // ✅ validate logic chỉ báo lỗi cho ô TRỐNG
             shape[weightKey] = Yup.number()
@@ -104,20 +104,22 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
         } else {
             result = convertAssignDataToDeclareData(dataList);
         }
-        console.log(result);
-        
+
         setData(result);
-        // ✅ Sau khi setData, gọi reset để set giá trị mặc định cho form
-  const defaultValues = {};
-  result.forEach((group) => {
-    group.items.forEach((item) => {
-      defaultValues[`weight_${item.id}`] = item.weight ?? 0;
-      defaultValues[`target_${item.id}`] = item.target ?? 0;
-      defaultValues[`note_${item.id}`] = item.note ?? "";
-    });
-  });
-  reset(defaultValues);
+        // Sau khi setData, gọi reset để set giá trị mặc định cho form
+        const defaultValues = {};
+        result.forEach((group) => {
+            group.items.forEach((item) => {
+                defaultValues[`weight_${group.id}_${item.id}`] = item.weight ?? 0;
+                defaultValues[`target_${group.id}_${item.id}`] = item.target ?? 0;
+                defaultValues[`note_${group.id}_${item.id}`] = item.note ?? "";
+            });
+        });
+        reset(defaultValues);
     }, [dataList, id]);
+
+    
+
 
     // ======== expose getData() to parent =========
     useImperativeHandle(ref, () => ({
@@ -141,22 +143,20 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
 
             data.forEach((group) => {
                 group.items.forEach((item) => {
-                    const weightKey = `weight_${item.id}`;
-                    const targetKey = `target_${item.id}`;
-                    const noteKey = `note_${item.id}`;
+                    const weightKey = `weight_${group.id}_${item.id}`;
+                    const targetKey = `target_${group.id}_${item.id}`;
+                    const noteKey = `note_${group.id}_${item.id}`;
 
                     const weight = parseFloat(values[weightKey]) || 0;
                     const target = parseFloat(values[targetKey]) || 0;
                     const note = values[noteKey] || "";
 
-                    // ✅ 3. Bỏ qua dòng không nhập gì (weight=0 & target=0)
-                    if (weight === 0 && target === 0) return;
 
-                    // ✅ 4. Cộng tổng
+                    // Cộng tổng trọng số và chỉ tiêu giao
                     totalWeight += weight;
                     totalTarget += target;
 
-                    // ✅ 5. Push dòng hợp lệ
+                    // Thêm dòng hợp lệ vào kết quả
                     rows.push({
                         groupId: group.id,
                         groupName: group.group,
@@ -169,7 +169,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                 });
             });
 
-            // ✅ 6. Kiểm tra tổng trọng số
+            // Kiểm tra tổng trọng số
             if (totalWeight > 100) {
                 toastFail("Tổng trọng số không được vượt quá 100%");
                 return null;
@@ -185,15 +185,15 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
     let totalWeight = 0;
     let totalTarget = 0;
     data.forEach((group) => {
-        group.items.forEach((item) => {
-            const w = parseFloat(formValues[`weight_${item.id}`] ?? item.weight ?? 0);
-            const t = parseFloat(formValues[`target_${item.id}`] ?? item.target ?? 0);
+    group.items.forEach((item) => {
+        const w = parseFloat(formValues[`weight_${group.id}_${item.id}`] ?? item.weight ?? 0);
+        const t = parseFloat(formValues[`target_${group.id}_${item.id}`] ?? item.target ?? 0);
 
-            // ✅ Bỏ qua giá trị không hợp lệ
-            if (!isNaN(w) && w > 0 && w <= 100) totalWeight += w;
-            if (!isNaN(t) && t > 0) totalTarget += t;
-        });
+        // Bỏ qua giá trị không hợp lệ
+        if (!isNaN(w) && w > 0 && w <= 100) totalWeight += w;
+        if (!isNaN(t) && t > 0) totalTarget += t;
     });
+});
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100,
@@ -437,7 +437,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                     <TextFieldDefaultV2
                                                         isNoLabel
                                                         control={control}
-                                                        name={`weight_${item.id}`}
+                                                        name={`weight_${group.id}_${item.id}`}
                                                         placeholder="Nhập trọng số"
                                                         type="number"
                                                         center
@@ -445,7 +445,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                         blockZeroNegative
                                                         limitNumber
                                                         disabled={isDetail}
-                                                        error={!!errors[`weight_${item.id}`]}
+                                                        error={!!errors[`weight_${group.id}_${item.id}`]}
                                                     />
                                                 </TableCell>
                                                 <TableCell
@@ -459,12 +459,12 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                     <TextFieldDefaultV2
                                                         isNoLabel
                                                         control={control}
-                                                        name={`target_${item.id}`}
+                                                        name={`target_${group.id}_${item.id}`}
                                                         placeholder="Nhập chỉ tiêu giao"
                                                         type="number"
                                                         disabled={isDetail}
                                                         center
-                                                        error={!!errors[`target_${item.id}`]}
+                                                        error={!!errors[`target_${group.id}_${item.id}`]}
                                                     />
                                                 </TableCell>
                                                 <TableCell
@@ -480,7 +480,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                     <TextFieldDefault
                                                         isNoLabel
                                                         control={control}
-                                                        name={`note_${item.id}`}
+                                                        name={`note_${group.id}_${item.id}`}
                                                         textDefault={item.note}
                                                         disabled={isDetail}
                                                         placeholder="Nhập thông tin tham chiếu/Ghi chú"
