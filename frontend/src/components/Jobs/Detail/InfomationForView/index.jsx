@@ -62,6 +62,14 @@ const InfomationForView = (props) => {
     const infoItems = [
         ...(displayType === 'task'
             ? [
+                {
+                    label: t('du_an'),
+                    value:
+                        dataSource?.project_id?.code && dataSource?.project_id?.name
+                            ? `[${dataSource?.project_id?.code}] - ${dataSource?.project_id?.name}`
+                            : '',
+                    visible: !!(dataSource?.project_id?.code && dataSource?.project_id?.name),
+                },
                 { label: 'Phòng ban thực hiện', value: dataSource?.assign_department_id?.name },
                 {
                     label: 'Người thực hiện',
