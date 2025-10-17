@@ -107,14 +107,17 @@ export default function PlanList() {
                 filter_conditions: {
                     keyword: searchParams.searchText || "",
                     department_ids: (searchParams.unit?.id && unitType !='assign-config') ? [searchParams.unit.id] : null,
-                    year,
-                    month,
+                    year: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : year,
+                    month: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : month,
                     state_list: searchParams.status?.code ? [String(searchParams.status.code)] : null,
                 },
                 page,
                 limit,
             },
         };
+        if(unitType === UNIT_TYPE.DEPARTMENT_HEAD){
+            req.params.filter_conditions.assign_target = 'division';
+        }
 
         dispatch(getKpiListAction(req, unitType));
     }, [dispatch, userInfo.login, searchParams, page, limit, unitType]);
@@ -134,6 +137,11 @@ export default function PlanList() {
                     `${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}&unit=${unit}`
                 );
                 break;
+            case UNIT_TYPE.DEPARTMENT_HEAD:
+                history.push(
+                    `${PATH_ROUTE.createDepartmentHeadKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}&unit=${unit}`
+                );
+                break;
             default:
                 break;
         }
@@ -147,6 +155,12 @@ export default function PlanList() {
             );
             return;
         }
+        if(unitType === UNIT_TYPE.DEPARTMENT_HEAD){
+            history.push(
+                `${PATH_ROUTE.createDepartmentHeadKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}&unit=${unit}`
+            );
+            return;
+        }
         history.push(
             `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
         );
@@ -157,6 +171,12 @@ export default function PlanList() {
         if(unitType === UNIT_TYPE.TEAM_LEAD){
             history.push(
                 `${PATH_ROUTE.createTeamLeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}&unit=${event?.department_id?.name}`
+            );
+            return;
+        }
+        if(unitType === UNIT_TYPE.DEPARTMENT_HEAD){
+            history.push(
+                `${PATH_ROUTE.createDepartmentHeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=detail&state=${event.state}`
             );
             return;
         }
@@ -204,6 +224,11 @@ export default function PlanList() {
             case 'assign-config':
                 history.push(
                     `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&hook=add&state=draft`
+                );
+                break;
+            case UNIT_TYPE.DEPARTMENT_HEAD:
+                history.push(
+                    `${PATH_ROUTE.createDepartmentHeadKPI}?year=${year}&month=${month}&type=${unitType}&hook=add&state=draft`
                 );
                 break;
 
