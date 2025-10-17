@@ -9,7 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import TextFieldDefaultV2 from '../CreatePersonalKPI/TextFieldDefaultV2.jsx';
 import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { updateRatioKpi } from '@services/actions/teamLeaderKpiAction';
+import { updateRatioKpi, detailRecordForKpiLead, createKpiForEmployee } from '@services/actions/teamLeaderKpiAction';
 import { getUserInfoAruze } from '@commons/storage';
 import Popup from './Popup.jsx';
 import { useLocation } from "react-router-dom";
@@ -42,6 +42,12 @@ export default function DeclareDeliveryTable(props) {
     const [popupOpen, setPopupOpen] = useState(false);
     const [selectedData, setSelectedData] = useState(null);
     const isMobile = useMediaQuery('(max-width: 1023px)');
+
+    const [data, setData] = useState({
+        assign_ratio: 0.5,
+        assign_amount: 100,
+        note: 'Ghi chú mẫu',
+    });
     const toggleRow = (id) => setOpenRows((p) => ({ ...p, [id]: !p[id] }));
 
     const leftRef = useRef(null);
@@ -103,8 +109,26 @@ export default function DeclareDeliveryTable(props) {
     };
 
     const handleShowPopup = (rowData, childData, empData) => {
-        setSelectedData({ row: rowData, child: childData, employee: empData });
-        setPopupOpen(true);
+        if(hook == 'version') {
+            return;
+        }
+        const params = {
+            login: userInfo.login,
+            id: Number(rootId),
+            params: {
+                employee_id: empData?.id,
+                objective_month_item_id: rowData?.id,
+                kpi_id: childData?.id,
+            },
+        };
+
+        const callback = (data) => {
+            console.log(data);
+            setData(data)
+            setSelectedData({ row: rowData, child: childData, employee: empData });
+            setPopupOpen(true);
+        };
+        dispatch(detailRecordForKpiLead({ params, callback }));
     };
 
     const handleClosePopup = () => {
@@ -118,6 +142,27 @@ export default function DeclareDeliveryTable(props) {
             selectedData,
             formData,
         });
+
+        const params = {
+            login: userInfo.login,
+            id: Number(rootId),
+            params: {
+                data: {
+                    employee_id: selectedData?.employee?.id,
+                    objective_month_item_id: selectedData?.row?.id,
+                    kpi_id: selectedData?.child?.id,
+                    assign_ratio: formData?.weight,
+                    assign_amount: formData?.target,
+                    note: formData?.note
+                }
+            },
+        };
+
+        const callback = () => {
+            handleClosePopup();
+        };
+        dispatch(createKpiForEmployee({ params, callback }));
+
         handleClosePopup();
     };
 
@@ -508,6 +553,7 @@ export default function DeclareDeliveryTable(props) {
                                                                         }}
                                                                     >
                                                                         <TextField
+                                                                            disabled={hook == 'version'}
                                                                             type="number"
                                                                             variant="outlined"
                                                                             size="small"
@@ -710,7 +756,7 @@ export default function DeclareDeliveryTable(props) {
                 open={popupOpen}
                 onClose={handleClosePopup}
                 onSave={handleSavePopup}
-                data={selectedData}
+                data={data}
             />
         </>
     );
