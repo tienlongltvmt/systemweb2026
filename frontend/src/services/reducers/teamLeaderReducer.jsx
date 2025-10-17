@@ -172,6 +172,30 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        case teamLeadKpiTypes.DETAIL_RECORD_FOR_KPI: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTrinhHieuLuc: true,
+                },
+            };
+        }
+        case teamLeadKpiTypes.DETAIL_RECORD_FOR_KPI_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case teamLeadKpiTypes.DETAIL_RECORD_FOR_KPI_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
         default:
             return state;
     }
