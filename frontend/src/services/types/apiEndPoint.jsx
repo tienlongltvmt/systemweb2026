@@ -383,3 +383,8 @@ export const API_DEPARTMENT_GROUP_KPI_LIST = `${API_END_POINT}/v2/common/kpi.ass
 export const API_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_assign_detail`;
 export const API_DELETE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/unassign_kpi`;
 export const API_SUBMIT_PROFILE_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;
+// division assign detail
+export const API_GET_DIVISION_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_division_assign_detail`;
+export const API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_division_assign_data_for_create`;
+export const API_CREATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_division_assign`;
+export const API_UPDATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_division_assign`;

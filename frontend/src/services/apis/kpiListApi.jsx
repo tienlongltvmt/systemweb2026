@@ -15,7 +15,11 @@ import {
     API_DELETE_KPI,
     API_DEPARTMENT_GROUP_KPI_LIST,
     API_GET_CLONE_KPI_LIST,
-    API_SUBMIT_PROFILE_KPI
+    API_SUBMIT_PROFILE_KPI,
+    API_GET_DIVISION_ASSIGN_DETAIL,
+    API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE,
+    API_CREATE_DIVISION_ASSIGN,
+    API_UPDATE_DIVISION_ASSIGN
 } from '@services/types/apiEndPoint';
 
 export const getKpiListApi = (data) => {
@@ -77,4 +81,22 @@ export const deleteApi = (data) => {
 };
 export const submitProfileApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_PROFILE_KPI, data);
+};
+
+// division detail
+export const getDivisionAssignDetailApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_DIVISION_ASSIGN_DETAIL, data);
+};
+
+// division data for create
+export const getDivisionAssignDataForCreateApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE, data);
+};
+
+export const createDivisionAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_DIVISION_ASSIGN, data);
+};
+
+export const updateDivisionAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_DIVISION_ASSIGN, data);
 };

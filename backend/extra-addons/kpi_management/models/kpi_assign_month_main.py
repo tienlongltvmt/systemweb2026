@@ -351,7 +351,7 @@ class KPIAssignMonthMain(models.Model):
         # cập nhật bảng giao cá nhân
         domain = self.prepare_kpi_assign_amount(kpi_id, objective_month_item_id,
                                                 employee_id)
-        assign_item = self.env['kpi.assign.month.item'].search(domain)
+        assign_item = self.env['kpi.assign.month.item'].search(domain, limit=1)
         if not assign_item:
             raise ValidationError('Không tìm thấy bảng giao cá nhân đã gửi của nhân viên!')
         else:
@@ -908,6 +908,13 @@ class KPIAssignMonthMain(models.Model):
         year = kpi_plan.kpi_objective_month_main_id.kpi_objective_year_main_id.year
         month = kpi_plan.kpi_objective_month_main_id.month
         self._validate_record_by_time(year, month)
+        # validate trùng
+        exist_assign_items = self.env['kpi.assign.month.item'].search_count(
+            [('kpi_assign_id.assign_target', '=', 'employee'),
+             ('employee_id', '=', employee_id),
+             ('kpi_assign_id.kpi_plan_id', '=', kpi_plan_id)])
+        if exist_assign_items > 0:
+            raise ValidationError('Đã tồn tại Bảng giao cá nhân!')
         assign_vals = {
             'kpi_plan_id': kpi_plan_id,
             'assign_target': 'employee',
@@ -1018,6 +1025,11 @@ class KPIAssignMonthMain(models.Model):
             raise ValidationError(
                 'Bản ghi kế hoạch tháng không tồn tại hoặc chưa được active!')
         self._validate_record_by_time(year, month)
+        # validate trùng
+        exist_assign_items = self.env['kpi.assign.month.main'].search_count(
+            [('assign_target', '=', 'department'), ('kpi_plan_id', '=', kpi_plan.id)])
+        if exist_assign_items > 0:
+            raise ValidationError('Đã tồn tại Bảng giao đơn vị!')
         # Mục tiêu
         assign_vals = {
             'kpi_plan_id': kpi_plan.id,
@@ -1059,7 +1071,7 @@ class KPIAssignMonthMain(models.Model):
     # chi tiết giao KPI
     def get_kpi_assign_data(self, kpi_id, objective_month_item_id, employee_id):
         domain = self.prepare_kpi_assign_amount(kpi_id, objective_month_item_id, employee_id)
-        assign_item = self.env['kpi.assign.month.item'].search(domain)
+        assign_item = self.env['kpi.assign.month.item'].search(domain, limit=1)
         if not assign_item:
             raise ValidationError(
                 'Không tìm thấy bảng giao cá nhân đã gửi của nhân viên!')

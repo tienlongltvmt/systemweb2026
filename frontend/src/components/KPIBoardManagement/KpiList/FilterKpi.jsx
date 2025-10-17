@@ -103,31 +103,33 @@ export default function FilterKpi(props) {
                     labelMarginBottom={12}
                 />
 
-                <DatePickerHelper
-                    preventClear={true}
-                    title='Kỳ giao'
-                    control={control}
-                    name='planning'
-                    error=''
-                    placeholder='Tất cả'
-                    FormatDateConfig="M/YYYY"
-                    labelMarginBottom={12}
-                    defaultValue={searchParams.planning}
-                    onlyMonthPicker
-                    isShowIcon={true}
-                    disablePast
-                    handleChangeDate={onChangePlanning}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: '8px',
-                        paddingLeft: '12px',
-                    }}
-                    styleTitle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        lineHeight: 1.5,
-                    }}
-                />
+                {unitType !== UNIT_TYPE.DEPARTMENT_HEAD && (
+                    <DatePickerHelper
+                        preventClear={true}
+                        title='Kỳ giao'
+                        control={control}
+                        name='planning'
+                        error=''
+                        placeholder='Tất cả'
+                        FormatDateConfig="M/YYYY"
+                        labelMarginBottom={12}
+                        defaultValue={searchParams.planning}
+                        onlyMonthPicker
+                        isShowIcon={true}
+                        disablePast
+                        handleChangeDate={onChangePlanning}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: '8px',
+                            paddingLeft: '12px',
+                        }}
+                        styleTitle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            lineHeight: 1.5,
+                        }}
+                    />
+                )}
                 {unitType !== 'assign-config' && (
                     <SelectFieldSearch
                         name='unit'
