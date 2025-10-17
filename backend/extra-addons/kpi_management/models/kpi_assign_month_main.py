@@ -463,52 +463,95 @@ class KPIAssignMonthMain(models.Model):
 
         period = f"{self.kpi_plan_id.kpi_objective_month_main_id.month}/{self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year}"
         sheet.write(2, 4, 'Kỳ khai báo')
-        sheet.write(2, 5, period)
         sheet.write(3, 4, 'Version sao chép:')
         sheet.write(3, 5, self.old_version_id.version or '')
 
-        sheet.write(5, 1, 'Mã mục tiêu', style_dict['table_header_center'])
-        sheet.write(5, 2, 'Tên mục tiêu tháng',
-                    style_dict['table_header_center'])
-        sheet.write(5, 3, 'KPI', style_dict['table_header_center'])
-        sheet.write(5, 4, 'Cách đo lường', style_dict['table_header_center'])
-        sheet.write(5, 5, 'Đơn vị tính', style_dict['table_header_center'])
-        sheet.write(5, 6, 'Trọng số', style_dict['table_header_center'])
-        sheet.write(5, 7, 'Chỉ tiêu giao', style_dict['table_header_center'])
-        sheet.write(5, 8, 'Loại KPI', style_dict['table_header_center'])
-        sheet.write(5, 9, 'Thông tin tham chiếu/Ghi chú',
-                    style_dict['table_header_center'])
-        data_row = 6
-        for item in self.item_ids:
-            objective_code = item.objective_month_item_id.month_objective_name or ''
-            objective_name = item.objective_month_item_id.month_objective_name or ''
-            kpi_name = item.kpi_id.kpi_name or ''
-            kpi_unit_name = item.kpi_id.kpi_unit_id.name or ''
-            ratio = item.assign_ratio
-            assign_amount = item.assign_amount or ''
-            formula = item.kpi_id.formula or ''
-            kpi_type = self.get_kpi_type_label(
-                item.kpi_id.kpi_type)
-            note = item.note or ''
-            sheet.write(data_row, 1, objective_code,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 2, objective_name,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 3, kpi_name,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 4, formula,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 5, kpi_unit_name,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 6, ratio,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 7, assign_amount,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 8, kpi_type,
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 9, note,
-                        style_dict['table_normal_left'])
-            data_row += 1
+        if self.assign_target == 'department':
+            sheet.write(5, 1, 'Mã mục tiêu', style_dict['table_header_center'])
+            sheet.write(5, 2, 'Tên mục tiêu tháng', style_dict['table_header_center'])
+            sheet.write(5, 3, 'KPI', style_dict['table_header_center'])
+            sheet.write(5, 4, 'Tên nhân viên', style_dict['table_header_center'])
+            sheet.write(5, 5, 'Mã nhân viên', style_dict['table_header_center'])
+            sheet.write(5, 6, 'Trọng số', style_dict['table_header_center'])
+            sheet.write(5, 7, 'Chỉ tiêu giao', style_dict['table_header_center'])
+            data_row = 6
+            # tìm bảng giao cá nhân của các nhân viên trong phòng
+            employees_assign_item = self.env['kpi.assign.month.item'].search(
+                                        [('kpi_assign_id.assign_target', '=', 'employee'),
+                                         ('kpi_assign_id.employee_assign_state', '=', 'confirmed'),
+                                         ('kpi_assign_id.kpi_plan_id', '=', self.kpi_plan_id.id)])
+            for item in employees_assign_item:
+                objective_code = item.objective_month_item_id.month_objective_name or ''
+                objective_name = item.objective_month_item_id.month_objective_name or ''
+                kpi_name = item.kpi_id.kpi_name or ''
+                employee_name = item.employee_id.name or ''
+                employee_code = item.employee_id.barcode or ''
+                ratio = item.assign_ratio
+                assign_amount = item.assign_amount
+                sheet.write(data_row, 1, objective_code,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 2, objective_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 3, kpi_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 4, employee_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 5, employee_code,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 6, ratio,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 7, assign_amount,
+                            style_dict['table_normal_left'])
+                data_row += 1
+        elif self.assign_target == 'division':
+            sheet.write(5, 1, 'Mã mục tiêu', style_dict['table_header_center'])
+            sheet.write(5, 2, 'Tên mục tiêu tháng', style_dict['table_header_center'])
+            sheet.write(5, 3, 'KPI', style_dict['table_header_center'])
+            sheet.write(5, 4, 'Tên đơn vị', style_dict['table_header_center'])
+            sheet.write(5, 5, 'Mã đơn vị', style_dict['table_header_center'])
+            sheet.write(5, 6, 'Trọng số', style_dict['table_header_center'])
+            sheet.write(5, 7, 'Chỉ tiêu giao', style_dict['table_header_center'])
+            data_row = 6
+            # tìm bảng giao đơn vị của các nhân viên trong phòng
+            all_departments = self.env['hr.department'].search([('id', 'child_of', self.department_id.id)])
+            year = 0
+            month = 0
+            if self.version:
+                version_parts = self.version.split('.')
+                yymm = version_parts[2]
+                year = 2000 + int(yymm[:2])
+                month = yymm[2:]
+                period = f"{month}/{year}"
+            departments_assign = self.env['kpi.assign.month.main'].search(
+                [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
+                  '=', year), ('assign_target', '=', 'department'),
+                 ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
+                  'in', all_departments.ids), ('state', '=', 'active'),
+                 ('kpi_plan_id.kpi_objective_month_main_id.month', '=', month)])
+            for item in departments_assign.item_ids:
+                objective_code = item.objective_month_item_id.month_objective_name or ''
+                objective_name = item.objective_month_item_id.month_objective_name or ''
+                kpi_name = item.kpi_id.kpi_name or ''
+                department_name = item.department_id.name or ''
+                department_code = item.department_id.code or ''
+                ratio = item.assign_ratio
+                assign_amount = item.assign_amount
+                sheet.write(data_row, 1, objective_code,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 2, objective_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 3, kpi_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 4, department_name,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 5, department_code,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 6, ratio,
+                            style_dict['table_normal_left'])
+                sheet.write(data_row, 7, assign_amount,
+                            style_dict['table_normal_left'])
+                data_row += 1
+        sheet.write(2, 5, period)
 
     def get_kpi_type_label(self, kpi_type):
         if kpi_type == 'positive':
@@ -850,7 +893,7 @@ class KPIAssignMonthMain(models.Model):
         }
 
     # Tạo bảng giao cá nhân
-    def create_employee_assign(self, data):
+    def create_employee_assign(self, data, confirm=False):
         kpi_plan_id = data.get('kpi_plan_id', False)
         employee_id = data.get('employee_id', self.env.user.employee_id.id)
         items = data.get('items', [])
@@ -886,6 +929,8 @@ class KPIAssignMonthMain(models.Model):
                 'note': item.get('note', ''),
             }))
         record = self.create(assign_vals)
+        if confirm:
+            record.confirm_employee_assign()
         return record.get_employee_assign_detail()
 
     # Cập nhật bảng giao cá nhân
