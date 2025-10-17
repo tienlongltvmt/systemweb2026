@@ -18,7 +18,7 @@ const TextFieldDefaultV2 = (props) => {
         ...rest.textFieldStyle,
         border:
           error
-            ? '1px solid #FF4D4F' // border đỏ khi lỗi
+            ? '1px solid #EE0000' // border đỏ khi lỗi
             : rest.textFieldStyle?.border || undefined,
       }}
     />
