@@ -112,7 +112,7 @@ export default function TargetList() {
                     keyword: searchParams.searchText,
                     year: searchParams.planningYear ? searchParams.planningYear.getFullYear() : '',
                     department_ids: searchParams.unit?.id
-                        ? [String(searchParams.unit?.id || '')]
+                        ? [Number(searchParams.unit?.id || '')]
                         : null,
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
