@@ -1602,6 +1602,8 @@ const SPECIAL_MENU_MAP = {
     '/request/config-workflow': ['/request/create-workflow'],
     '/request/lookup': ['/request/detail/'],
     '/request/config-attribute': ['/request/create-attribute'],
+    '/request/assign-department-config': ['/request/create-teamlead-kpi-evaluation'],
+    '/request/assign-config': ['/request/create-personal-kpi-evaluation']
 };
 
 // Active menu
