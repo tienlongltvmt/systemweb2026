@@ -54,7 +54,7 @@ export const columns =
         },
         {
             id: 3,
-            title: 'loai',
+            title: 'Hình thức',
             key: 'type',
             minWidth: 70,
             isSortable: true,

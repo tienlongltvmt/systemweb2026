@@ -77,11 +77,11 @@ const InfomationForView = (props) => {
                     visible: !!dataSource?.user_id?.name,
                 },
                 {
-                    label: dataSource?.counter_unit?.id > 0 ? 'Số lượng' : 'Đơn vị tính',
+                    label: 'Đơn vị tính',
                     value: dataSource?.counter_unit?.name,
                     visible: !!(
                         dataSource?.counter_unit?.name ||
-                        dataSource?.counter_unit?.id !== 0 ||
+                        dataSource?.counter_unit?.id > 0 ||
                         dataSource?.performance_standard > 0
                     ),
                 },

@@ -67,7 +67,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 4,
-            title:  'loai',
+            title:  'Hình thức',
             key: 'type',
             minWidth: 70,
             render: (row) => {
