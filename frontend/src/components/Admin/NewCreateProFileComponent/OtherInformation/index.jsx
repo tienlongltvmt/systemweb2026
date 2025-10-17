@@ -455,47 +455,47 @@ const OtherInformation = ({
                 </Collapse>
             </Box>
 
-            {/* vuot_cap */}
-            <Box className={classes.columnItem}>
-                <FormControlLabel
-                    className={classes.checkedCustom}
-                    register='collapseVuotcap'
-                    label={t('vuot_cap')}
-                    control={
-                        <Checkbox
-                            checked={!!collapseVuotcap}
-                            onChange={(e) => {
-                                const isChecked = e.target.checked;
-                                setValue('collapseVuotcap', isChecked);
-                            }}
-                        />
-                    }
-                />
-                <Collapse in={collapseVuotcap} timeout={200} className={classes.columnItemChild}>
-                    <Grid container spacing={2}>
-                        <Grid md={12} item xs={12}>
-                            <TextFieldDefault
-                                isNoLabel={false}
-                                title={t('ly_do_vuot_cap')}
-                                placeholder={t('ly_do_vuot_cap_place')}
-                                control={control}
-                                name='ly_do_vuot_cap'
-                                require
-                                error={_.get(errors, 'ly_do_vuot_cap', '')}
-                                inputProps={{
-                                    pattern: '[a-zA-Z0-9]*',
-                                    maxLength: 150,
-                                }}
-                                appendStyle={{ width: '100%' }}
-                                textFieldStyle={{
-                                    minHeight: 40,
-                                }}
-                                customTitleStyle={{ fontWeight: 500, color: '#151515' }}
-                            />
-                        </Grid>
-                    </Grid>
-                </Collapse>
-            </Box>
+            {/* vuot_cap - TODO: triển khai trong tương lai */}
+            {/*<Box className={classes.columnItem}>*/}
+            {/*    <FormControlLabel*/}
+            {/*        className={classes.checkedCustom}*/}
+            {/*        register='collapseVuotcap'*/}
+            {/*        label={t('vuot_cap')}*/}
+            {/*        control={*/}
+            {/*            <Checkbox*/}
+            {/*                checked={!!collapseVuotcap}*/}
+            {/*                onChange={(e) => {*/}
+            {/*                    const isChecked = e.target.checked;*/}
+            {/*                    setValue('collapseVuotcap', isChecked);*/}
+            {/*                }}*/}
+            {/*            />*/}
+            {/*        }*/}
+            {/*    />*/}
+            {/*    <Collapse in={collapseVuotcap} timeout={200} className={classes.columnItemChild}>*/}
+            {/*        <Grid container spacing={2}>*/}
+            {/*            <Grid md={12} item xs={12}>*/}
+            {/*                <TextFieldDefault*/}
+            {/*                    isNoLabel={false}*/}
+            {/*                    title={t('ly_do_vuot_cap')}*/}
+            {/*                    placeholder={t('ly_do_vuot_cap_place')}*/}
+            {/*                    control={control}*/}
+            {/*                    name='ly_do_vuot_cap'*/}
+            {/*                    require*/}
+            {/*                    error={_.get(errors, 'ly_do_vuot_cap', '')}*/}
+            {/*                    inputProps={{*/}
+            {/*                        pattern: '[a-zA-Z0-9]*',*/}
+            {/*                        maxLength: 150,*/}
+            {/*                    }}*/}
+            {/*                    appendStyle={{ width: '100%' }}*/}
+            {/*                    textFieldStyle={{*/}
+            {/*                        minHeight: 40,*/}
+            {/*                    }}*/}
+            {/*                    customTitleStyle={{ fontWeight: 500, color: '#151515' }}*/}
+            {/*                />*/}
+            {/*            </Grid>*/}
+            {/*        </Grid>*/}
+            {/*    </Collapse>*/}
+            {/*</Box>*/}
 
             {/* gia_tri_truoc/sau_thue */}
             {isShowCheckBox && (

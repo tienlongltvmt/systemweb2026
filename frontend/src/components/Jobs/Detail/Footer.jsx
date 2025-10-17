@@ -783,6 +783,9 @@ const Footer = (props) => {
                                         'download_report',
                                     ].includes(item.key);
 
+                                    // TODO: phát triển trong tương lai
+                                    if (item.key === 'edit') return null;
+
                                     return (
                                         <Button
                                             key={`btn-action-${index}`}
