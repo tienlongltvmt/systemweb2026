@@ -618,18 +618,32 @@ class KpiObjectiveYearMain(models.Model):
     def get_data_for_list(self):
         objective_year = []
         for line in self.item_ids:
-            objective_year.append({
-                'id': line.id or 0,
-                'type_id': {
+            if line.type_id.parent_id:
+                type_id = {
                     'id': line.type_id.id or 0,
                     'code': line.type_id.code or '',
                     'name': line.type_id.name or '',
-                },
-                'parent_type_id': {
+                }
+                parent_type_id = {
                     'id': line.type_id.parent_id.id or 0,
                     'code': line.type_id.parent_id.code or '',
                     'name': line.type_id.parent_id.name or '',
-                },
+                }
+            else:
+                parent_type_id = {
+                    'id': line.type_id.id or 0,
+                    'code': line.type_id.code or '',
+                    'name': line.type_id.name or '',
+                }
+                type_id = {
+                    'id': 0,
+                    'code': '',
+                    'name': '',
+                }
+            objective_year.append({
+                'id': line.id or 0,
+                'type_id': type_id,
+                'parent_type_id': parent_type_id,
                 'year_objective_code': line.year_objective_code,
                 'year_objective_name': line.year_objective_name,
             })
