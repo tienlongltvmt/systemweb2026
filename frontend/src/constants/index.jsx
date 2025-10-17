@@ -123,6 +123,7 @@ import KPIEvaluation from '@components/Admin/KPIEvaluationManagement/KPIEvaluati
 import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNewReview';
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
+import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
 export const ADMIN_ROUTES = [
     {
         id: 1009,
@@ -132,6 +133,15 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: KpiList,
     },
+
+    {
+      id: 1010,
+      pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
+      name: 'Bảng giao KPI Trưởng bộ phận',
+      exact: true,
+      module: 'admin',
+      component: KpiList,
+  },
 
     {
         id: 1015,
@@ -150,6 +160,14 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: CreateTeamLeadKPI,
     },
+    {
+      id: 1015,
+      pathRoute: PATH_ROUTE.createDepartmentHeadKPI,
+      name: 'Thêm mới bảng giao khối',
+      exact: true,
+      module: 'admin',
+      component: CreateDepHeadKPI,
+  },
 
     {
         id: 1002,
