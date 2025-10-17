@@ -5,7 +5,7 @@ import { getUserInfoAruze } from "@commons/storage";
 import { useDispatch, useSelector } from "react-redux";
 import { useHistory } from "react-router";
 import * as settingCommonAction from "@services/actions/settingCommon";
-
+import { toastSuccess, toastFail } from "@commons/utils";
 
 import { PATH_ROUTE } from "@constants/pathRoute";
 import MainLayout from '@commons/MainLayout';
@@ -104,10 +104,21 @@ export default function CreatePersonalKPI() {
         }
     }, [id]);
 
+
     const handleSaveDraff = async () => {
         if (tableRef.current && tableRef.current.getData) {
             const data = await tableRef.current.getData();
             if (!data) return;
+
+            const valid = data?.rows.some(row => {
+                return (Number(row.weight) > 0 && Number(row.target) > 0); // Kiểm tra ít nhất một dòng thỏa mãn
+            });
+
+            if (!valid) {
+                toastFail('Ít nhất một dòng phải có cặp Trọng và Chỉ tiêu giao lớn hơn 0.')
+                return;
+            }
+
             let params = {};
             if (!id) {
                 const items = data?.rows.map(row => ({
@@ -157,7 +168,7 @@ export default function CreatePersonalKPI() {
             }
 
 
-            dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
+            dispatch(createAssignedTargetsAction(params, id, 'draff', false, () => {
                 history.push(`${PATH_ROUTE.kpiBoardManagement}`);
             }));
         }
@@ -167,6 +178,15 @@ export default function CreatePersonalKPI() {
         if (tableRef.current && tableRef.current.getData) {
             const data = await tableRef.current.getData();
             if (!data) return;
+            const valid = data?.rows.some(row => {
+                return (Number(row.weight) > 0 && Number(row.target) > 0); // Kiểm tra ít nhất một dòng thỏa mãn
+            });
+
+            if (!valid) {
+                toastFail('Ít nhất một dòng phải có cặp Trọng và Chỉ tiêu giao lớn hơn 0.')
+                return;
+            }
+            
             const items = data?.rows.map(row => ({
                 kpi_id: row.itemId,
                 objective_month_item_id: row.groupId,
@@ -200,7 +220,7 @@ export default function CreatePersonalKPI() {
                 }
             }
 
-            dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
+            dispatch(createAssignedTargetsAction(params, id, 'draff', true, () => {
                 isFromTeamLead ? history.push(decodeURIComponent(backUrl)) : history.push(`${PATH_ROUTE.kpiBoardManagement}`);
             }));
         }
@@ -212,7 +232,7 @@ export default function CreatePersonalKPI() {
             "id": id,
         }
 
-        dispatch(createAssignedTargetsAction(params, id, 'submit', () => {
+        dispatch(createAssignedTargetsAction(params, id, 'submit', true,  () => {
             isFromTeamLead ? history.push(backUrl) : history.push(`${PATH_ROUTE.kpiBoardManagement}`);
         }));
     }
