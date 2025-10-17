@@ -91,7 +91,7 @@ export default function DeclareDeliveryTable(props) {
 
     const onClickCreateBG = () => {
         history.push(
-            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=assign-config&id=${rootId}&hook=add&state=draft&isFromTeamLead=true`
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=assign-config&hook=add&state=draft&isFromTeamLead=true`
         );
     }
 
@@ -453,9 +453,9 @@ export default function DeclareDeliveryTable(props) {
                                                                     type="number"
                                                                     variant="outlined"
                                                                     size="small"
-                                                                    value={child?.ratio ?? ''}
-                                                                    onChange={(e) => handleChange(row.id, child.id, 'ratio', e.target.value)}
-                                                                    onBlur={(e) => handleBlur(row.id, child.id, 'ratio', e.target.value)}
+                                                                    value={child?.department_assign_ratio ?? ''}
+                                                                    onChange={(e) => handleChange(row.id, child.id, 'department_assign_ratio', e.target.value)}
+                                                                    onBlur={(e) => handleBlur(row.id, child.id, 'department_assign_ratio', e.target.value)}
                                                                     sx={{ width: '70px' }}
                                                                     inputProps={{
                                                                         style: { textAlign: 'center', fontSize: 13 },

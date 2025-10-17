@@ -151,6 +151,37 @@ export default function CreatePersonalKPI() {
         }
     };
 
+    const onSaveSend = async() => {
+        if (tableRef.current && tableRef.current.getData) {
+            const data = await tableRef.current.getData();
+            if (!data) return;
+            const items = data?.rows.map(row => ({
+                kpi_id: row.itemId,
+                objective_month_item_id: row.groupId,
+                assign_ratio: Number(row.weight) || 0,
+                assign_amount: Number(row.target) || 0,
+                note: row.note || ""
+            }));
+
+            const params = {
+                "login": userInfo.login,
+                "params": {
+                    "data": {
+                        "kpi_plan_id": dataList.kpi_plan_id,
+                        "items": items
+                    },
+                    "confirm": true
+                }
+            }
+
+
+
+            dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
+                history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+            }));
+        }
+    }
+
     const handleSave = () => {
         const params = {
             "login": userInfo.login,
@@ -198,7 +229,7 @@ export default function CreatePersonalKPI() {
                 <Box className='wrap-rounded'>
                     <DeclareDeliveryTable dataParent={dataParent} dataList={dataList} id={id} isDetail={isDetail} ref={tableRef} />
 
-                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} state={state} onSave={handleSave} onEdit={onEdit} />
+                    <Footer hook={hook} onSaveDraff={handleSaveDraff} isDetail={isDetail} state={state} onSave={handleSave} onEdit={onEdit} onSaveSend={onSaveSend} />
                 </Box>
             </Box>
         </MainLayout>
