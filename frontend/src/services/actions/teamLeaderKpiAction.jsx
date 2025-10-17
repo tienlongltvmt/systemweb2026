@@ -103,10 +103,11 @@ export const getListKpiMainLeftFailed = (error) => ({
 });
 
 //createKpiForEmployee
-export const createKpiForEmployee = (params) => ({
+export const createKpiForEmployee = (params, callback) => ({
     type: teamLeaderTypes.CREATE_KPI_FOR_EMPLOYEE,
     payload: {
         params,
+        callback,
     },
 });
 export const createKpiForEmployeeSuccess = (params) => ({
@@ -145,6 +146,26 @@ export const createRecordForKpiLeadSuccess = (params) => ({
 });
 export const createRecordForKpiLeadFailed = (error) => ({
     type: teamLeaderTypes.CREATE_RECORD_FOR_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+
+
+export const detailRecordForKpiLead = (params) => ({
+    type: teamLeaderTypes.DETAIL_RECORD_FOR_KPI,
+    payload: {
+        params,
+    },
+});
+export const detailRecordForKpiLeadSuccess = (params) => ({
+    type: teamLeaderTypes.DETAIL_RECORD_FOR_KPI_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const detailRecordForKpiLeadFailed = (error) => ({
+    type: teamLeaderTypes.DETAIL_RECORD_FOR_KPI_FAILED,
     payload: {
         error,
     },

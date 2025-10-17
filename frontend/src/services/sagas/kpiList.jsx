@@ -317,12 +317,12 @@ function* actionGetMemberGroupKpiList(action) {
 
 function* actionCreateAssigned(action) {
     try {
-        const { params, id, type, callback } = action.payload;
+        const { params, id, type, hook, callback } = action.payload;
         const response = yield call(type == 'draff'?  (id ? updateAssignedTargetsApi : createAssignedTargetsApi) : submitAssignedTargetsApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess(type == 'draff' ? 'Lưu nháp bảng giao KPI thành công!' : 'Gửi bảng giao KPI thành công!');
+                toastSuccess(type == 'draff' ? (hook ? 'Gửi bảng giao KPI thành công!' : 'Lưu nháp bảng giao KPI thành công!') : 'Gửi bảng giao KPI thành công!');
                 yield put(createAssignedTargetsSuccess(data.result));
                 if (typeof callback === 'function') {
                     yield call(callback);

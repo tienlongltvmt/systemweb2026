@@ -30,7 +30,7 @@ export default function Footer(props) {
     return (
         <Box className='wrap-bottom'>
             <Box display={'flex'} style={{ gap: '12px' }}>
-                <Checkbox checked={showFormName} label='Lưu làm biểu mẫu' />
+                {/* <Checkbox checked={showFormName} label='Lưu làm biểu mẫu' />
                 <TextFieldDefault
                     isNoLabel
                     placeholder='Tên biểu mẫu'
@@ -66,7 +66,7 @@ export default function Footer(props) {
                         fontWeight: '600',
                     }}
                     title='Lưu'
-                />
+                /> */}
             </Box>
 
             <Box className='bottom-right'>

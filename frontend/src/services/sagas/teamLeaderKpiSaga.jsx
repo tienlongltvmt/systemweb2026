@@ -1,9 +1,9 @@
 
 import { toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
-import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess } from '@services/actions/teamLeaderKpiAction';
-import { createKpiDashboardApi, createKpiForEmployeeApi, createRecordForKpiLeadApi, fetchListKpiDashboardApi, fetchListKpiEmployeeApi, getDetailRecordApi, getListMainLeftApi, updateRatioApi } from '@services/apis/teamLeaderKpiApi';
-import { CREATE_KPI_DASHBOARD, CREATE_KPI_FOR_EMPLOYEE, CREATE_RECORD_FOR_KPI, UPDATE_RATIO_KPI, FETCH_LIST_EMPLOYEE_KPI, FETCH_LIST_KPI_DASHBOARD, FETCH_LIST_KPI_MAINLEFT, GET_DETAIL_KPI_DASHBOARD } from '@services/types/teamLeader';
+import { createKpiForEmployeeFailed, createKpiForEmployeeSuccess, createKpiListDashboardFailed, createKpiListDashboardSuccess, createRecordForKpiLeadFailed, createRecordForKpiLeadSuccess, getDetailKpiRecordFailed, getDetailKpiRecordSuccess, getKpiListDashboardFailed, getKpiListDashboardSuccess, getKpiListEmployeeFailed, getKpiListEmployeeSuccess, getListKpiMainLeftFailed, getListKpiMainLeftSuccess, detailRecordForKpiLeadSuccess, detailRecordForKpiLeadFailed } from '@services/actions/teamLeaderKpiAction';
+import { createKpiDashboardApi, createKpiForEmployeeApi, createRecordForKpiLeadApi, fetchListKpiDashboardApi, fetchListKpiEmployeeApi, getDetailRecordApi, getListMainLeftApi, updateRatioApi, detailRecordForKpiLeadApi } from '@services/apis/teamLeaderKpiApi';
+import { CREATE_KPI_DASHBOARD, CREATE_KPI_FOR_EMPLOYEE, CREATE_RECORD_FOR_KPI, UPDATE_RATIO_KPI, FETCH_LIST_EMPLOYEE_KPI, FETCH_LIST_KPI_DASHBOARD, FETCH_LIST_KPI_MAINLEFT, GET_DETAIL_KPI_DASHBOARD, DETAIL_RECORD_FOR_KPI } from '@services/types/teamLeader';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
 
@@ -117,8 +117,9 @@ function* actionCreateKpiForEmployeeSaga(action) {
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // callback && callback(id);
+                callback && callback();
                 yield put(createKpiForEmployeeSuccess(data.result));
+                toastSuccess('Cập nhật bảng giao KPI thành công!');
             } else {
                 yield put(createKpiForEmployeeFailed(data.result));
             }
@@ -164,6 +165,22 @@ function* actionUpdateRatioKpiSaga(action) {
     }
 }
 
+function* actionDetailKpiSaga(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(detailRecordForKpiLeadApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(detailRecordForKpiLeadSuccess(data.result));
+                callback && callback(data.result.DATA);
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 
 export function* watchTeamLeaderKpi() {
     yield takeLatest(FETCH_LIST_KPI_DASHBOARD, actionGetKpiListDashboardSaga);
@@ -174,4 +191,6 @@ export function* watchTeamLeaderKpi() {
     yield takeLatest(CREATE_KPI_FOR_EMPLOYEE, actionCreateKpiForEmployeeSaga);
     yield takeLatest(CREATE_RECORD_FOR_KPI, actionCreateRecordForKpiSaga);
     yield takeLatest(UPDATE_RATIO_KPI, actionUpdateRatioKpiSaga);
+    yield takeLatest(DETAIL_RECORD_FOR_KPI, actionDetailKpiSaga);
+    
 }
