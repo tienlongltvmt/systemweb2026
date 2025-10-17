@@ -12,6 +12,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { updateRatioKpi } from '@services/actions/teamLeaderKpiAction';
 import { getUserInfoAruze } from '@commons/storage';
 import Popup from './Popup.jsx';
+import { useLocation } from "react-router-dom";
 
 export default function DeclareDeliveryTable(props) {
     // const { control } = useForm({ resolver: yupResolver() });
@@ -29,8 +30,9 @@ export default function DeclareDeliveryTable(props) {
     const history = useHistory();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const location = useLocation();
 
-    const { textSearch, setTextSearch, getListMainLeft, rootId, year, month } = props;
+    const { textSearch, setTextSearch, getListMainLeft, rootId, year, month, hook } = props;
 
     const mainLeftData = useSelector((state) => state?.teamLeader?.mainLeftData) || [];
     const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee) || [];
@@ -94,9 +96,9 @@ export default function DeclareDeliveryTable(props) {
         dispatch(updateRatioKpi({ params, callback: getListMainLeft }));
     };
 
-    const onClickCreateBG = () => {
+    const onClickCreateBG = (emId) => {
         history.push(
-            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=assign-config&hook=add&state=draft&isFromTeamLead=true`
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=assign-config&hook=add&state=draft&employee=${emId}&isFromTeamLead=true&backUrl=${encodeURIComponent(location.pathname + location.search)}`
         );
     };
 
