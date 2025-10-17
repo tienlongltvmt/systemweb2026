@@ -121,7 +121,7 @@ const FilterApproveSLA = props => {
                                 name='workType'
                                 error=''
                                 control={control}
-                                label={t('loai_cong_viec')}
+                                label={'Hình thức'}
                                 placeholder={'Tất cả'}
                                 value={filters.workType}
                                 setValue={(val) => updateFilter('workType', val)}

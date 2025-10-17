@@ -40,7 +40,7 @@ export const columns =
         },
         {
             id: 3,
-            title: 'loai',
+            title: 'Hình thức',
             key: 'request_type',
             minWidth: 60,
             render: (row) => {
