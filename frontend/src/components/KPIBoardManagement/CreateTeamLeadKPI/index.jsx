@@ -96,9 +96,9 @@ export default function CreateTeamLeadKPI() {
                 </Typography>
 
                 <Box className='wrap-rounded'>
-                    <DeclareDeliveryTable textSearch={textSearch} setTextSearch={setTextSearch} getListMainLeft={getListMainLeft} rootId={id} year={year} month={month} />
+                    <DeclareDeliveryTable textSearch={textSearch} setTextSearch={setTextSearch} getListMainLeft={getListMainLeft} rootId={id} year={year} month={month} hook={hook}/>
 
-                    <Footer id={id} />
+                    <Footer id={id} hook={hook}/>
                 </Box>
             </Box>
         </MainLayout>
