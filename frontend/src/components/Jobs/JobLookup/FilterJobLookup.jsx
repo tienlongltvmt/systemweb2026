@@ -507,7 +507,7 @@ const FilterJobLookup = props => {
                                 name='type_work'
                                 error=''
                                 control={control}
-                                label={t('loai_cong_viec')}
+                                label={'Hình thức'}
                                 placeholder={t('tat_ca')}
                                 value={filters.workType}
                                 setValue={handleChangeWorkType}
