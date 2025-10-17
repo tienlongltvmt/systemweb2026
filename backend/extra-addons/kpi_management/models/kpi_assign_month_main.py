@@ -279,12 +279,12 @@ class KPIAssignMonthMain(models.Model):
         assignments = []
         total_assign_amount = 0
         for item in assign_items:
-            if item.create_uid.employee_id and item.create_uid.employee_id.id not in employee_ids:
-                employee_ids.append(item.create_uid.employee_id.id)
+            if item.employee_id and item.employee_id.id not in employee_ids:
+                employee_ids.append(item.employee_id.id)
                 assignments.append({
-                    'id': item.create_uid.employee_id.id or 0,
-                    'name': item.create_uid.employee_id.name or '',
-                    'code': item.create_uid.employee_id.barcode or '',
+                    'id': item.employee_id.id or 0,
+                    'name': item.employee_id.name or '',
+                    'code': item.employee_id.barcode or '',
                 })
             total_assign_amount += item.assign_amount
         return assignments, total_assign_amount

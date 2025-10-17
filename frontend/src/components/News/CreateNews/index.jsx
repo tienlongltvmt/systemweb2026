@@ -131,8 +131,8 @@ const CreateNewsComponent = (props) => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
             { label: 'EWH', path: PATH_ROUTE.homePage },
-            { label: 'Bản tin', path: PATH_ROUTE.newsPost },
-            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết' }
+            { label: 'Quản lý tin tức', path: PATH_ROUTE.newsPost },
+            { label: isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm mới' }
         ]));
         // Set show icon back for news list page
         dispatch(settingCommonAction.setShowIconBack(false));
