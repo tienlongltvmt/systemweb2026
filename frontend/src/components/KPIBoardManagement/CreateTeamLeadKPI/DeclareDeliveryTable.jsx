@@ -1,49 +1,38 @@
-import React, { useRef, useState } from 'react';
-import { Box, Typography, Button, Collapse, Paper } from '@mui/material';
+import React, { useRef, useState, useEffect } from 'react';
+import { Box, Typography, Button, Collapse, Paper, TextField } from '@mui/material';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { TruncateText } from '@helpers';
+import { useDispatch, useSelector } from 'react-redux';
+import TextFieldDefaultV2 from '../CreatePersonalKPI/TextFieldDefaultV2.jsx';
+import { useHistory } from "react-router";
+import { PATH_ROUTE } from "@constants/pathRoute";
+import { updateRatioKpi } from '@services/actions/teamLeaderKpiAction';
+import { getUserInfoAruze } from '@commons/storage';
 
-export default function DeclareDeliveryTable() {
-    const { control } = useForm({ resolver: yupResolver() });
+export default function DeclareDeliveryTable(props) {
+    // const { control } = useForm({ resolver: yupResolver() });
+    const {
+        control,
+        getValues,
+        watch,
+        trigger,
+        reset,
+        formState: { errors },
+    } = useForm({
+        resolver: yupResolver({}),
+        mode: "onBlur",
+    });
+    const history = useHistory();
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
 
-    const employees = ['Nguyen Quang Sáng', 'ÁnhLT', 'ĐàoDT', 'GiangLT', 'TúPA', 'HàĐN', 'DịuNT', 'ThảoCLT'];
+    const { textSearch, setTextSearch, getListMainLeft, rootId, year, month } = props;
 
-    const kpiData = [
-        {
-            id: 1,
-            title: 'MT.2025.001 - Golive hệ sinh thái SUPER APP EWH',
-            children: [
-                {
-                    id: 1,
-                    name: 'Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trọng của Tập đoàn trong kỳ. Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trọng của Tập đoàn trong kỳ. Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trọng của Tập đoàn trong kỳ.',
-                    weight: '30%',
-                    target: 312,
-                    created: ['Nguyen Quang Sáng', 'GiangLT', 'TúPA', 'HàĐN', 'DịuNT', 'ThảoCLT'],
-                },
-                {
-                    id: 2,
-                    name: 'Tỷ lệ downtime ngoài kế hoạch máy chủ EWH trong kỳ',
-                    weight: '100%',
-                    target: 4,
-                    created: [
-                        'Nguyen Quang Sáng',
-                        'ÁnhLT',
-                        'ĐàoDT',
-                        'GiangLT',
-                        'TúPA',
-                        'HàĐN',
-                        'DịuNT',
-                        'ThảoCLT',
-                    ],
-                },
-            ],
-        },
-        { id: 2, title: 'Quản lý Triển khai CNTT', children: [] },
-        { id: 3, title: 'Quản lý Vận hành CNTT', children: [] },
-        { id: 4, title: 'Quản lý Ngoại lệ CNTT', children: [] },
-    ];
+    const mainLeftData = useSelector((state) => state?.teamLeader?.mainLeftData) || [];
+    const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee) || [];
+    const [localData, setLocalData] = useState(mainLeftData);
 
     const [openRows, setOpenRows] = useState({});
     const toggleRow = (id) => setOpenRows((p) => ({ ...p, [id]: !p[id] }));
@@ -57,14 +46,55 @@ export default function DeclareDeliveryTable() {
         if (leftRef.current) leftRef.current.scrollTop = e.currentTarget.scrollTop;
     };
 
+    useEffect(() => {
+        setLocalData(mainLeftData || []);
+    }, [mainLeftData]);
+
     // column widths
     const weightColWidthPx = 100;
     const targetColWidthPx = 100;
     const employeeColWidthPx = 140;
     const rightMinWidth =
-        weightColWidthPx + targetColWidthPx + employees.length * employeeColWidthPx;
+        weightColWidthPx + targetColWidthPx + listEmployee?.length * employeeColWidthPx;
     const colSeparator = '1px solid #E3E3E3';
     const groupRowHeight = 44; // ensure left and right group rows are same height
+
+    const handleChange = (parentId, childId, field, value) => {
+        setLocalData(prev =>
+            prev.map(parent =>
+                parent.id === parentId
+                    ? {
+                        ...parent,
+                        children: parent.children.map(child =>
+                            child.id === childId ? { ...child, [field]: value } : child
+                        ),
+                    }
+                    : parent
+            )
+        );
+    };
+
+    const handleBlur = async (parentId, childId, field, value) => {
+        const params = {
+            login: userInfo.login,
+            id: Number(rootId),
+            params: {
+                data: {
+                    objective_month_item_id: parentId,
+                    assign_ratio: value,
+                    kpi_id: childId
+                }
+            }
+        }
+        dispatch(updateRatioKpi({ params, callback: getListMainLeft }))
+    };
+
+    const onClickCreateBG = () => {
+        history.push(
+            `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=assign-config&id=${rootId}&hook=add&state=draft&isFromTeamLead=true`
+        );
+    }
+
 
     return (
         <Box className='declare-delivery-table'>
@@ -102,7 +132,9 @@ export default function DeclareDeliveryTable() {
                                     error=''
                                     control={control}
                                     placeholder='Từ khoá tìm kiếm'
-                                    value=''
+                                    value={textSearch}
+                                    setValue={setTextSearch}
+                                    handleSearch={getListMainLeft}
                                     isNoLabel
                                 />
                             </Box>
@@ -115,7 +147,7 @@ export default function DeclareDeliveryTable() {
                         flexDirection: 'column',
                         gap: '12px'
                     }}>
-                        {kpiData.map((row) => (
+                        {Array.isArray(localData) && localData?.length > 0 && localData?.map((row) => (
                             <Box key={row.id}>
                                 {/* Group row */}
                                 <Box
@@ -180,9 +212,9 @@ export default function DeclareDeliveryTable() {
                                                 </svg>
                                             )}
                                         </Box>
-                                        
-                                        <TruncateText 
-                                            text={row.title} 
+
+                                        <TruncateText
+                                            text={row.name}
                                             maxLength={65}
                                             styleTitle={{
                                                 color: '#151515', fontSize: 14, fontWeight: 600
@@ -193,7 +225,7 @@ export default function DeclareDeliveryTable() {
 
                                 {/* Children KPI rows - only KPI text */}
                                 <Collapse in={openRows[row.id]} timeout='auto' unmountOnExit>
-                                    {row.children.map((child) => (
+                                    {Array.isArray(row?.children) && row?.children?.length > 0 && row?.children?.map((child) => (
                                         <Box
                                             key={child.id}
                                             sx={{
@@ -238,7 +270,7 @@ export default function DeclareDeliveryTable() {
                                                     >
                                                         KPI
                                                     </Typography>
-                                                   
+
 
                                                     <TruncateText
                                                         text={child.name}
@@ -383,7 +415,7 @@ export default function DeclareDeliveryTable() {
                                         flexDirection: 'column',
                                         gap: '12px'
                                     }}>
-                                        {kpiData.map((row) => (
+                                        {Array.isArray(localData) && localData?.length > 0 && localData?.map((row) => (
                                             <Box key={`lf-${row.id}`}>
                                                 <Box
                                                     sx={{
@@ -397,7 +429,7 @@ export default function DeclareDeliveryTable() {
                                                     timeout='auto'
                                                     unmountOnExit
                                                 >
-                                                    {row.children.map((child) => (
+                                                    {Array.isArray(row?.children) && row?.children?.length > 0 && row?.children?.map((child) => (
                                                         <Box
                                                             key={`lf-r-${child.id}`}
                                                             sx={{
@@ -416,7 +448,21 @@ export default function DeclareDeliveryTable() {
                                                                     justifyContent: 'center',
                                                                 }}
                                                             >
-                                                                {child.weight}
+                                                                {/* {child?.ratio} */}
+                                                                <TextField
+                                                                    type="number"
+                                                                    variant="outlined"
+                                                                    size="small"
+                                                                    value={child?.ratio ?? ''}
+                                                                    onChange={(e) => handleChange(row.id, child.id, 'ratio', e.target.value)}
+                                                                    onBlur={(e) => handleBlur(row.id, child.id, 'ratio', e.target.value)}
+                                                                    sx={{ width: '70px' }}
+                                                                    inputProps={{
+                                                                        style: { textAlign: 'center', fontSize: 13 },
+                                                                        min: 0,
+                                                                        step: 'any',
+                                                                    }}
+                                                                />
                                                             </Box>
                                                             <Box
                                                                 sx={{
@@ -429,7 +475,7 @@ export default function DeclareDeliveryTable() {
                                                                     justifyContent: 'center',
                                                                 }}
                                                             >
-                                                                {child.target}
+                                                                {child?.total_assign_amount}
                                                             </Box>
                                                         </Box>
                                                     ))}
@@ -456,7 +502,7 @@ export default function DeclareDeliveryTable() {
                                                 lineHeight: '36px',
                                                 display: 'flex',
                                                 alignItems: 'center',
-                                                justifyContent: 'left',
+                                                justifyContent: 'center',
                                                 borderBottom: '1px solid #e3e3e3',
                                                 pl: 1,
                                             }}
@@ -466,11 +512,11 @@ export default function DeclareDeliveryTable() {
                                         <Box
                                             sx={{
                                                 display: 'grid',
-                                                gridTemplateColumns: `repeat(${employees.length}, minmax(${employeeColWidthPx}px, 1fr))`,
-                                                width: `max(100%, ${employees.length * employeeColWidthPx}px)`,
+                                                gridTemplateColumns: `repeat(${listEmployee?.length || 1}, minmax(${employeeColWidthPx}px, 1fr))`,
+                                                width: `max(100%, ${listEmployee?.length || 1 * employeeColWidthPx}px)`,
                                             }}
                                         >
-                                            {employees.map((emp, index) => (
+                                            {Array.isArray(listEmployee) && listEmployee?.length > 0 && listEmployee?.map((emp, index) => (
                                                 <Box
                                                     key={`hn-${index}`}
                                                     sx={{
@@ -485,11 +531,11 @@ export default function DeclareDeliveryTable() {
                                                         minWidth: 0,
                                                         flex: '1 1 0'
                                                     }}
-                                                    title={emp}
+                                                    title={emp?.name}
                                                 >
                                                     <Typography
                                                         component='span'
-                                                        title={emp}
+                                                        title={emp?.name}
                                                         sx={{
                                                             overflow: 'hidden',
                                                             textOverflow: 'ellipsis',
@@ -500,7 +546,7 @@ export default function DeclareDeliveryTable() {
                                                             fontWeight: 400,
                                                         }}
                                                     >
-                                                        {emp}
+                                                        {emp?.name}
                                                     </Typography>
                                                 </Box>
                                             ))}
@@ -511,7 +557,7 @@ export default function DeclareDeliveryTable() {
                                             flexDirection: 'column',
                                             gap: '12px'
                                         }}>
-                                            {kpiData.map((row) => (
+                                            {Array.isArray(localData) && localData?.length > 0 && localData?.map((row) => (
                                                 <Box key={`rs-${row.id}`}>
                                                     <Box
                                                         sx={{
@@ -520,81 +566,68 @@ export default function DeclareDeliveryTable() {
                                                             borderBottom: 'none',
                                                         }}
                                                     />
-                                                    <Collapse
-                                                        in={openRows[row.id]}
-                                                        timeout='auto'
-                                                        unmountOnExit
-                                                    >
-                                                        <Box
-                                                            sx={{
-                                                                display: 'grid',
-                                                                gridTemplateColumns: `repeat(${employees.length}, minmax(${employeeColWidthPx}px, 1fr))`,
-                                                                width: `max(100%, ${employees.length * employeeColWidthPx}px)`,
-                                                            }}
-                                                        >
-                                                            {row.children.map((child) =>
-                                                                employees.map((emp) => (
-                                                                    <Box
-                                                                        key={`rc-${child.id}-${emp}`}
-                                                                        sx={{
-                                                                            borderBottom:
-                                                                                '1px dashed #B3CFE7',
-                                                                            textAlign: 'center',
-                                                                            height: '48px',
-                                                                            display: 'flex',
-                                                                            alignItems: 'center',
-                                                                            justifyContent: 'center',
-                                                                            borderRight: '1px solid #E3E3E3',
-                                                                            px: 1,
-                                                                            overflow: 'hidden',
-                                                                            textOverflow: 'ellipsis',
-                                                                            whiteSpace: 'nowrap',
-                                                                            minWidth: 0,
-                                                                            flex: '1 1 0',
-                                                                            '&:hover': {
-                                                                                backgroundColor: '#F6FAFF',
-                                                                                '.kpi-create-btn': {
-                                                                                    opacity: 1,
-                                                                                    pointerEvents: 'auto'
-                                                                                }
-                                                                            }
-                                                                        }}
-                                                                    >
-                                                                        {child.created.includes(emp) ? (
-                                                                            <Typography
-                                                                                sx={{
-                                                                                    fontSize: 12,
-                                                                                    fontWeight: 400,
-                                                                                    color: '#005FAF',
-                                                                                }}
-                                                                            >
-                                                                                Đã tạo
-                                                                            </Typography>
-                                                                        ) : (
-                                                                            <Button
-                                                                                className='kpi-create-btn'
-                                                                                variant='outlined'
-                                                                                size='small'
-                                                                                sx={{
-                                                                                    fontSize: 12,
-                                                                                    fontWeight: 400,
-                                                                                    color: '#005FAF',
-                                                                                    borderRadius: '50px',
-                                                                                    borderColor: '#E3E3E3',
-                                                                                    padding: '3px 15px',
-                                                                                    opacity: 0,
-                                                                                    pointerEvents: 'none',
-                                                                                    transition: 'opacity 0.2s ease'
-                                                                                }}
-                                                                            >
-                                                                                Tạo BG KPI
-                                                                            </Button>
-                                                                        )}
-                                                                    </Box>
-                                                                ))
-                                                            )}
-                                                        </Box>
+                                                    <Collapse in={openRows[row.id]} timeout='auto' unmountOnExit>
+                                                        {Array.isArray(row?.children) && row?.children.map((child) => (
+                                                            <Box
+                                                                key={`row-${row.id}-child-${child.id}`}
+                                                                sx={{
+                                                                    display: 'grid',
+                                                                    gridTemplateColumns: `repeat(${listEmployee?.length || 0}, minmax(${employeeColWidthPx}px, 1fr))`,
+                                                                    width: `max(100%, ${listEmployee?.length * employeeColWidthPx}px)`,
+                                                                }}
+                                                            >
+                                                                {listEmployee.map((emp) => {
+                                                                    const hasCreated = Array.isArray(child.assignments) &&
+                                                                        child.assignments.some(a => String(a.id) === String(emp.id));
+                                                                    return (
+                                                                        <Box
+                                                                            key={`cell-${row.id}-${child.id}-${emp.id}`}
+                                                                            sx={{
+                                                                                borderBottom: '1px dashed #B3CFE7',
+                                                                                textAlign: 'center',
+                                                                                height: '48px',
+                                                                                display: 'flex',
+                                                                                alignItems: 'center',
+                                                                                justifyContent: 'center',
+                                                                                borderRight: '1px solid #E3E3E3',
+                                                                                '&:hover': {
+                                                                                    backgroundColor: '#F6FAFF',
+                                                                                    '.kpi-create-btn': { opacity: 1, pointerEvents: 'auto' },
+                                                                                },
+                                                                            }}
+                                                                        >
+                                                                            {hasCreated ? (
+                                                                                <Typography sx={{ fontSize: 12, fontWeight: 400, color: '#005FAF' }}>
+                                                                                    Đã tạo
+                                                                                </Typography>
+                                                                            ) : (
+                                                                                <Button
+                                                                                    className="kpi-create-btn"
+                                                                                    variant="outlined"
+                                                                                    size="small"
+                                                                                    sx={{
+                                                                                        fontSize: 12,
+                                                                                        fontWeight: 400,
+                                                                                        color: '#005FAF',
+                                                                                        borderRadius: '50px',
+                                                                                        borderColor: '#E3E3E3',
+                                                                                        padding: '3px 15px',
+                                                                                        opacity: 0,
+                                                                                        pointerEvents: 'none',
+                                                                                        transition: 'opacity 0.2s ease',
+                                                                                    }}
+                                                                                    onClick={onClickCreateBG}
+                                                                                >
+                                                                                    Tạo BG KPI
+                                                                                </Button>
+                                                                            )}
+                                                                        </Box>
+                                                                    );
+                                                                })}
+                                                            </Box>
+                                                        ))}
                                                     </Collapse>
+
                                                 </Box>
                                             ))}
                                         </Box>

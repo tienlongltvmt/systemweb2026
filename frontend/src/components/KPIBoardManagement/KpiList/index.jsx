@@ -156,7 +156,7 @@ export default function PlanList() {
     const handleVersion = useCallback((event) => {
         if(unitType === UNIT_TYPE.TEAM_LEAD){
             history.push(
-                `${PATH_ROUTE.createTeamLeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}`
+                `${PATH_ROUTE.createTeamLeadKPI}?year=${event.year}&month=${event.month}&type=${event.assign_target}&id=${event.id}&version=${event.version}&oldVersion=${event.old_version_id.version}&hook=version&state=${event.state}&unit=${event?.department_id?.name}`
             );
             return;
         }

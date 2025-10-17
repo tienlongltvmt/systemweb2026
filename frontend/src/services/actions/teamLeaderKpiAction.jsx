@@ -122,6 +122,14 @@ export const createKpiForEmployeeFailed = (error) => ({
     },
 });
 
+//UPDATE RATIO
+export const updateRatioKpi = (params) => ({
+    type: teamLeaderTypes.UPDATE_RATIO_KPI,
+    payload: {
+        params,
+    },
+});
+
 // TẠO TRÌNH HỒ SƠ
 export const createRecordForKpiLead = (params) => ({
     type: teamLeaderTypes.CREATE_RECORD_FOR_KPI,
