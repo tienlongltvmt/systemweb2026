@@ -288,12 +288,30 @@ export const getColumns = (t, natureOptions) =>
             id: 20,
             title: 'trang_thai',
             key: 'state',
-            minWidth: 230,
+            minWidth: 180,
             isSortable: true,
             render: (row) => {
                 return (
                     <>
-                        <img src={icons[row?.state?.code]}></img>
+                        {row?.state?.code && (
+                            <Box style={{ textAlign:'center' }}>
+                                <Box
+                                    style={{
+                                        display: 'inline-block',
+                                        padding: 12,
+                                        borderRadius: 8,
+                                        fontSize: 14,
+                                        fontWeight: 400,
+                                        color: row?.state?.light_mode?.label_color,
+                                        backgroundColor: row?.state?.light_mode?.bg_color,
+                                        textAlign: 'center',
+                                        minWidth: '100px',
+                                    }}
+                                >
+                                    {row?.state?.name}
+                                </Box>
+                            </Box>
+                        )}
                     </>
                 );
             },
