@@ -1,67 +1,67 @@
-import { toastSuccess, toastFail } from '@commons/utils';
+import { toastFail, toastSuccess } from '@commons/utils';
 import { UNIT_TYPE } from '@components/KPIBoardManagement/constant';
 import { fetchError } from '@services/actions/common';
 import {
-    getKpiListFailed,
-    getKpiListSuccess,
-    getUnitListSuccess,
-    getUnitListFailed,
-    exportExcelKpiActionSuccess,
-    exportExcelKpiActionFailed,
-    getDetailKpiActionSuccess,
-    getDetailKpiActionFailed,
-    getCloneKpiActionSuccess,
-    getCloneKpiActionFailed,
-    getGroupKpiListSuccess,
-    getGroupKpiListFailed,
-    createAssignmentTableSuccess,
-    createAssignmentTableFailed,
-    getMemberGroupKpiListSuccess,
-    getMemberGroupKpiListFailed,
-    createAssignedTargetsSuccess,
-    createAssignedTargetsFailed,
-    detailKPISuccess,
-    detailKPIFailed,
-    deleteKPIV1Success,
-    deleteKPIV1Failed,
-    submitProfileSuccess,
-    submitProfileFailed
+  createAssignedTargetsFailed,
+  createAssignedTargetsSuccess,
+  createAssignmentTableFailed,
+  createAssignmentTableSuccess,
+  deleteKPIV1Failed,
+  deleteKPIV1Success,
+  detailKPIFailed,
+  detailKPISuccess,
+  exportExcelKpiActionFailed,
+  exportExcelKpiActionSuccess,
+  getCloneKpiActionFailed,
+  getCloneKpiActionSuccess,
+  getDetailKpiActionFailed,
+  getDetailKpiActionSuccess,
+  getGroupKpiListFailed,
+  getGroupKpiListSuccess,
+  getKpiListFailed,
+  getKpiListSuccess,
+  getMemberGroupKpiListFailed,
+  getMemberGroupKpiListSuccess,
+  getUnitListFailed,
+  getUnitListSuccess,
+  submitProfileFailed,
+  submitProfileSuccess
 } from '@services/actions/kpiList';
 import {
-    getKpiListApi,
-    getListUnitApi,
-    exportExcelApi,
-    getDetailKpiApi,
-    getCloneKpiApi,
-    deleteKpiApi,
-    getGroupKpiListApi,
-    createAssignmentTableApi,
-    getMemberGroupKpiApi,
-    getDepartmentGroupKpiApi,
-    createAssignedTargetsApi,
-    submitAssignedTargetsApi,
-    updateAssignedTargetsApi,
-    detailApi,
-    deleteApi,
-    submitProfileApi
+  createAssignedTargetsApi,
+  createAssignmentTableApi,
+  deleteApi,
+  deleteKpiApi,
+  detailApi,
+  exportExcelApi,
+  getCloneKpiApi,
+  getDepartmentGroupKpiApi,
+  getDetailKpiApi,
+  getGroupKpiListApi,
+  getKpiListApi,
+  getListUnitApi,
+  getMemberGroupKpiApi,
+  submitAssignedTargetsApi,
+  submitProfileApi,
+  updateAssignedTargetsApi
 } from '@services/apis/kpiListApi';
 import { fetchListKpiDashboardApi } from '@services/apis/teamLeaderKpiApi';
 import {
-    FETCH_KPI_LIST,
-    FETCH_UNIT_LIST,
-    EXPORT_EXCEL,
-    GET_DETAIL_KPI,
-    GET_CLONE_KPI,
-    DELETE_KPI,
-    FETCH_GROUP_KPI_LIST,
-    CREATE_ASSIGNMENT_TABLE,
-    FETCH_MEMBER_GROUP_KPI_LIST,
-    CREATE_ASSIGNED_TARGETS,
-    DETAIL_KPI,
-    DELETE_V1_KPI,
-    SUBMIT_PROFILE_KPI
+  CREATE_ASSIGNED_TARGETS,
+  CREATE_ASSIGNMENT_TABLE,
+  DELETE_KPI,
+  DELETE_V1_KPI,
+  DETAIL_KPI,
+  EXPORT_EXCEL,
+  FETCH_GROUP_KPI_LIST,
+  FETCH_KPI_LIST,
+  FETCH_MEMBER_GROUP_KPI_LIST,
+  FETCH_UNIT_LIST,
+  GET_CLONE_KPI,
+  GET_DETAIL_KPI,
+  SUBMIT_PROFILE_KPI
 } from '@services/types/kpiList';
-import { call, put, takeLatest, select } from 'redux-saga/effects';
+import { call, put, select, takeLatest } from 'redux-saga/effects';
 
 
 //TargetList
@@ -84,6 +84,20 @@ function* actionGetKpiList(action) {
                 }
 
             case UNIT_TYPE.TEAM_LEAD: {
+                const response = yield call(fetchListKpiDashboardApi, params);
+                const { status: leadStatus, data: leadData } = response;
+                if (leadStatus === 200) {
+                    if (leadData?.result?.RESULT === 'SUCCESS') {
+                        yield put(getKpiListSuccess(leadData.result));
+                    } else {
+                        yield put(getKpiListFailed(leadData.result));
+                        yield put(fetchError(leadData.result));
+                    }
+                }
+                break;
+            }
+
+            case 'assign-department-head-config': {
                 const response = yield call(fetchListKpiDashboardApi, params);
                 const { status: leadStatus, data: leadData } = response;
                 if (leadStatus === 200) {

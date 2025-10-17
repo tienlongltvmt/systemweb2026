@@ -2,6 +2,7 @@ export const PATH_ROUTE = {
     // SUAP-1074
     createPersonalKPI: '/request/create-personal-kpi-evaluation',
     createTeamLeadKPI: '/request/create-teamlead-kpi-evaluation',
+    createDepartmentHeadKPI: '/request/create-department-head-kpi-evaluation',
     //
     kpiEvaluation: '/request/kpi-evaluation',
     createKpiEvaluation: '/request/create-kpi-evaluation',
@@ -11,6 +12,7 @@ export const PATH_ROUTE = {
     planConfig: '/request/plan-config',
     kpiBoardManagement: '/request/assign-config',
     kpiBoardTeamLead: '/request/assign-department-config',
+    kpiBoardDepartmentHead: '/request/assign-department-head-config',
     createPlanConfig: '/request/create-plan-config',
     targetList: '/request/objective-config',    
     createTarget: '/request/create-objective-config',

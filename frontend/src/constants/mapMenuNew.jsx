@@ -92,6 +92,7 @@ export const MAP_MENU_KEY = {
     PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
     ASSIGN_CONFIG: 'ASSIGN_CONFIG',
     ASSIGN_DEPARTMENT_CONFIG: 'ASSIGN_DEPARTMENT_CONFIG',
+    ASSIGN_DIVISION_CONFIG: 'ASSIGN_DIVISION_CONFIG',
 
     REQUEST_MASTER_DATA: 'REQUEST_MASTER_DATA', // Master data
     REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
@@ -504,5 +505,10 @@ export const MAP_MENU_OBJECT = {
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,
         label: 'Bảng giao KPI Team Lead',
         key: MAP_MENU_KEY.ASSIGN_DEPARTMENT_CONFIG,
+    },
+    [MAP_MENU_KEY.ASSIGN_DIVISION_CONFIG]: {
+        pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
+        label: 'Bảng giao KPI Khối',
+        key: MAP_MENU_KEY.ASSIGN_DIVISION_CONFIG,
     },
 };
