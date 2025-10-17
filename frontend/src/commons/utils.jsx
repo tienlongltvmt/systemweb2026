@@ -1603,7 +1603,8 @@ const SPECIAL_MENU_MAP = {
     '/request/lookup': ['/request/detail/'],
     '/request/config-attribute': ['/request/create-attribute'],
     '/request/assign-department-config': ['/request/create-teamlead-kpi-evaluation'],
-    '/request/assign-config': ['/request/create-personal-kpi-evaluation']
+    '/request/assign-config': ['/request/create-personal-kpi-evaluation'],
+    '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation']
 };
 
 // Active menu

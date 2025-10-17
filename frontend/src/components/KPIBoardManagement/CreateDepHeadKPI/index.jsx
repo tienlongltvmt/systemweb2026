@@ -1,0 +1,200 @@
+import React, { useEffect, useState, useCallback, useRef } from 'react';
+import { Box, Typography } from '@material-ui/core';
+
+import MainLayout from '@commons/MainLayout';
+import Header from './Header';
+import DeclareDeliveryTable from './DeclareDeliveryTable';
+import Footer from './Footer';
+import { useLocation } from 'react-router-dom';
+import { useHistory } from 'react-router';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { getUserInfoAruze } from '@commons/storage';
+import { createDivisionAssignApi, updateDivisionAssignApi, submitProfileApi } from '@services/apis/kpiListApi';
+import { toastSuccess, toastFail } from '@commons/utils';
+
+import './index.scss';
+
+export default function CreateDepHeadKPI() {
+    const tableRef = useRef(null);
+    const headerRef = useRef(null);
+    const location = useLocation();
+    const userInfo = getUserInfoAruze();
+    const history = useHistory();
+
+    const query = new URLSearchParams(location.search);
+    const hook = query.get('hook');
+    const state = query.get('state');
+
+    const handleSaveDraft = async () => {
+        if (!(tableRef.current && tableRef.current.getData)) return;
+        const data = await tableRef.current.getData();
+        if (!data) return;
+        const okPlanning = headerRef.current?.validatePlanning?.() ?? true;
+        const okNumbers = tableRef.current?.validateNumbers?.() ?? true;
+        if (!okPlanning || !okNumbers) return;
+        const { rows, meta } = data;
+        const isInvalidPlanning =
+            !Number.isFinite(Number(meta?.year)) ||
+            !Number.isFinite(Number(meta?.month)) ||
+            Number(meta?.year) <= 0 ||
+            Number(meta?.month) <= 0;
+        if (isInvalidPlanning) {
+            toastFail('Vui lòng chọn Kỳ lập bảng giao.');
+            return;
+        }
+        const hasInvalidNumber = rows.some(
+            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+        );
+        if (hasInvalidNumber) {
+            toastFail('Vui lòng nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            return;
+        }
+        const items = rows.map((row) => ({
+            kpi_id: Number(row.itemId),
+            objective_month_item_id: Number(row.objectiveMonthItemId),
+            department_id: Number(meta?.department_id),
+            assign_ratio: Number(row.weight) || 0,
+            assign_amount: Number(row.target) || 0,
+        }));
+        const req = {
+            login: userInfo?.login,
+            params: {
+                data: {
+                    year: Number(meta?.year),
+                    month: Number(meta?.month),
+                    department_id: Number(meta?.department_id),
+                    items,
+                },
+            },
+        };
+        try {
+            const res = await createDivisionAssignApi(req);
+            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Lưu nháp bảng giao KPI thành công!');
+                const newId = res?.data?.result?.DATA?.id;
+                if (Number.isFinite(Number(newId))) {
+                    history.push(`${PATH_ROUTE.createDepartmentHeadKPI}?id=${newId}&hook=detail&state=draft`);
+                } else {
+                    history.push(PATH_ROUTE.kpiBoardDepartmentHead);
+                }
+            } else {
+                toastFail('Lưu nháp bảng giao KPI thất bại!');
+            }
+        } catch (e) {
+            toastFail('Lưu nháp bảng giao KPI thất bại!');
+        }
+    };
+
+    const handleSubmit = async () => {
+        const assignId = Number(query.get('id'));
+        if (!Number.isFinite(assignId)) return;
+
+        // Trình hiệu lực khi đang ở trang chi tiết và trạng thái nháp
+        if (hook === 'detail' && state === 'draft') {
+            const reqSubmit = {
+                login: userInfo?.login,
+                id: assignId,
+            };
+            try {
+                const res = await submitProfileApi(reqSubmit);
+                if (res?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess('Trình hiệu lực thành công!');
+                    history.push(`${PATH_ROUTE.detailRequestNew}/${res?.data?.result?.DATA}`);
+                } else {
+                    toastFail('Trình hiệu lực thất bại!');
+                }
+            } catch (e) {
+                toastFail('Trình hiệu lực thất bại!');
+            }
+            return;
+        }
+
+        // Gửi cập nhật khi ở chế độ chỉnh sửa
+        if (!(tableRef.current && tableRef.current.getData)) return;
+        const data = await tableRef.current.getData();
+        if (!data) return;
+        const okPlanning = headerRef.current?.validatePlanning?.() ?? true;
+        const okNumbers = tableRef.current?.validateNumbers?.() ?? true;
+        if (!okPlanning || !okNumbers) return;
+        const { rows, meta } = data;
+        const isInvalidPlanning =
+            !Number.isFinite(Number(meta?.year)) ||
+            !Number.isFinite(Number(meta?.month)) ||
+            Number(meta?.year) <= 0 ||
+            Number(meta?.month) <= 0;
+        if (isInvalidPlanning) {
+            toastFail('Chọn Kỳ lập bảng giao.');
+            return;
+        }
+        const hasInvalidNumber = rows.some(
+            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+        );
+        if (hasInvalidNumber) {
+            toastFail('Nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            return;
+        }
+        const items = rows.map((row) => ({
+            item_id: Number(row.divisionItemId ?? row.itemId),
+            assign_ratio: Number(row.weight) || 0,
+            assign_amount: Number(row.target) || 0,
+        }));
+        const reqUpdate = {
+            login: userInfo?.login,
+            id: assignId,
+            params: {
+                items_data: items,
+            },
+        };
+        try {
+            const res = await updateDivisionAssignApi(reqUpdate);
+            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật bảng giao KPI thành công!');
+                history.push(PATH_ROUTE.kpiBoardDepartmentHead);
+            } else {
+                toastFail('Cập nhật bảng giao KPI thất bại!');
+            }
+        } catch (e) {
+            toastFail('Cập nhật bảng giao KPI thất bại!');
+        }
+    };
+
+    const handleCancelBack = () => {
+        history.push(PATH_ROUTE.kpiBoardDepartmentHead);
+    };
+
+    const handleEdit = () => {
+        const q = new URLSearchParams(location.search);
+        q.set('hook', 'edit');
+        history.push(`${location.pathname}?${q.toString()}`);
+    };
+    return (
+        <MainLayout>
+            <Box className='create-personal-kpi'>
+                <Header ref={headerRef} title='Thêm mới bảng giao KPI' />
+                <Typography
+                    style={{
+                        fontSize: 16,
+                        fontWeight: 600,
+                        color: '#151515',
+                        marginBottom: '8px',
+                    }}
+                >
+                    Khai báo bảng giao
+                </Typography>
+
+                <Box className='wrap-rounded'>
+                    <DeclareDeliveryTable ref={tableRef} />
+
+                    <Footer
+                        onSaveDraft={handleSaveDraft}
+                        onSubmit={handleSubmit}
+                        onCancel={handleCancelBack}
+                        onEdit={handleEdit}
+                        hook={hook}
+                        state={state}
+                    />
+                </Box>
+            </Box>
+        </MainLayout>
+    );
+}
