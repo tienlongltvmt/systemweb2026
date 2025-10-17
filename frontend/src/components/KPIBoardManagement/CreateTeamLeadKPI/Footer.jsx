@@ -13,7 +13,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from "react-router";
 
 export default function Footer(props) {
-    const { id } = props;
+    const { id, hook } = props;
     const {
         formState: {},
         control,
@@ -81,17 +81,19 @@ export default function Footer(props) {
             </Box> */}
             <Box />
             <Box className='bottom-right'>
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 24px',
-                        height: 'auto',
-                    }}
-                    title='Trình hiệu lực'
-                    onClick={handleCreate}
-                />
+                {hook !== 'version' && (
+                    <ButtonContainer
+                        styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                        style={{
+                            backgroundColor: '#005FAF',
+                            borderRadius: '50px',
+                            padding: '10px 24px',
+                            height: 'auto',
+                        }}
+                        title='Trình hiệu lực'
+                        onClick={handleCreate}
+                    />
+                )}
             </Box>
         </Box>
     );

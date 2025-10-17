@@ -95,12 +95,15 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         titleTooltip="Sao chép"
                         onClick={() => handleCloneKpi(row)}
                     /> */}
-
-                    {/* <ButtonIcon
-                        iconSvg={icons?.ExportExcelV2}
-                        titleTooltip="Xuất Excel"
-                        onClick={() => handleExportExcel(row)}
-                    /> */}
+                    {
+                        unitType !=='assign-config' && (
+                        <ButtonIcon
+                            iconSvg={icons?.ExportExcelV2}
+                            titleTooltip="Xuất Excel"
+                            onClick={() => handleExportExcel(row)}
+                        />
+                    )
+                    }
                 </Box>
             );
         },
