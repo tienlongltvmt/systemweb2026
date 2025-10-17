@@ -175,6 +175,11 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                 return null;
             }
 
+            if (totalWeight < 100) {
+                toastFail("Tổng trọng số chưa đạt 100%");
+                return null;
+            }
+
             // ✅ 7. Trả kết quả hợp lệ
             return { rows, totals: { totalWeight, totalTarget } };
         },

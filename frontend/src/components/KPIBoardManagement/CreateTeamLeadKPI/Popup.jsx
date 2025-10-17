@@ -14,9 +14,18 @@ export default function Popup({ open, onClose, onSave, data }) {
         handleSubmit,
         control,
         getValues,
+        setValue
     } = useForm({
         resolver: yupResolver({}),
     });
+
+    useMemo(() => {
+        if (data) {
+            setValue('weight', data?.assign_ratio || '');
+            setValue('target', data?.assign_amount || '');
+            setValue('note', data?.note || '');
+        }
+    }, [data, setValue]);
 
     const onSubmit = (formData) => {
         onSave(formData);
@@ -55,7 +64,7 @@ export default function Popup({ open, onClose, onSave, data }) {
                     <TextFieldDefault
                         title='Trọng số'
                         control={control}
-                        name={`weight_${data?.child?.id || ''}`}
+                        name={`weight`}
                         placeholder='Nhập trọng số'
                         type='number'
                         error={''}
@@ -73,7 +82,7 @@ export default function Popup({ open, onClose, onSave, data }) {
                     <TextFieldDefault
                         title='Chỉ tiêu giao'
                         control={control}
-                        name={`target_${data?.child?.id || ''}`}
+                        name={`target`}
                         placeholder='Nhập chỉ tiêu giao'
                         type='number'
                         error={''}
@@ -91,7 +100,7 @@ export default function Popup({ open, onClose, onSave, data }) {
                     <TextFieldDefault
                         title='Thông tin tham chiếu/Ghi chú'
                         control={control}
-                        name={`note_${data?.child?.id || ''}`}
+                        name={`note`}
                         placeholder='Nhập thông tin tham chiếu/ghi chú'
                         multiline
                         rows={4}

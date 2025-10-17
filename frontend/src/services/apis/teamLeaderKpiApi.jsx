@@ -42,4 +42,8 @@ export const createRecordForKpiLeadApi = (data) => {
     return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`, data);
 };
 
+export const detailRecordForKpiLeadApi = (data) => {
+    return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/get_kpi_assign_data`, data);
+};
+
 

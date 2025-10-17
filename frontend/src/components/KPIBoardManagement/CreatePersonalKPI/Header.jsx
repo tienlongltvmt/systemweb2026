@@ -66,6 +66,7 @@ export default function Header(props) {
                             color: '#151515',
                             lineHeight: 1.5,
                         }}
+                        disabled
                     />
                 </Box>
 
