@@ -681,7 +681,7 @@ class KPIAssignMonthMain(models.Model):
         if assign_target == 'employee':
             code_prefix = 'CN'
         if assign_target == 'division':
-            code_prefix = 'KHOI'
+            code_prefix = 'K'
         department_code = ''
         department = self.env['hr.department'].search(
             [('id', '=', department_id)])
