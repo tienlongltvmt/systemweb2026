@@ -162,7 +162,7 @@ const HistorySLAComponent = (props) => {
                                         <p className={classes.positionName}>Chưa có position</p>
                                     </div>
                                     <div className={classes.historySLAContainerInfoHeaderDate}>
-                                        <p>{convertDateToFormat(item?.recommend_date, 'DD/MM/YYYY')}</p>
+                                        <p>{convertDateStringToLocal(item?.recommend_date, 'DD/MM/YYYY')}</p>
                                         {renderStatus(item?.state?.code)}
                                     </div>
                                 </div>
@@ -171,7 +171,7 @@ const HistorySLAComponent = (props) => {
                                         <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Deadline cũ: </p>
                                             <p className={classes.historyDeadlineItemValue}>
-                                                {convertDateToFormat(item?.old_deadline_date, 'DD/MM/YYYY hh:mm')}
+                                                {convertDateStringToLocal(item?.old_deadline_date, 'DD/MM/YYYY HH:mm')}
                                             </p>
                                         </div>
                                         <img />
@@ -185,7 +185,7 @@ const HistorySLAComponent = (props) => {
                                         <div className={classes.historyDeadlineItem}>
                                             <p className={classes.historyDeadlineItemTitle}>Deadline mới: </p>
                                             <p className={classes.historyDeadlineItemValue}>
-                                                {convertDateToFormat(item?.deadline_date, 'DD/MM/YYYY hh:mm')}
+                                                {convertDateStringToLocal(item?.deadline_date, 'DD/MM/YYYY HH:mm')}
                                             </p>
                                         </div>
                                         {/* <div className={classes.historyDeadlineItem}>
