@@ -32,6 +32,11 @@ export const createKpiForEmployeeApi = (data) => {
     return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/assign_kpi`, data);
 };
 
+// update ratio
+export const updateRatioApi = (data) => {
+    return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/create_update_assign_ratio`, data);
+};
+
 // TẠO TRÌNH HỒ SƠ
 export const createRecordForKpiLeadApi = (data) => {
     return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`, data);
