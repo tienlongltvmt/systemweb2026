@@ -18,7 +18,8 @@ export default function CreateTeamLeadKPI() {
     const mainLeftData = useSelector((state) => state?.teamLeader?.mainLeftData);
     const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee);
     const isLoadingCreate = useSelector((state) => state?.teamLeader?.status?.isLoadingTrinhHieuLuc);
-    
+    const [textSearch, setTextSearch] = useState("");
+
     // const detailData = useSelector((state) => state?.kpiList?.detailData);
 
     const query = new URLSearchParams(location.search);
@@ -31,29 +32,26 @@ export default function CreateTeamLeadKPI() {
     const state = query.get("state");
     const unit = query.get("unit");
     const hook = query.get("hook");
-    
-    console.log('mainLeftData, ', mainLeftData);
-    console.log('listEmployee, ', listEmployee);
 
-    useEffect(()=>{
+    useEffect(() => {
         getListMainLeft();
         getListEmployee();
-    },[]);
+    }, []);
 
-    const getListMainLeft = ()=>{
+    const getListMainLeft = () => {
         const params = {
             login: userInfo.login,
             id: Number(id),
             params: {
                 filter_conditions: {
-                    keyword: '',
+                    keyword: textSearch,
                 }
             }
         };
-         dispatch(getListKpiMainLeft({params}));
+        dispatch(getListKpiMainLeft({ params }));
     };
 
-    const getListEmployee = ()=>{
+    const getListEmployee = () => {
         const params = {
             login: userInfo.login,
             id: Number(id),
@@ -63,23 +61,23 @@ export default function CreateTeamLeadKPI() {
                 }
             }
         };
-         dispatch(getKpiListEmployee({params}));
+        dispatch(getKpiListEmployee({ params }));
     };
 
     useEffect(() => {
-            dispatch(
-                settingCommonAction.setBreadcrumb([
-                    { label: 'EWH', path: '/home-page' },
-                    { label: 'Bảng giao KPI', path: PATH_ROUTE.kpiBoardTeamLead },
-                    { label: 'Khai báo' },
-                ])
-            );
-            return () => {
-                dispatch(settingCommonAction.clearBreadcrumb());
-                dispatch({ type: 'RESET_KPI_TEAM_LEAD' });
-            };
-        }, []);
-    
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Bảng giao KPI', path: PATH_ROUTE.kpiBoardTeamLead },
+                { label: 'Khai báo' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_KPI_TEAM_LEAD' });
+        };
+    }, []);
+
     return (
         <MainLayout>
             <LoadingHelper openDialog={isLoadingCreate} />
@@ -98,7 +96,7 @@ export default function CreateTeamLeadKPI() {
                 </Typography>
 
                 <Box className='wrap-rounded'>
-                    <DeclareDeliveryTable />
+                    <DeclareDeliveryTable textSearch={textSearch} setTextSearch={setTextSearch} getListMainLeft={getListMainLeft} rootId={id} year={year} month={month} />
 
                     <Footer id={id} />
                 </Box>

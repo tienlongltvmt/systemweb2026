@@ -12,7 +12,7 @@ import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import DeclareDeliveryTable from './DeclareDeliveryTable';
 import Footer from './Footer';
-import { 
+import {
     createAssignmentTableAction,
     createAssignedTargetsAction,
     getDetailKpiAction
@@ -27,6 +27,10 @@ export default function CreatePersonalKPI() {
     const dispatch = useDispatch();
     const history = useHistory();
 
+
+    const paramsUrl = new URLSearchParams(location.search);
+    const backUrl = paramsUrl.get('backUrl');
+
     // ===================== LẤY PARAM TỪ ROUTE =====================
     const query = new URLSearchParams(location.search);
     const year = query.get("year");
@@ -35,6 +39,7 @@ export default function CreatePersonalKPI() {
     const id = query.get("id");
     const state = query.get("state");
     const hook = query.get("hook");
+    const isFromTeamLead = query.get("isFromTeamLead");
     const [dataList, setDataList] = useState([]);
     const [dataParent, setDataParent] = useState({});
 
@@ -54,7 +59,7 @@ export default function CreatePersonalKPI() {
         default:
             break;
     }
-    
+
 
 
     const handleContinueProcessing = () => {
@@ -88,24 +93,24 @@ export default function CreatePersonalKPI() {
         }
         dispatch(getDetailKpiAction(req, callback));
 
-        
+
     }, [history]);
 
 
     useEffect(() => {
-            if(!id) {
-                handleContinueProcessing();
-            } else {
-                handleDetail();
-            }
-    }, [id]); 
+        if (!id) {
+            handleContinueProcessing();
+        } else {
+            handleDetail();
+        }
+    }, [id]);
 
-    const handleSaveDraff = async() => {
+    const handleSaveDraff = async () => {
         if (tableRef.current && tableRef.current.getData) {
             const data = await tableRef.current.getData();
             if (!data) return;
             let params = {};
-            if(!id) {
+            if (!id) {
                 const items = data?.rows.map(row => ({
                     kpi_id: row.itemId,
                     objective_month_item_id: row.groupId,
@@ -113,7 +118,7 @@ export default function CreatePersonalKPI() {
                     assign_amount: Number(row.target) || 0,
                     note: row.note || ""
                 }));
-            
+
                 params = {
                     "login": userInfo.login,
                     "params": {
@@ -138,8 +143,8 @@ export default function CreatePersonalKPI() {
                     }
                 }
             }
-            
-            
+
+
             dispatch(createAssignedTargetsAction(params, id, 'draff', () => {
                 history.push(`${PATH_ROUTE.kpiBoardManagement}`);
             }));
@@ -151,8 +156,9 @@ export default function CreatePersonalKPI() {
             "login": userInfo.login,
             "id": id,
         }
+
         dispatch(createAssignedTargetsAction(params, id, 'submit', () => {
-            history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+            isFromTeamLead ? history.push(backUrl) : history.push(`${PATH_ROUTE.kpiBoardManagement}`);
         }));
     }
     const onEdit = () => {
@@ -166,7 +172,7 @@ export default function CreatePersonalKPI() {
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
                 { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
-                { label: `${title}`, path:  ""},
+                { label: `${title}`, path: "" },
             ])
         );
         return () => {
@@ -192,7 +198,7 @@ export default function CreatePersonalKPI() {
                 <Box className='wrap-rounded'>
                     <DeclareDeliveryTable dataParent={dataParent} dataList={dataList} id={id} isDetail={isDetail} ref={tableRef} />
 
-                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} state={state} onSave={handleSave} onEdit={onEdit}/>
+                    <Footer onSaveDraff={handleSaveDraff} isDetail={isDetail} state={state} onSave={handleSave} onEdit={onEdit} />
                 </Box>
             </Box>
         </MainLayout>
