@@ -155,6 +155,7 @@ function* actionUpdateRatioKpiSaga(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật trọng số thành công!');
                 callback && callback();
             }
         }
