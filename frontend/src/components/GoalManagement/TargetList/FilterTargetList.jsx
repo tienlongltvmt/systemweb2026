@@ -30,12 +30,13 @@ export default function FilterTargetList(props) {
         getDepartments();
     }, []);
     useEffect(() => {
-        if (Array.isArray(unitData)) {
-            setListDataUnit([
-                ...listDataUnit,
-                ...unitData,
-            ]);
-        }   
+        if (!Array.isArray(unitData)) return;
+        // Nếu đang ở page 1 (không phải load-more) thì thay thế danh sách
+        // Ngược lại, nối thêm và loại bỏ trùng theo id
+        setListDataUnit((prev) => {
+            if (page === 1) return unitData;
+            return _.uniqBy([...prev, ...unitData], 'id');
+        });
     }, [unitData]);
 
     const getDepartments = (textSearch, isLoadMore = false, nextPage) => {
@@ -49,12 +50,13 @@ export default function FilterTargetList(props) {
                 limit: 10,
             },
         };
-        dispatch(getUnitListActionTarget(params, isLoadMore));
-        if (isLoadMore) {
-            setPage(nextPage);
-        } else {
+        if (!isLoadMore) {
+            setListDataUnit([]);
             setPage(1);
+        } else {
+            setPage(nextPage);
         }
+        dispatch(getUnitListActionTarget(params, isLoadMore));
     };
 
     const onChangeUnit = (val) => {

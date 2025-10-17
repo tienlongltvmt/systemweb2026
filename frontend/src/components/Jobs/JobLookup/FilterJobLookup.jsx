@@ -49,6 +49,9 @@ const FilterJobLookup = props => {
     const [projectData, setProjectData] = useState([]);
     const [usersDataAssgin, setUsersDataAssgin] = useState([]);
     const [usersDataImplement, setUsersDataImplement] = useState([]);
+    // cache danh sách đầy đủ để khôi phục khi xoá keyword
+    const [usersDataAssignAll, setUsersDataAssignAll] = useState([]);
+    const [usersDataImplementAll, setUsersDataImplementAll] = useState([]);
     const [departments, setDepartments] = useState([]);
     const [dataSearchListType, setDataSearchListType] = useState([]);
     const [dataListType, setDataListType] = useState([]);
@@ -89,6 +92,9 @@ const FilterJobLookup = props => {
 
     const resetFilters = () => {
         setFilters(initialFilters(isRedirectSummary, stateOptions));
+        // Khôi phục danh sách người dùng đầy đủ sau khi làm mới
+        setUsersDataAssgin(usersDataAssignAll);
+        setUsersDataImplement(usersDataImplementAll);
     };
 
     useEffect(() => {
@@ -177,6 +183,8 @@ const FilterJobLookup = props => {
             });
             setUsersDataAssgin(lstUsers);
             setUsersDataImplement(lstUsers);
+            setUsersDataAssignAll(lstUsers);
+            setUsersDataImplementAll(lstUsers);
             const lstProject = res[1].data.result.DATA.records.map(val => {
                 const temp = {
                     id: val.id,
@@ -221,12 +229,20 @@ const FilterJobLookup = props => {
 
     const onChangeSearch = ({ fieldName, inputValue }) => {
         if (fieldName === 'implement' || fieldName === 'assign') {
+            // nếu rỗng (null/undefined/'') hoặc chỉ khoảng trắng: khôi phục danh sách gốc và dừng ở đây
+            const keyword = _.trim(String(inputValue ?? ''));
+            if (_.isEmpty(keyword)) {
+                if (fieldName === 'implement') setUsersDataImplement(usersDataImplementAll);
+                if (fieldName === 'assign') setUsersDataAssgin(usersDataAssignAll);
+                setIsSearching(false);
+                return;
+            }
             setIsSearching(true);
             const payloadUsers = {
                 data: {
                     login: userInfo.login,
                     params: {
-                        name: inputValue,
+                        name: keyword,
                         limit: 50,
                         page: 1
                     },
@@ -290,6 +306,20 @@ const FilterJobLookup = props => {
             });
         }
     };
+
+    // Khi click nút X (clear) trên SelectFieldSearch, value sẽ về null nhưng không gọi onChangeSearch.
+    // Theo dõi giá trị filters để khôi phục danh sách đầy đủ.
+    useEffect(() => {
+        if (!filters.implement) {
+            setUsersDataImplement(usersDataImplementAll);
+        }
+    }, [filters.implement, usersDataImplementAll]);
+
+    useEffect(() => {
+        if (!filters.assign) {
+            setUsersDataAssgin(usersDataAssignAll);
+        }
+    }, [filters.assign, usersDataAssignAll]);
     
     // flexible attribute values
     const handleProjectManagement = (value, item, options) => {
