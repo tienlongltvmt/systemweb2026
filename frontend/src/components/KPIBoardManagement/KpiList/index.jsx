@@ -280,16 +280,27 @@ export default function PlanList() {
 
     // Breadcrumb
     useEffect(() => {
+        let breadcrumbLabel = "Bảng giao KPI cá nhân";
+        let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
+        
+        if (unitType === 'assign-department-config') {
+            breadcrumbLabel = "Bảng giao KPI đơn vị";
+            breadcrumbPath = PATH_ROUTE.kpiBoardTeamLead;
+        } else if (unitType === 'assign-department-head-config') {
+            breadcrumbLabel = "Bảng giao KPI khối";
+            breadcrumbPath = PATH_ROUTE.kpiBoardDepartmentHead;
+        }
+
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
-                { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
+                { label: breadcrumbLabel, path: breadcrumbPath },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch]);
+    }, [dispatch, unitType]);
 
     // ===================== RENDER =====================
     return (
