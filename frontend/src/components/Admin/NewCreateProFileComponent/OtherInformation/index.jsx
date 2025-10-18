@@ -58,11 +58,11 @@ const OtherInformation = ({
         login: userInfoAruze.login,
         modelName: false,
         key_word: '',
-        limit: 100,
+        limit: 20,
         type_menu: 'task',
     };
     const [paramsSearch, setParamsSearch] = useState(paramsSearchDefault);
-    const pageSizeRef = useRef(100);
+    const pageSizeRef = useRef(20);
     const fundPageRef = useRef(1);
     const [fundOptions, setFundOptions] = useState([]);
     const [isLoadingFund, setIsLoadingFund] = useState(false);
@@ -199,7 +199,7 @@ const OtherInformation = ({
     const getListFundReasonBudget = () => {
         getListFundReason({
             filter_condition: {},
-            limit: 100,
+            limit: pageSizeRef.current,
             login: userInfoAruze.login,
             page: 1,
         })
