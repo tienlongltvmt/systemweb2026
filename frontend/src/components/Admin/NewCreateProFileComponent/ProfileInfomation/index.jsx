@@ -277,14 +277,19 @@ const ProfileInfomation = (props) => {
                 fund_reason_id,
                 short_name,
                 fund_lines,
+                number_of_artifacts
             } = processWork;
-
             const detailUser = convertObjectValue(user_id, true);
             const detailDepartment = convertObjectValue(assign_department_id, true);
             const documentType = convertObjectValue(document_type_id, true);
 
             setValue('department_id', detailDepartment);
             setValue('document_type_id', documentType);
+            // Set number_of_artifacts từ API, hoặc mặc định là 1 nếu không có
+            setValue('number_of_artifacts', number_of_artifacts || 1, { 
+                shouldValidate: true,
+                shouldDirty: true 
+            });
 
             //trinh ho
             let isTrinhHo = false;
