@@ -143,7 +143,7 @@ function NumericInputField(props) {
 
                         disabled={disabled}
                         modifyValueOnWheel={modifyValueOnWheel}
-                        value={defaultValue}
+                        value={inputProps.value || defaultValue}
                     />
                 </Box>
                 <FormHelperText className={classes.textErrorForm} id={idError}>
