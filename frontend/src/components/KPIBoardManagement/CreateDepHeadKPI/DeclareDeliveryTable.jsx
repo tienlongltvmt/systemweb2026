@@ -21,10 +21,16 @@ import { colors } from '@constants/colors';
 import { useLocation } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
 import { getDivisionAssignDataForCreateApi, getDivisionAssignDetailApi } from '@services/apis/kpiListApi';
+import { useDispatch, useSelector } from "react-redux";
+import {
+    updateDetailAction,
+} from "@services/actions/kpiList";
 
 export default forwardRef(function DeclareDeliveryTable(props, ref) {
     const kpiHeaderRef = useRef(null);
     const [kpiColWidth, setKpiColWidth] = useState(0);
+    const dispatch = useDispatch();
+    const { detailData } = props;
 
     useEffect(() => {
         const measure = () => {
@@ -78,6 +84,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
     const [openDepartments, setOpenDepartments] = useState({});
     const [meta, setMeta] = useState({ year: null, month: null, department_id: null });
     const location = useLocation();
+
 
     const toggleGroup = (group) => {
         setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
@@ -158,69 +165,129 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
             return;
         }
 
-        // Trường hợp sửa/xem/clone: id trên URL là assign_id → ưu tiên gọi detail
+        // Trường hợp sửa/xem/clone: nhận detailData từ props
         if (idParam && (hook === 'edit' || hook === 'detail' || hook === 'copy')) {
-            const reqDetail = {
+            // Chờ detailData được truyền từ component cha
+            return;
+        }
+    }, [location.search]);
+
+    // Xử lý detailData nhận từ props (cho chế độ edit/detail/copy)
+    useEffect(() => {
+        const query = new URLSearchParams(location.search);
+        const hook = query.get('hook');
+        const idParam = query.get('id');
+
+        if (!detailData) return;
+        if (!idParam) return;
+        if (!(hook === 'edit' || hook === 'detail' || hook === 'copy')) return;
+
+        const d = detailData;
+        const y = Number(d.year);
+        const m = Number(d.month);
+        const userInfo = getUserInfoAruze();
+
+        // Ở chế độ detail hoặc edit: dùng dữ liệu detail
+        if (hook === 'detail' || hook === 'edit') {
+            const items = Array.isArray(d.items) ? d.items : [];
+            const deptView = [];
+            const mappedFlat = [];
+            let depId = null;
+
+            items.forEach((it) => {
+                const deptInfo = it?.department_info;
+                if (!depId) depId = deptInfo?.id || d?.department_id?.id || userInfo?.department_id;
+                const deptName = deptInfo?.name || '';
+                const groupsForDept = [];
+                const lines = deptInfo?.lines || [];
+                lines.forEach((line) => {
+                    const groupObj = {
+                        id: line?.id,
+                        group: `${line?.code || ''}${line?.code ? ' - ' : ''}${line?.name || ''}`.trim(),
+                        items: (line?.children || []).map((child) => ({
+                            id: child?.id, // kpi_id
+                            divisionItemId: child?.item_id ?? null, // item_id from detail API
+                            objectiveMonthItemId: line?.id, // objective_month_item_id
+                            kpi: child?.name,
+                            weight: child?.assign_ratio ?? 0,
+                            target: child?.assign_amount ?? 0,
+                            note: '',
+                        })),
+                    };
+                    mappedFlat.push(groupObj);
+                    groupsForDept.push(groupObj);
+                });
+                deptView.push({ departmentName: deptName, groups: groupsForDept });
+            });
+
+            setData(mappedFlat);
+            // set default weight values into form state (detail mode)
+            mappedFlat.forEach((grp) => {
+                (grp.items || []).forEach((it) => {
+                    setValue(`weight_${it.id}`, it.weight ?? 0);
+                });
+            });
+            setDepartmentsView(deptView);
+            setMeta({ year: y, month: m, department_id: depId || null });
+            return;
+        }
+
+        // Chỉ trong chế độ copy: gọi API create để lấy dữ liệu gốc theo kỳ
+        if (hook === 'copy') {
+            const depId = d?.department_id?.id || userInfo?.department_id;
+            const req = {
                 login: userInfo?.login,
-                id: Number(idParam),
+                params: {
+                    data: {
+                        year: y,
+                        department_id: Number(depId),
+                        month: m,
+                    },
+                },
             };
-            getDivisionAssignDetailApi(reqDetail)
+            getDivisionAssignDataForCreateApi(req)
                 .then((res) => {
-                    const d = res?.data?.result?.DATA;
-                    if (!d) return;
-                    const y = Number(d.year);
-                    const m = Number(d.month);
-                    // Ở chế độ detail hoặc edit: dùng dữ liệu detail, KHÔNG gọi API create
-                    if (hook === 'detail' || hook === 'edit') {
-                        const items = Array.isArray(d.items) ? d.items : [];
-                        const deptView = [];
-                        const mappedFlat = [];
-                        let depId = null;
-
-                        items.forEach((it) => {
-                            const deptInfo = it?.department_info;
-                            if (!depId) depId = deptInfo?.id || d?.department_id?.id || userInfo?.department_id;
-                            const deptName = deptInfo?.name || '';
-                            const groupsForDept = [];
-                            const lines = deptInfo?.lines || [];
-                            lines.forEach((line) => {
-                                const groupObj = {
-                                    id: line?.id,
-                                    group: `${line?.code || ''}${line?.code ? ' - ' : ''}${line?.name || ''}`.trim(),
-                                    items: (line?.children || []).map((child) => ({
-                                        id: child?.id, // kpi_id
-                                        divisionItemId: child?.item_id ?? null, // item_id from detail API
-                                        objectiveMonthItemId: line?.id, // objective_month_item_id
-                                        kpi: child?.name,
-                                        weight: child?.assign_ratio ?? 0,
-                                        target: child?.assign_amount ?? 0,
-                                        note: '',
-                                    })),
-                                };
-                                mappedFlat.push(groupObj);
-                                groupsForDept.push(groupObj);
-                            });
-                            deptView.push({ departmentName: deptName, groups: groupsForDept });
+                    const lines = res?.data?.result?.DATA?.lines || [];
+                    const mapped = [];
+                    const deptView = [];
+                    let finalDepId = null;
+                    lines.forEach((dept) => {
+                        if (!finalDepId) finalDepId = dept?.department_info?.id || null;
+                        const groupsForDept = [];
+                        (dept?.lines || []).forEach((obj) => {
+                            const groupObj = {
+                                id: obj?.id,
+                                group: `${obj?.code || ''}${obj?.code ? ' - ' : ''}${obj?.name || ''}`.trim(),
+                                items: (obj?.children || []).map((child) => ({
+                                    id: child?.id,
+                                    divisionItemId: null,
+                                    objectiveMonthItemId: obj?.id,
+                                    kpi: child?.name,
+                                    weight: child?.department_assign_ratio ?? child?.ratio ?? 0,
+                                    target: child?.total_assign_amount ?? 0,
+                                    note: '',
+                                })),
+                            };
+                            mapped.push(groupObj);
+                            groupsForDept.push(groupObj);
                         });
-
-                        setData(mappedFlat);
-                        // set default weight values into form state (detail mode)
-                        mappedFlat.forEach((grp) => {
-                            (grp.items || []).forEach((it) => {
-                                setValue(`weight_${it.id}`, it.weight ?? 0);
-                            });
+                        deptView.push({
+                            departmentName: dept?.department_info?.name || '',
+                            groups: groupsForDept,
                         });
-                        setDepartmentsView(deptView);
-                        setMeta({ year: y, month: m, department_id: depId || null });
-                        return; // không gọi API create trong mode detail/edit
-                    }
-                    // Chỉ trong chế độ copy mới gọi API create để lấy dữ liệu gốc theo kỳ
-                    const depId = d?.department_id?.id || userInfo?.department_id;
-                    callCreateApi(y, m, depId);
+                    });
+                    setData(mapped);
+                    mapped.forEach((grp) => {
+                        (grp.items || []).forEach((it) => {
+                            setValue(`weight_${it.id}`, it.weight ?? 0);
+                        });
+                    });
+                    setDepartmentsView(deptView);
+                    setMeta({ year: y, month: m, department_id: finalDepId || Number(depId) || null });
                 })
                 .catch(() => { });
         }
-    }, [location.search]);
+    }, [detailData, location.search]);
 
     const queryHook = new URLSearchParams(location.search).get('hook');
 
