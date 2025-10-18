@@ -47,13 +47,13 @@ export default function CreatePersonalKPI() {
     let title = ''
     switch (hook) {
         case 'add':
-            title = 'Thêm mới bảng giao KPI';
+            title = 'Thêm mới bảng giao KPI cá nhân';
             break;
         case 'edit':
-            title = 'Chỉnh sửa bảng giao KPI';
+            title = 'Chỉnh sửa bảng giao KPI cá nhân';
             break;
         case 'detail':
-            title = 'Chi tiết bảng giao KPI';
+            title = 'Chi tiết bảng giao KPI cá nhân';
             break;
         default:
             break;
@@ -246,14 +246,14 @@ export default function CreatePersonalKPI() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
-                { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
+                { label: "Bảng giao KPI cá nhân", path: PATH_ROUTE.kpiBoardManagement },
                 { label: `${title}`, path: "" },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch]);
+    }, [dispatch, title]);
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
