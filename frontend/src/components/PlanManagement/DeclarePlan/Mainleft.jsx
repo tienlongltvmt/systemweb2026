@@ -83,6 +83,22 @@ export default function Mainleft(props) {
         });
     };
 
+    // get data init
+    useEffect(() => {
+        if (Array.isArray(treeData) && treeData.length > 0) {
+            const firstCategory = treeData[0];
+            const firstMonthItem = firstCategory?.month_items?.[0];
+
+            if (firstMonthItem) {
+                setExpandedCategories((prev) =>
+                    prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
+                );
+
+                toggleMonthItem(firstMonthItem);
+            }
+        }
+    }, [treeData]);
+
     const getDetailWork = (job) => {
         if (typeof onGetDetailWork === 'function') {
             onGetDetailWork(job);

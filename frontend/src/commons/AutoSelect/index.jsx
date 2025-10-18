@@ -170,7 +170,7 @@ const AutoSelect = ({
                     <TextField
                         {...params}
                         variant='outlined'
-                        placeholder={listSelected?.length > 0 && !isFocus ? '' : placeholder}
+                        placeholder={listSelected?.length > 0 ? '' : placeholder}
                         error={error}
                     />
                 )}

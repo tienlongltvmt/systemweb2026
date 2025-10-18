@@ -88,7 +88,6 @@ const ItemField = (props) => {
                                 control={control}
                                 dataOption={listConvertDataSearchFund}
                                 onChangeSearch={onChangeSearch}
-                                onScroll={onScroll}
                                 isLoading={isLoadingFund}
                                 disableLocalFilter
                                 triggerSearchOnBlur

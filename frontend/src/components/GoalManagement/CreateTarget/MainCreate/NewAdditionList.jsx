@@ -325,6 +325,7 @@ export default function NewAdditionList(props) {
                                 <Typography
                                     style={{
                                         color: '#000',
+                                        wordBreak: 'break-word'
                                     }}
                                 >
                                     {item.year_objective_code} - {item.year_objective_name}
@@ -591,8 +592,13 @@ export default function NewAdditionList(props) {
 
                     <Box
                         className='wrap-checkbox-month'
-                        style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(3, 1fr)',
+                            gap: '7px',
+                        }}
                     >
+                        {/* Đặt "Chọn tất cả" ở cột đầu tiên để thẳng hàng với cột Tháng 1 */}
                         <Checkbox
                             checked={selectAll}
                             onChange={(e) => handleSelectAll(e.target.checked)}
@@ -603,35 +609,32 @@ export default function NewAdditionList(props) {
                                 color: '#151515',
                                 fontWeight: 500,
                             }}
+                            justifyContent='start'
                         />
 
-                        <Box
-                            className='wrap-checkbox-month-item'
-                            style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(3, 1fr)',
-                                gap: '7px',
-                            }}
-                        >
-                            {Array.from({ length: 12 }, (_, index) => {
-                                const month = index + 1;
-                                return (
-                                    <Checkbox
-                                        key={month}
-                                        checked={selectedMonths[month]}
-                                        onChange={(e) => handleSelectMonth(month, e.target.checked)}
-                                        showLabel={true}
-                                        disabled={arrMonthInTheFuture.includes(month) ? false : true}
-                                        label={`Tháng ${month}`}
-                                        labelStyle={{
-                                            fontSize: '16px',
-                                            color: '#151515',
-                                            fontWeight: 500,
-                                        }}
-                                    />
-                                );
-                            })}
-                        </Box>
+                        {/* render 2 ô trống để giữ bố cục hàng đầu tiên */}
+                        <span />
+                        <span />
+
+                        {Array.from({ length: 12 }, (_, index) => {
+                            const month = index + 1;
+                            return (
+                                <Checkbox
+                                    key={month}
+                                    checked={selectedMonths[month]}
+                                    onChange={(e) => handleSelectMonth(month, e.target.checked)}
+                                    showLabel={true}
+                                    disabled={arrMonthInTheFuture.includes(month) ? false : true}
+                                    label={`Tháng ${month}`}
+                                    labelStyle={{
+                                        fontSize: '16px',
+                                        color: '#151515',
+                                        fontWeight: 500,
+                                    }}
+                                    justifyContent='start'
+                                />
+                            );
+                        })}
                     </Box>
                 </Box>
             </CommonDialog>

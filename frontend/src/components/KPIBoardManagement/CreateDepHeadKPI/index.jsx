@@ -9,8 +9,11 @@ import { useLocation } from 'react-router-dom';
 import { useHistory } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createDivisionAssignApi, updateDivisionAssignApi, submitProfileApi } from '@services/apis/kpiListApi';
+import { createDivisionAssignApi, updateDivisionAssignApi, submitProfileApi, getDivisionAssignDetailApi } from '@services/apis/kpiListApi';
 import { toastSuccess, toastFail } from '@commons/utils';
+import { useDispatch } from "react-redux";
+import { updateDetailAction } from "@services/actions/kpiList";
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 import './index.scss';
 
@@ -20,10 +23,55 @@ export default function CreateDepHeadKPI() {
     const location = useLocation();
     const userInfo = getUserInfoAruze();
     const history = useHistory();
+    const dispatch = useDispatch();
 
     const query = new URLSearchParams(location.search);
     const hook = query.get('hook');
     const state = query.get('state');
+    const [detailData, setDetailData] = useState(null);
+
+    let title = '';
+    switch (hook) {
+        case 'add':
+            title = 'Thêm mới bảng giao KPI khối';
+            break;
+        case 'edit':
+            title = 'Chỉnh sửa bảng giao KPI khối';
+            break;
+        case 'detail':
+            title = 'Chi tiết bảng giao KPI khối';
+            break;
+        case 'copy':
+            title = 'Sao chép bảng giao KPI khối';
+            break;
+        default:
+            title = 'Thêm mới bảng giao KPI khối';
+            break;
+    }
+
+    // Gọi API lấy detail data khi ở chế độ edit/detail/copy
+    useEffect(() => {
+        const assignId = query.get('id');
+        if (!assignId) return;
+        if (!(hook === 'edit' || hook === 'detail' || hook === 'copy')) return;
+
+        const req = {
+            login: userInfo?.login,
+            id: Number(assignId),
+        };
+
+        getDivisionAssignDetailApi(req)
+            .then((res) => {
+                const data = res?.data?.result?.DATA;
+                if (data) {
+                    setDetailData(data);
+                    dispatch(updateDetailAction(data));
+                }
+            })
+            .catch((e) => {
+                console.log('error', e);
+            });
+    }, [hook, location.search]);
 
     const handleSaveDraft = async () => {
         if (!(tableRef.current && tableRef.current.getData)) return;
@@ -167,10 +215,25 @@ export default function CreateDepHeadKPI() {
         q.set('hook', 'edit');
         history.push(`${location.pathname}?${q.toString()}`);
     };
+
+    // Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Bảng giao KPI đơn vị', path: PATH_ROUTE.kpiBoardDepartmentHead },
+                { label: title },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch, title]);
+
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
-                <Header ref={headerRef} title='Thêm mới bảng giao KPI' />
+                <Header ref={headerRef} title={title} detailData={detailData} />
                 <Typography
                     style={{
                         fontSize: 16,
@@ -183,7 +246,7 @@ export default function CreateDepHeadKPI() {
                 </Typography>
 
                 <Box className='wrap-rounded'>
-                    <DeclareDeliveryTable ref={tableRef} />
+                    <DeclareDeliveryTable ref={tableRef} detailData={detailData} />
 
                     <Footer
                         onSaveDraft={handleSaveDraft}

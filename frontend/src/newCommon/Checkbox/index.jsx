@@ -10,6 +10,7 @@ const Checkbox = ({
     labelStyle = {},
     containerStyle = {},
     disabled = false,
+    justifyContent = 'center',
     ...rest 
 }) => {
     const onChecked = (e) => {
@@ -29,7 +30,7 @@ const Checkbox = ({
             }}
             display='flex'
             alignItems='center'
-            justifyContent='center'
+            justifyContent={justifyContent}
             bgcolor='#fff'
         >
             <CheckIcon style={{ fontSize: 16, color: '#005FAF' }} />
@@ -56,7 +57,7 @@ const Checkbox = ({
         <Box 
             display="flex" 
             alignItems="center" 
-            justifyContent='center'
+            justifyContent={justifyContent}
             style={containerStyle}
         >
             <DefaultCheckbox
