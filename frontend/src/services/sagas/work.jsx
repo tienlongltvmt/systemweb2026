@@ -219,9 +219,9 @@ function* actionCreateWork(action) {
         const response = yield call(createWorkApi, params);
         const { status, data } = response;
         if (status === 200 && _.isEmpty(data.error)) {
-            if (data && data?.result?.RESULT === 'SUCCESS') {
+          if (data && data?.result?.RESULT === 'SUCCESS') {
                 //if(params.start !== 'start'){
-                callback && callback();
+                callback && callback(data?.result?.request_id);
                 toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
                 //}
                 yield put(creatWorkSuccess(data?.result));

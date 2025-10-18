@@ -18,7 +18,8 @@ const initialState = {
     personnel: [],
     unitData: [],
     detailKPI: {},
-    type: ''
+    type: '',
+    updateDetail: {}
 };
 const statusDefault = {
     isLoading: false,
@@ -348,6 +349,13 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
+            };
+        }
+
+        case kpiListTypes.SET_DETAIL_DATA: {
+            return {
+                ...state,
+                detailKPI: action.payload.params,
             };
         }
         default:

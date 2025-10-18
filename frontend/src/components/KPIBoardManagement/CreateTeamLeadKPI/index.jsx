@@ -12,6 +12,9 @@ import { getDetailKpiRecord, getKpiListEmployee, getListKpiMainLeft } from '@ser
 import { PATH_ROUTE } from '@constants/pathRoute';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { LoadingHelper } from '@helpers/index';
+import { getEmployeeAssignDetailApi } from '@services/apis/teamLeaderKpiApi';
+import { updateDetailAction } from "@services/actions/kpiList";
+
 export default function CreateTeamLeadKPI() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
@@ -19,8 +22,7 @@ export default function CreateTeamLeadKPI() {
     const listEmployee = useSelector((state) => state?.teamLeader?.listEmployee);
     const isLoadingCreate = useSelector((state) => state?.teamLeader?.status?.isLoadingTrinhHieuLuc);
     const [textSearch, setTextSearch] = useState("");
-
-    // const detailData = useSelector((state) => state?.kpiList?.detailData);
+    const [detailData, setDetailData] = useState(null);
 
     const query = new URLSearchParams(location.search);
     const year = query.get("year");
@@ -32,6 +34,28 @@ export default function CreateTeamLeadKPI() {
     const state = query.get("state");
     const unit = query.get("unit");
     const hook = query.get("hook");
+
+    // Gọi API lấy detail data khi có id
+    useEffect(() => {
+        if (!id) return;
+        
+        const req = {
+            login: userInfo?.login,
+            id: Number(id),
+        };
+
+        getEmployeeAssignDetailApi(req)
+            .then((res) => {
+                const data = res?.data?.result?.DATA;
+                if (data) {
+                    setDetailData(data);
+                    dispatch(updateDetailAction(data));
+                }
+            })
+            .catch((e) => {
+                console.log('error', e);
+            });
+    }, [id]);
 
     useEffect(() => {
         getListMainLeft();
@@ -82,7 +106,17 @@ export default function CreateTeamLeadKPI() {
         <MainLayout>
             <LoadingHelper openDialog={isLoadingCreate} />
             <Box className='create-teamlead-kpi'>
-                <Header title='Thêm mới bảng giao KPI' year={year} month={month} version={version} oldVersion={oldVersion} state={state} hook={hook} unit={unit} />
+                <Header 
+                    title='Thêm mới bảng giao KPI' 
+                    year={year} 
+                    month={month} 
+                    version={version} 
+                    oldVersion={oldVersion} 
+                    state={state} 
+                    hook={hook} 
+                    unit={unit} 
+                    detailData={detailData}
+                />
 
                 <Typography
                     style={{

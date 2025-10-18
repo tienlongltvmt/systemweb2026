@@ -8,6 +8,8 @@ import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import { convertMonthYearToDate } from '@components/PlanManagement/helper';
 import { useSelector } from 'react-redux';
+import BoxStatus from '@helpers/BoxStatus';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function Header(props) {
     const {
@@ -19,8 +21,7 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-    const { title, year, month, version, oldVersion, state, hook, unit } = props;
-    const detailData = useSelector((state) => state?.kpiList?.detailData);
+    const { title, year, month, version, oldVersion, state, hook, unit, detailData } = props;
 
     useEffect(() => {
         setValue('dateTime',convertMonthYearToDate(Number(month), Number(year)));
@@ -43,6 +44,30 @@ export default function Header(props) {
             >
                 {title}
             </Typography>
+
+            <Box style={{ display: 'flex', gap: 16, marginBottom: '16px' }}>
+                <BoxStatus status={detailData?.state} />
+
+                {detailData?.request_id?.id > 0 && (
+                    <Box display="flex" alignItems="center">
+                        <Typography
+                            style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
+                        >
+                            Mã tờ trình:
+                        </Typography>
+                        <Typography
+                            style={{
+                                color: '#005FAF',
+                                cursor: 'pointer',
+                                fontWeight: 600,
+                            }}
+                            onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData?.request_id?.id}`, '_blank')}
+                        >
+                            {detailData?.request_id?.name}
+                        </Typography>
+                    </Box>
+                )}
+            </Box>
 
             <Box className='header-info'>
                 <Box flex={1}>

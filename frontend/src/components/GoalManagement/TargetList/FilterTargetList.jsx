@@ -29,14 +29,30 @@ export default function FilterTargetList(props) {
     useEffect(() => {
         getDepartments();
     }, []);
+
     useEffect(() => {
-        if (!Array.isArray(unitData)) return;
-        // Nếu đang ở page 1 (không phải load-more) thì thay thế danh sách
-        // Ngược lại, nối thêm và loại bỏ trùng theo id
-        setListDataUnit((prev) => {
-            if (page === 1) return unitData;
-            return _.uniqBy([...prev, ...unitData], 'id');
-        });
+        if (Array.isArray(unitData)) {
+            let finalList = [];
+
+            // Nếu unitData < 20 → Lấy thêm từ listDataUnit để đủ tối đa 20 record
+            if (unitData.length < 20) {
+                const merged = [...unitData, ...listDataUnit];
+
+                // Loại trùng theo id
+                const unique = merged.filter(
+                    (item, index, self) =>
+                        index === self.findIndex((t) => t.id === item.id)
+                );
+
+                // Giới hạn tối đa 20 record
+                finalList = unique.slice(0, 20);
+            } else {
+                // Nếu unitData >= 20 → chỉ lấy unitData
+                finalList = [...unitData];
+            }
+
+            setListDataUnit(finalList);
+        }
     }, [unitData]);
 
     const getDepartments = (textSearch, isLoadMore = false, nextPage) => {
@@ -47,16 +63,15 @@ export default function FilterTargetList(props) {
                     keyword: textSearch || '',
                 },
                 page: isLoadMore ? nextPage : 1,
-                limit: 10,
+                limit: 20,
             },
         };
-        if (!isLoadMore) {
-            setListDataUnit([]);
-            setPage(1);
-        } else {
-            setPage(nextPage);
-        }
         dispatch(getUnitListActionTarget(params, isLoadMore));
+        if (isLoadMore) {
+            setPage(nextPage);
+        } else {
+            setPage(1);
+        }
     };
 
     const onChangeUnit = (val) => {
@@ -120,8 +135,7 @@ export default function FilterTargetList(props) {
                             dataOption={listDataUnit}
                             labelMarginBottom={12}
                             handleChange={onChangeUnit}
-                            onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
-                            onScroll={handleScrollUnit}
+                            onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
                         />
                     </Box>
                     <Box>

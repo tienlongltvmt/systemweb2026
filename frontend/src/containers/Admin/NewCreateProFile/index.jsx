@@ -929,17 +929,35 @@ const NewCreateProFileContainer = (props) => {
                 workActionCreators.actionUpdateProfile(payload);
             } else {
                 setIsLoading(true);
-                const callback = () => {
-                    history.push({
-                        pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-                        state: {
-                            componentType: state.componentType,
-                            pageRoot: state.pageRoot,
-                            planId: idPlanConfig,
-                            monthItemId: state.monthItemId,
-                            typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-                        },
-                    });
+                const callback = (id) => {
+                  if (id && id !== '') {
+                    setIsLoading(true);
+                    const payload = {
+                        login: userInfoAruze?.login,
+                        request_ids: [+id],
+                    };
+                    getWorkStartApi(payload)
+                        .then((res) => {
+                          if (res?.data?.result?.RESULT === 'SUCCESS') {
+                                history.push({
+                                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                                  state: {
+                                      componentType: state.componentType,
+                                      pageRoot: state.pageRoot,
+                                      planId: idPlanConfig,
+                                      monthItemId: state.monthItemId,
+                                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                                  },
+                              });
+                            } else {
+                                toastFail(res?.data?.result?.reason);
+                            }
+                        })
+                        .catch((err) => toastFail('Gửi hồ sơ không thành công'))
+                        .finally(() => {
+                            setIsLoading(false);
+                        });
+                }
                 };
                 if(state?.pageRoot) {
                     payload.callback = callback;

@@ -46,4 +46,9 @@ export const detailRecordForKpiLeadApi = (data) => {
     return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/get_kpi_assign_data`, data);
 };
 
+// get employee assign detail
+export const getEmployeeAssignDetailApi = (data) => {
+    return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`, data);
+};
+
 
