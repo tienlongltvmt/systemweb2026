@@ -35,6 +35,22 @@ export default function CreateTeamLeadKPI() {
     const unit = query.get("unit");
     const hook = query.get("hook");
 
+    let title = '';
+    switch (hook) {
+        case 'add':
+            title = 'Thêm mới bảng giao KPI đơn vị';
+            break;
+        case 'edit':
+            title = 'Chỉnh sửa bảng giao KPI đơn vị';
+            break;
+        case 'version':
+            title = 'Chi tiết bảng giao KPI đơn vị';
+            break;
+        default:
+            title = 'Thêm mới bảng giao KPI đơn vị';
+            break;
+    }
+
     // Gọi API lấy detail data khi có id
     useEffect(() => {
         if (!id) return;
@@ -92,22 +108,22 @@ export default function CreateTeamLeadKPI() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Bảng giao KPI', path: PATH_ROUTE.kpiBoardTeamLead },
-                { label: 'Khai báo' },
+                { label: 'Bảng giao KPI khối', path: PATH_ROUTE.kpiBoardTeamLead },
+                { label: title },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
             dispatch({ type: 'RESET_KPI_TEAM_LEAD' });
         };
-    }, []);
+    }, [title]);
 
     return (
         <MainLayout>
             <LoadingHelper openDialog={isLoadingCreate} />
             <Box className='create-teamlead-kpi'>
                 <Header 
-                    title='Thêm mới bảng giao KPI' 
+                    title={title}
                     year={year} 
                     month={month} 
                     version={version} 
