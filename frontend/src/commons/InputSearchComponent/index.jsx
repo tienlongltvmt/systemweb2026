@@ -54,36 +54,19 @@ const InputSearchComponent = (props) => {
         }
     };
 
-    const handlePaste = (event) => {
-        const pastedText = event.clipboardData.getData('text');
-        const currentValue = event.target.value;
-        const selectionStart = event.target.selectionStart;
-        const selectionEnd = event.target.selectionEnd;
-        
-        // Tính toán giá trị mới sau khi paste
-        const newValue = currentValue.substring(0, selectionStart) + 
-                        pastedText + 
-                        currentValue.substring(selectionEnd);
-        
-        // Ngăn chặn paste nếu vượt quá maxLength
-        if (newValue.length > maxLengthInput) {
-            event.preventDefault();
-            event.stopPropagation();
-            return false;
-        }
+    const handleLimitInput = (event) => {
+        const { value } = event.target;
+        const finalValue = value.length > maxLengthInput
+            ? value.substring(0, maxLengthInput)
+            : value;
+
+        setValue?.(finalValue);
+        handleOnChange?.(finalValue);
     };
 
-    const handleInput = (event) => {
-        const inputValue = event.target.value;
-        
-        // Ngăn chặn mọi thay đổi nếu vượt quá maxLength
-        if (inputValue.length > maxLengthInput) {
-            // Cắt bớt về maxLength
-            const truncatedValue = inputValue.substring(0, maxLengthInput);
-            setValue && setValue(truncatedValue);
-            handleOnChange && handleOnChange(truncatedValue);
-        }
-    };
+    const handlePaste = handleLimitInput;
+    const handleInput = handleLimitInput;
+
 
     return (
         <>
