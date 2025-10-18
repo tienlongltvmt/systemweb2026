@@ -53,7 +53,7 @@ const ConfirmRefuseSLAComponent = (props,ref) => {
         >
             <div className={classes.warning}>
                 <img src={icons.warningCancel} alt="" />
-                <Typography className={classes.warningText}>Có 1 đề xuất điều chỉnh SLA chưa được xử lý. Bạn có chắc chắn muốn từ chối công việc?</Typography>
+                <Typography className={classes.warningText}>Có 1 đề xuất điều chỉnh deadline chưa được xử lý. Bạn có chắc chắn muốn từ chối công việc?</Typography>
             </div>
         </DialogActionComponent>
     )

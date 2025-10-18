@@ -189,6 +189,7 @@ function NewCreateProFile(props) {
     const [typeId, setTypeId] = useState(null);
     const [categoryId, setCategoryId] = useState(null);
     const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
+    const idPlanConfig = new URLSearchParams(location?.search || '').get('idPlanConfig');
 
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
@@ -868,7 +869,7 @@ function NewCreateProFile(props) {
                 // dispatch(uploadFileAction.upLoadFile(formDataUploadFile));
                 handleUploadFile(formDataUploadFile, dataCreateWork.request_id);
             } else {
-                if (getValues().start === 'start') {
+                if (getValues().start === 'start' && !idPlanConfig) {
                     handleStart(dataCreateWork.request_id);
                 } else {
                     setIsLoading(false);
@@ -896,7 +897,7 @@ function NewCreateProFile(props) {
                 const { result = {} } = data;
                 const { RESULT, MESSAGE } = result;
                 if (RESULT === 'SUCCESS') {
-                    if (getValues().start === 'start') {
+                    if (getValues().start === 'start' && !idPlanConfig) {
                         handleStart(id);
                     } else {
                         handleChangeRouter(id);
@@ -916,7 +917,9 @@ function NewCreateProFile(props) {
     };
     const handleChangeRouter = (request_id) => {
         if (typePage !== 'schedule') {
-            history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
+            if (!idPlanConfig) {
+                history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
+            }
         }
     };
     const listTemplate = getTemplate('cms') || [];
@@ -1043,9 +1046,6 @@ function NewCreateProFile(props) {
     };
 
     const onSubmit = (values) => {
-        if (values?.po_code) {
-            values.po_code = values?.po_code;
-        }
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: t('vui_long_xoa_file_loi') });
             return;

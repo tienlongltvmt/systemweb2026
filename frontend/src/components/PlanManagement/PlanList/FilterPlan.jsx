@@ -26,10 +26,37 @@ export default function FilterPlan(props) {
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.planList?.unitData);
+    const [listDataUnit, setListDataUnit] = useState([]);
 
     useEffect(() => {
         getDepartments();
     }, []);
+
+    useEffect(() => {
+        if (Array.isArray(unitData)) {
+            let finalList = [];
+
+            // Nếu unitData < 20 → Lấy thêm từ listDataUnit để đủ tối đa 20 record
+            if (unitData.length < 20) {
+                const merged = [...unitData, ...listDataUnit];
+
+                // Loại trùng theo id
+                const unique = merged.filter(
+                    (item, index, self) =>
+                        index === self.findIndex((t) => t.id === item.id)
+                );
+
+                // Giới hạn tối đa 20 record
+                finalList = unique.slice(0, 20);
+            } else {
+                // Nếu unitData >= 20 → chỉ lấy unitData
+                finalList = [...unitData];
+            }
+
+            setListDataUnit(finalList);
+        }
+    }, [unitData]);
+
     const getDepartments = (inputValue) => {
         const params = {
             login: userInfo.login,
@@ -38,7 +65,7 @@ export default function FilterPlan(props) {
                     keyword: inputValue || '',
                 },
                 page: 1,
-                limit: 100,
+                limit: 20,
             },
         };
         dispatch(getUnitListAction(params));
@@ -133,10 +160,10 @@ export default function FilterPlan(props) {
                     label='Đơn vị'
                     placeholder='Tất cả'
                     value={searchParams.unit}
-                    dataOption={unitData}
+                    dataOption={listDataUnit}
                     labelMarginBottom={12}
                     handleChange={onChangeUnit}
-                    onChangeSearch={_.debounce(onChangeSearchUnit, 700)}
+                    onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
 
                 />
 

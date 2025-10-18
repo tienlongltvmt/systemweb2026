@@ -11,6 +11,11 @@ export const getKpiListAction = (params, unitType) => ({
         unitType
     },
 });
+export const updateDetailAction = (params) => ({
+  type: kpiListTypes.SET_DETAIL_DATA,
+  payload: params,
+});
+
 export const getKpiListSuccess = (params) => ({
     type: kpiListTypes.FETCH_KPI_LIST_SUCCESS,
     payload: {
