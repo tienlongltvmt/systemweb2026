@@ -3306,6 +3306,12 @@ class RequestRequest(models.Model):
                 res.update(name='Hủy sau duyệt', code='refuse_after_approved_request_request')
             else:
                 res.update(name='Hoàn thành', code='closed')
+            if res.get('code') != 'closed':
+                state_style_list = self.env['access.info.screen'].get_states('request.request', 'detail_request')
+                state_style_dict = dict((s['code'], s) for s in state_style_list)
+                record_state_style = state_style_dict.get(res.get('code'), {}).copy()
+                if record_state_style and record_state_style.get('light_mode', {}):
+                    res.update(light_mode=record_state_style.get('light_mode', {}), dark_mode=record_state_style.get('dark_mode', {}))
         return res
 
     def _check_need_receive(self):
