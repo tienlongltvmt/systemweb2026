@@ -1167,6 +1167,9 @@ class RequestRequest(models.Model):
         is_last_request = self._is_last_approval_request()
         for button in buttons:
             button_key = button['key']
+            # Nếu trạng thái là Lưu hồ sơ thì ko có button Mời đánh giá (SUAP-1107)
+            if self.status == 'closed' and self.flag_closed_change_status == "save_request_request" and button_key == 'invite_rating':
+                continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
