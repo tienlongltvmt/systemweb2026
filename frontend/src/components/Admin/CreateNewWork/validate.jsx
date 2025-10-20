@@ -47,6 +47,32 @@ const validate = Yup.object().shape({
                     (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
                 ),
             }),
+    
+    bas_from_date: Yup.string()
+        .when('isPlanned', {
+            is: true,
+            then: Yup.string()
+                .typeError('chon_ngay_bat_dau_cong_viec')
+                .required('chon_ngay_bat_dau_cong_viec')
+                .test(
+                    'is-valid-date',
+                    'Sai định dạng ngày bắt đầu, định dạng đúng là DD/MM/YYYY HH:mm',
+                    (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
+                )
+                .test(
+                    'not-past',
+                    'Không được chọn thời gian quá khứ',
+                    function(value) {
+                        if (!value) return true;
+                        
+                        const selectedDate = moment(value, 'DD/MM/YYYY HH:mm', true);
+                        const now = moment();
+                        
+                        return selectedDate.isAfter(now);
+                    }
+                ),
+            otherwise: Yup.string().nullable(),
+        }),
 
     name_request: Yup.string()
         .required('nhap_tieu_de')

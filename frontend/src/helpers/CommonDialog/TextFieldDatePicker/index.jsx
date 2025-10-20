@@ -94,7 +94,7 @@ function DatePickerHelper(props) {
 
     const classes = useStyles();
     const datePickerRef = useRef(null);
-    const isError = Boolean(error);
+    const isError = Boolean(error && error.message);
 
     useEffect(() => {
         if (defaultValue) {
