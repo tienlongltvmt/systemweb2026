@@ -31,8 +31,8 @@ const SelectUserAssignment = (props, ref) => {
     const [dataListSearchUser, setDataListSearchUser] = useState();
     const [totalRecordSearch, setTotalRecordSearch] = useState(0);
     const location = useLocation();
-    const listPage = ['create-sub-request']
-    const spitPathRoute = location.pathname?.split("/");
+    const listPage = ['create-sub-request'];
+    const spitPathRoute = location.pathname?.split('/');
     let scrollHeight = document?.getElementsByClassName(`${other?.name}`)[0]?.scrollHeight ?? 0;
 
     const getListUser = (params = {}) => {
@@ -48,14 +48,14 @@ const SelectUserAssignment = (props, ref) => {
                     // get_all: false,
                 }
             },    
-            key:"request.request",
-            method:"get_user_for_assignment",
-        }
+            key:'request.request',
+            method:'get_user_for_assignment',
+        };
         commonApi(param)
             .then((response) => {
-                const { data = {} } = response
-                const { result = {} } = data
-                const { DATA  } = result
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA, MESSAGE = '' } = result;
                 if (result.RESULT === 'SUCCESS') {
                     const newData = DATA.records.map(item => ({
                         id: item.id,
@@ -64,7 +64,7 @@ const SelectUserAssignment = (props, ref) => {
                         data: {
                             ...item,
                         }
-                    }))
+                    }));
                     if (page > 1) {
                         setDataUser((old) => _.uniqBy([...old, ...newData], 'id'));
                     } else {
@@ -73,6 +73,7 @@ const SelectUserAssignment = (props, ref) => {
                     if (!totalRecord) {
                         setTotalRecord(DATA.total_record);
                     }
+                    setIsGetSearchUser(false);
                 } else {
                     toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách nhân viên');
                 }
@@ -113,7 +114,7 @@ const SelectUserAssignment = (props, ref) => {
         const totalPage = getTotalPage(paramsSearchUser?.name ? totalRecordSearch : totalRecord, 20);
         const isLastPage = paramsSearchUser?.name ? paramsSearchUser?.page !== totalPage : page !== totalPage;
         const isLoadMore =
-            (distanceScroll === 0 || distanceScroll <= 50) && !isLoadingMore && Boolean(isLastPage)
+            (distanceScroll === 0 || distanceScroll <= 50) && !isLoadingMore && Boolean(isLastPage);
         if (isLoadMore) {
             setIsLoadMore(true);
             if (paramsSearchUser?.name) {
@@ -123,7 +124,7 @@ const SelectUserAssignment = (props, ref) => {
                         page: p?.page + 1,
                     };
                 });
-                return
+                return;
             }
             setPage((page) => page + 1);
         }
@@ -170,14 +171,14 @@ const SelectUserAssignment = (props, ref) => {
                     ...payload,
                 }
             },    
-            key:"request.request",
-            method:"get_user_for_assignment",
-        }
+            key:'request.request',
+            method:'get_user_for_assignment',
+        };
         commonApi(param)
             .then((response) => {
-                const { data = {} } = response
-                const { result = {} } = data
-                const { DATA  } = result
+                const { data = {} } = response;
+                const { result = {} } = data;
+                const { DATA, MESSAGE = '' } = result;
                 if (result.RESULT === 'SUCCESS') {
                     const newData = DATA.records.map(item => ({
                         id: item.id,
@@ -186,7 +187,7 @@ const SelectUserAssignment = (props, ref) => {
                         data: {
                             ...item,
                         }   
-                    }))
+                    }));
                     if (paramsSearchUser?.page > 1) {
                         setDataListSearchUser((old) => _.uniqBy([...old, ...newData], 'id'));
                     } else {
@@ -225,7 +226,7 @@ const SelectUserAssignment = (props, ref) => {
         }),
         []
     );
-    const resetPage = () => setPage(1)
+    const resetPage = () => setPage(1);
     return (
         <SelectFieldSearch
             {...other}
@@ -247,7 +248,7 @@ const SelectUserAssignment = (props, ref) => {
                 }),
             }}
             titleClassName={s.label}
-            onScroll={handleScroll}
+            // onScroll={handleScroll}
             dataOption={listOptionsUserAssign}
             onChangeSearch={_.debounce(onChangeSearchUser, 100)}
             isSearching={isSearchingUser}
