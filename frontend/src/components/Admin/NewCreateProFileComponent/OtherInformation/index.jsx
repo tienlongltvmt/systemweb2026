@@ -609,7 +609,7 @@ const OtherInformation = ({
                                 require
                                 isNoLabel={false}
                                 title={t('noi_dung')}
-                                placeholder={t('nhap_noi_dung')}
+                                placeholder='nhap_noi_dung'
                                 control={control}
                                 handleOnChange={handleOnChange}
                                 name='short_name'

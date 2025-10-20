@@ -398,9 +398,20 @@ const NewWorkComponent = (props) => {
         setIsAssigned(!isAssigned);
     };
     const handlePlanned = (e) => {
-        if (isPlanned) setDefaultDate(new Date());
-        setValue('isPlanned', !isPlanned);
-        setIsPlanned(!isPlanned);
+        const newIsPlanned = !isPlanned;
+        
+        if (newIsPlanned) {
+            // Khi check "Giao việc theo kế hoạch", set giá trị mặc định
+            const currentDate = new Date();
+            const formattedDate = moment(currentDate).format('DD/MM/YYYY HH:mm');
+            setValue('bas_from_date', formattedDate);
+        } else {
+            // Khi uncheck, clear giá trị
+            setValue('bas_from_date', '');
+        }
+        
+        setValue('isPlanned', newIsPlanned);
+        setIsPlanned(newIsPlanned);
     };
 
     const onChangeService = (data) => {
@@ -816,6 +827,7 @@ const NewWorkComponent = (props) => {
         setValue('isPlanned', false);
         setValue('isUnitCode', false);
     }, []);
+
 
     useEffect(() => {
         if (
@@ -1514,9 +1526,10 @@ const NewWorkComponent = (props) => {
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}
-                                                        defaultValue={defaultDate}
+                                                        defaultValue={watch('bas_from_date') || defaultDate}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
+                                                        disableReactHookFormValidation={true}
                                                         textFieldStyle={{
                                                             minHeight: 40,
                                                             height: 40,

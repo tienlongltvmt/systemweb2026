@@ -55,7 +55,8 @@ function DatePickerHelper(props) {
         textFieldStyle,
         isShowIcon,
         styleTitle,
-        preventClear = false
+        preventClear = false,
+        disableReactHookFormValidation = false
     } = props;
     const { t } = useTranslation();
 
@@ -89,7 +90,7 @@ function DatePickerHelper(props) {
         name,
         control,
         value,
-        rules: { required: require },
+        rules: disableReactHookFormValidation ? {} : { required: require },
     });
 
     const classes = useStyles();
