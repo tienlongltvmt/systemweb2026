@@ -89,14 +89,14 @@ const UserContacts = () => {
         },
     });
     const onClickSearch = (values) => {
-        console.log('values, ', values);
-        
         let data;
         const jobSelected = values?.job_ids?.length > 0 ? values?.job_ids.map(item => Number(item?.id || 0)) : undefined;
+        const department_ids = values?.department_id?.length > 0 ? values?.department_id.map(item => Number(item?.id || 0)) : undefined;
+
         data = {
             ...values,
             keyword: values?.keyword.trim(),
-            department_id: values?.department_id ? values?.department_id?.id : '',
+            department_id: department_ids,
             job_ids: jobSelected,
         };
         let payload = { ...dataFilter };
