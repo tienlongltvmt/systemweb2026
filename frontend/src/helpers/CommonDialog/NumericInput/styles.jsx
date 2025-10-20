@@ -58,7 +58,7 @@ export default makeStyles((theme) => ({
         color: '#EE0000',
         fontSize: 12,
         marginTop: 0,
-        fontWeight: 500,
+        fontWeight: 400,
         lineHeight: '150%',
         letterSpacing: 0,
     },

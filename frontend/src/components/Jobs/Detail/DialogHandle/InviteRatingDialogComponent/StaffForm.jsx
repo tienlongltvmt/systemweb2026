@@ -14,10 +14,20 @@ const StaffForm = (props) => {
 
     const { avatar, name, user_department, position, id, handleChooseUser, selectUser, active } = props;
 
+    const handleSelectWrapper = () => {
+        if (active) {
+            handleChooseUser(String(id));
+        }
+    };
+
     return (
-        <Box className={clx(classes.staffInfo, {
-            [classes.activeBoxStyle]: selectUser.includes(String(id)),
-        })}>
+        <Box
+            className={clx(classes.staffInfo, {
+                [classes.activeBoxStyle]: selectUser.includes(String(id)),
+            })}
+            onClick={handleSelectWrapper}
+            style={{ cursor: active ? 'pointer' : 'default' }}
+        >
             <Box display='flex'>
                 <img className={classes.imgAvatar} src={avatar ? getAvatarUrl(props) : images?.avatarDefault} />
                 <div className={classes.formInfoStaff}>
