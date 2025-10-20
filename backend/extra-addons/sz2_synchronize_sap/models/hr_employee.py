@@ -497,6 +497,9 @@ class HrEmployeeBase(models.AbstractModel):
                 user.partner_id.write({
                     'email': employee.work_email
                 })
+        else:
+            if employee.user_id and employee.user_id.partner_id and employee.work_email and not employee.user_id.partner_id.email:
+                employee.user_id.partner_id.write({'email': employee.work_email})
 
 
     def _get_val_create(self, i):
