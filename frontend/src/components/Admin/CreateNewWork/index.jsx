@@ -149,6 +149,8 @@ const NewWorkComponent = (props) => {
         serviceChangeWorkID,
         setIsCreateFrequence,
         isCreateFrequence,
+        handleGetDeadLine,
+        categoryId,
     } = props;
     const { t } = useTranslation();
     const classes = useStyles();
@@ -1049,6 +1051,11 @@ const NewWorkComponent = (props) => {
         setValue(name, val);
     };
 
+    const onBlurPropsNumberOfArtifacts = event =>{
+        //urgency always === 1
+        handleGetDeadLine('1', categoryId ,event?.target?.value);
+    };
+
     return (
         <PageComponent
             showAll
@@ -1317,6 +1324,7 @@ const NewWorkComponent = (props) => {
                                                         }}
                                                         defaultValue={1}
                                                         error={_.get(errors, 'number_of_artifacts', '')}
+                                                        onBlurProps={onBlurPropsNumberOfArtifacts}
                                                     />
                                                 </Grid>
                                             ) : null
