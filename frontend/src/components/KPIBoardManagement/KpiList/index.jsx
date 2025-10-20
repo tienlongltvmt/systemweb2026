@@ -65,6 +65,8 @@ export default function PlanList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao KPI cá nhân");
+    
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
         setUnitType(arr[1] || "assign-config");
@@ -280,21 +282,23 @@ export default function PlanList() {
 
     // Breadcrumb
     useEffect(() => {
-        let breadcrumbLabel = "Bảng giao KPI cá nhân";
+        let label = "Bảng giao KPI cá nhân";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
         
         if (unitType === 'assign-department-config') {
-            breadcrumbLabel = "Bảng giao KPI đơn vị";
+            label = "Bảng giao KPI đơn vị";
             breadcrumbPath = PATH_ROUTE.kpiBoardTeamLead;
         } else if (unitType === 'assign-department-head-config') {
-            breadcrumbLabel = "Bảng giao KPI khối";
+            label = "Bảng giao KPI khối";
             breadcrumbPath = PATH_ROUTE.kpiBoardDepartmentHead;
         }
+
+        setBreadcrumbLabel(label);
 
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
-                { label: breadcrumbLabel, path: breadcrumbPath },
+                { label: label, path: breadcrumbPath },
             ])
         );
         return () => {
@@ -321,6 +325,7 @@ export default function PlanList() {
                 handImportExcel={handImportExcel} 
                 month={month} 
                 year={year}
+                breadcrumbLabel={breadcrumbLabel}
             />
 
             {/* Bảng dữ liệu KPI */}
