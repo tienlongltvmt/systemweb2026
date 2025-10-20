@@ -29,7 +29,7 @@ class KpiPlanMonthMain(models.Model):
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
 
-    @api.depends('request_ids', 'request_ids.status')
+    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
     def _compute_state(self):
         for rec in self:
             state = 'draft'
@@ -39,7 +39,12 @@ class KpiPlanMonthMain(models.Model):
                                                  'flag_reject']:
                     state = 'inactive'
                 elif rec.request_ids[0].status in ['closed']:
-                    state = 'active'
+                    if rec.request_ids[0].flag_closed_change_status in ['refuse_request_request', 'refuse_after_approved_request_request']:
+                        state = 'inactive'
+                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
+                        state = 'wait'
+                    else:
+                        state = 'active'
             rec.sudo().state = state
 
     def _get_published_model_action(self):
