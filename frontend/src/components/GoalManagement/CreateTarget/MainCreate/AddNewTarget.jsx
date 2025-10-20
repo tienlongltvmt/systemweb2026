@@ -18,6 +18,7 @@ export default function AddNewTarget(props) {
         getChildTarget,
         componentType,
         isReadOnly,
+        idFromUrl,
     } = props;
 
     const schema = Yup.object().shape({
@@ -53,7 +54,7 @@ export default function AddNewTarget(props) {
                     year_objective_name: targetName,
                     type_id: selectedTarget?.id,
                     // parent_type_id: selectedTarget?.parent_id?.id,
-                    kpi_objective_year_main_id: detailData?.id
+                    kpi_objective_year_main_id: detailData?.id || Number(idFromUrl),
                 },
             },
         };

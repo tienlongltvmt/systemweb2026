@@ -53,22 +53,31 @@ const validate = Yup.object().shape({
             is: true,
             then: Yup.string()
                 .typeError('chon_ngay_bat_dau_cong_viec')
-                .required('chon_ngay_bat_dau_cong_viec')
                 .test(
                     'is-valid-date',
                     'Sai định dạng ngày bắt đầu, định dạng đúng là DD/MM/YYYY HH:mm',
-                    (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
+                    (value) => {
+                        if (!value) return true; // Bỏ qua nếu không có giá trị
+                        return moment(value, 'DD/MM/YYYY HH:mm', true).isValid();
+                    }
                 )
                 .test(
-                    'not-past',
-                    'Không được chọn thời gian quá khứ',
+                    'not-past-or-required',
                     function(value) {
-                        if (!value) return true;
+                        // Nếu không có giá trị hoặc chỉ có whitespace, báo lỗi required
+                        if (!value || value.trim() === '' || value === null || value === undefined) {
+                            return this.createError({ message: 'chon_ngay_bat_dau_cong_viec' });
+                        }
                         
+                        // Nếu có giá trị, kiểm tra thời gian quá khứ
                         const selectedDate = moment(value, 'DD/MM/YYYY HH:mm', true);
                         const now = moment();
                         
-                        return selectedDate.isAfter(now);
+                        if (selectedDate.isAfter(now)) {
+                            return true; // Thời gian tương lai - OK
+                        } else {
+                            return this.createError({ message: 'Không được chọn thời gian quá khứ' });
+                        }
                     }
                 ),
             otherwise: Yup.string().nullable(),
