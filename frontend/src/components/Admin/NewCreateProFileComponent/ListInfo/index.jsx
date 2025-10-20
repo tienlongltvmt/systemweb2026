@@ -84,12 +84,10 @@ const ListInfo = (props) => {
     const [isVisble, setIsVisible] = useState(false);
 
     React.useEffect(() => {
-        if (dataCreateProfile) {
-            if (dataCreateProfile.budget_lines) {
-                handleSetData(dataCreateProfile.budget_lines);
-            }
+        if (dataCreateProfile?.budget_lines) {
+            handleSetData(dataCreateProfile.budget_lines);
         }
-    }, [dataCreateProfile, listFundCenter, listCommitment, listDepartment]);
+    }, [dataCreateProfile?.budget_lines, listFundCenter, listCommitment, listDepartment]);
 
     // new loop
     React.useEffect(() => {
@@ -97,7 +95,7 @@ const ListInfo = (props) => {
             clearErrors('budget_lines');
             setValue('isAdvanceBudget', false);
         }
-    }, [dataCreateProfile]);
+    }, [dataCreateProfile?.budget_lines?.length]);
 
     const checkAdvance = (item) => {
         return item.advance_amount > 0 && item.advance_amount - item.budget_amount > 0;
@@ -155,14 +153,14 @@ const ListInfo = (props) => {
             });
         }
     };
-    const handleOnChangeText = (fielName, content, contentLengt, editor) => {
+    const handleOnChangeText = useCallback((fielName, content, contentLengt, editor) => {
         setValue('request_text', editor.getContent());
         setValue('request_text_validate', editor.getContent({ format: 'text' }));
         clearErrors('request_text');
-    };
+    }, [setValue, clearErrors]);
     useEffect(() => {
         if (processWork) return handleSetValueDetail(processWork);
-    }, [processWork]);
+    }, [processWork?.id, processWork?.name_request, processWork?.request_text]);
     const handleSetValueDetail = (data) => {
         setValue('name_request', data?.name_request);
         setValue('request_text', data?.request_text);

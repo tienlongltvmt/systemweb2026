@@ -103,7 +103,7 @@ export default makeStyles((theme) => ({
     },
     titleVerticalNotMargin: {
         fontWeight: 500,
-        fontSize: '16px !important',
+        fontSize: '14px',
         color: '#151515',
     },
     require: {
