@@ -107,25 +107,35 @@ function SelectFieldDefault(props) {
         defaultValue: defaultValue,
     });
     const { t } = useTranslation();
-    const isError = Boolean(error);
+    const isError = Boolean(error && (error.message || error.type || error));
     const customStyles = {
         indicatorSeparator: () => ({
             display: 'none',
         }),
-        control: (provided, state) => ({
-            ...provided,
-            // height: 36,
-            minHeight: 40,
-            borderRadius: 8,
-            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'}`,
-            boxShadow: 'none !important',
-            outline: 'none !important',
-            '&:focus': { outline: 'none !important', boxShadow: 'none !important' },
-            '&:focus-visible': { outline: 'none !important', boxShadow: 'none !important' },
-            '&:focus-within': {
-                border: '1px solid #B3CFE7',
-            },
-        }),
+        control: (provided, state) => {
+            const externalStyles = styles?.control ? styles.control(provided, state) : {};
+            return {
+                ...provided,
+                ...externalStyles,
+                // height: 36,
+                minHeight: 40,
+                borderRadius: 8,
+                border: `1px solid ${
+                    isError 
+                        ? '#EE0000' 
+                        : state.isFocused 
+                            ? '#B3CFE7' 
+                            : '#e3e3e3'
+                }`,
+                boxShadow: 'none !important',
+                outline: 'none !important',
+                '&:focus': { outline: 'none !important', boxShadow: 'none !important' },
+                '&:focus-visible': { outline: 'none !important', boxShadow: 'none !important' },
+                '&:focus-within': {
+                    border: `1px solid ${isError ? '#EE0000' : '#B3CFE7'}`,
+                },
+            };
+        },
         placeholder: (base) => ({
             ...base,
             color: '#B3CFE7',
@@ -295,7 +305,7 @@ function SelectFieldDefault(props) {
                     onInputChange={handleInputChange}
                     filterOption={disableLocalFilter ? () => true : undefined}
                     classNamePrefix='select'
-                    styles={{ ...customStyles, ...styles }}
+                    styles={customStyles}
                     theme={(theme) => ({
                         ...theme,
                         colors: {
