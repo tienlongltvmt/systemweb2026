@@ -296,7 +296,7 @@ const SelectDepartmentAssignment = (props, ref) => {
                 }),
             }}
             titleClassName={s.label}
-            onScroll={handleScroll}
+            // onScroll={handleScroll}
             dataOption={convertDataListDescription(options)}
             onChangeSearch={_.debounce(onChangeSearch, 100)}
             isSearching={filterSearch.isSearching}
