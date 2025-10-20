@@ -31,7 +31,8 @@ function NumericInputField(props) {
         idError,
         modifyValueOnWheel = false,
         styleTitle,
-        blockZero = false
+        blockZero = false,
+        onBlurProps,
     } = props;
     const classes = useStyles();
     const {
@@ -57,13 +58,17 @@ function NumericInputField(props) {
     const handleKeyDown = (e) => {
         
         if (!blockZero) return; // nếu không bật thì bỏ qua
-            const key = e.key;
-            const selectionStart = e.target.selectionStart;
-            const currentValue = e.target.value;
+        const key = e.key;
+        const selectionStart = e.target.selectionStart;
+        const currentValue = e.target.value;
 
-            // nếu người dùng gõ phím "0" khi input đang trống -> ngăn nhập
-            if (key === '0' && selectionStart === 0 ) {
+        // nếu người dùng gõ phím "0" khi input đang trống -> ngăn nhập
+        if (key === '0' && selectionStart === 0 ) {
             e.preventDefault();
+        }
+        if (key === 'Enter' && onBlurProps) {
+            e.preventDefault();
+            handleBlur(e);
         }
     };
 
@@ -82,6 +87,15 @@ function NumericInputField(props) {
         // ✅ Cập nhật form bình thường nếu hợp lệ
         inputProps.onChange?.(val);
     };
+
+    const handleBlur = (event) => {
+    inputProps.onBlur?.(); // gọi react-hook-form báo là đã touch field
+    if (onBlurProps) {
+        onBlurProps(event); // callback custom nếu có
+    }
+};
+
+
     return (
         <>
             <FormControl fullWidth className={classes.formControlStyle}>
@@ -140,7 +154,7 @@ function NumericInputField(props) {
                         // }}
                         onKeyDown={handleKeyDown}
                         onChange={handleChange}
-
+                        onBlur={handleBlur}
                         disabled={disabled}
                         modifyValueOnWheel={modifyValueOnWheel}
                         value={inputProps.value || defaultValue}

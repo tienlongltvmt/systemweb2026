@@ -630,7 +630,8 @@ function CreateBusiness(props) {
         handleGetDeadLine(event);
     };
 
-    const handleGetDeadLine = (urgency, category) => {
+    const handleGetDeadLine = (urgency, category, number_of_artifacts) => {
+        
         const payload = {
             category_id: category ? category : categoryId ? categoryId : null,
             urgency: urgency ? String(urgency) : '',
@@ -638,6 +639,7 @@ function CreateBusiness(props) {
             attribute_ids: attrId,
             attribute_value_ids: attrValueId,
             date_created: formatDateTimeToUTC(currentDateCreate), // date line 'YYYY-MM-DD HH:mm:ss'
+            number_of_artifacts,
         };
         getDeadLine(payload);
     };
@@ -740,6 +742,7 @@ function CreateBusiness(props) {
                 parent_id: false,
                 parent_stage_id: false,
                 date_created: params.date_created || false,
+                number_of_artifacts: Number(params.number_of_artifacts) || undefined,
             });
         }
     };
@@ -1097,6 +1100,8 @@ function CreateBusiness(props) {
                 serviceChangeWorkID={serviceChangeWorkID}
                 setIsCreateFrequence={setIsCreateFrequence}
                 isCreateFrequence={isCreateFrequence}
+                handleGetDeadLine={handleGetDeadLine}
+                categoryId={categoryId}
             />
         </>
     );
