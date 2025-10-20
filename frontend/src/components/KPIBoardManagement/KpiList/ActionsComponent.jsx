@@ -8,11 +8,11 @@ import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from "@commons/Button/ButtonContainer";
 
 export default function ActionsComponent(props) {
-    const  { handAddNew, handExportExcell, handImportExcel, month, year, unitType } = props
+    const  { handAddNew, handExportExcell, handImportExcel, month, year, unitType, breadcrumbLabel } = props
     return (
         <Box className='wrap-plan-actions'>
             <Box className='page-title'>
-                {(year && month) ? 'Bảng giao KPI tháng ' + month + '/' + year : 'Bảng giao KPI'}
+                {breadcrumbLabel}
                 {/* Bảng giao KPI tháng {month}/{year} */}
             </Box>
 
