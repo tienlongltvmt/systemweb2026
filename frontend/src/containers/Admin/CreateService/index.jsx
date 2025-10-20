@@ -346,18 +346,18 @@ function CreateService(props) {
         //         limit: 100,
         //         page: 1}
         // );
-        if (assignDepartmentValue && !userValue && categoryId) {
-            personnelActionsCreators.getDefaultAssignUser({
-                login: userInfoAruze?.login,
-                request_type: 'service_desk',
-                category_id: categoryId ? Number(categoryId) : false,
-                type_id: typeId ? Number(typeId) : false,
-                department_id: Number(assignDepartmentValue),
-                attribute_value_ids: attrValueId,
-                attribute_ids: attrId,
-                unit_code_id: requireUnitCode ? currentUnitCode : false,
-            });
-        }
+        // if (assignDepartmentValue && !userValue && categoryId) {
+        //     personnelActionsCreators.getDefaultAssignUser({
+        //         login: userInfoAruze?.login,
+        //         request_type: 'service_desk',
+        //         category_id: categoryId ? Number(categoryId) : false,
+        //         type_id: typeId ? Number(typeId) : false,
+        //         department_id: Number(assignDepartmentValue),
+        //         attribute_value_ids: attrValueId,
+        //         attribute_ids: attrId,
+        //         unit_code_id: requireUnitCode ? currentUnitCode : false,
+        //     });
+        // }
 
         getDeadLine({
             urgency: urgency ? urgency : '1',

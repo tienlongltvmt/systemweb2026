@@ -528,24 +528,24 @@ function CreateBusiness(props) {
             // userActionCreators.getAssignUser(
             //     payload
             // );
-            if(categoryId) {
-                personnelActionsCreators.getDefaultAssignUser({
-                    login: userInfoAruze?.login,
-                    request_type: 'task',
-                    category_id: categoryId ? Number(categoryId) : false,
-                    type_id: typeId ? Number(typeId) : false,
-                    department_id: Number(assignDepartmentValue),
-                    attribute_value_ids: attrValueId,
-                    attribute_ids: attrId,
-                    unit_code_id: requireUnitCode ? currentUnitCode : false,
-                });
-            }
+            // if(categoryId) {
+            //     personnelActionsCreators.getDefaultAssignUser({
+            //         login: userInfoAruze?.login,
+            //         request_type: 'task',
+            //         category_id: categoryId ? Number(categoryId) : false,
+            //         type_id: typeId ? Number(typeId) : false,
+            //         department_id: Number(assignDepartmentValue),
+            //         attribute_value_ids: attrValueId,
+            //         attribute_ids: attrId,
+            //         unit_code_id: requireUnitCode ? currentUnitCode : false,
+            //     });
+            // }
             
         }
         getDeadLine({
             urgency: urgency ? urgency : '1',
             assignDepartmentId: assignDepartmentValue,
-            attribute_value_ids: attrId,
+            attribute_ids: attrId,
             attribute_value_ids: attrValueId,
         });
     };
