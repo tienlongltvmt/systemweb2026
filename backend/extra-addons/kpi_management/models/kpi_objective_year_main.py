@@ -34,7 +34,7 @@ class KpiObjectiveYearMain(models.Model):
                                           'kpi_objective_year_main_id',
                                           string="Mục tiêu tháng")
 
-    @api.depends('request_ids', 'request_ids.status')
+    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
     def _compute_state(self):
         for rec in self:
             state = 'draft'
@@ -44,7 +44,14 @@ class KpiObjectiveYearMain(models.Model):
                                                  'flag_reject']:
                     state = 'inactive'
                 elif rec.request_ids[0].status in ['closed']:
-                    state = 'active'
+                    if rec.request_ids[0].flag_closed_change_status in [
+                        'refuse_request_request',
+                        'refuse_after_approved_request_request']:
+                        state = 'inactive'
+                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
+                        state = 'wait'
+                    else:
+                        state = 'active'
             rec.sudo().state = state
 
     def _get_published_model_action(self):
@@ -214,6 +221,7 @@ class KpiObjectiveYearMain(models.Model):
             'version': self._generate_objective_code(department_id, year),
         }
         self._validate_objective_record(objective_vals)
+        self.validate_duplicate_data(year, department_id)
         objective = self.create(objective_vals)
         return {
             'record': {
@@ -222,6 +230,14 @@ class KpiObjectiveYearMain(models.Model):
                 'version': objective.version or '',
             }
         }
+
+    def validate_duplicate_data(self, year, department_id):
+        exist_record = self.search_count([('year', '=', year),
+                                          ('department_id', '=', department_id),
+                                          ('state', '!=', 'inactive')])
+        if exist_record > 0:
+            raise ValidationError('Trùng dữ liệu mục tiêu!')
+
 
     # Áp dụng mục tiêu năm cho mục tiêu tháng
     def apply_objective_year_for_month(self, objective_year_id, months):
@@ -428,15 +444,20 @@ class KpiObjectiveYearMain(models.Model):
         return objective_data
 
     # Clone/copy/duplicate Mục tiêu
-    def clone_objective(self):
+    def clone_objective(self, year=None, department_id=None):
         detail_data = self.get_detail()
+        record_year = self.year
+        record_department_id = detail_data['department_id']['id']
+        if year is not None and department_id is not None:
+            record_year = year
+            record_department_id = department_id
+        self.validate_duplicate_data(record_year, record_department_id)
         # tạo mục tiêu
         objective_year_main_vals = {
-            'department_id': detail_data['department_id']['id'],
+            'department_id': record_department_id,
             'old_version_id': self.id,
-            'year': self.year,
-            'version': self._generate_objective_code(
-                detail_data['department_id']['id'], self.year)
+            'year': record_year,
+            'version': self._generate_objective_code(record_department_id, record_year)
         }
         objective_year_main = self.create(objective_year_main_vals)
         # tạo mục tiêu tháng
