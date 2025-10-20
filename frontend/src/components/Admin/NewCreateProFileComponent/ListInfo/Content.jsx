@@ -1,4 +1,4 @@
-import React, { memo, useEffect } from 'react';
+import React, { memo, useEffect, useCallback, useMemo } from 'react';
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import { Box, Grid } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/index';
@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 
-const Content = (props) => {
+const Content = React.memo((props) => {
     const classes = useStyles();
     const {
         control,
@@ -24,13 +24,13 @@ const Content = (props) => {
     const dataContentProfile = useSelector((state) => state.work.dataContent);
     const dataDetail = useSelector((state) => state.scheduleRequest.detailSchedule);
     const processWorkResponse = useSelector((state) => state?.work?.dataWorkDetailNewV2);
-    const processWork = processWorkResponse?.DATA?.DATA;
+    const processWork = useMemo(() => processWorkResponse?.DATA?.DATA, [processWorkResponse]);
     const { t } = useTranslation();
     const { id } = useParams();
-    const handleOnChange = (e, val) => {
+    const handleOnChange = useCallback((e, val) => {
         setValue('name_request', val);
         handleChangeFilterProfile('name_request', val);
-    };
+    }, [setValue, handleChangeFilterProfile]);
 
     return (
         <>
@@ -91,6 +91,6 @@ const Content = (props) => {
             </Box>
         </>
     );
-};
+});
 
 export default Content;
