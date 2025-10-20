@@ -319,6 +319,7 @@ export default function MainCreate(props) {
                                 componentType={componentType}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
+                                selectedTargetYearId={selectedTargetYearId}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
                                 dataTargetSubmenu={dataTargetSubmenu}
