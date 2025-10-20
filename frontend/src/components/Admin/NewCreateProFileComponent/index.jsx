@@ -467,6 +467,8 @@ function NewCreateProFile(props) {
         color: '#4C8BFF',
         width: 120,
         height: 36,
+        borderRadius: 50,
+        fontSize: 16
     };
     const styleCustomOutline = {
         button: {

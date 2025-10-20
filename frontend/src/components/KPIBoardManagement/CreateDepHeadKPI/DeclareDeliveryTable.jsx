@@ -21,10 +21,10 @@ import { colors } from '@constants/colors';
 import { useLocation } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
 import { getDivisionAssignDataForCreateApi, getDivisionAssignDetailApi } from '@services/apis/kpiListApi';
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector } from 'react-redux';
 import {
     updateDetailAction,
-} from "@services/actions/kpiList";
+} from '@services/actions/kpiList';
 
 export default forwardRef(function DeclareDeliveryTable(props, ref) {
     const kpiHeaderRef = useRef(null);
@@ -149,7 +149,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                     // set default weight values into form state
                     mapped.forEach((grp) => {
                         (grp.items || []).forEach((it) => {
-                            setValue(`weight_${it.id}`, it.weight ?? 0);
+                            setValue(`weight_${it.objectiveMonthItemId}_${it.id}`, it.weight ?? 0);
                         });
                     });
                     setDepartmentsView(deptView);
@@ -224,7 +224,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
             // set default weight values into form state (detail mode)
             mappedFlat.forEach((grp) => {
                 (grp.items || []).forEach((it) => {
-                    setValue(`weight_${it.id}`, it.weight ?? 0);
+                    setValue(`weight_${it.objectiveMonthItemId}_${it.id}`, it.weight ?? 0);
                 });
             });
             setDepartmentsView(deptView);
@@ -279,7 +279,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                     setData(mapped);
                     mapped.forEach((grp) => {
                         (grp.items || []).forEach((it) => {
-                            setValue(`weight_${it.id}`, it.weight ?? 0);
+                            setValue(`weight_${it.objectiveMonthItemId}_${it.id}`, it.weight ?? 0);
                         });
                     });
                     setDepartmentsView(deptView);
@@ -300,7 +300,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
             let totalTarget = 0;
             data.forEach((group) => {
                 group.items.forEach((item) => {
-                    const weightKey = `weight_${item.id}`;
+                    const weightKey = `weight_${item.objectiveMonthItemId}_${item.id}`;
                     const targetKey = `target_${item.id}`;
                     const noteKey = `note_${item.id}`;
                     const weight =
@@ -345,7 +345,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
             let hasError = false;
             data.forEach((group) => {
                 group.items.forEach((item) => {
-                    const weightKey = `weight_${item.id}`;
+                    const weightKey = `weight_${item.objectiveMonthItemId}_${item.id}`;
                     const val = values[weightKey];
                     const num = Number(val);
                     if (!(num > 0)) {
@@ -367,7 +367,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
         let sumRatio = 0;
         let sumAmount = 0;
         (group?.items || []).forEach((item) => {
-            const w = formValues[`weight_${item.id}`];
+            const w = formValues[`weight_${item.objectiveMonthItemId}_${item.id}`];
             const wNum = w !== undefined && w !== '' ? parseFloat(w) : item.weight ?? 0;
             const tNum = Number(item.target ?? 0);
             if (!isNaN(wNum)) sumRatio += wNum;
@@ -390,7 +390,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
     let totalTarget = 0;
     data.forEach((group) => {
         group.items.forEach((item) => {
-            const w = formValues[`weight_${item.id}`];
+            const w = formValues[`weight_${item.objectiveMonthItemId}_${item.id}`];
             const t = formValues[`target_${item.id}`];
             const wNum = w !== undefined && w !== '' ? parseFloat(w) : item.weight ?? 0;
             const tNum = t !== undefined && t !== '' ? parseFloat(t) : item.target ?? 0;
@@ -770,12 +770,12 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                             <TextFieldDefault
                                                                 isNoLabel
                                                                 control={control}
-                                                                name={`weight_${item.id}`}
+                                                                name={`weight_${item.objectiveMonthItemId}_${item.id}`}
                                                                 textDefault={item.weight}
                                                                 placeholder='Nhập trọng số'
                                                                 type='number'
                                                                 center
-                                                                error={errors?.[`weight_${item.id}`] || ''}
+                                                                error={errors?.[`weight_${item.objectiveMonthItemId}_${item.id}`] || ''}
                                                                 disabled={queryHook === 'detail'}
                                                             />
                                                         </TableCell>
