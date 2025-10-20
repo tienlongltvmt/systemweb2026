@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useCallback, useMemo } from "react";
 import { Box, Typography, FormHelperText, Tooltip } from "@material-ui/core";
 import { useController } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -12,8 +12,7 @@ const FONT_HREF =
 const INTER_FALLBACK = "Inter, Arial, sans-serif";
 const DEFAULT_SIZE = "14px";
 
-const RichTextEditor = (props) => {
-  
+const RichTextEditor = React.memo((props) => {
   const {
     title,
     titleSuggest,
@@ -44,6 +43,7 @@ const RichTextEditor = (props) => {
   const classes = useStyles();
   const { t } = useTranslation();
   const editorRef = useRef(null);
+  const isFocusedRef = useRef(false);
   const isError = Boolean(error);
 
   const {
@@ -70,8 +70,29 @@ const RichTextEditor = (props) => {
   // set defaultValue vào editor
   useEffect(() => {
     const ed = editorRef.current?.editor;
-    if (ed) ed.setContents(defaultValue || "");
+    if (ed && defaultValue !== undefined && !isFocusedRef.current) {
+      try {
+        ed.setContents(defaultValue || "");
+      } catch (error) {
+        console.warn('Editor setContents error:', error);
+      }
+    }
   }, [defaultValue]);
+
+  // Giữ focus khi component re-render
+  useEffect(() => {
+    if (isFocusedRef.current && editorRef.current?.editor) {
+      const ed = editorRef.current.editor;
+      try {
+        // SunEditor sử dụng API khác với TinyMCE
+        if (ed.focus) {
+          ed.focus();
+        }
+      } catch (error) {
+        console.warn('Focus error:', error);
+      }
+    }
+  });
 
   // LIFT dropdown ra body
   useEffect(() => {
@@ -107,26 +128,73 @@ const RichTextEditor = (props) => {
     };
   }, []);
 
-  const onEditorChange = (content) => {
+  const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
+    if (!ed) return;
+    
     const editorLikeTinyMCE = {
       getContent: (opts) => {
         if (!ed) return "";
-        if (opts?.format === "text") return ed.getText();
-        return ed.getContents();
+        try {
+          if (opts?.format === "text") return ed.getText();
+          return ed.getContents();
+        } catch (error) {
+          console.warn('Editor getContent error:', error);
+          return "";
+        }
       },
       targetElm: { name },
       core: ed?.core,
     };
-    const plain = editorLikeTinyMCE.getContent({ format: "text" });
-    const html = editorLikeTinyMCE.getContent();
+    
+    try {
+      const plain = editorLikeTinyMCE.getContent({ format: "text" });
+      const html = editorLikeTinyMCE.getContent();
 
-    handleOnChange?.(name, content, plain?.length ?? 0, editorLikeTinyMCE);
+      handleOnChange?.(name, content, plain?.length ?? 0, editorLikeTinyMCE);
 
-    if (plain?.trim()) inputProps.onChange(plain);
-    else if (/<img\s/i.test(html)) inputProps.onChange("[image]");
-    else inputProps.onChange("");
-  };
+      if (plain?.trim()) inputProps.onChange(plain);
+      else if (/<img\s/i.test(html)) inputProps.onChange("[image]");
+      else inputProps.onChange("");
+    } catch (error) {
+      console.warn('Editor change error:', error);
+    }
+  }, [name, handleOnChange, inputProps]);
+
+  const editorOptions = useMemo(() => ({
+    attributesWhitelist: {
+      img: "src|alt|width|height|style",
+    },
+    tagsBlacklist: "script|style",
+    zIndex: 200000,
+    charCounter: maxLength ? true : false,
+    ...(maxLength ? { maxCharCount: maxLength } : {}),
+    buttonList: [
+      [
+        "undo", "redo", "removeFormat",
+        "font", "fontSize", "formatBlock",
+        "bold", "underline", "italic", "strike", "subscript", "superscript",
+        "fontColor", "hiliteColor", "align", "list", "table", "link",
+        ...(showImageUpdate === true ? ["image"] : []),
+        "codeView"
+      ]
+    ],
+    font: [
+      "Inter",
+      "Arial",
+      "Georgia",
+      "Tahoma",
+      "Verdana",
+      "Times New Roman",
+      "Courier New",
+    ],
+    fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
+    defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`,
+    defaultTag: "p",
+    resizingBar: true,
+    enableToolbar: !disabled,
+    ...initMCE,
+  }), [maxLength, showImageUpdate, disabled, initMCE]);
 
   return (
     <Box
@@ -157,43 +225,16 @@ const RichTextEditor = (props) => {
             disable={disabled}
             placeholder={placeholder}
             height={`${minHeight}px`}
-            setOptions={{
-              attributesWhitelist: {
-                img: "src|alt|width|height|style",
-              },
-              tagsBlacklist: "script|style",
-              zIndex: 200000,
-              charCounter: !!maxLength,
-              ...(maxLength ? { maxCharCount: maxLength } : {}),
-              buttonList: [
-                [
-                  "undo", "redo", "removeFormat",
-                  "font", "fontSize", "formatBlock",
-                  "bold", "underline", "italic", "strike", "subscript", "superscript",
-                  "fontColor", "hiliteColor", "align", "list", "table", "link",
-                  ...(showImageUpdate === true ? ["image"] : []),
-                  "codeView"
-                ]
-              ],
-              font: [
-                "Inter",
-                "Arial",
-                "Georgia",
-                "Tahoma",
-                "Verdana",
-                "Times New Roman",
-                "Courier New",
-              ],
-              fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
-              defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`,
-              defaultTag: "p",
-              resizingBar: true,
-              enableToolbar: !disabled,
-              ...initMCE,
-            }}
+            setOptions={editorOptions}
             onChange={onEditorChange}
-            onBlur={rhfOnBlur}
-            onFocus={onFocus}
+            onBlur={(e) => {
+              isFocusedRef.current = false;
+              rhfOnBlur(e);
+            }}
+            onFocus={(e) => {
+              isFocusedRef.current = true;
+              onFocus?.(e);
+            }}
             enableToolbar={!disabled}
             setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
             setContents={defaultValue === undefined || defaultValue === null ? "" : defaultValue}
@@ -208,6 +249,6 @@ const RichTextEditor = (props) => {
       </FormHelperText>
     </Box>
   );
-};
+});
 
 export default RichTextEditor;
