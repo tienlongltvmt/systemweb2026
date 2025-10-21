@@ -1,6 +1,6 @@
 .video-detail-container {
     display: flex;
-    flex-direction: row; // 2 cột ngang
+    flex-direction: column;
     width: 100%;
     height: 100%;
 
@@ -10,7 +10,7 @@
 }
 
 .video-popup-wrapper {
-    width: 57%;
+    width: 100%;
     position: relative;
     height: 100%;
     box-sizing: border-box;
@@ -68,7 +68,7 @@
 }
 
 .video-content-container {
-    width: 43%;
+    width: 100%;
     padding: 40px;
     padding-bottom: 0px;
     box-sizing: border-box;
