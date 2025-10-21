@@ -1,10 +1,11 @@
 # -*- coding:utf-8 -*-
-from numpy.core.records import record
 from odoo import fields, models, api, _
 from odoo.exceptions import ValidationError
 import xlsxwriter
 from io import BytesIO
 import base64
+from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class KpiObjectiveYearMain(models.Model):
@@ -611,6 +612,9 @@ class KpiObjectiveYearMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         year = filter_conditions.get('year', False)
+        from_date_str = filter_conditions.get('from_date', False)
+        to_date_str = filter_conditions.get('to_date', False)
+        create_uid = filter_conditions.get('create_uid', [])
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
@@ -623,6 +627,16 @@ class KpiObjectiveYearMain(models.Model):
             domain.extend([('year', '=', year)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
+        if create_uid:
+            domain.extend([('create_uid', 'in', create_uid)])
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        if from_date_str:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
+            domain.extend([('create_date', '>=', from_date)])
+        if to_date_str:
+            to_date = datetime.strptime(to_date_str, '%Y-%m-%d') + relativedelta(days=1) - diff_tz
+            domain.extend([('create_date', '<', to_date)])
         offset = limit * (page - 1)
         objective_list = self.search(domain, offset=offset, limit=limit,
                                      order=sort)
