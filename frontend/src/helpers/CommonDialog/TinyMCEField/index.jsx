@@ -196,6 +196,13 @@ const RichTextEditor = React.memo((props) => {
     ...initMCE,
   }), [maxLength, showImageUpdate, disabled, initMCE]);
 
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      document.execCommand("insertHTML", false, "");
+    }
+  };
+
   return (
     <Box
       className={clsx(classes.formContainer, {
@@ -219,7 +226,7 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ""} readOnly />
 
       <div style={{ position: "relative", overflow: "visible" }}>
-        <div className={classes.editorShell}>
+        <div className={classes.editorShell} onKeyDown={handleKeyDown}>
           <SunEditor
             ref={editorRef}
             disable={disabled}
