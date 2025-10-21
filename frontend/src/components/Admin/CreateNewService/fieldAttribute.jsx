@@ -56,8 +56,8 @@ const AttributeField =(props) => {
         <>
             {
                 !_.isEmpty(fields) && (
-                          <Grid md={12} xs={12}>
-                                <Box className={classes.boxMargin} style={{ padding: 4,marginBottom: 10 }}>
+                          <Grid item md={4} xs={12}>
+                                <Box className={classes.boxMargin} style={{ marginBottom: 10 }}>
                                     {/* <SelectFieldDefault
                                         require={fields[index]?.isFund ? false : true}
                                         isNoLabel={false}
@@ -84,6 +84,22 @@ const AttributeField =(props) => {
                                         name={`attributes.${index}.attribute_value_id`}
                                         error={_.get(errors, `attributes.${index}.attribute_value_id`, '')}
                                         value={valueAttr}
+                                        styles={{
+                                            control: (base, state) => ({
+                                                ...base,
+                                                width: '100%',
+                                                marginTop: 12,
+                                                borderRadius: 8,
+                                                minHeight: 40,
+                                                height: 40,
+                                                border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'} !important`,
+                                                '&:focus-within': {
+                                                    outline: 'none',
+                                                    boxShadow: 'none',
+                                                    border: `1px solid #B3CFE7 !important`,
+                                                },
+                                            }),
+                                        }}
                                     />
                                 </Box>
                             </Grid>

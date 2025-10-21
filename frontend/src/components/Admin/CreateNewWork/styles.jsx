@@ -198,8 +198,10 @@ export default makeStyles((theme) => ({
         width: '100%',
     },
     listInfomationAttributes: {
-        display: 'block',
+        display: 'flex',
         flexWrap: 'wrap',
+        gap: '0px',
+        width: '100%',
     },
     disabled: {
         '& .MuiTypography-body1': {
