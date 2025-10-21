@@ -29,7 +29,7 @@ class KpiPlanMonthMain(models.Model):
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
 
-    @api.depends('request_ids', 'request_ids.status')
+    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
     def _compute_state(self):
         for rec in self:
             state = 'draft'
@@ -39,7 +39,12 @@ class KpiPlanMonthMain(models.Model):
                                                  'flag_reject']:
                     state = 'inactive'
                 elif rec.request_ids[0].status in ['closed']:
-                    state = 'active'
+                    if rec.request_ids[0].flag_closed_change_status in ['refuse_request_request', 'refuse_after_approved_request_request']:
+                        state = 'inactive'
+                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
+                        state = 'wait'
+                    else:
+                        state = 'active'
             rec.sudo().state = state
 
     def _get_published_model_action(self):
@@ -106,6 +111,7 @@ class KpiPlanMonthMain(models.Model):
         if not year or not month or not department_id:
             raise ValidationError('Thiếu dữ liệu!')
         self._validate_record_by_time(year, month)
+        self.validate_duplicate_data(year, str(month), department_id)
         # tìm mục tiêu tháng
         objective_month_main = self.env['kpi.objective.year.month.main'].search(
             [('month', '=', str(month)),
@@ -124,6 +130,14 @@ class KpiPlanMonthMain(models.Model):
         return {
             'record': plan.get_data_for_list()
         }
+
+    def validate_duplicate_data(self, year, month, department_id):
+        exist_record = self.search_count([('kpi_objective_month_main_id.kpi_objective_year_main_id.year', '=', year),
+                                          ('kpi_objective_month_main_id.kpi_objective_year_main_id.department_id', '=', department_id),
+                                          ('kpi_objective_month_main_id.month', '=', month),
+                                          ('state', '!=', 'inactive')])
+        if exist_record > 0:
+            raise ValidationError('Trùng dữ liệu kế hoạch!')
 
     # Danh sách mục tiêu cụ thể của tháng
     def get_objective_month_item(self, filter_conditions,
@@ -406,11 +420,16 @@ class KpiPlanMonthMain(models.Model):
         }
 
     # clone/duplicate/copy KH
-    def clone_plan(self):
+    def clone_plan(self, clone_year=None, clone_month=None, clone_department_id=None):
         objective_month_main = self.kpi_objective_month_main_id
         department_id = objective_month_main.kpi_objective_year_main_id.department_id.id
         year = objective_month_main.kpi_objective_year_main_id.year
         month = objective_month_main.month
+        if clone_year is not None and clone_month is not None and clone_department_id is not None:
+            department_id = clone_department_id
+            year = clone_year
+            month = clone_month
+        self.validate_duplicate_data(year, month, department_id)
         items_vals = []
         for item in self.item_ids:
             target_vals = []

@@ -112,7 +112,7 @@ export default function MainCreate(props) {
             params: {
                 filter_conditions: {
                     type_id: subItemId,
-                    keyword: searchValue,
+                    keyword: targetYearly,
                     objective_id: recordId || idFromUrl,
                 },
             },
@@ -310,6 +310,7 @@ export default function MainCreate(props) {
                                     disabled={!selectedTaskItem}
                                     getChildTarget={getChildTarget}
                                     componentType={componentType}
+                                    idFromUrl={idFromUrl}
                                 />
                             }
 
@@ -319,6 +320,7 @@ export default function MainCreate(props) {
                                 componentType={componentType}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
+                                selectedTargetYearId={selectedTargetYearId}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
                                 dataTargetSubmenu={dataTargetSubmenu}

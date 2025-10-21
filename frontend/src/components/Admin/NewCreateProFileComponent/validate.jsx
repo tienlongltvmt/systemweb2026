@@ -96,7 +96,24 @@ const validate = Yup.object().shape({
     // }),
     deadline_date: Yup.mixed().when('isNotWorkflow', {
         is: true,
-        then: Yup.string().typeError('nhap_deadline').required('nhap_deadline'),
+        then: Yup.string()
+            .typeError('Chọn deadline')
+            .required('Chọn deadline')
+            .test('not-past', 'Không được chọn thời gian quá khứ', function(value) {
+                if (!value) return true; // Nếu không có giá trị thì bỏ qua validation này
+                
+                // Chuyển đổi string thành Date object
+                // Giả sử format là "DD/MM/YYYY HH:mm"
+                const [datePart, timePart] = value.split(' ');
+                const [day, month, year] = datePart.split('/');
+                const [hour, minute] = timePart ? timePart.split(':') : ['00', '00'];
+                
+                const deadlineDate = new Date(year, month - 1, day, hour, minute);
+                const now = new Date();
+                
+                // So sánh với thời gian hiện tại (tính cả phút)
+                return deadlineDate > now;
+            }),
     }),
     isAttribute: Yup.boolean(),
     attributes: Yup.mixed().when('isAttribute', {

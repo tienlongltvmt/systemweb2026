@@ -32,6 +32,7 @@ export default function NewAdditionList(props) {
         componentType = COMPONENT_TYPE.DETAIL,
         isReadOnly,
         dataTargetSubmenu,
+        selectedTargetYearId,
     } = props;
 
     const schema = Yup.object().shape({
@@ -318,13 +319,13 @@ export default function NewAdditionList(props) {
                         {childData.map((item) => (
                             <Box
                                 key={item.id}
-                                className={'target-item'}
+                                className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
                                 onClick={() => handleTargetClick(item)}
                                 style={{ cursor: 'pointer' }}
                             >
                                 <Typography
                                     style={{
-                                        color: '#000',
+                                        color: `${selectedTargetYearId === item.id ? '#1976d2' : '#000'}`,
                                         wordBreak: 'break-word'
                                     }}
                                 >

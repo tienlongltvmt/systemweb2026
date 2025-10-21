@@ -14,11 +14,21 @@ const StaffForm = (props) => {
 
     const { avatar, name, user_department, position, id, handleChooseUser, selectUser, active } = props;
 
+    const handleSelectWrapper = () => {
+        if (active) {
+            handleChooseUser(String(id));
+        }
+    };
+
     return (
-        <Box className={clx(classes.staffInfo, {
-            [classes.activeBoxStyle]: selectUser.includes(String(id)),
-        })}>
-            <Box display='flex'>
+        <Box
+            className={clx(classes.staffInfo, {
+                [classes.activeBoxStyle]: selectUser.includes(String(id)),
+            })}
+            onClick={handleSelectWrapper}
+            style={{ cursor: active ? 'pointer' : 'default', gap: '5px' }}
+        >
+            <Box display='flex' flex={1}>
                 <img className={classes.imgAvatar} src={avatar ? getAvatarUrl(props) : images?.avatarDefault} />
                 <div className={classes.formInfoStaff}>
                     <Box className={active ? classes.txtNameStaff : classes.disabledText}>{name}</Box>
@@ -54,7 +64,7 @@ const StaffForm = (props) => {
                             }
                         />
                     </RadioGroup> :
-                    <div><Typography className={classes.disabledText}>Đã mời</Typography></div>
+                    <div style={{width: '40px'}}><Typography className={classes.disabledText}>Đã mời</Typography></div>
             }
 
 

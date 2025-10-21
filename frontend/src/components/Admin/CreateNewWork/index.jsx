@@ -149,6 +149,8 @@ const NewWorkComponent = (props) => {
         serviceChangeWorkID,
         setIsCreateFrequence,
         isCreateFrequence,
+        handleGetDeadLine,
+        categoryId,
     } = props;
     const { t } = useTranslation();
     const classes = useStyles();
@@ -398,9 +400,20 @@ const NewWorkComponent = (props) => {
         setIsAssigned(!isAssigned);
     };
     const handlePlanned = (e) => {
-        if (isPlanned) setDefaultDate(new Date());
-        setValue('isPlanned', !isPlanned);
-        setIsPlanned(!isPlanned);
+        const newIsPlanned = !isPlanned;
+        
+        if (newIsPlanned) {
+            // Khi check "Giao việc theo kế hoạch", set giá trị mặc định
+            const currentDate = new Date();
+            const formattedDate = moment(currentDate).format('DD/MM/YYYY HH:mm');
+            setValue('bas_from_date', formattedDate);
+        } else {
+            // Khi uncheck, clear giá trị
+            setValue('bas_from_date', '');
+        }
+        
+        setValue('isPlanned', newIsPlanned);
+        setIsPlanned(newIsPlanned);
     };
 
     const onChangeService = (data) => {
@@ -436,10 +449,7 @@ const NewWorkComponent = (props) => {
 
     const handleClickAssignDepartment = (data) => {
         handleChangeAssignDepartment(data);
-        // setValue('user_id', null);
-        setValue('date_assigned', 'none');
-        // userRef.current.getListUser({department_id:data?.id ?? false})
-        userRef.current.resetPage();
+        userRef.current?.resetPage?.();
     };
     const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const handleClickPartnerDepartment = (data) => {
@@ -471,25 +481,25 @@ const NewWorkComponent = (props) => {
 
     const handleClickUserId = (val) => {
         // const { data = {}} = val;
-        if (checkedAssignWork) {
-            if (
-                val &&
-                String(val?.data?.department_id) !== String(getValues('assign_department_id')?.id)
-            ) {
-                setValue('assign_department_id', {
-                    id: data.department_id,
-                    value: val.data.department_id,
-                    label: (
-                        <>
-                            <div>{val.data.department_name}</div>
-                            {val.data.name_parent && (
-                                <div style={{ color: '#a29d9d' }}>{val.data.name_parent}</div>
-                            )}
-                        </>
-                    ),
-                });
-            }
-        }
+        // if (checkedAssignWork) {
+        //     if (
+        //         val &&
+        //         String(val?.data?.department_id) !== String(getValues('assign_department_id')?.id)
+        //     ) {
+        //         setValue('assign_department_id', {
+        //             id: val.data.department_id,
+        //             value: val.data.department_id,
+        //             label: (
+        //                 <>
+        //                     <div>{val.data.department_name}</div>
+        //                     {val.data.name_parent && (
+        //                         <div style={{ color: '#a29d9d' }}>{val.data.name_parent}</div>
+        //                     )}
+        //                 </>
+        //             ),
+        //         });
+        //     }
+        // }
         // if(!checkedAssignWork){
         //     refDepartment.current.handleGetData({user_id:val?.value || undefined})
         // }
@@ -817,6 +827,7 @@ const NewWorkComponent = (props) => {
         setValue('isUnitCode', false);
     }, []);
 
+
     useEffect(() => {
         if (
             !_.isEmpty(listConvertDataSearchCategory) &&
@@ -1049,6 +1060,11 @@ const NewWorkComponent = (props) => {
         setValue(name, val);
     };
 
+    const onBlurPropsNumberOfArtifacts = event =>{
+        //urgency always === 1
+        handleGetDeadLine('1', categoryId ,event?.target?.value);
+    };
+
     return (
         <PageComponent
             showAll
@@ -1215,13 +1231,23 @@ const NewWorkComponent = (props) => {
                                             <SelectDepartmentAssignment
                                                 id='assign_department_id'
                                                 require
+                                                isNoLabel={false}
+                                                handleChange={handleClickAssignDepartment}
+                                                control={control}
                                                 label={t('don_vi_thuc_hien')}
                                                 placeholder={t('chon_don_vi_thuc_hien')}
-                                                control={control}
-                                                handleChange={handleClickAssignDepartment}
                                                 name='assign_department_id'
-                                                error={_.get(errors, 'assign_department_id', '')}
-                                                value={getValues()?.assign_department_id}
+                                                error={_.get(
+                                                    errors,
+                                                    'assign_department_id',
+                                                    ''
+                                                )}
+                                                filter_conditions={{
+                                                    service_ids:
+                                                    getValues('service_id')?.id,
+                                                    user_id: getValues().user_id?.id,
+                                                }}
+                                                value={watch()?.assign_department_id}
                                                 ref={refDepartment}
                                                 setValue={setValue}
                                                 getValues={getValues}
@@ -1234,15 +1260,15 @@ const NewWorkComponent = (props) => {
                                         <Grid item xs={12} md={4}>
                                             <SelectUserAssignment
                                                 id='user_id'
-                                                className={classes.serviceId}
                                                 require
+                                                isNoLabel={false}
+                                                handleChange={handleClickUserId}
+                                                control={control}
                                                 label={t('nguoi_thuc_hien')}
                                                 placeholder={t('chon_nguoi_thuc_hien')}
-                                                control={control}
-                                                handleChange={handleClickUserId}
                                                 name='user_id'
                                                 error={_.get(errors, 'user_id', '')}
-                                                value={watch('user_id') ?? null}
+                                                value={userID ?? null}
                                                 filter_conditions={{
                                                     department_id:
                                                         getValues().assign_department_id?.id,
@@ -1340,6 +1366,7 @@ const NewWorkComponent = (props) => {
                                                         }}
                                                         defaultValue={1}
                                                         error={_.get(errors, 'number_of_artifacts', '')}
+                                                        onBlurProps={onBlurPropsNumberOfArtifacts}
                                                     />
                                                 </Grid>
                                             ) : null
@@ -1537,9 +1564,10 @@ const NewWorkComponent = (props) => {
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}
-                                                        defaultValue={defaultDate}
+                                                        defaultValue={watch('bas_from_date') || defaultDate}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
+                                                        disableReactHookFormValidation={true}
                                                         textFieldStyle={{
                                                             minHeight: 40,
                                                             height: 40,

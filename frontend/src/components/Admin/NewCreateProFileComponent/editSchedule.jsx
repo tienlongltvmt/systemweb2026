@@ -295,6 +295,8 @@ function NewCreateProFile(props) {
         background: '#FFFFFF',
         border: '1px solid #4C8BFF',
         color: '#4C8BFF',
+        borderRadius: 50,
+        fontSize: 16
     };
     const styleCustomUpdate = {
         border: '1px solid #4C8BFF',
