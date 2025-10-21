@@ -30,6 +30,7 @@ export default function CreateDepHeadKPI() {
     const state = query.get('state');
     const [detailData, setDetailData] = useState(null);
 
+    const isDetail = hook === "detail";
     let title = '';
     switch (hook) {
         case 'add':
@@ -233,7 +234,7 @@ export default function CreateDepHeadKPI() {
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
-                <Header ref={headerRef} title={title} detailData={detailData} />
+                <Header ref={headerRef} title={title} detailData={detailData} isDetail={isDetail} />
                 <Typography
                     style={{
                         fontSize: 16,

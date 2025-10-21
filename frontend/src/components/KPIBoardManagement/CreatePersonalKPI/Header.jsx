@@ -17,7 +17,7 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-    const { title, month, year, dataParent, version } = props;
+    const { title, month, year, dataParent, version, isDetail } = props;
 
     const defaultPlanningDate = month && year 
     ? new Date(year, month - 1, 1)   // month - 1 vì JS Date tính tháng từ 0
@@ -40,7 +40,7 @@ export default function Header(props) {
                     marginBottom: '22px',
                 }}
             >
-                {title}
+                {`${isDetail && dataParent?.name ? `${dataParent.name}` : `${title}`}`}
             </Typography>
 
             <Box className='header-info'>
