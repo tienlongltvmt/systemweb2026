@@ -79,6 +79,44 @@ const RichTextEditor = React.memo((props) => {
     }
   }, [defaultValue]);
 
+  // Thêm event listener cho Enter key
+  useEffect(() => {
+    const ed = editorRef.current?.editor;
+    if (ed) {
+      const handleKeyPress = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          // Force insert BR tag
+          try {
+            const selection = ed.core.getSelection();
+            if (selection.rangeCount > 0) {
+              const range = selection.getRangeAt(0);
+              const br = document.createElement('br');
+              range.deleteContents();
+              range.insertNode(br);
+              range.setStartAfter(br);
+              range.setEndAfter(br);
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+          } catch (error) {
+            console.warn('Manual BR insertion failed:', error);
+          }
+        }
+      };
+
+      const editorElement = ed.core.context.element.wysiwygFrame;
+      if (editorElement) {
+        editorElement.addEventListener('keydown', handleKeyPress);
+        return () => {
+          editorElement.removeEventListener('keydown', handleKeyPress);
+        };
+      }
+    }
+  }, []);
+
   // Giữ focus khi component re-render
   useEffect(() => {
     if (isFocusedRef.current && editorRef.current?.editor) {
@@ -94,39 +132,6 @@ const RichTextEditor = React.memo((props) => {
     }
   });
 
-  // LIFT dropdown ra body
-  useEffect(() => {
-    const liftDropdown = () => {
-      setTimeout(() => {
-        const layer = document.querySelector(".se-list-layer.on");
-        const activeBtn =
-          document.querySelector(".se-btn-select.se-btn-active") ||
-          document.activeElement;
-        if (!layer || !activeBtn?.getBoundingClientRect) return;
-
-        const rect = activeBtn.getBoundingClientRect();
-        layer.style.position = "fixed";
-        layer.style.left = `${rect.left}px`;
-        layer.style.top = `${rect.bottom + 4}px`;
-        layer.style.zIndex = "2147483647";
-        layer.style.maxHeight = "60vh";
-        layer.style.overflow = "auto";
-
-        if (layer.parentElement !== document.body) {
-          document.body.appendChild(layer);
-        }
-      }, 0);
-    };
-
-    document.addEventListener("click", liftDropdown);
-    window.addEventListener("resize", liftDropdown);
-    window.addEventListener("scroll", liftDropdown, true);
-    return () => {
-      document.removeEventListener("click", liftDropdown);
-      window.removeEventListener("resize", liftDropdown);
-      window.removeEventListener("scroll", liftDropdown, true);
-    };
-  }, []);
 
   const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
@@ -161,7 +166,18 @@ const RichTextEditor = React.memo((props) => {
     }
   }, [name, handleOnChange, inputProps]);
 
+  const onKeyDown = useCallback((event, core) => {
+    // Cho phép Enter hoạt động bình thường
+    if (event.key === 'Enter') {
+      console.log('Enter key pressed in SunEditor');
+      // Không preventDefault, để SunEditor xử lý
+      return true;
+    }
+    return true;
+  }, []);
+
   const editorOptions = useMemo(() => ({
+    mode: 'classic',
     attributesWhitelist: {
       img: "src|alt|width|height|style",
     },
@@ -174,7 +190,7 @@ const RichTextEditor = React.memo((props) => {
         "undo", "redo", "removeFormat",
         "font", "fontSize", "formatBlock",
         "bold", "underline", "italic", "strike", "subscript", "superscript",
-        "fontColor", "hiliteColor", "align", "list", "table", "link",
+        "fontColor", "hiliteColor", "align", "lineHeight", "list", "table", "link",
         ...(showImageUpdate === true ? ["image"] : []),
         "codeView"
       ]
@@ -189,19 +205,22 @@ const RichTextEditor = React.memo((props) => {
       "Courier New",
     ],
     fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
-    defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`,
-    defaultTag: "p",
+    lineHeights: [
+      { text: '1.0', value: 1.0 },
+      { text: '1.5', value: 1.5 },
+      { text: '2.0', value: 2.0 },
+    ],
+    defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; line-height:1.5;`,
+    defaultTag: "div",
     resizingBar: true,
     enableToolbar: !disabled,
+    enterKey: "BR",
+    shiftEnterKey: "BR",
+    callBackSave: (contents, core) => {
+      console.log('SunEditor save callback:', contents);
+    },
     ...initMCE,
   }), [maxLength, showImageUpdate, disabled, initMCE]);
-
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      document.execCommand("insertHTML", false, "");
-    }
-  };
 
   return (
     <Box
@@ -226,7 +245,7 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ""} readOnly />
 
       <div style={{ position: "relative", overflow: "visible" }}>
-        <div className={classes.editorShell} onKeyDown={handleKeyDown}>
+        <div className={classes.editorShell}>
           <SunEditor
             ref={editorRef}
             disable={disabled}
@@ -234,6 +253,7 @@ const RichTextEditor = React.memo((props) => {
             height={`${minHeight}px`}
             setOptions={editorOptions}
             onChange={onEditorChange}
+            onKeyDown={onKeyDown}
             onBlur={(e) => {
               isFocusedRef.current = false;
               rhfOnBlur(e);
