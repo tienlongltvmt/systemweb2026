@@ -190,7 +190,7 @@ export default makeStyles((theme) => ({
             fontSize: '14px',
             lineHeight: '150%',
             color: colors.systemBlack,
-            padding: 0
+            paddingTop: 0
         },
         '& .MuiCheckbox-indeterminate': {
             color: '#4F4F4F !important',
