@@ -70,10 +70,19 @@ stages:
           steps:
           - task: Kubernetes@1
             name: change_image_tag
-            displayName: 'Change image tag/version'
+            displayName: 'Change image tag/version api'
             continueOnError: true
             inputs:
               command: set
               namespace: myewh-staging
               arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
+          - task: Kubernetes@1
+            name: change_image_tag
+            displayName: 'Change image tag/version job'
+            continueOnError: true
+            inputs:
+              command: set
+              namespace: myewh-staging
+              arguments: image deployment/myewhbejob myewhbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
