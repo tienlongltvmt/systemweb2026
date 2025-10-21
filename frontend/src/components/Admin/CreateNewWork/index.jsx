@@ -1185,6 +1185,29 @@ const NewWorkComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
+                                <Box>
+                                    <Grid>
+                                        <Box>
+                                            {!_.isEmpty(watch('attributes')) && (
+                                                <Grid container spacing={2}>
+                                                    <Fields
+                                                        style={{ maxWidth: '100% !important' }}
+                                                        fieldsName='attributes'
+                                                        handleChangeAttribute={handleChangeAttribute}
+                                                        {...{
+                                                            control,
+                                                            register,
+                                                            getValues,
+                                                            setValue,
+                                                            errors,
+                                                            reset,
+                                                        }}
+                                                    />
+                                                </Grid>
+                                            )}
+                                        </Box>
+                                    </Grid>
+                                </Box>
                                 <Box className={classes.boxFirst}>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
@@ -1643,30 +1666,7 @@ const NewWorkComponent = (props) => {
                                     />
                                 )}
                             </Grid>
-                            <Grid>
-                                <Box>
-                                    {!_.isEmpty(watch('attributes')) && (
-                                        <Grid className={classes.listInfomationAttributes}>
-                                            <Divider
-                                                style={{ marginTop: '40px', marginBottom: '40px' }}
-                                            />
-                                            <Fields
-                                                style={{ maxWidth: '100% !important' }}
-                                                fieldsName='attributes'
-                                                handleChangeAttribute={handleChangeAttribute}
-                                                {...{
-                                                    control,
-                                                    register,
-                                                    getValues,
-                                                    setValue,
-                                                    errors,
-                                                    reset,
-                                                }}
-                                            />
-                                        </Grid>
-                                    )}
-                                </Box>
-                            </Grid>
+                            
                         </Grid>
                     </Grid>
 
