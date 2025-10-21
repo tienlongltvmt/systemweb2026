@@ -81,7 +81,7 @@ const VideoCarousel = ({ data }) => {
             </Swiper>
 
             {isOpenDetailVideo && (
-                <VideoDetail videoInfo={videoInfo} onClose={() => setOpenDetaiVideo(false)} />
+                <VideoDetail videoInfo={videoInfo} onClose={() => setOpenDetaiVideo(false)} open={true} />
             )}
         </div>
     );
