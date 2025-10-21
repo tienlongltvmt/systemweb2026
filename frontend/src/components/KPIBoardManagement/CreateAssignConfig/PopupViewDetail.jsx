@@ -21,7 +21,7 @@ const schema = yup.object().shape({
   assign_amount: yup
     .string()
     .trim()
-    .required('Chỉ tiêu giao là bắt buộc')
+    .nullable()
     .max(255, 'Chỉ tiêu giao không được vượt quá 255 ký tự'),
   note: yup
     .string()
@@ -150,7 +150,6 @@ export default function PopupViewDetail({
               error={errors.assign_amount}
               defaultValue={detailKPI?.assign_amount || ''}
               disabled={!isEditing}
-              require
             />
           </Box>
         </Box>
