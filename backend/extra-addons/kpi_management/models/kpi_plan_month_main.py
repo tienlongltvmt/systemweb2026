@@ -7,6 +7,8 @@ from io import BytesIO
 import base64
 from odoo.tools.misc import get_lang
 from odoo.osv import expression
+from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class KpiPlanMonthMain(models.Model):
@@ -285,6 +287,9 @@ class KpiPlanMonthMain(models.Model):
         year = filter_conditions.get('year', False)
         month = filter_conditions.get('month', False)
         state_list = filter_conditions.get('state_list', False)
+        from_date_str = filter_conditions.get('from_date', False)
+        to_date_str = filter_conditions.get('to_date', False)
+        create_uid = filter_conditions.get('create_uid', [])
         domain = []
         if keyword:
             domain.extend(
@@ -302,6 +307,16 @@ class KpiPlanMonthMain(models.Model):
             domain.extend([('kpi_objective_month_main_id.month', '=', month)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
+        if create_uid:
+            domain.extend([('create_uid', 'in', create_uid)])
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        if from_date_str:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
+            domain.extend([('create_date', '>=', from_date)])
+        if to_date_str:
+            to_date = datetime.strptime(to_date_str, '%Y-%m-%d') + relativedelta(days=1) - diff_tz
+            domain.extend([('create_date', '<', to_date)])
         offset = limit * (page - 1)
         plan_list = self.search(domain, offset=offset, limit=limit,
                                 order=sort)
