@@ -47,6 +47,8 @@ export default function PlanList() {
         unit: "",
         status: "",
         planning: new Date(), // mặc định: ngày hiện tại
+        createDate: [], // ngày tạo (range)
+        createUser: [], // người tạo (multi select)
     });
 
     // Phân trang
@@ -112,6 +114,16 @@ export default function PlanList() {
                     year: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : year,
                     month: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : month,
                     state_list: searchParams.status?.code ? [String(searchParams.status.code)] : null,
+                    // Thêm filter nâng cao
+                    create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
+                        ? searchParams.createUser.map(user => user.id)
+                        : null,
+                    from_date: searchParams.createDate && searchParams.createDate.length > 0 && searchParams.createDate[0]
+                        ? searchParams.createDate[0].format('YYYY-MM-DD')
+                        : null,
+                    to_date: searchParams.createDate && searchParams.createDate.length > 1 && searchParams.createDate[1]
+                        ? searchParams.createDate[1].format('YYYY-MM-DD')
+                        : null,
                 },
                 page,
                 limit,
@@ -150,7 +162,7 @@ export default function PlanList() {
     }, [history, unitType]);
 
     // ===================== CLONE KPI =====================
-    const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state }) => {
+    const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state, unit }) => {
         if(unitType === UNIT_TYPE.TEAM_LEAD){
             history.push(
                 `${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
@@ -166,7 +178,7 @@ export default function PlanList() {
         history.push(
             `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${type}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=copy&state=${state}`
         );
-    }, [unitType]);
+    }, [history, unitType]);
 
     // ===================== XEM VERSION KPI =====================
     const handleVersion = useCallback((event) => {
