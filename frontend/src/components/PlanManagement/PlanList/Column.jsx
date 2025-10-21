@@ -107,6 +107,21 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 2,
+        title: 'Tên kế hoạch',
+        key: 'name',
+        minWidth: 225,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.name ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 3,
         title: 'Mã version',
         key: 'version',
         minWidth: 180,
@@ -117,7 +132,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 3,
+        id: 4,
         title: 'Mã tờ trình',
         key: 'submission_code',
         minWidth: 180,
@@ -128,7 +143,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 4,
+        id: 5,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 180,
@@ -140,7 +155,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 5,
+        id: 6,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 290,
@@ -163,7 +178,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 6,
+        id: 7,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 150,

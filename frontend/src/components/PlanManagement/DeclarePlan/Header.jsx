@@ -43,7 +43,7 @@ export default function Header(props) {
 
     const getHeaderTitle = () => {
         return isReadOnly
-            ? `Kế hoạch công việc tháng ${detailData?.month || ''}, ${detailData?.year || ''}`
+            ? `${detailData?.name ?? ''}`
             : 'Khai báo kế hoạch công việc';
     };
 

@@ -35,6 +35,7 @@ export default function CreateTeamLeadKPI() {
     const unit = query.get("unit");
     const hook = query.get("hook");
 
+    const isDetail = hook === "version";
     let title = '';
     switch (hook) {
         case 'add':
@@ -132,6 +133,7 @@ export default function CreateTeamLeadKPI() {
                     hook={hook} 
                     unit={unit} 
                     detailData={detailData}
+                    isDetail={isDetail}
                 />
 
                 <Typography
