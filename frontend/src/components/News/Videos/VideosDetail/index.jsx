@@ -19,6 +19,7 @@ const VideoDetail = ({ videoInfo, onClose }) => {
     const detailData = useSelector((store) => store.newsDetail.detailData);
     const [localDetail, setLocalDetail] = useState(null);
     const loading = useSelector((store) => store.newsDetail.status.isLoading);
+    const [youtubeError, setYoutubeError] = useState(false);
 
     const dispatch = useDispatch();
 
@@ -31,6 +32,11 @@ const VideoDetail = ({ videoInfo, onClose }) => {
             setLocalDetail(detailData);
         }
     }, [detailData]);
+
+    // Reset YouTube error khi video link thay đổi
+    useEffect(() => {
+        setYoutubeError(false);
+    }, [video_link]);
 
     const fetchData = () => {
         const payload = {
@@ -56,15 +62,23 @@ const VideoDetail = ({ videoInfo, onClose }) => {
             const videoId = match[1];
             return (
                 <iframe
-                    src={`https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&showinfo=0&controls=1&enablejsapi=1`}
+                    src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&showinfo=0&controls=1&enablejsapi=1&origin=${window.location.origin}`}
                     width="100%"
                     height="400"
                     frameBorder="0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
                     allowFullScreen
                     className="you-video-detail"
                     title="YouTube Video"
                     loading="lazy"
+                    onLoad={() => {
+                        // Reset error state khi iframe load thành công
+                        setYoutubeError(false);
+                    }}
+                    onError={() => {
+                        console.error('YouTube iframe error - setting fallback');
+                        setYoutubeError(true);
+                    }}
                 ></iframe>
             );
         }
