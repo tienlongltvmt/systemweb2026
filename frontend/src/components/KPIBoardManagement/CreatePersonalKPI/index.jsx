@@ -257,7 +257,7 @@ export default function CreatePersonalKPI() {
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
-                <Header month={month} year={year} version={dataParent?.version} dataParent={dataParent} title={title} />
+                <Header month={month} year={year} version={dataParent?.version} dataParent={dataParent} title={title} isDetail={isDetail} />
 
                 <Typography
                     style={{

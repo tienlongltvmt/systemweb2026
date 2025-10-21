@@ -21,7 +21,7 @@ export default function Header(props) {
         resolver: yupResolver(),
     });
 
-    const { title, year, month, version, oldVersion, state, hook, unit, detailData } = props;
+    const { title, year, month, version, oldVersion, state, hook, unit, detailData, isDetail } = props;
 
     useEffect(() => {
         setValue('dateTime',convertMonthYearToDate(Number(month), Number(year)));
@@ -42,7 +42,7 @@ export default function Header(props) {
                     marginBottom: '22px',
                 }}
             >
-                {title}
+                {`${isDetail && detailData?.name ? `${detailData.name}` : `${title}`}`}
             </Typography>
 
             <Box style={{ display: 'flex', gap: 16, marginBottom: '16px' }}>

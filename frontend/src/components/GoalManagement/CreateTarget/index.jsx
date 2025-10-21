@@ -190,13 +190,14 @@ export default function CreateTarget() {
     };
 
     const renderTitle = () => {
-        if (componentTypeNew === COMPONENT_TYPE.TARGET_SUBMENU)
-            return `Mục tiêu năm ${dataTargetSubmenu?.year || ''}`;
-        if(COMPONENT_TYPE.DETAIL === componentTypeNew){
-            return `Mục tiêu năm ${detailData?.year || ''}`;
+        const isTarget = [COMPONENT_TYPE.TARGET_SUBMENU, COMPONENT_TYPE.DETAIL].includes(componentTypeNew);
+
+        if (isTarget) {
+            const { name } = detailData || {};
+            return `${name ? `${name}` : ''}`;
         }
-        else
-            return 'Khai báo mục tiêu';
+
+        return 'Khai báo mục tiêu';
     };
 
     const findBoxId = () => {
