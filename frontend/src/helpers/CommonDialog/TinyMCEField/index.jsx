@@ -79,43 +79,6 @@ const RichTextEditor = React.memo((props) => {
     }
   }, [defaultValue]);
 
-  // Thêm event listener cho Enter key
-  useEffect(() => {
-    const ed = editorRef.current?.editor;
-    if (ed) {
-      const handleKeyPress = (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          e.stopPropagation();
-          
-          // Force insert BR tag
-          try {
-            const selection = ed.core.getSelection();
-            if (selection.rangeCount > 0) {
-              const range = selection.getRangeAt(0);
-              const br = document.createElement('br');
-              range.deleteContents();
-              range.insertNode(br);
-              range.setStartAfter(br);
-              range.setEndAfter(br);
-              selection.removeAllRanges();
-              selection.addRange(range);
-            }
-          } catch (error) {
-            console.warn('Manual BR insertion failed:', error);
-          }
-        }
-      };
-
-      const editorElement = ed.core.context.element.wysiwygFrame;
-      if (editorElement) {
-        editorElement.addEventListener('keydown', handleKeyPress);
-        return () => {
-          editorElement.removeEventListener('keydown', handleKeyPress);
-        };
-      }
-    }
-  }, []);
 
   // Giữ focus khi component re-render
   useEffect(() => {
@@ -167,11 +130,33 @@ const RichTextEditor = React.memo((props) => {
   }, [name, handleOnChange, inputProps]);
 
   const onKeyDown = useCallback((event, core) => {
-    // Cho phép Enter hoạt động bình thường
-    if (event.key === 'Enter') {
-      console.log('Enter key pressed in SunEditor');
-      // Không preventDefault, để SunEditor xử lý
+    if (event.isComposing) {
       return true;
+    }
+
+    if (event.key === 'Enter') {
+      
+      try {
+        const editor = editorRef.current?.editor;
+        if (editor) {
+            if (editor.insertText) {
+              editor.insertText('\n');
+              return false;
+            } else if (editor.insertHTML) {
+              editor.insertHTML('<p>&nbsp;</p>', false, false, true);
+              return false;
+          } else {
+            console.warn('No insert method available');
+            return true;
+          }
+        } else {
+          console.warn('Editor not available');
+          return true;
+        }
+      } catch (error) {
+        console.warn('SunEditor insertHTML failed:', error);
+        return true;
+      }
     }
     return true;
   }, []);
@@ -214,11 +199,6 @@ const RichTextEditor = React.memo((props) => {
     defaultTag: "div",
     resizingBar: true,
     enableToolbar: !disabled,
-    enterKey: "BR",
-    shiftEnterKey: "BR",
-    callBackSave: (contents, core) => {
-      console.log('SunEditor save callback:', contents);
-    },
     ...initMCE,
   }), [maxLength, showImageUpdate, disabled, initMCE]);
 
