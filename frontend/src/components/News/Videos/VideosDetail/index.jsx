@@ -151,7 +151,7 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                     borderRadius: 2,
                     overflow: 'hidden',
                     width: 'calc(100vw - 64px)',
-                    maxWidth: '1800px',
+                    maxWidth: '1700px',
                 },
             }}
         >
