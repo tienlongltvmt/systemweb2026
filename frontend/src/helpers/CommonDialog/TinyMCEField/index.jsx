@@ -17,6 +17,7 @@ const cleanHtmlContent = (html) => {
     let cleanHtml = DOMPurify.sanitize(html, {
         ALLOWED_TAGS: [
             'p',
+            'em',
             'br',
             'b',
             'strong',
