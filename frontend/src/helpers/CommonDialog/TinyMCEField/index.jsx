@@ -13,6 +13,50 @@ const FONT_HREF =
 const INTER_FALLBACK = 'Inter, Arial, sans-serif';
 const DEFAULT_SIZE = '14px';
 
+const cleanHtmlContent = (html) => {
+    let cleanHtml = DOMPurify.sanitize(html, {
+        ALLOWED_TAGS: [
+            'p',
+            'br',
+            'b',
+            'strong',
+            'i',
+            'u',
+            'a',
+            'img',
+            'ul',
+            'ol',
+            'li',
+            'span',
+            'table',
+            'tbody',
+            'tr',
+            'td'
+        ],
+        ALLOWED_ATTR: {
+            a: ['href', 'target', 'rel'],
+            img: ['src', 'alt', 'width', 'height', 'style'],
+            '*': ['style']
+        },
+        KEEP_CONTENT: true,
+        RETURN_TRUSTED_TYPE: false,
+    });
+
+    cleanHtml = cleanHtml
+        .replace(/contenteditable="false"/gi, '')
+        .replace(/<figure[^>]*>/gi, '')
+        .replace(/<\/figure>/gi, '')
+        .replace(/<div[^>]*>/gi, '<p>')
+        .replace(/<\/div>/gi, '</p>');
+
+    cleanHtml = cleanHtml.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, (match, src) => {
+        if (!src || src.startsWith('blob:')) return '';
+        return `<img src="${src}" style="max-width:100%; height:auto;" />`;
+    });
+
+    return cleanHtml;
+};
+
 const RichTextEditor = React.memo((props) => {
   const {
     title,
@@ -202,54 +246,19 @@ const RichTextEditor = React.memo((props) => {
   }), [maxLength, showImageUpdate, disabled, initMCE]);
 
   const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
+    if (e.key === 'Enter') {
       e.preventDefault();
-      document.execCommand("insertHTML", false, "");
+      document.execCommand('insertHTML', false, '');
     }
   };
+
     const handlePaste = (event) => {
         event.preventDefault();
 
         const html = event.clipboardData.getData('text/html') || '';
         const text = event.clipboardData.getData('text/plain') || '';
+        const cleanHtml = cleanHtmlContent(html || text);
 
-        let cleanHtml = DOMPurify.sanitize(html || text, {
-            ALLOWED_TAGS: [
-                'p',
-                'br',
-                'b',
-                'strong',
-                'i',
-                'u',
-                'a',
-                'img',
-                'ul',
-                'ol',
-                'li',
-                'span'
-            ],
-            ALLOWED_ATTR: {
-                a: ['href', 'target', 'rel'],
-                img: ['src', 'alt', 'width', 'height', 'style'],
-                '*': ['style']
-            },
-            KEEP_CONTENT: true,
-            RETURN_TRUSTED_TYPE: false,
-        });
-
-        cleanHtml = cleanHtml
-            .replace(/contenteditable="false"/gi, '')
-            .replace(/<figure[^>]*>/gi, '')
-            .replace(/<\/figure>/gi, '')
-            .replace(/<div[^>]*>/gi, '<p>')
-            .replace(/<\/div>/gi, '</p>');
-        
-        cleanHtml = cleanHtml.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, (match, src) => {
-            if (!src || src.startsWith('blob:')) return '';
-            return `<img src="${src}" style="max-width:100%; height:auto;" />`;
-        });
-
-        // --- Insert vào editor ---
         const editor = editorRef.current?.editor;
         if (editor) {
             editor.insertHTML(cleanHtml);
