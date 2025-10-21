@@ -91,10 +91,10 @@ export default function CreateDepHeadKPI() {
             return;
         }
         const hasInvalidNumber = rows.some(
-            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+            (r) => !(Number(r.weight) > 0)
         );
         if (hasInvalidNumber) {
-            toastFail('Vui lòng nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            toastFail('Vui lòng nhập Trọng số > 0 cho tất cả dòng.');
             return;
         }
         const items = rows.map((row) => ({
@@ -175,10 +175,10 @@ export default function CreateDepHeadKPI() {
             return;
         }
         const hasInvalidNumber = rows.some(
-            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+            (r) => !(Number(r.weight) > 0)
         );
         if (hasInvalidNumber) {
-            toastFail('Nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            toastFail('Nhập Trọng số > 0 cho tất cả dòng.');
             return;
         }
         const items = rows.map((row) => ({
