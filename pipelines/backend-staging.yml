@@ -69,7 +69,7 @@ stages:
         deploy:
           steps:
           - task: Kubernetes@1
-            name: change_image_tag
+            name: change_image_tag_api
             displayName: 'Change image tag/version api'
             continueOnError: true
             inputs:
@@ -78,7 +78,7 @@ stages:
               arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
           - task: Kubernetes@1
-            name: change_image_tag
+            name: change_image_tag_job
             displayName: 'Change image tag/version job'
             continueOnError: true
             inputs:
