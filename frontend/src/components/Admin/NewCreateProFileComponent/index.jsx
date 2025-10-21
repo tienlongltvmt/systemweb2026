@@ -1392,10 +1392,6 @@ function NewCreateProFile(props) {
                                         setCategoryId={setCategoryId}
                                         setCheckTypeNotWF={setCheckTypeNotWF}
                                         setIsLoadingBindingClone={setIsLoadingBindingClone}
-                                        typeId={typeId}
-                                        categoryId={categoryId}
-                                        checkTypeNotWF={checkTypeNotWF}
-                                        serviceId={serviceId}
                                     />
                                     {/* <Additional
                                         control={control}

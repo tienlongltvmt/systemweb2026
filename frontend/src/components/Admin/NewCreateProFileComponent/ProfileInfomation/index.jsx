@@ -1,6 +1,6 @@
 import React, { memo, useEffect, useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Box,  Grid,  } from '@material-ui/core';
+import { Box, Checkbox, FormControlLabel, Grid, Typography } from '@material-ui/core';
 import SelectFieldDefault from '@helpers/SelectFieldDefault';
 import * as _ from 'lodash';
 import useStyles from './styles';
@@ -17,9 +17,10 @@ import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
 import * as userAction from '@actions/user';
 import moment from 'moment';
+import { useFieldArray } from 'react-hook-form';
 import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
 import { getAssignUserApi } from '@services/apis/user';
-import { actionResetDeadline } from '@services/actions/config';
+import { actionResetDeadline, getDeadline } from '@services/actions/config';
 import { searchApi } from '@services/apis/search';
 import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
 import { resetWork } from '@services/actions/work';
@@ -27,12 +28,12 @@ import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Additional from '../Additional';
+import { useGetSUser } from '@hook/useGetSUser';
 import TypographyCustom from '../TypographyCustom';
 import Divider from '@newCommon/Divider';
 import { colors } from '@constants/colors';
+import { TextFieldDefault } from '@helpers/index';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
-import AttributeValueSelect from '@commons/share/AttributeValueSelect';
-import { useFieldArray } from 'react-hook-form';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -74,19 +75,11 @@ const ProfileInfomation = (props) => {
         setTypeId,
         setCategoryId,
         setCheckTypeNotWF,
-        setIsLoadingBindingClone,
-        typeId,
-        categoryId,
-        checkTypeNotWF,
-        serviceId,
+        setIsLoadingBindingClone
     } = props;
     const [listAttribute, setListAttribute] = useState([]);
 
     //
-    const { fields } = useFieldArray({
-            control,
-            name: 'attributes',
-        });
 
     const [checkDuplicateType, setCheckDuplicateType] = useState(null);
     // params search user
@@ -130,9 +123,7 @@ const ProfileInfomation = (props) => {
             : listConvertCategory;
     //  nhóm thuộc tính
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
-    const isGetListAttribute = useSelector(
-            (state) => state?.configTopic?.status?.isGetListAttribute
-        );
+
     const listNewAttribute =
         Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
             ? attributesList.attribute
@@ -638,10 +629,6 @@ const ProfileInfomation = (props) => {
         }
     }, [dataCreateProfile]);
 
-    useEffect(() => {
-            checkHaveWL();
-        }, [typeId, serviceId, categoryId, fields]);
-
     const handleChangeProject = (event) => {
         setValue('project_id', event);
     };
@@ -696,72 +683,6 @@ const ProfileInfomation = (props) => {
     };
 
     const handleChangeDocument = () => { };
-
-    const checkHaveWL = () => {
-        if (
-            typeId &&
-            serviceId &&
-            categoryId &&
-            dataCreateProfile?.list_attribute_value_id.filter((item) => item)?.length ===
-            fields?.length &&
-            isGetListAttribute
-        ) {
-            const payload = {
-                data: {
-                    login: login,
-                    params: {
-                        type_id: dataCreateProfile?.type_id,
-                        category_id: dataCreateProfile?.category_id,
-                        attribute_ids: fields.map((val) => val?.value),
-                        attribute_value_ids: dataCreateProfile?.list_attribute_value_id,
-                        department_id: null,
-                    },
-                },
-                key: 'request.request',
-                method: 'has_workflow',
-            };
-            commonApi(payload).then((res) => {
-                const { data = {} } = res;
-                const { result = {} } = data;
-                const { DATA } = result;
-                if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                    setIsTrueWL && setIsTrueWL(DATA);
-                    setValue('isNotWorkflow', !DATA);
-                    if (DATA) {
-                        setValue('user_id', null);
-                        setValue('department_id', null);
-                        setValue('deadline_date', '');
-                    }
-                }
-            });
-        } else {
-            setIsTrueWL && setIsTrueWL(true);
-            !checkTypeNotWF && setValue('isNotWorkflow', false);
-
-            setValue('isNotWorkflow', false);
-            setValue('user_id', null);
-            // load data department_id
-            // setValue('department_id', null);
-            // setValue('deadline_date', '');
-        }
-    };
-
-    const handleChangeAttribute = async (index, event, item) => {
-        handleChangeFilterProfile('attributes', {
-            position: index,
-            value_id: event,
-            attribute: item,
-        });
-        const currentData = { ...dataCreateProfile };
-        currentData.list_attribute_value_id[index] = event && event?.id ? +event?.id : null;
-
-        getDeadLineRequest({
-            department_id: getValues()?.department_id?.id,
-            default_urgency: dataCreateProfile.default_urgency || '1',
-            attribute_value_ids: currentData.list_attribute_value_id,
-        });
-        checkHaveWL();
-    };
 
     return (
         <Box className={classes.root}>
@@ -898,42 +819,6 @@ const ProfileInfomation = (props) => {
                 )}
             </Grid>
 
-            {(getValues()?.type_id || getValues()?.request_type?.id) &&
-                        categoryId &&
-                        fields?.length > 0 && (
-                            <Grid item container className={classes.listInfomationAttributes}>
-                                {fields.map((item, index) => (
-                                    <Grid
-                                        md={4}
-                                        xs={12}
-                                        // style={{ marginTop: index === 0 ? '0px' : '25px' }}
-                                        key={index}
-                                    >
-                                        <Box className={classes.boxSelect}>
-                                            <AttributeValueSelect
-                                                require={!item?.isFund}
-                                                label={item?.label}
-                                                placeholder={`Chọn ${item?.label}`}
-                                                handleChange={(event) =>
-                                                    handleChangeAttribute(index, event, item)
-                                                }
-                                                control={control}
-                                                dataOption={item?.value_ids ?? []}
-                                                name={`attributes.${index}.attribute`}
-                                                isDisable={isReadOnly}
-                                                error={_.get(
-                                                    errors,
-                                                    `attributes.${index}.attribute`,
-                                                    ''
-                                                )}
-                                                value={getValues(`attributes.${index}.attribute`)}
-                                            />
-                                        </Box>
-                                    </Grid>
-                                ))}
-                            </Grid>
-                        )}
-
             {/* new field for cms has not workflow */}
             <Grid item container className={classes.listInfomationAttributes}>
                 {typePage === 'schedule' ? (
@@ -1065,7 +950,7 @@ const ProfileInfomation = (props) => {
                             </Box>
                         </Grid>
                         <Grid md={4} item xs={12}>
-                            <Box style={{marginTop: 16}} className={classes.boxSelect}>
+                            <Box className={classes.boxSelect}>
                                 <NumericInputField
                                     title='Số lượng'
                                     control={control}
@@ -1073,7 +958,7 @@ const ProfileInfomation = (props) => {
                                     type='number'
                                     placeholder='Nhập số lượng'
                                     // handleOnChange={budGetAdvance}
-                                    name={'number_of_artifacts'}
+                                    name={`number_of_artifacts`}
                                     isInteger
                                     decimalPlaces={0}
                                     styleInput={{
