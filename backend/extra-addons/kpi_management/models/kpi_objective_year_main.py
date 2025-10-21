@@ -34,6 +34,13 @@ class KpiObjectiveYearMain(models.Model):
     objective_month_ids = fields.One2many('kpi.objective.year.month.main',
                                           'kpi_objective_year_main_id',
                                           string="Mục tiêu tháng")
+    name = fields.Char(string="Tên", compute='_compute_name', store=True)
+
+    @api.depends('department_id', 'year')
+    def _compute_name(self):
+        for rec in self:
+            department_short_name = rec.department_id.name_short or ''
+            rec.name = f"Mục tiêu {department_short_name} {rec.year}"
 
     @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
     def _compute_state(self):
@@ -222,13 +229,13 @@ class KpiObjectiveYearMain(models.Model):
             'version': self._generate_objective_code(department_id, year),
         }
         self._validate_objective_record(objective_vals)
-        self.validate_duplicate_data(year, department_id)
         objective = self.create(objective_vals)
         return {
             'record': {
                 'id': objective.id or 0,
                 'year': objective.year or '',
                 'version': objective.version or '',
+                'name': objective.name or '',
             }
         }
 
@@ -452,7 +459,6 @@ class KpiObjectiveYearMain(models.Model):
         if year is not None and department_id is not None:
             record_year = year
             record_department_id = department_id
-        self.validate_duplicate_data(record_year, record_department_id)
         # tạo mục tiêu
         objective_year_main_vals = {
             'department_id': record_department_id,
@@ -690,9 +696,11 @@ class KpiObjectiveYearMain(models.Model):
         return {
             'id': self.id or 0,
             'version': self.version or '',
+            'name': self.name or '',
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
             },
             'year': self.year or '',
             'state': self.state or '',
