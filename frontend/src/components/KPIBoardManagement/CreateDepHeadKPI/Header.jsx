@@ -26,7 +26,7 @@ export default forwardRef(function Header(props, ref) {
         mode: 'onChange',
     });
 
-    const { title, detailData } = props;
+    const { title, detailData, isDetail } = props;
 
     // Nhận detailData từ props và populate form khi ở chế độ edit/detail/copy
     useEffect(() => {
@@ -85,7 +85,7 @@ export default forwardRef(function Header(props, ref) {
                     marginBottom: '22px',
                 }}
             >
-                {title}
+                {`${isDetail && detailData?.name ? `${detailData.name}` : `${title}`}`}
             </Typography>
 
             <Box style={{ display: 'flex', gap: 16, 'marginBottom': '16px'  }}>
