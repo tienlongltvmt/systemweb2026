@@ -612,7 +612,7 @@ const HeaderSearchComponent = (props) => {
       {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
         <div className={classes.headerSelectContent}
-         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', width: 'calc(100% - 182px)' }}>
+         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', flex: '1'}}>
           <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
             <Box className={classes.BoxSearchInput}>
               <TextField
@@ -621,7 +621,7 @@ const HeaderSearchComponent = (props) => {
                 placeholder={'Tên bài viết/ Tác giả '}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
                 value={filterWork['key_word'] || ''}
-                customWidth={responseSelectMax1800 ? 'auto' : 311.75}
+                customWidth={responseSelectMax1800 ? 'auto' : '100%'}
                 height={40}
               />
             </Box>
