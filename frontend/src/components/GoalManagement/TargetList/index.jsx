@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import FilterTargetList from './FilterTargetList';
@@ -30,6 +30,8 @@ import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import { commonApi } from '@services/apis/common';
+import { convertDataList } from '@constants/shared';
 
 export default function TargetList() {
     const history = useHistory();
@@ -91,6 +93,7 @@ export default function TargetList() {
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
+    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
@@ -151,8 +154,46 @@ export default function TargetList() {
     const cols = React.useMemo(() => columns(clickDeleteButton, targetList), [targetList]);
 
     useEffect(() => {
-        fetchDataList();
-    }, [page, limit]);
+        if(canSearchWithUnit){
+            fetchDataList();
+        }
+    }, [page, limit, canSearchWithUnit]);
+
+    useEffect(()=>{
+        if(userInfo?.department_name){
+            const payload = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: userInfo?.department_name,
+                        },
+                    },
+                    limit: 20,
+                    page: 1,
+                },
+                key: 'hr.department',
+                method: 'get_contact_department_list',
+            };
+            commonApi(payload)
+                .then((res) => {
+                    const { data = {} } = res;
+                    const { result = {} } = data;
+                    const { DATA } = result;
+                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
+                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
+                            const newData = convertDataList(DATA?.records);
+                            setSearchParams({
+                                ...searchParams,
+                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+                            });
+                            setCanSearchWithUnit(true);
+                        }
+                    }
+                });
+            return;
+        }
+    },[userInfo?.department_name]);
 
     const renderMonthCell = (items = []) => {
         if (!Array.isArray(items) || items.length === 0) return <></>;

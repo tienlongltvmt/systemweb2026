@@ -24,6 +24,8 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { getYearMonthFromPlanning } from '../helper';
+import { commonApi } from '@services/apis/common';
+import { convertDataList } from '@constants/shared';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -43,6 +45,7 @@ export default function PlanList() {
     // -------- Paging --------
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
+    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
 
     // -------- Store selects --------
 
@@ -150,8 +153,10 @@ export default function PlanList() {
     const handImportExcel = () => {};
 
     useEffect(() => {
-        fetchDataList();
-    }, [page, limit]);
+        if(canSearchWithUnit){
+            fetchDataList();
+        }
+    }, [page, limit, canSearchWithUnit]);
 
     useEffect(() => {
         dispatch(
@@ -164,6 +169,42 @@ export default function PlanList() {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, [dispatch]);
+
+    useEffect(()=>{
+        if(userInfo?.department_name){
+            const payload = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: userInfo?.department_name,
+                        },
+                    },
+                    limit: 20,
+                    page: 1,
+                },
+                key: 'hr.department',
+                method: 'get_contact_department_list',
+            };
+            commonApi(payload)
+                .then((res) => {
+                    const { data = {} } = res;
+                    const { result = {} } = data;
+                    const { DATA } = result;
+                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
+                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
+                            const newData = convertDataList(DATA?.records);
+                            setSearchParams({
+                                ...searchParams,
+                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+                            });
+                            setCanSearchWithUnit(true);
+                        }
+                    }
+                });
+            return;
+        }
+    },[userInfo?.department_name]);
 
     return (
         <MainLayout showFooter>
