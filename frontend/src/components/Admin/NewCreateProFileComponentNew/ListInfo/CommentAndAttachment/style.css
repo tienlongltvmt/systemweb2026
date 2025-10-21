@@ -21,3 +21,7 @@
     border: 1px dashed #007aff;
     border-radius: unset;
   }
+
+  figure img {
+    max-width: 100%;
+  }

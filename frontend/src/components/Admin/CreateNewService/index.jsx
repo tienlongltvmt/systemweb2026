@@ -846,6 +846,19 @@ const NewServiceComponent = (props) => {
                                         </Grid>
                                     </Box>
 
+                                    {/* Dynamic Attributes Fields - Right after row 1 */}
+                                    {!_.isEmpty(watch('attributes')) && (
+                                        <Box>
+                                            <Grid container spacing={2}>
+                                                <Fields
+                                                    fieldsName='attributes'
+                                                    handleChangeAttribute={handleChangeAttribute}
+                                                    {...{ control, register, getValues, setValue, errors, reset }}
+                                                />
+                                            </Grid>
+                                        </Box>
+                                    )}
+
                                     {/* Assigns */}
                                     <Box>
                                         <Grid container spacing={2}>
@@ -1003,16 +1016,6 @@ const NewServiceComponent = (props) => {
                                         </Grid>
                                     </Box>
 
-                                    {/* Field array attributes */}
-                                    {/* {!_.isEmpty(watch('attributes')) && (
-                    <Grid className={classes.listInfomationAttributes}>
-                      <Fields
-                        fieldsName="attributes"
-                        handleChangeAttribute={handleChangeAttribute}
-                        {...{ control, register, getValues, setValue, errors, reset }}
-                      />
-                    </Grid>
-                  )} */}
 
                                     {/* Submit section (tiêu đề/tinyMCE...) */}
                                     {/* <Submit
@@ -1172,26 +1175,7 @@ const NewServiceComponent = (props) => {
                                     )}
                                 </Grid>
 
-                                {/* Attributes (nếu muốn hiện thêm ở cột phải – có thể bỏ nếu trùng) */}
-                                {!_.isEmpty(watch('attributes')) && (
-                                    <Grid className={classes.listInfomationAttributes}>
-                                        <Divider
-                                            style={{ marginTop: '40px', marginBottom: '40px' }}
-                                        />
-                                        <Fields
-                                            fieldsName='attributes'
-                                            handleChangeAttribute={handleChangeAttribute}
-                                            {...{
-                                                control,
-                                                register,
-                                                getValues,
-                                                setValue,
-                                                errors,
-                                                reset,
-                                            }}
-                                        />
-                                    </Grid>
-                                )}
+                                {/* Attributes moved to LEFT COLUMN - Thông tin chung section */}
                             </Grid>
                         </Grid>
                     </Grid>
