@@ -88,6 +88,8 @@ export default function TargetList() {
         unit: '',
         planningYear: '',
         status: '',
+        createDate: [], // ngày tạo (range)
+        createUser: [], // người tạo (multi select)
     });
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
@@ -117,6 +119,22 @@ export default function TargetList() {
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
                         : null,
+                    // Thêm filter nâng cao
+                    create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
+                        ? searchParams.createUser.map(user => user.id)
+                        : null,
+                    from_date: 
+                        searchParams.createDate && 
+                        searchParams.createDate.length > 0 && 
+                        searchParams.createDate[0]
+                            ? searchParams.createDate[0].format('YYYY-MM-DD')
+                            : null,
+                    to_date: 
+                        searchParams.createDate && 
+                        searchParams.createDate.length > 1 && 
+                        searchParams.createDate[1]
+                            ? searchParams.createDate[1].format('YYYY-MM-DD')
+                            : null,
                 },
                 page,
                 limit,
