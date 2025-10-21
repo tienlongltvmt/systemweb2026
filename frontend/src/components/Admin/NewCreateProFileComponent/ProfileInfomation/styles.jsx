@@ -22,6 +22,7 @@ export default makeStyles((theme) => ({
         marginTop: 16,
         '& .MuiGrid-root': {
             paddingRight: 16,
+            marginBottom: 8,
         },
     },
     listAttributes: {
@@ -37,8 +38,8 @@ export default makeStyles((theme) => ({
         flexWrap: 'wrap',
         '& .MuiGrid-root': {
             paddingRight: 16,
+            marginBottom: 8,
         },
-        marginTop: 16,
     },
     boxSelectDateLine: {
         '& .MuiTypography-root': {
