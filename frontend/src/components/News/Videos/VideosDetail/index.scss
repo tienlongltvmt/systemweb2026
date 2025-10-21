@@ -60,7 +60,7 @@
     aspect-ratio: 16 / 9;
     width: 100%;
     height: auto;
-    top: 70px;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
     z-index: 5;
@@ -70,6 +70,7 @@
 .video-content-container {
     width: 43%;
     padding: 40px;
+    padding-bottom: 0px;
     box-sizing: border-box;
 
     @media (max-width: 1023px) {
