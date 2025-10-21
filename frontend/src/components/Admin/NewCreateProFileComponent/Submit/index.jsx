@@ -170,9 +170,6 @@ const Submit = (props) => {
         }
     }, [dataCreateProfile]);
 
-    useEffect(() => {
-        checkHaveWL();
-    }, [typeId, serviceId, categoryId, fields]);
 
     useEffect(() => {
         const { isGetDefaultAssign } = statusPerson;
@@ -310,22 +307,22 @@ const Submit = (props) => {
         }
     };
 
-    const handleChangeAttribute = async (index, event, item) => {
-        handleChangeFilterProfile('attributes', {
-            position: index,
-            value_id: event,
-            attribute: item,
-        });
-        const currentData = { ...dataCreateProfile };
-        currentData.list_attribute_value_id[index] = event && event?.id ? +event?.id : null;
+    // const handleChangeAttribute = async (index, event, item) => {
+    //     handleChangeFilterProfile('attributes', {
+    //         position: index,
+    //         value_id: event,
+    //         attribute: item,
+    //     });
+    //     const currentData = { ...dataCreateProfile };
+    //     currentData.list_attribute_value_id[index] = event && event?.id ? +event?.id : null;
 
-        getDeadLineRequest({
-            department_id: getValues()?.department_id?.id,
-            default_urgency: dataCreateProfile.default_urgency || '1',
-            attribute_value_ids: currentData.list_attribute_value_id,
-        });
-        checkHaveWL();
-    };
+    //     getDeadLineRequest({
+    //         department_id: getValues()?.department_id?.id,
+    //         default_urgency: dataCreateProfile.default_urgency || '1',
+    //         attribute_value_ids: currentData.list_attribute_value_id,
+    //     });
+    //     checkHaveWL();
+    // };
 
     const handleOnBlur = (e, val) => {
         if (val) {
@@ -539,7 +536,7 @@ const Submit = (props) => {
                         )}
                     </Grid>
 
-                    {(getValues()?.type_id || getValues()?.request_type?.id) &&
+                    {/* {(getValues()?.type_id || getValues()?.request_type?.id) &&
                         categoryId &&
                         fields?.length > 0 && (
                             <>
@@ -574,7 +571,7 @@ const Submit = (props) => {
                                     </Grid>
                                 ))}
                             </>
-                        )}
+                        )} */}
 
                     {id && isFund && dataCreateProfile && dataCreateProfile?.related_fund_id ? (
                         <>
