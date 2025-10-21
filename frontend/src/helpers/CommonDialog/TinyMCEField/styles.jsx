@@ -61,6 +61,21 @@ export default makeStyles(() => ({
         fontFamily: "Inter, sans-serif",
         fontSize: 14,
         color: "#151515",
+        whiteSpace: "pre-wrap !important",
+        wordWrap: "break-word",
+        "& *": {
+          whiteSpace: "pre-wrap !important",
+        },
+        "& p, & div": {
+          whiteSpace: "pre-wrap !important",
+          margin: "0 !important",
+          padding: "0 !important",
+        },
+        "& br": {
+          display: "block !important",
+          margin: "0 !important",
+          padding: "0 !important",
+        },
       },
       "&[contenteditable='true']": {
         fontFamily: "Inter, sans-serif",

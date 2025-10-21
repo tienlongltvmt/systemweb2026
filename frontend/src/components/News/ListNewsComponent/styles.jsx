@@ -190,7 +190,8 @@ export default makeStyles((theme) => ({
       display: 'flex',
       alignItems: 'flex-end',
       gap: 16,
-      position: 'relative'
+      position: 'relative',
+      width: '165px'
     },
     boxFilterSearchNumber: {
       position: 'absolute',
