@@ -56,14 +56,15 @@ const VideoDetail = ({ videoInfo, onClose }) => {
             const videoId = match[1];
             return (
                 <iframe
-                    src={`https://www.youtube.com/embed/${videoId}?autoplay=1`}
+                    src={`https://www.youtube.com/embed/${videoId}?autoplay=0&rel=0&modestbranding=1&showinfo=0&controls=1&enablejsapi=1`}
                     width="100%"
                     height="400"
                     frameBorder="0"
-                    allow="autoplay; encrypted-media"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                     allowFullScreen
                     className="you-video-detail"
                     title="YouTube Video"
+                    loading="lazy"
                 ></iframe>
             );
         }
