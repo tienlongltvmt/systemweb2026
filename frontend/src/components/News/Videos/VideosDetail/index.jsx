@@ -68,8 +68,8 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                 <iframe
                     src={`https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1&showinfo=0&controls=1`}
                     width="100%"
-                    height="520"
-                    style={{ height: '60vh', maxHeight: 720 }}
+                    height="680"
+                    style={{ height: '75vh', maxHeight: 900 }}
                     frameBorder="0"
                     allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
@@ -84,7 +84,7 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
 
         if (url.match(/\.(mp4|webm|ogg)$/i)) {
             return (
-                <video width="100%" height="520" style={{ height: '60vh', maxHeight: 720 }} controls autoPlay>
+                <video width="100%" height="680" style={{ height: '75vh', maxHeight: 900 }} controls autoPlay>
                     <source src={url} type={`video/${url.split('.').pop()}`} />
                 </video>
             );
@@ -144,10 +144,15 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
             open={open}
             onClose={onClose}
             fullScreen={fullScreen}
-            maxWidth="lg"
+            maxWidth={false}
             fullWidth
             PaperProps={{
-                sx: { borderRadius: 2, overflow: 'hidden' },
+                sx: {
+                    borderRadius: 2,
+                    overflow: 'hidden',
+                    width: 'calc(100vw - 64px)',
+                    maxWidth: '1800px',
+                },
             }}
         >
             <DialogContent>

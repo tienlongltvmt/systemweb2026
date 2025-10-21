@@ -32,6 +32,8 @@ import { columns } from "./Column";
 import "./index.scss";
 import { UNIT_TYPE } from "../constant";
 import { createKpiListDashboard } from "@services/actions/teamLeaderKpiAction";
+import { commonApi } from "@services/apis/common";
+import { convertDataList } from "@constants/shared";
 
 export default function PlanList() {
     const history = useHistory();
@@ -64,6 +66,7 @@ export default function PlanList() {
 
     // Table chọn dòng
     const [selected, setSelected] = useState([]);
+    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
@@ -246,23 +249,24 @@ export default function PlanList() {
                 );
                 break;
 
-            case UNIT_TYPE.TEAM_LEAD:
-                const params = {
-                    login: userInfo.login,
-                    params:{
-                        data: {
-                            year,
-                            month,
-                            department_id: userInfo?.department_id,
-                        }
-                    },
-                };
-                const callback = (data)=>{
-                    history.push(`${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&id=${data?.id}&type=${unitType}&version=${data?.version}&hook=add&state=draft&unit=${data?.department_id?.name}`);
-                };
-                dispatch(createKpiListDashboard({params, callback}));
-                
-                break;
+            case UNIT_TYPE.TEAM_LEAD: {
+                    const params = {
+                        login: userInfo.login,
+                        params:{
+                            data: {
+                                year,
+                                month,
+                                department_id: userInfo?.department_id,
+                            }
+                        },
+                    };
+                    const callback = (data)=>{
+                        history.push(`${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&id=${data?.id}&type=${unitType}&version=${data?.version}&hook=add&state=draft&unit=${data?.department_id?.name}`);
+                    };
+                    dispatch(createKpiListDashboard({params, callback}));
+                    
+                    break;
+                }
             default:
                 break;
         }
@@ -289,8 +293,46 @@ export default function PlanList() {
 
     // Load lại khi đổi page/limit
     useEffect(() => {
-        handleSearch();
-    }, [page, limit, unitType]); 
+        if(canSearchWithUnit){
+            handleSearch();
+        }
+    }, [page, limit, unitType, canSearchWithUnit]);
+
+    useEffect(()=>{
+        if(userInfo?.department_name){
+            const payload = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: userInfo?.department_name,
+                        },
+                    },
+                    limit: 20,
+                    page: 1,
+                },
+                key: 'hr.department',
+                method: 'get_contact_department_list',
+            };
+            commonApi(payload)
+                .then((res) => {
+                    const { data = {} } = res;
+                    const { result = {} } = data;
+                    const { DATA } = result;
+                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
+                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
+                            const newData = convertDataList(DATA?.records);
+                            setSearchParams({
+                                ...searchParams,
+                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+                            });
+                            setCanSearchWithUnit(true);
+                        }
+                    }
+                });
+            return;
+        }
+    },[userInfo?.department_name]);
 
     // Breadcrumb
     useEffect(() => {
