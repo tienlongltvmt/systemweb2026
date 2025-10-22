@@ -11,6 +11,7 @@ const initialState = {
         isLoadingSecondFloor: false,
         isLoadingWork: false,
         isLoadingAfterAddWork: false,
+        isLoadingAddPlan: false,
     },
     totalData: 0,
     planList: [],
@@ -32,6 +33,7 @@ const statusDefault = {
     isLoadingTree: false,
     isLoadingSecondFloor: false,
     isLoadingWork: false,
+    isLoadingAddPlan: false,
     isLoadingAfterAddWork: false,
 };
 const reducer = (state = initialState, action) => {
@@ -188,7 +190,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingDetail: true,
+                    isLoadingAddPlan: true,
                 },
             };
         }
