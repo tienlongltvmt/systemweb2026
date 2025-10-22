@@ -202,7 +202,7 @@ const CreateWorkFlowComponent = (props) => {
         ? listService.map((item) => ({
               id: item.id,
               value: item.id,
-              label: `${item.name}`,
+              label: `[${item.code}] - ${item.name}`,
           }))
         : [];
 
@@ -228,7 +228,7 @@ const CreateWorkFlowComponent = (props) => {
             ? dataSearch.map((item) => ({
                   id: item.id,
                   value: item.id,
-                  label: `${item.name}`,
+                  label: `[${item.code}] - ${item.name}`,
               }))
             : listConvertConfig;
     const listConvertDataSearchCategoryRequest =
@@ -907,7 +907,7 @@ const CreateWorkFlowComponent = (props) => {
                                             <SelectFieldDefault
                                                 require
                                                 isNoLabel={false}
-                                                placeholder='Chọn nhóm chức năng 1'
+                                                placeholder='Chọn nhóm CNNV'
                                                 handleChange={handleChangeService}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 control={control}
