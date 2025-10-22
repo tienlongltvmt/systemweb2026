@@ -17,6 +17,7 @@ class KPIAssignMonthItem(models.Model):
     note = fields.Char(string="Thông tin tham chiếu/Ghi chú")
     employee_id = fields.Many2one('hr.employee', 'Nhân viên')
     department_id = fields.Many2one('hr.department', 'Phòng ban/Đơn vị')
+    kpi_plan_id = fields.Many2one('kpi.plan.month.main', 'Kế hoạch tháng')
 
     # @api.constrains('assign_ratio')
     # def _check_assign_ratio(self):

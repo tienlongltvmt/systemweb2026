@@ -9,6 +9,7 @@ import { useHistory } from 'react-router-dom';
 import { createRequestAction } from '@services/actions/planList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
+import _ from 'lodash';
 
 const FooterCpn = ({ componentType, isReadOnly, handleEdit, id }) => {
     const {
@@ -36,7 +37,7 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit, id }) => {
         setShowFormName(!showFormName);
     };
 
-    const onClickCreateRequest = () => {
+    const onClickCreateRequest = _.throttle(() => {
         const params = {
             login: userInfo.login,
             id: Number(id) || detailData?.id,
@@ -46,7 +47,7 @@ const FooterCpn = ({ componentType, isReadOnly, handleEdit, id }) => {
             history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
         };
         dispatch(createRequestAction({ params, callback }));
-    };
+    }, 2000);
 
     return (
         <Box className='wrap-bottom'>

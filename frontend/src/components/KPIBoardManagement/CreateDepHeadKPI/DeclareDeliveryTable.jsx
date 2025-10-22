@@ -20,6 +20,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import { colors } from '@constants/colors';
 import { useLocation } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
+import { PATH_ROUTE } from '@constants/pathRoute';
 import { getDivisionAssignDataForCreateApi, getDivisionAssignDetailApi } from '@services/apis/kpiListApi';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -85,6 +86,27 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
     const [meta, setMeta] = useState({ year: null, month: null, department_id: null });
     const location = useLocation();
 
+    // Tự động mở tất cả các toggle khi có dữ liệu
+    useEffect(() => {
+        if (departmentsView.length > 0) {
+            const newOpenDepartments = {};
+            const newOpenGroups = {};
+            
+            departmentsView.forEach((dept) => {
+                // Mở department
+                newOpenDepartments[dept.departmentName] = true;
+                
+                // Mở tất cả các groups trong department
+                dept.groups.forEach((group) => {
+                    newOpenGroups[group.group] = true;
+                });
+            });
+            
+            setOpenDepartments(newOpenDepartments);
+            setOpenGroups(newOpenGroups);
+        }
+    }, [departmentsView]);
+
 
     const toggleGroup = (group) => {
         setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
@@ -127,6 +149,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                             const groupObj = {
                                 id: obj?.id,
                                 group: `${obj?.code || ''}${obj?.code ? ' - ' : ''}${obj?.name || ''}`.trim(),
+                                kpiPlanId: dept?.kpi_plan?.id || null,
                                 items: (obj?.children || []).map((child) => ({
                                     id: child?.id, // kpi_id
                                     divisionItemId: null, // not available in create mode
@@ -135,6 +158,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                     weight: child?.department_assign_ratio ?? child?.ratio ?? 0,
                                     target: child?.total_assign_amount ?? 0,
                                     note: '',
+                                    kpiPlanId: dept?.kpi_plan?.id || null,
                                 })),
                             };
                             mapped.push(groupObj);
@@ -143,6 +167,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                         deptView.push({
                             departmentName: dept?.department_info?.name || '',
                             groups: groupsForDept,
+                            kpiPlanId: dept?.kpi_plan?.id || null,
                         });
                     });
                     setData(mapped);
@@ -198,12 +223,14 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                 const deptInfo = it?.department_info;
                 if (!depId) depId = deptInfo?.id || d?.department_id?.id || userInfo?.department_id;
                 const deptName = deptInfo?.name || '';
+                const kpiPlanId = deptInfo?.kpi_plan?.id || it?.kpi_plan?.id || null;
                 const groupsForDept = [];
                 const lines = deptInfo?.lines || [];
                 lines.forEach((line) => {
                     const groupObj = {
                         id: line?.id,
                         group: `${line?.code || ''}${line?.code ? ' - ' : ''}${line?.name || ''}`.trim(),
+                        kpiPlanId: kpiPlanId,
                         items: (line?.children || []).map((child) => ({
                             id: child?.id, // kpi_id
                             divisionItemId: child?.item_id ?? null, // item_id from detail API
@@ -212,12 +239,13 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                             weight: child?.assign_ratio ?? 0,
                             target: child?.assign_amount ?? 0,
                             note: '',
+                            kpiPlanId: kpiPlanId,
                         })),
                     };
                     mappedFlat.push(groupObj);
                     groupsForDept.push(groupObj);
                 });
-                deptView.push({ departmentName: deptName, groups: groupsForDept });
+                deptView.push({ departmentName: deptName, groups: groupsForDept, kpiPlanId: kpiPlanId });
             });
 
             setData(mappedFlat);
@@ -258,6 +286,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                             const groupObj = {
                                 id: obj?.id,
                                 group: `${obj?.code || ''}${obj?.code ? ' - ' : ''}${obj?.name || ''}`.trim(),
+                                kpiPlanId: dept?.kpi_plan?.id || null,
                                 items: (obj?.children || []).map((child) => ({
                                     id: child?.id,
                                     divisionItemId: null,
@@ -266,6 +295,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                     weight: child?.department_assign_ratio ?? child?.ratio ?? 0,
                                     target: child?.total_assign_amount ?? 0,
                                     note: '',
+                                    kpiPlanId: dept?.kpi_plan?.id || null,
                                 })),
                             };
                             mapped.push(groupObj);
@@ -274,6 +304,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                         deptView.push({
                             departmentName: dept?.department_info?.name || '',
                             groups: groupsForDept,
+                            kpiPlanId: dept?.kpi_plan?.id || null,
                         });
                     });
                     setData(mapped);
@@ -332,6 +363,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                         divisionItemId: item.divisionItemId ?? null,
                         kpi: item.kpi,
                         objectiveMonthItemId: item.objectiveMonthItemId,
+                        kpiPlanId: item.kpiPlanId ?? null,
                         weight,
                         target,
                         note,
@@ -531,7 +563,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                 <Box
                                                     display='flex'
                                                     alignItems='center'
-                                                    style={{ gap: '16px', width: kpiColWidth ? `${kpiColWidth - 12}px` : 'auto' }}
+                                                    style={{ gap: '16px', width: kpiColWidth ? `${kpiColWidth - 10}px` : 'auto' }}
                                                 >
                                                     <Box
                                                         size='small'
@@ -590,7 +622,29 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                     const totals = computeDeptTotals(dept);
                                                     return (
                                                         <>
-                                                {/* Bỏ hiển thị tổng ở tầng Đơn vị theo yêu cầu */}
+                                                        {(() => {
+                                                            return (
+                                                                <>
+                                                                    <span style={{width: 230}}></span>
+                                                                    <span style={{width: 230}}></span>
+                                                                    <span
+                                                                    style={{
+                                                                      fontSize: 14,
+                                                                      fontWeight: 500,
+                                                                      color: colors.brandSecondC1000,
+                                                                      cursor: 'pointer'
+                                                                    }}
+                                                                    onMouseEnter={(e) => e.target.style.textDecoration = 'underline'}
+                                                                    onMouseLeave={(e) => e.target.style.textDecoration = 'none'}
+                                                                    onClick={() => {
+                                                                        if (dept.kpiPlanId) {
+                                                                            window.open(`${PATH_ROUTE.createPlanConfig}/${dept.kpiPlanId}`, '_blank');
+                                                                        }
+                                                                    }}
+                                                                    >Kế hoạch công việc</span>
+                                                                </>
+                                                            );
+                                                        })()}
                                                         </>
                                                     );
                                                 })()}
@@ -806,7 +860,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                                 color: colors.brandSecondC1000
                                                             }}
                                                         >
-                                                            Xem chi tiết
+                                                            {/* Xem chi tiết */}
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}

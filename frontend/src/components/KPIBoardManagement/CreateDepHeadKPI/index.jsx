@@ -102,6 +102,7 @@ export default function CreateDepHeadKPI() {
             kpi_id: Number(row.itemId),
             objective_month_item_id: Number(row.objectiveMonthItemId),
             department_id: Number(meta?.department_id),
+            kpi_plan_id: row.kpiPlanId ? Number(row.kpiPlanId) : null,
             assign_ratio: Number(row.weight) || 0,
             assign_amount: Number(row.target) || 0,
         }));
@@ -184,6 +185,7 @@ export default function CreateDepHeadKPI() {
         }
         const items = rows.map((row) => ({
             item_id: Number(row.divisionItemId ?? row.itemId),
+            kpi_plan_id: row.kpiPlanId ? Number(row.kpiPlanId) : null,
             assign_ratio: Number(row.weight) || 0,
             assign_amount: Number(row.target) || 0,
         }));

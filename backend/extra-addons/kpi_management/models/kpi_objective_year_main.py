@@ -129,7 +129,7 @@ class KpiObjectiveYearMain(models.Model):
     # danh sách CNNV
     def get_request_types_for_objective(self, filter_conditions,
                                         objective_id=False,
-                                        order='code asc'):
+                                        order='code asc', include_objectives=False):
         domain = [('active', '=', True)]
         keyword = filter_conditions.get('keyword', False)
         if keyword:
@@ -142,9 +142,14 @@ class KpiObjectiveYearMain(models.Model):
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
+        objective_year_items = []
+        # # Bổ sung thông tin mục tiêu năm (cho màn overview của Mục tiêu)
+        if include_objectives:
+            objective_year_items_result = self.get_objective_year_item_list({'objective_id': objective_id})
+            objective_year_items = objective_year_items_result.get('records', [])
         data = self.env[
             'request.type'].build_request_type_tree_for_objective(
-            request_types, objective_count_data)
+            request_types, objective_count_data, objective_year_items)
         return data
 
     # lấy dữ liệu mục tiêu năm theo chức năng nhiệm vụ
@@ -598,6 +603,7 @@ class KpiObjectiveYearMain(models.Model):
         for rec in records:
             data.append({
                 "id": rec.id,
+                "type_id": rec.type_id.id or 0,
                 "year_objective_code": rec.year_objective_code or '',
                 "year_objective_name": rec.year_objective_name or '',
                 "applied_for_months": rec.applied_for_months,

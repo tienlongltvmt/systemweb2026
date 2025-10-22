@@ -61,6 +61,15 @@ export default function DeclareDeliveryTable(props) {
 
     useEffect(() => {
         setLocalData(mainLeftData || []);
+        
+        // Tự động mở tất cả các group
+        if (mainLeftData && mainLeftData.length > 0) {
+            const allRowsOpen = {};
+            mainLeftData.forEach((row) => {
+                allRowsOpen[row.id] = true;
+            });
+            setOpenRows(allRowsOpen);
+        }
     }, [mainLeftData]);
 
     // column widths

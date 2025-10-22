@@ -25,6 +25,7 @@ const initialState = {
     kpiListPlan: [],
     kpiFollow: [],
     workList: [],
+    countUpdateJobs: 0,
 };
 const statusDefault = {
     isLoading: false,
@@ -141,6 +142,7 @@ const reducer = (state = initialState, action) => {
                     isLoadingDetail: false,
                 },
                 detailData: action.payload.params.DATA,
+                countUpdateJobs: state.countUpdateJobs,
             };
         }
 
@@ -378,10 +380,65 @@ const reducer = (state = initialState, action) => {
                 status: statusDefault,
             };
         }
+        
+        //UPDATE_REQUEST
+        case planListTypes.UPDATE_REQUEST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTree: true,
+                },
+            };
+        }
+
+        case planListTypes.UPDATE_REQUEST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                countUpdateJobs: state.countUpdateJobs ? state.countUpdateJobs + 1 : 1,
+            };
+        }
+
+        case planListTypes.UPDATE_REQUEST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+        //delete jobs
+        case planListTypes.DELETE_JOBS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTree: true,
+                },
+            };
+        }
+
+        case planListTypes.DELETE_JOBS_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                countUpdateJobs: state.countUpdateJobs ? state.countUpdateJobs + 1 : 1,
+            };
+        }
+
+        case planListTypes.DELETE_JOBS_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
 
         case 'RESET_PLAN': {
             return {
-                state: initialState,
+                ...initialState,
                 status: statusDefault,
             };
         }

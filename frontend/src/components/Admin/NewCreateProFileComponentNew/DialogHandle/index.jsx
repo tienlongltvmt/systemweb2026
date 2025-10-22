@@ -244,7 +244,7 @@ const DiaLogHandle = (props) => {
             id={+id}
           />
         )} */}
-        {
+        {/* {
           typeDialog === 'not_workflow_start_request' && 
           <NotiSuccessSendRequest
           openDialog={visibleDialog}
@@ -253,7 +253,7 @@ const DiaLogHandle = (props) => {
           dataNew={dataNew}
           id={+id}
           />
-        }
+        } */}
         
     </div>
   );

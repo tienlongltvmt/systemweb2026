@@ -322,14 +322,20 @@ export const getColumns = (t, natureOptions) =>
             key: 'user_id',
             minWidth: 250,
             render: (row) => {
+              console.log('row', row);
                 return (
                     <>
+                    {
+                      row?.children?.length > 0 ?
+                        ''
+                      :
                         <TableCellIcon
                             hiddenTooltip={true}
                             isAvatarCell
                             contentCell={row.user_id.name}
                             iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
                         />
+                    }
                     </>
                 );
             },
