@@ -28,6 +28,7 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
     const loading = useSelector((store) => store.newsDetail.status.isLoading);
     const [localDetail, setLocalDetail] = useState(null);
     const [youtubeError, setYoutubeError] = useState(false);
+    const [videoLoaded, setVideoLoaded] = useState(false);
 
     const dispatch = useDispatch();
     const theme = useTheme();
@@ -43,6 +44,13 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
 
     useEffect(() => {
         setYoutubeError(false);
+        setVideoLoaded(false);
+        
+        const timeout = setTimeout(() => {
+            setVideoLoaded(true);
+        }, 2000);
+        
+        return () => clearTimeout(timeout);
     }, [video_link]);
 
     const fetchData = () => {
@@ -76,7 +84,10 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                     className="you-video-detail"
                     title="YouTube Video"
                     loading="lazy"
-                    onLoad={() => setYoutubeError(false)}
+                    onLoad={() => {
+                        setYoutubeError(false);
+                        setVideoLoaded(true);
+                    }}
                     onError={() => setYoutubeError(true)}
                 ></iframe>
             );
@@ -84,7 +95,15 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
 
         if (url.match(/\.(mp4|webm|ogg)$/i)) {
             return (
-                <video width="100%" height="680" style={{ height: '75vh', maxHeight: 900 }} controls autoPlay>
+                <video 
+                    width="100%" 
+                    height="680" 
+                    style={{ height: '75vh', maxHeight: 900 }} 
+                    controls 
+                    autoPlay
+                    onLoadedData={() => setVideoLoaded(true)}
+                    onError={() => setYoutubeError(true)}
+                >
                     <source src={url} type={`video/${url.split('.').pop()}`} />
                 </video>
             );
@@ -140,33 +159,39 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
     };
 
     return (
-        <Dialog
-            open={open}
-            onClose={onClose}
-            fullScreen={fullScreen}
-            maxWidth={false}
-            fullWidth
-            PaperProps={{
-                sx: {
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    width: 'calc(100vw - 64px)',
-                    maxWidth: '1700px',
-                },
-            }}
-        >
-            <DialogContent>
-                <LoadingHelper openDialog={loading} />
+        <>
+            {/* LoadingHelper khi video chưa load */}
+            <LoadingHelper openDialog={open && !videoLoaded} />
 
-                {localDetail?.id && (
+            {/* Dialog chính khi video đã load */}
+            <Dialog
+                open={open && videoLoaded}
+                onClose={onClose}
+                fullScreen={fullScreen}
+                maxWidth={false}
+                fullWidth
+                PaperProps={{
+                    sx: {
+                        borderRadius: 2,
+                        overflow: 'hidden',
+                        width: 'calc(100vw - 64px)',
+                        maxWidth: '1700px',
+                    },
+                }}
+            >
+                <DialogContent style={{paddingTop: '35px', paddingRight: '35px'}}>
+                    {localDetail?.id && (
                     <Box className="video-detail-container">
                         {/* Nút đóng */}
                         <IconButton
                             onClick={onClose}
                             sx={{
                                 position: 'absolute',
-                                top: 8,
-                                right: 8,
+                                zIndex: 10,
+                                width: '30px',
+                                height: '30px',
+                                top: 5,
+                                right: 15,
                                 zIndex: 10,
                                 bgcolor: 'rgba(0,0,0,0.4)',
                                 color: '#fff',
@@ -250,6 +275,7 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                 )}
             </DialogContent>
         </Dialog>
+        </>
     );
 };
 
