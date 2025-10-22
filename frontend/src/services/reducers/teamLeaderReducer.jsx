@@ -175,8 +175,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case teamLeadKpiTypes.CREATE_RECORD_FOR_KPI_SUCCESS: {
-            console.log('CREATE_RECORD_FOR_KPI_SUCCESS');
-
             return {
                 ...state,
                 status: statusDefault,
@@ -193,7 +191,7 @@ const reducer = (state = initialState, action) => {
 
         case 'RESET_KPI_TEAM_LEAD': {
             return {
-                state: initialState,
+                ...initialState,
                 status: statusDefault,
             };
         }
