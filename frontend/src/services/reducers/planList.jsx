@@ -142,6 +142,7 @@ const reducer = (state = initialState, action) => {
                     isLoadingDetail: false,
                 },
                 detailData: action.payload.params.DATA,
+                countUpdateJobs: state.countUpdateJobs,
             };
         }
 
@@ -395,7 +396,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                countUpdateJobs: state.countUpdateJobs + 1,
+                countUpdateJobs: state.countUpdateJobs ? state.countUpdateJobs + 1 : 1,
             };
         }
 
@@ -422,7 +423,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                countUpdateJobs: state.countUpdateJobs + 1,
+                countUpdateJobs: state.countUpdateJobs ? state.countUpdateJobs + 1 : 1,
             };
         }
 
@@ -437,7 +438,7 @@ const reducer = (state = initialState, action) => {
 
         case 'RESET_PLAN': {
             return {
-                state: initialState,
+                ...initialState,
                 status: statusDefault,
             };
         }

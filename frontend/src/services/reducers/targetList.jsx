@@ -299,7 +299,7 @@ const reducer = (state = initialState, action) => {
 
         case 'RESET': {
             return {
-                state: initialState,
+                ...initialState,
                 status: statusDefault,
             };
         }
