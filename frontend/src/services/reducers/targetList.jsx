@@ -10,6 +10,7 @@ const initialState = {
         isLoadingChild: false,
         isLoadingClone: false,
         isLoadingMission: false,
+        isLoadingCreateTarget: false,
     },
     unitData: [],
     totalData: 0,
@@ -29,6 +30,7 @@ const statusDefault = {
     isLoadingClone: false,
     isLoadingGetList: false,
     isLoadingMission: false,
+    isLoadingCreateTarget: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -211,7 +213,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoading: true,
+                    isLoadingCreateTarget: true,
                 },
             };
         }

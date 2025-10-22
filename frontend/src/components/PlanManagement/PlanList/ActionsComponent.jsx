@@ -14,6 +14,7 @@ import { COMPONENT_TYPE } from '../constant';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { isInvalidDate, isMonthYearInPast } from '../helper';
+import _ from 'lodash';
 
 export default function ActionsComponent(props) {
     const { handExportExcell, handImportExcel } = props;
@@ -23,7 +24,7 @@ export default function ActionsComponent(props) {
 
     const [openApplyMonth, setOpenApplyMonth] = useToggle();
 
-    const handleCreate = ({ year, month }) => {
+    const handleCreate = _.throttle(({ year, month }) => {
         if (isInvalidDate(Number(month), Number(year))) {
             return toastFail('Tháng/năm không hợp lệ');
         } else if (isMonthYearInPast(Number(month), Number(year))) {
@@ -51,7 +52,7 @@ export default function ActionsComponent(props) {
 
             dispatch(addPlanAction({ params, callback }));
         }
-    };
+    }, 2000);
 
     return (
         <>
