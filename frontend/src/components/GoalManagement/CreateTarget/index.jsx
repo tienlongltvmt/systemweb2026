@@ -7,11 +7,10 @@ import MainLayout from '@commons/MainLayout';
 import FilterVersions from './FilterVersions/index.';
 import MainCreate from './MainCreate';
 import CommonDialog from '@newCommon/Dialog';
-import Checkbox from '@newCommon/Checkbox';
 import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import BoxStatus from '@helpers/BoxStatus';
-import { LoadingHelper, TextFieldDefault } from '@helpers/index';
+import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import { useParams } from 'react-router-dom';
@@ -23,9 +22,11 @@ import {
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE, STATE, statusTarget } from '@components/GoalManagement/constant';
+import { COMPONENT_TYPE, STATE } from '@components/GoalManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import ButtonContainer from '@commons/Button/ButtonContainer';
+import Overview from './Overview'
 
 export default function CreateTarget() {
     const dispatch = useDispatch();
@@ -34,9 +35,10 @@ export default function CreateTarget() {
 
     const DEFAULT_COMPONENT_TYPE = COMPONENT_TYPE.DETAIL;
     const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
-    const dataTargetSubmenu = location?.state?.dataTargetSubmenu || '';
+    const dataTargetSubmenu = location?.state?.dataTargetSubmenu || null;
     const state = location?.state?.state || '';
 
+    const [openOverview, setOpenOverview] = useState(false);
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
@@ -97,6 +99,15 @@ export default function CreateTarget() {
             dispatch({ type: 'RESET' });
         };
     }, []);
+
+    const handleOpenOverview = () => {
+        console.log('dataTargetSubmenu in CreateTarget:', dataTargetSubmenu);
+        setOpenOverview(true);
+    }
+
+    const handleCloseOverview = () => {
+        setOpenOverview(false);
+    }
 
     // Search chức năng nhiệm vụ
     const handleSearchFunction = (searchValue) => {
@@ -210,37 +221,51 @@ export default function CreateTarget() {
         <MainLayout>
             <LoadingHelper openDialog={isLoadingMission || isLoadingDetail} />
 
-            <Box style={{ marginBottom: '22px' }}>
-                <h1 className='page-title'>{renderTitle()}</h1>
+            <Box style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '22px' }}>
+                <Box>
+                    <h1 className='page-title'>{renderTitle()}</h1>
 
-                <Box style={{ display: 'flex', gap: 16,  }}>
-                    <Box>
-                        <BoxStatus status={findBoxId()} />
-                    </Box>
-
-                    {detailData?.request_id?.id > 0 && (
-                        <Box display="flex" alignItems="center">
-                            <Typography
-                                style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
-                            >
-                                Mã tờ trình:
-                            </Typography>
-                            <Typography
-                                style={{
-                                    color: '#005FAF',
-                                    cursor: 'pointer',
-                                    fontWeight: 600,
-                                }}
-                                onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData?.request_id?.id}`, '_blank')}
-                            >
-                                {detailData?.request_id?.name}
-                            </Typography>
+                    <Box style={{ display: 'flex', gap: 16,  }}>
+                        <Box>
+                            <BoxStatus status={findBoxId()} />
                         </Box>
-                    )}
+
+                        {detailData?.request_id?.id > 0 && (
+                            <Box display="flex" alignItems="center">
+                                <Typography
+                                    style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
+                                >
+                                    Mã tờ trình:
+                                </Typography>
+                                <Typography
+                                    style={{
+                                        color: '#005FAF',
+                                        cursor: 'pointer',
+                                        fontWeight: 600,
+                                    }}
+                                    onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData?.request_id?.id}`, '_blank')}
+                                >
+                                    {detailData?.request_id?.name}
+                                </Typography>
+                            </Box>
+                        )}
+                    </Box>
                 </Box>
+
+                <ButtonContainer
+                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                    style={{
+                        backgroundColor: '#005FAF',
+                        borderRadius: '50px',
+                        padding: '10px 24px',
+                        height: 'auto',
+                        alignSelf: 'start',
+                    }}
+                    title='Tổng quan'
+                    onClick={handleOpenOverview}
+                />
             </Box>
 
-            {/* đang fake điều kiện là isDetail để ẩn hiện nội dung  */}
             <FilterVersions componentType={componentTypeNew} dataTargetSubmenu={dataTargetSubmenu} />
 
             <MainCreate
@@ -258,6 +283,13 @@ export default function CreateTarget() {
                 dataTargetSubmenu={dataTargetSubmenu}
                 filterVersionsRef={filterVersionsRef}
                 idFromUrl={id}
+            />
+            
+            {/* Popup tổng quan */}
+            <Overview 
+                open={openOverview}
+                onClose={handleCloseOverview}
+                
             />
 
             {/* Popup thêm mới mục tiêu tháng */}
