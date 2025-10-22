@@ -86,6 +86,27 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
     const [meta, setMeta] = useState({ year: null, month: null, department_id: null });
     const location = useLocation();
 
+    // Tự động mở tất cả các toggle khi có dữ liệu
+    useEffect(() => {
+        if (departmentsView.length > 0) {
+            const newOpenDepartments = {};
+            const newOpenGroups = {};
+            
+            departmentsView.forEach((dept) => {
+                // Mở department
+                newOpenDepartments[dept.departmentName] = true;
+                
+                // Mở tất cả các groups trong department
+                dept.groups.forEach((group) => {
+                    newOpenGroups[group.group] = true;
+                });
+            });
+            
+            setOpenDepartments(newOpenDepartments);
+            setOpenGroups(newOpenGroups);
+        }
+    }, [departmentsView]);
+
 
     const toggleGroup = (group) => {
         setOpenGroups((prev) => ({ ...prev, [group]: !prev[group] }));
