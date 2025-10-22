@@ -1200,6 +1200,7 @@ class KPIAssignMonthMain(models.Model):
         }
         for item in items:
             kpi_id = item.get('kpi_id', False)
+            kpi_plan_id = item.get('kpi_plan_id', False)
             objective_month_item_id = item.get('objective_month_item_id', False)
             department_id = item.get('department_id', False)
             if not kpi_id or not objective_month_item_id:
@@ -1207,6 +1208,7 @@ class KPIAssignMonthMain(models.Model):
                     'Thiếu thông tin KPI hoặc ID mục tiêu tháng!')
             assign_vals['item_ids'].append((0, 0, {
                 'kpi_id': kpi_id,
+                'kpi_plan_id': kpi_plan_id,
                 'objective_month_item_id': objective_month_item_id,
                 'department_id': department_id,
                 'assign_ratio': item.get('assign_ratio', 0),
@@ -1239,6 +1241,11 @@ class KPIAssignMonthMain(models.Model):
                 'assign_ratio': item.assign_ratio or 0,
                 'assign_amount': item.assign_amount or 0,
             }
+            kpi_plan = {
+                'id': item.kpi_plan_id.id or 0,
+                'name': item.kpi_plan_id.name or '',
+                'version': item.kpi_plan_id.version or '',
+            }
             objective_month_item_all_info = {
                 'id': objective_month_item_id,
                 'name': objective_month_item_info['name'],
@@ -1250,6 +1257,7 @@ class KPIAssignMonthMain(models.Model):
                 items_dict[department_id] = {
                     'name': department_info['name'],
                     'code': department_info['code'],
+                    'kpi_plan': kpi_plan,
                     'objective_month_item_ids': [objective_month_item_id],
                     'lines': [objective_month_item_all_info]
                 }
@@ -1267,6 +1275,7 @@ class KPIAssignMonthMain(models.Model):
                     'id': department_id,
                     'name': items_dict[department_id]['name'],
                     'code': items_dict[department_id]['code'],
+                    'kpi_plan': items_dict[department_id]['kpi_plan'],
                     'lines': items_dict[department_id]['lines']
                 }
             })
