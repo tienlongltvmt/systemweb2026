@@ -839,7 +839,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
                                                                 color: colors.brandSecondC1000
                                                             }}
                                                         >
-                                                            Xem chi tiết
+                                                            {/* Xem chi tiết */}
                                                         </TableCell>
                                                     </TableRow>
                                                 ))}
