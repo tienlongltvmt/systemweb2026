@@ -134,7 +134,7 @@ export default function CreatePersonalKPI() {
                         "params": {
                             "data": {
                                 "kpi_plan_id": dataList.kpi_plan_id,
-                                "employee_id": employee,
+                                "employee_id": +employee,
                                 "items": items
                             }
                         }
@@ -201,7 +201,7 @@ export default function CreatePersonalKPI() {
                     "params": {
                         "data": {
                             "kpi_plan_id": dataList.kpi_plan_id,
-                            "employee_id": employee,
+                            "employee_id": +employee,
                             "items": items
                         },
                         "confirm": true
