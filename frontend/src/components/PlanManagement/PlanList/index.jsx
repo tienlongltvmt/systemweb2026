@@ -56,6 +56,7 @@ export default function PlanList() {
     const totalDataTable = useSelector((state) => state?.planList?.totalData);
     const planList = useSelector((state) => state?.planList?.planList);
     const isLoadingSearch = useSelector((state) => state?.planList?.status?.isLoading);
+    const isLoadingAddPlan = useSelector((state) => state?.planList?.status?.isLoadingAddPlan);
 
     // Handle click row
     const handleClickRow = (id) => {
@@ -208,7 +209,7 @@ export default function PlanList() {
 
     return (
         <MainLayout showFooter>
-            <LoadingHelper openDialog={isLoadingSearch} />
+            <LoadingHelper openDialog={isLoadingSearch || isLoadingAddPlan} />
             <FilterPlan
                 handleSearch={handleSearch}
                 searchParams={searchParams}

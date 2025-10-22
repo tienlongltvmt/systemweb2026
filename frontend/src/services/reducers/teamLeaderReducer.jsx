@@ -9,6 +9,7 @@ const initialState = {
         isLoadingMainLeft: false,
         isLoadingListEmployee: false,
         isLoadingTrinhHieuLuc: false,
+        isLoadingCreate: false,
     },
     totalData: 0,
     teamLeadList: [],
@@ -22,6 +23,7 @@ const statusDefault = {
     isLoadingTrinhHieuLuc: false,
     isLoadingListEmployee: false,
     isLoadingDetail: false,
+    isLoadingCreate: false,
 };
 const reducer = (state = initialState, action) => {
     switch (action.type) {
@@ -53,6 +55,30 @@ const reducer = (state = initialState, action) => {
                 teamLeadList: [],
             };
         }
+
+         case teamLeadKpiTypes.CREATE_KPI_DASHBOARD: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreate: true,
+                },
+            };
+        }
+        case teamLeadKpiTypes.CREATE_KPI_DASHBOARD_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case teamLeadKpiTypes.CREATE_KPI_DASHBOARD_FAILED: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+
+
 
         // detail
         case teamLeadKpiTypes.GET_DETAIL_KPI_DASHBOARD: {
