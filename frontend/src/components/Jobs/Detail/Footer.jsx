@@ -1146,7 +1146,7 @@ const Footer = (props) => {
                     setLoadingAction={setLoadingAction}
                 />
             )}
-            {typeDialog === 'not_workflow_start_request' && (
+            {/* {typeDialog === 'not_workflow_start_request' && (
                 <NotiSuccessSendRequest
                     openDialog={visibleDialog}
                     closeDialog={closeDialog}
@@ -1155,7 +1155,7 @@ const Footer = (props) => {
                     id={+id}
                     setLoadingAction={setLoadingAction}
                 />
-            )}
+            )} */}
             {typeDialog === 'action_un_private' && (
                 <PrivatePublicDialog
                     isPrivate={true}
