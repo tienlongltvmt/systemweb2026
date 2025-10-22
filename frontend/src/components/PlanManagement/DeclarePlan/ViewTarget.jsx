@@ -292,7 +292,7 @@ export default function ViewTarget(props) {
                             minWidth: '160px',
                         }}
                     >
-                        <ButtonIconText
+                        {/* <ButtonIconText
                             onClick={() => handleEditTarget(openDropdown)}
                             iconSvg={icons?.folderWithFiles}
                             style={{
@@ -308,7 +308,7 @@ export default function ViewTarget(props) {
                             }}
                             title='Tờ trình'
                             className='btn-in-dropdown'
-                        />
+                        /> */}
 
                         <ButtonIconText
                             onClick={() => handleDeleteTarget(openDropdown)}
