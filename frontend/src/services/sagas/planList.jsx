@@ -27,6 +27,8 @@ import {
     updateRequestActionFailed,
     getDetailAfterAddActionFailed,
     getDetailAfterAddActionSuccess,
+    deleteJobsActionActionSuccess,
+    deleteJobsActionActionFailed,
 } from '@services/actions/planList';
 import {
     getPlanListApi,
@@ -384,8 +386,9 @@ function* actionDeleteJobs(action) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 callback && callback();
                 toastSuccess('Xóa công việc thành công!');
+                yield put(deleteJobsActionActionSuccess());
             } else {
-                yield put(fetchError(data.result));
+                yield put(deleteJobsActionActionFailed());
             }
         }
     } catch (error) {

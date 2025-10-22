@@ -25,6 +25,7 @@ const initialState = {
     kpiListPlan: [],
     kpiFollow: [],
     workList: [],
+    countUpdateJobs: 0,
 };
 const statusDefault = {
     isLoading: false,
@@ -371,6 +372,61 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.GET_DETAIL_AFTER_ADD_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+        
+        //UPDATE_REQUEST
+        case planListTypes.UPDATE_REQUEST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTree: true,
+                },
+            };
+        }
+
+        case planListTypes.UPDATE_REQUEST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                countUpdateJobs: state.countUpdateJobs + 1,
+            };
+        }
+
+        case planListTypes.UPDATE_REQUEST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+        //delete jobs
+        case planListTypes.DELETE_JOBS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTree: true,
+                },
+            };
+        }
+
+        case planListTypes.DELETE_JOBS_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                countUpdateJobs: state.countUpdateJobs + 1,
+            };
+        }
+
+        case planListTypes.DELETE_JOBS_FAILED: {
             const { error } = action.payload;
             return {
                 ...state,
