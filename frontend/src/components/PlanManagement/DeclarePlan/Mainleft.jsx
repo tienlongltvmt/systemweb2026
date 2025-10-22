@@ -32,6 +32,7 @@ export default function Mainleft(props) {
     const [listItemHeight, setListItemHeight] = useState(400);
     const mainLeftRef = useRef(null);
     const treeData = useSelector((state) => state?.planList?.treeData);
+    const countUpdateJobs = useSelector((state) => state?.planList?.countUpdateJobs);
 
     useEffect(() => {
         const calculateListItemHeight = () => {
@@ -55,6 +56,8 @@ export default function Mainleft(props) {
 
     useEffect(() => {
         if (!selectedMonthItemId || !treeData?.length) return;
+
+        if(countUpdateJobs > 0) return;
 
         for (const category of treeData) {
             const foundMonthItem = category.month_items?.find(
@@ -100,6 +103,10 @@ export default function Mainleft(props) {
             const firstCategory = treeData[0];
             const firstMonthItem = firstCategory?.month_items?.[0];
 
+            // sau khi thêm mới/xóa => tăng countUpdateJobs => ko set lại first category 
+            if(countUpdateJobs > 0) return;
+
+            //trường hợp mới load lần đầu => auto chọn first
             if (firstMonthItem) {
                 setExpandedCategories((prev) =>
                     prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
@@ -116,7 +123,22 @@ export default function Mainleft(props) {
         }
     };
 
+    const findNodeParentOfJobs = (data, requestId)=>{
+        for (const category of data) {
+            for (const monthItem of category.month_items || []) {
+                for (const request of monthItem.requests || []) {
+                    if (request.id === requestId) {
+                        return monthItem.id;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     const onDeleteJob = (job) => {
+        const parentIdOfJob = findNodeParentOfJobs(treeData,job?.id);
+        setSelectedMonthItemId(parentIdOfJob);
         setJobSelected(job);
         setOpenDeletePlanModal();
     };

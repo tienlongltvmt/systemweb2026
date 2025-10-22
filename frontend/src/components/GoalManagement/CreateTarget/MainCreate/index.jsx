@@ -27,7 +27,7 @@ import ReactDOM from 'react-dom';
 import useToggle from '@newCommon/useToggle';
 import CommonDialog from '@newCommon/Dialog';
 import PopupEditTargetMonth from './PopupEditTargetMonth';
-
+import _ from 'lodash';
 
 export default function MainCreate(props) {
     const {
@@ -139,7 +139,7 @@ export default function MainCreate(props) {
         });
     };
 
-    const handSave = () => {
+    const handSave = _.throttle((data) => {
         const targetId = detailData?.id;
         const params = {
             login: userInfo.login,
@@ -151,7 +151,7 @@ export default function MainCreate(props) {
         };
 
         dispatch(createRequestTarget({ params, callback }));
-    };
+    }, 2000);
 
     const handleClose = () => {
         history.push({
