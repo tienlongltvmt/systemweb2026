@@ -1163,9 +1163,15 @@ class KPIAssignMonthMain(models.Model):
                 'name': assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '',
                 'code': assign.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.code or '',
             }
+            kpi_plan = {
+                'id': assign.kpi_plan_id.id or 0,
+                'name': assign.kpi_plan_id.name or '',
+                'version': assign.kpi_plan_id.version or '',
+            }
             department_assign = assign.get_master_data_kpi({})
             result.append({
                 'department_info': department_info,
+                'kpi_plan': kpi_plan,
                 'lines': department_assign.get('records', [])
             })
         return {
