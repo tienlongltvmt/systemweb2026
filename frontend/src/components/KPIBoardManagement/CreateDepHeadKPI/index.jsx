@@ -30,6 +30,7 @@ export default function CreateDepHeadKPI() {
     const state = query.get('state');
     const [detailData, setDetailData] = useState(null);
 
+    const isDetail = hook === "detail";
     let title = '';
     switch (hook) {
         case 'add':
@@ -91,10 +92,10 @@ export default function CreateDepHeadKPI() {
             return;
         }
         const hasInvalidNumber = rows.some(
-            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+            (r) => !(Number(r.weight) > 0)
         );
         if (hasInvalidNumber) {
-            toastFail('Vui lòng nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            toastFail('Vui lòng nhập Trọng số > 0 cho tất cả dòng.');
             return;
         }
         const items = rows.map((row) => ({
@@ -175,10 +176,10 @@ export default function CreateDepHeadKPI() {
             return;
         }
         const hasInvalidNumber = rows.some(
-            (r) => !(Number(r.weight) > 0) || !(Number(r.target) > 0)
+            (r) => !(Number(r.weight) > 0)
         );
         if (hasInvalidNumber) {
-            toastFail('Nhập Trọng số và Chỉ tiêu giao > 0 cho tất cả dòng.');
+            toastFail('Nhập Trọng số > 0 cho tất cả dòng.');
             return;
         }
         const items = rows.map((row) => ({
@@ -233,7 +234,7 @@ export default function CreateDepHeadKPI() {
     return (
         <MainLayout>
             <Box className='create-personal-kpi'>
-                <Header ref={headerRef} title={title} detailData={detailData} />
+                <Header ref={headerRef} title={title} detailData={detailData} isDetail={isDetail} />
                 <Typography
                     style={{
                         fontSize: 16,

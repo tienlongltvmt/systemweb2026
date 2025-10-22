@@ -100,6 +100,7 @@ export default function TargetList() {
     const loading = useSelector((state) => state?.targetList?.status?.isLoading);
     const isLoadingGetList = useSelector((state) => state?.targetList?.status?.isLoadingGetList);
     const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
+    const isLoadingCreateTarget = useSelector((state) => state?.targetList?.status?.isLoadingCreateTarget);
 
     const handleSearch = () => {
         if(page !== 1){
@@ -228,17 +229,19 @@ export default function TargetList() {
     function findNodeById(tree, targetId) {
         for (const node of tree) {
             if (node.id === targetId) {
-            return node;
+                return node;
             }
             if (node.children && node.children.length > 0) {
-            const found = findNodeById(node.children, targetId);
-            if (found) return found;
+                const found = findNodeById(node.children, targetId);
+                if (found) return found;
             }
         }
         return null;
     }
 
-    const handleContinue = (data) => {
+    const handleContinue = React.useMemo(
+    () =>
+        _.throttle((data) => {
         const callback = (id) => {
             history.push({
                 pathname: `${PATH_ROUTE.createTarget}/${id}`,
@@ -262,7 +265,9 @@ export default function TargetList() {
             },
         };
         dispatch(createObjective({ params, callback }));
-    };
+        }, 2000, { trailing: false }),
+    [] 
+    );
 
     const handleClickRow = (id) => {
         const isValidItem = targetList?.find(item => item.id === id);
@@ -324,7 +329,7 @@ export default function TargetList() {
 
     return (
         <MainLayout showFooter={true}>
-            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingGetList} />
+            <LoadingHelper openDialog={loading || isLoadingClone || isLoadingGetList || isLoadingCreateTarget} />
             <FilterTargetList
                 handleSearch={handleSearch}
                 searchParams={searchParams}
@@ -370,7 +375,7 @@ export default function TargetList() {
             <CommonDialog
                 open={openNewTargetModal}
                 onClose={setOpenNewTargetModal}
-                nameDialog='Năm lập kế hoạch'
+                nameDialog='Năm lập mục tiêu'
                 title=''
                 maxWidth='sm'
                 paddingTitle='40px 44px 0 44px'

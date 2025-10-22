@@ -34,6 +34,16 @@ class KPIAssignMonthMain(models.Model):
                    ('division', _('Khối')),
                    ('employee', _('Nhân viên/cá nhân')), ],
         string=_('Loại bảng giao'))
+    name = fields.Char(string="Tên")
+
+    def _generate_assign_name(self, employee_id, department_id, month, year):
+        if employee_id:
+            employee = self.env['hr.employee'].browse(employee_id)
+            department = self.env['hr.department'].browse(department_id)
+            return f"Bảng giao {employee.name}-{department.name_short}-{month}/{year}"
+        else:
+            department = self.env['hr.department'].browse(department_id)
+            return f"Bảng giao {department.name_short}-{month}/{year}"
 
     @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
     def _compute_state(self):
@@ -598,9 +608,11 @@ class KPIAssignMonthMain(models.Model):
                 'version': self.kpi_plan_id.version or '',
             },
             'version': self.version,
+            'name': self.name,
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
             },
             'state': self.state,
             'items': items,
@@ -888,9 +900,11 @@ class KPIAssignMonthMain(models.Model):
         return {
             'id': self.id,
             'version': self.version or '',
+            'name': self.name or '',
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
             },
             'department_id': {
                 'id': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id or 0,
@@ -940,6 +954,7 @@ class KPIAssignMonthMain(models.Model):
         assign_vals = {
             'kpi_plan_id': kpi_plan_id,
             'assign_target': 'employee',
+            'name': self._generate_assign_name(employee_id, department_id, month, year),
             'version': self._generate_assign_code(department_id, year,
                                                   str(month), 'employee'),
             'item_ids': []
@@ -1069,6 +1084,7 @@ class KPIAssignMonthMain(models.Model):
         assign_vals = {
             'kpi_plan_id': kpi_plan.id,
             'assign_target': 'department',
+            'name': self._generate_assign_name(False, department_id, month, year),
             'version': self._generate_assign_code(department_id, year,
                                                   str(month), 'department'),
         }
@@ -1171,6 +1187,7 @@ class KPIAssignMonthMain(models.Model):
         assign_vals = {
             'assign_target': 'division',
             'department_id': department_id,
+            'name': self._generate_assign_name(False, department_id, month, year),
             'version': self._generate_assign_code(department_id, year,
                                                   str(month), 'division'),
             'item_ids': []
