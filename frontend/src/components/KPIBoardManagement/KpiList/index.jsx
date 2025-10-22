@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Box, Typography } from "@material-ui/core";
 import { useDispatch, useSelector } from "react-redux";
 import { useHistory } from "react-router";
-
+import _ from 'lodash';
 // Layout / Components
 import MainLayout from "@commons/MainLayout";
 import FilterKpi from "./FilterKpi";
@@ -82,6 +82,7 @@ export default function PlanList() {
     const totalDataTable = useSelector((state) => state?.kpiList?.totalData);
     const kpiList = useSelector((state) => state?.kpiList?.kpiList);
     const loading = useSelector((state) => state?.kpiList?.status?.isLoading);
+    const isLoadingCreate = useSelector((state) => state?.teamLeader?.status?.isLoadingCreate);
 
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
@@ -235,7 +236,7 @@ export default function PlanList() {
     const handAddNew = () => setOpenApplyMonth(true);
     const handleClosePopup = () => setOpenApplyMonth(false);
 
-    const handleContinueProcessing = ({ year, month }) => {
+    const handleContinueProcessing = _.throttle(({ year, month }) => {
         setOpenApplyMonth(false);
         switch (unitType) {
             case 'assign-config':
@@ -271,7 +272,7 @@ export default function PlanList() {
                 break;
         }
         
-    };
+    }, 2000);
 
     // ===================== EXPORT / IMPORT =====================
     const handExportExcell = () => {
@@ -363,7 +364,7 @@ export default function PlanList() {
     // ===================== RENDER =====================
     return (
         <MainLayout showFooter>
-        <LoadingHelper openDialog={loading} />
+        <LoadingHelper openDialog={loading || isLoadingCreate} />
             {/* Bộ lọc tìm kiếm */}
             <FilterKpi 
                 handleSearch={handleSearch} 
