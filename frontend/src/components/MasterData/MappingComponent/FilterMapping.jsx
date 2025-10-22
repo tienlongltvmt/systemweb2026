@@ -11,13 +11,15 @@ import { RangeDateCustomize } from '@commons/RangeDateSelect';
 import { commonApi } from '@apis/common';
 import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
-import TreeViewFieldCustom from '@helpers/TreeViewFieldCustom';
+// import TreeViewFieldCustom from '@helpers/TreeViewFieldCustom';
 import debounce from 'lodash/debounce';
 import { useTranslation } from 'react-i18next';
 import { getListRequestTypesApi } from '@services/apis/configurationTopic';
 import { getListCategoryV2 } from '@apis/workflow';
 import { activeOptions } from './activeOptions';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import { convertDataListDescription } from '@constants/shared';
+import { getListDepartmentApi } from '@services/apis/assignCode';
 
 const FilterMapping = (props) => {
     const { onClickSearch, filterWork, setFilterWork } = props;
@@ -26,6 +28,7 @@ const FilterMapping = (props) => {
         formState: { errors },
         handleSubmit,
         control,
+        setValue,
     } = useForm({
         resolver: yupResolver({}),
     });
@@ -40,7 +43,8 @@ const FilterMapping = (props) => {
     const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
 
     // Info login
-    const login = getUserInfoAruze()?.login;
+    const userInfo = getUserInfoAruze();
+    const login = userInfo?.login;
 
     // data init
     // cnnv
@@ -78,6 +82,12 @@ const FilterMapping = (props) => {
     // state search
     const [isSearching, setIsSearching] = useState(false);
 
+    const [isSearchSuccess, setIsSearchSuccess] = useState(false);
+    // đơn vị tìm kiếm
+    const [dataSearchDepartment, setDataSearchDepartment] = useState(null);
+    const [ListDepartment,setListDepartment] = useState([]);
+    const [listSearchDepartment,setListSearchDepartment] = useState([]);
+
     // Filter
     const initialFilters = () => ({
         department: null,
@@ -101,6 +111,90 @@ const FilterMapping = (props) => {
 
     const resetFilters = () => {
         setFilters(initialFilters);
+    };
+
+    const handleChangeFilterWork = (key, value) => {
+        updateFilter(key, value);
+    };
+
+    // department
+    const listOptionDepartment =
+        !_.isEmpty(listSearchDepartment) && isSearchSuccess
+            ? listSearchDepartment
+            : ListDepartment
+    
+    useEffect(()=>{
+        getDepartment();
+    },[])
+
+
+    useEffect(() => {
+        if (dataSearchDepartment) {
+            const timeOutId = setTimeout(() => {
+                getListDepartmentApi(dataSearchDepartment)
+                    .then(response =>{
+                        const { result = {} } = response?.data;
+                        const { RESULT = '', department_list = [] } = result;
+                        if (RESULT === 'SUCCESS') {
+                            const newArr = convertDataListDescription(department_list);
+                            setListSearchDepartment(newArr);
+                        }
+                    })
+                    .catch(error => {console.error("error-->",error)})
+                    .finally(() => {
+                        setIsSearchSuccess(true);
+                        setIsSearching(false);
+                    });
+            }, 700);
+            return () => clearTimeout(timeOutId);
+        }
+    }, [dataSearchDepartment]);
+
+    const getDepartment = () => {
+        getListDepartmentApi(
+        {filter_condition: {},
+            limit: 20,
+            login: userInfo?.login,
+            page: 1
+        })
+        .then(response =>{
+            const { result = {} } = response?.data;
+            const { RESULT = '', department_list = [] } = result;
+            if (RESULT === 'SUCCESS') {
+                const newArr = convertDataListDescription(department_list);
+                setListDepartment(newArr);
+            }
+        })
+        .catch(error => {console.error("error-->",error)})
+    }
+
+
+    const onChangeSearch = (params) => {
+        const { fieldName, inputValue } = params;
+        if (!_.isEmpty(String(params.inputValue))) {
+            setIsSearching(true);
+            if (fieldName === 'department') {
+                const payload = {
+                    login: userInfo?.login,
+                    limit: 20,
+                    page: 1,
+                    filter_condition: {
+                        keyword: inputValue,
+                    },
+                };
+                return setDataSearchDepartment(payload);
+            }
+        }
+        if (_.isEmpty(String(params.inputValue))) {
+            setIsSearching(false);
+            setDataSearchDepartment(null);
+            setIsSearchSuccess(false);
+            setListSearchDepartment([]);
+        }
+    };
+
+    const handleChooseOptionsDepartment = (key, value) => {
+        return handleChangeFilterWork(key, value);
     };
 
     useEffect(() => {
@@ -390,9 +484,7 @@ const FilterMapping = (props) => {
     // };
 
     // search field filter
-    const onChangeSearch = ({ fieldName, inputValue }) => {
 
-    };
 
     // Data dropdown convert
     // cnnv
@@ -554,7 +646,7 @@ const FilterMapping = (props) => {
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2}>
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <TreeViewFieldCustom
+                            {/* <TreeViewFieldCustom
                                 name={'department'}
                                 label="Đơn vị"
                                 require={false}
@@ -563,6 +655,19 @@ const FilterMapping = (props) => {
                                 control={control}
                                 onSelect={(val) => updateFilter('department', val)}
                                 classesOverride={{ selectedDepartment: classes.customSelectedDepartment }}
+                            /> */}
+
+                            <SelectFieldSearch
+                                name={'department'}
+                                placeholder="Tất cả đơn vị"
+                                label="Đơn vị"
+                                control={control}
+                                dataOption={isSearching ? [] : _.uniqBy(listOptionDepartment, 'id')}
+                                isSearching={isSearching}
+                                handleChange={(event) => handleChooseOptionsDepartment('department', event)}
+                                onChangeSearch={_.debounce(onChangeSearch, 20)}
+                                value={filters.department}
+                                labelMarginBottom={12}
                             />
                         </Grid>
 
