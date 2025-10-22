@@ -1,10 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
 import { getUserInfoAruze } from '@commons/storage';
 import InputSearchOutline from '@commons/InputSearchOutline';
-import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
@@ -30,17 +29,29 @@ export default function Mainleft(props) {
     const [searchText, setSearchText] = useState('');
     const [jobSelected, setJobSelected] = useState('');
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
+    const [listItemHeight, setListItemHeight] = useState(400);
+    const mainLeftRef = useRef(null);
     const treeData = useSelector((state) => state?.planList?.treeData);
 
-    const dynamicListHeight = useDynamicTaskListHeight({
-        headerHeight: 100, // chiều cao header chung toàn website
-        pageTitleHeight: isReadOnly ? 178 : 146, // phần Header page
-        searchHeight: 60, // thanh search trong Mainleft
-        footerHeight: 101, // khu vực footer (zone-bottom)
-        showFooter: true,
-        padding: 60, // tổng padding/margin dọc
-        minHeight: 200,
-    });
+    useEffect(() => {
+        const calculateListItemHeight = () => {
+            if (mainLeftRef.current) {
+                const mainLeftHeight = mainLeftRef.current.offsetHeight;
+                const searchHeight = 60; // Chiều cao search box
+                const padding = 36; // Padding top + bottom của main-left
+                const calculatedHeight = mainLeftHeight - searchHeight - padding;
+                setListItemHeight(Math.max(200, calculatedHeight)); // Min height 200px
+            }
+        };
+
+        calculateListItemHeight();
+
+        window.addEventListener('resize', calculateListItemHeight);
+
+        return () => {
+            window.removeEventListener('resize', calculateListItemHeight);
+        };
+    }, []);
 
     useEffect(() => {
         if (!selectedMonthItemId || !treeData?.length) return;
@@ -170,7 +181,7 @@ export default function Mainleft(props) {
                 </Box>
             </CommonDialog>
 
-            <Box className='main-left rounded'>
+            <Box className='main-left rounded' ref={mainLeftRef}>
                 <Box style={{ marginBottom: 12 }}>
                     <InputSearchOutline
                         value={searchText}
@@ -183,8 +194,8 @@ export default function Mainleft(props) {
                 <Box
                     className='list-item'
                     style={{
-                        maxHeight: `${dynamicListHeight}px`,
-                        height: `${dynamicListHeight}px`,
+                        height: `${listItemHeight - 50}px`,
+                        maxHeight: `${listItemHeight - 50}px`,
                         overflowY: 'auto',
                     }}
                 >
@@ -323,7 +334,8 @@ export default function Mainleft(props) {
                                                                 position: 'relative',
                                                                 display: 'flex',
                                                                 gap: '12px',
-                                                                alignItems: 'center',
+                                                                alignItems: 'start',
+                                                                flex: '1'
                                                             }}
                                                         >
                                                             <img
@@ -335,16 +347,7 @@ export default function Mainleft(props) {
                                                                     {job?.name}
                                                                 </span>
                                                                 <span className='dot'></span>
-                                                                <span
-                                                                    style={{
-                                                                        display: '-webkit-box',
-                                                                        WebkitLineClamp: 3,
-                                                                        WebkitBoxOrient: 'vertical',
-                                                                        overflow: 'hidden',
-                                                                        textOverflow: 'ellipsis',
-                                                                        wordBreak: 'break-word',
-                                                                        width: '100%',
-                                                                    }}
+                                                                <span className='name-request'
                                                                     title={job?.name_request}
                                                                 >
                                                                     {job?.name_request}
