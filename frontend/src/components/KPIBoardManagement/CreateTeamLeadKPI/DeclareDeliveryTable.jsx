@@ -738,7 +738,7 @@ export default function DeclareDeliveryTable(props) {
                                                                                             pointerEvents: 'none',
                                                                                             transition: 'opacity 0.2s ease',
                                                                                         }}
-                                                                                        onClick={onClickCreateBG}
+                                                                                        onClick={() => onClickCreateBG(emp.id)}
                                                                                     >
                                                                                         Tạo BG KPI
                                                                                     </Button>

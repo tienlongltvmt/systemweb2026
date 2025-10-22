@@ -136,6 +136,9 @@ export default function PlanList() {
         if(unitType === UNIT_TYPE.DEPARTMENT_HEAD){
             req.params.filter_conditions.assign_target = 'division';
         }
+        if(unitType === UNIT_TYPE.TEAM_LEAD){
+            req.params.filter_conditions.assign_target = 'department';
+        }
 
         dispatch(getKpiListAction(req, unitType));
     }, [dispatch, userInfo.login, searchParams, page, limit, unitType]);
