@@ -147,7 +147,9 @@ const AdditionalInfo = (props) => {
                     )
                 }
                 <hr className={classes.divider} />
-                {/* {dataSource?.type_undefined && (
+                {
+                  dataSource?.display_type !== 'cms' && 
+                  dataSource?.type_undefined && (
                     <>
                         <Grid item md={12} xs={12}>
                             <Box className={classes.containerItem}>
@@ -183,7 +185,7 @@ const AdditionalInfo = (props) => {
                             </Box>
                         </Grid>
                     </>
-                )} */}
+                )}
 
                 {dataSource?.milestone_id?.name && (
                     <Grid item md={12} xs={12}>
