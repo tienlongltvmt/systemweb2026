@@ -186,16 +186,42 @@ const RichTextEditor = React.memo((props) => {
     }
 
     if (event.key === 'Enter') {
+      event.preventDefault();
       
       try {
         const editor = editorRef.current?.editor;
         if (editor) {
-            if (editor.insertText) {
-              editor.insertText('\n');
-              return false;
-            } else if (editor.insertHTML) {
-              editor.insertHTML('<p>&nbsp;</p>', false, false, true);
-              return false;
+          if (editor.insertHTML) {
+            // Insert br và một ký tự tạm để cursor có vị trí đứng
+            editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
+            
+            // Di chuyển cursor đến vị trí placeholder
+            setTimeout(() => {
+              const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
+              if (placeholder) {
+                const range = document.createRange();
+                const sel = window.getSelection();
+                
+                range.setStartAfter(placeholder);
+                range.collapse(true);
+                
+                sel.removeAllRanges();
+                sel.addRange(range);
+                
+                // Xóa placeholder sau khi đã set cursor
+                placeholder.remove();
+              }
+              
+              // Đảm bảo editor vẫn được focus
+              if (editor.focus) {
+                editor.focus();
+              }
+            }, 0);
+            
+            return false;
+          } else if (editor.insertText) {
+            editor.insertText('\n');
+            return false;
           } else {
             console.warn('No insert method available');
             return true;
