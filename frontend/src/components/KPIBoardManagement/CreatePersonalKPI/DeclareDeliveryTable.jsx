@@ -106,6 +106,14 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
         }
 
         setData(result);
+        
+        // Tự động mở tất cả các group
+        const allGroupsOpen = {};
+        result.forEach((group) => {
+            allGroupsOpen[group.group] = true;
+        });
+        setOpenGroups(allGroupsOpen);
+        
         // Sau khi setData, gọi reset để set giá trị mặc định cho form
         const defaultValues = {};
         result.forEach((group) => {
