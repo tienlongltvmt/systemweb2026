@@ -116,19 +116,19 @@ const ItemForm = (props) => {
         }
     }, [listDepartment]);
 
+    // Force update giá trị mặc định khi có data mới
     useEffect(() => {
-        if (control._defaultValues.user_id && !control._defaultValues.assign_department) {
-            const userDepartments = listDepartmentByServiceId.filter(
-                dept => dept.users?.includes(control._defaultValues.user_id.id)
-            );
-            setFilteredDepartments(userDepartments);
-        } else if (control._defaultValues.assign_department && !control._defaultValues.user_id) {
-            const departmentUsers = listUserAssign.filter(
-                user => user.department_id === control._defaultValues.assign_department.id
-            );
-            setFilteredUsers(departmentUsers);
+        if (control._defaultValues.user_id && !getValues('user_id')) {
+            setValue('user_id', control._defaultValues.user_id);
         }
-    }, [control._defaultValues.user_id, control._defaultValues.assign_department]);
+    }, [control._defaultValues.user_id]);
+
+    useEffect(() => {
+        if (control._defaultValues.assign_department && !getValues('assign_department')) {
+            setValue('assign_department', control._defaultValues.assign_department);
+        }
+    }, [control._defaultValues.assign_department]);
+
 
     return (
         <>

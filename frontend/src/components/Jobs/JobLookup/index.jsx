@@ -264,6 +264,7 @@ const JobLookup = props => {
                 closeDialog={handleCloseReAssignButton}
                 id={selected}
                 setLoading={setLoading}
+                dataNew={selected.length > 0 ? dataSource.find(item => item.id === selected[0]) : null}
             />
         </>
     );
