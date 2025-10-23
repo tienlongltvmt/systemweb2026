@@ -1,24 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Collapse } from '@material-ui/core';
-import CommonDialog from '@newCommon/Dialog';
+import {
+    Box,
+    Typography,
+    Collapse,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    IconButton,
+} from '@material-ui/core';
+import { Close as CloseIcon } from '@mui/icons-material';
 import { useSelector, useDispatch } from 'react-redux';
 import BoxStatus from '@helpers/BoxStatus';
 import { getUserInfoAruze } from '@commons/storage';
 import { getRequestTypesForObjective } from '@services/actions/targetList';
 import { icons } from '@assets/index';
-import { makeStyles } from '@material-ui/core/styles';
+import { makeStyles } from '@material-ui/styles';
 
 const useStyles = makeStyles(() => ({
     info: {
         display: 'flex',
         alignItems: 'center',
         gap: '16px',
+        flexWrap: 'wrap',
         marginBottom: '24px',
     },
     listRecord: {
         display: 'flex',
         flexDirection: 'column',
         gap: '8px',
+        maxHeight: '65vh',
+        overflowY: 'auto',
+        paddingRight: '8px',
     },
     lv1: {
         background: '#F2F6FA',
@@ -114,21 +126,20 @@ export default function Overview({ open, onClose }) {
         if (listMissionFunction?.length > 0) {
             const allLv1Ids = new Set();
             const allLv2Ids = new Set();
-            
-            listMissionFunction.forEach(category => {
+
+            listMissionFunction.forEach((category) => {
                 allLv1Ids.add(category.id);
                 if (category.children) {
-                    category.children.forEach(child => {
+                    category.children.forEach((child) => {
                         allLv2Ids.add(child.id);
                     });
                 }
             });
-            
+
             setExpandedIds(allLv1Ids);
             setExpandedLv2Ids(allLv2Ids);
         }
     }, [listMissionFunction]);
-
 
     const toggleCategory = (id) => {
         setExpandedIds((prev) => {
@@ -165,200 +176,257 @@ export default function Overview({ open, onClose }) {
     const handleClose = () => onClose && onClose();
 
     return (
-        <CommonDialog
+        <Dialog
             open={open}
             onClose={handleClose}
-            nameDialog='Mục tiêu năm 2025'
-            title=''
-            maxWidth='xl'
-            paddingTitle='24px 24px 0px 24px'
-            contentPadding='8px 24px 24px 24px'
+            fullWidth
+            disableEnforceFocus
+            disableAutoFocus
+            disableRestoreFocus
+            keepMounted
+            PaperProps={{ style: { width: 1200, maxWidth: '100%' } }}
         >
-            <Box className={classes.info}>
-                <BoxStatus status={detailData?.state} />
-
-                {detailData?.request_id?.id > 0 && (
-                    <>
-                        <Box display='flex' alignItems='center'>
-                            <Typography
-                                style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
-                            >
-                                Mã tờ trình:
-                            </Typography>
-                            <Typography
-                                style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}
-                            >
-                                {detailData?.request_id?.name}
-                            </Typography>
-                        </Box>
-                        <Box>
-                            <svg width='1' height='14' viewBox='0 0 1 14'>
-                                <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
-                            </svg>
-                        </Box>
-                    </>
-                )}
-
-                <Box display='flex' alignItems='center'>
-                    <Typography style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}>
-                        Version sao chép:
-                    </Typography>
-                    <Typography style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}>
-                        {detailData?.old_version_id?.version}
-                    </Typography>
-                </Box>
-
-            <Box>
-                    <svg width='1' height='14' viewBox='0 0 1 14'>
-                        <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
-                    </svg>
-                </Box>
-
-                <Box display='flex' alignItems='center'>
-                    <Typography style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}>
-                        Mã version:
-                    </Typography>
-                    <Typography style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}>
-                        {detailData?.version}
-                    </Typography>
-                </Box>
+            <Box
+                style={{
+                    padding: '10px 24px 0px 24px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                }}
+            >
+                <Typography style={{ fontWeight: 600, fontSize: '18px' }}>
+                    Mục tiêu năm 2025
+                </Typography>
+                
+                <IconButton aria-label='close' onClick={handleClose} style={{ color: '#929BA6' }}>
+                    <CloseIcon />
+                </IconButton>
             </Box>
 
-            <Box className={classes.listRecord}>
-                {listMissionFunction?.length > 0 &&
-                    listMissionFunction
-                        .filter((category) => {
-                            // Nếu không có children, hiển thị nếu có objective_count
-                            if (!category?.children?.length) {
-                                return category?.objective_count > 0;
-                            }
-                            // Nếu có children, chỉ hiển thị nếu có ít nhất 1 child có objective_data
-                            return category.children.some(subItem => 
-                                Array.isArray(subItem.objective_data) && subItem.objective_data.length > 0
-                            );
-                        })
-                        .map((category) => {
-                        const isExpanded = expandedIds.has(category.id);
-                        return (
-                            <Box key={category.id} className={`${classes.lv1} lv1`}>
-                                <Box
-                                    className={`${classes.lv1Header} lv1-header`}
-                                    onClick={() => toggleCategory(category.id)}
+            <DialogContent style={{ padding: '8px 24px 24px 24px', overflow: 'hidden' }}>
+                <Box className={classes.info}>
+                    <BoxStatus status={detailData?.state} />
+
+                    {detailData?.request_id?.id > 0 && (
+                        <>
+                            <Box display='flex' alignItems='center'>
+                                <Typography
+                                    style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
                                 >
-                                    <Box
-                                        className={classes.expandIcon}
-                                        style={{
-                                            transform: isExpanded
-                                                ? 'rotate(90deg)'
-                                                : 'rotate(0deg)',
-                                        }}
-                                    >
-                                        <img
-                                            src={icons?.altArrowRight}
-                                            alt='arrow right'
-                                            width='100%'
-                                            height='100%'
-                                        />
-                                    </Box>
-                                    <Typography className={`${classes.lv1Title} lv1-title`}>
-                                        {category.name}
-                                    </Typography>
-                                    <Box className={classes.count}>
-                                        {(() => {
-                                            // Nếu không có children, hiển thị objective_count của chính nó
-                                            if (!category?.children?.length) {
-                                                return category?.objective_count;
-                                            }
-                                            // Nếu có children, tính tổng objective_count của tất cả children
-                                            return category.children.reduce((total, child) => {
-                                                return total + child?.objective_count;
-                                            }, 0);
-                                        })()}
-                                    </Box>
-                                </Box>
-
-                                {category?.children?.length > 0 && (
-                                    <Collapse
-                                        in={isExpanded}
-                                        timeout='auto'
-                                        unmountOnExit
-                                        className={classes.collapseLv2}
-                                    >
-                                        {category.children
-                                            .filter((subItem) => Array.isArray(subItem.objective_data) && subItem.objective_data.length > 0)
-                                            .map((subItem) => {
-                                                const isLv2Expanded = expandedLv2Ids.has(subItem.id);
-                                                return (
-                                                    <Box key={subItem.id} className={classes.subLv2}>
-                                                        <Box
-                                                            className={classes.subLv2Header}
-                                                            onClick={() =>
-                                                                toggleSubCategory(subItem.id)
-                                                            }
-                                                        >
-                                                            <Box
-                                                                className={classes.subLv2ExpandIcon}
-                                                                style={{
-                                                                    transform: isLv2Expanded
-                                                                        ? 'rotate(90deg)'
-                                                                        : 'rotate(0deg)',
-                                                                }}
-                                                            >
-                                                                <img
-                                                                    src={icons?.altArrowRight}
-                                                                    alt='arrow right'
-                                                                    width='100%'
-                                                                    height='100%'
-                                                                />
-                                                            </Box>
-                                                            <Typography className={classes.subLv2Title}>
-                                                                {subItem.name}
-                                                            </Typography>
-                                                            <Box className={classes.subLv2Count}>
-                                                                {subItem?.objective_count}
-                                                            </Box>
-                                                        </Box>
-
-                                                        {Array.isArray(subItem.objective_data) &&
-                                                            subItem.objective_data.length > 0 && (
-                                                                <Collapse
-                                                                    in={isLv2Expanded}
-                                                                    timeout='auto'
-                                                                    unmountOnExit
-                                                                >
-                                                                    {subItem.objective_data.map(
-                                                                        (obj) => (
-                                                                            <Box
-                                                                                key={obj.id}
-                                                                                className={
-                                                                                    classes.lv3Item
-                                                                                }
-                                                                            >
-                                                                                <span>
-                                                                                    {
-                                                                                        obj.year_objective_code
-                                                                                    }
-                                                                                </span>
-                                                                                <span>-</span>
-                                                                                <span>
-                                                                                    {
-                                                                                        obj.year_objective_name
-                                                                                    }
-                                                                                </span>
-                                                                            </Box>
-                                                                        )
-                                                                    )}
-                                                                </Collapse>
-                                                            )}
-                                                    </Box>
-                                                );
-                                            })}
-                                    </Collapse>
-                                )}
+                                    Mã tờ trình:
+                                </Typography>
+                                <Typography
+                                    style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}
+                                >
+                                    {detailData?.request_id?.name}
+                                </Typography>
                             </Box>
-                        );
-                    })}
-            </Box>
-        </CommonDialog>
+                            <Box>
+                                <svg width='1' height='14' viewBox='0 0 1 14'>
+                                    <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
+                                </svg>
+                            </Box>
+                        </>
+                    )}
+
+                    <Box display='flex' alignItems='center'>
+                        <Typography style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}>
+                            Version sao chép:
+                        </Typography>
+                        <Typography
+                            style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}
+                        >
+                            {detailData?.old_version_id?.version}
+                        </Typography>
+                    </Box>
+
+                    <Box>
+                        <svg width='1' height='14' viewBox='0 0 1 14'>
+                            <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
+                        </svg>
+                    </Box>
+
+                    <Box display='flex' alignItems='center'>
+                        <Typography style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}>
+                            Mã version:
+                        </Typography>
+                        <Typography
+                            style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}
+                        >
+                            {detailData?.version}
+                        </Typography>
+                    </Box>
+                </Box>
+
+                <Box className={classes.listRecord}>
+                    {listMissionFunction?.length > 0 &&
+                        listMissionFunction
+                            .filter((category) => {
+                                // Nếu không có children, hiển thị nếu có objective_count
+                                if (!category?.children?.length) {
+                                    return category?.objective_count > 0;
+                                }
+                                // Nếu có children, chỉ hiển thị nếu có ít nhất 1 child có objective_data
+                                return category.children.some(
+                                    (subItem) =>
+                                        Array.isArray(subItem.objective_data) &&
+                                        subItem.objective_data.length > 0
+                                );
+                            })
+                            .map((category) => {
+                                const isExpanded = expandedIds.has(category.id);
+                                return (
+                                    <Box key={category.id} className={`${classes.lv1} lv1`}>
+                                        <Box
+                                            className={`${classes.lv1Header} lv1-header`}
+                                            onClick={() => toggleCategory(category.id)}
+                                        >
+                                            <Box
+                                                className={classes.expandIcon}
+                                                style={{
+                                                    transform: isExpanded
+                                                        ? 'rotate(90deg)'
+                                                        : 'rotate(0deg)',
+                                                }}
+                                            >
+                                                <img
+                                                    src={icons?.altArrowRight}
+                                                    alt='arrow right'
+                                                    width='100%'
+                                                    height='100%'
+                                                />
+                                            </Box>
+                                            <Typography className={`${classes.lv1Title} lv1-title`}>
+                                                {category.name}
+                                            </Typography>
+                                            <Box className={classes.count}>
+                                                {(() => {
+                                                    // Nếu không có children, hiển thị objective_count của chính nó
+                                                    if (!category?.children?.length) {
+                                                        return category?.objective_count;
+                                                    }
+                                                    // Nếu có children, tính tổng objective_count của tất cả children
+                                                    return category.children.reduce(
+                                                        (total, child) => {
+                                                            return total + child?.objective_count;
+                                                        },
+                                                        0
+                                                    );
+                                                })()}
+                                            </Box>
+                                        </Box>
+
+                                        {category?.children?.length > 0 && (
+                                            <Collapse
+                                                in={isExpanded}
+                                                timeout='auto'
+                                                unmountOnExit
+                                                className={classes.collapseLv2}
+                                            >
+                                                {category.children
+                                                    .filter(
+                                                        (subItem) =>
+                                                            Array.isArray(subItem.objective_data) &&
+                                                            subItem.objective_data.length > 0
+                                                    )
+                                                    .map((subItem) => {
+                                                        const isLv2Expanded = expandedLv2Ids.has(
+                                                            subItem.id
+                                                        );
+                                                        return (
+                                                            <Box
+                                                                key={subItem.id}
+                                                                className={classes.subLv2}
+                                                            >
+                                                                <Box
+                                                                    className={classes.subLv2Header}
+                                                                    onClick={() =>
+                                                                        toggleSubCategory(
+                                                                            subItem.id
+                                                                        )
+                                                                    }
+                                                                >
+                                                                    <Box
+                                                                        className={
+                                                                            classes.subLv2ExpandIcon
+                                                                        }
+                                                                        style={{
+                                                                            transform: isLv2Expanded
+                                                                                ? 'rotate(90deg)'
+                                                                                : 'rotate(0deg)',
+                                                                        }}
+                                                                    >
+                                                                        <img
+                                                                            src={
+                                                                                icons?.altArrowRight
+                                                                            }
+                                                                            alt='arrow right'
+                                                                            width='100%'
+                                                                            height='100%'
+                                                                        />
+                                                                    </Box>
+                                                                    <Typography
+                                                                        className={
+                                                                            classes.subLv2Title
+                                                                        }
+                                                                    >
+                                                                        {subItem.name}
+                                                                    </Typography>
+                                                                    <Box
+                                                                        className={
+                                                                            classes.subLv2Count
+                                                                        }
+                                                                    >
+                                                                        {subItem?.objective_count}
+                                                                    </Box>
+                                                                </Box>
+
+                                                                {Array.isArray(
+                                                                    subItem.objective_data
+                                                                ) &&
+                                                                    subItem.objective_data.length >
+                                                                        0 && (
+                                                                        <Collapse
+                                                                            in={isLv2Expanded}
+                                                                            timeout='auto'
+                                                                            unmountOnExit
+                                                                        >
+                                                                            {subItem.objective_data.map(
+                                                                                (obj) => (
+                                                                                    <Box
+                                                                                        key={obj.id}
+                                                                                        className={
+                                                                                            classes.lv3Item
+                                                                                        }
+                                                                                    >
+                                                                                        <span>
+                                                                                            {
+                                                                                                obj.year_objective_code
+                                                                                            }
+                                                                                        </span>
+                                                                                        <span>
+                                                                                            -
+                                                                                        </span>
+                                                                                        <span>
+                                                                                            {
+                                                                                                obj.year_objective_name
+                                                                                            }
+                                                                                        </span>
+                                                                                    </Box>
+                                                                                )
+                                                                            )}
+                                                                        </Collapse>
+                                                                    )}
+                                                            </Box>
+                                                        );
+                                                    })}
+                                            </Collapse>
+                                        )}
+                                    </Box>
+                                );
+                            })}
+                </Box>
+            </DialogContent>
+        </Dialog>
     );
 }
