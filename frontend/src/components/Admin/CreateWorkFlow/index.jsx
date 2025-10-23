@@ -83,7 +83,6 @@ const CreateWorkFlowComponent = (props) => {
     const dataSearchListDepartment = useSelector((state) => state.assignCode.dataSearchDepartment);
     const statusCreate = useSelector((state) => state.workFlow.status.isCreateWorkFlow);
     const dataType = useSelector((state) => state.configTopic.listConfigurationTopic);
-    console.log(dataType, '111111');
     const dataCategoryRequest = useSelector((state) => state.workFlow.listCategoryVersion2);
     const statusSearch = useSelector((state) => state.search.status);
     const [defaultCodeWF, setDefaultCodeWF] = useState(null);
