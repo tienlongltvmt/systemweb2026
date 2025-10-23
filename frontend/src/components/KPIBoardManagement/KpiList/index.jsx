@@ -18,7 +18,7 @@ import { useLocation } from "react-router-dom";
 
 // Assets / Helpers
 import { icons } from "@assets/index";
-import { getUserInfoAruze } from "@commons/storage";
+import { getUserInfoAruze , getUserProfileLogin } from "@commons/storage";
 import * as settingCommonAction from "@services/actions/settingCommon";
 import { PATH_ROUTE } from "@constants/pathRoute";
 import { 
@@ -39,6 +39,7 @@ export default function PlanList() {
     const history = useHistory();
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const userProfile = getUserProfileLogin();
     const location = useLocation();
     
 
@@ -303,40 +304,15 @@ export default function PlanList() {
     }, [page, limit, unitType, canSearchWithUnit]);
 
     useEffect(()=>{
-        if(userInfo?.department_name){
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        filter_conditions: {
-                            keyword: userInfo?.department_name,
-                        },
-                    },
-                    limit: 20,
-                    page: 1,
-                },
-                key: 'hr.department',
-                method: 'get_contact_department_list',
-            };
-            commonApi(payload)
-                .then((res) => {
-                    const { data = {} } = res;
-                    const { result = {} } = data;
-                    const { DATA } = result;
-                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
-                            const newData = convertDataList(DATA?.records);
-                            setSearchParams({
-                                ...searchParams,
-                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                            });
-                            setCanSearchWithUnit(true);
-                        }
-                    }
-                });
-            return;
-        }
-    },[userInfo?.department_name]);
+                if(userInfo?.department_id){
+                    const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+                    setSearchParams({
+                        ...searchParams,
+                        unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+                    });
+                    setCanSearchWithUnit(true);
+                }
+    },[userInfo?.department_id, userProfile?.department_code]);
 
     // Breadcrumb
     useEffect(() => {
