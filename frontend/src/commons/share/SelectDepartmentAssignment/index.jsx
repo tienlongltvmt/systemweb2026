@@ -195,6 +195,7 @@ const SelectDepartmentAssignment = (props, ref) => {
         }, 700);
         return () => clearTimeout(timeOutId);
     }, [filterSearch.keySearch, filterSearch.page]);
+
     // for get search  + load more
     const handleGetDataSearch = (payload) => {
         if(isChecked){
@@ -271,6 +272,12 @@ const SelectDepartmentAssignment = (props, ref) => {
         }
     };
 
+    const handleBlur = () => {
+        refreshSearch();
+        resetPage();
+        handleGetData({ user_id: filter_conditions.user_id ? filter_conditions.user_id : undefined });
+    };
+
     const options =
         filterSearch.dataSearch?.length > 0 && filterSearch.isSearchSuccess
             ? filterSearch.dataSearch
@@ -302,6 +309,7 @@ const SelectDepartmentAssignment = (props, ref) => {
             isSearching={filterSearch.isSearching}
             isLoadMore={isLoading}
             checkBoxDepartment={checkBoxDepartment}
+            onBlur={handleBlur}
         />
     );
 };
