@@ -97,7 +97,7 @@ const ItemForm = (props) => {
     };
 
     useEffect(() => {
-        if (!_.isEmpty(listUser) && control._defaultValues.user_id) {
+        if (!_.isEmpty(listUser) && control._defaultValues.user_id && !getValues('user_id')) {
             const defaultUser = listUser.find(user => user.id === control._defaultValues.user_id.id);
             if (defaultUser) {
                 setValue('user_id', defaultUser);
@@ -106,7 +106,7 @@ const ItemForm = (props) => {
     }, [listUser]);
 
     useEffect(() => {
-        if (!_.isEmpty(listDepartment) && control._defaultValues.assign_department) {
+        if (!_.isEmpty(listDepartment) && control._defaultValues.assign_department && !getValues('assign_department')) {
             const defaultDepartment = listDepartment.find(
                 dept => dept.id === control._defaultValues.assign_department.id
             );
@@ -116,18 +116,6 @@ const ItemForm = (props) => {
         }
     }, [listDepartment]);
 
-    // Force update giá trị mặc định khi có data mới
-    useEffect(() => {
-        if (control._defaultValues.user_id && !getValues('user_id')) {
-            setValue('user_id', control._defaultValues.user_id);
-        }
-    }, [control._defaultValues.user_id]);
-
-    useEffect(() => {
-        if (control._defaultValues.assign_department && !getValues('assign_department')) {
-            setValue('assign_department', control._defaultValues.assign_department);
-        }
-    }, [control._defaultValues.assign_department]);
 
 
     return (
