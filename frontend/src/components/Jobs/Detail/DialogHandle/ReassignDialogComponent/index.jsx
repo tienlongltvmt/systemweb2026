@@ -60,6 +60,33 @@ const ReassignDialogComponent = (props) => {
     const [searchKey, setSearchKey] = React.useState('');
     const [paramsSearch, setParamsSearch] = React.useState(paramsSearchDefault);
 
+    // Thiết lập giá trị mặc định từ thông tin task hiện tại
+    useEffect(() => {
+        if (dataNew && openDialog) {
+            const defaultValues = {
+                user_id: dataNew?.user_id ? {
+                    id: dataNew.user_id.id,
+                    value: dataNew.user_id.id,
+                    label: dataNew.user_id.name
+                } : null,
+                assign_department: dataNew?.assign_department_id ? {
+                    id: dataNew.assign_department_id.id,
+                    value: dataNew.assign_department_id.id,
+                    label: dataNew.assign_department_id.code
+                        ? `[${dataNew.assign_department_id.code}] ${dataNew.assign_department_id.name}`
+                        : dataNew.assign_department_id.name
+                } : null
+            };
+            
+            // Cập nhật control._defaultValues
+            Object.keys(defaultValues).forEach(key => {
+                if (defaultValues[key]) {
+                    control._defaultValues[key] = defaultValues[key];
+                }
+            });
+        }
+    }, [dataNew, openDialog]);
+
     const listDepartmentByServiceId = useSelector((state) => state.common.dataDepartment) || [];
     const listUserAssign = useSelector((state) => state.common.dataUser) || [];
     const dataSearch = useSelector((state) => state.common.dataSearch);
@@ -306,32 +333,71 @@ const ReassignDialogComponent = (props) => {
         }
     }, [searchKey, paramsSearch.modelName]);
     useEffect(() => {
-        if (userInfo && openDialog) {
-            setDepartmentId(userInfo?.department_id);
-            setValue('assign_department', {
-                id: userInfo?.department_id,
-                value: userInfo?.department_id,
-                label:
-                    userInfo?.code && userInfo?.department_name
-                        ? `[${userInfo?.code}]- [${userInfo?.department_name}]`
-                        : userInfo?.department_name,
-            });
+        if (openDialog && dataNew) {
+            // Thiết lập phòng ban mặc định từ phòng ban thực hiện hiện tại của task
+            if (dataNew?.assign_department_id) {
+                setDepartmentId(dataNew.assign_department_id.id);
+                setValue('assign_department', {
+                    id: dataNew.assign_department_id.id,
+                    value: dataNew.assign_department_id.id,
+                    label: dataNew.assign_department_id.code
+                        ? `[${dataNew.assign_department_id.code}] ${dataNew.assign_department_id.name}`
+                        : dataNew.assign_department_id.name,
+                });
+            }
 
-            setUserId(userInfo?.id);
-            setValue('user_id', {
-                id: userInfo?.uid,
-                value: userInfo?.uid,
-                label:
-                    userInfo?.code && userInfo?.name
-                        ? `[${userInfo?.code}]- [${userInfo?.name}]`
-                        : `${userInfo?.name} (${userInfo?.email})`,
-            });
+            // Thiết lập người nhận việc mặc định từ người thực hiện hiện tại của task
+            if (dataNew?.user_id) {
+                setUserId(dataNew.user_id.id);
+                setValue('user_id', {
+                    id: dataNew.user_id.id,
+                    value: dataNew.user_id.id,
+                    label: dataNew.user_id.name,
+                });
+            }
         }
-    }, [openDialog]);
+    }, [openDialog, dataNew]);
+
+    // Đảm bảo thiết lập giá trị mặc định sau khi data load xong
+    useEffect(() => {
+        if (openDialog && dataNew && listDepartmentByServiceId?.length > 0) {
+            // Thiết lập lại phòng ban mặc định nếu chưa có
+            if (dataNew?.assign_department_id && !getValues('assign_department')) {
+                setDepartmentId(dataNew.assign_department_id.id);
+                setValue('assign_department', {
+                    id: dataNew.assign_department_id.id,
+                    value: dataNew.assign_department_id.id,
+                    label: dataNew.assign_department_id.code
+                        ? `[${dataNew.assign_department_id.code}] ${dataNew.assign_department_id.name}`
+                        : dataNew.assign_department_id.name,
+                });
+            }
+        }
+    }, [openDialog, dataNew, listDepartmentByServiceId]);
+
+    // Thiết lập người dùng mặc định sau khi data user load xong
+    useEffect(() => {
+        if (openDialog && dataNew && listUserAssign?.length > 0) {
+            // Thiết lập lại người dùng mặc định nếu chưa có
+            if (dataNew?.user_id && !getValues('user_id')) {
+                setUserId(dataNew.user_id.id);
+                setValue('user_id', {
+                    id: dataNew.user_id.id,
+                    value: dataNew.user_id.id,
+                    label: dataNew.user_id.name,
+                });
+            }
+        }
+    }, [openDialog, dataNew, listUserAssign]);
     useEffect(() => {
         if (openDialog && typeDialog === 'action_reasign') {
-            getDepartmentInfo(userInfo?.uid);
-            getUserData(userInfo?.department_id);
+            // Sử dụng thông tin từ task hiện tại thay vì userInfo
+            if (dataNew?.user_id?.id) {
+                getDepartmentInfo(dataNew.user_id.id);
+            }
+            if (dataNew?.assign_department_id?.id) {
+                getUserData(dataNew.assign_department_id.id);
+            }
         }
         if (!openDialog) {
             setUserId(null);
@@ -339,7 +405,7 @@ const ReassignDialogComponent = (props) => {
             setDepartmentId(null);
             setValue('assign_department', null);
         }
-    }, [openDialog]);
+    }, [openDialog, dataNew]);
     const handleReassignWork = (data) => {
         const { workReassign } = workActions;
         const payload = {
@@ -399,7 +465,7 @@ const ReassignDialogComponent = (props) => {
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title={t('phan_cong_lai')}
+            title={t('phan_cong_lai 11111')}
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}
