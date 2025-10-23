@@ -14,13 +14,16 @@ import { colors } from '@constants/colors';
 import { matchMenuRoute } from '@commons/utils';
 
 export const ItemNormalNew = (props) => {
-    const { pathRoute, id, name, iconLight, iconDark, open, external, newtab } = props;
+    const { pathRoute, id, name, iconLight, iconDark, open, external, newtab, openParentKey, setOpenParentKey } = props;
 
     const classes = useStyle();
     const location = useLocation();
     const history = useHistory();
     const isActive = matchMenuRoute(location.pathname, pathRoute);
     const handleSwitchLink = () => {
+        if (setOpenParentKey && openParentKey && !pathRoute?.includes(openParentKey)) {
+            setOpenParentKey(null);
+        }
         if (external) {
             // if external link, open in new tab or current tab
             if (newtab) {
@@ -122,7 +125,7 @@ const checkTreeActvie = (keyField, isSelect) => {
 };
 
 export const ItemTreeNew = (props) => {
-    const { keyField, isSelect, iconLight, iconDark, child, name, id, checkRole } = props;
+    const { keyField, isSelect, iconLight, iconDark, child, name, id, openParentKey, setOpenParentKey } = props;
 
     const location = useLocation();
     const open = useSelector((state) => state.common.statusMenu);
@@ -145,6 +148,11 @@ export const ItemTreeNew = (props) => {
             text={name}
             openMenu={open}
             keyField={keyField}
+            isOpen={openParentKey === keyField}
+            onToggle={() => {
+                if (openParentKey === keyField) return;
+                setOpenParentKey(keyField);
+            }}
         >
             {open &&
                 child.map((item, index) => {
