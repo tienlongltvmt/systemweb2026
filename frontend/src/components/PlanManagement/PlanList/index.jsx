@@ -18,7 +18,7 @@ import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
-import { getUserInfoAruze } from '@commons/storage';
+import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
@@ -30,6 +30,7 @@ import { convertDataList } from '@constants/shared';
 export default function PlanList() {
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
+    const userProfile = getUserProfileLogin();
     const history = useHistory();
 
     // -------- Filter --------
@@ -172,40 +173,15 @@ export default function PlanList() {
     }, [dispatch]);
 
     useEffect(()=>{
-        if(userInfo?.department_name){
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        filter_conditions: {
-                            keyword: userInfo?.department_name,
-                        },
-                    },
-                    limit: 20,
-                    page: 1,
-                },
-                key: 'hr.department',
-                method: 'get_contact_department_list',
-            };
-            commonApi(payload)
-                .then((res) => {
-                    const { data = {} } = res;
-                    const { result = {} } = data;
-                    const { DATA } = result;
-                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
-                            const newData = convertDataList(DATA?.records);
-                            setSearchParams({
-                                ...searchParams,
-                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                            });
-                            setCanSearchWithUnit(true);
-                        }
-                    }
+            if(userInfo?.department_id){
+                const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+                setSearchParams({
+                    ...searchParams,
+                    unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
                 });
-            return;
-        }
-    },[userInfo?.department_name]);
+                setCanSearchWithUnit(true);
+            }
+    },[userInfo?.department_id, userProfile?.department_code]);
 
     return (
         <MainLayout showFooter>

@@ -86,7 +86,7 @@ function SelectFieldSearch(props) {
         menuPosition,
         styles = {},
         onScroll,
-
+        onBlur,
         titleClassName,
         labelMarginBottom = 0,
     } = props;
@@ -337,6 +337,7 @@ function SelectFieldSearch(props) {
                             primary50: 'rgba(0,0,0,0.08)'
                         },
                     })}
+                    onBlur={onBlur}
                 />
                 <FormHelperText className={classes.textErrorForm}>
                     {isError && t(error.message)}
