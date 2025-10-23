@@ -101,7 +101,6 @@ export default function CreateTarget() {
     }, []);
 
     const handleOpenOverview = () => {
-        console.log('dataTargetSubmenu in CreateTarget:', dataTargetSubmenu);
         setOpenOverview(true);
     }
 
