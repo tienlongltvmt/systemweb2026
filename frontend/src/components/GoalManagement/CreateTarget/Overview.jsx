@@ -221,7 +221,9 @@ export default function Overview({ open, onClose }) {
                                     {detailData?.request_id?.name}
                                 </Typography>
                             </Box>
-                            <Box>
+                            <Box style={{
+                                    transform: 'translateY(3px)'
+                            }}>
                                 <svg width='1' height='14' viewBox='0 0 1 14'>
                                     <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
                                 </svg>
@@ -240,7 +242,9 @@ export default function Overview({ open, onClose }) {
                         </Typography>
                     </Box>
 
-                    <Box>
+                    <Box style={{
+                            transform: 'translateY(3px)'
+                    }}>
                         <svg width='1' height='14' viewBox='0 0 1 14'>
                             <line x1='0.5' y1='0' x2='0.5' y2='14' stroke='#E3E3E3' />
                         </svg>
@@ -316,14 +320,16 @@ export default function Overview({ open, onClose }) {
                                             </Box>
                                         </Box>
 
-                                        {category?.children?.length > 0 && (
-                                            <Collapse
-                                                in={isExpanded}
-                                                timeout='auto'
-                                                unmountOnExit
-                                                className={classes.collapseLv2}
-                                            >
-                                                {category.children
+                                        {/* Hiển thị children hoặc objective_data */}
+                                        <Collapse
+                                            in={isExpanded}
+                                            timeout='auto'
+                                            unmountOnExit
+                                            className={classes.collapseLv2}
+                                        >
+                                            {/* Nếu có children, hiển thị children */}
+                                            {category?.children?.length > 0 && 
+                                                category.children
                                                     .filter(
                                                         (subItem) =>
                                                             Array.isArray(subItem.objective_data) &&
@@ -420,8 +426,24 @@ export default function Overview({ open, onClose }) {
                                                             </Box>
                                                         );
                                                     })}
-                                            </Collapse>
-                                        )}
+
+                                            {/* Nếu không có children nhưng có objective_data, hiển thị objective_data như children */}
+                                            {(!category?.children?.length || category.children.length === 0) && 
+                                             Array.isArray(category.objective_data) && 
+                                             category.objective_data.length > 0 &&
+                                                category.objective_data.map((obj) => (
+                                                    <Box
+                                                        key={obj.id}
+                                                        className={classes.subLv2}
+                                                    >
+                                                        <Box className={classes.subLv2Header}>
+                                                            <Typography className={classes.subLv2Title}>
+                                                                {obj.year_objective_code} - {obj.year_objective_name}
+                                                            </Typography>
+                                                        </Box>
+                                                    </Box>
+                                                ))}
+                                        </Collapse>
                                     </Box>
                                 );
                             })}
