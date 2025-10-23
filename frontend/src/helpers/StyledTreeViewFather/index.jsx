@@ -13,6 +13,7 @@ import { PATH_ROUTE } from '@constants/pathRoute.jsx';
 import { useDispatch, useSelector } from 'react-redux';
 import { actionExpandCollapse } from '@services/actions/common.jsx';
 import { colors } from '@constants/colors.jsx';
+import Collapse from '@material-ui/core/Collapse';
 
 function StyledTreeViewFather(props) {
     const classes = useStyles();
@@ -28,88 +29,86 @@ function StyledTreeViewFather(props) {
         iconHelp,
         menuHelp,
         openMenu,
-        ...other
+        isOpen,
+        onToggle,
+        children,
+        keyField,
     } = props;
-    const [isOpen, setIsOpen] = useState(false);
-    const history = useHistory();
+
     const location = useLocation();
-    const  handleClick = () => {
-        setIsOpen(!isOpen);
-        dispatch(actionExpandCollapse({status: true}));
+
+    const handleClick = (e) => {
+        e.stopPropagation();
+        onToggle?.();
+        dispatch(actionExpandCollapse({ status: true }));
     };
-    const changeRouter = () => {
-        if(other?.keyField === 'NEWS' && location.pathname !== PATH_ROUTE.news){
-            history.push(PATH_ROUTE.news);
-        }
-    };
+
     const isHelpOnline = location.pathname === PATH_ROUTE.helpOnline;
+
     return (
-        <React.Fragment>
-                <div className={clsx({
+        <div
+            className={clsx({
                 [classes.linkActive]: icon && !isHelpOnline,
-                })}>
-            <TreeItem
-                nodeId={nodeId}
-                onClick={changeRouter}
-                label={
-                    <>
+            })}
+        >
+            <div
+                className={clsx(classes.buttonText, {
+                    [classes.buttonTextLight]: icon && !isHelpOnline,
+                })}
+            >
+                <ListItem
+                    button
+                    key={key}
+                    className={clsx(
+                        classes.listItemStyles,
+                        { [classes.listItemClose]: !openMenu },
+                        { [classes.listItemCloseActive]: !openMenu && icon && !isHelpOnline },
+                        { [classes.listItemCloseHelp]: isHelpOnline }
+                    )}
+                    onClick={handleClick}
+                >
+                    {icon ? (
                         <div
-                            className={clsx(classes.buttonText, {
-                                [classes.buttonTextLight]: icon && !isHelpOnline,
+                            className={clsx(classes.divImgActive, {
+                                [classes.divImgActiveHelp]: isHelpOnline,
                             })}
                         >
-                            <ListItem
-                                button
-                                key={key}
-                                className={clsx(
-                                    classes.listItemStyles,
-                                    { [classes.listItemClose]: !openMenu },
-                                    { [classes.listItemCloseActive]: !openMenu && icon && !isHelpOnline},
-                                    { [classes.listItemCloseHelp]:isHelpOnline}
-                                )}
-                                onClick={
-                                   handleClick
-                                }
-                            >
-                                {icon ? (
-                                    <div className={clsx(classes.divImgActive,{[classes.divImgActiveHelp]:isHelpOnline})}>
-                                        <img src={srcLight} style={{ marginLeft: openMenu ? '-4px' : '',zIndex:10 }}  className={clsx(classes.imgActive,{[classes.imgActiveOpen]:openMenu})}/>
-                                    </div>
-
-                                ) : (
-                                    <img src={srcDark} style={{ marginLeft: openMenu ? '-4px' : '',zIndex:10 }} />
-                                )}
-                                {(openMenu || location.pathname === PATH_ROUTE.helpOnline) &&(
-                                    <>
-                                        <ListItemText
-                                            primary={text}
-                                            className={
-                                                !menuHelp
-                                                    ? classes.ButtonHeader
-                                                    : classes.ButtonHeaderHelper
-                                            }
-                                            onClick={onClick}
-                                            style={{ color: icon && !isHelpOnline ? colors.white : colors.brandC1 }}
-                                        />
-                                        <img src={isOpen ? arrowDown : arrowRight} />
-                                    </>
-                                )}
-                            </ListItem>
+                            <img
+                                src={srcLight}
+                                style={{ marginLeft: openMenu ? '-4px' : '', zIndex: 10 }}
+                                className={clsx(classes.imgActive, {
+                                    [classes.imgActiveOpen]: openMenu,
+                                })}
+                            />
                         </div>
-                    </>
-                }
-                className={classes.treeStyle}
-                classes={{
-                    root: classes.root,
-                    content: classes.content,
-                    expanded: classes.expanded,
-                    selected: classes.selected,
-                    // label: classes.label,
-                }}
-                {...other}
-            />
+                    ) : (
+                        <img
+                            src={srcDark}
+                            style={{ marginLeft: openMenu ? '-4px' : '', zIndex: 10 }}
+                        />
+                    )}
+                    {(openMenu || location.pathname === PATH_ROUTE.helpOnline) && (
+                        <>
+                            <ListItemText
+                                primary={text}
+                                className={!menuHelp ? classes.ButtonHeader : classes.ButtonHeaderHelper}
+                                onClick={onClick}
+                                style={{
+                                    color: icon && !isHelpOnline ? colors.white : colors.brandC1,
+                                }}
+                            />
+                            <img src={isOpen ? arrowDown : arrowRight} alt="" />
+                        </>
+                    )}
+                </ListItem>
             </div>
-        </React.Fragment>
+
+            <Collapse in={isOpen} timeout="auto" unmountOnExit style={{ paddingLeft: 20 }}>
+                {children}
+            </Collapse>
+        </div>
     );
+
 }
+
 export default React.memo(StyledTreeViewFather);

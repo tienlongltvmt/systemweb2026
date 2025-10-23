@@ -11,7 +11,6 @@ import { TextFieldDefault } from '@helpers/index';
 
 export default function FilterVersions(props) {
     const { dataTargetSubmenu, componentType } = props;
-    console.log('dataTargetSubmenu2222', dataTargetSubmenu)
     const {
         formState: { errors },
         handleSubmit,
