@@ -130,7 +130,7 @@ const Item = (props) => {
     const typeWorkEnum = {
         task: 'Công việc',
         cms: `${t('ma_hs')}:`,
-        service_desk: `${'ma_dv'}:`,
+        service_desk: `${t('ma_dv')}:`,
     };
 
     const param = useParams();
