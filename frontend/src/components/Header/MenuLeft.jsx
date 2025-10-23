@@ -167,6 +167,16 @@ function MenuLeft(props) {
     // ========= Danh mục (giữ nguyên phần của bạn) =========
     const menuPermissions = useMemo(() => userMenuState, [userMenuState]);
 
+    const [openParentKey, setOpenParentKey] = useState(() => {
+        if (!Array.isArray(menuPermissions) || menuPermissions.length === 0) return null;
+
+        const parent = menuPermissions.find(p =>
+            Array.isArray(p.child) &&
+            p.child.some(c => MAP_MENU_OBJECT[c.key]?.pathRoute === location.pathname)
+        );
+        return parent ? parent.key : null;
+    });
+
     const userMenuMemo = useMemo(() => {
         return (
             menuPermissions?.length > 0 &&
@@ -180,6 +190,8 @@ function MenuLeft(props) {
                             name={item.name}
                             child={item.child}
                             open={open}
+                            openParentKey={openParentKey}
+                            setOpenParentKey={setOpenParentKey}
                             {...MAP_MENU_OBJECT[item.key]}
                         />
                     );
@@ -192,12 +204,14 @@ function MenuLeft(props) {
                         keyField={item.key}
                         name={item.name}
                         open={open}
+                        openParentKey={openParentKey}
+                        setOpenParentKey={setOpenParentKey}
                         {...MAP_MENU_OBJECT[item.key]}
                     />
                 );
             })
         );
-    }, [menuPermissions, open, itemSelected]);
+    }, [menuPermissions, open, itemSelected, openParentKey]);
 
     // ========= EWH App: render phần còn lại (đÃ LOẠI Trang chủ) =========
     const applicationMemo = useMemo(() => {
