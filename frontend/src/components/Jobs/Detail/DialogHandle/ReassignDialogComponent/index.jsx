@@ -47,6 +47,7 @@ const ReassignDialogComponent = (props) => {
     const [userId, setUserId] = React.useState(null);
     const [isChecked, setIsChecked] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
+    const [hasSetDefaults, setHasSetDefaults] = React.useState(false);
     const userInfo = getUserInfoAruze();
 
     const serviceId = dataNew?.service_id?.id;
@@ -62,7 +63,7 @@ const ReassignDialogComponent = (props) => {
 
     // Thiết lập giá trị mặc định từ thông tin task hiện tại
     useEffect(() => {
-        if (dataNew && openDialog) {
+        if (dataNew && openDialog && !hasSetDefaults) {
             const defaultValues = {
                 user_id: dataNew?.user_id ? {
                     id: dataNew.user_id.id,
@@ -85,7 +86,7 @@ const ReassignDialogComponent = (props) => {
                 }
             });
         }
-    }, [dataNew, openDialog]);
+    }, [dataNew, openDialog, hasSetDefaults]);
 
     const listDepartmentByServiceId = useSelector((state) => state.common.dataDepartment) || [];
     const listUserAssign = useSelector((state) => state.common.dataUser) || [];
@@ -333,7 +334,7 @@ const ReassignDialogComponent = (props) => {
         }
     }, [searchKey, paramsSearch.modelName]);
     useEffect(() => {
-        if (openDialog && dataNew) {
+        if (openDialog && dataNew && !hasSetDefaults) {
             // Thiết lập phòng ban mặc định từ phòng ban thực hiện hiện tại của task
             if (dataNew?.assign_department_id) {
                 setDepartmentId(dataNew.assign_department_id.id);
@@ -355,40 +356,11 @@ const ReassignDialogComponent = (props) => {
                     label: dataNew.user_id.name,
                 });
             }
+            
+            setHasSetDefaults(true);
         }
-    }, [openDialog, dataNew]);
+    }, [openDialog, dataNew, hasSetDefaults]);
 
-    // Đảm bảo thiết lập giá trị mặc định sau khi data load xong
-    useEffect(() => {
-        if (openDialog && dataNew && listDepartmentByServiceId?.length > 0) {
-            // Thiết lập lại phòng ban mặc định nếu chưa có
-            if (dataNew?.assign_department_id && !getValues('assign_department')) {
-                setDepartmentId(dataNew.assign_department_id.id);
-                setValue('assign_department', {
-                    id: dataNew.assign_department_id.id,
-                    value: dataNew.assign_department_id.id,
-                    label: dataNew.assign_department_id.code
-                        ? `[${dataNew.assign_department_id.code}] ${dataNew.assign_department_id.name}`
-                        : dataNew.assign_department_id.name,
-                });
-            }
-        }
-    }, [openDialog, dataNew, listDepartmentByServiceId]);
-
-    // Thiết lập người dùng mặc định sau khi data user load xong
-    useEffect(() => {
-        if (openDialog && dataNew && listUserAssign?.length > 0) {
-            // Thiết lập lại người dùng mặc định nếu chưa có
-            if (dataNew?.user_id && !getValues('user_id')) {
-                setUserId(dataNew.user_id.id);
-                setValue('user_id', {
-                    id: dataNew.user_id.id,
-                    value: dataNew.user_id.id,
-                    label: dataNew.user_id.name,
-                });
-            }
-        }
-    }, [openDialog, dataNew, listUserAssign]);
     useEffect(() => {
         if (openDialog && typeDialog === 'action_reasign') {
             // Sử dụng thông tin từ task hiện tại thay vì userInfo
@@ -404,6 +376,7 @@ const ReassignDialogComponent = (props) => {
             setValue('user_id', null);
             setDepartmentId(null);
             setValue('assign_department', null);
+            setHasSetDefaults(false);
         }
     }, [openDialog, dataNew]);
     const handleReassignWork = (data) => {
@@ -465,7 +438,7 @@ const ReassignDialogComponent = (props) => {
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title={t('phan_cong_lai 11111')}
+            title={t('phan_cong_lai')}
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}

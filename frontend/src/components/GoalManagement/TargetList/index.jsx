@@ -25,17 +25,17 @@ import {
     getTargetListAction,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
-import { getUserInfoAruze } from '@commons/storage';
+import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { commonApi } from '@services/apis/common';
 import { convertDataList } from '@constants/shared';
 
 export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
+    const userProfile = getUserProfileLogin();
     const dispatch = useDispatch();
     const currentYear = new Date().getFullYear();
     const schema = yup.object().shape({
@@ -161,40 +161,15 @@ export default function TargetList() {
     }, [page, limit, canSearchWithUnit]);
 
     useEffect(()=>{
-        if(userInfo?.department_name){
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        filter_conditions: {
-                            keyword: userInfo?.department_name,
-                        },
-                    },
-                    limit: 20,
-                    page: 1,
-                },
-                key: 'hr.department',
-                method: 'get_contact_department_list',
-            };
-            commonApi(payload)
-                .then((res) => {
-                    const { data = {} } = res;
-                    const { result = {} } = data;
-                    const { DATA } = result;
-                    if (res.status === 200 && result.RESULT === 'SUCCESS') {
-                        if(Array.isArray(DATA?.records) && DATA?.records?.length > 0 ){
-                            const newData = convertDataList(DATA?.records);
-                            setSearchParams({
-                                ...searchParams,
-                                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                            });
-                            setCanSearchWithUnit(true);
-                        }
-                    }
-                });
-            return;
+        if(userInfo?.department_id){
+            const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+            setSearchParams({
+                ...searchParams,
+                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+            });
+            setCanSearchWithUnit(true);
         }
-    },[userInfo?.department_name]);
+    },[userInfo?.department_id, userProfile?.department_code]);
 
     const renderMonthCell = (items = []) => {
         if (!Array.isArray(items) || items.length === 0) return <></>;
