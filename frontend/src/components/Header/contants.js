@@ -58,4 +58,5 @@ export const listKeyRidrect = {
     request: 'dashboard',
     chat: 'rocketChat',
     configmasterdata: 'configurationTopic',
+    homePage: 'homePage',
 };

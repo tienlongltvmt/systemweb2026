@@ -17,12 +17,19 @@ const SelectPosition = () => {
     const classes = useStyles();
     const userInfo = getUserInfoAruze();
     const history = useHistory();
+    const appList = getListApplicationDefault() || [];
+
     const activeApplication =
-        getListApplicationDefault()?.length > 0
-            ? getListApplicationDefault()?.find((i) => i.default)
-            : '';
-    const applicationKey = listKeyRidrect[activeApplication?.code];
-    const url = PATH_ROUTE[applicationKey] ? PATH_ROUTE[applicationKey] : PATH_ROUTE.progress;
+        appList.find((app) => app.default) || appList[0] || null;
+
+    const applicationKey = activeApplication
+        ? listKeyRidrect[activeApplication.code]
+        : null;
+
+    const url = applicationKey
+        ? PATH_ROUTE[applicationKey] || PATH_ROUTE.homePage
+        : PATH_ROUTE.homePage;
+
     // state
     const [listPosition, setListPosition] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
