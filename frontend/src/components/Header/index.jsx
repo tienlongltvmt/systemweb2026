@@ -175,9 +175,9 @@ function Header(props) {
         return () => channel.close();
     }, []);
 
-    useEffect(() => {
-        dispatch(actionExpandCollapse({ status: !isTablet }));
-    }, [isTablet]);
+    // useEffect(() => {
+    //     dispatch(actionExpandCollapse({ status: !isTablet }));
+    // }, [isTablet]);
 
     useEffect(() => {
         const listPage = ['detail', 'news-detail'];
