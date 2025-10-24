@@ -46,11 +46,11 @@ const ReConnectAzureHelper = (props) => {
                 setListApplicationDefault(response?.data?.result?.DATA)
                 getListMenuLeft(nowApplication?.code);
             }else{
-                toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
+                // toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
             }
         })
         .catch(error => {
-            toastFail(error?.result?.MESSAGE ?error?.result?.MESSAGE  :'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
+            // toastFail(error?.result?.MESSAGE ?error?.result?.MESSAGE  :'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
             console.error(error?.result)
         })
     };
