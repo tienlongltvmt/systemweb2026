@@ -136,7 +136,7 @@ function Detail(props) {
     dispatch(settingCommonAction.setBreadcrumb([
         { label: 'EWH', path: PATH_ROUTE.homePage },
         { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
-        { label: 'Tra cứu công việc', path: PATH_ROUTE.detailRequestNew }
+        { label: 'Tra cứu công việc', path: '#' }
     ]));
 
     const isCheckProfilePage =
