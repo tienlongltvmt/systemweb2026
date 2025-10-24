@@ -126,7 +126,7 @@ const FilterJobLookup = props => {
             data: {
                 login: userInfo.login,
                 params: {
-                    limit: 50,
+                    limit: 20,
                     page: 1
                 },
             },
@@ -149,7 +149,7 @@ const FilterJobLookup = props => {
         const projectsRequest = commonApi(payloadProjects);
         const payloadDepartment = {
             login: userInfo.login,
-            limit: 100,
+            limit: 20,
             page: 1,
         };
         const departmentRequest = getListDepartmentApi(payloadDepartment);
@@ -243,7 +243,7 @@ const FilterJobLookup = props => {
                     login: userInfo.login,
                     params: {
                         name: keyword,
-                        limit: 50,
+                        limit: 20,
                         page: 1
                     },
                 },
@@ -273,7 +273,7 @@ const FilterJobLookup = props => {
             setIsSearching(true);
             const param = {
                 key_word: inputValue,
-                limit: 10,
+                limit: 20,
                 login: userInfo.login,
                 model: 'hr.department',
                 page: 1
