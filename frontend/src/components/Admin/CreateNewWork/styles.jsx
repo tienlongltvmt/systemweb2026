@@ -33,7 +33,7 @@ export default makeStyles((theme) => ({
         // marginBottom: 64,
     },
     boxFirst: {
-        marginTop: '16px',
+        // marginTop: '16px',
     },
     'serviceId': {
         marginTop: '12px',
