@@ -72,22 +72,6 @@ export default function FilterTargetList(props) {
         }
     }, [statusMenu]);
 
-    // Xử lý click outside để đóng popover
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (open && anchorEl && !anchorEl.contains(event.target)) {
-                handleClose();
-            }
-        };
-
-        if (open) {
-            document.addEventListener('mousedown', handleClickOutside);
-        }
-
-        return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
-        };
-    }, [open, anchorEl]);
 
     useEffect(() => {
         if (Array.isArray(unitData)) {
