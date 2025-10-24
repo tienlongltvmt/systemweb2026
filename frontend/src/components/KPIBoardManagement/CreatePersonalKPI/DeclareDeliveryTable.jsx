@@ -46,6 +46,7 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
 
     const [openGroups, setOpenGroups] = useState({});
     const [data, setData] = useState([]);
+    const [compensatedHeight, setCompensatedHeight] = useState(0);
     const validationSchema = useMemo(() => {
         if (!data || !Array.isArray(data)) return Yup.object();
         return getSchema(data);
@@ -213,20 +214,64 @@ export default forwardRef(function DeclareDeliveryTable(props, ref) {
         pageTitleHeight: 144,
         searchHeight: 24,
         footerHeight: 101,
-        padding: 50,
+        padding: 10, // Giảm padding xuống thấp hơn để tăng chiều cao
         minHeight: 200,
     });
 
+    // Tính toán chiều cao với zoom compensation
+    const getZoomCompensatedHeight = () => {
+        const baseWidth = 1920;
+        const currentWidth = window.innerWidth;
+        const scale = Math.min(currentWidth / baseWidth, 1);
+        
+        // Tăng chiều cao để bù trừ cho hiệu ứng zoom
+        const compensationFactor = 1 / scale;
+        return Math.round(dynamicListHeight * compensationFactor);
+    };
+
+    // Cập nhật chiều cao khi dynamicListHeight thay đổi hoặc window resize
+    useEffect(() => {
+        const updateHeight = () => {
+            setCompensatedHeight(getZoomCompensatedHeight());
+        };
+
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => window.removeEventListener('resize', updateHeight);
+    }, [dynamicListHeight]);
+
     return (
-        <Box className="declare-delivery-table">
-            <Box className="wrap-table">
+        <Box 
+            className="declare-delivery-table"
+            style={{
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
+            }}
+        >
+            <Box 
+                className="wrap-table"
+                style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 0,
+                }}
+            >
                 <TableContainer
                     component={Paper}
                     style={{
                         boxShadow: "none",
+                        display: 'flex',
+                        flexDirection: 'column',
+                        flex: 1,
+                        minHeight: 0,
                     }}
                     sx={{
-                        maxHeight: `${dynamicListHeight}px`,
+                        maxHeight: `${compensatedHeight}px`,
                         overflow: "auto",
                     }}
                 >
