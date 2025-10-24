@@ -1170,6 +1170,9 @@ class RequestRequest(models.Model):
             # Nếu trạng thái là Lưu hồ sơ thì ko có button Mời đánh giá (SUAP-1107)
             if self.status == 'closed' and self.flag_closed_change_status == "save_request_request" and button_key == 'invite_rating':
                 continue
+            # ẩn nút "Lưu hồ sơ" (SUAP-1168)
+            if button_key == 'action_save_request_request':
+                continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
