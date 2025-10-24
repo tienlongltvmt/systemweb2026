@@ -34,6 +34,7 @@ const PageComponent = React.forwardRef((props, ref) => {
                 onKeyPress={(e) => {
                     if (e.key === 'Enter') e.preventDefault();
                 }}
+                style={{height: '100%'}}
             >
                 {
                     data === {} ?

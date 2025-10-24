@@ -11,7 +11,7 @@ function DefaultComponent(props) {
     const status = useSelector(state => state.user.status);
     const classes = useStyles();
     return (
-        <div style={{display:'flex',overflow: 'hidden'}}>
+        <div style={{display:'flex',overflow: 'hidden', height: '100%'}}>
             <ReConnectAzureHelper />
             <Header/>
             <main className={classes.content}>
