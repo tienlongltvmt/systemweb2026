@@ -76,24 +76,54 @@ function App() {
         const baseWidth = 1920;
         const minWidth = 1024;
 
-        const handleScale = () => {
-            const currentWidth = window.innerWidth;
-            
-            if (currentWidth > minWidth) {
-                const scale = Math.min(currentWidth / baseWidth, 1);
-                document.body.style.zoom = scale;
-                document.body.style.MozTransform = `scale(${scale})`;
-                document.body.style.MozTransformOrigin = 'top left';
+        // Tránh set style liên tục
+        let raf = 0;
+        let lastScale = -1;
+
+        // Phát hiện Firefox để chỉ dùng transform khi cần
+        const isFirefox = typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
+
+        // Gom style set 1 chỗ
+        const applyScale = (scale) => {
+            if (scale === lastScale) return;
+            lastScale = scale;
+
+            if (!isFirefox) {
+                document.body.style.zoom = String(scale);
+                document.body.style.transform = '';
+                document.body.style.transformOrigin = '';
             } else {
-                document.body.style.zoom = 1;
-                document.body.style.MozTransform = 'scale(1)';
-                document.body.style.MozTransformOrigin = 'top left';
+                document.body.style.transform = `scale(${scale})`;
+                document.body.style.transformOrigin = 'top left';
+                document.body.style.zoom = ''; 
             }
         };
 
+        const handleScale = () => {
+            cancelAnimationFrame(raf);
+            raf = requestAnimationFrame(() => {
+            const currentWidth = window.innerWidth;
+
+            const raw = currentWidth / baseWidth;
+            const scale = currentWidth > minWidth ? Math.min(raw, 1) : 1;
+
+            applyScale(scale);
+            });
+        };
+
         handleScale();
-        window.addEventListener('resize', handleScale);
-        return () => window.removeEventListener('resize', handleScale);
+
+        window.addEventListener('resize', handleScale, { passive: true });
+        window.addEventListener('orientationchange', handleScale);
+
+        return () => {
+            window.removeEventListener('resize', handleScale);
+            window.removeEventListener('orientationchange', handleScale);
+            cancelAnimationFrame(raf);
+            document.body.style.zoom = '';
+            document.body.style.transform = '';
+            document.body.style.transformOrigin = '';
+        };
     }, []);
 
     const renderAdminRoutes = () => {
