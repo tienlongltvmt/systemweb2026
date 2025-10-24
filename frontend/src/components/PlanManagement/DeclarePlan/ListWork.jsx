@@ -20,6 +20,7 @@ export default function ListWork(props) {
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
+    const [compensatedHeight, setCompensatedHeight] = useState(0);
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // header chung
@@ -27,9 +28,32 @@ export default function ListWork(props) {
         searchHeight: 128, // header-action + note + head table
         footerHeight: 101, // zone-bottom
         showFooter: true,
-        padding: 60, // khoảng đệm
+        padding: 20, // Giảm padding để chiếm nhiều không gian hơn
         minHeight: 200,
     });
+
+    // Tính toán chiều cao với zoom compensation
+    const getZoomCompensatedHeight = () => {
+        const baseWidth = 1920;
+        const currentWidth = window.innerWidth;
+        const scale = Math.min(currentWidth / baseWidth, 1);
+        
+        // Tăng chiều cao để bù trừ cho hiệu ứng zoom
+        const compensationFactor = 1 / scale;
+        return Math.round(dynamicListHeight * compensationFactor);
+    };
+
+    // Cập nhật chiều cao khi dynamicListHeight thay đổi hoặc window resize
+    useEffect(() => {
+        const updateHeight = () => {
+            setCompensatedHeight(getZoomCompensatedHeight());
+        };
+
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => window.removeEventListener('resize', updateHeight);
+    }, [dynamicListHeight]);
 
     const handleSearch = () => {
         getWorkList(searchText);
@@ -108,6 +132,13 @@ export default function ListWork(props) {
                 onDragOver={(e) => e.preventDefault()}
                 onTouchStart={(e) => e.preventDefault()}
                 onTouchMove={(e) => e.preventDefault()}
+                style={{
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 0,
+                }}
             >
                 <Box className='header-action'>
                     <InputSearchOutline
@@ -189,9 +220,12 @@ export default function ListWork(props) {
                     onDragOver={(e) => e.preventDefault()}
                     style={{
                         minHeight: 180,
-                        maxHeight: `${dynamicListHeight}px`,
-                        height: `${dynamicListHeight}px`,
+                        maxHeight: `${compensatedHeight}px`,
+                        height: `${compensatedHeight}px`,
                         overflowY: 'auto',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        flex: 1,
                     }}
                 >
                     {workListStore?.length > 0 &&
