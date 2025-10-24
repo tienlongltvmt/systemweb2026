@@ -1077,7 +1077,7 @@ class KPIAssignMonthMain(models.Model):
         self._validate_record_by_time(year, month)
         # validate trùng
         exist_assign_items = self.env['kpi.assign.month.main'].search_count(
-            [('assign_target', '=', 'department'), ('kpi_plan_id', '=', kpi_plan.id)])
+            [('assign_target', '=', 'department'), ('kpi_plan_id', '=', kpi_plan.id), ('state', '!=', 'inactive')])
         if exist_assign_items > 0:
             raise ValidationError('Đã tồn tại Bảng giao đơn vị!')
         # Mục tiêu

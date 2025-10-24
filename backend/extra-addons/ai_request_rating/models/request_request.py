@@ -204,6 +204,16 @@ class RequestRequest(models.Model):
             reviewer_ids |= self.s_user_id
         vals = []
         for reviewer_id in reviewer_ids:
+            #check duplicate rating
+            rating_domain = [
+                ('rate_type', '=', 'personal'),
+                ('reviewer_id', '=', reviewer_id.id),
+                ('request_id', '=', self.id),
+                ('state', '!=', 'cancel'),
+            ]
+            duplicates = self.env['request.rating'].search_count(rating_domain)
+            if duplicates > 0:
+                continue
             vals.append({
                 'request_id': self.id,
                 'original': 'not_wkf_root_request',
