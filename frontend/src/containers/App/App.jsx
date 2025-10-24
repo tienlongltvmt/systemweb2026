@@ -71,6 +71,25 @@ function App() {
         initMsal();
     }, [instance]);
 
+
+    useEffect(() => {
+        const baseWidth = 1920;
+
+        const handleScale = () => {
+            const currentWidth = window.innerWidth;
+            const scale = Math.min(currentWidth / baseWidth, 1);
+
+            document.body.style.zoom = scale;
+
+            document.body.style.MozTransform = `scale(${scale})`;
+            document.body.style.MozTransformOrigin = 'top left';
+        };
+
+        handleScale();
+        window.addEventListener('resize', handleScale);
+        return () => window.removeEventListener('resize', handleScale);
+    }, []);
+
     const renderAdminRoutes = () => {
         const xhtml = ADMIN_ROUTES_TEMP.map((route) => (
             route.pathRoute === PATH_ROUTE.helpOnline ?
