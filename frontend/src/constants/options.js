@@ -69,7 +69,7 @@ export const importantOptions = [
 // ====== Job Options ======
 export const jobOptions = [
     { id: 1, value: 1, label: 'giao_viec', key: 'task' },
-    { id: 2, value: 2, label: 'dich_vu_ho_tro', key: 'service_desk' },
+    { id: 2, value: 2, label: 'Dịch vụ nội bộ', key: 'service_desk' },
     { id: 3, value: 3, label: 'ho_so', key: 'cms' },
 ];
 

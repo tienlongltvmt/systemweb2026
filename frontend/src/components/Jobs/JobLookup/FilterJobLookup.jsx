@@ -53,6 +53,7 @@ const FilterJobLookup = props => {
     const [usersDataAssignAll, setUsersDataAssignAll] = useState([]);
     const [usersDataImplementAll, setUsersDataImplementAll] = useState([]);
     const [departments, setDepartments] = useState([]);
+    const [departmentsAll, setDepartmentsAll] = useState([]);
     const [dataSearchListType, setDataSearchListType] = useState([]);
     const [dataListType, setDataListType] = useState([]);
     const [dataSearchType, setDataSearchType] = React.useState();
@@ -126,7 +127,7 @@ const FilterJobLookup = props => {
             data: {
                 login: userInfo.login,
                 params: {
-                    limit: 50,
+                    limit: 20,
                     page: 1
                 },
             },
@@ -149,7 +150,7 @@ const FilterJobLookup = props => {
         const projectsRequest = commonApi(payloadProjects);
         const payloadDepartment = {
             login: userInfo.login,
-            limit: 100,
+            limit: 20,
             page: 1,
         };
         const departmentRequest = getListDepartmentApi(payloadDepartment);
@@ -195,6 +196,7 @@ const FilterJobLookup = props => {
             });
             setProjectData(lstProject);
             setDepartments(convertDataListDescription(res[2].data.result.list_department));
+            setDepartmentsAll(convertDataListDescription(res[2].data.result.list_department));
         });
     }, []);
 
@@ -243,7 +245,7 @@ const FilterJobLookup = props => {
                     login: userInfo.login,
                     params: {
                         name: keyword,
-                        limit: 50,
+                        limit: 20,
                         page: 1
                     },
                 },
@@ -270,10 +272,16 @@ const FilterJobLookup = props => {
             });
         }
         if (fieldName === 'departmentApprove' || fieldName === 'departmentImplement') {
+            if (_.isEmpty(inputValue)) {
+                setDepartments(departmentsAll);
+                setIsSearching(false);
+                return;
+            }
+
             setIsSearching(true);
             const param = {
                 key_word: inputValue,
-                limit: 10,
+                limit: 20,
                 login: userInfo.login,
                 model: 'hr.department',
                 page: 1
@@ -647,7 +655,8 @@ const FilterJobLookup = props => {
                             setValue={(val) => updateFilter('departmentApprove', val)}
                             dataOption={departments}
                             isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            onChangeSearch={_.debounce(onChangeSearch, 200)}
+                            onBlur={() => setDepartments(departmentsAll)}
                             labelMarginBottom={12}
                         />
                     </Grid>
@@ -664,7 +673,8 @@ const FilterJobLookup = props => {
                             setValue={(val) => updateFilter('departmentImplement', val)}
                             dataOption={departments}
                             isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
+                            onChangeSearch={_.debounce(onChangeSearch, 200)}
+                            onBlur={() => setDepartments(departmentsAll)}
                             labelMarginBottom={12}
                         />
                     </Grid>
