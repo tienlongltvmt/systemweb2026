@@ -129,12 +129,12 @@ function LoginContainer(props) {
                 setListApplicationDefault(DATA)
                 fetchGetMenu(activeApplication?.code,activeApplication?.default_menu_path)
             }else{
-                toastFail(MESSAGE ? MESSAGE : '')
+                // toastFail(MESSAGE ? MESSAGE : '')
                 setIsLoadingPage(false)
             }
         })
         .catch(error => {
-            toastFail(error?.result?.MESSAGE ?error?.result?.MESSAGE  :'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
+            // toastFail(error?.result?.MESSAGE ?error?.result?.MESSAGE  :'Đã có lỗi xảy ra khi lấy danh sách ứng dụng')
             console.error(error?.result)
         })
     };
