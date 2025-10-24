@@ -24,6 +24,9 @@ export default function FilterTargetList(props) {
     const { handleSearch, searchParams, setSearchParams } = props;
     const userInfo = getUserInfoAruze();
     const { t } = useTranslation();
+    
+    // Lấy trạng thái menu từ Redux store
+    const statusMenu = useSelector(state => state.common.statusMenu);
     const {
         formState: { errors },
         handleSubmit,
@@ -60,6 +63,15 @@ export default function FilterTargetList(props) {
         getDepartments();
         loadInitialUsers();
     }, []);
+
+    // Tính lại groupWidth khi menu left thay đổi
+    useEffect(() => {
+        if (groupInputRef.current) {
+            const width = groupInputRef.current.getBoundingClientRect().width;
+            setGroupWidth(Math.max(300, Math.floor(width)));
+        }
+    }, [statusMenu]);
+
 
     useEffect(() => {
         if (Array.isArray(unitData)) {
@@ -415,7 +427,16 @@ export default function FilterTargetList(props) {
                 minWidth={groupWidth ? groupWidth + 68 : 500}
                 marginTop={6}
                 paperPadding="28px 24px"
-                appendStyle={groupWidth ? { width: `${groupWidth + 68}px` } : undefined}
+                appendStyle={groupWidth ? { 
+                    width: `${groupWidth + 68}px`,
+                    maxWidth: 'calc(100vw - 32px)',
+                    maxHeight: 'calc(100vh - 100px)',
+                    overflow: 'auto'
+                } : {
+                    maxWidth: 'calc(100vw - 32px)',
+                    maxHeight: 'calc(100vh - 100px)',
+                    overflow: 'auto'
+                }}
             >
                 <Box sx={{ width: '100%' }}>
                     <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
