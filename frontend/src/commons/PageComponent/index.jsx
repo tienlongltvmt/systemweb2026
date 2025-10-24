@@ -60,6 +60,7 @@ function PageComponent(props) {
                 onKeyPress={(e) => {
                     if (e.key === 'Enter') e.preventDefault();
                 }}
+                style={{height: '100%'}}
             >
                 {isLoading ? (
                     <div
@@ -127,7 +128,7 @@ function PageComponent(props) {
                                 </Box>
                             )}
                             <Box
-                                height={heightPageContent || heightPageContentCal}
+                                // height={heightPageContent || heightPageContentCal}
                                 px={paddingLeftRight ? 0 : 3}
                                 className={clsx(classes.componentPage,{[classContent]:!!classContent})}
                                 sx={{ overflow: noScroll ? 'hidden' : 'auto' }}

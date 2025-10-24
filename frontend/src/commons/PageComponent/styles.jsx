@@ -3,10 +3,11 @@ import { makeStyles, Theme } from '@material-ui/core/styles';
 export default makeStyles((theme) => ({
     root: {
         width: '100%',
-        backgroundColor: '#25364D',
+        // backgroundColor: '#25364D',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'auto',
+        height: '100%'
     },
     headerTitle: {
         fontSize: '20px',
@@ -16,12 +17,15 @@ export default makeStyles((theme) => ({
         width: '100%',
     },
     containerPage: {
+        display: 'flex',
+        flexDirection: 'column',
         width: '100%',
         paddingBottom: 0,
         paddingLeft:'25px',
         paddingRight:'25px',
         backgroundColor: '#fff',
         overflow:'visible',
+        height: '100%'
     },
     componentPage: {
         width: '100%',
