@@ -371,7 +371,8 @@ class RequestRequest(models.Model):
 
         r_type = filter_conditions.get('type', False)
         if r_type:
-            domain = expression.AND([domain, [('type', '=', r_type)]])
+            # Lọc theo display_type (SUAP-1201)
+            domain = expression.AND([domain, [('display_type', '=', r_type)]])
 
         task_type = filter_conditions.get('task_type', False)
         # Giao task: 1: Là người tạo + ko phải trình hộ/ 2: Task do mình là người chủ trì
@@ -426,8 +427,11 @@ class RequestRequest(models.Model):
             if isinstance(author_department_ids, int):
                 author_department_ids = [author_department_ids]
             domain = expression.AND([domain, ['&',
-                                              '|', ('author_department_id', 'in', author_department_ids),
+                                              '|',
                                               ('partner_department_id', 'in', author_department_ids),
+                                              '&',
+                                              ('author_department_id', 'in', author_department_ids),
+                                              ('partner_department_id', '=', False),
                                               '|', ('is_leaf', '=', True), ('parent_id', '=', False)]])
 
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -3306,8 +3310,9 @@ class RequestRequest(models.Model):
         #   Neu la cong viec ho so goc thi trang thai se lay theo trang thai cong viec cuoi cung hoac cong viec phe
         #   duyet cuoi cung lam trang thai cua ho so goc
         if self.id == self.root_request_id.id and self.type == 'cms' and self.child_ids.ids:
-            last_approval_request = self.get_last_approval_request()
-            return last_approval_request.get_style_by_status()
+            if res.get('code') != 'doing':
+                last_approval_request = self.get_last_approval_request()
+                return last_approval_request.get_style_by_status()
 
         if res.get('code') == 'started':
             if (not self.parent_id and self.env.user.id == self.create_uid.id and self.type == 'cms'):
