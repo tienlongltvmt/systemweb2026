@@ -76,14 +76,11 @@ function App() {
         const baseWidth = 1920;
         const minWidth = 1024;
 
-        // Tránh set style liên tục
         let raf = 0;
         let lastScale = -1;
 
-        // Phát hiện Firefox để chỉ dùng transform khi cần
         const isFirefox = typeof navigator !== 'undefined' && /firefox/i.test(navigator.userAgent);
 
-        // Gom style set 1 chỗ
         const applyScale = (scale) => {
             if (scale === lastScale) return;
             lastScale = scale;
