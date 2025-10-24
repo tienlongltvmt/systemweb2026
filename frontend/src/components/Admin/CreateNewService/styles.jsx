@@ -60,8 +60,8 @@ export default makeStyles((theme) => ({
   },
 
   boxMargin: {
-    padding: '8px 0px',
-    paddingLeft: 0,
+    // padding: '8px 0px',
+    // paddingLeft: 0,
     '& .MuiFormControl-root': {
       minHeight: 'unset',
     },

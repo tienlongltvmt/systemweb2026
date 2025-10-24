@@ -57,7 +57,7 @@ const AttributeField =(props) => {
             {
                 !_.isEmpty(fields) && (
                           <Grid item md={4} xs={12}>
-                                <Box style={{ marginBottom: 10 }}>
+                                <Box>
                                     {/* <SelectFieldDefault
                                         require={fields[index]?.isFund ? false : true}
                                         isNoLabel={false}
