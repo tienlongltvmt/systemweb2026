@@ -779,7 +779,7 @@ const ProfileComponent = (props) => {
                         position: "fixed",
                         inset: 0,
                         width: "100%",
-                        height: "100dvh",
+                        height: "100%",
                         background: "rgba(0,0,0,0.25)",
                         zIndex: 9999,
                         display: "flex",
