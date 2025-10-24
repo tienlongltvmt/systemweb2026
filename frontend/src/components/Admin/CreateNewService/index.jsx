@@ -848,7 +848,7 @@ const NewServiceComponent = (props) => {
 
                                     {/* Dynamic Attributes Fields - Right after row 1 */}
                                     {!_.isEmpty(watch('attributes')) && (
-                                        <Box>
+                                        <Box className='attributes-new-service'>
                                             <Grid container spacing={2}>
                                                 <Fields
                                                     fieldsName='attributes'

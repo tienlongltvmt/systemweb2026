@@ -901,15 +901,18 @@ const ProfileInfomation = (props) => {
             {(getValues()?.type_id || getValues()?.request_type?.id) &&
                         categoryId &&
                         fields?.length > 0 && (
-                            <Grid item container className={classes.listInfomationAttributes}>
+                            <Grid item container className={`${classes.listInfomationAttributes} listInfomationAttributes`} style={{marginTop: 0}}>
                                 {fields.map((item, index) => (
                                     <Grid
                                         md={4}
                                         xs={12}
                                         // style={{ marginTop: index === 0 ? '0px' : '25px' }}
                                         key={index}
+                                        style={{
+                                            margin: '0 0 16px 0'
+                                        }}
                                     >
-                                        <Box className={classes.boxSelect}>
+                                        <Box className={`${classes.boxSelect} AttributeValueSelect`}>
                                             <AttributeValueSelect
                                                 require={!item?.isFund}
                                                 label={item?.label}
@@ -935,7 +938,7 @@ const ProfileInfomation = (props) => {
                         )}
 
             {/* new field for cms has not workflow */}
-            <Grid item container className={classes.listInfomationAttributes}>
+            <Grid item container className={classes.listInfomationAttributes} style={{marginTop: 0}}>
                 {typePage === 'schedule' ? (
                     <>
                         <Divider

@@ -20,6 +20,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexWrap: 'nowrap',
         marginTop: 16,
+        marginBottom: 16,
         '& .MuiGrid-root': {
             paddingRight: 16,
         },

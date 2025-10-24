@@ -1115,9 +1115,16 @@ const NewWorkComponent = (props) => {
                                 title={t('thong_tin_chung')}
                                 defaultShow
                                 newCmsFunc={true}
+                                style={{marginBottom: '16px'}}
                             >
-                                <Box className={classes.boxFirst}>
-                                    <Grid container spacing={2}>
+                                <Box>
+                                    <Grid 
+                                        container 
+                                        spacing={2} 
+                                        style={{
+                                            marginTop: '0'
+                                        }}
+                                    >
                                         <Grid item md={4} xs={12}>
                                             <SelectFieldDefault
                                                 id='service_id'
@@ -1201,10 +1208,10 @@ const NewWorkComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
-                                <Box>
-                                    <Grid>
-                                        <Box>
-                                            {!_.isEmpty(watch('attributes')) && (
+                                {!_.isEmpty(watch('attributes')) && (
+                                    <Box mb={1} mt={1} className='attr'>
+                                        <Grid>
+                                            <Box>
                                                 <Grid container spacing={2}>
                                                     <Fields
                                                         style={{ maxWidth: '100% !important' }}
@@ -1220,11 +1227,11 @@ const NewWorkComponent = (props) => {
                                                         }}
                                                     />
                                                 </Grid>
-                                            )}
-                                        </Box>
-                                    </Grid>
-                                </Box>
-                                <Box className={classes.boxFirst}>
+                                            </Box>
+                                        </Grid>
+                                    </Box>
+                                 )}
+                                <Box>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         <Grid item xs={12} md={4}>
@@ -1309,7 +1316,7 @@ const NewWorkComponent = (props) => {
                                         }
                                     </Grid>
                                 </Box>
-                                <Box className={classes.boxFirst}>
+                                <Box>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
