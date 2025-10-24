@@ -20,6 +20,7 @@ const TaskList = ({
     const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const [activeParentItem, setActiveParentItem] = useState(null);
+    const [compensatedHeight, setCompensatedHeight] = useState(0);
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
@@ -66,10 +67,31 @@ const TaskList = ({
         footerHeight: 85, // Fallback height nếu không đo được
         showFooter: true, // Zone-bottom luôn hiển thị
         footerRef: footerRef, // Ref để đo chiều cao zone-bottom thực tế
-        padding: 60, // Padding tổng cộng
+        padding: 20, // Giảm padding để chiếm nhiều không gian hơn
         minHeight: 200, // Chiều cao tối thiểu
         // maxHeight: null,         // Không giới hạn chiều cao tối đa
     });
+
+    const getZoomCompensatedHeight = () => {
+        const baseWidth = 1920;
+        const currentWidth = window.innerWidth;
+        const scale = Math.min(currentWidth / baseWidth, 1);
+        
+        const compensationFactor = 1 / scale;
+        return Math.round(dynamicTaskListHeight * compensationFactor);
+    };
+
+    // Cập nhật chiều cao khi dynamicTaskListHeight thay đổi hoặc window resize
+    useEffect(() => {
+        const updateHeight = () => {
+            setCompensatedHeight(getZoomCompensatedHeight());
+        };
+
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => window.removeEventListener('resize', updateHeight);
+    }, [dynamicTaskListHeight]);
 
 
     const toggleCategory = (categoryId) => {
@@ -103,55 +125,70 @@ const TaskList = ({
 
     return (
         <Box
-            className='task-list-container'
             style={{
-                maxHeight: `${dynamicTaskListHeight}px`,
-                height: `${dynamicTaskListHeight}px`,
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                flex: 1,
+                minHeight: 0,
             }}
         >
-            {dataSrc?.length > 0 &&
-                dataSrc.map((category) => (
-                    <Box key={category.id}>
-                        {/* Category Header */}
-                        <Box className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} onClick={() => toggleCategory(category.id)}>
-                            <Typography className='category-title'>{category.name}</Typography>
-                            <Typography
-                                className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''
-                                    }`}
-                            >
-                                {expandedCategories.includes(category.id) ? (
-                                    <img src={icons?.ArrowDownBlack} alt='arrow down' />
-                                ) : (
-                                    <img src={icons?.altArrowRight} alt='arrow right' />
-                                )}
-                            </Typography>
+            <Box
+                className='task-list-container'
+                style={{
+                    maxHeight: `${compensatedHeight}px`,
+                    height: `${compensatedHeight}px`,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    flex: 1,
+                    minHeight: 0, // Cho phép flex item shrink
+                    overflowY: 'auto',
+                }}
+            >
+                {dataSrc?.length > 0 &&
+                    dataSrc.map((category) => (
+                        <Box key={category.id}>
+                            {/* Category Header */}
+                            <Box className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} onClick={() => toggleCategory(category.id)}>
+                                <Typography className='category-title'>{category.name}</Typography>
+                                <Typography
+                                    className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''
+                                        }`}
+                                >
+                                    {expandedCategories.includes(category.id) ? (
+                                        <img src={icons?.ArrowDownBlack} alt='arrow down' />
+                                    ) : (
+                                        <img src={icons?.altArrowRight} alt='arrow right' />
+                                    )}
+                                </Typography>
+                            </Box>
+
+                            {/* Sub Items */}
+                            {category?.children?.length > 0 && (
+                                <Collapse
+                                    className='collapse-item'
+                                    in={expandedCategories.includes(category.id)}
+                                >
+                                    {category.children.map((subItem) => {
+                                        const isActive = activeSubItem === subItem.id;
+
+                                        return (
+                                            <Box
+                                                key={subItem.id}
+                                                className={`sub-item ${isActive ? 'active' : ''}`}
+                                                onClick={() => handleSubItemClick(subItem.id, subItem)}
+                                            >
+                                                <Typography className='sub-item-title'>
+                                                    {subItem.name}
+                                                </Typography>
+                                            </Box>
+                                        );
+                                    })}
+                                </Collapse>
+                            )}
                         </Box>
-
-                        {/* Sub Items */}
-                        {category?.children?.length > 0 && (
-                            <Collapse
-                                className='collapse-item'
-                                in={expandedCategories.includes(category.id)}
-                            >
-                                {category.children.map((subItem) => {
-                                    const isActive = activeSubItem === subItem.id;
-
-                                    return (
-                                        <Box
-                                            key={subItem.id}
-                                            className={`sub-item ${isActive ? 'active' : ''}`}
-                                            onClick={() => handleSubItemClick(subItem.id, subItem)}
-                                        >
-                                            <Typography className='sub-item-title'>
-                                                {subItem.name}
-                                            </Typography>
-                                        </Box>
-                                    );
-                                })}
-                            </Collapse>
-                        )}
-                    </Box>
-                ))}
+                    ))}
+            </Box>
         </Box>
     );
 };
