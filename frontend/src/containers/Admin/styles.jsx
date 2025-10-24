@@ -6,14 +6,16 @@ const useStyles = makeStyles({
         display: 'flex',
         alignItems: 'center',
         flexDirection: 'column',
-        height:'100vh',
+        // height:'100vh',
+        height:'100%',
         backgroundColor: 'white',
         overflow: 'hidden'
     },
     content: {
         flexGrow: 1,
         overflow: 'hidden',
-        height: '100vh',
+        // height: '100vh',
+        height: '100%',
         width: '100vw'
     },
 });

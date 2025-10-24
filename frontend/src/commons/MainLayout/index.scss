@@ -3,7 +3,8 @@
     flex-direction: column;
     justify-content: space-between;
     width: 100%;
-    min-height: calc(100vh - 100px);
+    min-height: calc(100% - 100px);
+    // min-height: calc(100vh - 100px);
     // background: #25364D;
     margin-top: 100px;
     overflow-y: auto;
