@@ -74,15 +74,21 @@ function App() {
 
     useEffect(() => {
         const baseWidth = 1920;
+        const minWidth = 1024;
 
         const handleScale = () => {
             const currentWidth = window.innerWidth;
-            const scale = Math.min(currentWidth / baseWidth, 1);
-
-            document.body.style.zoom = scale;
-
-            document.body.style.MozTransform = `scale(${scale})`;
-            document.body.style.MozTransformOrigin = 'top left';
+            
+            if (currentWidth > minWidth) {
+                const scale = Math.min(currentWidth / baseWidth, 1);
+                document.body.style.zoom = scale;
+                document.body.style.MozTransform = `scale(${scale})`;
+                document.body.style.MozTransformOrigin = 'top left';
+            } else {
+                document.body.style.zoom = 1;
+                document.body.style.MozTransform = 'scale(1)';
+                document.body.style.MozTransformOrigin = 'top left';
+            }
         };
 
         handleScale();
