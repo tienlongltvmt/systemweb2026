@@ -9,7 +9,7 @@ export default makeStyles((theme) => ({
         display: 'block',
         overflow:'hidden',
         // paddingRight:'10px',
-        height: '100vh'
+        height: '100%'
     },
     title: {
         fontSize: 16,
@@ -21,13 +21,13 @@ export default makeStyles((theme) => ({
     },
     containerPage :{
         marginTop:  100,
-        height:  'calc(100vh - 100px)',
+        height:  'calc(100% - 100px)',
         backgroundColor: colors.brandMainC1000,
         overflow:'auto',
     },
     containerPageAll: {
         marginTop:  100,
-        height:  'calc(100vh - 100px)',
+        height:  'calc(100% - 100px)',
         // backgroundColor: colors.brandMainC1000,
         overflow:'auto',
         position: 'relative',
@@ -37,7 +37,7 @@ export default makeStyles((theme) => ({
         backgroundColor:  colors.white,
         padding: 16,
         borderBottomLeftRadius: 24,
-        minHeight: 'calc(100vh - 100px)',
+        minHeight: 'calc(100% - 100px)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
