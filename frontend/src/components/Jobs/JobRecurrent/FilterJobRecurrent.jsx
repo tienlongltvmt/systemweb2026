@@ -6,7 +6,7 @@ import ButtonIcon from "@commons/Button/ButtonIcon";
 import InputSearchComponent from "@commons/InputSearchComponent";
 import { RangeDatePicker } from "@commons/ReangeDatePicker";
 import SelectFieldSearch from "@commons/SelectFieldSearch";
-import Popover from "@newCommon/Popover";
+import CustomPopover from "@newCommon/CustomPopover";
 import { getListDepartmentApi } from "@services/apis/department";
 import { getListCategoryV2 } from "@services/apis/workflow";
 import { commonApi } from "@services/apis/common";
@@ -64,13 +64,18 @@ const { t } = useTranslation();
   const [implementQuery, setImplementQuery] = useState("");
   const [createUserQuery, setCreateUserQuery] = useState("");
 
-  const groupInputRef = useRef(null);
+  const filterButtonRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [groupWidth, setGroupWidth] = useState(undefined);
   const [totalRecordPerformer, setTotalRecordPerformer] = useState(0);
   const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
   const open = Boolean(anchorEl);
-  const id = open ? "filter-job" : undefined;
+  const id = open ? "filter-job-recurrent" : undefined;
+  
+  // Callback để nhận groupWidth từ CustomPopover
+  const handleGroupWidthChange = (width) => {
+    setGroupWidth(width);
+  };
 
   // Load initial data for works, departments
   useEffect(() => {
@@ -267,11 +272,13 @@ const { t } = useTranslation();
   }, 400);
 
   const handleClick = () => {
-    const el = groupInputRef.current;
+    const el = filterButtonRef.current;
     if (el) {
-      setAnchorEl(el);
-      const width = el.getBoundingClientRect().width;
-      setGroupWidth(Math.max(300, Math.floor(width)));
+      if (open) {
+        setAnchorEl(null);
+      } else {
+        setAnchorEl(el);
+      }
     }
   };
   const handleClose = () => setAnchorEl(null);
@@ -381,7 +388,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                 borderBottom:'1px solid #E3E3E3'
             }}
       >
-        <Box className={classes.groupInput} ref={groupInputRef}>
+        <Box className={`${classes.groupInput} group-input`}>
           <Box className={classes.flex1}>
             <Controller
               name="contentSearch"
@@ -455,15 +462,17 @@ const handleSearchWorkType = async ({inputValue}) => {
 
         <Box width={165} className={classes.actions}>
           <Box display="flex">
-            <ButtonIcon
-              iconSvg={icons.iconFilterHl}
-              onClick={handleClick}
-              titleTooltip="Bộ lọc nâng cao"
-              buttonStyles={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid #005FAF" }}
-              iconStyles={{ width: 20, height: 20 }}
-              total={activeFiltersTotal}
-              labelMarginBottom={12}
-            />
+            <div ref={filterButtonRef}>
+              <ButtonIcon
+                iconSvg={icons.iconFilterHl}
+                onClick={handleClick}
+                titleTooltip="Bộ lọc nâng cao"
+                buttonStyles={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid #005FAF" }}
+                iconStyles={{ width: 20, height: 20 }}
+                total={activeFiltersTotal}
+                labelMarginBottom={12}
+              />
+            </div>
           </Box>
 
           <Box flex={1}>
@@ -477,17 +486,17 @@ const handleSearchWorkType = async ({inputValue}) => {
         </Box>
       </Grid>
 
-      <Popover
+      <CustomPopover
         id={id}
         open={open}
         anchorEl={anchorEl}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
         transformOrigin={{ vertical: "top", horizontal: "left" }}
-        minWidth={groupWidth ? groupWidth + 68 : 500}
+        minWidth={groupWidth || 500}
         marginTop={6}
         paperPadding="28px 24px"
-        appendStyle={groupWidth ? { width: `${groupWidth + 68}px` } : undefined}
+        onGroupWidthChange={handleGroupWidthChange}
       >
         <Box sx={{ width: "100%" }}>
           <Box display="flex" alignItems="start" style={{ gap: "16px" }}>
@@ -585,7 +594,7 @@ const handleSearchWorkType = async ({inputValue}) => {
             </Button>
           </Box>
         </Box>
-      </Popover>
+      </CustomPopover>
     </Box>
   );
 };

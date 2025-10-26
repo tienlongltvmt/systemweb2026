@@ -322,7 +322,6 @@ export const getColumns = (t, natureOptions) =>
             key: 'user_id',
             minWidth: 250,
             render: (row) => {
-              console.log('row', row);
                 return (
                     <>
                     {
