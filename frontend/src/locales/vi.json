@@ -708,7 +708,7 @@
     "ly_do_uu_tien_rat_cao": "Lý do ưu tiên Rất cao",
     "mat_khau_mo_tai_lieu": "Mật khẩu mở tài liệu",
     "nhap_ly_do_uu_tien_rat_cao": "Nhập lý do ưu tiên Rất cao",
-    "nhap_mat_khau_mo_tai_lieu": "Nhập mật khẩu mở tài liệu",
+    "nhap_mat_khau_mo_tai_lieu": "Trường dữ liệu này không được để trống!",
     "them_don_vi_nhan_ngan_sach": "Thêm đơn vị nhận ngân sách",
     "trinh_ho": "Trình hộ",
     "vuot_cap": "Vượt cấp",
