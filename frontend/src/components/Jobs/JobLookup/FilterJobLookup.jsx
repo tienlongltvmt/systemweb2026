@@ -77,7 +77,7 @@ const FilterJobLookup = props => {
         workType: '',
         // primity: '',
         createDate: [],
-        processDate: [],
+        // processDate: [],
         deadline: [],
         departmentApprove: [],
         departmentImplement: [],
@@ -115,7 +115,7 @@ const FilterJobLookup = props => {
             // default_urgency: filters.primity ? filters.primity.key : undefined,
             status: filters.state?.length > 0 ? filters.state.map(val => val.key) : undefined,
             create_date: filters.createDate && filters.createDate.length > 0 ? filters.createDate.map(val => val.format('YYYY-MM-DD')) : undefined,
-            process_date: filters.processDate && filters.processDate.length > 0 ? filters.processDate.map(val => val.format('YYYY-MM-DD')) : undefined,
+            // process_date: filters.processDate && filters.processDate.length > 0 ? filters.processDate.map(val => val.format('YYYY-MM-DD')) : undefined,
             task_type: filters.nature ? filters.nature.key : undefined,
             over_deadline: filters.status ? filters.status.key : undefined,
             deadline_date: filters.deadline && filters.deadline.length > 0 ? filters.deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
@@ -413,7 +413,7 @@ const FilterJobLookup = props => {
 
     const arrayFilterKeys = [
         'createDate',
-        'processDate',
+        // 'processDate',
         'deadline',
         'departmentApprove',
         'departmentImplement',
@@ -569,16 +569,16 @@ const FilterJobLookup = props => {
                         </Box>
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_xu_ly')}</Typography>
-                            <RangeDateCustomize
-                                value={filters.processDate}
-                                onChange={(val) => updateFilter('processDate', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                            />
-                        </Box>
-                    </Grid>
+                    {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
+                    {/*    <Box>*/}
+                    {/*        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_xu_ly')}</Typography>*/}
+                    {/*        <RangeDateCustomize*/}
+                    {/*            value={filters.processDate}*/}
+                    {/*            onChange={(val) => updateFilter('processDate', val)}*/}
+                    {/*            placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}*/}
+                    {/*        />*/}
+                    {/*    </Box>*/}
+                    {/*</Grid>*/}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <Box>
@@ -601,6 +601,20 @@ const FilterJobLookup = props => {
                             value={filters.status}
                             setValue={(val) => updateFilter('status', val)}
                             dataOption={statusOptions}
+                            labelMarginBottom={12}
+                        />
+                    </Grid>
+
+                    <Grid item xs={12} sm={6} md={6} lg={3}>
+                        <SelectFieldSearch
+                            name='nature'
+                            error=''
+                            control={control}
+                            label={t('tinh_chat')}
+                            placeholder={t('tat_ca')}
+                            value={filters.nature}
+                            setValue={(val) => updateFilter('nature', val)}
+                            dataOption={natureOptions}
                             labelMarginBottom={12}
                         />
                     </Grid>
@@ -698,20 +712,6 @@ const FilterJobLookup = props => {
                             control={control}
                             listSelected={filters.project}
                             setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='nature'
-                            error=''
-                            control={control}
-                            label={t('tinh_chat')}
-                            placeholder={t('tat_ca')}
-                            value={filters.nature}
-                            setValue={(val) => updateFilter('nature', val)}
-                            dataOption={natureOptions}
-                            labelMarginBottom={12}
                         />
                     </Grid>
                 </Grid>
