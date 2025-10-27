@@ -18,9 +18,7 @@ import { getListDepartment } from '@services/actions/department';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { getListFundCenter } from '@services/actions/fundCenter';
 import { getListCommitment } from '@services/actions/commitment';
-import { getListReason } from '@services/actions/reason';
 import Divider from '@newCommon/Divider';
-import ButtonIconText from '@commons/Button/ButtomIconText';
 import { parseMoney } from '@commons/utils';
 import { getListFundReason } from '@services/apis/work';
 import FieldArrays from '../Field/fieldArrays';
@@ -74,7 +72,7 @@ const OtherInformation = ({
     const listDepartment = useSelector((state) => state.department.dataListDepartment);
     const listFundCenter = useSelector((state) => state.fundCenter.dataListFundCenter) || [];
     const listCommitment = useSelector((state) => state.commitment.dataListCommitment) || [];
-    const listUserDepartment = useSelector((state) => state.department.dataListUser);
+    const listUserDepartment = useSelector((state) => state.department.dataListUser);    
 
     const listConverDepartment = !_.isEmpty(listDepartment)
         ? listDepartment.map((item) => ({
@@ -150,15 +148,6 @@ const OtherInformation = ({
             : fundOptions.length > 0
                 ? fundOptions
                 : listConvertFundCenter;
-
-    useEffect(() => {
-        if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
-            const timeoutId = setTimeout(() => {
-                dispatch(searchActions.search({ ...paramsSearch }));
-            }, 500);
-            return () => clearTimeout(timeoutId);
-        }
-    }, [searchKey, paramsSearch]);
 
     useEffect(() => {
         const isSearch = statusSearch?.isLoading;
@@ -250,7 +239,38 @@ const OtherInformation = ({
     const dataItem = [];
 
     const onChangeSearch = (params) => {
-      console.log('params', params);
+        if (params.fieldName === 'phong_ban_chu_tri' || (params.fieldName).includes('department_pay_id')){
+            const newPayload = {
+                keyword: _.trim(params?.inputValue),
+                filter_domain_service: [],
+                limit: 20,
+                page : 1,
+                login: userInfoAruze.login,
+            };
+            dispatch(getListDepartment({ ...newPayload }));
+        }
+        
+        if (params.fieldName === 'nguoi_chu_tri'){
+            setParamsFilter({
+                ...paramsFilter,
+                params: {
+                    ...paramsFilter.params,
+                    keyword: _.trim(String(params.inputValue)),
+                },
+            });
+        }
+
+        //nhóm phí
+        if ((params.fieldName).includes('commitment_group_id')){
+            const newPayload = {
+                keyword: _.trim(params?.inputValue),
+                limit: 20,
+                page : 1,
+                login: userInfoAruze.login,
+            };
+            dispatch(getListCommitment({ ...newPayload }));
+        }
+        
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -295,6 +315,10 @@ const OtherInformation = ({
                     ...filterSearch,
                     filter_domain_pbct: Number(getValues('partner_department_id').value),
                 });
+            }
+
+            if ((params.fieldName).includes('fund_center_id')){
+                dispatch(searchActions.search({ ...filterSearch }));
             }
 
             setSearchKey(_.trim(String(params.inputValue)));
@@ -413,8 +437,10 @@ const OtherInformation = ({
                                 isNoLabel={false}
                                 handleChange={handleClickPartnerDepartment}
                                 control={control}
-                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 dataOption={listConvertDataSearchDepartment}
+                                disableLocalFilter
+                                triggerSearchOnBlur={true}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
                                 name='phong_ban_chu_tri'
@@ -435,8 +461,10 @@ const OtherInformation = ({
                                 control={control}
                                 isNoLabel={false}
                                 handleChange={handleClickSUserId}
-                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                disableLocalFilter
                                 dataOption={dataOptionUsers}
+                                triggerSearchOnBlur={true}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
                                 name='nguoi_chu_tri'
@@ -609,7 +637,7 @@ const OtherInformation = ({
                                 require
                                 isNoLabel={false}
                                 title={t('noi_dung')}
-                                placeholder='nhap_noi_dung'
+                                placeholder={t('nhap_noi_dung')}
                                 control={control}
                                 handleOnChange={handleOnChange}
                                 name='short_name'
