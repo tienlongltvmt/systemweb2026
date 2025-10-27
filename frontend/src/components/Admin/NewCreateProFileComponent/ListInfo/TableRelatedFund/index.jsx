@@ -15,10 +15,11 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import iconPlus from '@assets/icon/newIconPlus.svg';
+import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 
 const defaultValue = [{ id: false, name: '', name_request: '', is_add: true, state: {} }];
 const TableRelatedFund = (props) => {
-    const { control, isDisabled, handleGetData, dataDefault, style } = props;
+    const { control, isDisabled, handleGetData, dataDefault, style, setValue } = props;
     const classes = useStyles();
     const { id } = useParams();
     const userInfo = getUserInfoAruze();
@@ -46,6 +47,12 @@ const TableRelatedFund = (props) => {
         }
         newDataTable[row.index] = data ? data : null;
         setDataTable(newDataTable);
+        
+        // Tự động fill name_request vào form khi chọn mã hồ sơ
+        if (data?.name_request && setValue) {
+            setValue(`name_request-${row.index}`, data.name_request);
+        }
+        
         if (row?.index !== 0) {
             handleGetData && handleGetData(newDataTable);
         }
@@ -337,12 +344,13 @@ const TableRelatedFund = (props) => {
         }
     }, [state, workStatus.isCloneWork]);
     return (
-        <Box className={clsx(classes.root, { [classes.rootCreate]: !id })} style={style}>
-            <CustomizedTable
+        <Box className={`${clsx(classes.root, { [classes.rootCreate]: !id })} ho-so-lien-quan`} style={style}>
+            <CustomizedGroupTable
+                defaultCollapse
                 dataSource={dataTable}
                 columns={columns}
-                showIsEven={true}
-                isDivide={true}
+                // isDivide={true}
+                hideExpandIcon={true}
             />
             <div
                 style={{

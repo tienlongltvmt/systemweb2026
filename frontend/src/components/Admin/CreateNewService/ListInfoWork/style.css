@@ -11,7 +11,7 @@ nav {
   position: relative;
   display: inline-block;
   padding: 2px 0px 6px 0; /* sát trái, 6px dưới để chứa gạch */
-  font-size: 20px;
+  font-size: 18px; /*Giảm xuống theo yc của designer SUAP-1222*/
   font-weight: 500;
   color: #7E7E7E;
   line-height: 24px;
@@ -37,7 +37,7 @@ nav {
   z-index: 100;
   color: #151515;
   font-weight: 600;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 24px;
   position: relative;
   display: inline-block;
