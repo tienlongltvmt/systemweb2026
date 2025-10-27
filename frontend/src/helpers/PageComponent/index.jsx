@@ -59,8 +59,10 @@ const PageComponent = React.forwardRef((props, ref) => {
                                 >
                                     <div className={classes.componentPage}
                                         style={{
-                                            padding: isMaxPc ? '0 calc(50vw - 1000px)' : paddingX ? paddingX : '0 60px',
-                                            width: open && isTablet ? '100vw' : 'unset'
+                                            padding: paddingX ? paddingX : '0 60px',
+                                            width: open && isTablet ? '100vw' : 'unset',
+                                            ...(isMaxPc && { paddingRight: 'calc(50vw - 1000px)' }),
+                                            ...(isMaxPc && { paddingLeft: 'calc(50vw - 1000px)' }),
                                         }}>
                                         <div>
                                             {children}
