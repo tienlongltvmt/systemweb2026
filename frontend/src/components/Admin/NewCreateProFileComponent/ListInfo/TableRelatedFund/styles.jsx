@@ -10,16 +10,12 @@ export default makeStyles((theme) => ({
         "& .MuiTableContainer-root":{
             height:'unset !important'
         },
-        "& .MuiTableRow-root":{
-            "&:hover":{
-                backgroundColor:'unset !important',
-            },
-        },
-        "& .MuiTableHead-root":{
-            '& .MuiTableCell-root':{
-                padding: '0px 8px',
-            }
-        },
+        // "& .MuiTableRow-root":{
+        //     "&:hover":{
+        //         backgroundColor:'unset !important',
+        //     },
+        // },
+       
         '& .MuiTableCell-root':{
             padding: '4px 8px',
             cursor:'unset !important',
@@ -32,21 +28,13 @@ export default makeStyles((theme) => ({
         display: 'flex',
         flexDirection: 'column',
         gap: '10px',
-        "& .MuiTableRow-root":{
-            "&:hover":{
-                backgroundColor:'unset !important',
-            },
-            "&:first-child":{
-                '& .MuiTableCell-root':{
-                    paddingTop:13,
-                }
-            }
-        },
-        "& .MuiTableHead-root":{
-            '& .MuiTableCell-root':{
-                paddingTop: "0 !important"
-            }
-        },
+        // "& .MuiTableRow-root":{
+        //     "&:hover":{
+        //         backgroundColor:'unset !important',
+        //     },
+            
+        // },
+        
     },
     clone:{
         '& .MuiTextField-root':{

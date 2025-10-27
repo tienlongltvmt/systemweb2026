@@ -722,6 +722,7 @@ const ListInfo = (props) => {
                 <TableRelatedFund
                     control={control}
                     handleGetData={getListIdsReturn}
+                    setValue={setValue}
                     style={{ marginBottom: '150px' }}
                 />
             </div>
