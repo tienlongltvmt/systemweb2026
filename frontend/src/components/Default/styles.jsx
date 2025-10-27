@@ -5,9 +5,9 @@ import SZBackground from '@assets/images/backgroundImg.png';
 const useStyles = makeStyles({
     blockContent: {
         zIndex: 3,
-        maxHeight: '100vh',
-        width: '100vw',
-        height: '100vh',
+        // maxHeight: '100vh',
+        width: '100%',
+        height: '100%',
         overflow: 'auto',
         backgroundRepeat: 'no-repeat',
         backgroundImage: `url(${SZBackground})`,
