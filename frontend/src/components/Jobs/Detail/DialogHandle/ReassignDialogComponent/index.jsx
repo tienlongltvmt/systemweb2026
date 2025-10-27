@@ -48,6 +48,7 @@ const ReassignDialogComponent = (props) => {
     const [isChecked, setIsChecked] = React.useState(false);
     const [isFollow, setIsFollow] = React.useState(true);
     const [hasSetDefaults, setHasSetDefaults] = React.useState(false);
+    const [isUserCleared, setIsUserCleared] = React.useState(false); // Track nếu user đã clear
     const userInfo = getUserInfoAruze();
 
     const serviceId = dataNew?.service_id?.id;
@@ -130,7 +131,10 @@ const ReassignDialogComponent = (props) => {
             setDepartmentId(params.id);
             setValue('assign_department', params);
             getUserData(params.id);
+            setIsUserCleared(false); // Reset flag khi chọn phòng ban mới
         } else {
+            // User đã click X để clear
+            setIsUserCleared(true);
             setDepartmentId(null);
             setValue('assign_department', null);
             setUserId(null);
@@ -190,7 +194,8 @@ const ReassignDialogComponent = (props) => {
         if (isSearch) {
             setIsSearching(false);
         }
-        if (isGetDepartmentSuccess && !getValues().assign_department) {
+        // Chỉ tự động chọn phòng ban mặc định nếu user chưa clear
+        if (isGetDepartmentSuccess && !getValues().assign_department && !isUserCleared) {
             const defaultDepartment =
                 Array.isArray(listDepartmentByServiceId) && listDepartmentByServiceId?.length > 0
                     ? listDepartmentByServiceId.find((i) => i.default === true)
@@ -228,7 +233,8 @@ const ReassignDialogComponent = (props) => {
     };
 
     useEffect(() => {
-        if (listDepartmentByServiceId?.length > 0 && userId) {
+        // Chỉ tự động chọn phòng ban đầu tiên nếu user chưa clear
+        if (listDepartmentByServiceId?.length > 0 && userId && !isUserCleared) {
             const userDepartment = listDepartmentByServiceId.find(
                 (dept) => dept.id === getValues()?.assign_department?.id
             );
@@ -377,6 +383,7 @@ const ReassignDialogComponent = (props) => {
             setDepartmentId(null);
             setValue('assign_department', null);
             setHasSetDefaults(false);
+            setIsUserCleared(false); // Reset flag khi đóng dialog
         }
     }, [openDialog, dataNew]);
     const handleReassignWork = (data) => {
