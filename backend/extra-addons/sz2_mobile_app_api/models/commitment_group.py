@@ -6,8 +6,11 @@ class CommitmentGroup(models.Model):
     _inherit = "commitment.group"
 
     # Lấy thông tin đơn vị nhận NS
-    def get_commitment_info(self, user, limit, page):
-        commitment_groups = self.sudo().search([], order='id desc')
+    def get_commitment_info(self, user, limit, page, keyword=None):
+        if keyword is not None:
+            commitment_groups = self.sudo().search([('name', 'ilike', keyword.strip())], order='name asc')
+        else:
+            commitment_groups = self.sudo().search([], order='name asc')
         list_commitment_group = []
         list_commitment_group_order = []
         number_page = int(len(commitment_groups) / limit)
