@@ -130,6 +130,7 @@ class GetConfiguration(http.Controller):
         limit = json_value.get('limit')
         page = json_value.get('page')
         filter_domain_service = json_value.get('filter_domain_service', False)
+        keyword = json_value.get('keyword', None)
 
         try:
             token = header_token.replace('Bearer ', '')
@@ -160,7 +161,7 @@ class GetConfiguration(http.Controller):
                                'Cần có quyền `REQUEST_GENERAL`',
                     'STATUS_CODE': '04'
                 }
-            return_data = request.env['request.request'].get_department_info(user, limit, page, filter_domain_service)
+            return_data = request.env['request.request'].get_department_info(user, limit, page, filter_domain_service, keyword)
             return return_data
         except Exception as e:
             request.env.cr.rollback()
