@@ -1,7 +1,7 @@
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
-import Popover from '@newCommon/Popover';
+import CustomPopover from '@newCommon/CustomPopover';
 import React, { useRef, useEffect, useMemo, useState, useCallback  } from 'react';
 import { useForm } from 'react-hook-form';
 import useStyles from './styles';
@@ -44,8 +44,9 @@ const FilterJobLookup = props => {
         resolver: yupResolver({}),
     });
     const containerRef = useRef(null);
+    const filterButtonRef = useRef(null);
     const [anchorEl, setAnchorEl] = React.useState(null);
-    const [popoverWidth, setPopoverWidth] = useState(null);
+    const [groupWidth, setGroupWidth] = useState(undefined);
     const [projectData, setProjectData] = useState([]);
     const [usersDataAssgin, setUsersDataAssgin] = useState([]);
     const [usersDataImplement, setUsersDataImplement] = useState([]);
@@ -59,7 +60,13 @@ const FilterJobLookup = props => {
     const [dataSearchType, setDataSearchType] = React.useState();
     const [isSearchSuccess, setIsSearchSuccess] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
-    const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
+    const open = Boolean(anchorEl);
+    const id = open ? 'filter-job-advanced' : undefined;
+    
+    // Callback để nhận groupWidth từ CustomPopover
+    const handleGroupWidthChange = (width) => {
+        setGroupWidth(width);
+    };
     const stateConfig = {
         excludedIds: [6, 8, 9, 12, 13, 14]
     };
@@ -380,60 +387,20 @@ const FilterJobLookup = props => {
         updateFilter('state', []);
     };
 
-    const computePopoverWidth = useCallback(() => {
-        if (!anchorEl || !containerRef.current) return null;
 
-        const anchorRect = anchorEl.getBoundingClientRect();
-        const containerRect = containerRef.current.getBoundingClientRect();
-
-        // width từ left của container tới right của anchor (trừ offset)
-        let width = Math.floor(anchorRect.right - containerRect.left);
-
-        // clamp: không lớn hơn viewport còn lại, không nhỏ hơn min
-        const maxAllowed = Math.floor(window.innerWidth - containerRect.left);
-        const MIN_ALLOWED = 300;
-        width = Math.max(MIN_ALLOWED, Math.min(width, maxAllowed));
-
-        return width;
-    }, [anchorEl]);
-
-    useEffect(() => {
-        if (!isFilterPopupOpen) {
-            return;
+    // Popover handlers
+    const handleFilterClick = () => {
+        const el = filterButtonRef.current;
+        if (el) {
+            if (open) {
+                setAnchorEl(null);
+            } else {
+                setAnchorEl(el);
+            }
         }
-
-        const w = computePopoverWidth();
-        if (w) setPopoverWidth(w);
-
-        // cập nhật khi resize (debounced)
-        const handleResize = debounce(() => {
-            const newWidth = computePopoverWidth();
-            if (newWidth) setPopoverWidth(newWidth);
-        }, 120);
-
-        window.addEventListener('resize', handleResize);
-        return () => {
-            window.removeEventListener('resize', handleResize);
-            handleResize.cancel && handleResize.cancel();
-        };
-    }, [isFilterPopupOpen, anchorEl, computePopoverWidth]);
-
-    /**
-     * Handles opening the filter popup
-     * @param {React.MouseEvent} event - The click event that triggered the popup
-     */
-    const handleFilterClick = (event) => {
-        setAnchorEl(event.currentTarget);
-        setIsFilterPopupOpen(true);
     };
 
-    /**
-     * Handles closing the filter popup
-     */
-    const handleFilterClose = () => {
-        setAnchorEl(null);
-        setIsFilterPopupOpen(false);
-    };
+    const handleFilterClose = () => setAnchorEl(null);
 
     const activeFilterKeys = [
         // 'primity',
@@ -480,7 +447,7 @@ const FilterJobLookup = props => {
             >
                 {/* Item Basic Filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
-                    <Grid container spacing={2}>
+                    <Grid container spacing={2} className='group-input' style={{flexWrap: 'nowrap'}}>
                         <Grid item xs={12} sm={6} md={6} lg={3}>
                             <InputSearchComponent
                                 name='contentSearch'
@@ -544,11 +511,13 @@ const FilterJobLookup = props => {
                     <Typography>&nbsp;</Typography>
                     <Box className={classes.buttonGroup}>
                         <div className={classes.boxFilterSearchNumber}>{getActiveFilterCount()}</div>
-                        <ButtonIcon
-                            iconSvg={icons.filterList}
-                            titleTooltip={'Bộ lọc nâng cao'}
-                            onClick={handleFilterClick}
-                        />
+                        <div ref={filterButtonRef}>
+                            <ButtonIcon
+                                iconSvg={icons.filterList}
+                                titleTooltip={'Bộ lọc nâng cao'}
+                                onClick={handleFilterClick}
+                            />
+                        </div>
                         <Button
                             size='small'
                             width={110}
@@ -562,23 +531,18 @@ const FilterJobLookup = props => {
                 </Grid>
             </Grid>
 
-            {/* Popup Filter */}
-            <Popover
-                open={isFilterPopupOpen}
+            {/* CustomPopover filter nâng cao */}
+            <CustomPopover
+                id={id}
+                open={open}
                 anchorEl={anchorEl}
                 onClose={handleFilterClose}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'right',
-                }}
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
-                }}
-                minWidth={popoverWidth ? popoverWidth : 500}
-                marginTop={8}
-                paperPadding="24px"
-                appendStyle={popoverWidth ? { width: `${popoverWidth}px` } : undefined}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+                minWidth={groupWidth || 500}
+                marginTop={6}
+                paperPadding="28px 24px"
+                onGroupWidthChange={handleGroupWidthChange}
             >
                 <Grid container spacing={2} style={{ marginBottom: 12 }}>
                     {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
@@ -771,7 +735,7 @@ const FilterJobLookup = props => {
                         <p className={classes.textSearchButton}>Áp dụng</p>
                     </Button>
                 </div>
-            </Popover>
+            </CustomPopover>
         </Box>
     );
 };
