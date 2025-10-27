@@ -1,7 +1,7 @@
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import { Box, Grid } from '@material-ui/core';
 import * as _ from 'lodash';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import useStyles from './styles';
@@ -31,6 +31,8 @@ const ItemForm = (props) => {
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
+    const isUserInitialized = useRef(false);
+    const isDepartmentInitialized = useRef(false);
     // data Modal
     const dataSearch = useSelector((state) => state.common.dataSearch);
     const listDepartmentByServiceId = useSelector((state) => state.common.dataDepartment) || [];
@@ -97,24 +99,34 @@ const ItemForm = (props) => {
     };
 
     useEffect(() => {
-        if (!_.isEmpty(listUser) && control._defaultValues.user_id && !getValues('user_id')) {
+        if (!isUserInitialized.current && !_.isEmpty(listUser) && control._defaultValues.user_id && !getValues('user_id')) {
             const defaultUser = listUser.find(user => user.id === control._defaultValues.user_id.id);
             if (defaultUser) {
                 setValue('user_id', defaultUser);
+                isUserInitialized.current = true;
             }
         }
     }, [listUser]);
 
     useEffect(() => {
-        if (!_.isEmpty(listDepartment) && control._defaultValues.assign_department && !getValues('assign_department')) {
+        if (!isDepartmentInitialized.current && !_.isEmpty(listDepartment) && control._defaultValues.assign_department && !getValues('assign_department')) {
             const defaultDepartment = listDepartment.find(
                 dept => dept.id === control._defaultValues.assign_department.id
             );
             if (defaultDepartment) {
                 setValue('assign_department', defaultDepartment);
+                isDepartmentInitialized.current = true;
             }
         }
     }, [listDepartment]);
+
+    // Reset các flag khi dialog đóng/mở lại
+    useEffect(() => {
+        if (!openDialog) {
+            isUserInitialized.current = false;
+            isDepartmentInitialized.current = false;
+        }
+    }, [openDialog]);
 
 
 
