@@ -32,7 +32,7 @@ export const convertData = (data) => {
             value: _.get(data, 'user.id', false),
             label:  _.get(data, 'user.name', ''),
         }) : false, // nguoi thuc hien 
-        name_request:  `${_.get(data, 'request_name', '')} [copy]` , // tieu de
+        name_request:  `${_.get(data, 'request_name', '')}` , // tieu de
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'description', ''), //mo ta cong viec,
         s_user_id: _.get(data, 'presiding_user_id.id', false) ? ({
@@ -109,7 +109,7 @@ export const convertDataWork = (data) => {
             value: _.get(data, 'user_id', false),
             label:  _.get(data, 'user_name', ''),
         }) : false, // nguoi thuc hien 
-        name_request: `${_.get(data, 'name_request', '')} [copy]`, // mo ta cong viec
+        name_request: `${_.get(data, 'name_request', '')}`, // mo ta cong viec
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'request_text_html', ''), // mo ta cong viec
         s_user_id: _.get(data, 's_user_id', false) ? ({
