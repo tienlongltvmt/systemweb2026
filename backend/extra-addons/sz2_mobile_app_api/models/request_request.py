@@ -444,12 +444,13 @@ class RequestRequest(models.Model):
         return invalid_attributes
 
     # lấy thông tin phòng ban
-    def get_department_info(self, user, limit, page, filter_domain_service):
+    def get_department_info(self, user, limit, page, filter_domain_service, keyword=None, sort='code asc'):
+        domain = []
         if filter_domain_service:
-            departments = self.env['hr.department'].sudo().search([('service_ids', '=', filter_domain_service)],
-                                                                  order='code asc')
-        else:
-            departments = self.env['hr.department'].sudo().search([], order='code asc')
+            domain.append(('service_ids', '=', filter_domain_service))
+        if keyword is not None:
+            domain.append(('name', 'ilike', keyword.strip()))
+        departments = self.env['hr.department'].sudo().search(domain, order=sort)
         # list_department = []
         list_department_order = []
         number_page = int(len(departments) / limit)
