@@ -132,6 +132,7 @@ function Detail(props) {
         value: '',
         error: ''
     });
+    const [initialDataLoaded, setInitialDataLoaded] = useState(false);
 
     dispatch(settingCommonAction.setBreadcrumb([
         { label: 'EWH', path: PATH_ROUTE.homePage },
@@ -486,7 +487,8 @@ function Detail(props) {
                     to_delete_attachment_ids: deleteFileIds,
                     assign_department_id: changeData?.department_id,
                     user_id: changeData?.user_id,
-                    deadline_date: convertDateStringLocalToISOUTC(changeData?.deadline_date), // deadline 'YYYY-MM-DD HH:mm:ss'
+                    // deadline 'YYYY-MM-DD HH:mm:ss'
+                    deadline_date: convertDateStringLocalToISOUTC(changeData?.deadline_date),
                     returned_request_ids:
                         returnRequestIds?.length > 0
                             ? returnRequestIds?.filter((item) => item?.id).map((i) => i?.id)
@@ -661,6 +663,11 @@ function Detail(props) {
         changeDocumentTitle(title);
     }, [dataSource]);
 
+    // Reset initial data loaded khi id thay đổi
+    useEffect(() => {
+        setInitialDataLoaded(false);
+    }, [id]);
+
     // Check creator before deciding to open password dialog (when required)
     useEffect(() => {
         if (params?.required) {
@@ -692,25 +699,38 @@ function Detail(props) {
         }
     }, [id, params?.required]);
 
+    // Load data lần đầu khi vào trang detail
     useEffect(() => {
-        if (!openDialogPassword && (!params?.required || checkedCreator)) {
-            if (reload || id) {
-                if (reload) {
-                    dispatch(actionResetWorkStart());
-                }
-                getRequestSubtask();
-                getRequestAdditionalRequest();
-                newGetDetailV2();
-                newGetViewTab();
-                getRequestOfferChanges();
-                newGetRefundInfo();
-                newGetFileAttachments();
-                setLoadingRequestMessages(true);
-                newGetRequestMessages();
-                setReload(false);
-            }
+        if (id && !openDialogPassword && (!params?.required || checkedCreator) && !initialDataLoaded) {
+            getRequestSubtask();
+            getRequestAdditionalRequest();
+            newGetDetailV2();
+            newGetViewTab();
+            getRequestOfferChanges();
+            newGetRefundInfo();
+            newGetFileAttachments();
+            setLoadingRequestMessages(true);
+            newGetRequestMessages();
+            setInitialDataLoaded(true);
         }
-    }, [reload, id, openDialogPassword, checkedCreator]);
+    }, [id, openDialogPassword, checkedCreator]);
+
+    // Chỉ reload khi có sự thay đổi từ các action
+    useEffect(() => {
+        if (reload && id) {
+            dispatch(actionResetWorkStart());
+            getRequestSubtask();
+            getRequestAdditionalRequest();
+            newGetDetailV2();
+            newGetViewTab();
+            getRequestOfferChanges();
+            newGetRefundInfo();
+            newGetFileAttachments();
+            setLoadingRequestMessages(true);
+            newGetRequestMessages();
+            setReload(false);
+        }
+    }, [reload]);
 
     useEffect(() => {
         if (errors && Object.keys(errors)?.length > 0) {
