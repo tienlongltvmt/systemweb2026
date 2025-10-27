@@ -7,7 +7,7 @@ import {
 import { Box, Grid, Typography } from '@material-ui/core';
 import Select from '@newCommon/Select';
 import TextField from '@newCommon/TextField';
-import Popover from '@newCommon/Popover';
+import CustomPopover from '@newCommon/CustomPopover';
 import * as _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -45,10 +45,18 @@ const HeaderSearchComponent = (props) => {
   const { innerWidth, innerHeight } = window;
   const responseSelectMax1800 = window.innerWidth < 1800;
   // State cho popup filter
+  const filterButtonRef = React.useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
+  const [groupWidth, setGroupWidth] = useState(undefined);
   const [optionsSelectFieldListNews, setOptionsSelectFieldListNews] = useState([]);
   const [optionsSelectFieldListNewsAdvanced, setOptionsSelectFieldListNewsAdvanced] = useState([]);
-  const [isFilterPopupOpen, setIsFilterPopupOpen] = useState(false);
+  const open = Boolean(anchorEl);
+  const id = open ? 'filter-news-advanced' : undefined;
+  
+  // Callback để nhận groupWidth từ CustomPopover
+  const handleGroupWidthChange = (width) => {
+    setGroupWidth(width);
+  };
   const [flags, setFlags] = useState({
     isExportExcel: false,
     isDelete: false,
@@ -584,20 +592,22 @@ const HeaderSearchComponent = (props) => {
 
   /**
    * Handles opening the filter popup
-   * @param {React.MouseEvent} event - The click event that triggered the popup
    */
-  const handleFilterClick = (event) => {
-    setAnchorEl(event.currentTarget);
-    setIsFilterPopupOpen(true);
+  const handleFilterClick = () => {
+    const el = filterButtonRef.current;
+    if (el) {
+      if (open) {
+        setAnchorEl(null);
+      } else {
+        setAnchorEl(el);
+      }
+    }
   };
 
   /**
    * Handles closing the filter popup
    */
-  const handleFilterClose = () => {
-    setAnchorEl(null);
-    setIsFilterPopupOpen(false);
-  };
+  const handleFilterClose = () => setAnchorEl(null);
 
   /**
    * Toggles the advanced search visibility and closes the popup
@@ -611,9 +621,9 @@ const HeaderSearchComponent = (props) => {
     <div className={classes.headerContainer}>
       {!isTablet && <Typography className={classes.headerSearchTitle}>Tìm kiếm</Typography>}
       <Grid container className={classes.headerSelect}>
-        <div className={classes.headerSelectContent}
-         style={{ display: 'flex', gap: 16, flexWrap: 'wrap', flex: '1'}}>
-          <div style={{ width: isTablet ? '100%' : responseSelectMax1800 ? '23%' : '' }}>
+        <div className={`${classes.headerSelectContent} group-input`}
+         style={{ gap: 16, flexWrap: 'wrap', flex: '1'}}>
+          <div className='1-input'>
             <Box className={classes.BoxSearchInput}>
               <TextField
                 label={isTablet ? '' : 'Tên bài viết'}
@@ -621,7 +631,7 @@ const HeaderSearchComponent = (props) => {
                 placeholder={'Tên bài viết/ Tác giả '}
                 onChange={(event) => handleChangeFilterWork('key_word', event)}
                 value={filterWork['key_word'] || ''}
-                customWidth={responseSelectMax1800 ? 'auto' : '100%'}
+                // customWidth={responseSelectMax1800 ? 'auto' : '100%'}
                 height={40}
               />
             </Box>
@@ -650,7 +660,7 @@ const HeaderSearchComponent = (props) => {
 
                 </div>
               ) : item?.isSearch ? (
-                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
+                <div className={classes.BoxSelectInput}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     name={item?.key}
@@ -664,12 +674,12 @@ const HeaderSearchComponent = (props) => {
                     onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
                     isLoading={isLoadingSearch}
                     isSearchable={true}
-                    width={responseSelectMax1800 ? 'unset' : 311.75}
+                    // width={responseSelectMax1800 ? 'unset' : 311.75}
                     height={40}
                   />
                 </div>
               ) : (
-                <div className={classes.BoxSelectInput} style={{ width: responseSelectMax1800 ? '23%' : '' }}>
+                <div className={classes.BoxSelectInput}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     key={`${item?.key}-${JSON.stringify(item?.data)}`}
@@ -685,7 +695,7 @@ const HeaderSearchComponent = (props) => {
                       filterWork[item?.key]
                     )}
                     isSearchable={false}
-                    width={responseSelectMax1800 ? 'unset' : 311.75}
+                    // width={responseSelectMax1800 ? 'unset' : 311.75}
                     height={40}
                   />
                 </div>
@@ -695,14 +705,16 @@ const HeaderSearchComponent = (props) => {
 
         <div className={classes.boxFilterSearch}>
           <div className={classes.boxFilterSearchNumber}>{getActiveFilterCount()}</div>
-          <img
-            height={40}
-            width={40}
-            src={icons.filterList}
-            alt='filterList'
-            onClick={handleFilterClick}
-            style={{ cursor: 'pointer' }}
-          />
+          <div ref={filterButtonRef}>
+            <img
+              height={40}
+              width={40}
+              src={icons.filterList}
+              alt='filterList'
+              onClick={handleFilterClick}
+              style={{ cursor: 'pointer' }}
+            />
+          </div>
           <Button onClick={() => {
             onClickSearch();
           }} size='large' width={109}>
@@ -710,110 +722,90 @@ const HeaderSearchComponent = (props) => {
           </Button>
         </div>
 
-        {/* Popup Filter */}
-        <Popover
-          anchorReference={isSmTablet ? 'anchorPosition' : undefined}
-          open={isFilterPopupOpen}
+        {/* CustomPopover Filter */}
+        <CustomPopover
+          id={id}
+          open={open}
           anchorEl={anchorEl}
           onClose={handleFilterClose}
-          anchorPosition={isSmTablet ? {
-            top: 137,
-            left: 80,
-          } : undefined}
-          anchorOrigin={isSmTablet ?
-            undefined
-            :
-            {
-              vertical: 'bottom',
-              horizontal: 'right',
-            }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: isSmTablet ? 'left' : 'right',
-          }}
-          minWidth={200}
-          marginTop={8}
-          paperPadding={isTablet ? '16px' : '24px'}
+          anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+          transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+          minWidth={groupWidth || 500}
+          marginTop={6}
+          paperPadding="28px 24px"
+          onGroupWidthChange={handleGroupWidthChange}
         >
           <div className={classes.popoverContainer} style={{
             display: 'flex',
             flexDirection: 'column',
             gap: 16,
           }}>
-            {optionsSelectFieldListNewsAdvanced.map((item, index) =>
-              (item?.key === 'date_submit' || item?.key === 'date_created') ? (
-                <div key={item?.key}>
-                  <Typography className={classes.headerLabel}>
-                    {item?.label}
-                  </Typography>
-                  <RangeDateSelect
-                    sx={{ paddingTop: '5px' }}
-                    keyField={item?.key}
-                    getValueRangeDate={handleChangeFilterWork}
-                    txtPlaceHolder={item?.placeholder}
-                    valueDate={filterWork[item?.key] || null}
-                    width={isTablet ? 302 : 311.75}
-                  />
-                </div>
-              ) : item?.isSearch ? (
-                <div key={item?.key} className={classes.BoxSelectInput}>
-                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
-                  <Select
-                    name={item?.key}
-                    placeholder={item?.placeholder}
-                    options={handleThreadData(item?.data, item?.key)}
-                    onChange={(selected) => handleChooseOptions(item?.key, selected)}
-                    value={renderDefaultValue(
-                      item?.key,
-                      filterWork[item?.key]
-                    )}
-                    onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
-                    isLoading={isLoadingSearch}
-                    isSearchable={true}
-                    width={isTablet ? 302 : 311.75}
-                    height={40}
-                  />
-                </div>
-              ) : (
-                <div key={item?.key} className={classes.BoxSelectInput}>
-                  <Typography className={classes.headerLabel}>{item?.label}</Typography>
-                  <Select
-                    key={`${item?.key}-${JSON.stringify(item?.data)}`}
-                    name={item?.key}
-                    placeholder={item?.placeholder}
-                    options={Array.isArray(item?.data) ? [
-                      { label: t('tat_ca'), value: 'all' },
-                      ...item?.data
-                    ] : [{ label: t('tat_ca'), value: 'all' }]}
-                    onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
-                    value={renderDefaultValue(
-                      item?.key,
-                      filterWork[item?.key]
-                    )}
-                    isSearchable={false}
-                    width={isTablet ? 302 : 311.75}
-                    height={40}
-                  />
-                </div>
-              )
-            )}
-            {
-              !isTablet && <div className={classes.boxButtonFilter}>
-                <Button size='small' variant='outline' width={105} onClick={onClickReset}
-                        disabled={getActiveFilterCount() === 0}
-                >
-                  <p className={classes.textSearchButton}>Làm mới</p>
-                </Button>
-                <Button size='small' width={105} onClick={handleFilterClose}
-                        disabled={getActiveFilterCount() === 0}
-                >
-                  <p className={classes.textSearchButton}>Áp dụng</p>
-                </Button>
-              </div>
-            }
-          </div>
-          {
-            isTablet && <div className={classes.boxButtonFilter}>
+            <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
+              {optionsSelectFieldListNewsAdvanced.map((item, index) =>
+                (item?.key === 'date_submit' || item?.key === 'date_created') ? (
+                  <div key={item?.key} style={{ flex: 1, minWidth: '200px' }}>
+                    <Typography className={classes.headerLabel}>
+                      {item?.label}
+                    </Typography>
+                    <RangeDateSelect
+                      sx={{ paddingTop: '5px' }}
+                      keyField={item?.key}
+                      getValueRangeDate={handleChangeFilterWork}
+                      txtPlaceHolder={item?.placeholder}
+                      valueDate={filterWork[item?.key] || null}
+                      // width={isTablet ? 302 : 311.75}
+                    />
+                  </div>
+                ) : item?.isSearch ? (
+                  <div key={item?.key} className={classes.BoxSelectInput} style={{ flex: 1, minWidth: '200px' }}>
+                    <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                    <Select
+                      name={item?.key}
+                      placeholder={item?.placeholder}
+                      options={handleThreadData(item?.data, item?.key)}
+                      onChange={(selected) => handleChooseOptions(item?.key, selected)}
+                      value={renderDefaultValue(
+                        item?.key,
+                        filterWork[item?.key]
+                      )}
+                      onInputChange={(inputValue) => handleSearch(item?.key, inputValue)}
+                      isLoading={isLoadingSearch}
+                      isSearchable={true}
+                      // width={isTablet ? 302 : 311.75}
+                      height={40}
+                    />
+                  </div>
+                ) : (
+                  <div key={item?.key} className={classes.BoxSelectInput} style={{ flex: 1, minWidth: '200px' }}>
+                    <Typography className={classes.headerLabel}>{item?.label}</Typography>
+                    <Select
+                      key={`${item?.key}-${JSON.stringify(item?.data)}`}
+                      name={item?.key}
+                      placeholder={item?.placeholder}
+                      options={Array.isArray(item?.data) ? [
+                        { label: t('tat_ca'), value: 'all' },
+                        ...item?.data
+                      ] : [{ label: t('tat_ca'), value: 'all' }]}
+                      onChange={(selected) => handleChangeFilterWork(item?.key, selected)}
+                      value={renderDefaultValue(
+                        item?.key,
+                        filterWork[item?.key]
+                      )}
+                      isSearchable={false}
+                      // width={isTablet ? 302 : 311.75}
+                      height={40}
+                    />
+                  </div>
+                )
+              )}
+            </div>
+            
+            <div className={classes.boxButtonFilter} style={{ 
+              display: 'flex', 
+              justifyContent: 'center', 
+              gap: '16px',
+              marginTop: '16px'
+            }}>
               <Button size='small' variant='outline' width={105} onClick={onClickReset}
                       disabled={getActiveFilterCount() === 0}
               >
@@ -825,8 +817,8 @@ const HeaderSearchComponent = (props) => {
                 <p className={classes.textSearchButton}>Áp dụng</p>
               </Button>
             </div>
-          }
-        </Popover>
+          </div>
+        </CustomPopover>
 
       </Grid>
       <hr style={{ margin: '28px 0' }} color={colors.otherBorderC1} />

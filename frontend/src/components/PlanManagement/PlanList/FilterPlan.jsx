@@ -14,7 +14,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { DatePickerHelper } from '@helpers/';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
-import Popover from '@newCommon/Popover';
+import CustomPopover from '@newCommon/CustomPopover';
 import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
@@ -51,11 +51,16 @@ export default function FilterPlan(props) {
     const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
     
     // Popover states
-    const groupInputRef = useRef(null);
+    const filterButtonRef = useRef(null);
     const [anchorEl, setAnchorEl] = useState(null);
     const [groupWidth, setGroupWidth] = useState(undefined);
     const open = Boolean(anchorEl);
     const id = open ? 'filter-plan-advanced' : undefined;
+    
+    // Callback để nhận groupWidth từ CustomPopover
+    const handleGroupWidthChange = (width) => {
+        setGroupWidth(width);
+    };
 
     useEffect(() => {
         getDepartments();
@@ -264,22 +269,38 @@ export default function FilterPlan(props) {
 
     // Popover handlers
     const handleClick = () => {
-        const el = groupInputRef.current;
+        const el = filterButtonRef.current;
         if (el) {
-            setAnchorEl(el);
-            const width = el.getBoundingClientRect().width;
-            setGroupWidth(Math.max(300, Math.floor(width)));
+            if (open) {
+                setAnchorEl(null);
+            } else {
+                setAnchorEl(el);
+            }
         }
     };
     
     const handleClose = () => setAnchorEl(null);
 
     const handleReset = () => {
-        setSearchParams(prev => ({
-            ...prev,
+        // Reset tất cả search params
+        setSearchParams({
+            searchText: '',
+            planning: null,
+            unit: null,
+            status: null,
             createDate: [],
             createUser: [],
-        }));
+        });
+        
+        // Reset form trong group-input
+        control._formValues = {
+            contentSearch: '',
+            planning: null,
+            unit: null,
+            status: null,
+            createDate: [],
+            createUser: [],
+        };
     };
 
     const handleApplyAdvancedFilter = () => {
@@ -302,7 +323,7 @@ export default function FilterPlan(props) {
     return (
         <>
             <Box showFooter={true} className='filter-plan-ctrl'>
-                <Box className='group-input' ref={groupInputRef}>
+                <Box className='group-input'>
                     <InputSearchComponent
                         name='contentSearch'
                         error=''
@@ -367,14 +388,16 @@ export default function FilterPlan(props) {
                 </Box>
 
                 <Box style={{ display: 'flex', gap: '8px', alignItems: 'end' }}>
-                    <ButtonIcon
-                        iconSvg={icons.iconFilterHl}
-                        onClick={handleClick}
-                        titleTooltip="Bộ lọc nâng cao"
-                        buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
-                        iconStyles={{ width: 20, height: 20 }}
-                        total={activeFiltersTotal}
-                    />
+                    <div ref={filterButtonRef}>
+                        <ButtonIcon
+                            iconSvg={icons.iconFilterHl}
+                            onClick={handleClick}
+                            titleTooltip="Bộ lọc nâng cao"
+                            buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
+                            iconStyles={{ width: 20, height: 20 }}
+                            total={activeFiltersTotal}
+                        />
+                    </div>
                     
                     <ButtonContainer
                         onClick={handleSearchClick}
@@ -392,18 +415,18 @@ export default function FilterPlan(props) {
                 </Box>
             </Box>
 
-            {/* Popover filter nâng cao */}
-            <Popover
+            {/* CustomPopover filter nâng cao */}
+            <CustomPopover
                 id={id}
                 open={open}
                 anchorEl={anchorEl}
                 onClose={handleClose}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-                minWidth={groupWidth ? groupWidth + 68 : 500}
+                minWidth={groupWidth || 500}
                 marginTop={6}
                 paperPadding="28px 24px"
-                appendStyle={groupWidth ? { width: `${groupWidth + 68}px` } : undefined}
+                onGroupWidthChange={handleGroupWidthChange}
             >
                 <Box sx={{ width: '100%' }}>
                     <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
@@ -486,7 +509,7 @@ export default function FilterPlan(props) {
                         </Button>
                     </Box>
                 </Box>
-            </Popover>
+            </CustomPopover>
         </>
     );
 }
