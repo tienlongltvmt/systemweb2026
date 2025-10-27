@@ -99,7 +99,7 @@ const validate = Yup.object().shape({
         then: Yup.string()
             .typeError('Chọn deadline')
             .required('Chọn deadline')
-            .test('not-past', 'Không được chọn thời gian quá khứ', function(value) {
+            .test('not-past', 'Thời gian cần chọn lớn hơn thời điểm hiện tại', function(value) {
                 if (!value) return true; // Nếu không có giá trị thì bỏ qua validation này
                 
                 // Chuyển đổi string thành Date object
