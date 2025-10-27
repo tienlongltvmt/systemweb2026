@@ -95,6 +95,20 @@ const AttributeValueSelect = (props) => {
         }
     };
 
+    const handleBlur = () => {
+        if (filterSearch.isSearchSuccess || filterSearch.keySearch) {
+            setFilterSearch({
+                isSearching: false,
+                dataSearch: [],
+                isSearchSuccess: false,
+                keySearch: '',
+                page: 1,
+            });
+            setPage(1);
+        }
+    };
+
+
     useEffect(() => {
         const timeOutId = setTimeout(() => {
             if (filterSearch.keySearch && filterSearch.page) {
@@ -130,9 +144,10 @@ const AttributeValueSelect = (props) => {
     return (
         <SelectFieldSearch
             {...other}
-            onScroll={handleScrollAttribute}
+            // onScroll={handleScrollAttribute}
             dataOption={options}
-            onChangeSearch={_.debounce(onChangeSearch, 700)}
+            onBlur={handleBlur}
+            onChangeSearch={_.debounce(onChangeSearch, 300)}
             isSearching={filterSearch.isSearching}
             isLoadMore={isLoading}
             styles={{
