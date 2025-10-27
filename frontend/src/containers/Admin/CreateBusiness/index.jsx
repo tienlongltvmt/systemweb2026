@@ -643,10 +643,11 @@ function CreateBusiness(props) {
         };
         getDeadLine(payload);
     };
-    const handleCloneWork = (event) => {
+    const handleCloneWork = async (event) => {
         const request_id = event?.id;
         const { cloneWork } = workActionCreators;
         cloneWork({ request_id });
+        return true;
     };
 
     const handleFindUnitCode = (data) => {
