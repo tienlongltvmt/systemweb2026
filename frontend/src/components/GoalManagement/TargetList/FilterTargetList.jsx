@@ -13,7 +13,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { getUnitListActionTarget } from '@services/actions/targetList';
 import _ from 'lodash';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
-import Popover from '@newCommon/Popover';
+import CustomPopover from '@newCommon/CustomPopover';
 import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
@@ -53,24 +53,23 @@ export default function FilterTargetList(props) {
     const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
     
     // Popover states
-    const groupInputRef = useRef(null);
+    const filterButtonRef = useRef(null);
     const [anchorEl, setAnchorEl] = useState(null);
     const [groupWidth, setGroupWidth] = useState(undefined);
     const open = Boolean(anchorEl);
     const id = open ? 'filter-target-advanced' : undefined;
+    
+    // Callback để nhận groupWidth từ CustomPopover
+    const handleGroupWidthChange = (width) => {
+        setGroupWidth(width);
+    };
     
     useEffect(() => {
         getDepartments();
         loadInitialUsers();
     }, []);
 
-    // Tính lại groupWidth khi menu left thay đổi
-    useEffect(() => {
-        if (groupInputRef.current) {
-            const width = groupInputRef.current.getBoundingClientRect().width;
-            setGroupWidth(Math.max(300, Math.floor(width)));
-        }
-    }, [statusMenu]);
+    // groupWidth sẽ được cập nhật từ CustomPopover thông qua callback
 
 
     useEffect(() => {
@@ -270,22 +269,38 @@ export default function FilterTargetList(props) {
 
     // Popover handlers
     const handleClick = () => {
-        const el = groupInputRef.current;
+        const el = filterButtonRef.current;
         if (el) {
-            setAnchorEl(el);
-            const width = el.getBoundingClientRect().width;
-            setGroupWidth(Math.max(300, Math.floor(width)));
+            if (open) {
+                setAnchorEl(null);
+            } else {
+                setAnchorEl(el);
+            }
         }
     };
     
     const handleClose = () => setAnchorEl(null);
 
     const handleReset = () => {
+        // Reset tất cả search params
         setSearchParams({
-            ...searchParams,
+            searchText: '',
+            unit: null,
+            planningYear: null,
+            status: null,
             createDate: [],
             createUser: [],
         });
+        
+        // Reset form trong group-input
+        control._formValues = {
+            contentSearch: '',
+            unit: null,
+            planningYear: null,
+            status: null,
+            createDate: [],
+            createUser: [],
+        };
     };
 
     const handleApplyAdvancedFilter = () => {
@@ -309,7 +324,7 @@ export default function FilterTargetList(props) {
         <>
             <Box className='filter-arrea'>
                 <Box className='wrap-elm'>
-                    <Box className='group-input' ref={groupInputRef}>
+                    <Box className='group-input'>
                         <Box>
                             <InputSearchComponent
                                 name='contentSearch'
@@ -385,20 +400,22 @@ export default function FilterTargetList(props) {
                     </Box>
 
                     <Box className='group-action' style={{width: 150}}>
-                        <ButtonIcon
-                            iconSvg={icons.iconFilterHl}
-                            onClick={handleClick}
-                            titleTooltip="Bộ lọc nâng cao"
-                            buttonStyles={{ 
-                                width: 40, 
-                                height: 40, 
-                                borderRadius: '50%', 
-                                border: '1px solid #005FAF',
-                                flexShrink: 0,
-                            }}
-                            iconStyles={{ width: 20, height: 20 }}
-                            total={activeFiltersTotal}
-                        />
+                        <div ref={filterButtonRef}>
+                            <ButtonIcon
+                                iconSvg={icons.iconFilterHl}
+                                onClick={handleClick}
+                                titleTooltip="Bộ lọc nâng cao"
+                                buttonStyles={{ 
+                                    width: 40, 
+                                    height: 40, 
+                                    borderRadius: '50%', 
+                                    border: '1px solid #005FAF',
+                                    flexShrink: 0,
+                                }}
+                                iconStyles={{ width: 20, height: 20 }}
+                                total={activeFiltersTotal}
+                            />
+                        </div>
                         
                         <ButtonContainer
                             onClick={handleSearch}
@@ -417,26 +434,17 @@ export default function FilterTargetList(props) {
             </Box>
 
             {/* Popover filter nâng cao */}
-            <Popover
+            <CustomPopover
                 id={id}
                 open={open}
                 anchorEl={anchorEl}
                 onClose={handleClose}
                 anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-                minWidth={groupWidth ? groupWidth + 68 : 500}
+                minWidth={groupWidth || 500}
                 marginTop={6}
                 paperPadding="28px 24px"
-                appendStyle={groupWidth ? { 
-                    width: `${groupWidth + 68}px`,
-                    maxWidth: 'calc(100vw - 32px)',
-                    maxHeight: 'calc(100vh - 100px)',
-                    overflow: 'auto'
-                } : {
-                    maxWidth: 'calc(100vw - 32px)',
-                    maxHeight: 'calc(100vh - 100px)',
-                    overflow: 'auto'
-                }}
+                onGroupWidthChange={handleGroupWidthChange}
             >
                 <Box sx={{ width: '100%' }}>
                     <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
@@ -519,7 +527,7 @@ export default function FilterTargetList(props) {
                         </Button>
                     </Box>
                 </Box>
-            </Popover>
+            </CustomPopover>
         </>
     );
 }

@@ -54,7 +54,8 @@ function RangeDateSelect(props) {
     <div className={classes.containerDatePicker}>
       <DatePicker
         containerStyle={{
-          color: 'black'
+          color: 'black',
+          display: 'block'
         }}
         inputClass={classes?.containerSelect}
         value={valueDate ? valueDate : values}
