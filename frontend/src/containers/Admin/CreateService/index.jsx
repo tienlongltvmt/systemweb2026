@@ -512,11 +512,12 @@ function CreateService(props) {
 
         getDeadLine(payload);
     };
-    const handleCloneWork = (event) => {
+    const handleCloneWork = async (event) => {
         const request_id = event?.id;
         const { cloneWork } = workActionCreators;
         getWorkDetail(+request_id);
         cloneWork({ request_id });
+        return true;
     };
 
     const handleChangeAttribute = (attributes) => {
