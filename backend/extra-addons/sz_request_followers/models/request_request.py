@@ -327,8 +327,14 @@ class RequestRequest(models.Model):
         @return:
         """
         if not add_follower:
-            return super(RequestRequest, self).action_reassign(
+            reassigned_request_ids = super(RequestRequest, self).action_reassign(
                 user_id, request_ids, comment, assign_department, *args, **kwargs)
+            # nếu đang follow thì bỏ follow: SUAP-1028
+            requests_follower = self.env['request.follower'].search(
+                [('request_id', 'in', reassigned_request_ids), ('user_id', '=', self.env.user.id)])
+            if requests_follower:
+                requests_follower.unlink()
+            return reassigned_request_ids
 
         if not isinstance(request_ids, list):
             request_ids = [request_ids]
