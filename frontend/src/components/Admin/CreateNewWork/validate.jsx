@@ -76,7 +76,7 @@ const validate = Yup.object().shape({
                         if (selectedDate.isAfter(now)) {
                             return true; // Thời gian tương lai - OK
                         } else {
-                            return this.createError({ message: 'Không được chọn thời gian quá khứ' });
+                            return this.createError({ message: 'Thời gian cần chọn lớn hơn thời điểm hiện tại' });
                         }
                     }
                 ),
