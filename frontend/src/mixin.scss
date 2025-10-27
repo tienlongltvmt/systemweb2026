@@ -1,0 +1,44 @@
+// @use '../../../mixin.scss' as * vào file scss cần sử dụng;
+// Có thể dùng component TypographySystem thay với cấu trúc nây
+@mixin typography($fontSize, $fontWeight, $color, $lineHeight: 1.5) {
+    font-size: $fontSize;
+    font-weight: $fontWeight;
+    color: $color;
+    line-height: $lineHeight;
+    word-break: break-word;
+}
+
+@mixin flex(
+    // Xác định hướng sắp xếp của các phần tử con.
+    $direction: row, // Giá trị mặc định
+    // Căn chỉnh theo trục vuông góc với hướng chính
+    $align: center, // Giá trị mặc định
+    // Căn chỉnh theo trục chính
+    $justify: flex-start, // Giá trị mặc định
+    // Cho phép hoặc không cho phép các item xuống dòng nếu không đủ chỗ.
+    $wrap: nowrap, // Giá trị mặc định
+    // Khoảng giữa các phần tử
+    $gap: null // Giá trị mặc định
+) {
+    display: flex;
+    flex-direction: $direction;
+    align-items: $align;
+    justify-content: $justify;
+    flex-wrap: $wrap;
+
+    @if $gap !=null {
+        gap: $gap;
+    }
+}
+
+@mixin grid(
+    // Số lượng cột muốn hiển thị
+    $cols: 1, 
+    // khoảng cách giữa các ô
+    $gap: 16px
+) {
+    display: grid;
+    // Lặp lại $cols lần, mỗi cột chiếm đều 1 phần trong tổng chiều rộng
+    grid-template-columns: repeat($cols, 1fr);
+    gap: $gap;
+}
