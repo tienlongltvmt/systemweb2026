@@ -114,8 +114,10 @@ const ItemField = (props) => {
                                 // handleChange={handleChange}
                                 control={control}
                                 dataOption={listConvertDataSearchCommitment}
-                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 label='Nhóm phí'
+                                disableLocalFilter
+                                triggerSearchOnBlur
                                 placeholder={t('chon_nhom_phi')}
                                 name={`budget_lines.${index}.commitment_group_id`}
                                 error={_.get(
@@ -169,9 +171,11 @@ const ItemField = (props) => {
                                 require
                                 isNoLabel={false}
                                 placeholder={t('chon_don_vi_chiu_phi')}
-                                // onChangeSearch={_.debounce(onChangeSearch, 100)}
+                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 control={control}
                                 dataOption={listConvertDepartmentPay}
+                                disableLocalFilter
+                                triggerSearchOnBlur={true}
                                 label='Đơn vị chịu chi phí'
                                 name={`budget_lines.${index}.department_pay_id`}
                                 error={_.get(errors, `budget_lines.${index}.department_pay_id`, '')}
