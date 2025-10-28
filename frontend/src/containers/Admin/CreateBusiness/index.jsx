@@ -542,12 +542,21 @@ function CreateBusiness(props) {
             // }
             
         }
-        getDeadLine({
-            urgency: urgency ? urgency : '1',
-            assignDepartmentId: assignDepartmentValue,
-            attribute_ids: attrId,
-            attribute_value_ids: attrValueId,
-        });
+        // Chỉ gọi getDeadLine khi:
+        // - listAttribute có data (length > 0) và đã chọn đủ attribute
+        // - HOẶC không cần attribute (listAttribute.length === 0 và đã load xong API)
+        const shouldCallDeadline = 
+            (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
+            (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
+        
+        if (shouldCallDeadline) {
+            getDeadLine({
+                urgency: urgency ? urgency : '1',
+                assignDepartmentId: assignDepartmentValue,
+                attribute_ids: attrId,
+                attribute_value_ids: attrValueId,
+            });
+        }
     };
     const handleChangePartnerDepartment = (event) => {
         const partnerDepartmentId = event?.value;
@@ -1022,7 +1031,16 @@ function CreateBusiness(props) {
                 attribute_ids: attrId ? attrId : [],
                 attribute_value_ids: attrValueId ? attrValueId : [],
             };
-            getDeadLine(payload);
+            // Chỉ gọi getDeadLine khi:
+            // - listAttribute có data (length > 0) và đã chọn đủ attribute
+            // - HOẶC không cần attribute (listAttribute.length === 0 và đã load xong API)
+            const shouldCallDeadline = 
+                (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
+                (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
+            
+            if (shouldCallDeadline) {
+                getDeadLine(payload);
+            }
         }
     }, [statusDepartment]);
 
