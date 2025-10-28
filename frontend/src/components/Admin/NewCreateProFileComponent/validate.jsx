@@ -247,16 +247,16 @@ const validate = Yup.object().shape({
 
                         amount_fund: Yup.string().test(
                             'not-empty-or-zero',
-                            'Trường Giá trị ngân sách không được để trống',
+                            'Nhập giá trị ngân sách',
                             (value) => {
                                 return value !== '' && value !== 0 && value !== '0';
                             }
                         ),
                         advance_amount: Yup.string()
-                            .required('Trường Giá trị tạm ứng không được để trống')
+                            .required('Nhập giá trị tạm ứng')
                             .test(
                                 'not-empty-or-zero',
-                                'Trường Giá trị tạm ứng không được để trống',
+                                'Nhập giá trị tạm ứng',
                                 (value) => value !== '' && value !== '0' && value !== 0
                             )
                             .test(
