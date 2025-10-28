@@ -70,6 +70,13 @@ cms_root_request = {
                 'label': 'Tai to trinh',
                 'required': []
             },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
             'department_reviews': {
                 'key': 'department_reviews',
                 'label': 'Danh gia phong ban',
@@ -355,6 +362,18 @@ workflow_request = {
                 'label': 'Danh gia',
                 'required': [
                     'request.is_rating_personal()'
+                ]
+            },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': [
+                    'request._is_create_uid()'
                 ]
             },
             'invite_rating': {
