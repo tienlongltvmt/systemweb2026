@@ -162,7 +162,8 @@ class RequestRequest(models.Model):
         col = self.insert_value_into_sheet(sheet, row, col, record['name'],
                                            style_dict)
         col = self.insert_value_into_sheet(sheet, row, col,
-                                           record['type']['name'], style_dict)
+                                           self.get_request_display_type_label(record['display_type']),
+                                           style_dict)
         col = self.insert_value_into_sheet(sheet, row, col,
                                            str(record['name_request']),
                                            style_dict)
@@ -202,9 +203,7 @@ class RequestRequest(models.Model):
                                                'author_department'] else '',
                                            style_dict)
         col = self.insert_value_into_sheet(sheet, row, col,
-                                           record['project_management_id'][
-                                               'name'] if 'name' in record[
-                                               'project_management_id'] else '',
+                                           record['project_id'].get('name', ''),
                                            style_dict)
         col = self.insert_value_into_sheet(sheet, row, col,
                                            common.convert_utc_to_local_datetime(
@@ -268,7 +267,7 @@ class RequestRequest(models.Model):
 
         sheet.write(3, 1, 'Mã hồ sơ/ công việc',
                     style_dict['table_header_center'])
-        sheet.write(3, 2, 'Loại', style_dict['table_header_center'])
+        sheet.write(3, 2, 'Hình thức', style_dict['table_header_center'])
         sheet.write(3, 3, 'Tiêu đề', style_dict['table_header_center'])
         sheet.write(3, 4, 'Loại công việc', style_dict['table_header_center'])
         sheet.write(3, 5, 'Phân loại thông tin',
@@ -372,3 +371,15 @@ class RequestRequest(models.Model):
         else:
             progress = ''
         return progress
+
+    def get_request_display_type_label(self, type):
+        if type == 'cms':
+            return 'Hồ sơ'
+        elif type == 'task':
+            return 'Giao việc'
+        elif type == 'service_desk':
+            return 'Dịch vụ nội bộ'
+        elif type == 'project':
+            return 'Dự án'
+        else:
+            return 'Khác'
