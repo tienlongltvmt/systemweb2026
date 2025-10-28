@@ -284,6 +284,7 @@ export default function FilterKpi(props) {
     const handleClose = () => setAnchorEl(null);
 
     const handleReset = () => {
+        
         // Reset tất cả search params
         setSearchParams({
             searchText: '',
