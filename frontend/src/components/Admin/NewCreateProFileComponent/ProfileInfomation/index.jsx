@@ -1006,7 +1006,9 @@ const ProfileInfomation = (props) => {
                                     control={control}
                                     readOnly={false}
                                     handleChange={handleChangeDocument}
-                                    // onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                    disableLocalFilter
+                                    triggerSearchOnBlur={true}
                                     dataOption={listDocumentTypeConfig}
                                     name='document_type_id'
                                     error={_.get(errors, 'document_type_id', '')}
