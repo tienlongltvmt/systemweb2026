@@ -446,9 +446,8 @@ function WorkRateHelper(props) {
                 >
 
                   {typeDialog == 'department_reviews' ?
-                    (<Typography style={{ fontWeight: 'bold', color: '#292D32' }}>
-                      Đánh giá cho phòng ban
-                      <span style={{
+                    (<Typography style={{ fontWeight: '500', color: colors.systemBlack, fontSize: 18, marginBottom: 12 }}>
+                      Đánh giá cho phòng ban <span style={{
                         color: '#F64E60',
                         fontSize: 14
                       }}>*</span>
@@ -521,13 +520,13 @@ function WorkRateHelper(props) {
                             }}
                             style={{
                               position: 'absolute',
-                              right: 10,
+                              right: 30,
                               top: '50%',
                               transform: 'translateY(-50%)',
                               zIndex: 1,
-                              padding: 40,
-                              width: 24,
-                              height: 24,
+                              padding: 10,
+                              width: 12,
+                              height: 12,
                               color: '#888',
                             }}
                           >
