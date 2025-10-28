@@ -414,10 +414,17 @@ function WorkRateHelper (props) {
                             >
 
                                 {typeDialog === 'department_reviews' ?
-                                    (<Typography style={{ fontWeight: 'bold', color: '#292D32' }}>
-                                        Đánh giá cho phòng ban</Typography>) :
+                                    (<Typography style={{ fontWeight: '500', color: colors.systemBlack, fontSize: 18, marginBottom: 12 }}>
+                                        Đánh giá cho phòng ban <span style={{
+                                            color: '#F64E60',
+                                            fontSize: 14
+                                        }}>*</span>
+                                    </Typography>) :
                                     (<Typography style={{ fontWeight: '500', color: colors.systemBlack, fontSize: 18 }}>
-                                        Người thực hiện
+                                        Người thực hiện <span style={{
+                                            color: '#F64E60',
+                                            fontSize: 14
+                                        }}>*</span>
                                     </Typography>)}
                                 <div>
                                 { typeDialog === 'department_reviews' ? (
@@ -528,6 +535,7 @@ function WorkRateHelper (props) {
                                     readOnly
                                     text="Tiến độ công việc"
                                     process
+                                    require
                                     // error={_.get(errors, 'progress_rate', '')}
                                 />
                             </Box>

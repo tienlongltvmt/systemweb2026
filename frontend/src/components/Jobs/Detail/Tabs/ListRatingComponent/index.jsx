@@ -224,7 +224,7 @@ function ListRating(props) {
                                             <p className={classes.boxRatingNameDetailTime}>
                                                 {convertDateStringToLocal(rate?.rating_datetime)}</p>
                                         </div>
-                                        <p>{renderRatingText(rate?.rating_progress_score)}</p>
+                                        {/*<p>{renderRatingText(rate?.rating_progress_score)}</p> TODO: Hiển thị tính toán dựa trên tiến độ, thái độ, chất lượng --> Cần BE xử lý và trả về */}
                                     </div>
                                     <div className={classes.boxRatingItem}>
                                         <div className={classes.boxRatingItemTitle}>
@@ -239,12 +239,16 @@ function ListRating(props) {
                                             </div>
                                             <p>{rate?.rating_attitude_comment}</p>
                                         </div>
-                                        <div className={classes.boxRatingItemTitle}>
-                                            <p className={classes.boxRatingItemTitleText}>Chất lượng công việc</p>
-                                            <div className={classes.boxRatingItemTitleQualityRating}>
-                                                {renderRatingQuality(rate?.rating_quality_score)}</div>
-                                            <p>{rate?.rating_quality_comment}</p>
-                                        </div>
+                                        {
+                                            rate?.rating_quality_score > 0 && rate?.rating_quality_comment && (
+                                                <div className={classes.boxRatingItemTitle}>
+                                                    <p className={classes.boxRatingItemTitleText}>Chất lượng công việc</p>
+                                                    <div className={classes.boxRatingItemTitleQualityRating}>
+                                                        {renderRatingQuality(rate?.rating_quality_score)}</div>
+                                                    <p>{rate?.rating_quality_comment}</p>
+                                                </div>
+                                            )
+                                        }
                                     </div>
                                 </div>
                             ))
