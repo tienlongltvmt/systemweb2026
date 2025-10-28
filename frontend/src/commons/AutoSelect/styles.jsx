@@ -40,7 +40,7 @@ export default makeStyles((theme) => ({
         }
     },
     required: {
-        color: colors.pink
+        color: colors.redC1
     },
     formControlDisable: {
         '& .select__indicator': {
@@ -53,8 +53,7 @@ export default makeStyles((theme) => ({
         fontWeight: 400
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
     },
 }));

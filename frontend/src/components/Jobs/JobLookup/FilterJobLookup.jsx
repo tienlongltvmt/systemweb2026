@@ -14,7 +14,7 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import { getListDepartmentApi } from '@services/apis/department';
 import { getListRequestTypesApi } from '@services/apis/configurationTopic';
 import { convertDataList, convertDataListDescription, formatDataValueToId } from '@constants/shared';
-import AutoSelect from '@commons/AutoSelect';
+// import AutoSelect from '@commons/AutoSelect';
 import SelectionProjectFilter from '@commons/share/SelectionProjectFilter';
 import { useTranslation } from 'react-i18next';
 import icons from '@assets/icon';
@@ -30,6 +30,7 @@ import { statusOptions,
     primitiOptions,
     natureOptions
 } from '@constants/options';
+import CheckListField from '@newCommon/CheckListField';
 
 const FilterJobLookup = props => {
     const { handSearch, setFilterCondition, isRedirectSummary } = props;
@@ -513,17 +514,16 @@ const FilterJobLookup = props => {
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
-                                {t('trang_thai')}
-                            </Typography>
-                            <AutoSelect
-                                dataOption={dataOptionsState}
-                                listSelected={filters.state}
-                                setListSelected={(value, item) => handleSetState(value, item)}
-                                placeholder={'Tất cả'}
-                                handleChangeSearch={() => {}}
+                            <CheckListField
+                                options={dataOptionsState}
+                                value={filters.state}
+                                onApply={(vals) => updateFilter('state', vals)}
+                                hasSelectAll={true}
+                                isLoading={false}
+                                label={t('trang_thai')}
+                                labelProps={{ marginBottom: 12 }}
                             />
-                        </Grid>
+                        </Grid>                        
                     </Grid>
                 </Grid>
 
