@@ -183,12 +183,15 @@ const OtherInformation = ({
     // keep commitment logic unchanged (no local pagination/loading)
 
     useEffect(() => {
-        getListFundReasonBudget();
+        getListFundReasonBudget('');
     }, []);
-    const getListFundReasonBudget = () => {
+
+    const getListFundReasonBudget = (searchText) => {
         getListFundReason({
-            filter_condition: {},
-            limit: pageSizeRef.current,
+            filter_condition: {
+                keyword: searchText || ''
+            },
+            limit: 20,
             login: userInfoAruze.login,
             page: 1,
         })
@@ -270,7 +273,11 @@ const OtherInformation = ({
             };
             dispatch(getListCommitment({ ...newPayload }));
         }
-        
+
+        if (params.fieldName === 'fund_reason_id1'){
+            getListFundReasonBudget(_.trim(String(params.inputValue)));
+        }
+
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -615,10 +622,12 @@ const OtherInformation = ({
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
                                 name='fund_reason_id1'
-                                // onChangeSearch={_.debounce(onChangeSearch, 300)}
+                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
+                                disableLocalFilter
+                                triggerSearchOnBlur={true}
                                 dataOption={listReason}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'

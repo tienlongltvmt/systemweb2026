@@ -258,6 +258,7 @@ const TableRelatedFund = (props) => {
                     return (
                         <div className={classes.clone} style={{ visibility: isHidden && 'hidden' }}>
                             <TextFieldDefault
+                                key={`name_request-${row.index}-${row?.name_request || 'empty'}`}
                                 isNoLabel={true}
                                 placeholder={t('ten_tieu_de')}
                                 control={control}
@@ -321,14 +322,37 @@ const TableRelatedFund = (props) => {
             };
         });
 
-        setDataTable([...newData, ...defaultValue]);
-        handleGetData && handleGetData([...defaultValue, ...newData]);
+        const newDataTable = [...newData, ...defaultValue];
+        setDataTable(newDataTable);
+        
+        if (setValue) {
+            newDataTable.forEach((row, index) => {
+                if (row.is_add) {
+                    setValue(`name_request-${index}`, '');
+                } else {
+                    setValue(`name_request-${index}`, row?.name_request || '');
+                }
+            });
+        }
+        
+        handleGetData && handleGetData(newDataTable);
     };
     const handleRemoveField = (row) => {
         if (isDisabled) return;
         const currentData = [...dataTable];
         currentData.splice(row?.index, 1);
         setDataTable(currentData);
+        
+        if (setValue) {
+            dataTable.forEach((item, index) => {
+                setValue(`name_request-${index}`, '');
+            });
+            
+            currentData.forEach((item, index) => {
+                setValue(`name_request-${index}`, item?.name_request || '');
+            });
+        }
+        
         handleGetData && handleGetData(currentData);
     };
     useEffect(() => {
