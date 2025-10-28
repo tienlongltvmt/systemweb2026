@@ -265,6 +265,7 @@ class GetConfiguration(http.Controller):
         header_token = request.httprequest.headers.get('authorization')
         limit = json_value.get('limit')
         page = json_value.get('page')
+        keyword = json_value.get('keyword')
         try:
             token = header_token.replace('Bearer ', '')
             user = request.env['bas.token'].check_token(token)
@@ -293,7 +294,7 @@ class GetConfiguration(http.Controller):
                                'Cần có quyền `REQUEST_GENERAL`',
                     'STATUS_CODE': '04'
                 }
-            return_data = request.env['commitment.group'].sudo().get_commitment_info(user, limit, page)
+            return_data = request.env['commitment.group'].sudo().get_commitment_info(user, limit, page, keyword)
             return return_data
         except Exception as e:
             request.env.cr.rollback()
