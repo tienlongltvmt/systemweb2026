@@ -352,18 +352,18 @@ function CreateSubRequest(props) {
             project_management_id: false,
             limit: 100,
             page: 1});
-        if (assignDepartmentValue && !userValue && categoryId) {
-            personnelActionsCreators.getDefaultAssignUser({
-                login: userInfoAruze?.login,
-                request_type: 'task',
-                category_id: categoryId ? Number(categoryId) : false,
-                type_id: typeId ? Number(typeId) : false,
-                department_id: Number(assignDepartmentValue),
-                attribute_value_ids: attrValueId,
-                attribute_ids: attrId,
-                unit_code_id: requireUnitCode ? currentUnitCode: false
-            })
-        }
+        // if (assignDepartmentValue && !userValue && categoryId) {
+        //     personnelActionsCreators.getDefaultAssignUser({
+        //         login: userInfoAruze?.login,
+        //         request_type: 'task',
+        //         category_id: categoryId ? Number(categoryId) : false,
+        //         type_id: typeId ? Number(typeId) : false,
+        //         department_id: Number(assignDepartmentValue),
+        //         attribute_value_ids: attrValueId,
+        //         attribute_ids: attrId,
+        //         unit_code_id: requireUnitCode ? currentUnitCode: false
+        //     })
+        // }
         if (urgency) {
             getDeadLine({urgency: urgency, 
                 assignDepartmentId: assignDepartmentValue, 
