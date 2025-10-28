@@ -62,6 +62,7 @@ import { listTimeDuration } from './constant';
 import Divider from '@newCommon/Divider';
 import icons from '@assets/icon';
 import SideBarSchedule from './SideBarSchedule';
+import { getDocumentTypeListAction } from '@services/actions/department';
 
 function NewCreateProFile(props) {
     const {
@@ -314,6 +315,18 @@ function NewCreateProFile(props) {
         }
     }, [searchKey]);
     const onChangeSearch = useCallback((params) => {
+
+        if (params.fieldName === 'document_type_id'){
+            dispatch(getDocumentTypeListAction({
+                login: userInfoAruze?.login,
+                params: {
+                    limit: 20,
+                    keyword: _.trim(String(params.inputValue)),
+                    page: 1,
+                },
+            }));
+        }
+
         const selected = getValues(params.fieldName);
         if (
             !_.isEmpty(String(params.inputValue)) &&
