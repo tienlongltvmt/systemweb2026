@@ -1,0 +1,96 @@
+.checklist-field {
+    .MuiOutlinedInput-root {
+        height: 40px;
+        border-radius: 8px;
+    }
+
+    .MuiOutlinedInput-input {
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    .MuiOutlinedInput-notchedOutline {
+        border-color: #e3e3e3;
+        border-width: 1px;
+    }
+
+    .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+        border-color: #e3e3e3;
+        border-width: 1px;
+    }
+
+    .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+    .MuiFormControl-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+        border-color: #B3CFE7;
+        border-width: 1px;
+        box-shadow: none;
+    }
+
+
+    &.checklist-field--error .MuiOutlinedInput-notchedOutline,
+    .MuiFormControl-root.Mui-error .MuiOutlinedInput-notchedOutline {
+        border-color: #EE0000;
+        border-width: 1px;
+    }
+
+    // Default placeholder style
+    .MuiOutlinedInput-input::placeholder,
+    input::placeholder {
+        font-size: 14px;
+        font-style: normal;
+        color: #7C8694;
+        opacity: 1;
+    }
+
+    // Custom checkbox appearance in options list
+    .checklist-checkbox {
+        width: 22px;
+        height: 22px;
+        display: inline-block;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background: #ffffff;
+        box-sizing: border-box;
+    }
+
+    .checklist-checkbox--checked {
+        background: #669fcf;
+        border-color: #669fcf;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .checklist-option {
+        cursor: pointer;
+        border-radius: 6px;
+        &:hover {
+            background: #f5f5f5;
+        }
+    }
+
+    &.checklist-field--disabled {
+        .MuiOutlinedInput-root {
+            background: #F5F5F5;
+            cursor: not-allowed;
+        }
+
+        // Keep border consistent when disabled
+        .MuiOutlinedInput-notchedOutline {
+            border-color: #e3e3e3 !important;
+            border-width: 1px;
+        }
+
+        // Prevent focus/hover from changing border color
+        .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+        .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
+            border-color: #e3e3e3;
+            border-width: 1px;
+        }
+
+        .checklist-checkbox,
+        .checklist-checkbox--checked {
+            opacity: 0.6;
+        }
+    }
+}
