@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import { useForm, Controller } from "react-hook-form";
 import icons from "@assets/icon";
 import ButtonContainer from "@commons/Button/ButtonContainer";
@@ -296,7 +296,7 @@ const { t } = useTranslation();
     });
   };
 
-  const onSubmit = (data) => {
+  const onSubmit = useCallback((data) => {
     const params = {
       keyword: data.contentSearch,
       default_impact: data.criticalLevel?.key,
@@ -331,7 +331,28 @@ const { t } = useTranslation();
     };
     handSearch(params);
     handleClose();
-  };
+  }, [handSearch, implement, createUser, handleClose]);
+
+  useEffect(() => {
+        const handleKeyPress = (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                const target = event.target;
+                const isTextarea = target.tagName === 'TEXTAREA';
+                const isMultilineInput = target.getAttribute('aria-multiline') === 'true';
+                
+                if (!isTextarea && !isMultilineInput) {
+                    event.preventDefault();
+                    handleSubmit(onSubmit)();
+                }
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyPress);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyPress);
+        };
+    }, [handleSubmit, onSubmit]);
 
     const contentSearch = watch("contentSearch");
     const workType = watch("workType");
