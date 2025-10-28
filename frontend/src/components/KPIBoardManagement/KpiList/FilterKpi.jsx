@@ -70,6 +70,27 @@ export default function FilterKpi(props) {
     }, []);
 
     useEffect(() => {
+        const handleKeyPress = (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                const target = event.target;
+                const isTextarea = target.tagName === 'TEXTAREA';
+                const isMultilineInput = target.getAttribute('aria-multiline') === 'true';
+                
+                if (!isTextarea && !isMultilineInput) {
+                    event.preventDefault();
+                    handleSearchClick();
+                }
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyPress);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyPress);
+        };
+    }, [searchParams]);
+
+    useEffect(() => {
         if (Array.isArray(unitData)) {
             let finalList = [];
 
