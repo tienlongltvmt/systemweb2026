@@ -94,6 +94,8 @@ export default makeStyles((theme) => ({
         height: 44,
         borderRadius: '50%',
         background: '#F2F6FA',
+        marginTop: 1,
+        flexShrink: 0,
     },
     boxLinkHelper: {
         display: 'flex',
