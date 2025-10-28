@@ -37,6 +37,11 @@ class DeadlineLog(models.Model):
             'user_id': {
                 'id': self.user_id.id,
                 'name': self.user_id.name,
+                'position': {
+                    'id': self.user_id.employee_id.job_id.id or 0,
+                    'name': self.user_id.employee_id.job_id.name or '',
+                    'code': self.user_id.employee_id.job_id.code or '',
+                },
                 'avatar': self.user_id.get_avatar_url()
             },
             'reason': self.name or '',

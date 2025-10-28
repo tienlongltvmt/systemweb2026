@@ -50,6 +50,27 @@ const Filter = (props) => {
         setFilterCondition(condition);
     }, [filters]);
 
+    useEffect(() => {
+        const handleKeyPress = (event) => {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                const target = event.target;
+                const isTextarea = target.tagName === 'TEXTAREA';
+                const isMultilineInput = target.getAttribute('aria-multiline') === 'true';
+                
+                if (!isTextarea && !isMultilineInput) {
+                    event.preventDefault();
+                    handSearch();
+                }
+            }
+        };
+
+        document.addEventListener('keydown', handleKeyPress);
+
+        return () => {
+            document.removeEventListener('keydown', handleKeyPress);
+        };
+    }, [handSearch]);
+
     return (
         <Box>
             <Grid container spacing={2}

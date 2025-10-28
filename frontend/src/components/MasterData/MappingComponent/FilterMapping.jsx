@@ -212,6 +212,19 @@ const FilterMapping = (props) => {
         }));
     }, [filters]);
 
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                onClickSearch();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [filterWork]);
+
     // đơn vị
     const [treeDepartmentData, setTreeDepartmentData] = useState([]);
     const fetchTreeDepartments = async () => {

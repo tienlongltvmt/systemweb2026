@@ -36,7 +36,7 @@ const WorkFlow = props => {
     const keys = tabs.map(val => val.key);
 
     return (
-        <Box bgcolor='#E5E5E5' style={{ width: '100%', marginTop: 65 }}>
+        <Box bgcolor='#E5E5E5' style={{ width: '100%', marginTop: 100 }}>
             <Box>
                 <Typography style={{ color: '#000000', fontSize: '20px', fontWeight: 600, padding: '16px 24px' }}>Khai báo Workflow</Typography>
             </Box>
