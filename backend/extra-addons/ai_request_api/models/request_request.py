@@ -1769,6 +1769,15 @@ class RequestRequest(models.Model):
             current_task_type = 'received'
         else:
             current_task_type = 'other'
+
+        project = {}
+        if rec.project_id:
+            project = {
+                'id': rec.project_id.id,
+                'name': rec.project_id.name,
+                'code': rec.project_id.name,
+                'name_sap': rec.project_id.name,
+            }
         res = {
             'attributes': attributes,
             'date_modified': rec._get_date_modified(),
@@ -1815,19 +1824,12 @@ class RequestRequest(models.Model):
                 'id': rec.project_management_id.id or 0,
                 'name': rec.project_management_id.name or '',
             },
+            'display_type': rec.display_type,
+            'project_id': project,
         }
 
         #   Separating to increase performance when exporting excel files
         if not export_excel:
-
-            project = {}
-            if rec.project_id:
-                project = {
-                    'id': rec.project_id.id,
-                    'name': rec.project_id.name,
-                    'code': rec.project_id.name,
-                    'name_sap': rec.project_id.name,
-                }
 
             is_priority = False
             search_pin_request = self.env['information.pin.record'].search(
@@ -1854,14 +1856,12 @@ class RequestRequest(models.Model):
                         'italic': False
                     }
                 },
-                'display_type': rec.display_type,
                 "is_private": rec.is_private,
                 "is_priority": is_priority,
                 'project_management_id': {
                     'id': rec.project_management_id.id or 0,
                     'name': rec.project_management_id.name or '',
                 },
-                'project_id': project,
                 'bas_from_date_for_sort': bas_from_date_for_sort,
                 "user_id": {
                     "id": rec.user_id.id or 0,
