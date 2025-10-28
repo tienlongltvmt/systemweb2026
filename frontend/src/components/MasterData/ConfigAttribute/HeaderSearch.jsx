@@ -15,17 +15,26 @@ const HeaderSearch = (props) => {
     const { control } = useForm();
 
     useEffect(() => {
-        const listener = (event) => {
+        const handleEnterKey = (event) => {
             if (event.code === 'Enter' || event.code === 'NumpadEnter') {
-                actionSearchAttribute();
+                const target = event.target;
+                const isTextarea = target.tagName === 'TEXTAREA';
+                const isMultilineInput = target.getAttribute('aria-multiline') === 'true';
+
+                if (isTextarea || isMultilineInput) return;
+
                 event.preventDefault();
+
+                if (typeof actionSearchAttribute === 'function') {
+                  actionSearchAttribute();
+                }
             }
         };
-        document.addEventListener('keydown', listener);
-        return () => {
-            document.removeEventListener('keydown', listener);
-        };
+
+        document.addEventListener('keydown', handleEnterKey);
+        return () => document.removeEventListener('keydown', handleEnterKey);
     }, [filterWork]);
+
 
     const handleOnChange = (event) => {
         handleChangeFilterWork('keyword', event)
