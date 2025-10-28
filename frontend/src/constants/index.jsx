@@ -116,7 +116,6 @@ import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
 import KpiList from '@components/KPIBoardManagement/KpiList';
-import CreateAssignConfig from '@components/KPIBoardManagement/CreateAssignConfig';
 import JobEvaluation from '@components/Admin/JobEvaluationManagement/JobEvaluation';
 import CreateJobEvaluation from '@components/Admin/JobEvaluationManagement/AddNewReview';
 import KPIEvaluation from '@components/Admin/KPIEvaluationManagement/KPIEvaluation';
@@ -213,15 +212,6 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: CreateJobEvaluation,
-    },
-
-    {
-        id: 1010,
-        pathRoute: PATH_ROUTE.createAssignConfig,
-        name: 'Thêm mới bảng giao KPI',
-        exact: true,
-        module: 'admin',
-        component: CreateAssignConfig,
     },
 
     {
