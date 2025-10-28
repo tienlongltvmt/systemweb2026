@@ -242,7 +242,7 @@ const CustomizedTable = (props) => {
                 component={Paper}
                 ref={refTableContainer}
                 style={{ 
-                    // height: !isLoading && heightTabel,
+                    height: !isLoading && heightTabel,
                     ...(isEmptyData ? { position: 'relative'} : {})}}
             >
                 <Table
