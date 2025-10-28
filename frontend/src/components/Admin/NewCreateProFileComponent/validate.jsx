@@ -206,7 +206,7 @@ const validate = Yup.object().shape({
 
     short_name: Yup.mixed().when('collapseNganSach', {
         is: true,
-        then: Yup.string().required('nhap_noi_dung').trim(),
+        then: Yup.string().required('Trường Nội dung không được để trống').trim(),
         otherwise: Yup.string().nullable(),
     }),
 
@@ -247,16 +247,16 @@ const validate = Yup.object().shape({
 
                         amount_fund: Yup.string().test(
                             'not-empty-or-zero',
-                            'Nhập giá trị ngân sách',
+                            'Trường Giá trị ngân sách không được để trống',
                             (value) => {
                                 return value !== '' && value !== 0 && value !== '0';
                             }
                         ),
                         advance_amount: Yup.string()
-                            .required('Nhập giá trị tạm ứng')
+                            .required('Trường Giá trị tạm ứng không được để trống')
                             .test(
                                 'not-empty-or-zero',
-                                'Nhập giá trị tạm ứng',
+                                'Trường Giá trị tạm ứng không được để trống',
                                 (value) => value !== '' && value !== '0' && value !== 0
                             )
                             .test(
