@@ -20,6 +20,7 @@ import { icons } from '@assets/index';
 import Button from '@newCommon/Button';
 import { colors } from '@constants/colors';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
+import { RangeDatePicker } from '@commons/ReangeDatePicker';
 
 const HeaderSearchComponent = (props) => {
   const {
@@ -607,7 +608,12 @@ const HeaderSearchComponent = (props) => {
   /**
    * Handles closing the filter popup
    */
-  const handleFilterClose = () => setAnchorEl(null);
+  const handleFilterClose = () => {
+    setAnchorEl(null);
+    if (typeof onClickSearch === 'function') {
+      onClickSearch(filterWork);
+    }
+  };
 
   /**
    * Toggles the advanced search visibility and closes the popup
@@ -647,12 +653,10 @@ const HeaderSearchComponent = (props) => {
                         <Typography className={classes.headerLabel}>
                           {item?.label}
                         </Typography>
-                        <RangeDateSelect
-                          sx={{ paddingTop: '5px' }}
-                          keyField={item?.key}
-                          getValueRangeDate={handleChangeFilterWork}
-                          txtPlaceHolder={item?.placeholder}
-                          valueDate={filterWork[item?.key] || null}
+                        <RangeDatePicker
+                          value={filterWork[item?.key] || []}
+                          onChange={(value) => handleChangeFilterWork(item?.key, value)}
+                          placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                         />
                       </>
                       : null
@@ -660,13 +664,34 @@ const HeaderSearchComponent = (props) => {
 
                 </div>
               ) : item?.isSearch ? (
-                <div className={classes.BoxSelectInput}>
+                <div className={`${classes.BoxSelectInput} group-select`}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     name={item?.key}
                     placeholder={item?.placeholder}
                     options={handleThreadData(item?.data, item?.key)}
-                    onChange={(selected) => handleChooseOptions(item?.key, selected)}
+                    onChange={(selected) => {
+                      handleChooseOptions(item?.key, selected);
+                      if (typeof onClickSearch === 'function') {
+                        const overrides = {
+                          ...filterWork,
+                          params: {
+                            ...filterWork.params,
+                            page: 1,
+                            filter_conditions: {
+                              ...filterWork.params.filter_conditions,
+                              ...(item?.key === 'filter_state' ? { state: selected?.value || '' } : {}),
+                              ...(item?.key === 'filter_status' ? { status: selected?.value || '' } : {}),
+                              ...(item?.key === 'filter_kind_of_news' ? { kind_of_news_id: selected?.value || '' } : {}),
+                            },
+                          },
+                          ...(item?.key === 'filter_state' ? { filter_state: selected?.value || '' } : {}),
+                          ...(item?.key === 'filter_status' ? { filter_status: selected?.value || '' } : {}),
+                          ...(item?.key === 'filter_kind_of_news' ? { filter_kind_of_news: selected?.value || '' } : {}),
+                        };
+                        onClickSearch(overrides);
+                      }
+                    }}
                     value={renderDefaultValue(
                       item?.key,
                       filterWork[item?.key]
@@ -679,7 +704,7 @@ const HeaderSearchComponent = (props) => {
                   />
                 </div>
               ) : (
-                <div className={classes.BoxSelectInput}>
+                <div className={`${classes.BoxSelectInput}`}>
                   <Typography className={classes.headerLabel}>{item?.label}</Typography>
                   <Select
                     key={`${item?.key}-${JSON.stringify(item?.data)}`}
@@ -743,17 +768,14 @@ const HeaderSearchComponent = (props) => {
             <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
               {optionsSelectFieldListNewsAdvanced.map((item, index) =>
                 (item?.key === 'date_submit' || item?.key === 'date_created') ? (
-                  <div key={item?.key} style={{ flex: 1, minWidth: '200px' }}>
+                  <div key={item?.key} style={{ flex: 1, minWidth: '200px' }} className='date-picker'>
                     <Typography className={classes.headerLabel}>
                       {item?.label}
                     </Typography>
-                    <RangeDateSelect
-                      sx={{ paddingTop: '5px' }}
-                      keyField={item?.key}
-                      getValueRangeDate={handleChangeFilterWork}
-                      txtPlaceHolder={item?.placeholder}
-                      valueDate={filterWork[item?.key] || null}
-                      // width={isTablet ? 302 : 311.75}
+                    <RangeDatePicker
+                      value={filterWork[item?.key] || []}
+                      onChange={(value) => handleChangeFilterWork(item?.key, value)}
+                      placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                     />
                   </div>
                 ) : item?.isSearch ? (

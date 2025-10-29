@@ -7,7 +7,7 @@ export default makeStyles((theme) => ({
     container: {},
     customTableContainer: {
         overflowX: 'auto',
-        maxHeight: '800px',
+        // maxHeight: '800px',
         overflowY: 'scroll'
     },
     headerContainer: {

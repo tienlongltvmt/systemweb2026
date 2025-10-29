@@ -28,6 +28,7 @@ import {
 } from '@components/News/ListNewsComponent/contants';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
 import Checkbox from '@newCommon/Checkbox';
+import MainLayout from '@commons/MainLayout';
 
 const ListNewsComponent = (props) => {
   const { isTablet } = useGetWindowSize();
@@ -461,7 +462,7 @@ const ListNewsComponent = (props) => {
                 : [],
           },
         },
-        [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
+        [key]: Array.isArray(value) ? value : [],
       });
     }
     if (key === 'date_submit') {
@@ -486,7 +487,7 @@ const ListNewsComponent = (props) => {
                 : [],
           },
         },
-        [key]: value ? [`${value[0]}`, `${value[1]}`] : '',
+        [key]: Array.isArray(value) ? value : [],
       });
     } else {
       return setFilterWork({
@@ -497,8 +498,8 @@ const ListNewsComponent = (props) => {
     }
   };
 
-  const onClickSearch = () => {
-    let payload = { ...filterWork };
+  const onClickSearch = (overrides) => {
+    let payload = overrides ? overrides : { ...filterWork };
 
     if (payload && payload.filter_kind_of_news === 'all') {
       payload.filter_kind_of_news = '';
@@ -751,7 +752,8 @@ const ListNewsComponent = (props) => {
   };
 
   return (
-    <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
+    // <PageComponent showAll onClickSave={onClickSave} paddingX={isTablet && '0 24px'}>
+    <MainLayout onClickSave={onClickSave} showFooter={true}>
       <LoadingHelper openDialog={loading} onCloseDialog={onCloseDialog} />
       <HeaderSearchComponent
         filterWork={filterWork}
@@ -808,7 +810,8 @@ const ListNewsComponent = (props) => {
           param={param}
         />
       )}
-    </PageComponent>
+    </MainLayout>
+    // {/* </PageComponent> */}
   );
 };
 
