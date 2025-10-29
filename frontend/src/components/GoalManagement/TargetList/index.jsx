@@ -163,7 +163,7 @@ export default function TargetList() {
                 
                 if (!isTextarea && !isMultilineInput) {
                     event.preventDefault();
-                    fetchDataList();
+                    handleSearch();
                 }
             }
         };
@@ -173,13 +173,17 @@ export default function TargetList() {
         return () => {
             document.removeEventListener('keydown', handleKeyPress);
         };
-    }, [fetchDataList]);
+    }, [handleSearch]);
 
     useEffect(() => {
         if(canSearchWithUnit){
             fetchDataList();
         }
     }, [page, limit, canSearchWithUnit]);
+
+    useEffect(() => {
+        handleSearch();
+    }, [searchParams.unit, searchParams.createUser, searchParams.status]);
 
     useEffect(()=>{
         if(userInfo?.department_id){
