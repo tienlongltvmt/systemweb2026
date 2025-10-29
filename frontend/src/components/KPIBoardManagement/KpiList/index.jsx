@@ -107,27 +107,29 @@ export default function PlanList() {
 
     const { year, month } = getYearMonthFromPlanning(searchParams.planning);
     // ===================== SEARCH LIST =====================
-    const handleSearch = useCallback(() => {
-        const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+    const handleSearch = useCallback((params) => {
+        // Sử dụng params truyền vào hoặc lấy từ state hiện tại
+        const currentParams = params || searchParams;
+        const { year, month } = getYearMonthFromPlanning(currentParams.planning);
 
         const req = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText || "",
-                    department_ids: (searchParams.unit?.id && unitType !='assign-config') ? [searchParams.unit.id] : null,
+                    keyword: currentParams.searchText || "",
+                    department_ids: (currentParams.unit?.id && unitType !='assign-config') ? [currentParams.unit.id] : null,
                     year: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : year,
                     month: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : month,
-                    state_list: searchParams.status?.code ? [String(searchParams.status.code)] : null,
+                    state_list: currentParams.status?.code ? [String(currentParams.status.code)] : null,
                     // Thêm filter nâng cao
-                    create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
-                        ? searchParams.createUser.map(user => user.id)
+                    create_uid: Array.isArray(currentParams.createUser) && currentParams.createUser.length > 0
+                        ? currentParams.createUser.map(user => user.id)
                         : null,
-                    from_date: searchParams.createDate && searchParams.createDate.length > 0 && searchParams.createDate[0]
-                        ? searchParams.createDate[0].format('YYYY-MM-DD')
+                    from_date: currentParams.createDate && currentParams.createDate.length > 0 && currentParams.createDate[0]
+                        ? currentParams.createDate[0].format('YYYY-MM-DD')
                         : null,
-                    to_date: searchParams.createDate && searchParams.createDate.length > 1 && searchParams.createDate[1]
-                        ? searchParams.createDate[1].format('YYYY-MM-DD')
+                    to_date: currentParams.createDate && currentParams.createDate.length > 1 && currentParams.createDate[1]
+                        ? currentParams.createDate[1].format('YYYY-MM-DD')
                         : null,
                 },
                 page,

@@ -183,7 +183,7 @@ export default function TargetList() {
 
     useEffect(() => {
         handleSearch();
-    }, [searchParams.unit, searchParams.createUser, searchParams.status]);
+    }, [searchParams.unit, searchParams.createUser, searchParams.status, searchParams.planningYear, searchParams.createDate]);
 
     useEffect(()=>{
         if(userInfo?.department_id){

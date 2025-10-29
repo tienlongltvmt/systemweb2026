@@ -183,7 +183,7 @@ export default function PlanList() {
 
     useEffect(() => {
             handleSearch();
-        }, [searchParams.unit, searchParams.createUser, searchParams.status]);
+        }, [searchParams.unit, searchParams.createUser, searchParams.status, searchParams.planning, searchParams.createDate]);
 
     useEffect(() => {
         dispatch(
