@@ -32,8 +32,14 @@ import { statusOptions,
 } from '@constants/options';
 import CheckListField from '@newCommon/CheckListField';
 
-// Mapping giữa column ID và filter field trong bộ lọc nâng cao
+// Mapping giữa column ID và filter field
 const COLUMN_FILTER_MAP = {
+    // Filter cơ bản
+    4: 'workType',             // Hình thức
+    5: 'contentSearch',        // Tên công việc -> Tiêu đề
+    8: 'criticalLevel',        // Phân loại thông tin
+    20: 'state',               // Trạng thái
+    // Filter nâng cao
     10: 'nature',              // Tính chất
     11: 'departmentApprove',   // Đơn vị yêu cầu
     12: 'deadline',            // Deadline
@@ -498,60 +504,68 @@ const FilterJobLookup = props => {
                 {/* Item Basic Filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2} className='group-input' style={{flexWrap: 'nowrap'}}>
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <InputSearchComponent
-                                name='contentSearch'
-                                error=''
-                                control={control}
-                                title={t('ten_cong_viec')}
-                                placeholder={t('nhap_ten_cong_viec')}
-                                value={filters.contentSearch}
-                                setValue={(val) => updateFilter('contentSearch', val)}
-                                dataOption={[]}
-                                handleSearch={handSearch}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('contentSearch') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <InputSearchComponent
+                                    name='contentSearch'
+                                    error=''
+                                    control={control}
+                                    title={t('ten_cong_viec')}
+                                    placeholder={t('nhap_ten_cong_viec')}
+                                    value={filters.contentSearch}
+                                    setValue={(val) => updateFilter('contentSearch', val)}
+                                    dataOption={[]}
+                                    handleSearch={handSearch}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
-                                name='type_work'
-                                error=''
-                                control={control}
-                                label={t('phan_loai_thong_tin')}
-                                placeholder={t('tat_ca')}
-                                value={filters.criticalLevel}
-                                setValue={(val) => updateFilter('criticalLevel', val)}
-                                dataOption={importantOptions}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('criticalLevel') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <SelectFieldSearch
+                                    name='type_work'
+                                    error=''
+                                    control={control}
+                                    label={t('phan_loai_thong_tin')}
+                                    placeholder={t('tat_ca')}
+                                    value={filters.criticalLevel}
+                                    setValue={(val) => updateFilter('criticalLevel', val)}
+                                    dataOption={importantOptions}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
-                                name='type_work'
-                                error=''
-                                control={control}
-                                label={'Hình thức'}
-                                placeholder={t('tat_ca')}
-                                value={filters.workType}
-                                setValue={handleChangeWorkType}
-                                dataOption={jobOptions}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('workType') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <SelectFieldSearch
+                                    name='type_work'
+                                    error=''
+                                    control={control}
+                                    label={'Hình thức'}
+                                    placeholder={t('tat_ca')}
+                                    value={filters.workType}
+                                    setValue={handleChangeWorkType}
+                                    dataOption={jobOptions}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <CheckListField
-                                options={dataOptionsState}
-                                value={filters.state}
-                                onApply={(vals) => updateFilter('state', vals)}
-                                hasSelectAll={true}
-                                isLoading={false}
-                                label={t('trang_thai')}
-                                labelProps={{ marginBottom: 12 }}
-                            />
-                        </Grid>                        
+                        {isFilterVisible('state') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <CheckListField
+                                    options={dataOptionsState}
+                                    value={filters.state}
+                                    onApply={(vals) => updateFilter('state', vals)}
+                                    hasSelectAll={true}
+                                    isLoading={false}
+                                    label={t('trang_thai')}
+                                    labelProps={{ marginBottom: 12 }}
+                                />
+                            </Grid>
+                        )}                        
                     </Grid>
                 </Grid>
 
