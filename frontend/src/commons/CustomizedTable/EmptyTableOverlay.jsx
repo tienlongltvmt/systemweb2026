@@ -6,9 +6,7 @@ const EmptyTableOverlay = ({ message = 'Không có dữ liệu' }) => {
     return (
         <Box
             sx={{
-                position: 'absolute',
-                top: 56,
-                left: 0,
+                padding: '100px 0px',
                 width: '100%',
                 height: '100%',
                 display: 'flex',

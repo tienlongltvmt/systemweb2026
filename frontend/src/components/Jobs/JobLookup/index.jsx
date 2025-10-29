@@ -1,4 +1,3 @@
-import PageComponent from '@commons/PageComponent';
 import React, { useState, useEffect } from 'react';
 import ActionJobLookup from './ActionJobLookup';
 import FilterJobLookup from './FilterJobLookup';
@@ -18,6 +17,8 @@ import queryString from 'query-string';
 import { useTranslation } from 'react-i18next';
 import * as settingCommonAction from '@actions/settingCommon';
 import { natureOptions } from '@constants/options';
+import MainLayout from '@commons/MainLayout';
+import ColumnSelectorDialog from './ColumnSelectorDialog';
 
 
 const JobLookup = props => {
@@ -42,7 +43,70 @@ const JobLookup = props => {
     const [selected, setSelected] = useState([]);
     const [order, setOrder] = useState('desc');
     const [orderBy, setOrderBy] = useState('create_date');
-    const cols = React.useMemo(() => getColumns(t, natureOptions), [t, natureOptions]);
+    // Các cột cố định không cho phép ẩn (cột action, cột ưu tiên)
+    const fixedColumnIds = React.useMemo(() => [1, 2], []); // id: 1 = Sao chép, id: 2 = Ưu tiên
+    
+    const allColumns = React.useMemo(() => getColumns(t, natureOptions), [t, natureOptions]);
+    
+    // Các cột có thể tùy chỉnh (loại bỏ các cột cố định)
+    const customizableColumns = React.useMemo(() => 
+        allColumns.filter(col => !fixedColumnIds.includes(col.id)), 
+        [allColumns, fixedColumnIds]
+    );
+    
+    // Key localStorage theo user
+    const localStorageKey = `jobLookup_columns_${userInfo?.id || 'default'}`;
+    
+    // Column selector
+    const [selectedColumnIds, setSelectedColumnIds] = useState([]);
+    const [openColumnSelector, setOpenColumnSelector] = useState(false);
+    
+    // Khởi tạo selectedColumnIds từ localStorage hoặc mặc định
+    const isInitialized = React.useRef(false);
+    React.useEffect(() => {
+        if (!isInitialized.current && customizableColumns.length > 0) {
+            try {
+                const saved = localStorage.getItem(localStorageKey);
+                let initialIds = customizableColumns.map(col => col.id);
+                
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    // Validate: chỉ giữ lại các cột còn tồn tại
+                    const validIds = parsed.filter(id => 
+                        customizableColumns.some(col => col.id === id)
+                    );
+                    if (validIds.length > 0) {
+                        initialIds = validIds;
+                    }
+                }
+                
+                setSelectedColumnIds(initialIds);
+                isInitialized.current = true;
+            } catch (error) {
+                console.error('Error loading column config:', error);
+                setSelectedColumnIds(customizableColumns.map(col => col.id));
+                isInitialized.current = true;
+            }
+        }
+    }, [customizableColumns, localStorageKey]);
+    
+    // Lưu vào localStorage mỗi khi selectedColumnIds thay đổi
+    React.useEffect(() => {
+        if (selectedColumnIds.length > 0) {
+            try {
+                localStorage.setItem(localStorageKey, JSON.stringify(selectedColumnIds));
+            } catch (error) {
+                console.error('Error saving column config:', error);
+            }
+        }
+    }, [selectedColumnIds, localStorageKey]);
+    
+    // Columns hiển thị = cột cố định + cột được chọn
+    const cols = React.useMemo(() => {
+        const fixedCols = allColumns.filter(col => fixedColumnIds.includes(col.id));
+        const selectedCols = allColumns.filter(col => selectedColumnIds.includes(col.id));
+        return [...fixedCols, ...selectedCols];
+    }, [allColumns, selectedColumnIds, fixedColumnIds]);
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -54,6 +118,11 @@ const JobLookup = props => {
     const statusWork = useSelector(state => state.work.status);
     const errors = useSelector(state => state.work.errors);
 
+    // Refs để theo dõi thay đổi của Phân loại thông tin và Hình thức
+    const isFirstRender = React.useRef(true);
+    const prevCriticalLevel = React.useRef(filterCondition.default_impact);
+    const prevWorkType = React.useRef(filterCondition.type);
+
     ///////////////Get data//////////////////////////////////////////
     const filters = schedule_id ? {
         active_to_noti: schedule_id ? 'all' : true,
@@ -64,7 +133,7 @@ const JobLookup = props => {
         group_parent: true,
     };
     const ids = getIdTasksSummary();
-    const filter_conditions =  {
+    const filter_conditions = {
         ...filters,
         status: !params?.redirectSummary ? [
             'started',
@@ -79,7 +148,7 @@ const JobLookup = props => {
         request_ids: params && params?.redirectSummary ? ids || [] : undefined,
         redirectSummary: params?.redirectSummary ? true : undefined
     };
-    
+
     const fetData = () => {
         setLoading(true);
         const param = {
@@ -99,7 +168,7 @@ const JobLookup = props => {
                 const total = lst?.DATA?.total_record;
                 setTotal(total);
                 if (Array.isArray(lst?.DATA?.data)) setDataSource(lst?.DATA?.data);
-            }else{
+            } else {
                 setDataSource([]);
             }
             setSelected([]);
@@ -107,10 +176,10 @@ const JobLookup = props => {
         }).catch(err => setLoading(false));
     };
     const handSearch = () => {
-      if(page === 1) {
-        fetData();
-      }
-      setPage(1);
+        if (page === 1) {
+            fetData();
+        }
+        setPage(1);
     };
 
     useEffect(() => {
@@ -123,6 +192,29 @@ const JobLookup = props => {
     useEffect(() => {
         fetData();
     }, [limit, page, orderBy, order]);
+
+    // Tự động gọi search khi Phân loại thông tin hoặc Hình thức thay đổi
+    useEffect(() => {
+        // Bỏ qua lần render đầu tiên
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            prevCriticalLevel.current = filterCondition.default_impact;
+            prevWorkType.current = filterCondition.type;
+            return;
+        }
+
+        // Kiểm tra xem default_impact hoặc type có thay đổi không
+        const criticalLevelChanged = prevCriticalLevel.current !== filterCondition.default_impact;
+        const workTypeChanged = prevWorkType.current !== filterCondition.type;
+
+        if (criticalLevelChanged || workTypeChanged) {
+            handSearch();
+        }
+
+        // Cập nhật giá trị prev
+        prevCriticalLevel.current = filterCondition.default_impact;
+        prevWorkType.current = filterCondition.type;
+    }, [filterCondition.default_impact, filterCondition.type]);
 
     // Set Breadcrumb
     useEffect(() => {
@@ -144,7 +236,7 @@ const JobLookup = props => {
     // }, [orderBy, order])
 
     ///////////////Action//////////////////////////////////////////
-    async function handExportExcell({attributes}) {
+    async function handExportExcell({ attributes }) {
         setLoadingExportExcell(true);
         const formData = new FormData();
         formData.append('login', getUserInfoAruze()?.login);
@@ -153,10 +245,10 @@ const JobLookup = props => {
             page: 1,
             sort: order ? `${orderBy} ${order}` : 'create_date desc',
             sort_by: orderBy ? orderBy : undefined,
-            filter_conditions:{
+            filter_conditions: {
                 ...filter_conditions,
             },
-            attribute_ids:attributes?.length > 0 ? attributes : []
+            attribute_ids: attributes?.length > 0 ? attributes : []
         };
         formData.append('params', JSON.stringify(params));
         const xAccessToken = getTokenAzure();
@@ -201,45 +293,45 @@ const JobLookup = props => {
 
     const handleClickRow = id => {
         const rowData = dataSource?.find(ele => ele.id == id);
-        if(Number(rowData?.default_impact?.code ) == 3) {
-          window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}?required=true`, '_blank');
+        if (Number(rowData?.default_impact?.code) == 3) {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}?required=true`, '_blank');
         } else {
-          window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${id}`, '_blank');
         }
     };
-    
+
     const handleCloseReAssignButton = () => {
         setOpenReassign(false);
     };
 
+    const handleOpenColumnSelector = () => {
+        setOpenColumnSelector(true);
+    };
+
+    const handleCloseColumnSelector = () => {
+        setOpenColumnSelector(false);
+    };
+
+    const handleApplyColumns = (newSelectedIds) => {
+        setSelectedColumnIds(newSelectedIds);
+    };
+
     return (
         <>
-            <PageComponent
-                showFilter
-                filter={<FilterJobLookup
+            <MainLayout showFooter={true}>
+                <FilterJobLookup
                     handSearch={handSearch}
                     setFilterCondition={setFilterCondition}
                     isRedirectSummary={params?.redirectSummary}
-                />}
-                showGroupButtonAction
-                groupButtonAction={
-                    <ActionJobLookup
-                        loadingExportExcell={loadingExportExcell}
-                        handExportExcell={handExportExcell}
-                        handReassign={handReassign}
-                        selected={selected}
-                    />}
-                showFooter
-                footer={
-                    <CustomizePagination
-                        limit={limit}
-                        setLimit={setLimit}
-                        setPage={setPage}
-                        page={page}
-                        total={total}
-                    />
-                }
-            >
+                    selectedColumnIds={selectedColumnIds}
+                />
+                <ActionJobLookup
+                    loadingExportExcell={loadingExportExcell}
+                    handExportExcell={handExportExcell}
+                    handReassign={handReassign}
+                    selected={selected}
+                    handleOpenColumnSelector={handleOpenColumnSelector}
+                />
                 <CustomizedTable columns={cols}
                     defaultCollapse
                     handleClickRow={handleClickRow}
@@ -247,7 +339,7 @@ const JobLookup = props => {
                     dataSource={dataSource}
                     isHasCheckbox={true}
                     selected={selected}
-                    setSelected={setSelected} 
+                    setSelected={setSelected}
                     order={order}
                     orderBy={orderBy}
                     setOrderBy={setOrderBy}
@@ -257,7 +349,14 @@ const JobLookup = props => {
                     checkboxHeaderWidth="56px"
                     checkboxHeaderAlign="center"
                 />
-            </PageComponent>
+                <CustomizePagination
+                    limit={limit}
+                    setLimit={setLimit}
+                    setPage={setPage}
+                    page={page}
+                    total={total}
+                />
+            </MainLayout>
             <ReassignDialogComponent
                 typeDialog={'action_reassign'}
                 openDialog={openReassign}
@@ -265,6 +364,13 @@ const JobLookup = props => {
                 id={selected}
                 setLoading={setLoading}
                 dataNew={selected.length > 0 ? dataSource.find(item => item.id === selected[0]) : null}
+            />
+            <ColumnSelectorDialog
+                open={openColumnSelector}
+                onClose={handleCloseColumnSelector}
+                allColumns={customizableColumns}
+                selectedColumns={selectedColumnIds}
+                onApply={handleApplyColumns}
             />
         </>
     );
