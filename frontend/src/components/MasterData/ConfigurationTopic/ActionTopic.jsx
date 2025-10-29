@@ -696,7 +696,7 @@ const ActionTopic = (props) => {
     const errorId = dataImport?.error_id
 
     return (
-        <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+        <Box style={{ display: 'flex', justifyContent: 'space-between' }} mt={2} mb={2}>
                 <Box>
                     <Grid container className={classes.container}>
                        <LoadingHelper openDialog={isLoadingExport} onCloseDialog={onCloseDialogExport}/>
