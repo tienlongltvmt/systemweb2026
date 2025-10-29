@@ -358,9 +358,7 @@ const TableConfiguration = (props) => {
                             />
                             {!isLoading && (
                                 <TableBody className={classes.TableBody}>
-                                    {isEmptyData && (
-                                        <EmptyTableOverlay />
-                                    )}
+                                    
                                     {isPaginationFE
                                         ? isExistData &&
                                           dataTable
@@ -396,6 +394,10 @@ const TableConfiguration = (props) => {
                                 </TableBody>
                             )}
                         </Table>
+
+                        {!isLoading &&isEmptyData && (
+                            <EmptyTableOverlay />
+                        )}
                     </TableContainer>
                     {isLoading === true ? (
                         <Box
