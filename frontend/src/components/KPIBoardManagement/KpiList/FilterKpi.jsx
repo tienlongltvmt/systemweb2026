@@ -27,6 +27,7 @@ export default function FilterKpi(props) {
         formState: { errors },
         handleSubmit,
         control,
+        reset,
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
@@ -82,7 +83,6 @@ export default function FilterKpi(props) {
                 }
             }
         };
-
         document.addEventListener('keydown', handleKeyPress);
 
         return () => {
@@ -162,26 +162,29 @@ export default function FilterKpi(props) {
 
     // Handler cho đơn vị
     const onChangeUnit = (val) => {
-        setSearchParams(prev => ({
-            ...prev,
-            unit: val,
-        }));
+        setSearchParams(prev => {
+            const newParams = { ...prev, unit: val };
+            handleSearch(newParams);
+            return newParams;
+        });
     };
 
     // Handler cho trạng thái
     const onChangeStatus = (val) => {
-        setSearchParams(prev => ({
-            ...prev,
-            status: val,
-        }));
+        setSearchParams(prev => {
+            const newParams = { ...prev, status: val };
+            handleSearch(newParams);
+            return newParams;
+        });
     };
 
     // Handler cho kỳ khai báo
     const onChangePlanning = (date) => {
-        setSearchParams(prev => ({
-            ...prev,
-            planning: date,
-        }));
+        setSearchParams(prev => {
+            const newParams = { ...prev, planning: date };
+            handleSearch(newParams);
+            return newParams;
+        });
     };
 
     // Hàm xử lý tìm kiếm
@@ -305,26 +308,31 @@ export default function FilterKpi(props) {
     const handleClose = () => setAnchorEl(null);
 
     const handleReset = () => {
+        const resetParams = {
+            searchText: '',
+            planning: new Date(),
+            unit: null,
+            status: null,
+            createDate: [],
+            createUser: [],
+        };
+        
+        console.log('Reset params:', resetParams);
         
         // Reset tất cả search params
-        setSearchParams({
-            searchText: '',
-            planning: null,
+        setSearchParams(resetParams);
+        
+        // Reset form sử dụng react-hook-form reset method
+        reset({
+            contentSearch: '',
+            planning: new Date(),
             unit: null,
             status: null,
             createDate: [],
             createUser: [],
         });
         
-        // Reset form trong group-input
-        control._formValues = {
-            contentSearch: '',
-            planning: null,
-            unit: null,
-            status: null,
-            createDate: [],
-            createUser: [],
-        };
+        handleSearch(resetParams);
     };
 
     const handleApplyAdvancedFilter = () => {
@@ -471,10 +479,11 @@ export default function FilterKpi(props) {
                                         value={searchParams.createUser}
                                         dataOption={createUsersData}
                                         handleChange={(val) => {
-                                            setSearchParams(prev => ({
-                                                ...prev,
-                                                createUser: val,
-                                            }));
+                                            setSearchParams(prev => {
+                                                const newParams = { ...prev, createUser: val };
+                                                handleSearch(newParams);
+                                                return newParams;
+                                            });
                                         }}
                                         onChangeSearch={debouncedOnChangeSearch}
                                         isSearching={isSearching}
@@ -492,10 +501,11 @@ export default function FilterKpi(props) {
                             <RangeDatePicker
                                 value={searchParams.createDate}
                                 onChange={(v) => {
-                                    setSearchParams(prev => ({
-                                        ...prev,
-                                        createDate: v,
-                                    }));
+                                    setSearchParams(prev => {
+                                        const newParams = { ...prev, createDate: v };
+                                        handleSearch(newParams);
+                                        return newParams;
+                                    });
                                 }}
                                 placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                             />
@@ -508,7 +518,6 @@ export default function FilterKpi(props) {
                             variant="outline" 
                             width={105} 
                             onClick={handleReset}
-                            disabled={activeFiltersTotal === 0}
                         >
                             <p className={classes.textSearchButton}>Làm mới</p>
                         </Button>
@@ -517,7 +526,6 @@ export default function FilterKpi(props) {
                             width={105} 
                             backgroundColor="#669FCF" 
                             onClick={handleApplyAdvancedFilter}
-                            disabled={activeFiltersTotal === 0}
                         >
                             <p className={classes.textSearchButton}>Áp dụng</p>
                         </Button>
