@@ -1,4 +1,3 @@
-import PageComponent from "@commons/PageComponent";
 import { yupResolver } from '@hookform/resolvers/yup';
 import React,{ useState, useEffect } from "react";
 import ActionTopic from "./ActionTopic";
@@ -22,6 +21,8 @@ import { useLocation } from 'react-router';
 import { commonApi } from "@services/apis/common";
 import CustomizedDialogs from "@commons/CustomizedDialogs";
 import ButtonContainer from "@commons/Button/ButtonContainer";
+import MainLayout from '@commons/MainLayout';
+import TypographySystem from "@newCommon/Typography";
 
 const ConfigurationTopic = props => {
   
@@ -453,102 +454,107 @@ const ConfigurationTopic = props => {
       };
 
     return (
-        <PageComponent
-            showHeader
-            headerTitle='Chức năng nhiệm vụ'
-            showFilter
-            filter={<FilterTopic
-                         onClickSearch={onClickSearch}
-                         contentSearch={contentSearch}
-                         active={active}
-                         service={service}
-                         classify={classify}
-                         setActive={setActive}
-                         setContentSearch={setContentSearch}
-                         setService={setService}
-                         setClassify={setClassify}
-                         />}
-            showGroupButtonAction
-            groupButtonAction={<ActionTopic
-                         onClickDownload={onClickDownload}
-                         onClickExportExcel={onClickExportExcel}
-                         isLoadingExport={isLoadingExport}
-                         onCloseDialogExport={onCloseDialogExport}
-                         handlePopupOpenActive={handlePopupOpenActive}
-                         handlePopupOpenUnActive={handlePopupOpenUnActive}
-                         isDisable={isDisable}
-                         handleChangeFile={handleChangeFile}
-                         submitFile={submitFile}
-                         downloadErrorFile={downloadErrorFile}
-                         handleClickImport={handleClickImport}
-                         onCloseDialog={onCloseDialog}
-                         openImportSucess={openImportSucess}
-                         open={open}
-                         dataImport={dataImport}
-                         isLoading={isLoading}
-                         setReloadCreate={setReloadCreate}
-                         />}
-            showFooter
-            footer={<CustomizePagination
+        <MainLayout showFooter={true}>
+            <TypographySystem variant='h2' tag='h1' style={{
+                marginBottom: '16px'
+            }}>
+                Chức năng nhiệm vụ
+            </TypographySystem>
+
+            <FilterTopic
+                onClickSearch={onClickSearch}
+                contentSearch={contentSearch}
+                active={active}
+                service={service}
+                classify={classify}
+                setActive={setActive}
+                setContentSearch={setContentSearch}
+                setService={setService}
+                setClassify={setClassify}
+            />
+
+            <ActionTopic
+                onClickDownload={onClickDownload}
+                onClickExportExcel={onClickExportExcel}
+                isLoadingExport={isLoadingExport}
+                onCloseDialogExport={onCloseDialogExport}
+                handlePopupOpenActive={handlePopupOpenActive}
+                handlePopupOpenUnActive={handlePopupOpenUnActive}
+                isDisable={isDisable}
+                handleChangeFile={handleChangeFile}
+                submitFile={submitFile}
+                downloadErrorFile={downloadErrorFile}
+                handleClickImport={handleClickImport}
+                onCloseDialog={onCloseDialog}
+                openImportSucess={openImportSucess}
+                open={open}
+                dataImport={dataImport}
+                isLoading={isLoading}
+                setReloadCreate={setReloadCreate}
+            />
+
+            <TableTopic
+                selected={selected} 
+                setSelected={setSelected} 
+                isHasCheckbox={true} 
+                dataSource={dataSource} 
+                order={order} 
+                orderBy={orderBy} setOrderBy={setOrderBy} 
+                setOrder={setOrder} filterWork={filterWork} 
+                isLoading={isLoadingList}
+            />
+
+            <CustomizePagination
                 limit={limit}
                 setLimit={setLimit}
                 setPage={setPage}
                 page={page}
-                total={total}/>}
-        >
-             {
-            isVisible &&
-            <CustomizedDialogs
-                open={isVisible}
-                closeDialog={() => onClose()}
-                title={
-                  isDelete ? 'Xóa chức năng nhiệm vụ' : isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'
-                }
-                content={
-                    !loadingActive ? (
-                      handleSwitchContentPopup()
-                    ) : (
-                        <div
-                            style={{ padding: '24px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 400 }}
-                        >
-                            <CircularProgress />
-                        </div>
-                    )
-                }
-                action={
-                    <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'} width="100%">
-                        <ButtonContainer
-                            onClick={onClose}
-                            style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px', height: 36 }}
-                            title="Hủy"
-                        ></ButtonContainer>
-                        <ButtonContainer
-                            onClick={handleUpdateActive}
-                            style={{
-                                backgroundColor: '#007FFF',
-                                width: 80,
-                                color: '#343434',
-                                fontWeight: 500,
-                                fontSize: '14px',
-                                marginLeft: 8,
-                                height: 36,
-                            }}
-                            title="Đồng ý"
-                        ></ButtonContainer>
-                    </Box>
+                total={total}
+            />
+            { isVisible &&
+                <CustomizedDialogs
+                    open={isVisible}
+                    closeDialog={() => onClose()}
+                    title={
+                    isDelete ? 'Xóa chức năng nhiệm vụ' : isActive ? 'Mở hiệu lực' : 'Hết hiệu lực'
                     }
+                    content={
+                        !loadingActive ? (
+                        handleSwitchContentPopup()
+                        ) : (
+                            <div
+                                style={{ padding: '24px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 400 }}
+                            >
+                                <CircularProgress />
+                            </div>
+                        )
+                    }
+                    action={
+                        <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'} width="100%">
+                            <ButtonContainer
+                                onClick={onClose}
+                                style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px', height: 36 }}
+                                title="Hủy"
+                            ></ButtonContainer>
+                            <ButtonContainer
+                                onClick={handleUpdateActive}
+                                style={{
+                                    backgroundColor: '#007FFF',
+                                    width: 80,
+                                    color: '#343434',
+                                    fontWeight: 500,
+                                    fontSize: '14px',
+                                    marginLeft: 8,
+                                    height: 36,
+                                }}
+                                title="Đồng ý"
+                            ></ButtonContainer>
+                        </Box>
+                        }
                 />
-                }
-            <TableTopic
-            selected={selected} 
-            setSelected={setSelected} 
-            isHasCheckbox={true} 
-            dataSource={dataSource} 
-            order={order} 
-            orderBy={orderBy} setOrderBy={setOrderBy} 
-            setOrder={setOrder} filterWork={filterWork} 
-            isLoading={isLoadingList}/>
-        </PageComponent>
+            }
+            
+        </MainLayout>
     )
 }
 
