@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import ReactSelect from 'react-select';
 import clsx from 'clsx';
 import { useController } from 'react-hook-form';
@@ -38,6 +38,9 @@ const Select = ({
         rules: { required: require || requireSignal },
     }) : null;
 
+    const [menuPlacementState, setMenuPlacementState] = useState('auto');
+    const selectRef = useRef(null);
+
     // Lấy field và fieldState từ useController nếu có
     const field = useControllerResult?.field;
     const fieldState = useControllerResult?.fieldState;
@@ -46,7 +49,7 @@ const Select = ({
     const finalValue = field ? field.value : value;
     const finalOnChange = field ? field.onChange : onChange;
     const finalName = field ? field.name : name;
-    const finalRef = field ? field.ref : undefined;
+    const finalRef = field ? field.ref : selectRef;
     
     // Xác định trạng thái lỗi
     const finalError = fieldState?.error || error;
@@ -90,6 +93,22 @@ const Select = ({
         }),
     };
 
+    const handleMenuOpen = () => {
+        if(menuPlacement) return;
+        const controlEl = selectRef.current?.controlRef;
+        if(controlEl){
+            const rect = controlEl.getBoundingClientRect();
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const spaceAbove = rect.top;
+
+            if (spaceBelow < 200 && spaceAbove > spaceBelow) {
+                setMenuPlacementState('top');
+            } else {
+                setMenuPlacementState('bottom');
+            }
+        }
+    };
+
     return (
         <div className={clsx('custom-select-container', appendStyle)} style={containerStyle}>
             {/* Hiển thị label nếu có */}
@@ -117,7 +136,8 @@ const Select = ({
                 placeholder={placeholder}
                 isDisabled={disabled}
                 isLoading={isLoading}
-                menuPlacement={menuPlacement || 'bottom'}
+                menuPlacement={menuPlacement || menuPlacementState}
+                onMenuOpen={handleMenuOpen}
                 isSearchable={isSearchable}
                 isClearable={isClearable}
                 classNamePrefix='custom-select'
