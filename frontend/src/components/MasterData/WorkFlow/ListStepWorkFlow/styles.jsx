@@ -42,6 +42,7 @@ export default makeStyles((theme) => ({
     flexDirection: 'column',
     width: '100%',
     borderWidth: 0,
+    marginBottom: 16,
   },
 
   headerFilter: {

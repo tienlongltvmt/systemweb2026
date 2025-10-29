@@ -17,6 +17,7 @@ const useStyles = makeStyles((theme) => ({
         color: '#677383',
         fontWeight: 600,
         borderBottom: '1px solid #F5F5F5',
+        marginBottom: 16,
         '& .MuiTabs-indicator': {
             height: 2,
             backgroundColor: '#005FAF',
@@ -30,7 +31,6 @@ const useStyles = makeStyles((theme) => ({
         '& .MuiTab-root': {
             position: 'relative',
             minWidth: 'unset',
-            margin: '0 20px',
             '&.Mui-selected': {
                 color: '#151515',
                 backgroundColor: '#F8F8F8',
@@ -57,7 +57,7 @@ const useStyles = makeStyles((theme) => ({
     buttonTabStyles: {
         fontSize: 14,
         height: 39,
-        padding: 0,
+        padding: '0 16px',
         zIndex: 1,
     },
 }));
@@ -75,7 +75,7 @@ export default function CustomizedTabs(props) {
             variant="scrollable"
             value={valueTab}
             onChange={handleChangeTab}
-            className={classes.TabsStyles}
+            className={`${classes.TabsStyles}`}
         >
             {labels.map((label) => {
               if(label == 'File đính kèm') {
@@ -90,7 +90,7 @@ export default function CustomizedTabs(props) {
                   }
                 </div>} className={classes.buttonTabStyles} />;
               } else {
-                return <Tab key={label} label={t(label)} className={classes.buttonTabStyles} />;
+                return <Tab key={label} label={t(label)} className={`${classes.buttonTabStyles}`} />;
               }
             })}
         </Tabs>

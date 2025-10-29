@@ -351,47 +351,34 @@ const ListStepWorkFlow = props => {
 
     return (
         <>
-            <PageComponent
-                heightPage={`calc(100vh - 175px)`}
-                heightPageContent={`calc(100vh - 420px)`}
-                // showHeader={true}
-                // headerTitle="Khai báo Workflow"
-                defaultMarginTop={defaultMarginTop}
-                showFilter={true}
-                showFooter={true}
-                showGroupButtonAction={true}
-                filter={
-                    <HeaderSearch
-                        handleChangeFilterWork={handleChangeFilterWork}
-                        defaultListCode={dataRow}
-                        actionSearchWorkFlow={actionSearchWorkFlow}
-                        filterWork={filterWork}
-                        contentSearch={contentSearch}
-                        setContentSearch={setContentSearch}
-                    />
-                }
-                footer={
-                    <CustomizePagination
-                        total={totalRecord}
-                        setLimit={setLimit}
-                        limit={limit}
-                        page={page}
-                        setPage={setPage}
-                    />
-                }
-            >
-                <CustomizedTable
-                    columns={columns}
-                    dataSource={dataRow}
-                    selected={selected}
-                    setSelected={setSelected}
-                    setOrder={setOrder}
-                    order={order}
-                    setOrderBy={setOrderBy}
-                    orderBy={orderBy}
-                    isLoading={isLoading}
-                />
-            </PageComponent>
+            <HeaderSearch
+                handleChangeFilterWork={handleChangeFilterWork}
+                defaultListCode={dataRow}
+                actionSearchWorkFlow={actionSearchWorkFlow}
+                filterWork={filterWork}
+                contentSearch={contentSearch}
+                setContentSearch={setContentSearch}
+            />
+
+            <CustomizedTable
+                columns={columns}
+                dataSource={dataRow}
+                selected={selected}
+                setSelected={setSelected}
+                setOrder={setOrder}
+                order={order}
+                setOrderBy={setOrderBy}
+                orderBy={orderBy}
+                isLoading={isLoading}
+            />
+
+            <CustomizePagination
+                total={totalRecord}
+                setLimit={setLimit}
+                limit={limit}
+                page={page}
+                setPage={setPage}
+            />
         </>
     );
 };
