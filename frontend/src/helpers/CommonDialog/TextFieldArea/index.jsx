@@ -31,6 +31,7 @@ const TextareaAutosizeCustom = (props) => {
         control,
         error,
         maxRows,
+        noResize
     } = props;
     const classes = useStyles();
     const {
@@ -171,6 +172,7 @@ const TextareaAutosizeCustom = (props) => {
                     if (maxLength) return (e.target.value = e.target.value.slice(0, maxLength));
                 }}
                 onBlur={handleBlur}
+                style={{ resize: noResize ? 'none' : 'vertical' }}
             />
 
             <FormHelperText className={classes.textErrorForm}>
