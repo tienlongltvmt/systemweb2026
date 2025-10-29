@@ -67,7 +67,7 @@ export const axiosBodyToAPI = async (method, uri, body, json = true, isLogged = 
             }
             if (String(STATUS_CODE === '04') && !uri.includes('hr.employee/get_contact_list')) {
                 toastFail(MESSAGE);
-                window.location.href = '/*';
+                window.location.href = '/not-found';
             }
         }
         return result;

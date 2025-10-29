@@ -4,7 +4,7 @@ import NotFoundComponents from '@helpers/NotFount';
  
 function NotFoundLayoutRoute(props) {
     return (
-        <Route path='*' exact={true} component={NotFoundComponents} />
+        <Route path='/not-found' exact={true} component={NotFoundComponents} />
     );
 }
  
