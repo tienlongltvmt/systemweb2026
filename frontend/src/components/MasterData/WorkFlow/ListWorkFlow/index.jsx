@@ -474,64 +474,53 @@ const ListWorkFlow = (props) => {
     };
     return (
         <>
-            <PageComponent
-                heightPage={`calc(100vh - 175px)`}
-                heightPageContent={`calc(100vh - 467px)`}
-                defaultMarginTop={defaultMarginTop}
-                // showHeader={true}
-                // headerTitle="Khai báo Workflow"
-                showFilter={true}
-                showFooter={true}
-                showGroupButtonAction={true}
-                filter={
-                    <HeaderSearch
-                        handleChangeFilterWork={handleChangeFilterWork}
-                        defaultListCode={dataRow}
-                        actionSearchWorkFlow={actionSearchWorkFlow}
-                        filterWork={filterWork}
-                        contentSearch={contentSearch}
-                        setContentSearch={setContentSearch}
-                    />
-                }
-                groupButtonAction={
-                    <div className={classes.groupAction}>
-                        <ButtonBase title='Tạo mới' onClick={goToCreateWorkFlow} />
-                        <DiaLogActive
-                            selected={selected}
-                            reset={getListWorkFlow}
-                            setSelected={setSelected}
-                        />
-                        <DialogUnActive
-                            selected={selected}
-                            reset={getListWorkFlow}
-                            setSelected={setSelected}
-                        />
-                        <ButtonBase title='Xuất excel' onClick={handleExport}></ButtonBase>
-                    </div>
-                }
-                footer={
-                    <CustomizePagination
-                        total={totalRecord}
-                        setLimit={setLimit}
-                        limit={limit}
-                        page={page}
-                        setPage={setPage}
-                    />
-                }
-            >
-                <CustomizedTable
-                    columns={columns}
-                    dataSource={dataRow}
-                    isHasCheckbox={true}
+            <HeaderSearch
+                handleChangeFilterWork={handleChangeFilterWork}
+                defaultListCode={dataRow}
+                actionSearchWorkFlow={actionSearchWorkFlow}
+                filterWork={filterWork}
+                contentSearch={contentSearch}
+                setContentSearch={setContentSearch}
+            /> 
+
+            <Box className={classes.groupAction}>
+                <ButtonBase title='Tạo mới' onClick={goToCreateWorkFlow} />
+                
+                <DiaLogActive
                     selected={selected}
+                    reset={getListWorkFlow}
                     setSelected={setSelected}
-                    setOrder={setOrder}
-                    order={order}
-                    setOrderBy={setOrderBy}
-                    orderBy={orderBy}
-                    isLoading={isLoading}
                 />
-            </PageComponent>
+
+                <DialogUnActive
+                    selected={selected}
+                    reset={getListWorkFlow}
+                    setSelected={setSelected}
+                />
+
+                <ButtonBase title='Xuất excel' onClick={handleExport}></ButtonBase>
+            </Box>
+
+            <CustomizedTable
+                columns={columns}
+                dataSource={dataRow}
+                isHasCheckbox={true}
+                selected={selected}
+                setSelected={setSelected}
+                setOrder={setOrder}
+                order={order}
+                setOrderBy={setOrderBy}
+                orderBy={orderBy}
+                isLoading={isLoading}
+            />
+
+            <CustomizePagination
+                limit={limit}
+                setLimit={setLimit}
+                setPage={setPage}
+                page={page}
+                total={totalRecord}
+            />
         </>
     );
 };
