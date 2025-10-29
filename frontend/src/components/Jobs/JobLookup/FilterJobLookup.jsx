@@ -32,11 +32,34 @@ import { statusOptions,
 } from '@constants/options';
 import CheckListField from '@newCommon/CheckListField';
 
+// Mapping giữa column ID và filter field trong bộ lọc nâng cao
+const COLUMN_FILTER_MAP = {
+    10: 'nature',              // Tính chất
+    11: 'departmentApprove',   // Đơn vị yêu cầu
+    12: 'deadline',            // Deadline
+    15: 'departmentImplement', // Đơn vị thực hiện
+    16: 'project',             // Dự án
+    18: 'assign',              // Người tạo
+    19: 'createDate',          // Ngày tạo
+    21: 'implement',           // Người thực hiện
+};
+
 const FilterJobLookup = props => {
-    const { handSearch, setFilterCondition, isRedirectSummary } = props;
+    const { handSearch, setFilterCondition, isRedirectSummary, selectedColumnIds = [] } = props;
     const classes = useStyles();
     const {t } = useTranslation();
     const userInfo = getUserInfoAruze();
+    
+    // Kiểm tra xem filter có nên hiển thị không dựa vào cột được chọn
+    const isFilterVisible = (filterName) => {
+        // Tìm column ID tương ứng với filter
+        const columnId = Object.keys(COLUMN_FILTER_MAP).find(
+            key => COLUMN_FILTER_MAP[key] === filterName
+        );
+        // Nếu không có mapping hoặc cột được chọn thì hiển thị
+        if (!columnId) return true;
+        return selectedColumnIds.includes(Number(columnId));
+    };
     const {
         formState: { errors },
         handleSubmit,
@@ -424,6 +447,11 @@ const FilterJobLookup = props => {
 
     const handleFilterClose = () => setAnchorEl(null);
 
+    const handleApplyFilter = () => {
+        handSearch();
+        setAnchorEl(null);
+    };
+
     const activeFilterKeys = [
         // 'primity',
         'assign',
@@ -579,16 +607,18 @@ const FilterJobLookup = props => {
                     {/*    />*/}
                     {/*</Grid>*/}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_tao')}</Typography>
-                            <RangeDateCustomize
-                                value={filters.createDate}
-                                onChange={(val) => updateFilter('createDate', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                            />
-                        </Box>
-                    </Grid>
+                    {isFilterVisible('createDate') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_tao')}</Typography>
+                                <RangeDateCustomize
+                                    value={filters.createDate}
+                                    onChange={(val) => updateFilter('createDate', val)}
+                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                                />
+                            </Box>
+                        </Grid>
+                    )}
 
                     {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
                     {/*    <Box>*/}
@@ -601,16 +631,18 @@ const FilterJobLookup = props => {
                     {/*    </Box>*/}
                     {/*</Grid>*/}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('deadline')}</Typography>
-                            <RangeDateCustomize
-                                value={filters.deadline}
-                                onChange={(val) => updateFilter('deadline', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                            />
-                        </Box>
-                    </Grid>
+                    {isFilterVisible('deadline') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('deadline')}</Typography>
+                                <RangeDateCustomize
+                                    value={filters.deadline}
+                                    onChange={(val) => updateFilter('deadline', val)}
+                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                                />
+                            </Box>
+                        </Grid>
+                    )}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectFieldSearch
@@ -626,92 +658,98 @@ const FilterJobLookup = props => {
                         />
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='nature'
-                            error=''
-                            control={control}
-                            label={t('tinh_chat')}
-                            placeholder={t('tat_ca')}
-                            value={filters.nature}
-                            setValue={(val) => updateFilter('nature', val)}
-                            dataOption={natureOptions}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
-                </Grid>
+                    {isFilterVisible('nature') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='nature'
+                                error=''
+                                control={control}
+                                label={t('tinh_chat')}
+                                placeholder={t('tat_ca')}
+                                value={filters.nature}
+                                setValue={(val) => updateFilter('nature', val)}
+                                dataOption={natureOptions}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
-                <Grid container spacing={2} style={{ marginBottom: 12 }}>
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            isMulti
-                            name='departmentApprove'
-                            error=''
-                            control={control}
-                            label={t('don_vi_yeu_cau')}
-                            placeholder={t('tat_ca')}
-                            value={filters.departmentApprove}
-                            setValue={(val) => updateFilter('departmentApprove', val)}
-                            dataOption={departments}
-                            isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            onBlur={() => setDepartments(departmentsAll)}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
+                    {isFilterVisible('departmentApprove') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentApprove'
+                                error=''
+                                control={control}
+                                label={t('don_vi_yeu_cau')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentApprove}
+                                setValue={(val) => updateFilter('departmentApprove', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            isMulti
-                            name='departmentImplement'
-                            error=''
-                            control={control}
-                            label={t('don_vi_thuc_hien')}
-                            placeholder={t('tat_ca')}
-                            value={filters.departmentImplement}
-                            setValue={(val) => updateFilter('departmentImplement', val)}
-                            dataOption={departments}
-                            isSearching={isSearching}
-                            onChangeSearch={_.debounce(onChangeSearch, 200)}
-                            onBlur={() => setDepartments(departmentsAll)}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
+                    {isFilterVisible('departmentImplement') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentImplement'
+                                error=''
+                                control={control}
+                                label={t('don_vi_thuc_hien')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentImplement}
+                                setValue={(val) => updateFilter('departmentImplement', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='assign'
-                            error=''
-                            control={control}
-                            label={t('nguoi_yeu_cau')}
-                            placeholder={t('tat_ca')}
-                            value={filters.assign}
-                            setValue={(val) => updateFilter('assign', val)}
-                            dataOption={usersDataAssgin}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
+                    {isFilterVisible('assign') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='assign'
+                                error=''
+                                control={control}
+                                label={t('nguoi_yeu_cau')}
+                                placeholder={t('tat_ca')}
+                                value={filters.assign}
+                                setValue={(val) => updateFilter('assign', val)}
+                                dataOption={usersDataAssgin}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='implement'
-                            error=''
-                            control={control}
-                            label={t('nguoi_thuc_hien')}
-                            placeholder={t('tat_ca')}
-                            value={filters.implement}
-                            setValue={(val) => updateFilter('implement', val)}
-                            dataOption={usersDataImplement}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
-                </Grid>
+                    {isFilterVisible('implement') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='implement'
+                                error=''
+                                control={control}
+                                label={t('nguoi_thuc_hien')}
+                                placeholder={t('tat_ca')}
+                                value={filters.implement}
+                                setValue={(val) => updateFilter('implement', val)}
+                                dataOption={usersDataImplement}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
-                <Grid container spacing={2} style={{ marginBottom: 12 }}>
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectFieldSearch
                             name='request_type_id'
@@ -728,13 +766,15 @@ const FilterJobLookup = props => {
                         />
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectionProjectFilter
-                            control={control}
-                            listSelected={filters.project}
-                            setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
-                        />
-                    </Grid>
+                    {isFilterVisible('project') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectionProjectFilter
+                                control={control}
+                                listSelected={filters.project}
+                                setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
+                            />
+                        </Grid>
+                    )}
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
@@ -750,7 +790,7 @@ const FilterJobLookup = props => {
                         size='small'
                         width={105}
                         backgroundColor={'#669FCF'}
-                        onClick={handleFilterClose}
+                        onClick={handleApplyFilter}
                         disabled={getActiveFilterCount() === 0}
                     >
                         <p className={classes.textSearchButton}>Áp dụng</p>
