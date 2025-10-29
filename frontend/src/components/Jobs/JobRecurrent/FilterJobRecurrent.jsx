@@ -283,6 +283,11 @@ const { t } = useTranslation();
   };
   const handleClose = () => setAnchorEl(null);
 
+  const handleApplyFilter = () => {
+    handleSubmit(onSubmit)();
+    setAnchorEl(null);
+  };
+
   const handleReset = () => {
     reset({
       contentSearch: "",
@@ -362,6 +367,18 @@ const { t } = useTranslation();
     const departmentImplement = watch("departmentImplement");
     const implement = watch("implement");
     const createUser = watch("createUser");
+
+    // Tự động gọi search khi thay đổi loại công việc, phòng ban, phân loại thông tin
+    const isFirstRender = useRef(true);
+    useEffect(() => {
+        // Bỏ qua lần render đầu tiên
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+        // Tự động gọi search khi có thay đổi
+        handleSubmit(onSubmit)();
+    }, [workType, criticalLevel, departmentImplement]);
 
 const activeFiltersTotal = useMemo(() => {
     let total = 0;
@@ -608,7 +625,7 @@ const handleSearchWorkType = async ({inputValue}) => {
             >
               <p className={classes.textSearchButton}>Làm mới</p>
             </Button>
-            <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleClose}
+            <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleApplyFilter}
                     disabled={activeFiltersTotal === 0}
             >
               <p className={classes.textSearchButton}>Áp dụng</p>
