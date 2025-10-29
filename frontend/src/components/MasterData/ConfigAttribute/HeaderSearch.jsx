@@ -58,7 +58,13 @@ const HeaderSearch = (props) => {
                     control={control}
                     placeholder="Chọn trạng thái"
                     dataOption={listOptionAction || []}
-                    handleChange={(event) => handleChangeFilterWork('active', event)}
+                    handleChange={(event) => {
+                        handleChangeFilterWork('active', event);
+                        actionSearchAttribute({
+                            filter_conditions: { active: event },
+                            value: { active: event }
+                        });
+                    }}
                     value={filterWork?.value['active']}
                     labelMarginBottom={12}
                 />
