@@ -6,7 +6,7 @@ import { commonApi } from "@services/apis/common";
 import { getUserInfoAruze } from "@commons/storage";
 import ListWorkFlow from "./ListWorkFlow";
 import ListStepWorkFlow from "./ListStepWorkFlow";
-
+import MainLayout from '@commons/MainLayout';
 const TabValues = {
     listWorkFlow: 'list_workflow', // danh sach workflow
     listStepWorkFlow: 'list_workflow_step', //danh sach step workflow
@@ -36,13 +36,13 @@ const WorkFlow = props => {
     const keys = tabs.map(val => val.key);
 
     return (
-        <Box bgcolor='#E5E5E5' style={{ width: '100%', marginTop: 100 }}>
-            <Box>
-                <Typography style={{ color: '#000000', fontSize: '20px', fontWeight: 600, padding: '16px 24px' }}>Khai báo Workflow</Typography>
-            </Box>
-            <Box bgcolor='#FFFFFF'>
-                <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />
-            </Box>
+        <MainLayout showFooter={true}>
+            <Typography style={{ color: '#000000', fontSize: '20px', fontWeight: 600, padding: '16px 0px' }}>
+                Khai báo Workflow
+            </Typography>
+
+            <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />
+
             {
                 keys.includes(TabValues.listWorkFlow) && valueTab === keys.indexOf(TabValues.listWorkFlow) && 
                     <ListWorkFlow defaultMarginTop={false} />
@@ -53,7 +53,7 @@ const WorkFlow = props => {
                     <ListStepWorkFlow defaultMarginTop={false} />
                 
             }
-        </Box>
+        </MainLayout>
     )
 }
 
