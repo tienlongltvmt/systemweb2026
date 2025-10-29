@@ -53,9 +53,22 @@ const ConfigAttribute = () => {
     const [dataRow, setDataRow] = useState([]);
     const [totalRecord, setTotalRecord] = useState(0);
 
-    const actionSearchAttribute = () => {
+    const actionSearchAttribute = (overrides = {}) => {
+        const currentFilter = {
+            ...filterWork,
+            ...overrides,
+            filter_conditions: {
+                ...filterWork.filter_conditions,
+                ...overrides.filter_conditions,
+            },
+            value: {
+                ...filterWork.value,
+                ...overrides.value,
+            }
+        };
+        
         if (page === 1) {
-            return getListWorkFlow(filterWork);
+            return getListWorkFlow(currentFilter);
         }
         setPage(1);
     };

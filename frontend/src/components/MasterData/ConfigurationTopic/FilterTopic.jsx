@@ -10,7 +10,7 @@ import ButtonSearch from '@components/MasterData/ButtonSearch';
 import { commonApi } from "@services/apis/common";
 import { getUserInfoAruze } from "@commons/storage";
 import { convertDataList, formatDataValueToId } from "@constants/shared";
-import AutoSelect from "@commons/AutoSelect";
+import CheckListField from '@newCommon/CheckListField';
 
       const listClassifyOptions =
       [
@@ -163,18 +163,21 @@ const FilterTopic = (props) => {
     return (
         <Box>
                 <Grid container className={classes.container}>
-                <Box width={250}>
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>Phân loại</Typography>
-                        <AutoSelect
-                            dataOption={ listClassifyOptions }
-                            listSelected={classify}
-                            setListSelected={handleChangeClassify}
+                    <Box width={250}>
+                        <CheckListField
+                            options={listClassifyOptions}
+                            value={classify}
+                            onApply={(vals) => {
+                                setClassify(vals);
+                                onClickSearch({ classify: vals, service, active });
+                            }}
+                            hasSelectAll={true}
+                            isLoading={false}
+                            label='Phân loại'
                             placeholder='Chọn phân loại'
-                            handleChangeSearch={() => {}}
-                            />
-                    </div>
-                </Box>
+                            labelProps={{ marginBottom: 12 }}
+                        />
+                    </Box>
                     <Box width={250}>
                         <SelectFieldSearch
                             name={'service_ids'}
@@ -184,7 +187,7 @@ const FilterTopic = (props) => {
                             error=''
                             dataOption={isSearching ? [] : listConvertService}
                             value={service}
-                            setValue={setService}
+                            setValue={(val) => { setService(val); onClickSearch({ service: val, classify }); }}
                             isClearable={true}
                             onChangeSearch={_.debounce(onChangeSearch, 20)}
                             isSearching={isSearching}
@@ -218,7 +221,7 @@ const FilterTopic = (props) => {
                             error=''
                             dataOption={listOptionAction}
                             value={active}
-                            setValue={setActive}
+                            setValue={(val) => { setActive(val); onClickSearch({ active: val, classify, service }); }}
                             isClearable={false}
                             labelMarginBottom={12}
                         />

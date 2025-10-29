@@ -165,8 +165,37 @@ const ConfigurationTopic = props => {
   // }, [filterWork]);
 
     //search
-    const onClickSearch = () => {
-        getListRequestType(filterWork) 
+    const onClickSearch = (overrides = {}) => {
+        let result = []
+        const svc = overrides.service ?? service;
+        const act = overrides.active ?? active;
+        const cls = overrides.classify ?? classify;
+        const keywordCurrent = overrides.keyword ?? contentSearch;
+
+        if(svc.length > 0) {
+          result = svc?.map(item => item.id);
+        }
+        
+        const pickedClassify = Array.isArray(cls) ? cls : [];
+        const filterClassify = pickedClassify?.length > 0 ? formatValueClassify(pickedClassify) : {}
+        const param= {
+                  type_menu: 'cms',
+                  filter_condition: {...filterClassify},
+                  service_ids: result ? result : [],
+                  active: act?.value === 'true' ? true : act?.value === 'false' ? false : act?.value,
+                  keyword: keywordCurrent,
+                  limit: limit,
+                  page: 1,
+                  login: userInfo?.login,
+                  from_master_data: true,
+                  sort: '',
+                  value: {
+                    service_ids: svc || '',
+                    active: act,
+                    keyword: keywordCurrent,
+                  },
+          }
+        getListRequestType(param) 
     }
 
     useEffect(() => {

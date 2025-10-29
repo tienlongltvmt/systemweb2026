@@ -105,7 +105,17 @@ const Filter = (props) => {
                                 label={'Đơn vị tính'}
                                 error=''
                                 value={filters.kpi_unit}
-                                setValue={(val) => updateFilter('kpi_unit', val)}
+                                setValue={(val) => {
+                                    updateFilter('kpi_unit', val);
+                                    const newCondition = {
+                                        keyword: filters.contentSearch?.trim() || '',
+                                        kpi_unit_id: val ? val.id : undefined,
+                                        active: filters.active ? filters.active.value : undefined,
+                                        valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
+                                        valid_to: filters.effectiveDate?.[1]?.format('YYYY-MM-DD'),
+                                    };
+                                    handSearch(newCondition);
+                                }}
                                 dataOption={kpiUomDataList}
                                 onChangeSearch={_.debounce(onChangeSearch, 700)}
                                 isSearching={isSearching}
@@ -121,7 +131,17 @@ const Filter = (props) => {
                                 label={'Trạng thái'}
                                 placeholder={'Tất cả'}
                                 value={filters.active}
-                                setValue={(val) => updateFilter('active', val)}
+                                setValue={(val) => {
+                                    updateFilter('active', val);
+                                    const newCondition = {
+                                        keyword: filters.contentSearch?.trim() || '',
+                                        kpi_unit_id: filters.kpi_unit ? filters.kpi_unit.id : undefined,
+                                        active: val ? val.value : undefined,
+                                        valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
+                                        valid_to: filters.effectiveDate?.[1]?.format('YYYY-MM-DD'),
+                                    };
+                                    handSearch(newCondition);
+                                }}
                                 dataOption={activeOptions}
                                 labelMarginBottom={12}
                             />
