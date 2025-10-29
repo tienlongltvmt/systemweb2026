@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
 
 const ActionJobLookup = props => {
-    const { handExportExcell, handReassign, loadingExportExcell, selected} = props;
+    const { handExportExcell, handReassign, loadingExportExcell, selected, handleOpenColumnSelector} = props;
     const classes = useStyles();
 
     const { t } = useTranslation();
@@ -17,7 +17,7 @@ const ActionJobLookup = props => {
     const handleShowDialogExport = ()=> setOpenDialogExport(true);
     const handleCloseDialogExport = () => setOpenDialogExport(false);
     return (
-        <Box style={{ display: 'flex', justifyContent: 'space-between', paddingTop: 20 }}>
+        <Box style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 0' }}>
             <Box style={{ display: 'flex', gap: 5, alignItems: 'center'}}>
                 <Typography style={{ fontSize: 20, color: '#151515', fontWeight: 600 }}>Danh sách công việc</Typography>
                 {selected.length > 0 &&
@@ -35,6 +35,22 @@ const ActionJobLookup = props => {
                 }
             </Box>
             <Box>
+                <ButtonContainer
+                    onClick={handleOpenColumnSelector}
+                    style={{
+                        backgroundColor: '#fff',
+                        width: 130,
+                        height: 44,
+                        border: '1px solid #005FAF',
+                        borderRadius: 50,
+                        marginRight: '12px',
+                    }}
+                    styleTitle={{
+                        color: '#005FAF',
+                    }}
+                    title={'Chỉnh cột'}>
+
+                </ButtonContainer>
                 <ButtonContainer
                     isLoading={loadingExportExcell}
                     onClick={handleShowDialogExport}
