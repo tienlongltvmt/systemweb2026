@@ -518,6 +518,7 @@ export default function FilterKpi(props) {
                             variant="outline" 
                             width={105} 
                             onClick={handleReset}
+                            disabled={activeFiltersTotal === 0}
                         >
                             <p className={classes.textSearchButton}>Làm mới</p>
                         </Button>
@@ -526,6 +527,7 @@ export default function FilterKpi(props) {
                             width={105} 
                             backgroundColor="#669FCF" 
                             onClick={handleApplyAdvancedFilter}
+                            disabled={activeFiltersTotal === 0}
                         >
                             <p className={classes.textSearchButton}>Áp dụng</p>
                         </Button>
