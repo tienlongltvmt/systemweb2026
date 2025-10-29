@@ -277,6 +277,7 @@ const ItemForm = (props) => {
                             maxRows={10}
                             multiline
                             maxLength={maxLength}
+                            noResize={true}
                         />
                     </div>
                 ) : (
