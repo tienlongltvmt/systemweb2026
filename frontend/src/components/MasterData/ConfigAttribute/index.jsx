@@ -14,6 +14,8 @@ import { convertDateStringToLocal } from '@constants/shared';
 import { commonApi } from '@services/apis/common';
 import Action from './Action';
 import columns from './columns';
+import MainLayout from '@commons/MainLayout';
+import TypographySystem from '@newCommon/Typography';
 
 const ConfigAttribute = () => {
     const userInfo = getUserInfoAruze();
@@ -205,30 +207,27 @@ const ConfigAttribute = () => {
     };
     return (
         <>
-            <PageComponent
-                showHeader={true}
-                headerTitle="Danh sách thuộc tính"
-                showFilter={true}
-                showFooter={true}
-                showGroupButtonAction={true}
-                filter={
-                    <HeaderSearch
-                        handleChangeFilterWork={handleChangeFilterWork}
-                        actionSearchAttribute={actionSearchAttribute}
-                        filterWork={filterWork}
-                    />
-                }
-                groupButtonAction={
-                    <Action
-                        onGoCreate={onGoCreate}
-                        getListWorkFlow={getListWorkFlow}
-                        selected={selected}
-                        setSelected={setSelected}
-                        filterWork={filterWork}
-                    />
-                }
-                footer={<CustomizePagination total={totalRecord} setLimit={setLimit} limit={limit} page={page} setPage={setPage} />}
-            >
+            <MainLayout showFooter={true}>
+                <TypographySystem variant='h2' tag='h1' style={{
+                    marginBottom: '16px'
+                }}>
+                    Danh sách thuộc tính
+                </TypographySystem>
+
+                <HeaderSearch
+                    handleChangeFilterWork={handleChangeFilterWork}
+                    actionSearchAttribute={actionSearchAttribute}
+                    filterWork={filterWork}
+                />
+
+                <Action
+                    onGoCreate={onGoCreate}
+                    getListWorkFlow={getListWorkFlow}
+                    selected={selected}
+                    setSelected={setSelected}
+                    filterWork={filterWork}
+                />
+               
                 <CustomizedTable
                     columns={columns}
                     dataSource={dataRow}
@@ -242,7 +241,9 @@ const ConfigAttribute = () => {
                     isLoading={isLoading}
                     handleClickActionHover={handleGoToDetail}
                 />
-            </PageComponent>
+
+                <CustomizePagination total={totalRecord} setLimit={setLimit} limit={limit} page={page} setPage={setPage} />
+            </MainLayout>
         </>
     );
 };
