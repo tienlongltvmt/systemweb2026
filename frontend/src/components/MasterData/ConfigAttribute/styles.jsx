@@ -231,6 +231,7 @@ export default makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap:16,
+    margin: '16px 0'
   },
   clone:{
     "& .MuiBox-root":{

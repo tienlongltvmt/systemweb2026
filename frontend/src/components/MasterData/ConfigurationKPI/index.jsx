@@ -1,4 +1,3 @@
-import PageComponent from '@commons/PageComponent';
 import React,{ useState, useEffect } from 'react';
 import ActionKPI from './ActionKPI';
 import FilterKPI from './FilterKPI';
@@ -12,6 +11,7 @@ import { useDispatch } from 'react-redux';
 import { FORM_MODE } from './formMode';
 import { activeOptions } from '@components/MasterData/ConfigurationKPI/activeOptions';
 import { toastFail } from '@commons/utils';
+import MainLayout from '@commons/MainLayout';
 
 const ConfigurationKPI = props => {
     const userInfo = getUserInfoAruze();
@@ -228,48 +228,34 @@ const ConfigurationKPI = props => {
     };
 
     return (
-        <PageComponent
-            showFilter
-            filter={
-                <FilterKPI
-                    kpiUomDataList={kpiUomDataList}
-                    onChangeSearch={onChangeSearch}
-                    isSearching={isSearching}
-                    handSearch={handSearch}
-                    setFilterCondition={setFilterCondition}
-                />
-            }
-            showGroupButtonAction
-            groupButtonAction={
-                <ActionKPI
-                    kpiUomDataList={kpiUomDataList}
-                    kpiCategoryDataList={kpiCategoryDataList}
-                    onChangeSearch={onChangeSearch}
-                    isSearching={isSearching}
-                    setReloadCreate={setReloadCreate}
-                    openDialog={openDialog}
-                    setOpenDialog={setOpenDialog}
-                    mode={mode}
-                    editData={editData}
-                    openCreateDialog={openCreateDialog}
-                    handlePopupOpenActive={handlePopupOpenActive}
-                    handlePopupOpenUnActive={handlePopupOpenUnActive}
-                    openActiveDialog={openActiveDialog}
-                    setOpenActiveDialog={setOpenActiveDialog}
-                    isActive={isActive}
-                    selected={selected}
-                />
-            }
-            showFooter
-            footer={
-                <CustomizePagination
-                    limit={limit}
-                    setLimit={setLimit}
-                    setPage={setPage}
-                    page={page}
-                    total={total}/>
-            }
-        >
+        <MainLayout showFooter={true}>
+            <FilterKPI
+                kpiUomDataList={kpiUomDataList}
+                onChangeSearch={onChangeSearch}
+                isSearching={isSearching}
+                handSearch={handSearch}
+                setFilterCondition={setFilterCondition}
+            />
+
+            <ActionKPI
+                kpiUomDataList={kpiUomDataList}
+                kpiCategoryDataList={kpiCategoryDataList}
+                onChangeSearch={onChangeSearch}
+                isSearching={isSearching}
+                setReloadCreate={setReloadCreate}
+                openDialog={openDialog}
+                setOpenDialog={setOpenDialog}
+                mode={mode}
+                editData={editData}
+                openCreateDialog={openCreateDialog}
+                handlePopupOpenActive={handlePopupOpenActive}
+                handlePopupOpenUnActive={handlePopupOpenUnActive}
+                openActiveDialog={openActiveDialog}
+                setOpenActiveDialog={setOpenActiveDialog}
+                isActive={isActive}
+                selected={selected}
+            />
+            
             <TableKPI
                 selected={selected}
                 setSelected={setSelected}
@@ -282,7 +268,15 @@ const ConfigurationKPI = props => {
                 isLoading={isLoadingList}
                 openEditDialog={openEditDialog}
             />
-        </PageComponent>
+
+            <CustomizePagination
+                limit={limit}
+                setLimit={setLimit}
+                setPage={setPage}
+                page={page}
+                total={total}
+            />
+        </MainLayout>
     );
 };
 
