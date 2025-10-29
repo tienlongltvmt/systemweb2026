@@ -20,7 +20,7 @@ export const stateOptions = [
     { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
     { id: 6, value: 6, label: 'hoan_thanh', key: 'closed' },
     { id: 7, value: 7, label: 'Lưu hồ sơ', key: 'save_request_request' },
-    { id: 8, value: 8, label: 'huy', key: 'flag_cancel' },
+    { id: 8, value: 8, label: 'da_huy', key: 'flag_cancel' },
     { id: 9, value: 9, label: 'tu_choi', key: 'flag_reject' },
     { id: 10, value: 10, label: 'ban_nhap', key: 'draft' },
     { id: 12, value: 12, label: 'duyet', key: 'approved_request_request' },
@@ -30,7 +30,7 @@ export const stateOptions = [
 
 // ====== State Profile Options ======
 export const stateProfileOptions = [
-    { id: 1, value: 1, label: 'da_luu_tru', key: 'save_request_request' },
+    { id: 1, value: 1, label: 'Lưu hồ sơ', key: 'save_request_request' },
     { id: 2, value: 2, label: 'duyet', key: 'approved_request_request' },
     { id: 3, value: 3, label: 'khong_duyet', key: 'refuse_request_request' },
     { id: 7, value: 7, label: 'huy_sau_duyet', key: 'refuse_after_approved_request_request' },
@@ -46,9 +46,9 @@ export const stateWorkOptions = [
     { id: 3, value: 3, label: 'cho_xac_nhan_hoan_thanh', key: 'waiting_done' },
     { id: 4, value: 4, label: 'dang_thuc_hien', key: 'doing' },
     { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
-    { id: 6, value: 6, label: 'da_hoan_thanh', key: 'closed' },
+    { id: 6, value: 6, label: 'hoan_thanh', key: 'closed' },
     { id: 8, value: 8, label: 'da_huy', key: 'flag_cancel' },
-    { id: 9, value: 9, label: 'da_tu_choi', key: 'flag_reject' },
+    { id: 9, value: 9, label: 'tu_choi', key: 'flag_reject' },
 ];
 
 // ====== Priority Options ======
