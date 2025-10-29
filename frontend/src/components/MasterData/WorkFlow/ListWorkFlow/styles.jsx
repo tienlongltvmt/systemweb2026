@@ -78,10 +78,10 @@ export default makeStyles((theme) => ({
     alignItems: 'flex-end',
     gap: 16,
     '& .MuiFormControl-root': {
-      width: 220,
+      width: 250,
     },
     '& .select__control': {
-      width: 220,
+      width: 250,
     },
     '& .MuiTypography-body1': {
       // fontSize: 16,
@@ -231,6 +231,7 @@ export default makeStyles((theme) => ({
     display: 'flex',
     alignItems: 'center',
     gap:16,
+    margin: '16px 0'
   },
   clone:{
     "& .MuiBox-root":{
