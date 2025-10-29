@@ -269,9 +269,6 @@ const CustomizedTable = (props) => {
                     />
                     {!isLoading && (
                         <TableBody className={classes.TableBody}>
-                            {isEmptyData && (
-                                <EmptyTableOverlay />
-                            )}
                             {isExistData &&
                                 dataSource.map((row, index) => {
                                     const { id, children = [], request_id } = row; //request_id dùng để redirect detail trong tab phê duyệt SLA thống kê chung
@@ -540,6 +537,10 @@ const CustomizedTable = (props) => {
                         </TableBody>
                     )}
                 </Table>
+
+                {!isLoading && isEmptyData && (
+                    <EmptyTableOverlay />
+                )}
             </TableContainer>
             {isLoading && (
                 <Box
