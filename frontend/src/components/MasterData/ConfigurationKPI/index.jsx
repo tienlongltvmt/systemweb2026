@@ -191,8 +191,9 @@ const ConfigurationKPI = props => {
 
     //search
     const handSearch = (newCondition) => {
+        const currentCondition = newCondition ?? filterCondition;
         if(page === 1) {
-            fetKpiList(newCondition);
+            fetKpiList(currentCondition);
         }
         setPage(1);
     };

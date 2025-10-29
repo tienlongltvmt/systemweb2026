@@ -224,8 +224,9 @@ const ConfigCriteriaKPI = props => {
 
     //search
     const handSearch = (newCondition) => {
+        const currentCondition = newCondition ?? filterCondition;
         if(page === 1) {
-            fetDataList(newCondition);
+            fetDataList(currentCondition);
         }
         setPage(1);
     };
