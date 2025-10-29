@@ -19,8 +19,14 @@ const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBotto
 
     const handleChange = (val) => {
         setInternalValue(val);
-        if (Array.isArray(val) && val.length === 2) {
-            onChange?.(val);
+        if (Array.isArray(val)) {
+            if (val.length === 2) {
+                onChange?.(val);
+            } else if (val.length === 0) {
+                onChange?.([]);
+            }
+        } else if (!val) {
+            onChange?.([]);
         }
         try {
             datepickerRef.current && datepickerRef.current.openCalendar();
