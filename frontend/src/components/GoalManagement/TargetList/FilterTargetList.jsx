@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
-import { Box, Grid, Typography } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
@@ -17,16 +17,12 @@ import CustomPopover from '@newCommon/CustomPopover';
 import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
-import { useTranslation } from 'react-i18next';
 import SelectSearch from './SelectSearch';
 
 export default function FilterTargetList(props) {
-    const { handleSearch, searchParams, setSearchParams } = props;
+    const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const userInfo = getUserInfoAruze();
-    const { t } = useTranslation();
     
-    // Lấy trạng thái menu từ Redux store
-    const statusMenu = useSelector(state => state.common.statusMenu);
     const {
         formState: { errors },
         handleSubmit,
@@ -141,6 +137,7 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeUnit = (val) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             unit: val,
@@ -148,6 +145,7 @@ export default function FilterTargetList(props) {
     };
 
     const onChangeStatus = (val) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             status: val,
@@ -366,6 +364,7 @@ export default function FilterTargetList(props) {
                                 onlyYearPicker
                                 isShowIcon={true}
                                 handleChangeDate={(date) => {
+                                    setCanSearchWhenSelectOption(true);
                                     setSearchParams({
                                         ...searchParams,
                                         planningYear: date,
