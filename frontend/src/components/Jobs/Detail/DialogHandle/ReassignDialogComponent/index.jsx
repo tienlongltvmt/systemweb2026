@@ -13,9 +13,10 @@ import { getUserInfoAruze } from '@commons/storage';
 import { useDispatch } from 'react-redux';
 import * as _ from 'lodash';
 import { getModelName } from '@constants/shared';
-import { Checkbox, Typography } from '@material-ui/core';
+import { Typography } from '@material-ui/core';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import Checkbox from '@newCommon/Checkbox';
 
 const ReassignDialogComponent = (props) => {
     const classes = useStyles();
@@ -94,40 +95,29 @@ const ReassignDialogComponent = (props) => {
     const dataSearch = useSelector((state) => state.common.dataSearch);
 
     const handleChangeUser = (data) => {
-        if (data?.id) {
-            if (!getValues('assign_department')) {
-                setUserId(data.id);
-                setValue('user_id', data);
-                getDepartmentInfo(data.id);
-            }
-        } else {
-            setUserId(null);
+        if(data?.id){
+            setValue('user_id', data);
+            setUserId(data?.id);
+            setValue('assign_department', {
+                id: data?.department_id,
+                value: data?.department_id,
+                label: data?.department_code ? `[${data.department_code}] ${data?.department_name}` : `${data?.department_name}`,
+                description: '', 
+            });
+            setDepartmentId(data?.department_id);
+        }else{
             setValue('user_id', null);
+            setUserId(null);
+            setValue('assign_department', null);
+            setDepartmentId(null);
             setSearchKey('');
         }
     };
 
     const handleChangeAssignDepartment = (params) => {
         if (params?.id) {
-            const currentUser = getValues('user_id');
-            if (currentUser) {
-                const userInNewDepartment = searchKey 
-                    ? dataSearch.some(user => 
-                        user.id === currentUser.id
-                      )
-                    : listUserAssign.some(user => 
-                        user.id === currentUser.id
-                      );
-                
-                if (userInNewDepartment) {
-                    setUserId(currentUser.id);
-                    setValue('user_id', currentUser);
-                } else {
-                    setUserId(null);
-                    setValue('user_id', null);
-                }
-            }
-
+            setUserId(null);
+            setValue('user_id', null);
             setDepartmentId(params.id);
             setValue('assign_department', params);
             getUserData(params.id);
@@ -474,6 +464,8 @@ const ReassignDialogComponent = (props) => {
                 handleChangeUser={handleChangeUser}
                 handleChangeAssignDepartment={handleChangeAssignDepartment}
                 checkBoxDepartment={checkBoxDepartment}
+                isTextArea
+                placeholder='Nhập lý do'
             />
             <div
                 className={classes.divCheckbox}
@@ -484,13 +476,8 @@ const ReassignDialogComponent = (props) => {
                     alignItems: 'center',
                 }}
             >
-                <Checkbox
-                    color='primary'
-                    inputProps={{ 'aria-label': 'secondary checkbox' }}
-                    onChange={handleChangeFollow}
-                    checked={isFollow}
-                />
-                <Typography>{t('theo_doi')}</Typography>
+                 <Checkbox checked={isFollow} onChange={handleChangeFollow} />
+                <Typography style={{ fontSize:16, fontWeight:400, color: '#151515' }}>{t('theo_doi_cong_viec')}</Typography>
             </div>
         </DialogActionComponent>
     );
