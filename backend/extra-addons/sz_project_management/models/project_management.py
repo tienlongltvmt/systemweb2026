@@ -612,10 +612,12 @@ class ProjectManagement(models.Model):
         else:
             raise ValidationError(_(message_call_api_sap))
 
-    def get_list_project(self, filter_conditions=None, limit=20, page=1, sort='create_date desc'):
+    def get_list_project(self, filter_conditions=None, limit=None, page=1, sort='create_date desc'):
         domain = self._prepare_domain_for_list(filter_conditions)
-
-        projects = self.search(domain, limit=limit, offset=(page - 1) * limit, order=sort)
+        if limit is not None:
+            projects = self.search(domain, limit=limit, offset=(page - 1) * limit, order=sort)
+        else:
+            projects = self.search(domain, order=sort)
         count = self.search_count(domain)
         return {
             'records': [pro._get_info() for pro in projects],
