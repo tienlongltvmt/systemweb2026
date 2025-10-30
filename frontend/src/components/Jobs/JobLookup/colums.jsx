@@ -41,18 +41,18 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
-        {
-            id: 2,
-            title: 'uu_tien',
-            key: 'is_priority',
-            isClickRow:false,
-            minWidth: 85,
-            render: (row) => {
-                return (
-                    <PrioritizedComponent {...row}/>
-                );
-            },
-        },
+        // {
+        //     id: 2,
+        //     title: 'uu_tien',
+        //     key: 'is_priority',
+        //     isClickRow:false,
+        //     minWidth: 85,
+        //     render: (row) => {
+        //         return (
+        //             <PrioritizedComponent {...row}/>
+        //         );
+        //     },
+        // },
         {
             id: 3,
             title: 'ma_ho_so_cong_viec',

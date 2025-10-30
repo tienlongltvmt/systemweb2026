@@ -189,7 +189,7 @@ const JobRecurrent = props => {
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
-                    isHasCheckbox={true}
+                    isHasCheckbox={false}
                     selected={selected}
                     setSelected={setSelected}
                     order={order}
