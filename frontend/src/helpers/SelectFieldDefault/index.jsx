@@ -293,7 +293,7 @@ function SelectFieldDefault(props) {
                     inputRef={ref}
                     isDisabled={isDisable}
                     disabled={disabled}
-                    value={inputProps.value ?? defaultValue ?? null}
+                    defaultValue={defaultValue}
                     formatOptionLabel={formatOptionLabel}
                     // value={onChange.value}
                     onFocus={(val) => (handleFocus ? handleFocus(val) : val)}

@@ -97,7 +97,6 @@ const ReassignDialogComponent = (props) => {
     }, [dataNew, openDialog, hasSetDefaults]);
 
     const handleChangeUser = (data) => {
-        console.log('data, ', data);
         // nếu chọn
         if(data?.id){
             setValue('user_id', data);
@@ -118,8 +117,6 @@ const ReassignDialogComponent = (props) => {
     };
 
     const handleChangeAssignDepartment = (params) => {
-        console.log('params111, ', params);
-        
         if (params?.id) {
             setDepartmentId(params.id);
             setValue('assign_department', params);

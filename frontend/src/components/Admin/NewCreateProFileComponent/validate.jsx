@@ -89,11 +89,11 @@ const validate = Yup.object().shape({
         then: Yup.object().typeError('chon_don_vi_tiep_nhan').required('chon_don_vi_tiep_nhan'),
         otherwise: Yup.object().nullable(true),
     }),
-    // user_id: Yup.mixed().when('isNotWorkflow', {
-    //     is: true,
-    //     then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
-    //     otherwise: Yup.object().nullable(true),
-    // }),
+    user_id: Yup.mixed().when('isNotWorkflow', {
+        is: true,
+        then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
+        otherwise: Yup.object().nullable(true),
+    }),
     deadline_date: Yup.mixed().when('isNotWorkflow', {
         is: true,
         then: Yup.string()

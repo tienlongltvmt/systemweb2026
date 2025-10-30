@@ -95,8 +95,6 @@ const ReassignDialogComponent = (props) => {
     const dataSearch = useSelector((state) => state.common.dataSearch);
 
     const handleChangeUser = (data) => {
-        console.log('data, ', data);
-
         if(data?.id){
             setValue('user_id', data);
             setUserId(data?.id);
@@ -117,28 +115,9 @@ const ReassignDialogComponent = (props) => {
     };
 
     const handleChangeAssignDepartment = (params) => {
-        console.log('params, ', params);
-        
         if (params?.id) {
-            const currentUser = getValues('user_id');
-            if (currentUser) {
-                const userInNewDepartment = searchKey 
-                    ? dataSearch.some(user => 
-                        user.id === currentUser.id
-                      )
-                    : listUserAssign.some(user => 
-                        user.id === currentUser.id
-                      );
-                
-                if (userInNewDepartment) {
-                    setUserId(currentUser.id);
-                    setValue('user_id', currentUser);
-                } else {
-                    setUserId(null);
-                    setValue('user_id', null);
-                }
-            }
-
+            setUserId(null);
+            setValue('user_id', null);
             setDepartmentId(params.id);
             setValue('assign_department', params);
             getUserData(params.id);
@@ -456,7 +435,7 @@ const ReassignDialogComponent = (props) => {
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title={t('phan_cong_lai8')}
+            title={t('phan_cong_lai')}
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}
