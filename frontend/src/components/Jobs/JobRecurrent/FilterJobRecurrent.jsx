@@ -596,6 +596,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                     onChange={(v) => field.onChange(v)}
                     placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                     labelMarginBottom={12}
+                    editable={false}
                   />
                 )}
               />
@@ -613,6 +614,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                     onChange={(v) => field.onChange(v)}
                     placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                     labelMarginBottom={12}
+                    editable={false}
                   />
                 )}
               />

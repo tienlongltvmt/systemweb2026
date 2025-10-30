@@ -6,7 +6,7 @@ import useStyles from './styles';
 import { icons } from '@assets/index';
 import { Box, Typography, FormHelperText } from '@material-ui/core';
 
-const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBottom = 8, require = false, titleStyle = {}, error }) => {
+const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBottom = 8, require = false, titleStyle = {}, error, editable = true }) => {
     const datepickerRef = React.useRef(null);
     const classes = useStyles();
 
@@ -64,6 +64,7 @@ const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBotto
                         range
                         closeOnSelect={false}
                         stayOpen
+                        editable={editable}
                         plugins={[<DatePanel sort='date' />]}
                     />
                     <img
