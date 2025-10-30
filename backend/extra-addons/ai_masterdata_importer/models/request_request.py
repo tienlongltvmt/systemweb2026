@@ -265,7 +265,7 @@ class RequestRequest(models.Model):
         sheet.merge_range(1, 1, 1, 12, 'TRA CỨU CÔNG VIỆC',
                           style_dict['eighteen_normal_header_center'])
 
-        sheet.write(3, 1, 'Mã hồ sơ/ công việc',
+        sheet.write(3, 1, 'Mã tờ trình/ công việc',
                     style_dict['table_header_center'])
         sheet.write(3, 2, 'Hình thức', style_dict['table_header_center'])
         sheet.write(3, 3, 'Tiêu đề', style_dict['table_header_center'])

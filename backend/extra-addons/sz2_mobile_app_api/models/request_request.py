@@ -431,6 +431,10 @@ class RequestRequest(models.Model):
             update_vals['name_request'] = api_vals['name_request']
         if 'request_text' in api_vals:
             update_vals['request_text'] = api_vals['request_text']
+        if 's_user_id' in api_vals:
+            update_vals['s_user_id'] = api_vals['s_user_id']
+        if 'partner_department_id' in api_vals:
+            update_vals['partner_department_id'] = api_vals['partner_department_id']
         if api_vals.get('default_impact', False) == '3':
             request_password = api_vals.get('request_password', False)
             if not request_password or request_password is None:
