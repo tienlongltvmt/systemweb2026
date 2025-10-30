@@ -18,8 +18,8 @@ const SelectionProjectFilter = (props) => {
             data: {
                 login: payload?.login,
                 params: {
-                    limit: 20,
-                    page: 1,
+                    // limit: 20,
+                    // page: 1,
                     sort: 'create_date desc',
                     filter_conditions: {
                         keyword,
