@@ -181,7 +181,7 @@ class ResUsers(models.Model):
             user_ids = group_department.mapped('user_id').ids
             domain.append(('id', 'in', user_ids))
 
-        users = self.env['res.users'].search(domain, order='login', offset=(page - 1) * limit, limit=limit)
+        users = self.env['res.users'].search(domain, order='name ASC', offset=(page - 1) * limit, limit=limit)
         count_users = self.env['res.users'].search_count(domain)
         records = []
         for user in users:
