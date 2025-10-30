@@ -44,6 +44,8 @@ const ItemForm = (props) => {
               value: item.id,
               label: ` ${item?.name} (${item.work_email})`,
               department_id: item.department_id,
+              department_name: item.department_name,
+              department_code: item.department_code,
               // description: item?.department_name ? `${item?.department_name}` : '',
           }))
         : [];
