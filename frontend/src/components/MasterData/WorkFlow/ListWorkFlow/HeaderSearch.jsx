@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, memo, useRef } from 'react';
 import { Grid, Box } from '@material-ui/core';
 import useStyles from './styles';
 import * as _ from 'lodash';
@@ -74,6 +74,9 @@ const HeaderSearch = (props) => {
     //searching
     const [isSearching, setIsSearching] = useState(false);
 
+    const prevFiltersRef = useRef(filterWork?.value || {});
+    const shouldAutoSearchRef = useRef(false);
+
     // selector
     // department
     const listOptionDepartment =
@@ -132,16 +135,20 @@ const HeaderSearch = (props) => {
                 page: 1,
             });
         }
-        if(key === 'request_type_id') {
+        if (key === 'request_type_id') {
             getCategory({
                 filter_condition: {
                     type_id: value?.value
                 },
                 limit: 100,
                 login: userInfo,
-                type_menu: "cms",
+                type_menu: 'cms',
             });
         }
+
+        const AUTO_KEYS = ['service_id', 'request_type_id', 'department_id', 'active', 'has_assignment_rule', 'category_id'];
+        if (AUTO_KEYS.includes(key)) shouldAutoSearchRef.current = true;
+
         return handleChangeFilterWork(key, value);
     };
 
@@ -188,6 +195,28 @@ const HeaderSearch = (props) => {
             return () => clearTimeout(timeOutId);
         }
     }, [dataSearchDepartment]);
+
+    useEffect(() => {
+        const current = filterWork?.value || {};
+        const prev = prevFiltersRef.current || {};
+
+        const changed =
+            prev.service_id?.value !== current.service_id?.value ||
+            prev.request_type_id?.value !== current.request_type_id?.value ||
+            prev.department_id?.value !== current.department_id?.value ||
+            prev.active !== current.active ||
+            prev.has_assignment_rule !== current.has_assignment_rule ||
+            prev.category_id?.value !== current.category_id?.value;
+
+        prevFiltersRef.current = current;
+
+        if (changed && shouldAutoSearchRef.current) {
+            shouldAutoSearchRef.current = false;
+            setTimeout(() => {
+                actionSearchWorkFlow();
+            }, 0);
+        }
+    }, [filterWork, actionSearchWorkFlow]);
 
     const onChangeSearch = (params) => {
         const { fieldName, inputValue } = params;
