@@ -34,7 +34,7 @@ export default function FilterPlan(props) {
         },
     });
 
-    const { handleSearch, searchParams, setSearchParams } = props;
+    const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const { t } = useTranslation();
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
@@ -139,6 +139,7 @@ export default function FilterPlan(props) {
 
     // Handler cho đơn vị
     const onChangeUnit = (val) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams((prev) => ({
             ...prev,
             unit: val,
@@ -147,6 +148,7 @@ export default function FilterPlan(props) {
 
     // Handler cho trạng thái
     const onChangeStatus = (val) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams((prev) => ({
             ...prev,
             status: val,
@@ -155,6 +157,7 @@ export default function FilterPlan(props) {
 
     // Handler cho kỳ khai báo
     const onChangePlanning = (date) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams((prev) => ({
             ...prev,
             planning: date,
