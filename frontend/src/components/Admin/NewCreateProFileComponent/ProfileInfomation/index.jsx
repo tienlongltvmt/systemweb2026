@@ -236,6 +236,7 @@ const ProfileInfomation = (props) => {
             service_id = {},
             request_type = {},
             category_id,
+            user_id = {},
         } = data;
         const detailService = convertObjectValue(service_id, true);
         const detailType = convertObjectValue(request_type, true);
@@ -243,6 +244,15 @@ const ProfileInfomation = (props) => {
         setValue('service_id', detailService);
         setValue('type_id', detailType);
         setValue('category_id', detailCategory);
+        setValue('user_id', {
+            id: user_id?.id,
+            value: user_id?.id,
+            label: user_id?.name,
+            data: {
+                id: user_id?.id,
+                name: user_id?.name,
+            },
+        });
         getDepartmentWithTypeId(detailType?.id);
         if (id && Array.isArray(fund_lines) && fund_lines?.length > 0) {
             if (

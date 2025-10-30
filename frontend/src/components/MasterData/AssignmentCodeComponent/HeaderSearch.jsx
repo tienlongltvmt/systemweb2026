@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, memo, useRef } from 'react';
 import { Grid, Box } from '@material-ui/core';
 import useStyles from './styles';
 import * as _ from 'lodash';
@@ -50,6 +50,10 @@ const HeaderSearch = (props) => {
     const [ListDepartment,setListDepartment] = useState([]);
     const [listSearchDepartment,setListSearchDepartment] = useState([]);
     const [isSearchSuccess,setIsSearchSuccess] = useState([]);
+
+    const prevFiltersRef = useRef(filterWork?.value || {});
+    const shouldAutoSearchRef = useRef(false);
+
     // department
     const listOptionDepartment =
         !_.isEmpty(listSearchDepartment) && isSearchSuccess
@@ -162,6 +166,8 @@ const HeaderSearch = (props) => {
         if (key == 'department_id') {
             getListStaff({ ...dataSearchStaff, department_id: value?.value });
         }
+
+        shouldAutoSearchRef.current = true;
         return handleChangeFilterWork(key, value);
     };
 
@@ -305,6 +311,26 @@ const HeaderSearch = (props) => {
             console.error(error);
         })
     };
+
+    useEffect(() => {
+        const current = filterWork?.value || {};
+        const prev = prevFiltersRef.current || {};
+
+        const changed =
+            prev.department_id !== current.department_id ||
+            prev.keyword !== current.keyword ||
+            prev.employee_id !== current.employee_id ||
+            prev.active !== current.active;
+
+        prevFiltersRef.current = current;
+
+        if (changed && shouldAutoSearchRef.current) {
+            shouldAutoSearchRef.current = false;
+            setTimeout(() => {
+                actionSearchListAssignCode();
+            }, 0);
+        }
+    }, [filterWork, actionSearchListAssignCode]);
 
     return (
         <Box className={classes.headerContainer}>

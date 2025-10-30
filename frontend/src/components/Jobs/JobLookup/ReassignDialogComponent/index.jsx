@@ -97,19 +97,37 @@ const ReassignDialogComponent = (props) => {
     }, [dataNew, openDialog, hasSetDefaults]);
 
     const handleChangeUser = (data) => {
-        setUserId(data?.id || null)
-        setValue('user_id', data || null)
-    }
+        // nếu chọn
+        if(data?.id){
+            setValue('user_id', data);
+            setUserId(data?.id);
+            setValue('assign_department', {
+                id: data?.department_id,
+                value: data?.department_id,
+                label: data?.department_code ? `[${data.department_code}] ${data?.department_name}` : `${data?.department_name}`,
+                description: '', 
+            });
+            setDepartmentId(data?.department_id);
+        }else{
+            setValue('user_id', null);
+            setUserId(null);
+            setValue('assign_department', null);
+            setDepartmentId(null);
+        }
+    };
+
     const handleChangeAssignDepartment = (params) => {
         if (params?.id) {
             setDepartmentId(params.id);
             setValue('assign_department', params);
             setIsUserCleared(false); // Reset flag khi chọn phòng ban mới
+            setValue('user_id', null);
         } else {
             // User đã click X để clear
             setIsUserCleared(true);
             setDepartmentId(null);
             setValue('assign_department', null);
+            setValue('user_id', null);
         }
     };
     const onChangeSearch = (params) => {
@@ -388,6 +406,7 @@ const ReassignDialogComponent = (props) => {
                 handleChangeAssignDepartment={handleChangeAssignDepartment}
                 checkBoxDepartment={checkBoxDepartment}
                 isTextArea
+                placeholder='Nhập lý do'
             />
             <div 
                 className={classes.divCheckboxFollow} 

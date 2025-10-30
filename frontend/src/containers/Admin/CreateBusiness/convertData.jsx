@@ -111,13 +111,15 @@ export const convertDataWork = (data) => {
         }) : false, // nguoi thuc hien 
         name_request: `${_.get(data, 'name_request', '')}`, // mo ta cong viec
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
-        request_text: _.get(data, 'request_text_html', ''), // mo ta cong viec
+        request_text: _.get(data, 'request_text', ''), // mo ta cong viec
+        request_text_html: _.get(data, 'request_text_html', ''), // mo ta cong viec
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),
             label:  _.get(data, 's_user_name', ''),
         }) : false,  // nguoi chu tri 
         date_assigned: false, // deadline ,
+        deadline_date: _.get(data, 'deadline_date', ''),
         partner_department_id: _.get(data, 'partner_department_id', false) ? ({
             id: _.get(data, 'partner_department_id', false),
             value: _.get(data, 'partner_department_id', false),

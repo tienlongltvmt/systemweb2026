@@ -104,6 +104,9 @@ const FilterMapping = (props) => {
     });
 
     const [filters, setFilters] = useState(initialFilters);
+    // track previous filters to auto-search
+    const prevFiltersRef = useRef(initialFilters());
+    const shouldAutoSearchRef = useRef(false);
 
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
@@ -122,7 +125,7 @@ const FilterMapping = (props) => {
         !_.isEmpty(listSearchDepartment) && isSearchSuccess
             ? listSearchDepartment
             : ListDepartment
-    
+
     useEffect(()=>{
         getDepartment();
     },[])
@@ -140,7 +143,7 @@ const FilterMapping = (props) => {
                             setListSearchDepartment(newArr);
                         }
                     })
-                    .catch(error => {console.error("error-->",error)})
+                    .catch(error => {console.error('error-->', error)})
                     .finally(() => {
                         setIsSearchSuccess(true);
                         setIsSearching(false);
@@ -165,7 +168,7 @@ const FilterMapping = (props) => {
                 setListDepartment(newArr);
             }
         })
-        .catch(error => {console.error("error-->",error)})
+        .catch(error => {console.error('error-->', error)})
     }
 
 
@@ -210,7 +213,30 @@ const FilterMapping = (props) => {
                 request_type_id: +filters.type_ids?.id || undefined,
             },
         }));
-    }, [filters]);
+
+        const prev = prevFiltersRef.current;
+        const changed =
+            prev?.department?.id !== filters?.department?.id ||
+            prev?.type_ids?.id !== filters?.type_ids?.id ||
+            prev?.category_id?.id !== filters?.category_id?.id ||
+            prev?.active?.value !== filters?.active?.value;
+
+        prevFiltersRef.current = filters;
+
+        if (changed) {
+            // mark to auto-search after parent filterWork updates
+            shouldAutoSearchRef.current = true;
+        }
+    }, [filters, setFilterWork]);
+
+    useEffect(() => {
+        if (!shouldAutoSearchRef.current) return;
+        shouldAutoSearchRef.current = false;
+        // optional tiny delay to ensure parent processed update
+        setTimeout(() => {
+            onClickSearch();
+        }, 0);
+    }, [filterWork, onClickSearch]);
 
     useEffect(() => {
         const listener = (event) => {
