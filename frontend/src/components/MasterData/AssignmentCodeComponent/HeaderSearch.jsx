@@ -9,6 +9,7 @@ import { convertDataList, convertDataListDescription } from '@constants/shared';
 import { getListCodeApi, getListDepartmentApi, getListEmployeeApi } from '@services/apis/assignCode';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonSearch from '@components/MasterData/ButtonSearch';
+import { toastFail } from '@commons/utils';
 
 const listOptionAction = [
     {
@@ -58,11 +59,11 @@ const HeaderSearch = (props) => {
     const listOptionDepartment =
         !_.isEmpty(listSearchDepartment) && isSearchSuccess
             ? listSearchDepartment
-            : ListDepartment
+            : ListDepartment;
 
     useEffect(()=>{
-        getDepartment()
-    },[])
+        getDepartment();
+    },[]);
 
     const getDepartment = () => {
         getListDepartmentApi({
@@ -80,8 +81,8 @@ const HeaderSearch = (props) => {
                 setListDepartment(newArr);
             }
         })
-        .catch(error => {console.error("error-->",error)})
-    }
+        .catch(error => {console.error('error-->',error);});
+    };
     //user staff
     const listOptionStaff =
         !_.isEmpty(dataSearchListStaff) && isSearchSuccess
@@ -92,31 +93,30 @@ const HeaderSearch = (props) => {
         return {
             ...val,
             label:val?.data?.name && val?.data?.work_email ? `${val?.data?.name} (${val?.data?.work_email})` : val?.name
-        }
-    }):[]
+        };
+    }):[];
 
-    console.log(listOptionStaffFormat,'listOptionStaffFormat');
     useEffect(() => {
         if (dataSearchListCode) {
             const timeOutId = setTimeout(() => {
                 getListCodeApi(dataSearchListCode)
                 .then(response =>{
-                    const { result = {}} = response?.data
-                    const { DATA = [], RESULT, MESSAGE =""} = result
-                    if(RESULT === "SUCCESS"){
+                    const { result = {}} = response?.data;
+                    const { DATA = [], RESULT, MESSAGE =''} = result;
+                    if(RESULT === 'SUCCESS'){
                         setListDataSearchListCode(DATA);
                     }else{
-                        toastFail(MESSAGE ? MESSAGE : "Đã có lỗi xảy ra khi tìm kiếm mã giao việc")
+                        toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi tìm kiếm mã giao việc');
                     }
                 })
                 .catch(error => {
-                    toastFail(error?.data?.MESSAGE ? error?.data?.MESSAGE : "Đã có lỗi xảy ra khi tìm kiếm mã giao việc")
-                    console.error(error)
+                    toastFail(error?.data?.MESSAGE ? error?.data?.MESSAGE : 'Đã có lỗi xảy ra khi tìm kiếm mã giao việc');
+                    console.error(error);
         
                 }).finally(()=>{
-                    setIsSearching(false)
-                    setIsSearchSuccess(true)
-                })
+                    setIsSearching(false);
+                    setIsSearchSuccess(true);
+                });
             }, 700);
             return () => clearTimeout(timeOutId);
         }
@@ -215,7 +215,7 @@ const HeaderSearch = (props) => {
                             setListSearchDepartment(newArr);
                         }
                     })
-                    .catch(error => {console.error("error-->",error)})
+                    .catch(error => {console.error('error-->',error);})
                     .finally(() => {
                         setIsSearchSuccess(true);
                         setIsSearching(false);
@@ -227,7 +227,7 @@ const HeaderSearch = (props) => {
 
 
     const onChangeSearch = (params) => {
-        const { filter_condition = {}} = filterWork
+        const { filter_condition = {}} = filterWork;
         const { fieldName, inputValue } = params;
         if (!_.isEmpty(String(params.inputValue))) {
             setIsSearching(true);
@@ -309,7 +309,7 @@ const HeaderSearch = (props) => {
         })
         .catch((error) => {
             console.error(error);
-        })
+        });
     };
 
     useEffect(() => {

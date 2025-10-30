@@ -4,7 +4,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import Button from '@newCommon/Button';
-import React, { useEffect, useState  } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import useStyles from './styles';
 import { rates, importantOptions, jobOptions } from './options';
@@ -32,14 +32,22 @@ const FilterJobWaitingForRate = props => {
             label: 'chua_danh_gia',
             key: false
         },
-        implement: '',
-        deadline: [],
+        // implement: '',
+        // deadline: [],
     });
+
+    const prevFiltersRef = useRef(filterCondition || {});
+    const shouldAutoSearchRef = useRef(false);
 
     const [filters, setFilters] = useState(initialFilters);
 
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
+
+        const immediateKeys = new Set(['criticalLevel', 'workType', 'rate']);
+        if (immediateKeys.has(key)) {
+            shouldAutoSearchRef.current = true;
+        }
     };
 
     const resetFilters = () => {
@@ -51,12 +59,44 @@ const FilterJobWaitingForRate = props => {
             type: filters.workType ? filters.workType.key : undefined,
             default_impact: filters.criticalLevel ? filters.criticalLevel.key : undefined,
             keyword: filters.contentSearch,
-            user_id: filters.implement ? filters.implement.id : undefined,
-            deadline_date: filters.deadline && filters.deadline.length > 0 ? filters.deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
+            // user_id: filters.implement ? filters.implement.id : undefined,
+            // deadline_date: filters.deadline && filters.deadline.length > 0 ? filters.deadline.map(val => val.format('YYYY-MM-DD')) : undefined,
             rated: filters.rate ? filters.rate.key : undefined,
         };
         setFilterCondition(condition);
     }, [filters]);
+
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                handSearch();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [filterCondition]);
+
+    useEffect(() => {
+        const current = filterCondition || {};
+        const prev = prevFiltersRef.current || {};
+
+        const changed =
+            prev.default_impact !== current.default_impact ||
+            prev.type !== current.type ||
+            prev.rated !== current.rated;
+
+        prevFiltersRef.current = current;
+
+        if (changed && shouldAutoSearchRef.current) {
+            shouldAutoSearchRef.current = false;
+            setTimeout(() => {
+                handSearch();
+            }, 0);
+        }
+    }, [filterCondition, handSearch]);
 
     return (
         <Box className={classes.containerFilter}>
