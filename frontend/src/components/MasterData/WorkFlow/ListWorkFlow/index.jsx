@@ -69,35 +69,125 @@ const ListWorkFlow = (props) => {
         }
         setPage(1);
     };
+
+    // search workflow function
     const getListWorkFlow = (payload) => {
-        if (payload) {
-            const { filter_condition } = payload;
+        const normalizeValue = (v) => {
+            // remove explicit null/undefined
+            if (v === null || v === undefined) return undefined;
 
-            const key = Object.keys(filter_condition);
-
-            if (Array.isArray(key) && key.length > 0) {
-                const filterEmpty = key.filter((item) => {
-                    return filter_condition[item] === '';
-                });
-
-                if (filterEmpty.length > 0) {
-                    filterEmpty.forEach((element) => {
-                        delete filter_condition[element];
-                    });
-                    const filter = {
-                        filter_condition: filter_condition,
-                        limit: limit,
-                        page: payload.page,
-                        login: userInfo?.info,
-                    };
-
-                    fetchData(filter);
-                } else {
-                    fetchData(payload);
-                }
+            // numbers: drop NaN / non-finite
+            if (typeof v === 'number') {
+                if (!Number.isFinite(v) || Number.isNaN(v)) return undefined;
+                return v;
             }
+
+            // strings: trim and drop empty
+            if (typeof v === 'string') {
+                const s = v.trim();
+                return s === '' ? undefined : s;
+            }
+
+            // arrays: normalize items and drop empty result
+            if (Array.isArray(v)) {
+                const arr = v
+                    .map((item) => normalizeValue(item))
+                    .filter((item) => item !== undefined);
+                return arr.length ? arr : undefined;
+            }
+
+            // objects: unwrap common select shapes then recursively clean
+            if (typeof v === 'object') {
+                if (v && Object.prototype.hasOwnProperty.call(v, 'value')) return normalizeValue(v.value);
+                if (v && Object.prototype.hasOwnProperty.call(v, 'id')) return normalizeValue(v.id);
+
+                const cleanedObj = {};
+                Object.keys(v || {}).forEach((k) => {
+                    const nv = normalizeValue(v[k]);
+                    if (nv !== undefined) cleanedObj[k] = nv;
+                });
+                return Object.keys(cleanedObj).length ? cleanedObj : undefined;
+            }
+
+            // booleans and other primitives
+            return v;
+        };
+
+        const cleanFilterCondition = (fc = {}) => {
+            const cleaned = {};
+            Object.keys(fc || {}).forEach((k) => {
+                const normalized = normalizeValue(fc[k]);
+                if (normalized !== undefined) cleaned[k] = normalized;
+            });
+            return cleaned;
+        };
+
+        const deepRemoveEmpty = (obj = {}) => {
+            // recursively remove empty values (safety)
+            return Object.fromEntries(
+                Object.entries(obj || {}).reduce((acc, [k, v]) => {
+                    if (v === null || v === undefined) return acc;
+                    if (typeof v === 'number') {
+                        if (!Number.isFinite(v) || Number.isNaN(v)) return acc;
+                        acc.push([k, v]);
+                        return acc;
+                    }
+                    if (typeof v === 'string') {
+                        if (v.trim() === '') return acc;
+                        acc.push([k, v]);
+                        return acc;
+                    }
+                    if (Array.isArray(v)) {
+                        if (v.length === 0) return acc;
+                        acc.push([k, v]);
+                        return acc;
+                    }
+                    if (typeof v === 'object') {
+                        const cleanedChild = deepRemoveEmpty(v);
+                        if (Object.keys(cleanedChild).length === 0) return acc;
+                        acc.push([k, cleanedChild]);
+                        return acc;
+                    }
+                    acc.push([k, v]);
+                    return acc;
+                }, [])
+            );
+        };
+
+        const callFetchWith = (finalCond, basePayload) => {
+            const cleanedPayload = { ...basePayload, filter_condition: finalCond };
+            const keys = Object.keys(finalCond || {});
+            if (keys.length > 0) {
+                fetchData(cleanedPayload);
+            } else {
+                fetchData({ ...cleanedPayload, filter_condition: {} });
+            }
+        };
+
+        if (payload) {
+            const { filter_condition = {} } = payload;
+            const cleanedCondition = cleanFilterCondition(filter_condition);
+            const finalCondition = deepRemoveEmpty(cleanedCondition);
+
+            // final safety pass: remove any NaN/null/undefined left
+            Object.keys(finalCondition).forEach((k) => {
+                const v = finalCondition[k];
+                if (v === null || v === undefined) delete finalCondition[k];
+                if (typeof v === 'number' && (!Number.isFinite(v) || Number.isNaN(v))) delete finalCondition[k];
+            });
+
+            callFetchWith(finalCondition, payload);
         } else {
-            fetchData(filterWork);
+            const cleanedCondition = cleanFilterCondition(filterWork.filter_condition || {});
+            const finalCondition = deepRemoveEmpty(cleanedCondition);
+
+            Object.keys(finalCondition).forEach((k) => {
+                const v = finalCondition[k];
+                if (v === null || v === undefined) delete finalCondition[k];
+                if (typeof v === 'number' && (!Number.isFinite(v) || Number.isNaN(v))) delete finalCondition[k];
+            });
+
+            callFetchWith(finalCondition, filterWork);
         }
     };
     const fetchData = (payload) => {
@@ -148,7 +238,7 @@ const ListWorkFlow = (props) => {
                 page: 1,
                 filter_condition: {
                     ...filterWork.filter_condition,
-                    [key]: key == 'request_type_id' ? +value?.value: value?.value,
+                    [key]: key === 'request_type_id' ? +value?.value: value?.value,
                 },
                 value: {
                     ...filterWork.value,

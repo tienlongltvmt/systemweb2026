@@ -1,4 +1,4 @@
-import React, { useState, useEffect, memo } from 'react';
+import React, { useState, useEffect, memo, useRef } from 'react';
 import { Grid, Box } from '@material-ui/core';
 import useStyles from './styles';
 import * as _ from 'lodash';
@@ -59,6 +59,9 @@ const HeaderSearch = (props) => {
     const [listSearchCategory, setListSearchCategory] = useState([]);
     //searching
     const [isSearching, setIsSearching] = useState(false);
+
+    const prevFiltersRef = useRef(filterWork?.value || {});
+    const shouldAutoSearchRef = useRef(false);
 
     // selector
     // department
@@ -129,6 +132,10 @@ const HeaderSearch = (props) => {
                 type_menu: "cms",
             });
         }
+
+        const AUTO_KEYS = ['service_id', 'request_type_id', 'department_id', 'category_id', 'has_related_workflow'];
+        if (AUTO_KEYS.includes(key)) shouldAutoSearchRef.current = true;
+
         return handleChangeFilterWork(key, value);
     };
 
@@ -349,6 +356,27 @@ const HeaderSearch = (props) => {
             page: 1,
         });
     }, []);
+
+    useEffect(() => {
+        const current = filterWork?.value || {};
+        const prev = prevFiltersRef.current || {};
+
+        const changed =
+            prev.service_id?.value !== current.service_id?.value ||
+            prev.request_type_id?.value !== current.request_type_id?.value ||
+            prev.department_id?.value !== current.department_id?.value ||
+            prev.has_related_workflow !== current.has_related_workflow ||
+            prev.category_id?.value !== current.category_id?.value;
+
+        prevFiltersRef.current = current;
+
+        if (changed && shouldAutoSearchRef.current) {
+            shouldAutoSearchRef.current = false;
+            setTimeout(() => {
+                actionSearchWorkFlow();
+            }, 0);
+        }
+    }, [filterWork, actionSearchWorkFlow]);
 
     const getListService = (data) => {
         getConfigInfoApi(data)
