@@ -27,7 +27,8 @@ const ListInfoWork = (props) => {
     createSuccess,
     errorElementId,
     setErrorElementId,
-    handleOnChangeText
+    handleOnChangeText,
+    dataClone,
   } = props;
   const { t } = useTranslation();
 
@@ -41,8 +42,10 @@ const ListInfoWork = (props) => {
 
 
   useEffect(() => {
+    if(dataClone?.name_request) return handleSetValueDetail(dataClone);
     if (processWork) return handleSetValueDetail(processWork);
-  }, [processWork]);
+  }, [processWork, dataClone]);
+
   const handleSetValueDetail = (data) => {
     setValue('name_request', data?.name_request);
     setValue('request_text', data?.request_text_html);
@@ -53,6 +56,7 @@ const ListInfoWork = (props) => {
     );
     dispatch(workActions.actionAddContentProfile(data?.request_text_html));
   };
+
   const listTaskRender = !id ? listDefault : listApprove;
   const keyAddInfo = !id ? 3 : 4;
   const styleSubTask = {
