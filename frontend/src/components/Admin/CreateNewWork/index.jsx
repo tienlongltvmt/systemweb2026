@@ -689,6 +689,10 @@ const NewWorkComponent = (props) => {
             // setIsAssigned(!_.isEmpty(dataClone?.s_user_id?.label));
             setValue('isAssigned', !_.isEmpty(dataClone?.s_user_id?.label));
             setValue('isUnitCode', requireUnitCode);
+            setValue(
+                'date_assigned',
+                convertDateStringToLocal(dataClone?.deadline_date, 'DD/MM/YYYY HH:mm')
+            );
             // lí do khẩn
             if (dataClone?.default_urgency?.id === 2) {
                 setValue('isShowReasonUrgency', true);
@@ -734,7 +738,7 @@ const NewWorkComponent = (props) => {
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
         }
-        if (!dataDeadline) {
+        if (!dataDeadline && !dataClone?.name_request) {
             setValue('date_assigned', '');
         }
     }, [statusConfig]);
@@ -1635,6 +1639,7 @@ const NewWorkComponent = (props) => {
                                 handleChangeFile={props.handleChangeFile}
                                 createSuccess={createSuccess}
                                 handleOnChangeText={handleOnChangeText}
+                                dataClone={dataClone}
                             />
                         </div>
                     </Grid>
