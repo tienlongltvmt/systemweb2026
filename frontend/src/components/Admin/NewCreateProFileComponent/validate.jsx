@@ -97,8 +97,8 @@ const validate = Yup.object().shape({
     deadline_date: Yup.mixed().when('isNotWorkflow', {
         is: true,
         then: Yup.string()
-            .typeError('Chọn deadline')
-            .required('Chọn deadline')
+            .typeError('Trường Deadline không được để trống')
+            .required('Trường Deadline không được để trống')
             .test('not-past', 'Thời gian cần chọn lớn hơn thời điểm hiện tại', function(value) {
                 if (!value) return true; // Nếu không có giá trị thì bỏ qua validation này
                 
