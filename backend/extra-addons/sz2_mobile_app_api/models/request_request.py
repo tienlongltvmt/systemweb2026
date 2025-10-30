@@ -35,6 +35,7 @@ class RequestRequest(models.Model):
         published_model_action = super(RequestRequest, self)._get_published_model_action()
         published_model_action.extend([
             'get_user_for_assignment',
+            'action_update',
             'get_department_for_assignment',
             'action_public_comment',
             'get_s_user_info',
@@ -48,6 +49,7 @@ class RequestRequest(models.Model):
         published_action_permissions = super(RequestRequest, self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
+            'action_update': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'start_request': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'action_cancel': ['sz2_servicedesk_customize.res_permissions_request_general'],
             'action_reassign': ['sz2_servicedesk_customize.res_permissions_request_general'],
@@ -399,6 +401,44 @@ class RequestRequest(models.Model):
         request._check_start_request()
 
         return request
+
+    def action_update(self, data):
+        if not self or not (self.status == 'started' and not self.parent_id and self.create_uid == self.env.user and self.type == 'cms'):
+            raise ValidationError('Không thể chỉnh sửa bản ghi!')
+        # SUAP-1064: cho phép cập nhật thông tin cơ bản (ko ảnh hưởng Workflow, quy tắc giao việc)
+        update_vals = self._prepare_request_update_vals(data)
+        if len(update_vals) > 0:
+            self.write(update_vals)
+        return self.id
+
+    def _prepare_request_update_vals(self, api_vals):
+        update_vals = {}
+        if 'document_type_id' in api_vals:
+            update_vals['document_type_id'] = api_vals['document_type_id']
+        if 'project_id' in api_vals:
+            update_vals['project_id'] = api_vals['project_id']
+        if 'number_of_artifacts' in api_vals:
+            update_vals['number_of_artifacts'] = api_vals['number_of_artifacts']
+        if 'default_impact' in api_vals:
+            update_vals['default_impact'] = api_vals['default_impact']
+        if 'user_id' in api_vals:
+            update_vals['user_id'] = api_vals['user_id']
+        if 'assign_department' in api_vals:
+            update_vals['assign_department'] = api_vals['assign_department']
+        if 'deadline_date' in api_vals:
+            update_vals['deadline_date'] = api_vals['deadline_date']
+        if 'name_request' in api_vals:
+            update_vals['name_request'] = api_vals['name_request']
+        if 'request_text' in api_vals:
+            update_vals['request_text'] = api_vals['request_text']
+        if api_vals.get('default_impact', False) == '3':
+            request_password = api_vals.get('request_password', False)
+            if not request_password or request_password is None:
+                raise ValidationError(
+                    'Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
+            else:
+                update_vals['request_password'] = self.get_request_encrypted_password(request_password)
+        return update_vals
 
     # validate variable api_vals for function create_request_api
     def _validate_vals_create_request_api(self, api_vals):
