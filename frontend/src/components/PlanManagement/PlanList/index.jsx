@@ -11,7 +11,6 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     deletePlanAction,
-    getDetailPlanAction,
     getPlanListAction,
 } from '@services/actions/planList';
 import { LoadingHelper } from '@helpers/index';
@@ -24,7 +23,6 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { getYearMonthFromPlanning } from '../helper';
-import { commonApi } from '@services/apis/common';
 import { convertDataList } from '@constants/shared';
 
 export default function PlanList() {
@@ -47,6 +45,7 @@ export default function PlanList() {
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
     const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
+    const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
 
     // -------- Store selects --------
 
@@ -182,8 +181,10 @@ export default function PlanList() {
     }, [page, limit, canSearchWithUnit]);
 
     useEffect(() => {
+        if(canSearchWhenSelectOption){
             handleSearch();
-        }, [searchParams.unit, searchParams.createUser, searchParams.status, searchParams.planning, searchParams.createDate]);
+        }
+    }, [searchParams.unit, searchParams.status, searchParams.planning]);
 
     useEffect(() => {
         dispatch(
@@ -215,6 +216,7 @@ export default function PlanList() {
                 handleSearch={handleSearch}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
+                setCanSearchWhenSelectOption={setCanSearchWhenSelectOption}
             />
 
             <ActionsComponent

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import FilterTargetList from './FilterTargetList';
@@ -16,12 +16,10 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import _ from 'lodash';
 import * as yup from 'yup';
-
 import './index.scss';
 import {
     createObjective,
     deleteTargetAction,
-    getDetailTargetAction,
     getTargetListAction,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
@@ -94,6 +92,7 @@ export default function TargetList() {
         createUser: [], // người tạo (multi select)
     });
     const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
+    const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
 
     const totalDataTable = useSelector((state) => state?.targetList?.totalData);
     const targetList = useSelector((state) => state?.targetList?.targetList);
@@ -182,8 +181,10 @@ export default function TargetList() {
     }, [page, limit, canSearchWithUnit]);
 
     useEffect(() => {
-        handleSearch();
-    }, [searchParams.unit, searchParams.createUser, searchParams.status, searchParams.planningYear, searchParams.createDate]);
+        if(canSearchWhenSelectOption){
+            handleSearch();
+        }
+    }, [searchParams.unit, searchParams.status, searchParams.planningYear,]);
 
     useEffect(()=>{
         if(userInfo?.department_id){
@@ -334,6 +335,7 @@ export default function TargetList() {
                 handleSearch={handleSearch}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
+                setCanSearchWhenSelectOption={setCanSearchWhenSelectOption}
             />
 
             <ActionTargetList
