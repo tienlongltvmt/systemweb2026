@@ -65,7 +65,7 @@ export const axiosBodyToAPI = async (method, uri, body, json = true, isLogged = 
                 }
                 toastFail('Phiên làm việc của bạn đã hết hạn. Vui lòng đăng nhập lại');
             }
-            if (String(STATUS_CODE === '04') && !uri.includes('hr.employee/get_contact_list')) {
+            if (String(STATUS_CODE) === '04' && !uri.includes('hr.employee/get_contact_list')) {
                 toastFail(MESSAGE);
                 window.location.href = '/not-found';
             }
