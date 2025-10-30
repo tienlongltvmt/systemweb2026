@@ -67,7 +67,10 @@ export const axiosBodyToAPI = async (method, uri, body, json = true, isLogged = 
             }
             if (String(STATUS_CODE) === '04' && !uri.includes('hr.employee/get_contact_list')) {
                 toastFail(MESSAGE);
-                window.location.href = '/not-found';
+                // tạm thời xử lý ở api có endpoint là v2/common do BE chưa thể check hết v1
+                if(uri.includes('v2/common')){
+                    window.location.href = '/not-found';
+                }
             }
         }
         return result;
