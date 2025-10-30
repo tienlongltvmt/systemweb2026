@@ -479,11 +479,10 @@ export default function FilterKpi(props) {
                                         value={searchParams.createUser}
                                         dataOption={createUsersData}
                                         handleChange={(val) => {
-                                            setSearchParams(prev => {
-                                                const newParams = { ...prev, createUser: val };
-                                                handleSearch(newParams);
-                                                return newParams;
-                                            });
+                                            setSearchParams(prev => ({
+                                                ...prev,
+                                                createUser: val
+                                            }));
                                         }}
                                         onChangeSearch={debouncedOnChangeSearch}
                                         isSearching={isSearching}
@@ -501,11 +500,10 @@ export default function FilterKpi(props) {
                             <RangeDatePicker
                                 value={searchParams.createDate}
                                 onChange={(v) => {
-                                    setSearchParams(prev => {
-                                        const newParams = { ...prev, createDate: v };
-                                        handleSearch(newParams);
-                                        return newParams;
-                                    });
+                                    setSearchParams(prev => ({
+                                        ...prev,
+                                        createDate: v
+                                    }));
                                 }}
                                 placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                             />
