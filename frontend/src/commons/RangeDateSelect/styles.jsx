@@ -4,16 +4,28 @@ import { colors } from '@constants/colors';
 export default makeStyles((theme)=>({
     containerSelect:{
         width: '100%',
-        height:38,
-        border:`1px solid ${colors?.borderGray}`,
+        height:40,
+        border:`1px solid ${colors?.otherBorderC1}`,
         backgroundColor: 'white',
         borderRadius:10,
-        fontSize:14,fontWeight:'400',
+        fontSize:14,
+        fontWeight:'400',
         color:colors?.black,
-        padding:'1px 10px 0px 10px',
+        padding:'1px 10px 0px 16px',
         cursor:'pointer',
         display:'flex',
         alignItems:'center',
+        borderWidth: '1px',
+        boxShadow: 'none',
+        outline: 0,
+        '&:focus': {
+            border: '1px solid #B3CFE7',
+            outline: 'none',
+        },
+        '&:focus-within': {
+            border: '1px solid #B3CFE7',
+            outline: 'none',
+        },
         '& input': {
             '&::placeholder': {
                 color: '#7C8694 !important', fontStyle: 'normal', opacity: 1
