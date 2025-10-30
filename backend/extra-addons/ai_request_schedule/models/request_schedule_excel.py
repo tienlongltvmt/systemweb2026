@@ -73,7 +73,7 @@ class RequestSchedule(models.Model):
         sheet.merge_range('A{row_pos}:H{row_pos}'.format(row_pos=row_pos), header, style_dict['eighteen_normal_header_center'])
 
         row_pos += 2
-        sheet.write('A{row_pos}'.format(row_pos=row_pos), u'Mã công việc', style_dict['table_header_center'])
+        sheet.write('A{row_pos}'.format(row_pos=row_pos), u'Mã tờ trình/công việc', style_dict['table_header_center'])
         sheet.write('B{row_pos}'.format(row_pos=row_pos), u'Tiêu đề', style_dict['table_header_center'])
         sheet.write('C{row_pos}'.format(row_pos=row_pos), u'Loại công việc', style_dict['table_header_center'])
         sheet.write('D{row_pos}'.format(row_pos=row_pos), u'Phân loại thông tin', style_dict['table_header_center'])
