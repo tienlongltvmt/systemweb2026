@@ -1,7 +1,7 @@
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import useStyles from './styles';
 import { commonApi } from '@services/apis/common';
@@ -13,6 +13,7 @@ import { formatDataValueToId } from '@constants/shared';
 import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
 import { stateOptions } from '@constants/options';
+import CheckListField from '@newCommon/CheckListField';
 
 const FilterJobCommon = props => {
     const { t } = useTranslation();
@@ -41,12 +42,29 @@ const FilterJobCommon = props => {
 
     // state filter
     const [filters, setFilters] = useState(initialFilters);
+    const filtersRef = useRef(filters);
+    useEffect(() => { filtersRef.current = filters; }, [filters]);
+
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
     const resetFilters = () => {
         setFilters(initialFilters);
     };
+
+    const buildSearchPayload = (f) => {
+        const stateArr = f?.state && f.state.length ? f.state.map(val => val.key) : undefined;
+        return {
+            keyword: f?.contentSearch,
+            user_id: f?.implement ? f.implement.id : undefined,
+            status: stateArr,
+        };
+    };
+
+    const performSearch = useCallback((f = filtersRef.current) => {
+        const payload = buildSearchPayload(f || {});
+        handSearch(payload);
+    }, [handSearch]);
 
     const [usersData, setUsersData] = useState([]);
 
@@ -121,6 +139,19 @@ const FilterJobCommon = props => {
         updateFilter('state', value);
     };
 
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                performSearch();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [performSearch]);
+
     return (
         <Box className={classes.containerFilter}>
             <Grid container spacing={2}>
@@ -146,7 +177,12 @@ const FilterJobCommon = props => {
                         label={t('nguoi_thuc_hien')}
                         placeholder={t('tat_ca')}
                         value={filters.implement}
-                        setValue={(val) => updateFilter('implement', val)}
+                        setValue={(val) => {
+                            const next = { ...filtersRef.current, implement: val };
+                            setFilters(next);
+                            filtersRef.current = next;
+                            performSearch(next);
+                        }}
                         dataOption={usersData}
                         onChangeSearch={_.debounce(onChangeSearch, 100)}
                         labelMarginBottom={12}
@@ -154,15 +190,29 @@ const FilterJobCommon = props => {
                 </Grid>
 
                 <Grid item xs={12} sm={12} md={6} lg={3}>
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('trang_thai')}</Typography>
-                        <AutoSelect
-                            dataOption={ stateOptions }
-                            listSelected={filters.state}
-                            setListSelected={(value, item) => handleSetState(value, item)}
-                            placeholder={t('chon_trang_thai')}
-                            handleChangeSearch={() => {}} />
-                    </div>
+                    <CheckListField
+                        options={stateOptions}
+                        value={filters.state}
+                        onApply={(value, item) => {
+                            const valueIds = formatDataValueToId(value.filter((i) => i.id !== 0));
+                            const dataIds = formatDataValueToId(stateOptions);
+                            const isEqual = _.isEqual(valueIds, dataIds);
+
+                            let nextState;
+                            if (item?.id === 0 && !isEqual) nextState = stateOptions;
+                            else if (item?.id === 0 && isEqual) nextState = [];
+                            else nextState = value;
+
+                            const next = { ...filtersRef.current, state: nextState };
+                            setFilters(next);
+                            filtersRef.current = next;
+                            performSearch(next);
+                        }}
+                        hasSelectAll={true}
+                        isLoading={false}
+                        label={t('trang_thai')}
+                        labelProps={{ marginBottom: 12 }}
+                    />
                 </Grid>
 
                 <Grid item xs={12} sm={12} md={6} lg={3} className={classes.buttonFilter}>
@@ -172,13 +222,7 @@ const FilterJobCommon = props => {
                             width={130}
                             height={40}
                             backgroundColor={'#669FCF'}
-                            onClick={() => {
-                                handSearch({
-                                    keyword: filters.contentSearch,
-                                    user_id: filters.implement ? filters.implement.id : undefined,
-                                    status: filters.state?.map(val => val.key),
-                                });
-                            }}
+                            onClick={() => performSearch()}
                         >
                             <p className={classes.textButton}>Tìm kiếm</p>
                         </Button>
