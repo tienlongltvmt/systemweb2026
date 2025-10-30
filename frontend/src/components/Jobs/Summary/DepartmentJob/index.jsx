@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
 import WorkSummaryCard from '../ComponentsStatistical/WorkSummaryCard';
 import { EvaluationDashboard } from '../ComponentsStatistical/Evaluation';
+import CheckListField from '@newCommon/CheckListField';
 
 const jobOptions = [
     {
@@ -309,6 +310,19 @@ const DepartmentJob = (props) => {
         setUnit(value);
     };
 
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                handSearch();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [filter_conditions]);
+
     const statusList = [
         { label: 'Chờ xác nhận', value: dashboard?.state?.waiting_done?.total_records || 0, color: '#EAEBEE', ids: dashboard?.state?.waiting_done?.ids },
         { label: 'Cần tiếp nhận', value: dashboard?.state?.started?.total_records || 0, color: '#E0E0E0', ids: dashboard?.state?.started?.ids },
@@ -418,20 +432,15 @@ const DepartmentJob = (props) => {
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Box>
-                                <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                                    <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
-                                        {t('don_vi_thuc_hien')}
-                                    </Typography>
-                                    <AutoSelect
-                                        dataOption={isSearching ? units : defaultUnits}
-                                        listSelected={unit}
-                                        setListSelected={(value, item) => handleSetDepartment(value, item)}
-                                        placeholder={t('chon_don_vi_thuc_hien')}
-                                        handleChangeSearch={_.debounce(onChangeSearch, 1000)}
-                                    />
-                                </div>
-                            </Box>
+                            <CheckListField
+                                options={isSearching ? units : defaultUnits}
+                                value={unit}
+                                onApply={(value, item) => handleSetDepartment(value, item)}
+                                hasSelectAll={true}
+                                isLoading={false}
+                                label={t('don_vi_thuc_hien')}
+                                labelProps={{ marginBottom: 12 }}
+                            />
                         </Grid>
 
                         <Grid item xs={12} sm={6} md={6} lg={3}>
