@@ -1,10 +1,11 @@
-import AutoSelect from '@commons/AutoSelect';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
+import CheckListField from '@newCommon/CheckListField';
+// import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { toastFail } from '@commons/utils';
 import { convertDataListDescription } from '@constants/shared';
-import { Typography } from '@material-ui/core';
+// import { Typography } from '@material-ui/core';
 import { commonApi } from '@services/apis/common';
 import React, { useEffect, useState } from 'react';
+import * as _ from 'lodash';
 
 const SelectionProjectFilter = (props) => {
     const [dataOption, setDataOption] = useState([]);
@@ -73,15 +74,15 @@ const SelectionProjectFilter = (props) => {
 
     const dataOptionProject = dataSearch.data && dataSearch.isSuccess ? dataSearch.data : dataOption;
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>Dự án</Typography>
-            <AutoSelect
-                dataOption={ dataOptionProject }
-                placeholder='Chọn dự án'
-                handleChangeSearch={_.debounce(onChangeSearch, 500)} 
-                {...props}
-                />
-        </div>
+        <CheckListField
+            options={dataOptionProject}
+            value={props.listSelected}
+            onApply={(vals) => props.setListSelected(vals)}
+            hasSelectAll={true}
+            isLoading={isSearching}
+            label={'Dự án'}
+            labelProps={{ marginBottom: 12 }}
+        />
     );
 };
 
