@@ -30,6 +30,7 @@ import * as commonActions from '@actions/common';
 import { LoadingHelper } from '@helpers/';
 import { useHistory, useLocation } from 'react-router';
 import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { toastFail } from '@commons/utils';
 
 function CreateService(props) {
     const {
@@ -123,9 +124,15 @@ function CreateService(props) {
         // todo
         let arrAttrValue = [];
         let arrAttr = [];
-        setIsLoading(true);
 
         setIsSaveTemplate(event?.isSaveTemplate);
+        if (event?.isSaveTemplate) {
+            if (!event?.name_clone || event?.name_clone.trim() === '') {
+                return toastFail('Chưa nhập tên biểu mẫu');
+            }
+        }
+        setIsLoading(true);
+
         setLabel(event?.name_clone);
         const paramCreate = {
             ...dataItem,

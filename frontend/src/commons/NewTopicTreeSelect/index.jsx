@@ -14,7 +14,7 @@ const getTotalPage = (total, limit) => {
 
 const NewTopicTreeSelect = (props) => {
     const 
-      { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, typeProps = false, countByChildren, ...rest }
+      { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, require = true, typeProps = false, countByChildren, ...rest }
      = props;
     const [data, setData] = useState([]);
     const [isLoadMore, setLoadMore] = useState(false);
@@ -136,7 +136,7 @@ const NewTopicTreeSelect = (props) => {
             data={dataSearch ? dataSearch : data}
             name={name}
             error={get(errors, name, '')}
-            require
+            require={require}
             placeholder={t('chon_chu_de')}
             label={t('chu_de')}
             onChangeSearch={onChangeSearch}
