@@ -5,7 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import { commonApi } from '@services/apis/common';
 import * as _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import useStyles from './styles';
@@ -35,11 +35,37 @@ const FilterApproveSLA = props => {
 
     // state filter
     const [filters, setFilters] = useState(initialFilters);
-    const updateFilter = (key, value) => {
-        setFilters(prev => ({ ...prev, [key]: value }));
-    };
+    const filtersRef = useRef(filters);
+    useEffect(() => { filtersRef.current = filters; }, [filters]);
+
+    const performSearch = useCallback((f = filtersRef.current) => {
+        const payload = buildSearchPayload(f || {});
+        handSearch(payload);
+    }, [handSearch]);
+
+    const updateFilter = useCallback((key, value) => {
+        const next = { ...filtersRef.current, [key]: value };
+        setFilters(next);
+        filtersRef.current = next;
+
+        // keys that should trigger an immediate search when changed
+        const immediateKeys = new Set(['workType', 'suggest', 'state']);
+        if (immediateKeys.has(key)) {
+            performSearch(next);
+        }
+    }, [performSearch]);
+
     const resetFilters = () => {
         setFilters(initialFilters);
+    };
+
+    const buildSearchPayload = (f) => {
+        return {
+            type: f.workType ? f.workType.key : undefined,
+            keyword: f.contentSearch,
+            user_ids: f.suggest ? [f.suggest.id] : undefined,
+            state: f.state ? f.state?.key : 'all',
+        };
     };
 
     const [users, setUsers] = useState([]);
@@ -96,6 +122,19 @@ const FilterApproveSLA = props => {
             setUsers(lstUsers);
         });
     };
+
+    useEffect(() => {
+        const listener = (event) => {
+            if (event.code === 'Enter' || event.code === 'NumpadEnter') {
+                performSearch();
+                event.preventDefault();
+            }
+        };
+        document.addEventListener('keydown', listener);
+        return () => {
+            document.removeEventListener('keydown', listener);
+        };
+    }, [performSearch]);
 
     return (
         <Box className={classes.containerFilter}>
@@ -168,14 +207,7 @@ const FilterApproveSLA = props => {
                         width={130}
                         height={40}
                         backgroundColor={'#669FCF'}
-                        onClick={() => {
-                            handSearch({
-                                type: filters.workType ? filters.workType.key : undefined,
-                                keyword: filters.contentSearch,
-                                user_ids: filters.suggest ? [filters.suggest.id] : undefined,
-                                state: filters.state ? filters.state?.key : 'all',
-                            });
-                        }}
+                        onClick={() => performSearch()}
                     >
                         <p className={classes.textButton}>Tìm kiếm</p>
                     </Button>

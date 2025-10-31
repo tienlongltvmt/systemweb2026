@@ -347,6 +347,7 @@ class RequestSchedule(models.Model):
         active = json_value.get('active', None)
         request_type_id = json_value.get('request_type_id', False)
         category_id = json_value.get('category_id', False)
+        category_ids = json_value.get('category_ids', False)
         service_id = json_value.get('service_id', False)
         create_date = json_value.get('create_date', False)
         create_uid = json_value.get('create_uid', False)
@@ -387,6 +388,8 @@ class RequestSchedule(models.Model):
             domain.extend([('request_type_id.name', 'ilike', request_type_keyword)])
         if category_id:
             domain.extend([('category_id', '=', category_id)])
+        if category_ids:
+            domain.extend([('category_id', 'in', category_ids)])
         if category_keyword:
             domain.extend([('category_keyword.name', 'ilike', category_keyword)])
         if service_id:
