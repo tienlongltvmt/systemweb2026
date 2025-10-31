@@ -3,7 +3,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { convertDateStringToLocal } from '@constants/shared';
 import TableCellComponent from '@helpers/TableCellComponent';
 import TableCellIcon from '@helpers/TableCellIcon';
-import { Box, TableCell, Typography } from '@material-ui/core';
+import { Box, TableCell, Typography, Tooltip } from '@material-ui/core';
 import { cloneWork } from '@services/actions/work';
 import React from 'react';
 import { useDispatch } from 'react-redux';
@@ -13,6 +13,7 @@ import ButtonIcon from '@commons/Button/ButtonIcon';
 import { cloneSchedule } from '@services/actions/scheduleRequest';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
 import ImpactComponent from '@newCommon/ImpactComponent';
+import TruncatedTooltipText from './TruncatedTooltipText';
 
 export const columns = [
     {
@@ -83,11 +84,14 @@ export const columns = [
         key: 'request_name',
         minWidth: 280,
         isSortable: false,
-         render: (row) => {
+        render: (row) => {
+            const fullText = row?.request_name || '';
             return (
-                <Typography style={{ wordBreak: 'break-word' }}>
-                    {row?.request_name ? row.request_name : ''}
-                </Typography>
+                <TruncatedTooltipText fullText={fullText} maxLine={3}>
+                    <Typography component="span" style={{ wordBreak: 'break-word' }}>
+                        {fullText}
+                    </Typography>
+                </TruncatedTooltipText>
             );
         },
     },
@@ -182,6 +186,16 @@ export const columns = [
         key: 'department',
         minWidth: 205,
         type: 'object',
+        render: (row) => {
+            const fullText = row?.department?.name || '';
+            return (
+                <TruncatedTooltipText fullText={fullText} maxLine={3}>
+                    <Typography component="span" style={{ wordBreak: 'break-word' }}>
+                        {fullText}
+                    </Typography>
+                </TruncatedTooltipText>
+            );
+        },
     },
 
     {
@@ -192,16 +206,41 @@ export const columns = [
         type: 'object',
         isSortable: false,
         render: (row) => {
+            const userName = row?.user?.name || '';
+            const userAvatar = row?.user?.avatar;
             return (
                 <>
-                    <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
-                        <img
-                            src={row?.user?.avatar}
-                            width={30}
-                            height={30}
-                            style={{ borderRadius: '50%' }}
-                        />
-                        <span>{row?.user?.name}</span>
+                    <Box display={'flex'} alignItems={'center'} style={{ gap: '12px' }}>
+                        {userAvatar ? (
+                            <img
+                                src={userAvatar}
+                                width={30}
+                                height={30}
+                                style={{ borderRadius: '50%', objectFit: 'cover' }}
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.style.display = 'none';
+                                }}
+                            />
+                        ) : (
+                            <Box
+                                style={{
+                                    width: 30,
+                                    height: 30,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#005FAF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#FFFFFF',
+                                    fontSize: 14,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {userName?.charAt(0)?.toUpperCase() || '?'}
+                            </Box>
+                        )}
+                        <span>{userName}</span>
                     </Box>
                 </>
             );
@@ -237,16 +276,41 @@ export const columns = [
         minWidth: 205,
         type: 'object',
         render: (row) => {
+            const userName = row?.create_user?.name || '';
+            const userAvatar = row?.create_user?.avatar;
             return (
                 <>
-                    <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
-                        <img
-                            src={row?.create_user?.avatar}
-                            width={30}
-                            height={30}
-                            style={{ borderRadius: '50%' }}
-                        />
-                        <span>{row?.create_user?.name}</span>
+                    <Box display={'flex'} alignItems={'center'} style={{ gap: '12px' }}>
+                        {userAvatar ? (
+                            <img
+                                src={userAvatar}
+                                width={30}
+                                height={30}
+                                style={{ borderRadius: '50%', objectFit: 'cover' }}
+                                onError={(e) => {
+                                    e.target.onerror = null;
+                                    e.target.style.display = 'none';
+                                }}
+                            />
+                        ) : (
+                            <Box
+                                style={{
+                                    width: 30,
+                                    height: 30,
+                                    borderRadius: '50%',
+                                    backgroundColor: '#005FAF',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    color: '#FFFFFF',
+                                    fontSize: 14,
+                                    fontWeight: 600,
+                                }}
+                            >
+                                {userName?.charAt(0)?.toUpperCase() || '?'}
+                            </Box>
+                        )}
+                        <span>{userName}</span>
                     </Box>
                 </>
             );
