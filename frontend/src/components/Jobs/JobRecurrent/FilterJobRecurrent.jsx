@@ -71,6 +71,9 @@ const { t } = useTranslation();
   const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
   const open = Boolean(anchorEl);
   const id = open ? "filter-job-recurrent" : undefined;
+
+    const initialUsersDataRef = useRef([]);
+    const initialCreateUsersDataRef = useRef([]);
   
   // Callback để nhận groupWidth từ CustomPopover
   const handleGroupWidthChange = (width) => {
@@ -98,7 +101,7 @@ const { t } = useTranslation();
     const payloadUsers = {
       data: {
         login: userInfo.login,
-        params: { limit: 100, page: 1 },
+        params: { limit: 20, page: 1 },
       },
       key: "res.users",
       method: "get_users",
@@ -113,6 +116,9 @@ const { t } = useTranslation();
       }));
       setUsersData(lst);
       setCreateUsersData(lst);
+        // store initial copies
+        initialUsersDataRef.current = lst;
+        initialCreateUsersDataRef.current = lst;
       setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
       setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
       setUsersPage(1);
@@ -131,10 +137,14 @@ const { t } = useTranslation();
         setImplementQuery("");
         setUsersPage(1);
         setUsersHasMore(true);
+          // reset to initial data
+          setUsersData(initialUsersDataRef.current || []);
       } else if (fieldName === "createUser") {
         setCreateUserQuery("");
         setCreateUsersPage(1);
         setCreateUsersHasMore(true);
+          // reset to initial data
+          setCreateUsersData(initialCreateUsersDataRef.current || []);
       }
       return;
     }
@@ -145,7 +155,7 @@ const { t } = useTranslation();
           login: userInfo.login,
           params: {
             name: inputValue,
-            limit: 50,
+            limit: 20,
             page: 1,
           },
         },
@@ -552,8 +562,8 @@ const handleSearchWorkType = async ({inputValue}) => {
                     dataOption={usersData}
                     onChangeSearch={debouncedOnChangeSearch}
                     isSearching={isSearching}
-                    onScroll={onScrollLoadMore}
-                    isLoadMore={usersLoadingMore}
+                    // onScroll={onScrollLoadMore}
+                    // isLoadMore={usersLoadingMore}
                     labelMarginBottom={12}
                     totalRecord={totalRecordPerformer}
                   />
@@ -575,8 +585,8 @@ const handleSearchWorkType = async ({inputValue}) => {
                     dataOption={createUsersData}
                     onChangeSearch={debouncedOnChangeSearch}
                     isSearching={isSearching}
-                    onScroll={onScrollLoadMore}
-                    isLoadMore={createUsersLoadingMore}
+                    // onScroll={onScrollLoadMore}
+                    // isLoadMore={createUsersLoadingMore}
                     labelMarginBottom={12}
                     totalRecord={totalRecordCreateUser}
                   />
