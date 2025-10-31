@@ -38,7 +38,7 @@ import { getTemplate } from '@commons/storage';
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import Fields from './fieldArrays';
 import moment from 'moment';
-import { convertProperty } from '@commons/utils';
+import { convertProperty, toastFail } from '@commons/utils';
 import {
     convertDataList,
     convertDataListDescription,
@@ -958,6 +958,12 @@ const NewWorkComponent = (props) => {
     );
 
     const handleClickSave = (params) => {
+        if (params.isSaveTemplate) {
+            if (!params.name_clone || params.name_clone.trim() === '') {
+                return toastFail('Chưa nhập tên biểu mẫu');
+            }
+        }
+        
         if (params?.errorsFile?.length > 0) {
             setError('filesError', {
                 type: 'manual',
