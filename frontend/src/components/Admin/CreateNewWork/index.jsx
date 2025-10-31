@@ -73,6 +73,7 @@ import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 import Divider from '@newCommon/Divider';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import { getListDepartment } from '@services/actions/department';
 
 const listDefaultImpact = [
   {
@@ -594,6 +595,29 @@ const NewWorkComponent = (props) => {
     };
 
     const onChangeSearch = (params) => {
+        if (params.fieldName === 'partner_department_id'){
+            const newPayload = {
+                keyword: _.trim(params?.inputValue),
+                filter_domain_service: [],
+                limit: 20,
+                page : 1,
+                login: userInfoAruze.login,
+            };
+            dispatch(getListDepartment({ ...newPayload }));
+            return;
+        }
+
+        if (params.fieldName === 's_user_id'){
+            setParamsFilter({
+                ...paramsFilter,
+                params: {
+                    ...paramsFilter.params,
+                    keyword: _.trim(String(params.inputValue)),
+                },
+            });
+            return;
+        }
+
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -633,12 +657,13 @@ const NewWorkComponent = (props) => {
                     filter_domain_ad: Number(getValues('assign_department_id').value),
                 });
             }
-            if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
-                setParamsSearch({
-                    ...filterSearch,
-                    filter_domain_pbct: Number(getValues('partner_department_id').value),
-                });
-            }
+            // if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
+            //     setParamsSearch({
+            //         ...filterSearch,
+            //         filter_domain_pbct: Number(getValues('partner_department_id').value),
+            //         keyword: _.trim(String(params.inputValue)),
+            //     });
+            // }
 
             setSearchKey(_.trim(String(params.inputValue)));
         }
@@ -1489,6 +1514,9 @@ const NewWorkComponent = (props) => {
                                                     placeholder={t('chon_phong_ban_chu_tri')}
                                                     control={control}
                                                     handleChange={handleClickPartnerDepartment}
+                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                                    disableLocalFilter
+                                                    triggerSearchOnBlur={true}
                                                     name='partner_department_id'
                                                     error={_.get(
                                                         errors,
@@ -1522,6 +1550,9 @@ const NewWorkComponent = (props) => {
                                                     control={control}
                                                     handleChange={handleClickSUserId}
                                                     name='s_user_id'
+                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                                    disableLocalFilter
+                                                    triggerSearchOnBlur={true}
                                                     error={_.get(errors, 's_user_id', '')}
                                                     dataOption={dataOptionUsers}
                                                     styles={{
