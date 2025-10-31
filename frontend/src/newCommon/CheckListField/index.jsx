@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FixedSizeList as VirtualList } from 'react-window';
 import {
     Box,
     Checkbox,
@@ -43,12 +44,14 @@ const CheckListField = ({
     error,
     required,
 }) => {
-    console.log('options', options)
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const [search, setSearch] = useState('');
     const [tempValue, setTempValue] = useState(value);
     const rootRef = useRef(null);
+    const listContainerRef = useRef(null);
+    const [visibleCount, setVisibleCount] = useState(20);
+    const loadingMoreRef = useRef(false);
 
     const normalizedOptions = useMemo(() => {
         const base = options || [];
@@ -58,12 +61,13 @@ const CheckListField = ({
         return hasAll ? base : [{ id: 0, value: 'all', label: 'Tất cả' }, ...base];
     }, [options, hasSelectAll]);
 
+    const selectedIdSet = useMemo(() => new Set(tempValue.map((i) => i.id)), [tempValue]);
+
     const isAllChecked = useMemo(() => {
         const realOptions = normalizedOptions.filter((o) => o.value !== 'all' && o.id !== 'all');
         if (realOptions.length === 0) return false;
-        const tempIds = new Set(tempValue.map((i) => i.id));
-        return realOptions.every((o) => tempIds.has(o.id));
-    }, [normalizedOptions, tempValue]);
+        return realOptions.every((o) => selectedIdSet.has(o.id));
+    }, [normalizedOptions, selectedIdSet]);
 
     const handleOpen = useCallback(() => {
         if (disabled) return;
@@ -147,9 +151,21 @@ const CheckListField = ({
         });
     }, [normalizedOptions, search, t]);
 
+    // Slice the options shown to reduce initial render cost
+    const visibleOptions = useMemo(() => {
+        return filteredOptions.slice(0, Math.min(visibleCount, filteredOptions.length));
+    }, [filteredOptions, visibleCount]);
+
+    // Reset pagination on options/search reopen changes
+    useEffect(() => {
+        setVisibleCount(20);
+    }, [options, search, open]);
+
     const effectivePlaceholder = useMemo(() => {
         return hasSelectAll ? t('tat_ca') : (placeholder || '');
     }, [hasSelectAll, placeholder, t]);
+
+    const canVirtualize = Boolean(VirtualList);
 
     return (
         <Box
@@ -233,52 +249,125 @@ const CheckListField = ({
                             <CircularProgress size={24} />
                         </Box>
                     ) : null}
-                    <Box maxHeight={280} overflow='auto' px={1}>
-                        {filteredOptions.map((option) => {
-                            const checked =
-                                option.id === 'all' || option.value === 'all'
-                                    ? isAllChecked
-                                    : !!tempValue.find((i) => i.id === option.id);
-                            const isAll = option.id === 'all' || option.value === 'all';
-                            return (
-                                <Box
-                                    key={option.id}
-                                    display='flex'
-                                    alignItems='center'
-                                    py={0.75}
-                                    onClick={() => handleToggleItem(option)}
-                                    className='checklist-option'
-                                >
-                                    <Checkbox
-                                        color='primary'
-                                        checked={checked}
-                                        style={{ marginRight: 8 }}
-                                        icon={<span className='checklist-checkbox' />}
-                                        checkedIcon={
-                                            <span className='checklist-checkbox checklist-checkbox--checked'>
-                                                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
-                                                    <path d='M20 6L9 17L4 12' stroke='white' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round'/>
-                                                </svg>
-                                            </span>
-                                        }
-                                        disabled={disabled}
-                                    />
-                                    <Box display='flex' flexDirection='column'>
-                                        <Typography>
-                                            {t(option?.label)}
-                                        </Typography>
-                                        {!isAll && option.description ? (
-                                            <Typography
-                                                variant='caption'
-                                                style={{ color: '#9aa0a6' }}
+                    <Box px={1}>
+                        {canVirtualize ? (
+                            <VirtualList
+                                height={280}
+                                itemCount={visibleOptions.length}
+                                itemSize={44}
+                                width={'100%'}
+                                overscanCount={8}
+                                onItemsRendered={({ visibleStopIndex }) => {
+                                    if (
+                                        visibleStopIndex >= visibleOptions.length - 4 &&
+                                        visibleOptions.length < filteredOptions.length &&
+                                        !loadingMoreRef.current
+                                    ) {
+                                        loadingMoreRef.current = true;
+                                        setVisibleCount((c) => Math.min(c + 20, filteredOptions.length));
+                                        setTimeout(() => (loadingMoreRef.current = false), 0);
+                                    }
+                                }}
+                            >
+                                {({ index, style }) => {
+                                    const option = visibleOptions[index];
+                                    if (!option) return null;
+                                    const isAll = option.id === 'all' || option.value === 'all';
+                                    const checked = isAll ? isAllChecked : selectedIdSet.has(option.id);
+                                    return (
+                                        <Box style={style} key={option.id}>
+                                            <Box
+                                                display='flex'
+                                                alignItems='center'
+                                                py={0.75}
+                                                onClick={() => handleToggleItem(option)}
+                                                className='checklist-option'
                                             >
-                                                {t(option?.description)}
+                                                <Checkbox
+                                                    color='primary'
+                                                    checked={checked}
+                                                    style={{ marginRight: 8 }}
+                                                    icon={<span className='checklist-checkbox' />}
+                                                    checkedIcon={
+                                                        <span className='checklist-checkbox checklist-checkbox--checked'>
+                                                            <svg width='14' height='14' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                                <path d='M20 6L9 17L4 12' stroke='white' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round'/>
+                                                            </svg>
+                                                        </span>
+                                                    }
+                                                    disabled={disabled}
+                                                />
+                                                <Box display='flex' flexDirection='column'>
+                                                    <Typography>
+                                                        {t(option?.label)}
+                                                    </Typography>
+                                                    {!isAll && option.description ? (
+                                                        <Typography variant='caption' style={{ color: '#9aa0a6' }}>
+                                                            {t(option?.description)}
+                                                        </Typography>
+                                                    ) : null}
+                                                </Box>
+                                            </Box>
+                                        </Box>
+                                    );
+                                }}
+                            </VirtualList>
+                        ) : (
+                            <Box maxHeight={280} overflow='auto' ref={listContainerRef}
+                                onScroll={(e) => {
+                                    const el = e.currentTarget;
+                                    if (
+                                        el.scrollTop + el.clientHeight >= el.scrollHeight - 20 &&
+                                        visibleOptions.length < filteredOptions.length &&
+                                        !loadingMoreRef.current
+                                    ) {
+                                        loadingMoreRef.current = true;
+                                        setVisibleCount((c) => Math.min(c + 20, filteredOptions.length));
+                                        setTimeout(() => (loadingMoreRef.current = false), 0);
+                                    }
+                                }}
+                            >
+                            {visibleOptions.map((option) => {
+                                const isAll = option.id === 'all' || option.value === 'all';
+                                const checked = isAll ? isAllChecked : selectedIdSet.has(option.id);
+                                return (
+                                    <Box
+                                        key={option.id}
+                                        display='flex'
+                                        alignItems='center'
+                                        py={0.75}
+                                        onClick={() => handleToggleItem(option)}
+                                        className='checklist-option'
+                                    >
+                                        <Checkbox
+                                            color='primary'
+                                            checked={checked}
+                                            style={{ marginRight: 8 }}
+                                            icon={<span className='checklist-checkbox' />}
+                                            checkedIcon={
+                                                <span className='checklist-checkbox checklist-checkbox--checked'>
+                                                    <svg width='14' height='14' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'>
+                                                        <path d='M20 6L9 17L4 12' stroke='white' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round'/>
+                                                    </svg>
+                                                </span>
+                                            }
+                                            disabled={disabled}
+                                        />
+                                        <Box display='flex' flexDirection='column'>
+                                            <Typography>
+                                                {t(option?.label)}
                                             </Typography>
-                                        ) : null}
+                                            {!isAll && option.description ? (
+                                                <Typography variant='caption' style={{ color: '#9aa0a6' }}>
+                                                    {t(option?.description)}
+                                                </Typography>
+                                            ) : null}
+                                        </Box>
                                     </Box>
-                                </Box>
-                            );
-                        })}
+                                );
+                            })}
+                            </Box>
+                        )}
                     </Box>
                     <Box
                         display='flex'

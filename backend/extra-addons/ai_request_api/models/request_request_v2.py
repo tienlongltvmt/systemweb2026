@@ -345,6 +345,16 @@ class RequestRequestV2(models.Model):
                 "name": rec.assign_department.name or '',
                 "code": rec.assign_department.code or '',
             },
+            "partner_department_id": {
+                "id": rec.partner_department_id.id or 0,
+                "name": rec.partner_department_id.name or '',
+                "code": rec.partner_department_id.code or '',
+            },
+            "s_user_id": {
+                "id": rec.s_user_id.id or 0,
+                "name": rec.s_user_id.name or '',
+                'avatar': rec.s_user_id.get_avatar_url(),
+            },
             "user_id": {
                 "id": rec.user_id.id or 0,
                 "name": rec.user_id.name or '',
