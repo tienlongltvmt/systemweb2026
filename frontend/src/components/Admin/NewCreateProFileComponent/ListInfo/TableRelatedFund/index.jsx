@@ -256,7 +256,7 @@ const TableRelatedFund = (props) => {
                 render: (row) => {
                     const isHidden = isDisabled && row?.is_add ? true : false;
                     return (
-                        <div className={classes.clone} style={{ visibility: isHidden && 'hidden' }}>
+                        <div className={classes.clone} style={{ visibility: isHidden && 'hidden' }} title={row?.name_request}>
                             <TextFieldDefault
                                 key={`name_request-${row.index}-${row?.name_request || 'empty'}`}
                                 isNoLabel={true}

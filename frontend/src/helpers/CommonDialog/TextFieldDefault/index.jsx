@@ -201,6 +201,21 @@ const TextFieldCustom = (props) => {
           maxLength: maxLength ? maxLength : false,
           readOnly: readOnly,
           ...InputProps,
+          inputProps: {
+            ...(InputProps && InputProps.inputProps),
+            // chỉ áp dụng khi không multiline
+            ...(multiline
+              ? {}
+              : {
+                  style: {
+                    ...((InputProps && InputProps.inputProps && InputProps.inputProps.style) || {}),
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                  },
+                  title: text || '',
+                }),
+          },
         }}
         {...inputProps}
         style={{ resize: 'both', ...textFieldStyle }}
