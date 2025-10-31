@@ -466,6 +466,7 @@ const ReassignDialogComponent = (props) => {
                 checkBoxDepartment={checkBoxDepartment}
                 isTextArea
                 placeholder='Nhập lý do'
+                isUserCleared={isUserCleared}
             />
             <div
                 className={classes.divCheckbox}
