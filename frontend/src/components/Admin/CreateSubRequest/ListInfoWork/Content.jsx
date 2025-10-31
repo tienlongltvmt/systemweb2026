@@ -50,8 +50,9 @@ const Content = (props) => {
                                 control={control}
                                 multiline
                                 rows={3}
-                                name="request_text_validate"
-                                error={_.get(errors, 'request_text_validate', '')}
+                                defaultValue={getValues('request_text')}
+                                name="request_text"
+                                error={_.get(errors, 'request_text', '')}
                                 disabled={!isDisabled && id}
                                 maxLength={35000}
                                 minHeight={300}

@@ -21,11 +21,16 @@ export const convertData = (data) => {
             value: _.get(data, 'type_id', false),
             label:  _.get(data, 'type_name', ''),
         }) : false, // chu de
-        // category_id:  _.get(data, 'category_id', false) ? ({
-        //     id: _.get(data, 'category_id', false),
-        //     value: _.get(data, 'category_id', false),
-        //     label:  _.get(data, 'category_name', ''),
-        // }) : false, // loai cong viec
+        category_id:  _.get(data, 'category_id', false) ? ({
+            id: _.get(data, 'category_id', false),
+            value: _.get(data, 'category_id', false),
+            label:  _.get(data, 'category_name', ''),
+            data: {
+                code: '',
+                id: _.get(data, 'category_id', false),
+                name:  _.get(data, 'category_name', ''),
+            },
+        }) : false, // loai cong viec
         // user_id: _.get(data, 'user_id', false) ? ({
         //     id: _.get(data, 'user_id', false),
         //     value: _.get(data, 'user_id', false),
@@ -33,7 +38,7 @@ export const convertData = (data) => {
         // }) : false, // nguoi thuc hien 
         name_request:  `${_.get(data, 'name_request', '')} [sub-task]` , // tieu de
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
-        request_text: _.get(data, 'request_text_html', ''), //mo ta cong viec,
+        request_text: _.get(data, 'request_text', ''), //mo ta cong viec,
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),

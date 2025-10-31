@@ -27,6 +27,7 @@ import { actionSaveTemplate } from '@constants/shared';
 import { formatDateTimeToUTC } from '../../../constants/shared';
 import * as commonActions from '@actions/common';
 import { getAllListAttributes } from '@services/actions/configurationTopic';
+import * as _ from 'lodash';
 
 function CreateSubRequest(props) {
     const {getConfigInfoActionCreators, themeActionCreators,categoryActionCreators,departmentActionCreators,
@@ -70,7 +71,7 @@ function CreateSubRequest(props) {
         type_id: false, // chu de
         user_id: false,
         name_request: '',
-        request_text_validate: '',
+        request_text: '',
         s_user_id: false,
         date_assigned: '',
         allow_level_pass: false,
@@ -88,7 +89,6 @@ function CreateSubRequest(props) {
         personal_responsible_id: false,
         project_id: false,
         reason_id: false,
-        request_text: '',
         short_name: false,
         valid_date: false,
         default_impact: {
@@ -125,7 +125,7 @@ function CreateSubRequest(props) {
             type_id: Number(params.type_id?.value), // chu de
             user_id: Number(params?.user_id?.value), // nguoi thuc hien 
             name_request: params.name_request, // tieu de
-            request_text_validate: params.request_text_validate, // mo ta cong viec
+            request_text_validate: params.request_text, // mo ta cong viec
             s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false,  // nguoi chu tri 
             date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
             deadline_date: formatDateTimeToUTC(params.date_assigned), // deadline 'YYYY-MM-DD HH:mm:ss'
@@ -133,8 +133,8 @@ function CreateSubRequest(props) {
             project_id: checkedAssignWork ? Number(params.project_id?.value) : false, // du an
             date_created: params.date_created && params.date_created !== '' ? formatDateTimeToUTC(params.date_created) :moment().utc().format('YYYY-MM-DD HH:mm:ss'), // date line 'YYYY-MM-DD HH:mm:ss' 
             created_by_id: userInfoAruze.uid,
-            list_attribute_id: [],
-            list_attribute_value_id: [],
+            // list_attribute_id: [],
+            // list_attribute_value_id: [],
             parent_id: parentId, // id cha
             type: "task",
             author_department_id: userInfoAruze?.department_id,
