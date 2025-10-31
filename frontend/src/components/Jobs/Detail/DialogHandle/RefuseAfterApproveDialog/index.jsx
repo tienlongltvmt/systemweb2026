@@ -102,7 +102,7 @@ const RefuseAfterApproveDialog = (props) => {
     return (
         <CustomizedDialogs
             open={openDialog}
-            closeDialog={closeDialog}
+            closeDialog={() => closeDialog(false)}
             title={t('huy_ho_so_sau_duyet')}
             content={
                 <form
@@ -172,7 +172,7 @@ const RefuseAfterApproveDialog = (props) => {
             action={
                 <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'}>
                     <ButtonContainer
-                        onClick={closeDialog}
+                        onClick={() => closeDialog(false)}
                         style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px', height: 36 }}
                         title={t('huy')}
                     ></ButtonContainer>
