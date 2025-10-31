@@ -335,7 +335,7 @@ const { t } = useTranslation();
       category_id: data.workType?.id,
     };
     handSearch(params);
-    handleClose();
+    // handleClose();
   }, [handSearch, implement, createUser, handleClose]);
 
   useEffect(() => {
