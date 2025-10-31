@@ -20,7 +20,7 @@ const validate = Yup.object().shape({
         .typeError('nhap_tieu_de')
         .required('nhap_tieu_de')
         .max(150, 'nhap_tieu_de (150 ký tự)'),
-    request_text_validate: Yup.string()
+    request_text: Yup.string()
         .required('Nhập mô tả công việc')
         .max(35000, 'Nhập mô tả công việc nhỏ hơn 35000 kí tự'),
     isProject: Yup.boolean(),

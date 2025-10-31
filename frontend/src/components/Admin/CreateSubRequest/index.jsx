@@ -407,6 +407,30 @@ const CreateSubRequestComponent = (props) => {
         }
     }, [statusCommon]);
     const onChangeSearch = (params) => {
+
+         if (params.fieldName === 'partner_department_id'){
+            const newPayload = {
+                keyword: _.trim(params?.inputValue),
+                filter_domain_service: [],
+                limit: 20,
+                page : 1,
+                login: userInfoAruze.login,
+            };
+            dispatch(departmentAction.getListDepartment({ ...newPayload }));
+            return;
+        }
+
+        if (params.fieldName === 's_user_id'){
+            setParamsFilter({
+                ...paramsFilter,
+                params: {
+                    ...paramsFilter.params,
+                    keyword: _.trim(String(params.inputValue)),
+                },
+            });
+            return;
+        }
+
         if (
             !_.isEmpty(String(params.inputValue)) &&
             !_.isEqual(_.trim(String(params.inputValue)), String(searchKey))
@@ -527,7 +551,6 @@ const CreateSubRequestComponent = (props) => {
 
     const handleOnChangeText = (fielName, content, contentLengt, editor) => {
         setValue('request_text', editor.getContent());
-        setValue('request_text_validate', editor.getContent({ format: 'text' }));
     };
 
     const handleCheckUnitCode = (unitCode) => {
@@ -1343,6 +1366,9 @@ const CreateSubRequestComponent = (props) => {
                                                     placeholder={t('chon_phong_ban_chu_tri')}
                                                     control={control}
                                                     handleChange={handleClickPartnerDepartment}
+                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                                    disableLocalFilter
+                                                    triggerSearchOnBlur={true}
                                                     name='partner_department_id'
                                                     error={_.get(
                                                         errors,
@@ -1374,6 +1400,9 @@ const CreateSubRequestComponent = (props) => {
                                                     placeholder={t('chon_nguoi_chu_tri')}
                                                     control={control}
                                                     handleChange={handleClickSUserId}
+                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
+                                                    disableLocalFilter
+                                                    triggerSearchOnBlur={true}
                                                     name='s_user_id'
                                                     error={_.get(errors, 's_user_id', '')}
                                                     dataOption={dataOptionUsers}
@@ -1474,6 +1503,7 @@ const CreateSubRequestComponent = (props) => {
                                 handleChangeFile={handleChangeFile}
                                 createSuccess={createSuccess}
                                 handleOnChangeText={handleOnChangeText}
+                                dataClone={dataClone}
                             />
                             {/* </CollapseTaskComponent> */}
                         </div>
