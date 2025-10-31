@@ -51,7 +51,7 @@ const Content = (props) => {
                 rows={3}
                 name="request_text_validate"
                 error={_.get(errors, 'request_text_validate', '')}
-                defaultValue={dataContentProfile || ''}
+                defaultValue={dataContentProfile || getValues('request_text')}
                 disabled={!isDisabled && id}
                 maxLength={35000}
                 minHeight={300}
