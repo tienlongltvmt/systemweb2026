@@ -156,7 +156,7 @@ const ApproveProfileDialog = (props) => {
     return (
         <CustomizedDialogs
             open={openDialog}
-            closeDialog={closeDialog}
+            closeDialog={() => closeDialog(false)}
             title={t('phe_duyet_ho_so')}
             content={
                 <form
@@ -236,7 +236,7 @@ const ApproveProfileDialog = (props) => {
             action={
                 <Box display='flex' justifyContent='flex-end' padding={' 0 12px 12px 12px'}>
                     <ButtonContainer
-                        onClick={closeDialog}
+                        onClick={() => closeDialog(false)}
                         style={{
                             backgroundColor: '#D6D6D6',
                             width: 80,
