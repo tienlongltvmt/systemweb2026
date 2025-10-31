@@ -252,7 +252,13 @@ const CheckListField = ({
                         </Box>
                     ) : null}
                     <Box px={1}>
-                        {canVirtualize ? (
+                        {!isLoading && filteredOptions.length === 0 ? (
+                            <Box display='flex' alignItems='center' justifyContent='center' py={3}>
+                                <Typography variant='body2' style={{ color: '#9aa0a6' }}>
+                                    {t('khong_tim_thay_ket_qua') || 'Không tìm thấy kết quả'}
+                                </Typography>
+                            </Box>
+                        ) : canVirtualize ? (
                             <VirtualList
                                 height={280}
                                 itemCount={visibleOptions.length}
