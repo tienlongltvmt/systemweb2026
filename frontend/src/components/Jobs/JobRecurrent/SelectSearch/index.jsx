@@ -37,6 +37,7 @@ function SelectSearch(props) {
         totalRecord,
         titleClassName,
         labelMarginBottom = 0,
+        inputMaxLength = 255,
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -52,6 +53,10 @@ function SelectSearch(props) {
     const { t } = useTranslation();
     const isError = Boolean(error);
     const classes = useStyles();
+
+    // controlled input value for react-select to enforce external max length
+    const [searchInput, setSearchInput] = React.useState('');
+
     const SelectMenuButton = (props) => {
         const menuListRef = React.useRef(null);
         React.useEffect(() => {
@@ -231,13 +236,16 @@ function SelectSearch(props) {
                         handleChange && handleChange(val, name);
                     }}
                     options={isSearching ? [] : Array.isArray(dataOption) ? dataOption : []}
+                    inputValue={searchInput}
                     onInputChange={(inputValue, { action }) => {
                         if (typeof inputValue !== 'string') return;
                         if (onChangeSearch) {
-                        onChangeSearch({
-                            fieldName: name,
-                            inputValue: inputValue.trim(),
-                        });
+                            const limited = inputValue.slice(0, Number(inputMaxLength) || 0);
+                            setSearchInput(limited.trim());
+                            onChangeSearch({
+                                fieldName: name,
+                                inputValue: inputValue.trim(),
+                            });
                         }
                     }}
                     //comment because add react-draggable->wrong position menu option

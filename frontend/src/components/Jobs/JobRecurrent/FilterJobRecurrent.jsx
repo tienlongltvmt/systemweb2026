@@ -1,27 +1,27 @@
-import React, { useEffect, useState, useRef, useCallback } from "react";
-import { useForm, Controller } from "react-hook-form";
-import icons from "@assets/icon";
-import ButtonContainer from "@commons/Button/ButtonContainer";
-import ButtonIcon from "@commons/Button/ButtonIcon";
-import InputSearchComponent from "@commons/InputSearchComponent";
-import { RangeDatePicker } from "@commons/ReangeDatePicker";
-import SelectFieldSearch from "@commons/SelectFieldSearch";
-import CustomPopover from "@newCommon/CustomPopover";
-import { getListDepartmentApi } from "@services/apis/department";
-import { getListCategoryV2 } from "@services/apis/workflow";
-import { commonApi } from "@services/apis/common";
-import { convertDataListDescription } from "@constants/shared";
-import _ from "lodash";
-import { Box, Grid, Typography } from "@material-ui/core";
-import { getUserInfoAruze } from "@commons/storage";
-import useStyles from "./styles";
-import { useTranslation } from "react-i18next";
+import React, { useEffect, useState, useRef, useCallback } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import icons from '@assets/icon';
+import ButtonContainer from '@commons/Button/ButtonContainer';
+import ButtonIcon from '@commons/Button/ButtonIcon';
+import InputSearchComponent from '@commons/InputSearchComponent';
+import { RangeDatePicker } from '@commons/ReangeDatePicker';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+import CustomPopover from '@newCommon/CustomPopover';
+import { getListDepartmentApi } from '@services/apis/department';
+import { getListCategoryV2 } from '@services/apis/workflow';
+import { commonApi } from '@services/apis/common';
+import { convertDataListDescription } from '@constants/shared';
+import _ from 'lodash';
+import { Box, Grid, Typography } from '@material-ui/core';
+import { getUserInfoAruze } from '@commons/storage';
+import useStyles from './styles';
+import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
 import {
     importantOptions
 } from '@constants/options';
-import { useMemo } from "react";
-import SelectSearch from "./SelectSearch";
+import { useMemo } from 'react';
+import SelectSearch from './SelectSearch';
 
 const FilterJobRecurrent = (props) => {
   const { setCheckedOptionFilter, checkedOptionFilter, handSearch } = props;
@@ -38,7 +38,7 @@ const FilterJobRecurrent = (props) => {
     formState: { errors },
   } = useForm({
     defaultValues: {
-      contentSearch: "",
+      contentSearch: '',
       workType: null,
       criticalLevel: null,
       createDate: [],         // dùng array để giữ range
@@ -61,8 +61,8 @@ const { t } = useTranslation();
   const [createUsersHasMore, setCreateUsersHasMore] = useState(true);
   const [usersLoadingMore, setUsersLoadingMore] = useState(false);
   const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
-  const [implementQuery, setImplementQuery] = useState("");
-  const [createUserQuery, setCreateUserQuery] = useState("");
+  const [implementQuery, setImplementQuery] = useState('');
+  const [createUserQuery, setCreateUserQuery] = useState('');
 
   const filterButtonRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
@@ -70,7 +70,7 @@ const { t } = useTranslation();
   const [totalRecordPerformer, setTotalRecordPerformer] = useState(0);
   const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
   const open = Boolean(anchorEl);
-  const id = open ? "filter-job-recurrent" : undefined;
+  const id = open ? 'filter-job-recurrent' : undefined;
 
     const initialUsersDataRef = useRef([]);
     const initialCreateUsersDataRef = useRef([]);
@@ -103,8 +103,8 @@ const { t } = useTranslation();
         login: userInfo.login,
         params: { limit: 20, page: 1 },
       },
-      key: "res.users",
-      method: "get_users",
+      key: 'res.users',
+      method: 'get_users',
     };
     commonApi(payloadUsers).then((res) => {
       const records = res?.data?.result?.DATA?.records || [];
@@ -130,17 +130,17 @@ const { t } = useTranslation();
 
   // Handler để gọi API khi search “implement” hoặc “createUser”
   const onChangeSearchHandler = async ({ fieldName, inputValue }) => {
-    if (!inputValue || inputValue.trim() === "") {
+    if (!inputValue || inputValue.trim() === '') {
       // nếu input rỗng => bạn có thể reset options hoặc giữ nguyên
       // Ví dụ: giữ nguyên usersData, không reset thành []
-      if (fieldName === "implement") {
-        setImplementQuery("");
+      if (fieldName === 'implement') {
+        setImplementQuery('');
         setUsersPage(1);
         setUsersHasMore(true);
           // reset to initial data
           setUsersData(initialUsersDataRef.current || []);
-      } else if (fieldName === "createUser") {
-        setCreateUserQuery("");
+      } else if (fieldName === 'createUser') {
+        setCreateUserQuery('');
         setCreateUsersPage(1);
         setCreateUsersHasMore(true);
           // reset to initial data
@@ -159,8 +159,8 @@ const { t } = useTranslation();
             page: 1,
           },
         },
-        key: "res.users",
-        method: "get_users",
+        key: 'res.users',
+        method: 'get_users',
       };
       const res = await commonApi(payload);
       const records = res?.data?.result?.DATA?.records || [];
@@ -173,13 +173,13 @@ const { t } = useTranslation();
             : val.name,
       }));
       // nếu đang search implement → cập nhật usersData
-      if (fieldName === "implement") {
+      if (fieldName === 'implement') {
         setUsersData(lst);
         setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
         setImplementQuery(inputValue.trim());
         setUsersPage(1);
         setUsersHasMore(records.length >= 50);
-      } else if (fieldName === "createUser") {
+      } else if (fieldName === 'createUser') {
         setCreateUsersData(lst);
         setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
         setCreateUserQuery(inputValue.trim());
@@ -187,19 +187,19 @@ const { t } = useTranslation();
         setCreateUsersHasMore(records.length >= 50);
       }
     } catch (err) {
-      console.error("Search user error:", err);
+      console.error('Search user error:', err);
     }
     setIsSearching(false);
   };
 
   // load more khi cuộn tới đáy dropdown
   const handleLoadMoreUsers = async (fieldName) => {
-    if (fieldName === "implement") {
+    if (fieldName === 'implement') {
       if (usersLoadingMore || !usersHasMore) return;
       setUsersLoadingMore(true);
       try {
         const nextPage = usersPage + 1;
-        const hasQuery = implementQuery && implementQuery.trim() !== "";
+        const hasQuery = implementQuery && implementQuery.trim() !== '';
         const limit = hasQuery ? 50 : 100;
         const payload = {
           data: {
@@ -210,8 +210,8 @@ const { t } = useTranslation();
               page: nextPage,
             },
           },
-          key: "res.users",
-          method: "get_users",
+          key: 'res.users',
+          method: 'get_users',
         };
         const res = await commonApi(payload);
         const records = res?.data?.result?.DATA?.records || [];
@@ -230,15 +230,15 @@ const { t } = useTranslation();
         setUsersPage(nextPage);
         setUsersHasMore(records.length >= limit);
       } catch (e) {
-        console.error("Load more implement error:", e);
+        console.error('Load more implement error:', e);
       }
       setUsersLoadingMore(false);
-    } else if (fieldName === "createUser") {
+    } else if (fieldName === 'createUser') {
       if (createUsersLoadingMore || !createUsersHasMore) return;
       setCreateUsersLoadingMore(true);
       try {
         const nextPage = createUsersPage + 1;
-        const hasQuery = createUserQuery && createUserQuery.trim() !== "";
+        const hasQuery = createUserQuery && createUserQuery.trim() !== '';
         const limit = hasQuery ? 50 : 100;
         const payload = {
           data: {
@@ -249,8 +249,8 @@ const { t } = useTranslation();
               page: nextPage,
             },
           },
-          key: "res.users",
-          method: "get_users",
+          key: 'res.users',
+          method: 'get_users',
         };
         const res = await commonApi(payload);
         const records = res?.data?.result?.DATA?.records || [];
@@ -268,7 +268,7 @@ const { t } = useTranslation();
         setCreateUsersPage(nextPage);
         setCreateUsersHasMore(records.length >= limit);
       } catch (e) {
-        console.error("Load more createUser error:", e);
+        console.error('Load more createUser error:', e);
       }
       setCreateUsersLoadingMore(false);
     }
@@ -300,7 +300,7 @@ const { t } = useTranslation();
 
   const handleReset = () => {
     reset({
-      contentSearch: "",
+      contentSearch: '',
       workType: null,
       criticalLevel: null,
       createDate: [],
@@ -317,19 +317,19 @@ const { t } = useTranslation();
       default_impact: data.criticalLevel?.key,
       from_date:
         data.createDate && data.createDate.length > 0
-          ? data.createDate[0].format("YYYY-MM-DD")
+          ? data.createDate[0].format('YYYY-MM-DD')
           : undefined,
       to_date:
         data.createDate && data.createDate.length > 1
-          ? data.createDate[1].format("YYYY-MM-DD")
+          ? data.createDate[1].format('YYYY-MM-DD')
           : undefined,
       effective_from_date:
         data.effectiveDate && data.effectiveDate.length > 0
-          ? data.effectiveDate[0].format("YYYY-MM-DD")
+          ? data.effectiveDate[0].format('YYYY-MM-DD')
           : undefined,
       effective_to_date:
         data.effectiveDate && data.effectiveDate.length > 1
-          ? data.effectiveDate[1].format("YYYY-MM-DD")
+          ? data.effectiveDate[1].format('YYYY-MM-DD')
           : undefined,
       user_id: implement?.id,
       create_uid: createUser?.id,
@@ -369,14 +369,14 @@ const { t } = useTranslation();
         };
     }, [handleSubmit, onSubmit]);
 
-    const contentSearch = watch("contentSearch");
-    const workType = watch("workType");
-    const criticalLevel = watch("criticalLevel");
-    const createDate = watch("createDate");
-    const effectiveDate = watch("effectiveDate");
-    const departmentImplement = watch("departmentImplement");
-    const implement = watch("implement");
-    const createUser = watch("createUser");
+    const contentSearch = watch('contentSearch');
+    const workType = watch('workType');
+    const criticalLevel = watch('criticalLevel');
+    const createDate = watch('createDate');
+    const effectiveDate = watch('effectiveDate');
+    const departmentImplement = watch('departmentImplement');
+    const implement = watch('implement');
+    const createUser = watch('createUser');
 
     // Tự động gọi search khi thay đổi loại công việc, phòng ban, phân loại thông tin
     const isFirstRender = useRef(true);
@@ -406,7 +406,7 @@ const activeFiltersTotal = useMemo(() => {
 const debouncedOnChangeSearch = useMemo(() => _.debounce(onChangeSearchHandler, 500), [onChangeSearchHandler]);
 
 const handleSearchWorkType = async ({inputValue}) => {
-  const query = inputValue?.trim() || "";
+  const query = inputValue?.trim() || '';
   try {
     const payload = {
       login: userInfo.login,
@@ -423,229 +423,229 @@ const handleSearchWorkType = async ({inputValue}) => {
     }));
     setWorks(workList);
   } catch (err) {
-    console.error("Search workType error:", err);
+    console.error('Search workType error:', err);
   }
 };
 
 
   return (
-    <Box>
-      <Grid container className={classes.container}
-            style={{
-                paddingBottom: 20,
-                borderBottom:'1px solid #E3E3E3'
-            }}
-      >
-        <Box className={`${classes.groupInput} group-input`}>
-          <Box className={classes.flex1}>
-            <Controller
-              name="contentSearch"
-              control={control}
-              render={({ field }) => (
-                <InputSearchComponent
-                  {...field}
-                  error={errors.contentSearch}
-                  title={t("ten_cong_viec")}
-                  placeholder={t("nhap_ten_cong_viec")}
-                  labelMarginBottom={12}
-                />
-              )}
-            />
-          </Box>
+      <Box>
+          <Grid container spacing={2}
+                style={{
+                    paddingBottom: 20,
+                    borderBottom:'1px solid #E3E3E3'
+                }}
+          >
+              <Grid item xs={12} sm={12} md={12} lg={10}>
+                  <Grid container spacing={2} className='group-input' style={{flexWrap: 'nowrap'}}>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="contentSearch"
+                              control={control}
+                              render={({ field }) => (
+                                  <InputSearchComponent
+                                      {...field}
+                                      error={errors.contentSearch}
+                                      title={t('ten_cong_viec')}
+                                      placeholder={t('nhap_ten_cong_viec')}
+                                      labelMarginBottom={12}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-          <Box className={classes.flex1}>
-            <Controller
-              name="workType"
-              control={control}
-              render={({ field }) => (
-                <SelectSearch
-                  {...field}
-                    control={control}
-                  label={t("loai_cong_viec")}
-                  placeholder={t("tat_ca")}
-                  dataOption={works}
-                  labelMarginBottom={12}
-                  onChangeSearch={_.debounce(handleSearchWorkType, 500)}
-                />
-              )}
-            />
-          </Box>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="workType"
+                              control={control}
+                              render={({ field }) => (
+                                  <SelectSearch
+                                      {...field}
+                                      control={control}
+                                      label={t('loai_cong_viec')}
+                                      placeholder={t('tat_ca')}
+                                      dataOption={works}
+                                      labelMarginBottom={12}
+                                      onChangeSearch={_.debounce(handleSearchWorkType, 500)}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-          <Box className={classes.flex1}>
-            <Controller
-              name="departmentImplement"
-              control={control}
-              render={({ field }) => (
-                <SelectFieldSearch
-                  {...field}
-                  isMulti
-                  control={control}
-                  label={t("phong_ban")}
-                  placeholder={t("tat_ca")}
-                  dataOption={departments}
-                  labelMarginBottom={12}
-                />
-              )}
-            />
-          </Box>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="departmentImplement"
+                              control={control}
+                              render={({ field }) => (
+                                  <SelectFieldSearch
+                                      {...field}
+                                      isMulti
+                                      control={control}
+                                      label={t('phong_ban')}
+                                      placeholder={t('tat_ca')}
+                                      dataOption={departments}
+                                      labelMarginBottom={12}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-          <Box className={classes.flex1}>
-            <Controller
-              name="criticalLevel"
-              control={control}
-              render={({ field }) => (
-                <SelectFieldSearch
-                  {...field}
-              control={control}
-                  label={t("phan_loai_thong_tin")}
-                  placeholder={t("tat_ca")}
-                  dataOption={importantOptions}
-                  labelMarginBottom={12}
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="criticalLevel"
+                              control={control}
+                              render={({ field }) => (
+                                  <SelectFieldSearch
+                                      {...field}
+                                      control={control}
+                                      label={t('phan_loai_thong_tin')}
+                                      placeholder={t('tat_ca')}
+                                      dataOption={importantOptions}
+                                      labelMarginBottom={12}
 
-                />
-              )}
-            />
-          </Box>
-        </Box>
+                                  />
+                              )}
+                          />
+                      </Grid>
+                  </Grid>
+              </Grid>
 
-        <Box width={165} className={classes.actions}>
-          <Box display="flex">
-            <div ref={filterButtonRef}>
-              <ButtonIcon
-                iconSvg={icons.iconFilterHl}
-                onClick={handleClick}
-                titleTooltip="Bộ lọc nâng cao"
-                buttonStyles={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid #005FAF" }}
-                iconStyles={{ width: 20, height: 20 }}
-                total={activeFiltersTotal}
-                labelMarginBottom={12}
-              />
-            </div>
-          </Box>
+              <Grid item xs={12} sm={12} md={12} lg={2} className={classes.actions}>
+                  <Typography>&nbsp;</Typography>
+                  <Box className={classes.buttonGroup}>
+                      <div ref={filterButtonRef}>
+                          <ButtonIcon
+                              iconSvg={icons.iconFilterHl}
+                              onClick={handleClick}
+                              titleTooltip="Bộ lọc nâng cao"
+                              buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
+                              iconStyles={{ width: 20, height: 20 }}
+                              total={activeFiltersTotal}
+                              labelMarginBottom={12}
+                          />
+                      </div>
+                      <ButtonContainer
+                          onClick={handleSubmit(onSubmit)}
+                          styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                          style={{ backgroundColor: '#669FCF', borderRadius: '50px', padding: '9.5px 24px', height: 'auto', width: '100%' }}
+                          title={t('tim_kiem')}
+                      />
+                  </Box>
+              </Grid>
+          </Grid>
 
-          <Box flex={1}>
-            <ButtonContainer
-              onClick={handleSubmit(onSubmit)}
-              styleTitle={{ fontWeight: 500, fontSize: "14px", color: "#fff" }}
-              style={{ backgroundColor: "#669FCF", borderRadius: "50px", padding: "9.5px 24px", height: "auto", width: "100%" }}
-              title={t("tim_kiem")}
-            />
-          </Box>
-        </Box>
-      </Grid>
+          <CustomPopover
+              id={id}
+              open={open}
+              anchorEl={anchorEl}
+              onClose={handleClose}
+              anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+              transformOrigin={{ vertical: 'top', horizontal: 'left' }}
+              minWidth={groupWidth || 500}
+              marginTop={6}
+              paperPadding="28px 24px"
+              onGroupWidthChange={handleGroupWidthChange}
+          >
+              <Box sx={{ width: '100%' }}>
+                  <Grid container spacing={2}>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="implement"
+                              control={control}
+                              render={({ field }) => (
+                                  <SelectSearch
+                                      {...field}
+                                      // isMulti
+                                      control={control}
+                                      label={t('nguoi_thuc_hien')}
+                                      placeholder={t('tat_ca')}
+                                      dataOption={usersData}
+                                      onChangeSearch={debouncedOnChangeSearch}
+                                      isSearching={isSearching}
+                                      // onScroll={onScrollLoadMore}
+                                      // isLoadMore={usersLoadingMore}
+                                      labelMarginBottom={12}
+                                      totalRecord={totalRecordPerformer}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-      <CustomPopover
-        id={id}
-        open={open}
-        anchorEl={anchorEl}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-        transformOrigin={{ vertical: "top", horizontal: "left" }}
-        minWidth={groupWidth || 500}
-        marginTop={6}
-        paperPadding="28px 24px"
-        onGroupWidthChange={handleGroupWidthChange}
-      >
-        <Box sx={{ width: "100%" }}>
-          <Box display="flex" alignItems="start" style={{ gap: "16px" }}>
-            <Box flex={1}>
-              <Controller
-                name="implement"
-                control={control}
-                render={({ field }) => (
-                  <SelectSearch
-                    {...field}
-                    // isMulti
-                    control={control}
-                    label={t("nguoi_thuc_hien")}
-                    placeholder={t("tat_ca")}
-                    dataOption={usersData}
-                    onChangeSearch={debouncedOnChangeSearch}
-                    isSearching={isSearching}
-                    // onScroll={onScrollLoadMore}
-                    // isLoadMore={usersLoadingMore}
-                    labelMarginBottom={12}
-                    totalRecord={totalRecordPerformer}
-                  />
-                )}
-              />
-            </Box>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Controller
+                              name="createUser"
+                              control={control}
+                              render={({ field }) => (
+                                  <SelectSearch
+                                      {...field}
+                                      control={control}
+                                      // isMulti
+                                      label={t('nguoi_tao')}
+                                      placeholder={t('tat_ca')}
+                                      dataOption={createUsersData}
+                                      onChangeSearch={debouncedOnChangeSearch}
+                                      isSearching={isSearching}
+                                      // onScroll={onScrollLoadMore}
+                                      // isLoadMore={createUsersLoadingMore}
+                                      labelMarginBottom={12}
+                                      totalRecord={totalRecordCreateUser}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-            <Box flex={1}>
-              <Controller
-                name="createUser"
-                control={control}
-                render={({ field }) => (
-                  <SelectSearch
-                    {...field}
-                    control={control}
-                    // isMulti
-                    label={t("nguoi_tao")}
-                    placeholder={t("tat_ca")}
-                    dataOption={createUsersData}
-                    onChangeSearch={debouncedOnChangeSearch}
-                    isSearching={isSearching}
-                    // onScroll={onScrollLoadMore}
-                    // isLoadMore={createUsersLoadingMore}
-                    labelMarginBottom={12}
-                    totalRecord={totalRecordCreateUser}
-                  />
-                )}
-              />
-            </Box>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Typography className={classes.txtLabel}>{t('ngay_tao')}</Typography>
+                          <Controller
+                              name="createDate"
+                              control={control}
+                              render={({ field }) => (
+                                  <RangeDatePicker
+                                      {...field}
+                                      value={field.value}
+                                      onChange={(v) => field.onChange(v)}
+                                      placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
+                                      labelMarginBottom={12}
+                                      editable={false}
+                                  />
+                              )}
+                          />
+                      </Grid>
 
-            <Box flex={1}>
-              <Typography className={classes.txtLabel}>{t("ngay_tao")}</Typography>
-              <Controller
-                name="createDate"
-                control={control}
-                render={({ field }) => (
-                  <RangeDatePicker
-                    {...field}
-                    value={field.value}
-                    onChange={(v) => field.onChange(v)}
-                    placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
-                    labelMarginBottom={12}
-                    editable={false}
-                  />
-                )}
-              />
-            </Box>
+                      <Grid item xs={12} sm={6} md={6} lg={3}>
+                          <Typography className={classes.txtLabel}>{t('ngay_hieu_luc')}</Typography>
+                          <Controller
+                              name="effectiveDate"
+                              control={control}
+                              render={({ field }) => (
+                                  <RangeDatePicker
+                                      {...field}
+                                      value={field.value}
+                                      onChange={(v) => field.onChange(v)}
+                                      placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
+                                      labelMarginBottom={12}
+                                      editable={false}
+                                  />
+                              )}
+                          />
+                      </Grid>
+                  </Grid>
 
-            <Box flex={1}>
-              <Typography className={classes.txtLabel}>{t("ngay_hieu_luc")}</Typography>
-              <Controller
-                name="effectiveDate"
-                control={control}
-                render={({ field }) => (
-                  <RangeDatePicker
-                    {...field}
-                    value={field.value}
-                    onChange={(v) => field.onChange(v)}
-                    placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
-                    labelMarginBottom={12}
-                    editable={false}
-                  />
-                )}
-              />
-            </Box>
-          </Box>
-
-          <Box display="flex" alignItems="start" justifyContent="center" style={{ marginTop: "28px", gap: "16px" }}>
-            <Button size="small" variant="outline" width={105} onClick={handleReset}
-                    disabled={activeFiltersTotal === 0}
-            >
-              <p className={classes.textSearchButton}>Làm mới</p>
-            </Button>
-            <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleApplyFilter}
-                    disabled={activeFiltersTotal === 0}
-            >
-              <p className={classes.textSearchButton}>Áp dụng</p>
-            </Button>
-          </Box>
-        </Box>
-      </CustomPopover>
-    </Box>
+                  <Box display="flex" alignItems="start" justifyContent="center" style={{ marginTop: '28px', gap: '16px' }}>
+                      <Button size="small" variant="outline" width={105} onClick={handleReset}
+                              disabled={activeFiltersTotal === 0}
+                      >
+                          <p className={classes.textSearchButton}>Làm mới</p>
+                      </Button>
+                      <Button size="small" width={105} backgroundColor="#669FCF" onClick={handleApplyFilter}
+                              disabled={activeFiltersTotal === 0}
+                      >
+                          <p className={classes.textSearchButton}>Áp dụng</p>
+                      </Button>
+                  </Box>
+              </Box>
+          </CustomPopover>
+      </Box>
   );
 };
 

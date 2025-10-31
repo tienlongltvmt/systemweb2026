@@ -43,6 +43,7 @@ const CheckListField = ({
     labelProps,
     error,
     required,
+    maxLengthSearch = 255,
 }) => {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
@@ -242,6 +243,7 @@ const CheckListField = ({
                             placeholder='Tìm kiếm'
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
+                            inputProps={{ maxLength: maxLengthSearch }}
                         />
                     </Box>
                     {isLoading ? (
