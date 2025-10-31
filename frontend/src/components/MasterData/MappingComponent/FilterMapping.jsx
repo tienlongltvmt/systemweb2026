@@ -726,7 +726,7 @@ const FilterMapping = (props) => {
                                 labelMarginBottom={12}
                             /> */}
                             <NewTopicTreeSelect
-                                require
+                                require={false}
                                 handleChange={(val) => updateFilter('type_ids', val)}
                                 control={control}
                                 // serviceId={watch('service_id')}

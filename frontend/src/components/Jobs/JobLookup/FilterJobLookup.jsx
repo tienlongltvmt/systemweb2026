@@ -31,6 +31,7 @@ import { statusOptions,
     natureOptions
 } from '@constants/options';
 import CheckListField from '@newCommon/CheckListField';
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
 
 // Mapping giữa column ID và filter field
 const COLUMN_FILTER_MAP = {
@@ -741,6 +742,7 @@ const FilterJobLookup = props => {
                                 dataOption={usersDataAssgin}
                                 onChangeSearch={_.debounce(onChangeSearch, 700)}
                                 isSearching={isSearching}
+                                onBlur={() => setUsersDataAssgin(usersDataAssignAll)}
                                 labelMarginBottom={12}
                             />
                         </Grid>
@@ -759,24 +761,30 @@ const FilterJobLookup = props => {
                                 dataOption={usersDataImplement}
                                 onChangeSearch={_.debounce(onChangeSearch, 700)}
                                 isSearching={isSearching}
+                                onBlur={() => setUsersDataImplement(usersDataImplementAll)}
                                 labelMarginBottom={12}
                             />
                         </Grid>
                     )}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='request_type_id'
-                            error=''
+                        <NewTopicTreeSelect
+                            require={false}
+                            handleChange={(val) => updateFilter('typeId', val)}
                             control={control}
-                            label={t('chuc_nang_nhiem_vu')}
-                            placeholder={t('tat_ca')}
-                            value={filters.typeId}
-                            setValue={(val) => updateFilter('typeId', val)}
-                            dataOption={isSearching ? [] : _.uniqBy(listOptionsType, 'id')}
-                            onChangeSearch={_.debounce(onChangeSearch, 700)}
-                            isSearching={isSearching}
-                            labelMarginBottom={12}
+                            typeProps={true}
+                            name='request_type_id'
+                            id='request_type_id'
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 26px 7px 15px',
+                            }}
+                            styleLabel={{
+                                fontSize: 14,
+                                fontWeight: 500,
+                            }}
                         />
                     </Grid>
 

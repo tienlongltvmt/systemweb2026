@@ -28,6 +28,7 @@ import { formatDateTimeToUTC } from '../../../constants/shared';
 import * as commonActions from '@actions/common';
 import { getAllListAttributes } from '@services/actions/configurationTopic';
 import * as _ from 'lodash';
+import { toastFail } from '@commons/utils';
 
 function CreateSubRequest(props) {
     const {getConfigInfoActionCreators, themeActionCreators,categoryActionCreators,departmentActionCreators,
@@ -108,8 +109,15 @@ function CreateSubRequest(props) {
     };
     const onClickSave = (params) => {
         // todo
-        setIsLoading(true)
         setIsSaveTemplate(params?.isSaveTemplate);
+
+        if (params.isSaveTemplate) {
+            if (!params.name_clone || params.name_clone.trim() === '') {
+                return toastFail('Chưa nhập tên biểu mẫu');
+            }
+        }
+        
+        setIsLoading(true)
         setLabel(params?.name_clone);
         let arrAttrValue = [];
         let arrAttr =[];
