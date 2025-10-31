@@ -16,6 +16,10 @@ const CustomPopover = ({
     transformOrigin = { vertical: 'top', horizontal: 'left' },
     id,
     onGroupWidthChange, // Callback để truyền groupWidth về parent
+    // NEW
+    trapOutside = true,           // chặn tương tác bên ngoài
+    closeOnOutsideClick = true,  // nếu muốn click ngoài để đóng, set = true
+    lockScroll = true,            // khóa scroll khi mở
     ...props
 }) => {
     const popoverRef = useRef(null);
@@ -61,43 +65,46 @@ const CustomPopover = ({
         }
     };
 
-    // Xử lý click outside để đóng popover
+    // Đóng khi click outside
     useEffect(() => {
+        if (!open) return;
         const handleClickOutside = (event) => {
-            // Kiểm tra xem click có nằm trong popover hoặc anchor không
-            if (popoverRef.current && !popoverRef.current.contains(event.target) && 
+            if (popoverRef.current && !popoverRef.current.contains(event.target) &&
                 anchorRef.current && !anchorRef.current.contains(event.target)) {
-                
-                // Kiểm tra xem click có nằm trong các MUI dropdown components không
-                const isClickInMuiDropdown = event.target.closest('.MuiMenu-root') || 
-                                           event.target.closest('.MuiMenu-paper') ||
-                                           event.target.closest('.MuiMenu-list') ||
-                                           event.target.closest('.MuiMenuItem-root') ||
-                                           event.target.closest('[role="menu"]') ||
-                                           event.target.closest('[role="menuitem"]') ||
-                                           event.target.closest('[role="option"]') ||
-                                           event.target.closest('[role="listbox"]');
-                
-                // Chỉ đóng popover nếu không click vào dropdown components
-                if (!isClickInMuiDropdown) {
+
+                const isClickInMuiDropdown = event.target.closest('.MuiMenu-root') ||
+                                             event.target.closest('.MuiMenu-paper') ||
+                                             event.target.closest('.MuiMenu-list') ||
+                                             event.target.closest('.MuiMenuItem-root') ||
+                                             event.target.closest('[role="menu"]') ||
+                                             event.target.closest('[role="menuitem"]') ||
+                                             event.target.closest('[role="option"]') ||
+                                             event.target.closest('[role="listbox"]');
+
+                if (!isClickInMuiDropdown && closeOnOutsideClick) {
                     onClose();
                 }
             }
         };
 
-        if (open) {
-            document.addEventListener('mousedown', handleClickOutside);
-            window.addEventListener('resize', updatePosition);
-            window.addEventListener('scroll', updatePosition, true);
-        }
+        document.addEventListener('mousedown', handleClickOutside);
+        window.addEventListener('resize', updatePosition);
+        window.addEventListener('scroll', updatePosition, true);
 
         return () => {
             document.removeEventListener('mousedown', handleClickOutside);
             window.removeEventListener('resize', updatePosition);
             window.removeEventListener('scroll', updatePosition, true);
         };
-    }, [open, onClose]);
+    }, [open, onClose, closeOnOutsideClick]);
 
+    // Khóa scroll khi mở
+    useEffect(() => {
+        if (!lockScroll || !open) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => { document.body.style.overflow = prev; };
+    }, [open, lockScroll]);
 
     if (!open) return null;
 
@@ -107,37 +114,56 @@ const CustomPopover = ({
         zIndex: 1300,
         ...appendStyle
     };
-    
-
-
-    // Thêm class CSS cho màn hình nhỏ
-    const popoverClassName = `custom-popover`;
 
     // Tìm group-input để render popover vào đó
     const groupInput = document.querySelector('.group-input');
     const container = groupInput || document.body;
 
-    return createPortal(
-        <Box
-            ref={popoverRef}
-            id={id}
-            className={popoverClassName}
-            style={popoverStyle}
-            {...props}
-        >
-            <Box 
-                className="custom-popover-content"
-                style={{ 
-                    padding: paperPadding,
-                    width: '100%',
-                    height: '100%',
-                    overflow: 'visible'
+    // Overlay trong suốt để chặn tương tác bên ngoài (render lên body)
+    const blocker = (trapOutside && open)
+        ? createPortal(
+            <div
+                aria-hidden
+                style={{
+                    position: 'fixed',
+                    inset: 0,
+                    background: '#0000002b',
+                    zIndex: 1299 // dưới popover
                 }}
-            >
-                {children}
-            </Box>
-        </Box>,
-        container
+                // Nếu không đóng khi click ngoài, chặn sự kiện lại
+                onMouseDown={closeOnOutsideClick ? undefined : (e) => e.stopPropagation()}
+                onClick={closeOnOutsideClick ? onClose : (e) => e.stopPropagation()}
+            />,
+            document.body
+          )
+        : null;
+
+    return (
+        <>
+            {blocker}
+            {createPortal(
+                <Box
+                    ref={popoverRef}
+                    id={id}
+                    className={`custom-popover`}
+                    style={popoverStyle}
+                    {...props}
+                >
+                    <Box 
+                        className="custom-popover-content"
+                        style={{ 
+                            padding: paperPadding,
+                            width: '100%',
+                            height: '100%',
+                            overflow: 'visible'
+                        }}
+                    >
+                        {children}
+                    </Box>
+                </Box>,
+                container
+            )}
+        </>
     );
 };
 
