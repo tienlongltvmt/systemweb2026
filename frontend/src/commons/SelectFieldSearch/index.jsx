@@ -89,6 +89,7 @@ function SelectFieldSearch(props) {
         onBlur,
         titleClassName,
         labelMarginBottom = 0,
+        inputMaxLength = 255,
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -104,6 +105,10 @@ function SelectFieldSearch(props) {
     const { t } = useTranslation();
     const isError = Boolean(error);
     const classes = useStyles();
+
+    // controlled input value for react-select to enforce external max length
+    const [searchInput, setSearchInput] = React.useState('');
+
     const SelectMenuButton = (props) => {
         const menuListRef = React.useRef(null);
         React.useEffect(() => {
@@ -144,8 +149,6 @@ function SelectFieldSearch(props) {
 
         return <components.Option {...props} innerRef={ref} />;
     };
-
-    
 
     const formatOptionLabel = ({ description, label, isDisabled, text }) => {
         const newLabel = typeof label === 'string' ? label?.split('==') : [];
@@ -281,21 +284,29 @@ function SelectFieldSearch(props) {
                         inputProps.onChange(val);
                         setValue && setValue(val);
                         handleChange && handleChange(val, name);
+                        // clear controlled search input after selecting a value
+                        setSearchInput('');
                     }}
                     options={isSearching ? [] : dataOption}
+                    inputValue={searchInput}
                     onInputChange={(inputValue, { action }) => {
-                        if (action !== 'input-change') return;
-                        if (onChangeSearch) {
-                            onChangeSearch({ fieldName: name, inputValue });
+                        if (action === 'input-change') {
+                            const str = typeof inputValue === 'string' ? inputValue : '';
+                            const limited = str.slice(0, Number(inputMaxLength) || 0);
+                            setSearchInput(limited.trim());
+                            if (onChangeSearch) {
+                                onChangeSearch({ fieldName: name, inputValue: limited.trim() });
+                            }
+                        } else if (action === 'set-value' || action === 'input-blur' || action === 'menu-close') {
+                            setSearchInput('');
                         }
                     }}
-                    //comment because add react-draggable->wrong position menu option
                     noOptionsMessage={() =>
                         isSearching
                             ? 'Đang tìm kiếm'
                             : isLoading
-                            ? 'Đang tải dữ liệu'
-                            : 'Không tìm thấy kết quả'
+                                ? 'Đang tải dữ liệu'
+                                : 'Không tìm thấy kết quả'
                     }
                     isClearable={isClearable}
                     isSearchable={true}
@@ -325,8 +336,6 @@ function SelectFieldSearch(props) {
                         MultiValueLabel: MultiValueLabelWithTitle,
                     }}
                     hideSelectedOptions={false}
-                    // defaultMenuIsOpen={true}
-                    // focus error
                     error={isError}
                     theme={(theme) => ({
                         ...theme,
