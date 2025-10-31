@@ -27,7 +27,8 @@ const ItemForm = (props) => {
         searchKey,
         isTextArea,
         placeholder,
-        maxLength = 500
+        maxLength = 500,
+        isUserCleared
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -115,7 +116,7 @@ const ItemForm = (props) => {
             const defaultDepartment = listDepartment.find(
                 dept => dept.id === control._defaultValues.assign_department.id
             );
-            if (defaultDepartment) {
+            if (defaultDepartment && !isUserCleared) {
                 setValue('assign_department', defaultDepartment);
                 isDepartmentInitialized.current = true;
             }
