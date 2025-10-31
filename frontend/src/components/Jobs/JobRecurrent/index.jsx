@@ -94,7 +94,7 @@ const JobRecurrent = props => {
             const dd = String(today.getDate()).padStart(2, '0');
             const mm = String(today.getMonth() + 1).padStart(2, '0');
             const yyyy = today.getFullYear();
-            const fileName = `Template_cong_viec_dinh_ky_${dd}${mm}${yyyy}.xlsx`;
+            const fileName = `Cong_viec_dinh_ky_${dd}${mm}${yyyy}.xlsx`;
             link.setAttribute('download', fileName); //or any other extension
             document.body.appendChild(link);
             link.click();
