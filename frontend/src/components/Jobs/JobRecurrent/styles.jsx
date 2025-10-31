@@ -21,10 +21,16 @@ export default makeStyles(theme => ({
     },
 
     actions: {
+        display:'flex',
+        alignItems: 'end',
+        justifyContent: 'right',
+    },
+    buttonGroup: {
         display: 'flex',
-        alignItems: 'center',
-        gap: 16,
-        alignSelf: 'end',
+        gap: 12,
+        alignItems: 'end',
+        justifyContent: 'flex-start',
+        position: 'relative',
     },
 
     heading4: {
