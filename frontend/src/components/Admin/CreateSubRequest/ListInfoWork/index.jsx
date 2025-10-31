@@ -10,6 +10,7 @@ import UploadFile from '@components/Admin/NewCreateProject/ListInfoProject/Uploa
 import { useTranslation } from 'react-i18next';
 import UploadFileCustom from './UploadFile'
 import icons from '@assets/icon';
+import * as _ from 'lodash';
 
 const ListInfoWork = (props) => {
     const {
@@ -27,6 +28,7 @@ const ListInfoWork = (props) => {
         errorElementId,
         setErrorElementId,
         handleOnChangeText,
+        dataClone,
     } = props;
     const { t } = useTranslation();
 
@@ -39,11 +41,14 @@ const ListInfoWork = (props) => {
     const detailWorkV2 = useSelector((state) => state?.work?.dataWorkDetailV2);
 
     useEffect(() => {
+        if (!_.isEmpty(dataClone?.name_request)) return handleSetValueDetail(dataClone);
         if (processWork) return handleSetValueDetail(processWork);
-    }, [processWork]);
+
+    }, [processWork, dataClone]);
+
     const handleSetValueDetail = (data) => {
         setValue('name_request', data?.name_request);
-        setValue('request_text', data?.request_text_html);
+        setValue('request_text', data?.request_text);
         setValue('partner_name', data?.partner_name ? data?.partner_name : '');
         setValue(
             'contract_department_sign',

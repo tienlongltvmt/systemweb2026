@@ -154,6 +154,11 @@ const SelectUserAssignment = (props, ref) => {
             setTotalRecordSearch(0);
         }
     };
+
+    const onBlurToSearch = () => {
+        onChangeSearchUser({inputValue :''});
+    };
+
     useEffect(() => {
         if (paramsSearchUser?.name && paramsSearchUser?.page) {
             const timeOutId = setTimeout(() => {
@@ -250,9 +255,10 @@ const SelectUserAssignment = (props, ref) => {
             titleClassName={s.label}
             // onScroll={handleScroll}
             dataOption={listOptionsUserAssign}
-            onChangeSearch={_.debounce(onChangeSearchUser, 100)}
+            onChangeSearch={_.debounce(onChangeSearchUser, 500)}
             isSearching={isSearchingUser}
             isLoadMore={isLoadingMore}
+            onBlur={onBlurToSearch}
         />
     );
 };
