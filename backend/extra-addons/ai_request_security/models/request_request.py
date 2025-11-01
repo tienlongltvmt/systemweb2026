@@ -1192,6 +1192,8 @@ class RequestRequest(models.Model):
             # ẩn nút "Lưu hồ sơ" (SUAP-1168)
             if button_key == 'action_save_request_request':
                 continue
+            if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
+                continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
