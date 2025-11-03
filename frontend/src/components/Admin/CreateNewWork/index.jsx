@@ -1538,12 +1538,6 @@ const NewWorkComponent = (props) => {
                                                             minHeight: 40,
                                                             boxShadow: 'none'
                                                         }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
-                                                        }),
                                                     }}
                                                 />
                                             </Grid>
@@ -1568,12 +1562,6 @@ const NewWorkComponent = (props) => {
                                                             borderRadius: 8,
                                                             minHeight: 40,
                                                             boxShadow: 'none'
-                                                        }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
                                                         }),
                                                     }}
                                                 />
