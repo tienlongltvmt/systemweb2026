@@ -156,26 +156,42 @@ function SelectFieldDefault(props) {
             zIndex: 9999,
             boxShadow: 'unset',
         }),
-        option: (base, state) => ({
-            ...base,
-            backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
-            cursor: 'pointer',
-            '&:hover': {
-                backgroundColor: 'rgba(0, 0, 0, 0.04)',
-            },
-            color: colors.systemBlack,
-            fontWeight: 400,
-            paddingTop: 10,
-            paddingBottom: 10,
-            paddingLeft: 12,
-            paddingRight: 12,
-        }),
+        option: (base, state) => {
+            const externalOption = styles?.option ? styles.option(base, state) : {};
+            return {
+                ...base,
+                backgroundColor: state.isSelected ? 'rgba(25, 118, 210, 0.08)' : '',
+                cursor: 'pointer',
+                '&:hover': {
+                    backgroundColor: 'rgba(0, 0, 0, 0.04)',
+                },
+                color: colors.systemBlack,
+                fontWeight: 400,
+                fontSize: 14,
+                paddingTop: 10,
+                paddingBottom: 10,
+                paddingLeft: 12,
+                paddingRight: 12,
+                ...externalOption,
+            };
+        },
         menuList: (base) => ({
             ...base,
             padding: 0,
             overflowY: 'auto',
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+        // Allow external styles.singleValue override/merge with sensible defaults
+        singleValue: (base, state) => {
+            const externalSingle = styles?.singleValue ? styles.singleValue(base, state) : {};
+            return {
+                ...base,
+                fontSize: 14,
+                fontWeight: 400,
+                color: '#333333',
+                ...externalSingle,
+            };
+        },
     };
     const classes = useStyles();
     const handleChangeSelect = (data) => {
