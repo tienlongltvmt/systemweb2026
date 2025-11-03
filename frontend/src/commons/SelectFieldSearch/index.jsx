@@ -6,6 +6,11 @@ import useStyles from './styles';
 import clsx from 'clsx';
 import { colors } from '@constants/colors';
 import { useTranslation } from 'react-i18next';
+import { flushSync } from 'react-dom';
+import { LOAD_MORE_THRESHOLD } from '@commons/Pagination/constants/pagination';
+
+// Global scroll state Map để giữ vị trí scroll qua re-renders
+const globalScrollStates = new Map();
 
 // Keep these component overrides stable to avoid remounting the input (which can cause blur on typing)
 const SingleValueWithTitle = (props) => {
@@ -90,6 +95,11 @@ function SelectFieldSearch(props) {
         titleClassName,
         labelMarginBottom = 0,
         inputMaxLength = 255,
+        loadMore,
+        hasMore,
+        loadMoreThreshold = LOAD_MORE_THRESHOLD,
+        showEndMessage = false,
+        endOfListLabel = 'Đã tải hết dữ liệu',
     } = props;
     const {
         field: { ref, ...inputProps },
@@ -109,43 +119,134 @@ function SelectFieldSearch(props) {
     // controlled input value for react-select to enforce external max length
     const [searchInput, setSearchInput] = React.useState('');
 
-    const SelectMenuButton = (props) => {
-        const menuListRef = React.useRef(null);
-        React.useEffect(() => {
-            if (menuListRef.current) {
-                menuListRef.current.querySelector('div').onscroll = (event) => {
+    // Get or create scroll state cho select này
+    if (!globalScrollStates.has(name)) {
+        globalScrollStates.set(name, { position: 0, prevLength: 0 });
+    }
+    const scrollState = globalScrollStates.get(name);
+
+    // MenuList với scroll preservation
+    const CustomMenuList = (props) => {
+            const menuListRef = React.useRef(null);
+            const scrollDivRef = React.useRef(null);
+            const intervalRef = React.useRef(null);
+            
+            // Setup scroll handler
+            React.useEffect(() => {
+                if (!menuListRef.current) return;
+                
+                // Tìm scroll container
+                const allDivs = menuListRef.current.querySelectorAll('div');
+                let menuDiv = null;
+                
+                for (let div of allDivs) {
+                    if (div.scrollHeight > div.clientHeight) {
+                        menuDiv = div;
+                        break;
+                    }
+                }
+                
+                if (!menuDiv) return;
+                
+                scrollDivRef.current = menuDiv;
+                
+                const handleScroll = (event) => {
+                    scrollState.position = event.target.scrollTop;
                     const scrollHeight = parseInt(event.target.scrollHeight);
-                    const isScrollView = document.getElementsByClassName(name)[0].scrollTop + 190;
+                    const isScrollView = event.target.scrollTop + event.target.clientHeight;
                     const distanceScroll = Number(scrollHeight) - Number(isScrollView);
-                    onScroll && onScroll(name, distanceScroll);
+                    
+                    // Call legacy onScroll
+                    if (onScroll) {
+                        onScroll(name, distanceScroll);
+                    }
+                    
+                    // Call new loadMore
+                    if (loadMore && hasMore && !isLoadMore && distanceScroll <= loadMoreThreshold) {
+                        scrollState.prevLength = dataOption?.length || 0;
+                        loadMore();
+                    }
                 };
-            }
-        }, [menuListRef]);
-        return (
-            <>
-                <div className={classes.divLoadMore} style={{ visibility: isLoadMore ? 'visibity' : 'hidden' }}>
-                    <CircularProgress />
-                </div>
+                
+                menuDiv.addEventListener('scroll', handleScroll, { passive: true });
+                
+                return () => {
+                    menuDiv.removeEventListener('scroll', handleScroll);
+                };
+            }, [loadMore, hasMore, isLoadMore, onScroll, loadMoreThreshold]);
+            
+            // FORCE restore scroll sau khi loadMore
+            React.useEffect(() => {
+                const currentLength = dataOption?.length || 0;
+                
+                // Nếu data tăng (loadMore xong) và có vị trí scroll
+                if (currentLength > scrollState.prevLength && scrollState.position > 0) {
+                    const targetPosition = scrollState.position;
+                    
+                    // Clear interval cũ
+                    if (intervalRef.current) {
+                        clearInterval(intervalRef.current);
+                    }
+                    
+                    let attempts = 0;
+                    const maxAttempts = 60; // 60 * 50ms = 3 giây
+                    
+                    // FORCE set scroll liên tục
+                    intervalRef.current = setInterval(() => {
+                        if (scrollDivRef.current) {
+                            if (scrollDivRef.current.scrollTop < targetPosition - 5) {
+                                scrollDivRef.current.scrollTop = targetPosition;
+                            }
+                        }
+                        
+                        attempts++;
+                        if (attempts >= maxAttempts) {
+                            clearInterval(intervalRef.current);
+                            intervalRef.current = null;
+                            scrollState.prevLength = currentLength;
+                        }
+                    }, 50);
+                }
+                
+                return () => {
+                    if (intervalRef.current) {
+                        clearInterval(intervalRef.current);
+                    }
+                };
+            }, [dataOption?.length]);
+            
+            return (
                 <div ref={menuListRef}>
-                    <components.MenuList {...props} className={name}>
+                    <components.MenuList {...props}>
                         {props.children}
+                        {isLoadMore && (
+                            <div style={{ display: 'flex', justifyContent: 'center', padding: '12px', gap: '8px' }}>
+                                <CircularProgress size={16} />
+                                <Typography variant="caption">Đang tải thêm...</Typography>
+                            </div>
+                        )}
+                        {!isLoadMore && showEndMessage && !hasMore && dataOption?.length > 0 && (
+                            <div style={{ display: 'flex', justifyContent: 'center', padding: '12px' }}>
+                                <Typography variant="caption" color="textSecondary">{endOfListLabel}</Typography>
+                            </div>
+                        )}
                     </components.MenuList>
                 </div>
-            </>
-        );
-    };
+            );
+        };
 
     const Option = (props) => {
         const ref = React.useRef();
 
-        React.useEffect(() => {
-            props.isSelected &&
-                ref.current.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'nearest',
-                    inline: 'start',
-                });
-        }, [props.isSelected]);
+        // COMMENT OUT scrollIntoView để không bị can thiệp vào scroll position
+        // React.useEffect(() => {
+        //     props.isSelected &&
+        //         ref.current.scrollIntoView({
+        //             behavior: 'smooth',
+        //             block: 'nearest',
+        //             inline: 'start',
+        //         });
+        // }, [props.isSelected]);
 
         return <components.Option {...props} innerRef={ref} />;
     };
@@ -326,16 +427,17 @@ function SelectFieldSearch(props) {
                             )}
                         </>
                     }
-                    maxMenuHeight={220}
-                    menuPosition={menuPosition ? menuPosition : false}
-                    components={{
-                        MenuList: SelectMenuButton,
-                        Option,
-                        Control: ControlWithTitle,
-                        SingleValue: SingleValueWithTitle,
-                        MultiValueLabel: MultiValueLabelWithTitle,
-                    }}
-                    hideSelectedOptions={false}
+                       menuPosition={menuPosition ? menuPosition : false}
+                       components={{
+                           MenuList: CustomMenuList,
+                           Option,
+                           Control: ControlWithTitle,
+                           SingleValue: SingleValueWithTitle,
+                           MultiValueLabel: MultiValueLabelWithTitle,
+                       }}
+                       hideSelectedOptions={false}
+                       captureMenuScroll={false}
+                       menuShouldScrollIntoView={false}
                     error={isError}
                     theme={(theme) => ({
                         ...theme,
