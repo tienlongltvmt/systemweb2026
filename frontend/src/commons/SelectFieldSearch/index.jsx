@@ -293,9 +293,9 @@ function SelectFieldSearch(props) {
                         if (action === 'input-change') {
                             const str = typeof inputValue === 'string' ? inputValue : '';
                             const limited = str.slice(0, Number(inputMaxLength) || 0);
-                            setSearchInput(limited.trim());
+                            setSearchInput(limited);
                             if (onChangeSearch) {
-                                onChangeSearch({ fieldName: name, inputValue: limited.trim() });
+                                onChangeSearch({ fieldName: name, inputValue: limited });
                             }
                         } else if (action === 'set-value' || action === 'input-blur' || action === 'menu-close') {
                             setSearchInput('');
