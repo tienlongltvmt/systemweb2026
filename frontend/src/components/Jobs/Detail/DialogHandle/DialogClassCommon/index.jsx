@@ -206,7 +206,7 @@ class DialogClassCommon {
         useEffect(() => {
             if (typeDialog) {
                 if (typeDialog === 'confirm_done') {
-                    setValue('isRequire', false);
+                    setValue('isRequire', true);
                 } else {
                     setValue('isRequire', true);
                     if (typeDialog === 'action_wait_done' || typeDialog === 'action_done') {

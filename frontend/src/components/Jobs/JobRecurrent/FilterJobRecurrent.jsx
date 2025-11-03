@@ -6,6 +6,7 @@ import ButtonIcon from '@commons/Button/ButtonIcon';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import CustomPopover from '@newCommon/CustomPopover';
 import { getListDepartmentApi } from '@services/apis/department';
 import { getListCategoryV2 } from '@services/apis/workflow';
@@ -21,7 +22,7 @@ import {
     importantOptions
 } from '@constants/options';
 import { useMemo } from 'react';
-import SelectSearch from './SelectSearch';
+import { SELECT_PAGE_SIZE, LOAD_MORE_THRESHOLD } from '@commons/Pagination/constants/pagination';
 
 const FilterJobRecurrent = (props) => {
   const { setCheckedOptionFilter, checkedOptionFilter, handSearch } = props;
@@ -43,243 +44,74 @@ const FilterJobRecurrent = (props) => {
       criticalLevel: null,
       createDate: [],         // dùng array để giữ range
       effectiveDate: [],
-      implement: [],           // multi select
-      createUser: [],          // multi select
+      implement: null,        // SINGLE select (user_id: implement?.id)
+      createUser: null,       // SINGLE select (create_uid: createUser?.id)
       departmentImplement: [], // multi
     },
   });
 const { t } = useTranslation();
-  // Các state để chứa các options data từ server
+  // Các state cho works
   const [works, setWorks] = useState([]);
-  const [departments, setDepartments] = useState([]);
-  const [usersData, setUsersData] = useState([]);
-  const [createUsersData, setCreateUsersData] = useState([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const [usersPage, setUsersPage] = useState(1);
-  const [createUsersPage, setCreateUsersPage] = useState(1);
-  const [usersHasMore, setUsersHasMore] = useState(true);
-  const [createUsersHasMore, setCreateUsersHasMore] = useState(true);
-  const [usersLoadingMore, setUsersLoadingMore] = useState(false);
-  const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
-  const [implementQuery, setImplementQuery] = useState('');
-  const [createUserQuery, setCreateUserQuery] = useState('');
-
+  const [worksPage, setWorksPage] = useState(1);
+  const [worksHasMore, setWorksHasMore] = useState(true);
+  const [worksLoadingMore, setWorksLoadingMore] = useState(false);
+  
   const filterButtonRef = useRef(null);
   const [anchorEl, setAnchorEl] = useState(null);
   const [groupWidth, setGroupWidth] = useState(undefined);
-  const [totalRecordPerformer, setTotalRecordPerformer] = useState(0);
-  const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
   const open = Boolean(anchorEl);
   const id = open ? 'filter-job-recurrent' : undefined;
-
-    const initialUsersDataRef = useRef([]);
-    const initialCreateUsersDataRef = useRef([]);
   
   // Callback để nhận groupWidth từ CustomPopover
   const handleGroupWidthChange = (width) => {
     setGroupWidth(width);
   };
 
-  // Load initial data for works, departments
+  // Load initial data for works only
   useEffect(() => {
-    const payload = { login: userInfo.login, limit: 100, page: 1 };
-    Promise.all([getListCategoryV2(payload), getListDepartmentApi(payload)]).then(
-      ([resCat, resDept]) => {
-        const w = resCat.data.result.DATA.map((val) => ({
-          id: val.id,
-          value: val.id,
-          label: val.name,
-        }));
-        setWorks(w);
-        setDepartments(convertDataListDescription(resDept.data.result.list_department));
-      }
-    );
-  }, []);
-
-  // Load initial user list
-  useEffect(() => {
-    const payloadUsers = {
-      data: {
-        login: userInfo.login,
-        params: { limit: 20, page: 1 },
-      },
-      key: 'res.users',
-      method: 'get_users',
-    };
-    commonApi(payloadUsers).then((res) => {
-      const records = res?.data?.result?.DATA?.records || [];
-      const lst = records.map((val) => ({
+    const payload = { login: userInfo.login, limit: SELECT_PAGE_SIZE, page: 1 };
+    getListCategoryV2(payload).then((resCat) => {
+      const w = resCat.data.result.DATA.map((val) => ({
         id: val.id,
         value: val.id,
-        label:
-          val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
+        label: val.name,
       }));
-      setUsersData(lst);
-      setCreateUsersData(lst);
-        // store initial copies
-        initialUsersDataRef.current = lst;
-        initialCreateUsersDataRef.current = lst;
-      setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
-      setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-      setUsersPage(1);
-      setCreateUsersPage(1);
-      setUsersHasMore(records.length >= 100);
-      setCreateUsersHasMore(records.length >= 100);
+      setWorks(w);
+      setWorksHasMore(w.length >= SELECT_PAGE_SIZE);
+      setWorksPage(1);
     });
   }, []);
 
-  // Handler để gọi API khi search “implement” hoặc “createUser”
-  const onChangeSearchHandler = async ({ fieldName, inputValue }) => {
-    if (!inputValue || inputValue.trim() === '') {
-      // nếu input rỗng => bạn có thể reset options hoặc giữ nguyên
-      // Ví dụ: giữ nguyên usersData, không reset thành []
-      if (fieldName === 'implement') {
-        setImplementQuery('');
-        setUsersPage(1);
-        setUsersHasMore(true);
-          // reset to initial data
-          setUsersData(initialUsersDataRef.current || []);
-      } else if (fieldName === 'createUser') {
-        setCreateUserQuery('');
-        setCreateUsersPage(1);
-        setCreateUsersHasMore(true);
-          // reset to initial data
-          setCreateUsersData(initialCreateUsersDataRef.current || []);
-      }
-      return;
-    }
-    setIsSearching(true);
+  // Load more for works
+  const handleLoadMoreWorks = async () => {
+    if (worksLoadingMore || !worksHasMore) return;
+    
+    setWorksLoadingMore(true);
     try {
-      const payload = {
-        data: {
-          login: userInfo.login,
-          params: {
-            name: inputValue,
-            limit: 20,
-            page: 1,
-          },
-        },
-        key: 'res.users',
-        method: 'get_users',
-      };
-      const res = await commonApi(payload);
-      const records = res?.data?.result?.DATA?.records || [];
-      const lst = records.map((val) => ({
+      const nextPage = worksPage + 1;
+      const payload = { login: userInfo.login, limit: SELECT_PAGE_SIZE, page: nextPage };
+      const res = await getListCategoryV2(payload);
+      const records = res.data.result.DATA || [];
+      
+      const more = records.map((val) => ({
         id: val.id,
         value: val.id,
-        label:
-          val.name && val.work_email
-            ? `${val.name} (${val.work_email})`
-            : val.name,
+        label: val.name,
       }));
-      // nếu đang search implement → cập nhật usersData
-      if (fieldName === 'implement') {
-        setUsersData(lst);
-        setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
-        setImplementQuery(inputValue.trim());
-        setUsersPage(1);
-        setUsersHasMore(records.length >= 50);
-      } else if (fieldName === 'createUser') {
-        setCreateUsersData(lst);
-        setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-        setCreateUserQuery(inputValue.trim());
-        setCreateUsersPage(1);
-        setCreateUsersHasMore(records.length >= 50);
-      }
-    } catch (err) {
-      console.error('Search user error:', err);
+      
+      setWorks((prev) => {
+        const map = new Map(prev.map((w) => [w.id, w]));
+        more.forEach((w) => map.set(w.id, w));
+        return Array.from(map.values());
+      });
+      setWorksPage(nextPage);
+      setWorksHasMore(records.length >= SELECT_PAGE_SIZE);
+    } catch (e) {
+      console.error('Load more works error:', e);
     }
-    setIsSearching(false);
+    setWorksLoadingMore(false);
   };
 
-  // load more khi cuộn tới đáy dropdown
-  const handleLoadMoreUsers = async (fieldName) => {
-    if (fieldName === 'implement') {
-      if (usersLoadingMore || !usersHasMore) return;
-      setUsersLoadingMore(true);
-      try {
-        const nextPage = usersPage + 1;
-        const hasQuery = implementQuery && implementQuery.trim() !== '';
-        const limit = hasQuery ? 50 : 100;
-        const payload = {
-          data: {
-            login: userInfo.login,
-            params: {
-              ...(hasQuery ? { name: implementQuery } : {}),
-              limit,
-              page: nextPage,
-            },
-          },
-          key: 'res.users',
-          method: 'get_users',
-        };
-        const res = await commonApi(payload);
-        const records = res?.data?.result?.DATA?.records || [];
-        setTotalRecordPerformer(res?.data?.result?.DATA?.total_records || 0);
-        const more = records.map((val) => ({
-          id: val.id,
-          value: val.id,
-          label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
-        }));
-        // nối và khử trùng lặp theo id
-        setUsersData((prev) => {
-          const map = new Map(prev.map((u) => [u.id, u]));
-          more.forEach((u) => map.set(u.id, u));
-          return Array.from(map.values());
-        });
-        setUsersPage(nextPage);
-        setUsersHasMore(records.length >= limit);
-      } catch (e) {
-        console.error('Load more implement error:', e);
-      }
-      setUsersLoadingMore(false);
-    } else if (fieldName === 'createUser') {
-      if (createUsersLoadingMore || !createUsersHasMore) return;
-      setCreateUsersLoadingMore(true);
-      try {
-        const nextPage = createUsersPage + 1;
-        const hasQuery = createUserQuery && createUserQuery.trim() !== '';
-        const limit = hasQuery ? 50 : 100;
-        const payload = {
-          data: {
-            login: userInfo.login,
-            params: {
-              ...(hasQuery ? { name: createUserQuery } : {}),
-              limit,
-              page: nextPage,
-            },
-          },
-          key: 'res.users',
-          method: 'get_users',
-        };
-        const res = await commonApi(payload);
-        const records = res?.data?.result?.DATA?.records || [];
-        setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-        const more = records.map((val) => ({
-          id: val.id,
-          value: val.id,
-          label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
-        }));
-        setCreateUsersData((prev) => {
-          const map = new Map(prev.map((u) => [u.id, u]));
-          more.forEach((u) => map.set(u.id, u));
-          return Array.from(map.values());
-        });
-        setCreateUsersPage(nextPage);
-        setCreateUsersHasMore(records.length >= limit);
-      } catch (e) {
-        console.error('Load more createUser error:', e);
-      }
-      setCreateUsersLoadingMore(false);
-    }
-  };
-
-  // handler cuộn: khi chạm đáy (threshold 12px) thì gọi loadMore
-  const onScrollLoadMore = _.throttle((fieldName, distance) => {
-    if (distance <= 12) {
-      handleLoadMoreUsers(fieldName);
-    }
-  }, 400);
 
   const handleClick = () => {
     const el = filterButtonRef.current;
@@ -301,8 +133,8 @@ const { t } = useTranslation();
   const handleReset = () => {
     setValue('createDate', []);
     setValue('effectiveDate', []);
-    setValue('implement', []);
-    setValue('createUser', []);
+    setValue('implement', null);
+    setValue('createUser', null);
     handleSubmit(onSubmit)();
   };
 
@@ -398,8 +230,6 @@ const activeFiltersTotal = useMemo(() => {
     return total;
 }, [contentSearch, workType, criticalLevel, createDate, effectiveDate, departmentImplement, implement, createUser]);
 
-const debouncedOnChangeSearch = useMemo(() => _.debounce(onChangeSearchHandler, 500), [onChangeSearchHandler]);
-
 const handleSearchWorkType = async ({inputValue}) => {
   const query = inputValue?.trim() || '';
   try {
@@ -454,7 +284,7 @@ const handleSearchWorkType = async ({inputValue}) => {
                               name="workType"
                               control={control}
                               render={({ field }) => (
-                                  <SelectSearch
+                                  <SelectFieldSearch
                                       {...field}
                                       control={control}
                                       label={t('loai_cong_viec')}
@@ -462,6 +292,9 @@ const handleSearchWorkType = async ({inputValue}) => {
                                       dataOption={works}
                                       labelMarginBottom={12}
                                       onChangeSearch={_.debounce(handleSearchWorkType, 500)}
+                                      isLoadMore={worksLoadingMore}
+                                      loadMore={handleLoadMoreWorks}
+                                      hasMore={worksHasMore}
                                   />
                               )}
                           />
@@ -472,14 +305,27 @@ const handleSearchWorkType = async ({inputValue}) => {
                               name="departmentImplement"
                               control={control}
                               render={({ field }) => (
-                                  <SelectFieldSearch
+                                  <SelectWithPagination
                                       {...field}
-                                      isMulti
                                       control={control}
+                                      isMulti
                                       label={t('phong_ban')}
                                       placeholder={t('tat_ca')}
-                                      dataOption={departments}
                                       labelMarginBottom={12}
+                                      apiConfig={{
+                                          customApi: getListDepartmentApi,
+                                          transformData: (response) => {
+                                              const records = response?.data?.result?.list_department || [];
+                                              return convertDataListDescription(records);
+                                          },
+                                          buildParams: (page, limit, search) => ({
+                                              login: userInfo.login,
+                                              limit,
+                                              page,
+                                              ...(search ? { key_word: search, keyword: search } : {}),
+                                          }),
+                                          errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
+                                      }}
                                   />
                               )}
                           />
@@ -548,19 +394,30 @@ const handleSearchWorkType = async ({inputValue}) => {
                               name="implement"
                               control={control}
                               render={({ field }) => (
-                                  <SelectSearch
+                                  <SelectWithPagination
                                       {...field}
-                                      // isMulti
                                       control={control}
                                       label={t('nguoi_thuc_hien')}
                                       placeholder={t('tat_ca')}
-                                      dataOption={usersData}
-                                      onChangeSearch={debouncedOnChangeSearch}
-                                      isSearching={isSearching}
-                                      // onScroll={onScrollLoadMore}
-                                      // isLoadMore={usersLoadingMore}
                                       labelMarginBottom={12}
-                                      totalRecord={totalRecordPerformer}
+                                      apiConfig={{
+                                          key: 'res.users',
+                                          method: 'get_users',
+                                          transformData: (response) => {
+                                              const records = response?.data?.result?.DATA?.records || [];
+                                              return records.map(val => ({
+                                                  id: val.id,
+                                                  value: val.id,
+                                                  label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                              }));
+                                          },
+                                          buildParams: (page, limit, search) => ({
+                                              limit,
+                                              page,
+                                              ...(search ? { name: search } : {}),
+                                          }),
+                                          errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
+                                      }}
                                   />
                               )}
                           />
@@ -571,19 +428,30 @@ const handleSearchWorkType = async ({inputValue}) => {
                               name="createUser"
                               control={control}
                               render={({ field }) => (
-                                  <SelectSearch
+                                  <SelectWithPagination
                                       {...field}
                                       control={control}
-                                      // isMulti
                                       label={t('nguoi_tao')}
                                       placeholder={t('tat_ca')}
-                                      dataOption={createUsersData}
-                                      onChangeSearch={debouncedOnChangeSearch}
-                                      isSearching={isSearching}
-                                      // onScroll={onScrollLoadMore}
-                                      // isLoadMore={createUsersLoadingMore}
                                       labelMarginBottom={12}
-                                      totalRecord={totalRecordCreateUser}
+                                      apiConfig={{
+                                          key: 'res.users',
+                                          method: 'get_users',
+                                          transformData: (response) => {
+                                              const records = response?.data?.result?.DATA?.records || [];
+                                              return records.map(val => ({
+                                                  id: val.id,
+                                                  value: val.id,
+                                                  label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                              }));
+                                          },
+                                          buildParams: (page, limit, search) => ({
+                                              limit,
+                                              page,
+                                              ...(search ? { name: search } : {}),
+                                          }),
+                                          errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
+                                      }}
                                   />
                               )}
                           />

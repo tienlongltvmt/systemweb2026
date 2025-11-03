@@ -507,16 +507,23 @@ function* actionWorkStartNoNotification(action) {
     }
 }
 //
+
 function* actionWorkReassign(action) {
     try {
         const { payload, history } = action;
         const { params } = payload;
+        const newParams = _.cloneDeep(params);
+        
+        if(params.callback){
+            delete params.callback;
+        }
 
         const response = yield call(getWorkAssignApi, params);
 
         const { status, data } = response;
         if (status === 200) {
             if (data && data?.result?.RESULT === 'SUCCESS') {
+                newParams.callback && newParams.callback();
                 toastSuccess(data?.result?.MESSAGE);
                 yield put(workReassignSuccess(data?.result));
             } else {
