@@ -1612,7 +1612,7 @@ const NewWorkComponent = (props) => {
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}
-                                                        defaultValue={watch('bas_from_date') || defaultDate}
+                                                        defaultValue={watch('bas_from_date')}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
                                                         disableReactHookFormValidation={true}
