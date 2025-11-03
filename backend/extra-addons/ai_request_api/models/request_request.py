@@ -375,11 +375,12 @@ class RequestRequest(models.Model):
             domain = expression.AND([domain, [('display_type', '=', r_type)]])
 
         task_type = filter_conditions.get('task_type', False)
-        # Giao task: 1: Là người tạo + ko phải trình hộ/ 2: Task do mình là người chủ trì
+        # Giao task: Người thực hiện ko phải mình và (Là người tạo + ko phải trình hộ hoặc công việc do mình là người chủ trì)
         # Nhận task: Người thực hiện là mình
         # Khác: Không phải giao + ko phải nhận
         if task_type:
             if task_type == 'created':
+                domain = expression.AND([domain, [('user_id', '!=', self.env.user.id)]])
                 domain = expression.AND([domain, ['|',
                                                   '&', ('s_user_id', '=', self.env.user.id), ('s_user_id', '!=', False),
                                                   '&', ('create_uid', '=', self.env.user.id),
@@ -404,8 +405,7 @@ class RequestRequest(models.Model):
             if over_deadline == 'all':
                 pass
             elif over_deadline == '1':
-                domain = expression.AND([domain, ['&', '&', ('deadline_date', '<=', now),
-                                                  ('closed', '=', False), ('flag_cancel', '=', False)]])
+                domain = expression.AND([domain, [('deadline_date', '<=', now)]])
             elif over_deadline == '0':
                 domain = expression.AND([domain, [('deadline_date', '>', now)]])
 
