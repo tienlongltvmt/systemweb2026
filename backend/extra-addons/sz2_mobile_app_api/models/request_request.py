@@ -435,6 +435,10 @@ class RequestRequest(models.Model):
             update_vals['s_user_id'] = api_vals['s_user_id']
         if 'partner_department_id' in api_vals:
             update_vals['partner_department_id'] = api_vals['partner_department_id']
+        if 'fund_reason_id' in api_vals:
+            update_vals['fund_reason_id'] = api_vals['fund_reason_id']
+        if 'short_name' in api_vals:
+            update_vals['short_name'] = api_vals['short_name']
         if api_vals.get('default_impact', False) == '3':
             request_password = api_vals.get('request_password', False)
             if not request_password or request_password is None:
@@ -442,6 +446,17 @@ class RequestRequest(models.Model):
                     'Bản ghi yêu cầu mật khẩu. Vui lòng nhập mật khẩu!')
             else:
                 update_vals['request_password'] = self.get_request_encrypted_password(request_password)
+        if 'fund_lines' in api_vals:
+            fund_info = api_vals.get('fund_lines')
+            if fund_info:
+                related_fund = self.env['request.fund'].search(
+                    [('id', '=', api_vals.get('related_fund_id', -1))], limit=1)
+                request_fund, fund_lines = related_fund.action_create_info(fund_info)
+                update_vals.update(fund_id=request_fund.id,
+                            related_fund_id=request_fund.id,
+                            fund_line_ids=[(6, 0, fund_lines.ids)])
+            else:
+                update_vals.update(fund_id=False, related_fund_id=False, fund_line_ids=False)
         return update_vals
 
     # validate variable api_vals for function create_request_api
