@@ -1763,7 +1763,7 @@ class RequestRequest(models.Model):
 
         current_task_type = ''
 
-        if (self.env.user == rec.create_uid and not rec.s_user_id) or self.env.user == rec.s_user_id:
+        if ((self.env.user == rec.create_uid and not rec.s_user_id) or self.env.user == rec.s_user_id) and self.env.user != rec.user_id:
             current_task_type = 'created'
         elif self.env.user == rec.user_id:
             current_task_type = 'received'

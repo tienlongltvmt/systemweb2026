@@ -1538,12 +1538,6 @@ const NewWorkComponent = (props) => {
                                                             minHeight: 40,
                                                             boxShadow: 'none'
                                                         }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
-                                                        }),
                                                     }}
                                                 />
                                             </Grid>
@@ -1568,12 +1562,6 @@ const NewWorkComponent = (props) => {
                                                             borderRadius: 8,
                                                             minHeight: 40,
                                                             boxShadow: 'none'
-                                                        }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
                                                         }),
                                                     }}
                                                 />
@@ -1612,7 +1600,7 @@ const NewWorkComponent = (props) => {
                                                         control={control}
                                                         name='bas_from_date'
                                                         error={_.get(errors, 'bas_from_date', '')}
-                                                        defaultValue={watch('bas_from_date') || defaultDate}
+                                                        defaultValue={watch('bas_from_date')}
                                                         handleChangeDate={handleChangeDateCreate}
                                                         minDate={new Date()}
                                                         disableReactHookFormValidation={true}
