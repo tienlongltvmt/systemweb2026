@@ -123,6 +123,20 @@ const FilterJobLookup = props => {
             : []
     });
 
+    const resetAdvanceFilter = (defaultFilter) => ({
+        ...defaultFilter,
+        createDate: [],
+        deadline: [],
+        departmentApprove: [],
+        departmentImplement: [],
+        assign: '',
+        implement: '',
+        typeId: '',
+        project: [],
+        nature: '',
+        status: '',
+    });
+
     const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions));
 
     const updateFilter = (key, value) => {
@@ -130,7 +144,7 @@ const FilterJobLookup = props => {
     };
 
     const resetFilters = () => {
-        setFilters(initialFilters(isRedirectSummary, stateOptions));
+        setFilters(resetAdvanceFilter(filters));
         // Khôi phục danh sách người dùng đầy đủ sau khi làm mới
         setUsersDataAssgin(usersDataAssignAll);
         setUsersDataImplement(usersDataImplementAll);
