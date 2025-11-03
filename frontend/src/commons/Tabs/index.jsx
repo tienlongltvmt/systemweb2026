@@ -21,6 +21,7 @@ const useStyles = makeStyles((theme) => ({
         '& .MuiTabs-indicator': {
             height: 2,
             backgroundColor: '#005FAF',
+            bottom: -2,
         },
         '& .MuiTab-wrapper': {
             fontWeight: 600,
@@ -38,8 +39,8 @@ const useStyles = makeStyles((theme) => ({
                     content: '""',
                     position: 'absolute',
                     bottom: 0,
-                    left: '25%',
-                    width: '50%',
+                    left: '0',
+                    width: '100%',
                     borderBottom: '3px solid #005FAF',
                 },
             },
