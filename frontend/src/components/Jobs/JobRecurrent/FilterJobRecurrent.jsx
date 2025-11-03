@@ -299,16 +299,11 @@ const { t } = useTranslation();
   };
 
   const handleReset = () => {
-    reset({
-      contentSearch: '',
-      workType: null,
-      criticalLevel: null,
-      createDate: [],
-      effectiveDate: [],
-      implement: [],
-      createUser: [],
-      departmentImplement: [],
-    });
+    setValue('createDate', []);
+    setValue('effectiveDate', []);
+    setValue('implement', []);
+    setValue('createUser', []);
+    handleSubmit(onSubmit)();
   };
 
   const onSubmit = useCallback((data) => {
