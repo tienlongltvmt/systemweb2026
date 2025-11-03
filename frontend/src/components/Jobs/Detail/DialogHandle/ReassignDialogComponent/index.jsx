@@ -17,6 +17,8 @@ import { Typography } from '@material-ui/core';
 import { t } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import Checkbox from '@newCommon/Checkbox';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from 'react-router-dom';
 
 const ReassignDialogComponent = (props) => {
     const classes = useStyles();
@@ -51,6 +53,7 @@ const ReassignDialogComponent = (props) => {
     const [hasSetDefaults, setHasSetDefaults] = React.useState(false);
     const [isUserCleared, setIsUserCleared] = React.useState(false); // Track nếu user đã clear
     const userInfo = getUserInfoAruze();
+    const history = useHistory();
 
     const serviceId = dataNew?.service_id?.id;
     let paramsSearchDefault = {
@@ -392,6 +395,7 @@ const ReassignDialogComponent = (props) => {
                     assign_department: parseInt(data?.assign_department.value),
                     comment: data?.reason,
                     add_follower: isFollow,
+                    callback: isFollow ? undefined : ()=> history.push({ pathname: PATH_ROUTE.businessCompleted })
                 })
             );
             ref.current.onVisible();
