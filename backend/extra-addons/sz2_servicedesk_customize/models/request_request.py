@@ -311,6 +311,7 @@ class RequestRequest(models.Model):
         published_model_action.extend([
             'action_confirm_offer',
             'action_offer_change_deadline',
+            'validate_deadline_date_holiday',
             'action_rate_task'
         ])
         return published_model_action
@@ -736,7 +737,8 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            # self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            if self.type == 'task' and not self.sla_tag_id:
+                self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -744,6 +746,57 @@ class RequestRequest(models.Model):
                     deadline_time = self.sla_tag_id.sla_calendar_id.compute_working_day(from_datetime=self.bas_from_date + diff_hour_time,
                                                                                         delta=self.sla_tag_id.limit_time * 60)
                     raise ValidationError(_(f'Deadline yêu cầu phải diễn ra sau mốc thời gian {deadline_time}!'))
+
+    def _get_model_action_permissions(self):
+        published_action_permissions = super(RequestRequest, self)._get_model_action_permissions()
+        published_action_permissions.update({
+            'validate_deadline_date_holiday': ['sz2_servicedesk_customize.res_permissions_request_general'],
+        })
+        return published_action_permissions
+
+    def validate_deadline_date_holiday(self, deadline_date):
+        error = False
+        if isinstance(deadline_date, str):
+            deadline_date = datetime.strptime(deadline_date, "%Y-%m-%d %H:%M:%S")
+        deadline_date = deadline_date + timedelta(hours=self.env['kind.line.tag.line']._get_tz_hours_diff())
+        check_holiday_public = self.env['hr.holidays.public.line'].search([('date', '=', deadline_date.date())],
+                                                                          limit=1)
+        if check_holiday_public:
+            error = True
+
+        if self.calendar_id:
+            calendar_id = self.calendar_id.id
+        else:
+            calendar_id = self.env.user.company_id.resource_calendar_id.id
+
+        search_working_time = self.env['resource.calendar.attendance'].search(
+            [('calendar_id', '=', calendar_id), ('dayofweek', '=', str(deadline_date.weekday()))])
+        if not search_working_time:
+            error = True
+
+        check_working_time = False
+
+        time_to_float = deadline_date.hour + deadline_date.minute / 60 + deadline_date.second / 3600
+
+        title_error = ''
+        for record in search_working_time:
+            if time_to_float >= record.hour_from and time_to_float <= record.hour_to:
+                check_working_time = True
+                break
+            hour_from = '{0:02.0f}:{1:02.0f}'.format(*divmod(record.hour_from * 60, 60))
+            hour_to = '{0:02.0f}:{1:02.0f}'.format(*divmod(record.hour_to * 60, 60))
+            if title_error == '':
+                title_error = title_error + f'{hour_from} - {hour_to}h'
+            else:
+                title_error = title_error + f', {hour_from} - {hour_to}h'
+
+        if not check_working_time:
+            error = True
+
+        return {
+            'error': error,
+            'message_error': 'Deadline yêu cầu trùng với ngày nghỉ!' if error else '',
+        }
 
     @api.model
     def create(self, vals):
