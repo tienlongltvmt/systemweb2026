@@ -733,14 +733,14 @@ non_workflow_request = {
                 'key': 'personal_reviews',
                 'label': 'Danh gia',
                 'required': [
-                    'request.is_rating_personal()'
+                    'request.user_id.id == self.env.user.id'
                 ]
             },
             'invite_rating': {
                 'key': 'invite_rating',
                 'label': 'Moi danh gia',
                 'required': [
-                    'request._is_create_uid()'
+                    'request.user_id.id == self.env.user.id'
                 ]
             },
             'action_un_private': {
@@ -936,7 +936,7 @@ task_or_service_desk_root_request = {
                 'key': 'invite_rating',
                 'label': 'Moi danh gia',
                 'required': [
-                    'request._is_create_uid()'
+                    'request.user_id.id == self.env.user.id'
                 ]
             }
         },
