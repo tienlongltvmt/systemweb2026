@@ -920,10 +920,16 @@ class RequestRequest(models.Model):
 
         # Verify order statements - Prevent SQL injection on `sort` parameter
         # These fields name in `sort` will be verified by system to make sure it do not contain any malicious sql
-        order_elements = self._generate_order_by_inner(self._table, sort, query)
+        if sort_by in ['category_id', 'create_uid', 'user_id']:
+            order_elements = ''
+        else:
+            order_elements = self._generate_order_by_inner(self._table, sort, query)
         if sort_by == 'id desc':  # => default => vẫn lọc theo priority
             qualified_order_statement = 'ipr.id, request_request.root_request_id, ' + ', '.join(order_elements)
             qualified_order_statement1 = 'ipr.id, ' + ', '.join(order_elements) # bỏ root_request_id để order cho chuẩn
+        elif sort_by in ['category_id', 'create_uid', 'user_id']:
+            qualified_order_statement = sort
+            qualified_order_statement1 = sort
         else:  # => phải order theo điều kiện thay vì priority
             qualified_order_statement = ', '.join(order_elements)
             qualified_order_statement1 = qualified_order_statement
@@ -942,8 +948,12 @@ class RequestRequest(models.Model):
                         ORDER BY {qualified_order_statement}
                     )                                       AS rnk
                 FROM request_request
-                LEFT JOIN information_pin_record ipr
-                ON request_request.id = ipr.pin_record_id AND ipr.user_id = %s AND ipr.res_model = 'request.request'
+                LEFT JOIN information_pin_record ipr ON request_request.id = ipr.pin_record_id AND ipr.user_id = %s AND ipr.res_model = 'request.request'
+                LEFT JOIN request_category rc ON rc.id = request_request.category_id
+                LEFT JOIN res_users ru1 ON ru1.id = request_request.user_id
+                LEFT JOIN res_users ru2 ON ru2.id = request_request.create_uid
+                LEFT JOIN res_partner rp1 ON rp1.id = ru1.partner_id
+                LEFT JOIN res_partner rp2 ON rp2.id = ru2.partner_id
                 WHERE {where_clause}
                 ORDER BY {qualified_order_statement1}
             ),
