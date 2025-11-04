@@ -338,7 +338,6 @@ const ReassignDialogComponent = (props) => {
             // Thiết lập phòng ban mặc định từ phòng ban thực hiện hiện tại của task
             if (dataNew?.assign_department_id) {
                 setDepartmentId(dataNew.assign_department_id.id);
-                console.log('222222222222222222222222222222222222222222222');
                 setValue('assign_department', {
                     id: dataNew.assign_department_id.id,
                     value: dataNew.assign_department_id.id,
@@ -473,6 +472,7 @@ const ReassignDialogComponent = (props) => {
                 isTextArea
                 placeholder='Nhập lý do'
                 isUserCleared={isUserCleared}
+                dataNew={dataNew}
             />
             <div
                 className={classes.divCheckbox}
