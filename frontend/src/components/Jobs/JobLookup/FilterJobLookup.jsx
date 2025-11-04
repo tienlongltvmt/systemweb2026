@@ -451,7 +451,7 @@ const FilterJobLookup = props => {
 
     const handleChangeWorkType = (value) => {
         updateFilter('workType', value);
-        updateFilter('state', []);
+        // updateFilter('state', []);
     };
 
 
