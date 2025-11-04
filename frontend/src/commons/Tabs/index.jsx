@@ -41,7 +41,7 @@ const useStyles = makeStyles((theme) => ({
                     bottom: 0,
                     left: '0',
                     width: '100%',
-                    borderBottom: '3px solid #005FAF',
+                    borderBottom: '2px solid #005FAF',
                 },
             },
         },
@@ -87,7 +87,7 @@ export default function CustomizedTabs(props) {
                 }}>
                   <p>{label}</p>
                   {
-                    hiddenAlertTriangle ? '' : <img src={icons.dangerTriangle} width={20} height={20} />
+                    hiddenAlertTriangle ?  <img src={icons.dangerTriangle} width={20} height={20} /> : ''
                   }
                 </div>} className={classes.buttonTabStyles} />;
               } else {
