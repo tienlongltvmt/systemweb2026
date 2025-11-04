@@ -324,6 +324,7 @@ export const columsProject = [
             isAvatarCell={Boolean(item?.author.avatar)}
             contentCell={item?.author?.name}
             iconCell={item?.author?.avatar ? getAvatarUrl(item?.author) : null}
+            email={item?.author?.email}
           />
         </TableCell>
       );
