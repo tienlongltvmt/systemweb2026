@@ -20,11 +20,12 @@ class KpiObjectiveYearMain(models.Model):
     version = fields.Char(string='Version')
     year = fields.Integer(string='Year', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
-                                        ('wait', _('Chờ duyệt')),
-                                        ('active', _('Hiệu lực')),
-                                        ('inactive', _('Hết hiệu lực'))],
-                             string=_('Trạng thái'), compute='_compute_state',
-                             store=True)
+                                        ('wait', _('Chờ phê duyệt')),
+                                        ('active', _('Đã duyệt')),
+                                        ('refuse', _('Từ chối')),
+                                        ('cancel', _('Hủy'))],
+                             default='draft',
+                             string=_('Trạng thái'))
     request_ids = fields.One2many('request.request',
                                   'kpi_objective_year_main_id',
                                   string="Tờ trình")
@@ -35,32 +36,18 @@ class KpiObjectiveYearMain(models.Model):
                                           'kpi_objective_year_main_id',
                                           string="Mục tiêu tháng")
     name = fields.Char(string="Tên", compute='_compute_name', store=True)
+    service_id = fields.Many2one('generic.service', string='Nhóm chức năng')
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period', string='Kỳ năm')
+    edit_type = fields.Selection(selection=[('year', _('Kỳ năm')),
+                                        ('month', _('Kỳ kế hoạch'))],
+                                 default='year',
+                             string='Loại chỉnh sửa')
 
     @api.depends('department_id', 'year')
     def _compute_name(self):
         for rec in self:
             department_short_name = rec.department_id.name_short or ''
             rec.name = f"Mục tiêu {department_short_name} {rec.year}"
-
-    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
-    def _compute_state(self):
-        for rec in self:
-            state = 'draft'
-            if rec.request_ids:
-                state = 'wait'
-                if rec.request_ids[0].status in ['flag_cancel', 'refuse_done',
-                                                 'flag_reject']:
-                    state = 'inactive'
-                elif rec.request_ids[0].status in ['closed']:
-                    if rec.request_ids[0].flag_closed_change_status in [
-                        'refuse_request_request',
-                        'refuse_after_approved_request_request']:
-                        state = 'inactive'
-                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
-                        state = 'wait'
-                    else:
-                        state = 'active'
-            rec.sudo().state = state
 
     def _get_published_model_action(self):
         published_model_action = super(KpiObjectiveYearMain,
@@ -70,6 +57,7 @@ class KpiObjectiveYearMain(models.Model):
             'get_objective_year_by_request_type',
             'create_update_objective_year_item',
             'create_objective',
+            'check_create',
             'create_request',
             'get_objective_year_item_list',
             'get_list',
@@ -96,6 +84,8 @@ class KpiObjectiveYearMain(models.Model):
             'create_update_objective_year_item': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'create_objective': [
+                'kpi_management.res_permissions_kpi_objective_setting'],
+            'check_create': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'create_request': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
@@ -126,12 +116,47 @@ class KpiObjectiveYearMain(models.Model):
         })
         return published_action_permissions
 
+    def check_create(self, department_id=False, yearly_period_id=False):
+        """
+            API check tồn tại bản ghi Mục tiêu chưa:
+            case 1: Tồn tại bản ghi ở trang thái ĐANG SOẠN THẢO
+            case 2: Tồn tại bản ghi ở trang thái CHỜ DUYỆT hoặc ĐÃ DUYỆT
+            case 3: Chưa tồn tại bản ghi nào
+        """
+        if not department_id or not yearly_period_id:
+            raise ValidationError('Thiếu dữ liệu đơn vị hoặc kỳ năm!')
+        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']), ('department_id', '=', department_id), ('yearly_period_id', '=', yearly_period_id)], limit=1)
+        if not exist_record:
+            data = {
+                'case': 3,
+                'objective_year_code_prefix': 'MTN.', #todo,
+                'objective_month_code_prefix': 'MTT.' #todo,
+            }
+        else:
+            if exist_record.state == 'draft':
+                data = {'case': 1, 'record_id': exist_record.id}
+            else:
+                data = {
+                    'case': 2,
+                    'record_data': {
+                        'id': exist_record.id,
+                        'year': exist_record.yearly_period_id.year,
+                        'department': {
+                            'id': exist_record.department_id.id,
+                            'name': exist_record.department_id.name,
+                            'code': exist_record.department_id.code,
+                        },
+                    }
+                }
+        return data
+
     # danh sách CNNV
     def get_request_types_for_objective(self, filter_conditions,
                                         objective_id=False,
                                         order='code asc', include_objectives=False):
         domain = [('active', '=', True)]
         keyword = filter_conditions.get('keyword', False)
+        service_id = filter_conditions.get('service_id', False)
         if keyword:
             domain.extend(['|', '|', '|', '|', '|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip()),
@@ -139,6 +164,8 @@ class KpiObjectiveYearMain(models.Model):
                            ('child_ids.name', 'ilike', keyword.strip()),
                            ('child_ids.name', 'ilike', keyword.strip()),
                            ('parent_id.code', 'ilike', keyword.strip())])
+        if service_id:
+            domain.extend([('service_ids', 'in', [service_id])])
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)

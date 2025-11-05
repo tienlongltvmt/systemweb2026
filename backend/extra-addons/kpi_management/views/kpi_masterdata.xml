@@ -80,7 +80,7 @@
 
     <menuitem id="menu_kpi_masterdata_kpi_root"
               sequence="20"
-              name="Master Data KPI"/>
+              name="KPI Management"/>
     <menuitem id="menu_kpi_masterdata_kpi"
               action="action_kpi_masterdata_kpi"
               parent="menu_kpi_masterdata_kpi_root"
