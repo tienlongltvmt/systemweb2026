@@ -233,20 +233,23 @@ const HeaderSearchComponent = (props) => {
     let count = 0;
 
     // Kiểm tra filter_hot_news
-    if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '') {
+    if (filterWork?.filter_hot_news && filterWork.filter_hot_news !== '' && filterWork.filter_hot_news !== 'all') {
       count++;
     }
 
+    // Kiểm tra date_created
     if (
       Array.isArray(filterWork?.date_created) &&
-      filterWork.date_created.every(d => d && d !== 'undefined')
+      filterWork.date_created.length > 0 &&
+      filterWork.date_created.some(d => d && d !== '' && d !== 'undefined' && d !== null)
     ) {
       count++;
     }
     // Kiểm tra date_submit
     if (
       Array.isArray(filterWork?.date_submit) &&
-      filterWork.date_submit.every(d => d && d !== 'undefined')
+      filterWork.date_submit.length > 0 &&
+      filterWork.date_submit.some(d => d && d !== '' && d !== 'undefined' && d !== null)
     ) {
       count++;
     }
@@ -610,6 +613,13 @@ const HeaderSearchComponent = (props) => {
    */
   const handleFilterClose = () => {
     setAnchorEl(null);
+  };
+
+  /**
+   * Handles applying filter and search
+   */
+  const handleApplyFilter = () => {
+    setAnchorEl(null);
     if (typeof onClickSearch === 'function') {
       onClickSearch(filterWork);
     }
@@ -833,7 +843,7 @@ const HeaderSearchComponent = (props) => {
               >
                 <p className={classes.textSearchButton}>Làm mới</p>
               </Button>
-              <Button size='small' width={105} onClick={handleFilterClose}
+              <Button size='small' width={105} onClick={handleApplyFilter}
                       disabled={getActiveFilterCount() === 0}
               >
                 <p className={classes.textSearchButton}>Áp dụng</p>
