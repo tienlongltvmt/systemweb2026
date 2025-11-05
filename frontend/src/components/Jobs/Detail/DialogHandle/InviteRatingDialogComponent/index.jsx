@@ -139,7 +139,8 @@ const InviteRatingDialogComponent = (props) => {
 
     const hanldeSearchUser = (value) => {
         setError('');
-        if (!_.isEmpty(String(value))) {
+        const trimmedValue = String(value).trim();
+        if (!_.isEmpty(trimmedValue)) {
             setIsSearching(true);
             setDataSearch({
                 ...dataSearch,
@@ -147,12 +148,12 @@ const InviteRatingDialogComponent = (props) => {
                     ...dataSearch.data,
                     params: {
                         ...dataSearch.data.params,
-                        keyword: value,
+                        keyword: trimmedValue,
                     },
                 },
             });
         }
-        if (_.isEmpty(String(value))) {
+        if (_.isEmpty(trimmedValue)) {
             setIsSearching(false);
             setDataSearch(defaultValueSearch);
             setUserList([]);
