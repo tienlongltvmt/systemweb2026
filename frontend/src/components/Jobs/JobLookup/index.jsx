@@ -328,6 +328,7 @@ const JobLookup = props => {
                     setFilterCondition={setFilterCondition}
                     isRedirectSummary={params?.redirectSummary}
                     selectedColumnIds={selectedColumnIds}
+                    setSelectedColumnIds={setSelectedColumnIds}
                 />
                 <ActionJobLookup
                     loadingExportExcell={loadingExportExcell}
