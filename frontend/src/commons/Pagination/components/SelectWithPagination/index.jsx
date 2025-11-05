@@ -137,6 +137,7 @@ useEffect(() => {
                 const result = response?.data?.result || {};
                 const total = result.DATA?.total_record 
                     ?? result.DATA?.total_records
+                    ?? result?.info_request?.total_record
                     ?? result.total_record
                     ?? result.total_records
                     ?? undefined; // undefined để hasMore logic tự tính

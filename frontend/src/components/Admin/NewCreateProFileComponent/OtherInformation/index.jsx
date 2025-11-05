@@ -7,7 +7,6 @@ import './index.scss';
 import useStyles from './styles';
 import Checkbox from '@newCommon/Checkbox';
 import * as _ from 'lodash';
-import { useGetSUser } from '@hook/useGetSUser';
 import { getModelName, convertDataListDetail, convertDataList, convertDataListDescription } from '@constants/shared';
 import { useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -298,12 +297,6 @@ const OtherInformation = ({
                     filter_domain_ad: Number(getValues('assign_department_id').value),
                 });
             }
-            if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
-                setParamsSearch({
-                    ...filterSearch,
-                    filter_domain_pbct: Number(getValues('partner_department_id').value),
-                });
-            }
 
             if ((params.fieldName).includes('fund_center_id')){
                 dispatch(searchActions.search({ ...filterSearch }));
@@ -365,7 +358,7 @@ const OtherInformation = ({
     };
 
     const handleClickPartnerDepartment = (data) => {
-        setValue('phong_ban_chu_tri', data?.id || null);
+        setValue('phong_ban_chu_tri', data || null);
         setValue('nguoi_chu_tri', null);
     };
 
@@ -440,15 +433,15 @@ const OtherInformation = ({
                         </Grid>
                         <Grid md={6} item xs={12}>
                             <SelectWithPagination
-                                require
-                                control={control}
                                 id='nguoi_chu_tri'
-                                isNoLabel={false}
-                                // handleChange={handleClickSUserId}
+                                require
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
-                                value={getValues('nguoi_chu_tri')}
+                                control={control}
+                                // handleChange={handleClickSUserId}
                                 name='nguoi_chu_tri'
+                                value={watch('nguoi_chu_tri')}
+                                setValue={(val) => setValue('nguoi_chu_tri', val)}
                                 error={_.get(errors, 'nguoi_chu_tri', '')}
                                 labelMarginBottom={12}
                                 params={{
@@ -465,7 +458,7 @@ const OtherInformation = ({
                                         params:{
                                             limit,
                                             page,
-                                            partner_department_id: getValues('phong_ban_chu_tri'),
+                                            partner_department_id: getValues('phong_ban_chu_tri')?.id,
                                             ...(search ? { keyword: search } : {}),
                                         }
                                         

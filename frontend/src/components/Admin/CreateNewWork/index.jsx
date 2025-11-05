@@ -456,7 +456,7 @@ const NewWorkComponent = (props) => {
     };
     const handleClickPartnerDepartment = (data) => {
         // handleChangePartnerDepartment(data);
-        setValue('partner_department_id', data?.id || null);
+        setValue('partner_department_id', data || null);
         setValue('s_user_id', null);
     };
 
@@ -1142,6 +1142,7 @@ const NewWorkComponent = (props) => {
                                                 label={t('Nhóm chức năng/nhiệm vụ')}
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                 handleChange={onChangeService}
+                                                value={watch('service_id')}
                                                 control={control}
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
@@ -1274,9 +1275,8 @@ const NewWorkComponent = (props) => {
                                                     ''
                                                 )}
                                                 filter_conditions={{
-                                                    service_ids:
-                                                    getValues('service_id')?.id,
-                                                    user_id: getValues().user_id?.id,
+                                                    service_ids: watch('service_id')?.id,
+                                                    user_id: watch().user_id?.id,
                                                 }}
                                                 value={watch()?.assign_department_id}
                                                 ref={refDepartment}
@@ -1302,8 +1302,7 @@ const NewWorkComponent = (props) => {
                                                 error={_.get(errors, 'user_id', '')}
                                                 value={userID ?? null}
                                                 filter_conditions={{
-                                                    department_id:
-                                                        getValues().assign_department_id?.id,
+                                                    department_id: watch('assign_department_id')?.id
                                                 }}
                                                 ref={userRef}
                                             />
@@ -1554,7 +1553,7 @@ const NewWorkComponent = (props) => {
                                                             params:{
                                                                 limit,
                                                                 page,
-                                                                partner_department_id: getValues('partner_department_id'),
+                                                                partner_department_id: getValues('partner_department_id')?.id,
                                                                 ...(search ? { keyword: search } : {}),
                                                             }
                                                             
