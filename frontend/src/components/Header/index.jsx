@@ -236,8 +236,8 @@ function Header(props) {
         dispatch(actionBackHistory());
     };
 
-    const onToggleMenu = () => {
-        dispatch(actionExpandCollapse({ status: !open }));
+    const onCloseMenu = () => {
+        dispatch(actionExpandCollapse({ status: false }));
     };
 
     const handleChangePageHeader = (event) => {
@@ -465,12 +465,22 @@ function Header(props) {
                                                 <img src={arrowBack} />
                                             </IconButton>
                                         ) : (
-                                            <img
-                                                width={40}
-                                                height={40}
-                                                src={open ? icons.closeSideBar : icons.openSideBar}
-                                                onClick={onToggleMenu}
-                                            />
+                                            open && (
+                                                <svg
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    onClick={onCloseMenu}
+                                                    style={{
+                                                        cursor: 'pointer'
+                                                    }}
+                                                >
+                                                    <path d="M12.7998 17.5999L7.9998 11.9999L12.7998 6.3999" stroke="#151515" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                                    <path d="M16 17.5999L11.2 11.9999L16 6.3999" stroke="#151515" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                                </svg>
+                                            )
                                         )}
                                         <Breadcrumb items={breadcrumbItems} />
                                     </div>

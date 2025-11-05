@@ -137,11 +137,16 @@ const CustomizePagination = (props) => {
                                         }}
                                         options={pageOptions}
                                         selectStyles={{
+                                            menu: (provided) => ({
+                                                ...provided,
+                                                zIndex: 9999,
+                                            }),
                                             menuList: (provided) => ({
                                                 ...provided,
-                                                overflowY: 'visible',
+                                                padding: 0,
                                             }),
                                         }}
+                                        menuShouldScrollIntoView={false}
                                     />
                                 </FormControl>
                                 <Typography className={classes.textDefault}>
