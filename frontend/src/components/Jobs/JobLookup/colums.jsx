@@ -1,17 +1,16 @@
+import { icons } from '@assets/index';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { showIconUrgency, showIconImpact, showTypeWork, getDeadlineStatus } from '@commons/utils';
+import { getDeadlineStatus, showTypeWork } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
-import { Box, Typography, Tooltip } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
+import ImpactComponent from '@newCommon/ImpactComponent';
 import { cloneWork } from '@services/actions/work';
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import { useHistory } from 'react-router';
-import { icons } from '@assets/index';
-import PrioritizedComponent from '../../../commons/PrioritzedComponent';
 import TruncatedTooltipText from './TruncatedTooltipText';
-import ImpactComponent from '@newCommon/ImpactComponent';
 
 export const getColumns = (t, natureOptions) =>
     [
@@ -173,7 +172,16 @@ export const getColumns = (t, natureOptions) =>
             title: 'don_vi_yeu_cau',
             key: 'author_department',
             minWidth: 250,
-            type: 'object',
+            render: (row) => {
+                const departmentName = row?.author_department?.name || '';
+                return (
+                    <TruncatedTooltipText fullText={departmentName} maxLine={3}>
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {departmentName}
+                        </Typography>
+                    </TruncatedTooltipText>
+                );
+            },
         },
         {
             id: 12,
@@ -224,7 +232,16 @@ export const getColumns = (t, natureOptions) =>
             title: 'don_vi_thuc_hien',
             key: 'assign_department',
             minWidth: 250,
-            type: 'object',
+            render: (row) => {
+                const departmentName = row?.assign_department?.name || '';
+                return (
+                    <TruncatedTooltipText fullText={departmentName} maxLine={3}>
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {departmentName}
+                        </Typography>
+                    </TruncatedTooltipText>
+                );
+            },
         },
         {
             id: 16,

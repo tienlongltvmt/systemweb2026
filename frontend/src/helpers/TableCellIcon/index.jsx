@@ -218,13 +218,13 @@ const ShowToolTipInfo =(props)=>{
                     {name}
                 </Typography>
             </Box>
-            <Box className={classes?.boxPhone}>
+            {/* <Box className={classes?.boxPhone}>
                 <img className={classes?.iconTooltips}
                     src={icons?.departmentIcon}/>
                 <Typography className={classes?.tooltipsTitle}>
                     {departmentName}
                 </Typography>
-            </Box>
+            </Box> */}
             <Box className={classes?.boxPhone}>
                 <img className={classes?.iconTooltips}
                     src={icons?.mailIcon}/>
