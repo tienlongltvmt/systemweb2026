@@ -131,6 +131,8 @@ export const getColumns = (t, natureOptions) =>
             key: 'default_impact',
             minWidth: 200,
             isSortable: true,
+            align: 'center',
+            styleHead: { textAlign: 'center' },
             render: (row) => {
                 const { default_impact = {} } = row;
                 const impact_id = default_impact?.code || default_impact;
@@ -159,6 +161,7 @@ export const getColumns = (t, natureOptions) =>
             title: 'tinh_chat',
             key: 'current_task_type',
             minWidth: 100,
+            styleHead: { textAlign: 'center' },
             render: (row) => {
                 const label = natureOptions.find(opt => opt.key === row?.current_task_type)?.label || '';
                 return (
@@ -309,6 +312,8 @@ export const getColumns = (t, natureOptions) =>
             key: 'state',
             minWidth: 180,
             isSortable: true,
+            align: 'center',
+            styleHead: { textAlign: 'center' },
             render: (row) => {
                 return (
                     <>
