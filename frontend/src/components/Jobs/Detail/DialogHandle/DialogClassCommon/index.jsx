@@ -261,6 +261,7 @@ class DialogClassCommon {
                     {...{
                         control,
                         register,
+                        watch,
                         getValues,
                         setValue,
                         errors,

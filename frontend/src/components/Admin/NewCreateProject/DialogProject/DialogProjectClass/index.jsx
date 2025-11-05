@@ -63,6 +63,7 @@ class DialogProjectClass {
             control,
             register,
             reset,
+            watch,
             getValues,
             setValue,
             clearErrors,
@@ -120,6 +121,7 @@ class DialogProjectClass {
                     {...{
                         control,
                         register,
+                        watch,
                         getValues,
                         setValue,
                         errors,

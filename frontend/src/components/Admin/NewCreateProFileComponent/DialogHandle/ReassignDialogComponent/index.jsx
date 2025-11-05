@@ -259,6 +259,7 @@ const ReassignDialogComponent = (props) => {
                     control,
                     register,
                     getValues,
+                    watch,
                     setValue,
                     errors,
                     reset,
