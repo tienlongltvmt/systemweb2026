@@ -88,6 +88,7 @@ const RejectChangeSLAComponent = (props) => {
                     control,
                     register,
                     getValues,
+                    watch,
                     setValue,
                     errors,
                     reset,
