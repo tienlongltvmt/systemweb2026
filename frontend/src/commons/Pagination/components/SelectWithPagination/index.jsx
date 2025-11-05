@@ -217,6 +217,10 @@ willHaveMore: total === undefined ? (records.length >= limit) : (records.length 
         [search]
     );
 
+    const handleOnBlur = () => {
+        reset();
+    }
+
     return (
         <SelectFieldSearch
             {...other}
@@ -228,6 +232,7 @@ willHaveMore: total === undefined ? (records.length >= limit) : (records.length 
             hasMore={hasMore}
             isLoading={isLoading}
             showEndMessage
+            onBlur={handleOnBlur}
         />
     );
 };
