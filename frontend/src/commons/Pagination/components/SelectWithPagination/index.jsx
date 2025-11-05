@@ -1,4 +1,4 @@
-import React, { useCallback, forwardRef, useImperativeHandle, useRef, useEffect } from 'react';
+import React, { useCallback, forwardRef, useImperativeHandle, useRef, useEffect, useMemo } from 'react';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { getUserInfoAruze } from '@commons/storage';
 import { commonApi } from '@services/apis/common';
@@ -82,7 +82,7 @@ const SelectWithPagination = (props, ref) => {
     const apiMethodRef = useRef(apiMethod);
     
     // Update refs khi props thay đổi
-    useEffect(() => {
+useEffect(() => {
         buildParamsRef.current = buildParams;
         transformDataRef.current = transformData;
         paramsRef.current = params;
@@ -137,6 +137,7 @@ const SelectWithPagination = (props, ref) => {
                 const result = response?.data?.result || {};
                 const total = result.DATA?.total_record 
                     ?? result.DATA?.total_records
+                    ?? result?.info_request?.total_record
                     ?? result.total_record
                     ?? result.total_records
                     ?? undefined; // undefined để hasMore logic tự tính
@@ -148,7 +149,7 @@ const SelectWithPagination = (props, ref) => {
                     total,
                     totalFromResult: result.total_record || result.total_records,
                     totalFromDATA: result.DATA?.total_record || result.DATA?.total_records,
-                    willHaveMore: total === undefined ? (records.length >= limit) : (records.length < total),
+willHaveMore: total === undefined ? (records.length >= limit) : (records.length < total),
                 });
 
                 return {
@@ -176,7 +177,8 @@ const SelectWithPagination = (props, ref) => {
         hasMore,
         loadMore,
         search,
-        reload,
+        refresh,
+        reset,
         setParams,
     } = usePaginatedSelect({
         fetcher,
@@ -186,13 +188,26 @@ const SelectWithPagination = (props, ref) => {
         immediate: true, // Auto fetch khi mount
     });
 
+    // Auto reload khi params hoặc filter_conditions thay đổi
+    const paramsKey = useMemo(() => {
+        return JSON.stringify({ params, filter_conditions });
+    }, [params, filter_conditions]);
+
+    useEffect(() => {
+        // Skip lần đầu (đã có immediate: true)
+        if (paramsKey === '{}') return;
+        refresh();
+    }, [paramsKey, refresh]);
+
     useImperativeHandle(
         ref,
         () => ({
-            reload,
+            reload: refresh,  // Alias for consistency
+            refresh,
+            reset,
             setParams,
         }),
-        [reload, setParams]
+        [refresh, reset, setParams]
     );
 
     const handleSearch = useCallback(
@@ -218,4 +233,3 @@ const SelectWithPagination = (props, ref) => {
 };
 
 export default forwardRef(SelectWithPagination);
-

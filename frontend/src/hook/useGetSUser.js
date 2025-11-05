@@ -27,7 +27,6 @@ export const useGetSUser = () => {
   }, [paramsFilter]);
 
   const fetchDataSUser = async (params) => {
-    console.log(params,'params');
     const payload = {
       data: params,
       key: 'request.request',

@@ -7,14 +7,13 @@ import './index.scss';
 import useStyles from './styles';
 import Checkbox from '@newCommon/Checkbox';
 import * as _ from 'lodash';
-import { useGetSUser } from '@hook/useGetSUser';
-import { getModelName, convertDataListDetail, convertDataList } from '@constants/shared';
+import { getModelName, convertDataListDetail, convertDataList, convertDataListDescription } from '@constants/shared';
 import { useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import * as searchActions from '@actions/search';
 import * as commonActions from '@actions/common';
 import * as themeActions from '@actions/theme';
-import { getListDepartment } from '@services/actions/department';
+import { getListDepartment, getUserDepartment } from '@services/actions/department';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { getListFundCenter } from '@services/actions/fundCenter';
 import { getListCommitment } from '@services/actions/commitment';
@@ -22,6 +21,8 @@ import Divider from '@newCommon/Divider';
 import { parseMoney } from '@commons/utils';
 import { getListFundReason } from '@services/apis/work';
 import FieldArrays from '../Field/fieldArrays';
+import { getListDepartmentApi, userDepartment2Api, userDepartmentApi } from '@services/apis/department';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 const OtherInformation = ({
     control,
@@ -46,7 +47,6 @@ const OtherInformation = ({
     const collapseGiaTri = watch('collapseGiaTri');
     const collapseNganSach = watch('collapseNganSach');
 
-    const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const [isSearching, setIsSearching] = useState(false);
     const [listReason, setListReason] = useState([]);
 
@@ -242,26 +242,6 @@ const OtherInformation = ({
     const dataItem = [];
 
     const onChangeSearch = (params) => {
-        if (params.fieldName === 'phong_ban_chu_tri' || (params.fieldName).includes('department_pay_id')){
-            const newPayload = {
-                keyword: _.trim(params?.inputValue),
-                filter_domain_service: [],
-                limit: 20,
-                page : 1,
-                login: userInfoAruze.login,
-            };
-            dispatch(getListDepartment({ ...newPayload }));
-        }
-        
-        if (params.fieldName === 'nguoi_chu_tri'){
-            setParamsFilter({
-                ...paramsFilter,
-                params: {
-                    ...paramsFilter.params,
-                    keyword: _.trim(String(params.inputValue)),
-                },
-            });
-        }
 
         //nhóm phí
         if ((params.fieldName).includes('commitment_group_id')){
@@ -315,12 +295,6 @@ const OtherInformation = ({
                 setParamsSearch({
                     ...filterSearch,
                     filter_domain_ad: Number(getValues('assign_department_id').value),
-                });
-            }
-            if (params.fieldName === 's_user_id' && getValues('partner_department_id')?.value) {
-                setParamsSearch({
-                    ...filterSearch,
-                    filter_domain_pbct: Number(getValues('partner_department_id').value),
                 });
             }
 
@@ -384,14 +358,7 @@ const OtherInformation = ({
     };
 
     const handleClickPartnerDepartment = (data) => {
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                partner_department_id: data?.id,
-            },
-        });
-        setValue('phong_ban_chu_tri', data?.id || null);
+        setValue('phong_ban_chu_tri', data || null);
         setValue('nguoi_chu_tri', null);
     };
 
@@ -439,50 +406,64 @@ const OtherInformation = ({
                 <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
+                                name='phong_ban_chu_tri'
                                 require
-                                isNoLabel={false}
-                                handleChange={handleClickPartnerDepartment}
+                                error={_.get(errors, 'phong_ban_chu_tri', '')}
                                 control={control}
-                                onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                dataOption={listConvertDataSearchDepartment}
-                                disableLocalFilter
-                                triggerSearchOnBlur={true}
                                 label={t('phong_ban_chu_tri')}
                                 placeholder={t('chon_phong_ban_chu_tri')}
-                                name='phong_ban_chu_tri'
-                                error={_.get(errors, 'phong_ban_chu_tri', '')}
-                                styles={{
-                                    control: (base, state) => ({
-                                        ...base,
-                                        marginTop: 12,
-                                        borderRadius: 8,
-                                        minHeight: 40,
+                                handleChange={handleClickPartnerDepartment}
+                                labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return convertDataListDescription(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search, keyword: search } : {}),
                                     }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
                                 }}
                             />
                         </Grid>
                         <Grid md={6} item xs={12}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
+                                id='nguoi_chu_tri'
                                 require
-                                control={control}
-                                isNoLabel={false}
-                                handleChange={handleClickSUserId}
-                                onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                disableLocalFilter
-                                dataOption={dataOptionUsers}
-                                triggerSearchOnBlur={true}
                                 label={t('nguoi_chu_tri')}
                                 placeholder={t('chon_nguoi_chu_tri')}
+                                control={control}
+                                // handleChange={handleClickSUserId}
                                 name='nguoi_chu_tri'
+                                value={watch('nguoi_chu_tri')}
+                                setValue={(val) => setValue('nguoi_chu_tri', val)}
                                 error={_.get(errors, 'nguoi_chu_tri', '')}
-                                styles={{
-                                    control: (base, state) => ({
-                                        ...base,
-                                        marginTop: 12,
-                                        borderRadius: 8,
-                                        minHeight: 40,
+                                labelMarginBottom={12}
+                                params={{
+                                    partner_department_id: watch('phong_ban_chu_tri'),
+                                }}
+                                apiConfig={{
+                                    customApi: userDepartment2Api,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.list_user || [];
+                                        return convertDataList(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        params:{
+                                            limit,
+                                            page,
+                                            partner_department_id: getValues('phong_ban_chu_tri')?.id,
+                                            ...(search ? { keyword: search } : {}),
+                                        }
+                                        
                                     }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
                                 }}
                             />
                         </Grid>
@@ -615,20 +596,16 @@ const OtherInformation = ({
                 <Collapse in={collapseNganSach} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
                                 require
                                 isNoLabel={false}
                                 label={t('ly_do_trinh_ngan_sach')}
                                 placeholder={t('chon_ly_do_trinh_ngan_sach')}
                                 control={control}
                                 name='fund_reason_id1'
-                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 handleChange={(event) => {
                                     handleChangeFilterProfile('fund_reason_id1', event);
                                 }}
-                                disableLocalFilter
-                                triggerSearchOnBlur={true}
-                                dataOption={listReason}
                                 error={_.get(errors, 'fund_reason_id1', '')}
                                 id='fund_reason_id1'
                                 styles={{
@@ -638,6 +615,20 @@ const OtherInformation = ({
                                         borderRadius: 8,
                                         minHeight: 40,
                                     }),
+                                }}
+                                apiConfig={{
+                                    customApi: getListFundReason,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA || [];
+                                        return convertDataList(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { filter_condition: {keyword: search} } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách'
                                 }}
                             />
                         </Grid>
