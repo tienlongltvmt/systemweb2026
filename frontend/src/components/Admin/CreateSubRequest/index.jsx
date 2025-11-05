@@ -49,6 +49,9 @@ import validate from './validate';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import icons from '@assets/icon';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import { getListDepartmentApi, userDepartment2Api } from '@services/apis/department';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getConfigInfoApi } from '@services/apis/config';
 
 const listDefaultImpact = [
     {
@@ -311,27 +314,8 @@ const CreateSubRequestComponent = (props) => {
         userRef.current.resetPage();
     };
 
-    const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const handleClickPartnerDepartment = (data) => {
-        // handleChangePartnerDepartment(data);
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                partner_department_id: data?.id,
-            },
-        });
         setValue('s_user_id', null);
-    };
-
-    const onChangeSearchSUser = ({ fieldName, inputValue }) => {
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                keyword: inputValue,
-            },
-        });
     };
 
     const changeChangeAssignWork = async () => {
@@ -417,17 +401,6 @@ const CreateSubRequestComponent = (props) => {
                 login: userInfoAruze.login,
             };
             dispatch(departmentAction.getListDepartment({ ...newPayload }));
-            return;
-        }
-
-        if (params.fieldName === 's_user_id'){
-            setParamsFilter({
-                ...paramsFilter,
-                params: {
-                    ...paramsFilter.params,
-                    keyword: _.trim(String(params.inputValue)),
-                },
-            });
             return;
         }
 
@@ -526,6 +499,7 @@ const CreateSubRequestComponent = (props) => {
             });
         }
     };
+
     const handleClickUserId = (d) => {
         if (checkedAssignWork) {
             const { data = {} } = d;
@@ -536,14 +510,7 @@ const CreateSubRequestComponent = (props) => {
                 setValue('assign_department_id', {
                     id: data.department_id,
                     value: data.department_id,
-                    label: (
-                        <>
-                            <div>{data.department_name}</div>
-                            {data.name_parent && (
-                                <div style={{ color: '#a29d9d' }}>{data.name_parent}</div>
-                            )}
-                        </>
-                    ),
+                    label: `[${data?.department_code}] - ${data?.department_name}`
                 });
             }
         }
@@ -1057,16 +1024,16 @@ const CreateSubRequestComponent = (props) => {
                                 <Box className={classes.boxFirst}>
                                     <Grid container spacing={2}>
                                         <Grid item md={4} xs={12}>
-                                            <SelectFieldDefault
-                                                id='service_id'
+                                            <SelectWithPagination
                                                 require
-                                                label={t('Nhóm chức năng/nhiệm vụ')}
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
+                                                label={t('Nhóm chức năng/nhiệm vụ')}
                                                 handleChange={onChangeService}
                                                 control={control}
-                                                dataOption={listConvertDataSearchService}
                                                 name='service_id'
+                                                value={watch('service_id')}
                                                 error={_.get(errors, 'service_id', '')}
+                                                id='service_id'
                                                 styles={{
                                                     control: (base, state) => ({
                                                         ...base,
@@ -1074,6 +1041,21 @@ const CreateSubRequestComponent = (props) => {
                                                         borderRadius: 8,
                                                         minHeight: 40,
                                                     }),
+                                                }}
+                                                apiConfig={{
+                                                    customApi: getConfigInfoApi,
+                                                    transformData: (response) => {
+                                                        const records = response?.data?.result?.info_request?.list_service || [];
+                                                        return convertDataList(records);
+                                                    },
+                                                    buildParams: (page, limit, search) => ({
+                                                        login: userInfoAruze?.login,
+                                                        limit,
+                                                        page,
+                                                        config_type: 'service',
+                                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                                    }),
+                                                    errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
                                                 }}
                                             />
                                         </Grid>
@@ -1158,8 +1140,7 @@ const CreateSubRequestComponent = (props) => {
                                                 error={_.get(errors, 'user_id', '')}
                                                 value={watch('user_id') ?? null}
                                                 filter_conditions={{
-                                                    department_id:
-                                                        getValues().assign_department_id?.id,
+                                                    department_id: watch('assign_department_id')?.id,
                                                 }}
                                                 ref={userRef}
                                             />
@@ -1359,66 +1340,63 @@ const CreateSubRequestComponent = (props) => {
                                     >
                                         <Grid container spacing={2}>
                                             <Grid item xs={12} md={6}>
-                                                <SelectFieldDefault
-                                                    id='partner_department_id'
+                                                <SelectWithPagination
+                                                    name='partner_department_id'
                                                     require
+                                                    error={_.get(errors, 'partner_department_id', '')}
+                                                    control={control}
                                                     label={t('phong_ban_chu_tri')}
                                                     placeholder={t('chon_phong_ban_chu_tri')}
-                                                    control={control}
                                                     handleChange={handleClickPartnerDepartment}
-                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                                    disableLocalFilter
-                                                    triggerSearchOnBlur={true}
-                                                    name='partner_department_id'
-                                                    error={_.get(
-                                                        errors,
-                                                        'partner_department_id',
-                                                        ''
-                                                    )}
-                                                    dataOption={listConvertDataSearchDepartment}
-                                                    styles={{
-                                                        control: (base, state) => ({
-                                                            ...base,
-                                                            marginTop: 12,
-                                                            borderRadius: 8,
-                                                            minHeight: 40,
+                                                    labelMarginBottom={12}
+                                                    apiConfig={{
+                                                        customApi: getListDepartmentApi,
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.list_department || [];
+                                                            return convertDataListDescription(records);
+                                                        },
+                                                        buildParams: (page, limit, search) => ({
+                                                            login: userInfoAruze.login,
+                                                            limit,
+                                                            page,
+                                                            ...(search ? { key_word: search, keyword: search } : {}),
                                                         }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
-                                                        }),
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
                                                     }}
                                                 />
                                             </Grid>
                                             <Grid item xs={12} md={6}>
-                                                <SelectFieldDefault
+                                                <SelectWithPagination
                                                     id='s_user_id'
                                                     require
                                                     label={t('nguoi_chu_tri')}
                                                     placeholder={t('chon_nguoi_chu_tri')}
                                                     control={control}
                                                     handleChange={handleClickSUserId}
-                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                                    disableLocalFilter
-                                                    triggerSearchOnBlur={true}
                                                     name='s_user_id'
+                                                    value={watch('s_user_id')}
                                                     error={_.get(errors, 's_user_id', '')}
-                                                    dataOption={dataOptionUsers}
-                                                    styles={{
-                                                        control: (base, state) => ({
-                                                            ...base,
-                                                            marginTop: 12,
-                                                            borderRadius: 8,
-                                                            minHeight: 40,
+                                                    labelMarginBottom={12}
+                                                    params={{
+                                                        partner_department_id: watch('partner_department_id'),
+                                                    }}
+                                                    apiConfig={{
+                                                        customApi: userDepartment2Api,
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA?.list_user || [];
+                                                            return convertDataList(records);
+                                                        },
+                                                        buildParams: (page, limit, search) => ({
+                                                            login: userInfoAruze.login,
+                                                            params:{
+                                                                limit,
+                                                                page,
+                                                                partner_department_id: getValues('partner_department_id')?.id,
+                                                                ...(search ? { keyword: search } : {}),
+                                                            }
+                                                            
                                                         }),
-                                                        singleValue: (base) => ({
-                                                            ...base,
-                                                            fontSize: '14px',
-                                                            fontWeight: '400',
-                                                            color: '#333333',
-                                                        }),
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
                                                     }}
                                                 />
                                             </Grid>
