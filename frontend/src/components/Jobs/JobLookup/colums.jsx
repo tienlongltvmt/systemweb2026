@@ -108,6 +108,7 @@ export const getColumns = (t, natureOptions) =>
             key: 'category_id',
             minWidth: 200,
             type: 'object',
+            isSortable: true,
         },
         // {
         //     id: 7,
@@ -274,6 +275,7 @@ export const getColumns = (t, natureOptions) =>
             title: 'nguoi_tao',
             key: 'create_uid',
             minWidth: 250,
+            isSortable: true,
             render: (row) => {
                 return (
                     <>
@@ -338,6 +340,7 @@ export const getColumns = (t, natureOptions) =>
             title: 'nguoi_thuc_hien',
             key: 'user_id',
             minWidth: 250,
+            isSortable: true,
             render: (row) => {
                 return (
                     <>
