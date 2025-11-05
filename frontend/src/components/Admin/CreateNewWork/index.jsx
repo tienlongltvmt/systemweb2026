@@ -32,6 +32,7 @@ import {
     convertDateStringToLocal,
     convertObjectValue,
     convertDateToShow,
+    convertDateStringLocalToISOUTC,
 } from '@constants/shared';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
 import { getTemplate } from '@commons/storage';
@@ -360,6 +361,7 @@ const NewWorkComponent = (props) => {
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [maxDateCreate, setMaxDateCreate] = React.useState('');
     const [minDeadline, setMinDeadline] = React.useState(new Date());
+    const [isUserChangeDeadline, setIsUserChangeDeadline] = React.useState(false);
     const [isUnitCode, setIsUnitCode] = React.useState(false);
     const [errorElementId, setErrorElementId] = useState('');
     const [listOptionImpact, setListOptionImpact] = useState([]);
@@ -538,6 +540,8 @@ const NewWorkComponent = (props) => {
             setDefaultDeadline(new Date(min));
             setMaxDateCreate(min);
         } else setMaxDateCreate(deadlineParent);
+        // Mark deadline changed by user
+        setIsUserChangeDeadline(true);
     };
     const handleChangeDateCreate = (date) => {
         const dateCreate = moment(date).format('YYYY-MM-DD HH:mm:ss');
@@ -762,6 +766,8 @@ const NewWorkComponent = (props) => {
             if (!isPlanned) setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
+            // deadline auto-filled from BE suggestion
+            setIsUserChangeDeadline(false);
         }
         if (!dataDeadline && !dataClone?.name_request) {
             setValue('date_assigned', '');
@@ -957,7 +963,38 @@ const NewWorkComponent = (props) => {
         </div>
     );
 
-    const handleClickSave = (params) => {
+    const handleClickSave = async (params) => {
+        // If user manually changed deadline, validate holiday before submit
+        try {
+            if (isUserChangeDeadline) {
+                const deadlineLocal = getValues('date_assigned');
+                if (deadlineLocal) {
+                    const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
+                    const payload = {
+                        data: {
+                            login: userInfo?.login || userInfoAruze?.login,
+                            params: { deadline_date: deadlineUtc },
+                        },
+                        key: 'request.request',
+                        method: 'validate_deadline_date_holiday',
+                    };
+                    const res = await commonApi(payload);
+                    const result = res?.data?.result;
+                    if (result?.DATA?.error === true) {
+                        toastFail(result?.DATA?.message_error);
+                        return; // stop submitting create_request
+                    }
+                    // Defensive: if API signals general ERROR
+                    if (result?.RESULT === 'ERROR') {
+                        toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+                        return;
+                    }
+                }
+            }
+        } catch (e) {
+            toastFail('Không kiểm tra được ngày nghỉ');
+            return;
+        }
         if (params.isSaveTemplate) {
             if (!params.name_clone || params.name_clone.trim() === '') {
                 return toastFail('Chưa nhập tên biểu mẫu');
@@ -1319,7 +1356,7 @@ const NewWorkComponent = (props) => {
                                             />
                                         </Grid>
                                         {!watch('isFrequency') && 
-                                            <Grid item xs={12} md={4}>
+                                            <Grid item xs={12} md={4} className='wrap-deadline'>
                                                 <DatePickerHelper
                                                     className={classes.serviceId}
                                                     id='date_assigned'
