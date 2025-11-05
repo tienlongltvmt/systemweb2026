@@ -1042,7 +1042,7 @@ class InsiderNews(models.Model):
         if keyword:
             keyword = keyword.strip()
             domain.extend(
-                ['|', '|', '|', ('name', 'ilike', keyword), ('code', 'ilike', keyword), ('text_content', 'ilike', keyword), ('create_uid', 'ilike', keyword)])
+                ['|', '|', '|', ('name', 'ilike', keyword), ('code', 'ilike', keyword), ('text_content', 'ilike', keyword), ('create_uid.name', 'ilike', keyword)])
             # domain.extend([('name', 'ilike', keyword.strip())])
         if create_date:
             if len(create_date) == 1:
