@@ -181,7 +181,14 @@ const CustomizedHeaderTable = (props) => {
                                       >
                                           {isSortable ? (
                                               <TableSortLabel
-                                                  style={{ width: '100%' }}
+                                                  style={{ 
+                                                      width: '100%',
+                                                      ...(align === 'center' ? {
+                                                          display: 'flex',
+                                                          justifyContent: 'center',
+                                                          alignItems: 'center'
+                                                      } : {})
+                                                  }}
                                                   active={orderBy === key && !!order}  // chỉ active khi có sort
                                                   direction={orderBy === key ? order || 'asc' : 'asc'}
                                                   onClick={() => handleRequestSort(key)}
