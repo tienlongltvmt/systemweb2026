@@ -17,6 +17,7 @@ import ItemMenuHelpOnline from "./ItemMenuHelpOnline";
 import useStyles from "./styles.jsx";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import { actionExpandCollapse } from "@services/actions/common";
 
 function MenuLeft(props) {
     const { t } = useTranslation();
@@ -177,6 +178,10 @@ function MenuLeft(props) {
         return parent ? parent.key : null;
     });
 
+    const onDisplayMenuLeft = () => {
+        dispatch(actionExpandCollapse({ status: true }));
+    };
+
     const userMenuMemo = useMemo(() => {
         return (
             menuPermissions?.length > 0 &&
@@ -265,22 +270,44 @@ function MenuLeft(props) {
         >
             <div>
                 {/* Logo */}
-                <div className={clsx(classes?.toolbar, { [classes.closeToolbar]: !open })}>
-                    <IconButton
-                        color="inherit"
-                        aria-label="open drawer"
-                        edge="start"
-                        className={clsx(classes.hideImage, { [classes.closeImage]: !open })}
-                        onClick={handleClickLogo}
-                    >
-                        <img
-                            src={open ? icons.newLogo : icons.LogoSZGroup}
-                            height={open ? 70 : isTablet ? 49 : 70}
-                            width={open ? 184.23 : isTablet ? 33 : 47}
-                            alt=""
-                        />
-                    </IconButton>
-                </div>
+                {
+                    open ? (
+                        <div className={clsx(classes?.toolbar, { [classes.closeToolbar]: !open })}>
+                            <IconButton
+                                color="inherit"
+                                aria-label="open drawer"
+                                edge="start"
+                                className={clsx(classes.hideImage, { [classes.closeImage]: !open })}
+                                onClick={handleClickLogo}
+                            >
+                                <img
+                                    src={icons.newLogo}
+                                    height={open ? 70 : isTablet ? 49 : 70}
+                                    width={open ? 184.23 : isTablet ? 33 : 47}
+                                    alt=""
+                                />
+                            </IconButton>
+                        </div>
+                    ): (
+                        <Box pt={4} pb={7} textAlign={'center'}>
+                            <svg 
+                                width="24" 
+                                height="24" 
+                                viewBox="0 0 24 24" 
+                                fill="none" 
+                                xmlns="http://www.w3.org/2000/svg"
+                                style={{
+                                    cursor: 'pointer'
+                                }}
+                                onClick={onDisplayMenuLeft}
+                            >
+                                <path d="M11.2002 17.5999L16.0002 11.9999L11.2002 6.3999" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M8 17.5999L12.8 11.9999L8 6.3999" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </Box>
+                    )
+                }
+                
 
                 {/* TRANG CHỦ — ĐẨY RA NGOÀI, NGANG CẤP VỚI TIÊU ĐỀ */}
                 <div className={classes.menuLeftMain}>
