@@ -152,16 +152,59 @@ const JobLookup = props => {
 
     const fetData = () => {
         setLoading(true);
-        const param = {
-            login: userInfo?.login,
-            params: {
-                limit: limit,
-                page: page,
-                sort: order ? `${orderBy} ${order}` : 'create_date desc',
-                sort_by: orderBy ? orderBy : undefined,
-                filter_conditions
-            }
-        };
+        let param = {};
+        switch (orderBy) {
+            case 'category_id':
+                param = {
+                    login: userInfo?.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        sort: order ? `rc.name ${order}` : 'create_date desc',
+                        sort_by: orderBy ? orderBy : undefined,
+                        filter_conditions
+                    }
+                };
+                break;
+            case 'user_id':
+                param = {
+                    login: userInfo?.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        sort: order ? `rp1.name ${order}` : 'create_date desc',
+                        sort_by: orderBy ? orderBy : undefined,
+                        filter_conditions
+                    }
+                };
+                break;
+            case 'create_uid':
+                param = {
+                    login: userInfo?.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        sort: order ? `rp2.name ${order}` : 'create_date desc',
+                        sort_by: orderBy ? orderBy : undefined,
+                        filter_conditions
+                    }
+                };
+                break;
+        
+            default:
+                param = {
+                    login: userInfo?.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        sort: order ? `${orderBy} ${order}` : 'create_date desc',
+                        sort_by: orderBy ? orderBy : undefined,
+                        filter_conditions
+                    }
+                };
+                break;
+        }
+        
         getListSubTaskNewV2(param).then(response => {
             const { status, data } = response;
             const lst = data?.result;
