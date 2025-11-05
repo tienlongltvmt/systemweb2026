@@ -79,6 +79,10 @@ export const API_LIST_SUB_TASK_BY_REQUEST_ID = `${API_END_POINT}/v1/detail_reque
 export const API_GET_LIST_DEPARTMENT = `${API_END_POINT}/v1/get_department_info`;
 export const API_GET_ASSIGN_DEPARTMENT_INFO = `${API_END_POINT}/v1/get_assign_department_info`;
 export const API_GET_USER_DEPARTMENT = `${API_END_POINT}/v1/get_s_user_info`;
+export const API_GET_USER_DEPARTMENT_2 = `${API_END_POINT}/v2/common/request.request/get_s_user_info`;
+export const API_DEPARTMENT_FOR_ASSIGNMENT = `${API_END_POINT}/v2/common/request.request/get_department_for_assignment`;
+export const API_USER_FOR_ASSIGNMENT = `${API_END_POINT}/v2/common/request.request/get_user_for_assignment`;
+
 export const API_GET_RECEIVED_WORK_DEPARTMENT = `${API_END_POINT}/v1/received_department_request_management`;
 export const API_GET_CREATED_WORK_DEPARTMENT = `${API_END_POINT}/v1/created_department_request_management`;
 

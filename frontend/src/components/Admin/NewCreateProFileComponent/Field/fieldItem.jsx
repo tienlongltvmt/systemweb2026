@@ -11,6 +11,11 @@ import iconTrash from '@assets/icon/newIconTrash.svg';
 import { useSelector } from 'react-redux';
 import { convertDataListDescription } from '@constants/shared';
 import NumbericTextField from '@newCommon/NumbericTextField';
+import { getUserInfoAruze } from '@commons/storage';
+import { getListFundCenterApi } from '@services/apis/fundCenter';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getListCommitmentApi } from '@services/apis/commitment';
+import { getListDepartmentApi } from '@services/apis/department';
 
 const ItemField = (props) => {
     const {
@@ -36,6 +41,7 @@ const ItemField = (props) => {
 
     const classes = useStyles();
     const { t } = useTranslation();
+    const userInfoAruze = getUserInfoAruze();
 
     const handleRemove = async (index) => {
         await remove(index);
@@ -81,16 +87,11 @@ const ItemField = (props) => {
                 <Grid item container className={classes.listBoxFirst}>
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
                                 isNoLabel={false}
-                                // handleChange={handleChange}
                                 require
                                 control={control}
-                                dataOption={listConvertDataSearchFund}
-                                onChangeSearch={onChangeSearch}
                                 isLoading={isLoadingFund}
-                                disableLocalFilter
-                                triggerSearchOnBlur
                                 label='Đơn vị nhận ngân sách'
                                 placeholder={t('chon_don_vi_nhan_ngan_sach')}
                                 name={`budget_lines.${index}.fund_center_id`}
@@ -103,21 +104,34 @@ const ItemField = (props) => {
                                         minHeight: 40,
                                     }),
                                 }}
+                                apiConfig={{
+                                    customApi: getListFundCenterApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_fund_center || [];
+                                        return records.map((item) => ({
+                                                    id: item.id,
+                                                    value: item.id,
+                                                    label: `[${item.code}] - ${item.name}`,
+                                                }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { filter_condition: {keyword: search} } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị nhận ngân sách'
+                                }}
                             />
                         </Box>
                     </Grid>
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
                                 isNoLabel={false}
                                 require
-                                // handleChange={handleChange}
                                 control={control}
-                                dataOption={listConvertDataSearchCommitment}
-                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 label='Nhóm phí'
-                                disableLocalFilter
-                                triggerSearchOnBlur
                                 placeholder={t('chon_nhom_phi')}
                                 name={`budget_lines.${index}.commitment_group_id`}
                                 error={_.get(
@@ -132,6 +146,24 @@ const ItemField = (props) => {
                                         borderRadius: 8,
                                         minHeight: 40,
                                     }),
+                                }}
+                                apiConfig={{
+                                    customApi: getListCommitmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_commitment_group || [];
+                                        return records.map((item) => ({
+                                                    id: item.id,
+                                                    value: item.id,
+                                                    label: `[${item.code}] - ${item.name}`,
+                                                }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { filter_condition: {keyword: search} } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm phí'
                                 }}
                             />
                         </Box>
@@ -167,15 +199,11 @@ const ItemField = (props) => {
 
                     <Grid md={6} xs={12}>
                         <Box className={classes.boxMargin}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
                                 require
                                 isNoLabel={false}
                                 placeholder={t('chon_don_vi_chiu_phi')}
-                                onChangeSearch={_.debounce(onChangeSearch, 500)}
                                 control={control}
-                                dataOption={listConvertDepartmentPay}
-                                disableLocalFilter
-                                triggerSearchOnBlur={true}
                                 label='Đơn vị chịu chi phí'
                                 name={`budget_lines.${index}.department_pay_id`}
                                 error={_.get(errors, `budget_lines.${index}.department_pay_id`, '')}
@@ -186,6 +214,20 @@ const ItemField = (props) => {
                                         borderRadius: 8,
                                         minHeight: 40,
                                     }),
+                                }}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return convertDataListDescription(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfoAruze.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { filter_condition: {keyword: search} } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị chịu chi phí'
                                 }}
                             />
                         </Box>

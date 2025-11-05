@@ -33,6 +33,8 @@ import { colors } from '@constants/colors';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import AttributeValueSelect from '@commons/share/AttributeValueSelect';
 import { useFieldArray } from 'react-hook-form';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getConfigInfoApi } from '@services/apis/config';
 
 const convertDataOptionTrueFormat = (option) => {
     return {
@@ -808,14 +810,12 @@ const ProfileInfomation = (props) => {
                     <>
                         <Grid md={4} xs={12}>
                             <Box className={classes.boxSelect}>
-                                <SelectFieldDefault
+                                <SelectWithPagination
                                     require
                                     placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                     label='Nhóm chức năng/nhiệm vụ'
                                     handleChange={handleChangeService}
-                                    // onChangeSearch={_.debounce(onChangeSearch, 100)}
                                     control={control}
-                                    dataOption={listConvertDataSearchService}
                                     name='service_id'
                                     error={_.get(errors, 'service_id', '')}
                                     isDisable={isReadOnly}
@@ -836,6 +836,22 @@ const ProfileInfomation = (props) => {
                                                 },
                                             };
                                         },
+                                    }}
+                                    apiConfig={{
+                                        customApi: getConfigInfoApi,
+                                        transformData: (response) => {
+                                            const records = response?.data?.result?.info_request?.list_service || [];
+                                            return convertDataList(records);
+                                        },
+                                        buildParams: (page, limit, search) => ({
+                                            login,
+                                            limit,
+                                            page,
+                                            type_menu: typePage ?? 'cms',
+                                            config_type: 'service',
+                                            ...(search ? { key_word: search, keyword: search } : {}),
+                                        }),
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
                                     }}
                                 />
                             </Box>
