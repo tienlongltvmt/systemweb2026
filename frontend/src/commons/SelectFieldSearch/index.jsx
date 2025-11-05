@@ -225,11 +225,11 @@ function SelectFieldSearch(props) {
                                 <Typography variant="caption">Đang tải thêm...</Typography>
                             </div>
                         )}
-                        {!isLoadMore && showEndMessage && !hasMore && dataOption?.length > 0 && (
+                        {/* {!isLoadMore && showEndMessage && !hasMore && dataOption?.length > 0 && (
                             <div style={{ display: 'flex', justifyContent: 'center', padding: '12px' }}>
                                 <Typography variant="caption" color="textSecondary">{endOfListLabel}</Typography>
                             </div>
-                        )}
+                        )} */}
                     </components.MenuList>
                 </div>
             );

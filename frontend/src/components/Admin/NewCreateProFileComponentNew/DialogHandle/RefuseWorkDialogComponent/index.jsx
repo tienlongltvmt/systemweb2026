@@ -17,6 +17,7 @@ const RefuseWorkDialogComponent = (props) => {
             formState: { errors },
             control,
             register,
+            watch,
             reset,
             getValues,
             setValue,
@@ -106,6 +107,7 @@ const RefuseWorkDialogComponent = (props) => {
                     {...{
                         control,
                         register,
+                        watch,
                         getValues,
                         setValue,
                         errors,

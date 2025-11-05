@@ -8,7 +8,7 @@ import useStyles from './styles';
 import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
 import { SelectFieldDefault, DatePickerHelper, TextFieldDefault } from '@helpers/index';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getListDepartmentApi } from '@services/apis/department';
+import { departmentForAssignment, getListDepartmentApi } from '@services/apis/department';
 import { convertDataListDescription } from '@constants/shared';
 import { getUserInfoAruze } from '@commons/storage';
 import { commonApi } from '@services/apis/common';
@@ -18,8 +18,7 @@ const ItemForm = (props) => {
         control,
         type,
         errors,
-        onChangeSearch,
-        isSearching,
+        watch,
         handleChangeAssignDepartment,
         setValue,
         openDialog,
@@ -29,11 +28,11 @@ const ItemForm = (props) => {
         requireSignal = true,
         checkBoxDepartment,
         getValues,
-        searchKey,
         isTextArea,
         placeholder,
         maxLength = 500,
         isUserCleared,
+        serviceId,
         dataNew
     } = props;
     const classes = useStyles();
@@ -211,28 +210,37 @@ const ItemForm = (props) => {
                                 requireSignal
                                 error={_.get(errors, 'assign_department', '')}
                                 control={control}
-                                isSearching={isSearching}
                                 label={t('phong_ban')}
                                 placeholder={t('chon_phong_ban')}
                                 handleChange={handleChangeAssignDepartment}
                                 labelMarginBottom={12}
+                                params={{
+                                    user_id: watch('user_id')?.id
+                                }}
                                 apiConfig={{
-                                    customApi: getListDepartmentApi,
+                                    customApi: departmentForAssignment,
                                     transformData: (response) => {
-                                        const records = response?.data?.result?.list_department || [];
+                                        const records = response?.data?.result?.DATA?.records || [];
                                         return convertDataListDescription(records);
                                     },
                                     buildParams: (page, limit, search) => ({
                                         login: userInfo.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                        params: {
+                                            limit,
+                                            page,
+                                            service_ids: serviceId ? [parseInt(serviceId)] : null,
+                                            request_id: parseInt(dataNew?.id),
+                                            user_id: getValues('user_id')?.id,
+                                            ...(search ? { key_word: search, keyword: search } : {}),
+                                        },
+                                        
                                     }),
                                     errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
                                 }}
                             />
                         </Box>
                     </Grid>
+                   
                     <Grid md={6} xs={12} item>
                         <Box className={classes.boxMargin}>
                             <SelectWithPagination
@@ -244,7 +252,9 @@ const ItemForm = (props) => {
                                 requireSignal
                                 error={_.get(errors, 'user_id', '')}
                                 control={control}
-                                isSearching={isSearching}
+                                params={{
+                                    user_id: watch('assign_department')?.id
+                                }}
                                 label={t('nguoi_nhan_viec')}
                                 placeholder={t('chon_nguoi_nhan_viec')}
                                 handleChange={handleChangeUser}
@@ -283,9 +293,14 @@ const ItemForm = (props) => {
                                     },
                                     buildParams: (page, limit, search) => ({
                                         login: userInfo.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { name: search } : {}),
+                                        params: {
+                                            limit,
+                                            page,
+                                            request_id: parseInt(dataNew?.id),
+                                            service_ids: serviceId ? [parseInt(serviceId)] : null,
+                                            department_id: getValues('assign_department')?.id,
+                                            ...(search ? { name: search } : {}),
+                                        },
                                     }),
                                     errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
                                 }}
