@@ -26,7 +26,7 @@ import {
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
-import GanttChart from './GanttChart';
+import GanttChart from './GanttTimeline/GanttChart';
 import TimelineContainer from './Calendar';
 
 export default function DeclarePlan() {
@@ -239,6 +239,7 @@ export default function DeclarePlan() {
                 />
 
                 <Box className='wrap-rounded rounded'>
+                    {/* <GanttChart /> */}
                     <GanttChart />
                     {/* <Box
                         className='wrap-drag-drop'
