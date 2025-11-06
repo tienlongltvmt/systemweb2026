@@ -1,5 +1,4 @@
 import SelectFieldSearch from '@commons/SelectFieldSearch';
-import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import CustomPopover from '@newCommon/CustomPopover';
@@ -53,11 +52,21 @@ const COLUMN_FILTER_MAP = {
 };
 
 const FilterJobLookup = props => {
-    const { handSearch, setFilterCondition, isRedirectSummary, selectedColumnIds = [], setSelectedColumnIds } = props;
+    const { handSearch, setFilterCondition, isRedirectSummary, selectedColumnIds = [] } = props;
     const classes = useStyles();
     const {t } = useTranslation();
     const userInfo = getUserInfoAruze();
     
+    // Kiểm tra xem filter có nên hiển thị không dựa vào cột được chọn
+    const isFilterVisible = (filterName) => {
+        // Tìm column ID tương ứng với filter
+        const columnId = Object.keys(COLUMN_FILTER_MAP).find(
+            key => COLUMN_FILTER_MAP[key] === filterName
+        );
+        // Nếu không có mapping hoặc cột được chọn thì hiển thị
+        if (!columnId) return true;
+        return selectedColumnIds.includes(Number(columnId));
+    };
     const {
         formState: { errors },
         handleSubmit,
@@ -114,59 +123,14 @@ const FilterJobLookup = props => {
             : []
     });
 
-    const resetAdvanceFilter = (defaultFilter) => ({
-        ...defaultFilter,
-        createDate: [],
-        deadline: [],
-        departmentApprove: [],
-        departmentImplement: [],
-        assign: '',
-        implement: '',
-        typeId: '',
-        project: [],
-        nature: '',
-        status: '',
-    });
-
     const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions));
-
-    // Function để kiểm tra filter có giá trị thực sự không
-    const hasFilterValue = (value) => {
-        if (value === null || value === undefined || value === '') return false;
-        if (Array.isArray(value) && value.length === 0) return false;
-        return true;
-    };
-
-    // Function để hiển thị cột khi filter tương ứng thay đổi
-    const showColumnIfHidden = (filterKey, value) => {
-        if (!setSelectedColumnIds) return;
-        
-        // CHỈ hiện cột nếu filter có giá trị thực sự
-        if (!hasFilterValue(value)) return;
-        
-        // Tìm column ID tương ứng với filter key
-        const columnId = Object.keys(COLUMN_FILTER_MAP).find(
-            id => COLUMN_FILTER_MAP[id] === filterKey
-        );
-        
-        if (columnId) {
-            const numColumnId = Number(columnId);
-            // Nếu cột đang bị ẩn (không có trong selectedColumnIds)
-            if (!selectedColumnIds.includes(numColumnId)) {
-                // Thêm cột vào danh sách hiển thị
-                setSelectedColumnIds(prev => [...prev, numColumnId]);
-            }
-        }
-    };
 
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
-        // Tự động hiện cột tương ứng nếu đang bị ẩn và có giá trị
-        showColumnIfHidden(key, value);
     };
 
     const resetFilters = () => {
-        setFilters(resetAdvanceFilter(filters));
+        setFilters(initialFilters(isRedirectSummary, stateOptions));
         // Khôi phục danh sách người dùng đầy đủ sau khi làm mới
         setUsersDataAssgin(usersDataAssignAll);
         setUsersDataImplement(usersDataImplementAll);
@@ -431,16 +395,13 @@ const FilterJobLookup = props => {
         const isEqual = _.isEqual(valueIds,dataIds);
 
         if(item?.id === 0 && !isEqual){
-            showColumnIfHidden('project', options);
-            return setFilters(prev => ({ ...prev, project: options }));
+           return updateFilter('project', options);
         }
 
         if(item?.id === 0 && isEqual){
-            showColumnIfHidden('project', []);
-            return setFilters(prev => ({ ...prev, project: [] }));
+            return updateFilter('project', []);
         }
-        showColumnIfHidden('project', value);
-        setFilters(prev => ({ ...prev, project: value }));
+        updateFilter('project', value);
     };
 
     // flexible attribute values
@@ -450,16 +411,13 @@ const FilterJobLookup = props => {
         const isEqual = _.isEqual(valueIds,dataIds);
 
         if(item?.id === 0 && !isEqual){
-            showColumnIfHidden('state', stateOptions);
-            return setFilters(prev => ({ ...prev, state: stateOptions }));
+           return updateFilter('state', stateOptions);
         }
 
         if(item?.id === 0 && isEqual){
-            showColumnIfHidden('state', []);
-            return setFilters(prev => ({ ...prev, state: [] }));
+            return updateFilter('state', []);
         }
-        showColumnIfHidden('state', value);
-        setFilters(prev => ({ ...prev, state: value }));
+        updateFilter('state', value);
     };
 
     const dataOptionsState = useMemo(() =>{
@@ -477,9 +435,8 @@ const FilterJobLookup = props => {
     },[filters.workType]);
 
     const handleChangeWorkType = (value) => {
-        showColumnIfHidden('workType', value);
-        setFilters(prev => ({ ...prev, workType: value }));
-        // updateFilter('state', []);
+        updateFilter('workType', value);
+        updateFilter('state', []);
     };
 
 
@@ -548,60 +505,68 @@ const FilterJobLookup = props => {
                 {/* Item Basic Filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2} className='group-input' style={{flexWrap: 'nowrap'}}>
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <InputSearchComponent
-                                name='contentSearch'
-                                error=''
-                                control={control}
-                                title={t('ten_cong_viec')}
-                                placeholder={t('nhap_ten_cong_viec')}
-                                value={filters.contentSearch}
-                                setValue={(val) => updateFilter('contentSearch', val)}
-                                dataOption={[]}
-                                handleSearch={handSearch}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('contentSearch') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <InputSearchComponent
+                                    name='contentSearch'
+                                    error=''
+                                    control={control}
+                                    title={t('ten_cong_viec')}
+                                    placeholder={t('nhap_ten_cong_viec')}
+                                    value={filters.contentSearch}
+                                    setValue={(val) => updateFilter('contentSearch', val)}
+                                    dataOption={[]}
+                                    handleSearch={handSearch}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
-                                name='type_work'
-                                error=''
-                                control={control}
-                                label={t('phan_loai_thong_tin')}
-                                placeholder={t('tat_ca')}
-                                value={filters.criticalLevel}
-                                setValue={(val) => updateFilter('criticalLevel', val)}
-                                dataOption={importantOptions}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('criticalLevel') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <SelectFieldSearch
+                                    name='type_work'
+                                    error=''
+                                    control={control}
+                                    label={t('phan_loai_thong_tin')}
+                                    placeholder={t('tat_ca')}
+                                    value={filters.criticalLevel}
+                                    setValue={(val) => updateFilter('criticalLevel', val)}
+                                    dataOption={importantOptions}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
-                                name='type_work'
-                                error=''
-                                control={control}
-                                label={'Hình thức'}
-                                placeholder={t('tat_ca')}
-                                value={filters.workType}
-                                setValue={handleChangeWorkType}
-                                dataOption={jobOptions}
-                                labelMarginBottom={12}
-                            />
-                        </Grid>
+                        {isFilterVisible('workType') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <SelectFieldSearch
+                                    name='type_work'
+                                    error=''
+                                    control={control}
+                                    label={'Hình thức'}
+                                    placeholder={t('tat_ca')}
+                                    value={filters.workType}
+                                    setValue={handleChangeWorkType}
+                                    dataOption={jobOptions}
+                                    labelMarginBottom={12}
+                                />
+                            </Grid>
+                        )}
 
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <CheckListField
-                                options={dataOptionsState}
-                                value={filters.state}
-                                onApply={(vals) => updateFilter('state', vals)}
-                                hasSelectAll={true}
-                                isLoading={false}
-                                label={t('trang_thai')}
-                                labelProps={{ marginBottom: 12 }}
-                            />
-                        </Grid>                     
+                        {isFilterVisible('state') && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <CheckListField
+                                    options={dataOptionsState}
+                                    value={filters.state}
+                                    onApply={(vals) => updateFilter('state', vals)}
+                                    hasSelectAll={true}
+                                    isLoading={false}
+                                    label={t('trang_thai')}
+                                    labelProps={{ marginBottom: 12 }}
+                                />
+                            </Grid>
+                        )}                        
                     </Grid>
                 </Grid>
 
@@ -657,16 +622,18 @@ const FilterJobLookup = props => {
                     {/*    />*/}
                     {/*</Grid>*/}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_tao')}</Typography>
-                            <RangeDateCustomize
-                                value={filters.createDate}
-                                onChange={(val) => updateFilter('createDate', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                            />
-                        </Box>
-                    </Grid>
+                    {isFilterVisible('createDate') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('ngay_tao')}</Typography>
+                                <RangeDateCustomize
+                                    value={filters.createDate}
+                                    onChange={(val) => updateFilter('createDate', val)}
+                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                                />
+                            </Box>
+                        </Grid>
+                    )}
 
                     {/*<Grid item xs={12} sm={6} md={6} lg={3}>*/}
                     {/*    <Box>*/}
@@ -679,16 +646,18 @@ const FilterJobLookup = props => {
                     {/*    </Box>*/}
                     {/*</Grid>*/}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <Box>
-                            <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('deadline')}</Typography>
-                            <RangeDateCustomize
-                                value={filters.deadline}
-                                onChange={(val) => updateFilter('deadline', val)}
-                                placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
-                            />
-                        </Box>
-                    </Grid>
+                    {isFilterVisible('deadline') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <Box>
+                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>{t('deadline')}</Typography>
+                                <RangeDateCustomize
+                                    value={filters.deadline}
+                                    onChange={(val) => updateFilter('deadline', val)}
+                                    placeHolder={'dd/mm/yyyy - dd/mm/yyyy'}
+                                />
+                            </Box>
+                        </Grid>
+                    )}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <SelectFieldSearch
@@ -704,137 +673,21 @@ const FilterJobLookup = props => {
                         />
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectFieldSearch
-                            name='nature'
-                            error=''
-                            control={control}
-                            label={t('tinh_chat')}
-                            placeholder={t('tat_ca')}
-                            value={filters.nature}
-                            setValue={(val) => updateFilter('nature', val)}
-                            dataOption={natureOptions}
-                            labelMarginBottom={12}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectWithPagination
-                            isMulti
-                            name='departmentApprove'
-                            error=''
-                            control={control}
-                            label={t('don_vi_yeu_cau')}
-                            placeholder={t('tat_ca')}
-                            value={filters.departmentApprove}
-                            setValue={(val) => updateFilter('departmentApprove', val)}
-                            labelMarginBottom={12}
-                            apiConfig={{
-                                customApi: getListDepartmentApi,
-                                transformData: (response) => {
-                                    const records = response?.data?.result?.list_department || [];
-                                    return convertDataListDescription(records);
-                                },
-                                buildParams: (page, limit, search) => ({
-                                    login: userInfo.login,
-                                    limit,
-                                    page,
-                                    ...(search ? { key_word: search, keyword: search } : {}),
-                                }),
-                                errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectWithPagination
-                            isMulti
-                            name='departmentImplement'
-                            error=''
-                            control={control}
-                            label={t('don_vi_thuc_hien')}
-                            placeholder={t('tat_ca')}
-                            value={filters.departmentImplement}
-                            setValue={(val) => updateFilter('departmentImplement', val)}
-                            labelMarginBottom={12}
-                            apiConfig={{
-                                customApi: getListDepartmentApi,
-                                transformData: (response) => {
-                                    const records = response?.data?.result?.list_department || [];
-                                    return convertDataListDescription(records);
-                                },
-                                buildParams: (page, limit, search) => ({
-                                    login: userInfo.login,
-                                    limit,
-                                    page,
-                                    ...(search ? { key_word: search, keyword: search } : {}),
-                                }),
-                                errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectWithPagination
-                            name='assign'
-                            error=''
-                            control={control}
-                            label={t('nguoi_yeu_cau')}
-                            placeholder={t('tat_ca')}
-                            value={filters.assign}
-                            setValue={(val) => updateFilter('assign', val)}
-                            labelMarginBottom={12}
-                            apiConfig={{
-                                key: 'res.users',
-                                method: 'get_users',
-                                transformData: (response) => {
-                                    const records = response?.data?.result?.DATA?.records || [];
-                                    return records.map(val => ({
-                                        id: val.id,
-                                        value: val.id,
-                                        label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
-                                    }));
-                                },
-                                buildParams: (page, limit, search) => ({
-                                    limit,
-                                    page,
-                                    ...(search ? { name: search } : {}),
-                                }),
-                                errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
-                            }}
-                        />
-                    </Grid>
-
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectWithPagination
-                            name='implement'
-                            error=''
-                            control={control}
-                            label={t('nguoi_thuc_hien')}
-                            placeholder={t('tat_ca')}
-                            value={filters.implement}
-                            setValue={(val) => updateFilter('implement', val)}
-                            labelMarginBottom={12}
-                            apiConfig={{
-                                key: 'res.users',
-                                method: 'get_users',
-                                transformData: (response) => {
-                                    const records = response?.data?.result?.DATA?.records || [];
-                                    return records.map(val => ({
-                                        id: val.id,
-                                        value: val.id,
-                                        label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
-                                    }));
-                                },
-                                buildParams: (page, limit, search) => ({
-                                    limit,
-                                    page,
-                                    ...(search ? { name: search } : {}),
-                                }),
-                                errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
-                            }}
-                        />
-                    </Grid>
+                    {isFilterVisible('nature') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='nature'
+                                error=''
+                                control={control}
+                                label={t('tinh_chat')}
+                                placeholder={t('tat_ca')}
+                                value={filters.nature}
+                                setValue={(val) => updateFilter('nature', val)}
+                                dataOption={natureOptions}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
 
                     <Grid item xs={12} sm={6} md={6} lg={3}>
                         <NewTopicTreeSelect
@@ -857,13 +710,93 @@ const FilterJobLookup = props => {
                         />
                     </Grid>
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <SelectionProjectFilter
-                            control={control}
-                            listSelected={filters.project}
-                            setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
-                        />
-                    </Grid>
+                    {isFilterVisible('project') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectionProjectFilter
+                                control={control}
+                                listSelected={filters.project}
+                                setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
+                            />
+                        </Grid>
+                    )}
+
+                    {isFilterVisible('assign') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='assign'
+                                error=''
+                                control={control}
+                                label={t('nguoi_yeu_cau')}
+                                placeholder={t('tat_ca')}
+                                value={filters.assign}
+                                setValue={(val) => updateFilter('assign', val)}
+                                dataOption={usersDataAssgin}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                onBlur={() => setUsersDataAssgin(usersDataAssignAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
+
+                    {isFilterVisible('implement') && (
+                        <Grid item xs={12} sm={6} md={6} lg={3}>
+                            <SelectFieldSearch
+                                name='implement'
+                                error=''
+                                control={control}
+                                label={t('nguoi_thuc_hien')}
+                                placeholder={t('tat_ca')}
+                                value={filters.implement}
+                                setValue={(val) => updateFilter('implement', val)}
+                                dataOption={usersDataImplement}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                onBlur={() => setUsersDataImplement(usersDataImplementAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
+
+                     {isFilterVisible('departmentApprove') && (
+                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentApprove'
+                                error=''
+                                control={control}
+                                label={t('don_vi_yeu_cau')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentApprove}
+                                setValue={(val) => updateFilter('departmentApprove', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
+
+                    {isFilterVisible('departmentImplement') && (
+                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                            <SelectFieldSearch
+                                isMulti
+                                name='departmentImplement'
+                                error=''
+                                control={control}
+                                label={t('don_vi_thuc_hien')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentImplement}
+                                setValue={(val) => updateFilter('departmentImplement', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
+                                labelMarginBottom={12}
+                            />
+                        </Grid>
+                    )}
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
