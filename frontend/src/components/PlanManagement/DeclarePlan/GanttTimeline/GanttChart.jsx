@@ -9,6 +9,13 @@ export const sampleGanttData = [
     title: "Chi tiết kế hoạch/Mục tiêu/Công việc",
     type: "group",
     isExpanded: true,
+    task: {
+      id: "root-task",
+      title: "root",
+      startDate: "2025-09-24",
+      endDate: "2025-11-27",
+      assignee: "",
+    },
     children: [
       {
         id: "cntt-td",
@@ -16,11 +23,11 @@ export const sampleGanttData = [
         type: "group",
         isExpanded: true,
         task: {
-          id: "task-cntt-main",
-          title: "Quản lý Hoạt động CNTT TD",
-          startDate: new Date(2025, 8, 1),
-          endDate: new Date(2025, 8, 30),
-          assignee: "",
+            id: "task-cntt-main",
+            title: "Quản lý Hoạt động CNTT TD",
+            startDate: "2025-09-28",
+            endDate: "2025-11-29",
+            assignee: "",
         },
         children: [
           {
@@ -29,11 +36,11 @@ export const sampleGanttData = [
             type: "group",
             isExpanded: true,
             task: {
-              id: "task-golive",
-              title: "Golive hệ sinh thái SUPPER APP EWH",
-              startDate: new Date(2025, 8, 1),
-              endDate: new Date(2025, 8, 16),
-              assignee: "",
+                id: "task-golive",
+                title: "Golive hệ sinh thái SUPPER APP EWH",
+                startDate: "2025-09-29",
+                endDate: "2025-10-30",
+                assignee: "",
             },
             children: [
               {
@@ -44,8 +51,8 @@ export const sampleGanttData = [
                 task: {
                   id: "task-phase-1",
                   title: "Giai đoạn 1 - Chuẩn bị",
-                  startDate: new Date(2025, 8, 2),
-                  endDate: new Date(2025, 8, 10),
+                  startDate: "2025-10-02",
+                  endDate: "2025-10-10",
                   assignee: "",
                 },
                 children: [
@@ -56,8 +63,8 @@ export const sampleGanttData = [
                     task: {
                       id: "task-005",
                       title: "HS.25.10.20.005",
-                      startDate: new Date(2025, 8, 2),
-                      endDate: new Date(2025, 8, 7),
+                      startDate: "2025-10-12",
+                      endDate: "2025-10-22",
                       assignee: "Nguyễn Văn A",
                     },
                   },
@@ -68,8 +75,8 @@ export const sampleGanttData = [
                     task: {
                       id: "task-003",
                       title: "HS.25.10.20.003",
-                      startDate: new Date(2025, 8, 5),
-                      endDate: new Date(2025, 8, 10),
+                      startDate: "2025-10-05",
+                      endDate: "2025-10-10",
                       assignee: "Nguyễn Văn A",
                     },
                   },
@@ -83,8 +90,8 @@ export const sampleGanttData = [
                 task: {
                   id: "task-phase-2",
                   title: "Giai đoạn 2 - Thực hiện",
-                  startDate: new Date(2025, 8, 10),
-                  endDate: new Date(2025, 8, 16),
+                  startDate: "2025-10-01",
+                  endDate: "2025-10-16",
                   assignee: "",
                 },
                 children: [
@@ -95,8 +102,8 @@ export const sampleGanttData = [
                     task: {
                       id: "task-004",
                       title: "HS.25.10.20.004",
-                      startDate: new Date(2025, 8, 10),
-                      endDate: new Date(2025, 8, 16),
+                      startDate: "2025-10-10",
+                      endDate: "2025-10-16",
                       assignee: "Nguyễn Văn A",
                       color: "light",
                     },
@@ -112,8 +119,8 @@ export const sampleGanttData = [
             task: {
               id: "task-van-hanh",
               title: "Đảm bảo vận hành",
-              startDate: new Date(2025, 8, 11),
-              endDate: new Date(2025, 8, 13),
+              startDate: "2025-10-17",
+              endDate: "2025-10-23",
               assignee: "Nguy...",
               color: "light",
             },
@@ -125,8 +132,8 @@ export const sampleGanttData = [
             task: {
               id: "task-mo-thau",
               title: "Hồ sơ mở thầu",
-              startDate: new Date(2025, 8, 18),
-              endDate: new Date(2025, 8, 20),
+              startDate: "2025-10-18",
+              endDate: "2025-10-23",
               assignee: "Nguyễn Văn A",
             },
           },
@@ -137,45 +144,20 @@ export const sampleGanttData = [
             task: {
               id: "task-doanh-so",
               title: "Đảm bảo doanh số",
-              startDate: new Date(2025, 8, 20),
-              endDate: new Date(2025, 8, 22),
+              startDate: "2025-10-20",
+              endDate: "2025-10-23",
               assignee: "",
             },
           },
         ],
       },
-      {
-        id: "trien-khai",
-        title: "Quản lý Triển khai CNTT",
-        type: "group",
-        isExpanded: false,
-        children: [],
-      },
-      {
-        id: "van-hanh",
-        title: "Quản lý Vận hành CNTT",
-        type: "group",
-        isExpanded: false,
-        children: [],
-      },
-      {
-        id: "ngoai-le",
-        title: "Quản lý Ngoại lệ CNTT",
-        type: "group",
-        isExpanded: false,
-        children: [],
-      },
     ],
   },
 ];
 
-
- const GanttChart = ({ initialData }) => {
+const GanttChart = ({ initialData }) => {
   const [tree, setTree] = useState(sampleGanttData);
   const [searchTerm, setSearchTerm] = useState("");
-  const [currentView, setCurrentView] = useState("day"); // "day" | "week"
-  const [currentMonth] = useState(9); // September
-  const [currentYear] = useState(2025);
 
   const toggleNode = (nodeId) => {
     const toggleNodeRecursive = (nodes) => {
@@ -206,10 +188,8 @@ export const sampleGanttData = [
       />
       <GanttTimeline
         tree={tree}
-        month={currentMonth}
-        year={currentYear}
-        onViewChange={setCurrentView}
-        currentView={currentView}
+        // startDate={"2025-08-25"} 
+        // endDate={"2025-12-11"} 
       />
     </div>
   );

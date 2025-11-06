@@ -1,132 +1,227 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useEffect } from "react";
 import "./index.scss";
 
 export const GanttTimeline = ({
-  tree,
-  month,
-  year,
-  onViewChange,
-  currentView,
+    tree,
+    startDate="2025-09-20", 
+    endDate="2025-12-11",
 }) => {
-  // Tạo danh sách ngày trong tháng
+  const msPerDay = 1000 * 60 * 60 * 24;
+
+  // --- Header luôn là ngày ---
+  const normalizeDate = (d) => {
+    if (!d) return null;
+    if (d instanceof Date) return d;
+    const [year, month, day] = d.split("-").map(Number);
+    return new Date(year, month - 1, day);
+  };
+
+  const start = normalizeDate(startDate);
+  const end = normalizeDate(endDate);
+
   const days = useMemo(() => {
-    const daysInMonth = new Date(year, month, 0).getDate();
-    return Array.from({ length: daysInMonth }, (_, i) => {
-      const date = new Date(year, month - 1, i + 1);
+    if (!start || !end) return [];
+    const totalDays = Math.ceil((end - start) / msPerDay) + 1;
+    return Array.from({ length: totalDays }, (_, i) => {
+      const date = new Date(start.getTime() + i * msPerDay);
       return {
-        day: i + 1,
+        date,
+        day: date.getDate(),
+        month: date.getMonth() + 1,
+        year: date.getFullYear(),
         isWeekend: date.getDay() === 0 || date.getDay() === 6,
       };
     });
-  }, [month, year]);
+  }, [start, end]);
 
-  // Flatten cây node (để hiển thị các hàng)
-  const flattenTree = (nodes) => {
-    return nodes.reduce((acc, node) => {
+  const headerRef = useRef(null);
+  const bodyRef = useRef(null);
+
+  // đồng bộ cuộn ngang
+  useEffect(() => {
+    const body = bodyRef.current;
+    const header = headerRef.current;
+    if (!body || !header) return;
+
+    const handleScroll = () => {
+      header.scrollLeft = body.scrollLeft;
+    };
+
+    body.addEventListener("scroll", handleScroll);
+    return () => body.removeEventListener("scroll", handleScroll);
+  }, []);
+
+
+  // --- Flatten cây ---
+  const flattenTree = (nodes) =>
+    nodes.reduce((acc, node) => {
       acc.push(node);
       if (node.children && node.isExpanded !== false) {
         acc.push(...flattenTree(node.children));
       }
       return acc;
     }, []);
-  };
 
   const flatNodes = useMemo(() => flattenTree(tree), [tree]);
 
-  console.log('flatNodes, ', flatNodes);
-  
+  // --- Hàm chia task thành các chunk ---
+  const getTaskChunks = (task) => {
+    if (!task || !task.startDate || !task.endDate) return [];
+    const taskStart = new Date(task.startDate);
+    const taskEnd = new Date(task.endDate);
 
-  // Tính vị trí task theo ngày
-  const getTaskPosition = (task) => {
-    if (!task || !task.startDate || !task.endDate) return null;
 
-    const startDay = task.startDate.getDate();
-    const endDay = task.endDate.getDate();
-    const left = (startDay - 1) * 40;
-    const width = (endDay - startDay + 1) * 40;
+    const timelineStart = new Date(startDate);
+    const timelineEnd = new Date(endDate);
+    const msPerDay = 1000 * 60 * 60 * 24;
 
-    return { left, width };
+    // Nếu task hoàn toàn nằm ngoài timeline => không vẽ
+    if (taskEnd < timelineStart || taskStart > timelineEnd) return [];
+
+    // --- 1) Tính tổng số ngày của task (toàn bài) để quyết định chia chunk ---
+    // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
+    const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
+
+    // Nếu <= 31 ngày => không chia (1 chunk)
+    if (taskTotalDays <= 31) {
+      // nhưng vẽ phần trong timeline (cắt theo timeline)
+      const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
+      const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
+      const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
+      const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
+      return [{ left, width, label: "Toàn bộ" }];
+    }
+
+    // --- 2) Nếu >31, quyết định chunkSize theo rule của bạn ---
+    const chunkSize = taskTotalDays % 7 <= 1 ? 7 : 30;
+
+    // Chia từ taskStart -> taskEnd theo chunkSize, nhưng khi push chunk dùng phần nằm trong timeline
+    const chunks = [];
+    let chunkStart = new Date(taskStart);
+
+    while (chunkStart <= taskEnd) {
+      // chunkEnd (theo chunk size, inclusive)
+      const chunkEndCandidate = new Date(chunkStart.getTime() + (chunkSize - 1) * msPerDay);
+      const chunkEnd = chunkEndCandidate > taskEnd ? new Date(taskEnd) : chunkEndCandidate;
+
+      // cắt theo timeline để vẽ
+      const renderStart = chunkStart < timelineStart ? timelineStart : chunkStart;
+      const renderEnd = chunkEnd > timelineEnd ? timelineEnd : chunkEnd;
+
+      if (renderEnd >= renderStart) {
+        const left = Math.floor((renderStart - timelineStart) / msPerDay) * 40;
+        const width = (Math.ceil((renderEnd - renderStart) / msPerDay) + 1) * 40;
+        const label =
+          chunkSize === 7
+            ? `Tuần ${Math.floor((chunkStart - taskStart) / (7 * msPerDay)) + 1}`
+            : `Tháng ${chunkStart.getMonth() + 1}`;
+        chunks.push({ left, width, label, origStart: chunkStart, origEnd: chunkEnd });
+      }
+
+      // next chunkStart = chunkStart + chunkSize days
+      chunkStart = new Date(chunkStart.getTime() + chunkSize * msPerDay);
+    }
+
+    return chunks;
   };
 
-  const monthNames = [
-    "Tháng 1",
-    "Tháng 2",
-    "Tháng 3",
-    "Tháng 4",
-    "Tháng 5",
-    "Tháng 6",
-    "Tháng 7",
-    "Tháng 8",
-    "Tháng 9",
-    "Tháng 10",
-    "Tháng 11",
-    "Tháng 12",
-  ];
+  // --- Tạo header tháng ---
+   const months = useMemo(() => {
+  if (!start || !end) return [];
+  const result = [];
+  const msPerDay = 1000 * 60 * 60 * 24;
+
+  // tháng đầu tiên: bắt đầu từ startDate, kết thúc cuối tháng đó hoặc endDate (nếu endDate sớm hơn)
+  let currentStart = new Date(start);
+  const firstMonthEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0); // ngày cuối cùng tháng startDate
+  let currentEnd = firstMonthEnd < end ? firstMonthEnd : end;
+
+  // push tháng đầu tiên
+  result.push({
+    label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, "0")}, ${currentStart.getFullYear()}`,
+    left: 0, // tháng đầu tiên bắt đầu ngay vị trí startDate
+    width: ((currentEnd - currentStart) / msPerDay + 1) * 40,
+  });
+
+  // tháng tiếp theo
+  currentStart = new Date(currentEnd.getFullYear(), currentEnd.getMonth() + 1, 1);
+
+  while (currentStart <= end) {
+    const nextMonthEnd = new Date(currentStart.getFullYear(), currentStart.getMonth() + 1, 0);
+    currentEnd = nextMonthEnd < end ? nextMonthEnd : end;
+
+    const left = ((currentStart - start) / msPerDay) * 40;
+    const width = ((currentEnd - currentStart) / msPerDay + 1) * 40;
+
+    result.push({
+      label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, "0")}, ${currentStart.getFullYear()}`,
+      left,
+      width,
+    });
+
+    currentStart = new Date(currentStart.getFullYear(), currentStart.getMonth() + 1, 1);
+  }
+
+  return result;
+}, [start, end]);
+
+
 
   return (
     <div className="gantt-main">
-      <div className="gantt-header">
-        <div className="header-controls">
-          <div className="month-title">
-            {monthNames[month - 1]}, {year}
-          </div>
-          <div className="controls-right">
-            <button
-              className={currentView === "day" ? "active" : ""}
-              onClick={() => onViewChange("day")}
-            >
-              Hiển thị theo ngày
-            </button>
-            <button
-              className={currentView === "week" ? "active" : ""}
-              onClick={() => onViewChange("week")}
-            >
-              Theo tuần
-            </button>
-          </div>
+      {/* --- Header --- */}
+      <div className="gantt-header" ref={headerRef}>
+
+        <div className="month-header">
+            {months.map((m, idx) => (
+                <div
+                    key={idx}
+                    className="month-cell"
+                    style={{ left: `${m.left}px`, width: `${m.width}px` }}
+                >
+                    {m.label}
+                </div>
+            ))}
         </div>
 
-        {/* Header cột ngày */}
         <div className="timeline-header">
-          {days.map((day) => (
-            <div
-              key={day.day}
-              className={`day-cell ${day.isWeekend ? "weekend" : ""}`}
-            >
-              {String(day.day).padStart(2, "0")}
-            </div>
-          ))}
+            {days.map((day) => (
+                <div
+                    key={day.date.toISOString()}
+                    className={`day-cell ${day.isWeekend ? "weekend" : ""}`}
+                >
+                    {String(day.day).padStart(2, "0")}
+                </div>
+            ))}
         </div>
       </div>
 
-      {/* Phần body hiển thị các hàng công việc */}
-      <div className="gantt-body">
+      {/* --- Body --- */}
+      <div className="gantt-body" ref={bodyRef}>
         {flatNodes.map((node) => {
-          const position = getTaskPosition(node.task);
-          const isHidden = node.children && node.children.length > 0;
-
+          const chunks = getTaskChunks(node.task);
           return (
-            <div key={node.id} className={`gantt-row ${isHidden ? "" : ""}`}>
+            <div key={node.id} className="gantt-row">
               {days.map((day) => (
                 <div
-                  key={day.day}
+                  key={day.date.toISOString()}
                   className={`day-cell ${day.isWeekend ? "weekend" : ""}`}
                 />
               ))}
 
-              {position && node.task && (
+              {chunks.map((chunk, i) => (
                 <div
-                  className={`task-bar ${node.task.color || ""}`}
+                  key={i}
+                  className="task-bar"
                   style={{
-                    left: `${position.left}px`,
-                    width: `${position.width}px`,
+                    left: `${chunk.left}px`,
+                    width: `${chunk.width}px`,
                   }}
+                  title={node.task.assignee}
                 >
-                  <div className="task-name">
-                    {node.task.assignee || ""}
-                  </div>
+                  {node.task.assignee}
                 </div>
-              )}
+              ))}
             </div>
           );
         })}

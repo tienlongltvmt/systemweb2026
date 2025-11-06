@@ -50,8 +50,9 @@ export const GanttSidebar = ({
   return (
     <div className="gantt-sidebar">
       <div className="sidebar-header">
+        <span >Chi tiết kế hoạch/Mục tiêu/Công việc</span>
         <div className="search-box">
-          <Search size={16} color="hsl(var(--muted-foreground))" />
+          <Search size={16} style={{ color: "hsl(var(--muted-foreground))" }} />
           <input
             type="text"
             placeholder="Tìm kiếm"
