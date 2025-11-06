@@ -31,6 +31,9 @@ import { convertDataList } from '@constants/shared';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 
+// import TextFieldDefault from '@commons/TextFieldDefault';
+
+
 export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
@@ -84,6 +87,9 @@ export default function TargetList() {
     const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
     const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+
+    // const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -277,6 +283,8 @@ export default function TargetList() {
             });
 
             setOpenSelectYearModal(false);
+            // setOpenNewTargetModal(false);
+
         };
 
         const params = {
@@ -364,6 +372,8 @@ export default function TargetList() {
             <ActionTargetList
                 title='Danh sách mục tiêu'
                 handAddNew={handleOpenSelectYear}
+                // handAddNew={setOpenNewTargetModal}
+
             />
 
             <CustomizedGroupTable
@@ -406,6 +416,60 @@ export default function TargetList() {
                 open={openConfirmModal1}
                 onClose={handleCloseConfirm1}
             />
+
+            {/* Modal theem mục tiêu */}
+            {/* <CommonDialog
+                open={openNewTargetModal}
+                onClose={setOpenNewTargetModal}
+                nameDialog='Năm lập mục tiêu'
+                title=''
+                maxWidth='sm'
+                paddingTitle='40px 44px 0 44px'
+                contentPadding='16px 44px'
+                actionsPadding='0 24px 40px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Tiếp tục',
+                    variant: 'contained',
+                    onClick: handleSubmit(handleContinue),
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Đóng',
+                    variant: 'outlined',
+                    onClick: setOpenNewTargetModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <TextFieldDefault
+                        title='Nhập năm'
+                        control={control}
+                        name='yearlyGoal'
+                        value={watch('yearlyGoal')}
+                        setValue={(val, fieldName) => setFormValue(fieldName, val)}
+                        type='number'
+                        inputProps={{
+                            min: currentYear,
+                        }}
+                        maxLength={4}
+                        handleOnBlur={handleYearBlur}
+                        labelMarginBottom={8}
+                        error={_.get(errors, 'yearlyGoal', '')}
+                        customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '3px 16px',
+                            height: 40,
+                            minHeight: 40,
+                        }}
+                        titleWrapperStyle={{ marginBottom: 12 }}
+                    />
+                </Box>
+            </CommonDialog> */}
 
             {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog
