@@ -26,6 +26,8 @@ import {
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
+import GanttChart from './GanttChart';
+import TimelineContainer from './Calendar';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -237,7 +239,8 @@ export default function DeclarePlan() {
                 />
 
                 <Box className='wrap-rounded rounded'>
-                    <Box
+                    <GanttChart />
+                    {/* <Box
                         className='wrap-drag-drop'
                         style={{
                             gap:
@@ -246,8 +249,12 @@ export default function DeclarePlan() {
                                     ? 0
                                     : 12,
                         }}
-                    >
-                        <Mainleft
+                    > */}
+
+                        {/* <GanttChart /> */}
+                        {/* <TimelineContainer /> */}
+
+                        {/* <Mainleft
                             componentType={componentTypeNew}
                             isReadOnly={isReadOnly}
                             selectedMonthItemId={selectedMonthItemId}
@@ -320,8 +327,8 @@ export default function DeclarePlan() {
                                     <ViewWork dataDetail={informationWork} />
                                 )
                             }
-                        </Box>
-                    </Box>
+                        </Box> */}
+                    {/* </Box> */}
 
                     <FooterCpn 
                         componentType={componentTypeNew} 
