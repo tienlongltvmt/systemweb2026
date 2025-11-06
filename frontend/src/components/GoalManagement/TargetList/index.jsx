@@ -10,7 +10,6 @@ import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
-import TextFieldDefault from '@commons/TextFieldDefault';
 import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -29,6 +28,11 @@ import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { convertDataList } from '@constants/shared';
+import PopupSelectYear from './PopupSelectYear';
+import PopupConfirm1 from './PopupConfirm1';
+
+// import TextFieldDefault from '@commons/TextFieldDefault';
+
 
 export default function TargetList() {
     const history = useHistory();
@@ -79,9 +83,34 @@ export default function TargetList() {
     const [page, setPage] = React.useState(1);
     const [selected, setSelected] = useState([]);
 
-    const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
     const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
+    const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
+    const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+
+    // const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+
+
+    // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
+    const handleOpenSelectYear = () => {
+        setOpenSelectYearModal(true);
+    };
+
+    // Hàm đóng dialog chọn kỳ năm
+    const handleCloseSelectYear = () => {
+        setOpenSelectYearModal(false);
+    };
+
+    // Hàm mở dialog xác nhận
+    const handleOpenConfirm = () => {
+        //todo check case
+        setOpenConfirmModal1(true);
+    };
+
+    // Hàm đóng dialog xác nhận
+    const handleCloseConfirm1 = () => {
+        setOpenConfirmModal1(false);
+    };
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -253,7 +282,9 @@ export default function TargetList() {
                 },
             });
 
-            setOpenNewTargetModal(false);
+            setOpenSelectYearModal(false);
+            // setOpenNewTargetModal(false);
+
         };
 
         const params = {
@@ -340,7 +371,9 @@ export default function TargetList() {
 
             <ActionTargetList
                 title='Danh sách mục tiêu'
-                handAddNew={setOpenNewTargetModal}
+                handAddNew={handleOpenSelectYear}
+                // handAddNew={setOpenNewTargetModal}
+
             />
 
             <CustomizedGroupTable
@@ -373,8 +406,19 @@ export default function TargetList() {
                 total={totalDataTable}
             />
 
+            <PopupSelectYear
+                open={openSelectYearModal}
+                onClose={handleCloseSelectYear}
+                onOpenConfirm={handleOpenConfirm}
+            />
+
+            <PopupConfirm1
+                open={openConfirmModal1}
+                onClose={handleCloseConfirm1}
+            />
+
             {/* Modal theem mục tiêu */}
-            <CommonDialog
+            {/* <CommonDialog
                 open={openNewTargetModal}
                 onClose={setOpenNewTargetModal}
                 nameDialog='Năm lập mục tiêu'
@@ -425,7 +469,7 @@ export default function TargetList() {
                         titleWrapperStyle={{ marginBottom: 12 }}
                     />
                 </Box>
-            </CommonDialog>
+            </CommonDialog> */}
 
             {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog

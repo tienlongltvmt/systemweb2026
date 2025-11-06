@@ -4,15 +4,16 @@ import { colors } from '@constants/colors';
 export default makeStyles((theme) => ({
     root:{
         borderRadius: 20,
+        paddingTop: '0',
+        paddingBottom: '0',
     },
     listItem: {
-        height: 50,
         borderWidth:0,
         borderTopWidth: 1, borderColor: colors?.borderGray,
         borderStyle:'solid',
         '&.MuiListItem-dense':{
-            paddingTop: '0',
-            paddingBottom: '0'
+            paddingTop: '10px',
+            paddingBottom: '10px'
         },
         '&:first-child': {
             borderWidth:0,
@@ -40,9 +41,20 @@ export default makeStyles((theme) => ({
         color:colors?.lightBlack
     },
     iconInHeader: {
-      '& .MuiButtonBase-root': {
-        padding: 0
-      }
+      position: 'relative',
+    },
+    dropdown: {
+      position: 'absolute',
+      top: '105%',
+      left: '0',
+      transform: 'translateX(-50%)',
+      backgroundColor: '#fff',
+      borderRadius: '4px',
+      boxShadow: '0 4px 12px rgba(0, 0, 0, 0.15)',
+      zIndex: 1300,
+      minWidth: '120px',
+      width: 'fit-content',
+      maxWidth: '400px',
     }
     
 }));
