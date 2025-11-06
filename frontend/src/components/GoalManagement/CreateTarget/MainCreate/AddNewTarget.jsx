@@ -22,9 +22,6 @@ export default function AddNewTarget(props) {
     } = props;
 
     const schema = Yup.object().shape({
-        targetCode: Yup.string()
-                        .required('Mã mục tiêu là bắt buộc')
-                        .max(12, 'Mã mục tiêu không được vượt quá 12 ký tự'),
         targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
                         .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
     });
@@ -38,19 +35,18 @@ export default function AddNewTarget(props) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetCode: '', targetName: '' },
+        defaultValues: { targetName: '' },
     });
 
     const dispatch = useDispatch();
     const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handleAddNewTarget = (values) => {
-        const { targetCode, targetName } = values;
+        const { targetName } = values;
         const params = {
             params: {
                 objective_year_id: false,
                 data: {
-                    year_objective_code: targetCode,
                     year_objective_name: targetName,
                     type_id: selectedTarget?.id,
                     // parent_type_id: selectedTarget?.parent_id?.id,
@@ -60,7 +56,6 @@ export default function AddNewTarget(props) {
         };
 
         const callback = () => {
-            setValue('targetCode', '');
             setValue('targetName', '');
             clearErrors();
             getChildTarget(selectedTarget?.id);
@@ -72,40 +67,14 @@ export default function AddNewTarget(props) {
     return (
         <Box className={`wrap-add ${className || ''}`}>
             <Box flex={1} className='g-input'>
-                <Box className='f-elm'>
-                    <TextFieldDefault
-                        title='Mã mục tiêu'
-                        placeholder='Mã mục tiêu'
-                        control={control}
-                        name='targetCode'
-                        maxLength={12}
-                        labelMarginBottom={8}
-                        titleSuggest='Nhập mã mục tiêu theo cấu trúc
-                        MT.<Năm hiện tại>.Số thứ tự tăng dần
-                        (VD: MT.25.001)'
-                        require
-                        isSuggest
-                        error={_.get(errors, 'targetCode', '')}
-                        disabled={disabled || isReadOnly}
-                        customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                    />
-                </Box>
-
                 <Box className='l-elm' flex={1}>
                     <TextFieldDefault
-                        title='Tên mục tiêu'
+                        title='Thêm mục tiêu'
                         placeholder='Tên mục tiêu'
                         control={control}
                         name='targetName'
                         labelMarginBottom={8}
                         maxLength={250}
-                        require
                         error={_.get(errors, 'targetName', '')}
                         disabled={disabled || isReadOnly}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
