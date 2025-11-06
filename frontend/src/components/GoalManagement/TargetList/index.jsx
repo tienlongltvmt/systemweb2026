@@ -31,7 +31,7 @@ import { convertDataList } from '@constants/shared';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 
-import TextFieldDefault from '@commons/TextFieldDefault';
+// import TextFieldDefault from '@commons/TextFieldDefault';
 
 
 export default function TargetList() {
@@ -88,7 +88,7 @@ export default function TargetList() {
     const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
 
-    const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+    // const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
 
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
@@ -282,8 +282,8 @@ export default function TargetList() {
                 },
             });
 
-            // setOpenSelectYearModal(false);
-            setOpenNewTargetModal(false);
+            setOpenSelectYearModal(false);
+            // setOpenNewTargetModal(false);
 
         };
 
@@ -371,8 +371,8 @@ export default function TargetList() {
 
             <ActionTargetList
                 title='Danh sách mục tiêu'
-                // handAddNew={handleOpenSelectYear}
-                handAddNew={setOpenNewTargetModal}
+                handAddNew={handleOpenSelectYear}
+                // handAddNew={setOpenNewTargetModal}
 
             />
 
@@ -418,7 +418,7 @@ export default function TargetList() {
             />
 
             {/* Modal theem mục tiêu */}
-            <CommonDialog
+            {/* <CommonDialog
                 open={openNewTargetModal}
                 onClose={setOpenNewTargetModal}
                 nameDialog='Năm lập mục tiêu'
@@ -469,7 +469,7 @@ export default function TargetList() {
                         titleWrapperStyle={{ marginBottom: 12 }}
                     />
                 </Box>
-            </CommonDialog>
+            </CommonDialog> */}
 
             {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog
