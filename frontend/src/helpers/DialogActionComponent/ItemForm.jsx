@@ -7,14 +7,18 @@ import { useSelector } from 'react-redux';
 import useStyles from './styles';
 import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
 import { SelectFieldDefault, DatePickerHelper, TextFieldDefault } from '@helpers/index';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { departmentForAssignment, getListDepartmentApi } from '@services/apis/department';
+import { convertDataListDescription } from '@constants/shared';
+import { getUserInfoAruze } from '@commons/storage';
+import { commonApi } from '@services/apis/common';
 
 const ItemForm = (props) => {
     const {
         control,
         type,
         errors,
-        onChangeSearch,
-        isSearching,
+        watch,
         handleChangeAssignDepartment,
         setValue,
         openDialog,
@@ -24,11 +28,12 @@ const ItemForm = (props) => {
         requireSignal = true,
         checkBoxDepartment,
         getValues,
-        searchKey,
         isTextArea,
         placeholder,
         maxLength = 500,
-        isUserCleared
+        isUserCleared,
+        serviceId,
+        dataNew
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -38,6 +43,7 @@ const ItemForm = (props) => {
     const dataSearch = useSelector((state) => state.common.dataSearch);
     const listDepartmentByServiceId = useSelector((state) => state.common.dataDepartment) || [];
     const listUserAssign = useSelector((state) => state.common.dataUser);
+    const userInfo = getUserInfoAruze();
 
     const listConvertUserAssign = !_.isEmpty(listUserAssign)
         ? listUserAssign.map((item) => ({
@@ -196,69 +202,107 @@ const ItemForm = (props) => {
                 <Grid item container className={classes.reAssignment} spacing={1}>
                     <Grid md={6} xs={12} item>
                         <Box className={classes.boxMargin}>
-                            <SelectFieldDefault
+                            <SelectWithPagination
+                                name='assign_department'
                                 require
-                                handleChange={handleChangeAssignDepartment}
+                                value={getValues('assign_department')}
+                                setValue={(val) => setValue('assign_department', val)}
+                                requireSignal
+                                error={_.get(errors, 'assign_department', '')}
                                 control={control}
-                                isSearching={isSearching}
-                                onChangeSearch={onChangeSearch}
-                                dataOption={isSearching ? [] : !searchKey 
-                                    ? listConvertDepartmentByServiceId
-                                    : listDepartment
-                                }
                                 label={t('phong_ban')}
                                 placeholder={t('chon_phong_ban')}
-                                name='assign_department'
-                                error={_.get(errors, 'assign_department', '')}
-                                checkBoxDepartment={checkBoxDepartment}
-                                styles={{
-                                    control: (base, state) => ({
-                                        ...base,
-                                        marginTop: 12,
-                                        borderRadius: 8,
-                                        minHeight: 40,
-                                        boxShadow: 'none'
+                                handleChange={handleChangeAssignDepartment}
+                                labelMarginBottom={12}
+                                params={{
+                                    user_id: watch('user_id')?.id
+                                }}
+                                apiConfig={{
+                                    customApi: departmentForAssignment,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return convertDataListDescription(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        params: {
+                                            limit,
+                                            page,
+                                            service_ids: serviceId ? [parseInt(serviceId)] : null,
+                                            request_id: parseInt(dataNew?.id),
+                                            user_id: getValues('user_id')?.id,
+                                            ...(search ? { key_word: search, keyword: search } : {}),
+                                        },
+                                        
                                     }),
-                                    singleValue: (base) => ({
-                                        ...base,
-                                        fontSize: '14px',
-                                        fontWeight: '400',
-                                        color: '#333333',
-                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
                                 }}
                             />
                         </Box>
                     </Grid>
+                   
                     <Grid md={6} xs={12} item>
                         <Box className={classes.boxMargin}>
-                            <SelectFieldDefault
-                                require
-                                control={control}
+                            <SelectWithPagination
+                                key={`user-select-${getValues('assign_department')?.id || 'no-dept'}`}
                                 name='user_id'
-                                dataOption={isSearching ? [] : !searchKey 
-                                    ? listConvertUserAssign
-                                    : listUser
-                                }
-                                isSearching={isSearching}
-                                placeholder={t('chon_nguoi_nhan_viec')}
-                                label={t('nguoi_nhan_viec')}
+                                require
+                                value={getValues('user_id')}
+                                setValue={(val) => setValue('user_id', val)}
+                                requireSignal
                                 error={_.get(errors, 'user_id', '')}
-                                onChangeSearch={onChangeSearch}
+                                control={control}
+                                params={{
+                                    user_id: watch('assign_department')?.id
+                                }}
+                                label={t('nguoi_nhan_viec')}
+                                placeholder={t('chon_nguoi_nhan_viec')}
                                 handleChange={handleChangeUser}
-                                styles={{
-                                    control: (base, state) => ({
-                                        ...base,
-                                        marginTop: 12,
-                                        borderRadius: 8,
-                                        minHeight: 40,
-                                        boxShadow: 'none'
+                                labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: async (params) => {
+                                        const serviceId = dataNew?.service_id?.id;
+                                        const departmentId = getValues('assign_department')?.id;
+                                        
+                                        return await commonApi({
+                                            data: {
+                                                login: params.login,
+                                                params: {
+                                                    limit: params.limit,
+                                                    page: params.page,
+                                                    request_id: dataNew?.id ? parseInt(dataNew.id) : undefined,
+                                                    service_ids: serviceId ? [parseInt(serviceId)] : null,
+                                                    ...(departmentId && { department_id: parseInt(departmentId) }),
+                                                    ...(params.name ? { name: params.name } : {}),
+                                                }
+                                            },
+                                            key: 'request.request',
+                                            method: 'get_user_for_assignment',
+                                        });
+                                    },
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map((item) => ({
+                                            id: item.id,
+                                            value: item.id,
+                                            label: ` ${item?.name} (${item.work_email})`,
+                                            department_id: item.department_id,
+                                            department_name: item.department_name,
+                                            department_code: item.department_code,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        params: {
+                                            limit,
+                                            page,
+                                            request_id: parseInt(dataNew?.id),
+                                            service_ids: serviceId ? [parseInt(serviceId)] : null,
+                                            department_id: getValues('assign_department')?.id,
+                                            ...(search ? { name: search } : {}),
+                                        },
                                     }),
-                                    singleValue: (base) => ({
-                                        ...base,
-                                        fontSize: '14px',
-                                        fontWeight: '400',
-                                        color: '#333333',
-                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
                                 }}
                             />
                         </Box>

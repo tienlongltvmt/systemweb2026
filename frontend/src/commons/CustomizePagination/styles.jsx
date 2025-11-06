@@ -22,8 +22,11 @@ export default makeStyles((theme) => ({
             borderRadius: 10,
         },
         '& .custom-select__menu':{
-            maxHeight: 120,
-            overflow:'auto'
+            overflow:'hidden'
+        },
+        '& .custom-select__menu-list':{
+            overflowY:'auto',
+            maxHeight: '120px'
         }
     },
     rootPagination: {

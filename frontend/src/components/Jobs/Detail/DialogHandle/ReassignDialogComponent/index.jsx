@@ -120,11 +120,11 @@ const ReassignDialogComponent = (props) => {
 
     const handleChangeAssignDepartment = (params) => {
         if (params?.id) {
-            setUserId(null);
-            setValue('user_id', null);
+            // setUserId(null);
+            // setValue('user_id', null);
             setDepartmentId(params.id);
             setValue('assign_department', params);
-            getUserData(params.id);
+            // getUserData(params.id);
             setIsUserCleared(false); // Reset flag khi chọn phòng ban mới
         } else {
             // User đã click X để clear
@@ -133,8 +133,8 @@ const ReassignDialogComponent = (props) => {
             setValue('assign_department', null);
             setUserId(null);
             setValue('user_id', null);
-            getDepartmentInfo(null);
-            getUserData(null);
+            // getDepartmentInfo(null);
+            // getUserData(null);
             setSearchKey('');
         }
     };
@@ -267,21 +267,21 @@ const ReassignDialogComponent = (props) => {
         );
     };
 
-    React.useEffect(() => {
-        if (departmentId) {
-            getUserData(departmentId);
-        }
-    }, [departmentId]);
+    // React.useEffect(() => {
+    //     if (departmentId) {
+    //         getUserData(departmentId);
+    //     }
+    // }, [departmentId]);
 
-    useEffect(() => {
-        if (!userId) {
-            setDepartmentId(null);
-        }
-    }, [userId]);
+    // useEffect(() => {
+    //     if (!userId) {
+    //         setDepartmentId(null);
+    //     }
+    // }, [userId]);
 
-    React.useEffect(() => {
-        getDepartmentInfo(userId);
-    }, [userId, isChecked]);
+    // React.useEffect(() => {
+    //     getDepartmentInfo(userId);
+    // }, [userId, isChecked]);
 
     React.useEffect(() => {
         if (!_.isEmpty(searchKey) && paramsSearch.modelName) {
@@ -338,7 +338,6 @@ const ReassignDialogComponent = (props) => {
             // Thiết lập phòng ban mặc định từ phòng ban thực hiện hiện tại của task
             if (dataNew?.assign_department_id) {
                 setDepartmentId(dataNew.assign_department_id.id);
-                console.log('222222222222222222222222222222222222222222222');
                 setValue('assign_department', {
                     id: dataNew.assign_department_id.id,
                     value: dataNew.assign_department_id.id,
@@ -366,10 +365,10 @@ const ReassignDialogComponent = (props) => {
         if (openDialog && typeDialog === 'action_reasign') {
             // Sử dụng thông tin từ task hiện tại thay vì userInfo
             if (dataNew?.user_id?.id) {
-                getDepartmentInfo(dataNew.user_id.id);
+                // getDepartmentInfo(dataNew.user_id.id);
             }
             if (dataNew?.assign_department_id?.id) {
-                getUserData(dataNew.assign_department_id.id);
+                // getUserData(dataNew.assign_department_id.id);
             }
         }
         if (!openDialog) {
@@ -459,20 +458,22 @@ const ReassignDialogComponent = (props) => {
                 {...{
                     control,
                     register,
+                    watch,
                     getValues,
                     setValue,
                     errors,
                     reset,
                     searchKey,
                 }}
+                serviceId={serviceId}
                 onChangeSearch={onChangeSearch}
-                isSearching={isSearching}
                 handleChangeUser={handleChangeUser}
                 handleChangeAssignDepartment={handleChangeAssignDepartment}
                 checkBoxDepartment={checkBoxDepartment}
                 isTextArea
                 placeholder='Nhập lý do'
                 isUserCleared={isUserCleared}
+                dataNew={dataNew}
             />
             <div
                 className={classes.divCheckbox}

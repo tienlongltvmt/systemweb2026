@@ -82,6 +82,8 @@ import icons from '@assets/icon';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { colors } from '@constants/colors';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
+import { getConfigInfoApi } from '@services/apis/config';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 const NewServiceComponent = (props) => {
     const {
@@ -751,23 +753,16 @@ const NewServiceComponent = (props) => {
                                         >
                                             <Grid item md={4} xs={12}>
                                                 <Box className={classes.boxMargin}>
-                                                    <SelectFieldDefault
-                                                        id='service_id'
+                                                    <SelectWithPagination
                                                         require
-                                                        isNoLabel={false}
-                                                        control={control}
-                                                        register={register}
-                                                        handleChange={onChangeService}
-                                                        isSearching={isSearching}
-                                                        onChangeSearch={_.debounce(
-                                                            onChangeSearch,
-                                                            100
-                                                        )}
-                                                        dataOption={listConvertDataSearchService}
-                                                        label={t('nhom_chuc_nang')}
                                                         placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
+                                                        label={t('nhom_chuc_nang')}
+                                                        handleChange={onChangeService}
+                                                        control={control}
                                                         name='service_id'
+                                                        value={watch('service_id')}
                                                         error={_.get(errors, 'service_id', '')}
+                                                        id='service_id'
                                                         styles={{
                                                             control: (base, state) => {
                                                                 const hasError = Boolean(_.get(errors, 'service_id', ''));
@@ -784,6 +779,22 @@ const NewServiceComponent = (props) => {
                                                                     },
                                                                 };
                                                             },
+                                                        }}
+                                                        apiConfig={{
+                                                            customApi: getConfigInfoApi,
+                                                            transformData: (response) => {
+                                                                const records = response?.data?.result?.info_request?.list_service || [];
+                                                                return convertDataList(records);
+                                                            },
+                                                            buildParams: (page, limit, search) => ({
+                                                                login: getUserInfoAruze()?.login,
+                                                                limit,
+                                                                page,
+                                                                type_menu: 'service_desk',
+                                                                config_type: 'service',
+                                                                ...(search ? { key_word: search, keyword: search } : {}),
+                                                            }),
+                                                            errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
                                                         }}
                                                     />
                                                 </Box>
@@ -879,9 +890,8 @@ const NewServiceComponent = (props) => {
                                                             ''
                                                         )}
                                                         filter_conditions={{
-                                                            service_ids:
-                                                                getValues('service_id')?.id,
-                                                            user_id: getValues().user_id?.id,
+                                                            service_ids: watch('service_id')?.id,
+                                                            user_id: watch().user_id?.id,
                                                         }}
                                                         value={watch()?.assign_department_id}
                                                         ref={refDepartment}
@@ -908,9 +918,7 @@ const NewServiceComponent = (props) => {
                                                         error={_.get(errors, 'user_id', '')}
                                                         value={userID ?? null}
                                                         filter_conditions={{
-                                                            department_id:
-                                                                getValues().assign_department_id
-                                                                    ?.id,
+                                                            department_id: watch('assign_department_id')?.id,
                                                         }}
                                                         ref={userRef}
                                                     />
@@ -931,7 +939,6 @@ const NewServiceComponent = (props) => {
                                                             !!getValues().date_assigned &&
                                                             isDisabledDateAssign
                                                         }
-                                                        isShowIcon={true}
                                                         selectTimeStamp
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}

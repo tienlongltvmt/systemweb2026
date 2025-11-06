@@ -49,6 +49,7 @@ class DialogClassCommon {
             control,
             register,
             reset,
+            watch,
             getValues,
             setValue,
             clearErrors,
@@ -92,6 +93,7 @@ class DialogClassCommon {
                     {...{
                         control,
                         register,
+                        watch,
                         getValues,
                         setValue,
                         errors,

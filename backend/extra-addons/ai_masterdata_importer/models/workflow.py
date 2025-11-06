@@ -648,7 +648,9 @@ class RequestKindLine(models.Model):
                 "STATUS_CODE": "05"
             }
         page = json_value.get('page', 1)
-        sort = json_value.get('sort', False)
+        sort = json_value.get('sort', 'create_date DESC')
+        if sort == '' or sort is None:
+            sort = 'create_date DESC'
 
         # find kind line by filter condition
 

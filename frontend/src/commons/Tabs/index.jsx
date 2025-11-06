@@ -11,7 +11,8 @@ const useStyles = makeStyles((theme) => ({
         width: 360,
     },
     TabsStyles: {
-        height: 41,
+        // height: 41,
+        height: 'auto',
         width: 'auto',
         padding: 0,
         color: '#677383',
@@ -19,9 +20,10 @@ const useStyles = makeStyles((theme) => ({
         borderBottom: '1px solid #F5F5F5',
         marginBottom: 16,
         '& .MuiTabs-indicator': {
-            height: 2,
-            backgroundColor: '#005FAF',
-            bottom: -2,
+            // height: 2,
+            // backgroundColor: '#005FAF',
+            // bottom: -2,
+            display: 'none',
         },
         '& .MuiTab-wrapper': {
             fontWeight: 600,
@@ -41,7 +43,7 @@ const useStyles = makeStyles((theme) => ({
                     bottom: 0,
                     left: '0',
                     width: '100%',
-                    borderBottom: '3px solid #005FAF',
+                    borderBottom: '2px solid #005FAF',
                 },
             },
         },
@@ -87,7 +89,7 @@ export default function CustomizedTabs(props) {
                 }}>
                   <p>{label}</p>
                   {
-                    hiddenAlertTriangle ? '' : <img src={icons.dangerTriangle} width={20} height={20} />
+                    hiddenAlertTriangle ?  <img src={icons.dangerTriangle} width={20} height={20} /> : ''
                   }
                 </div>} className={classes.buttonTabStyles} />;
               } else {

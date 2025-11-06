@@ -398,9 +398,9 @@ const NewCreateProFileContainer = (props) => {
     }, [processWork, budgetRecods]);
     // Effect các list không điều kiện
 
-    useEffect(() => {
-        getListDataService();
-    }, []);
+    // useEffect(() => {
+    //     getListDataService();
+    // }, []);
     // refactor call api
     useEffect(() => {
         if (isFund) {

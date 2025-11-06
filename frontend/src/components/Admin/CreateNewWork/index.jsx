@@ -32,6 +32,7 @@ import {
     convertDateStringToLocal,
     convertObjectValue,
     convertDateToShow,
+    convertDateStringLocalToISOUTC,
 } from '@constants/shared';
 import folderBoldIcon from '@assets/icon/folderBoldIcon.svg';
 import { getTemplate } from '@commons/storage';
@@ -66,7 +67,6 @@ import { commonApi } from '@services/apis/common';
 import SelectUserAssignment from '@commons/share/SelectUserAssignment';
 import SelectDepartmentAssignment from '@commons/share/SelectDepartmentAssignment';
 import ProjectTreeSelect from '@commons/share/ProjectTreeSelect';
-import { useGetSUser } from '@hook/useGetSUser';
 import FooterRequest from '@components/Jobs/FooterRequest';
 import { useTranslation } from 'react-i18next';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
@@ -74,6 +74,9 @@ import Divider from '@newCommon/Divider';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { getListDepartment } from '@services/actions/department';
+import { getServiceInfoApi } from '@services/apis/config';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getListDepartmentApi, userDepartment2Api } from '@services/apis/department';
 
 const listDefaultImpact = [
   {
@@ -360,6 +363,7 @@ const NewWorkComponent = (props) => {
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [maxDateCreate, setMaxDateCreate] = React.useState('');
     const [minDeadline, setMinDeadline] = React.useState(new Date());
+    const [isUserChangeDeadline, setIsUserChangeDeadline] = React.useState(false);
     const [isUnitCode, setIsUnitCode] = React.useState(false);
     const [errorElementId, setErrorElementId] = useState('');
     const [listOptionImpact, setListOptionImpact] = useState([]);
@@ -452,27 +456,10 @@ const NewWorkComponent = (props) => {
         handleChangeAssignDepartment(data);
         userRef.current?.resetPage?.();
     };
-    const { dataOption: dataOptionUsers, setParamsFilter, paramsFilter } = useGetSUser();
     const handleClickPartnerDepartment = (data) => {
         // handleChangePartnerDepartment(data);
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                partner_department_id: data?.id,
-            },
-        });
+        setValue('partner_department_id', data || null);
         setValue('s_user_id', null);
-    };
-
-    const onChangeSearchSUser = ({ fieldName, inputValue }) => {
-        setParamsFilter({
-            ...paramsFilter,
-            params: {
-                ...paramsFilter.params,
-                keyword: inputValue,
-            },
-        });
     };
 
     const handleCheckUnitCode = (unitCode) => {
@@ -516,6 +503,7 @@ const NewWorkComponent = (props) => {
             String(getValues('partner_department_id')?.id)
         ) {
             const departmentUser = findUser?.detail;
+            
             setValue('partner_department_id', {
                 id: departmentUser.department_id,
                 value: departmentUser.department_id,
@@ -538,6 +526,8 @@ const NewWorkComponent = (props) => {
             setDefaultDeadline(new Date(min));
             setMaxDateCreate(min);
         } else setMaxDateCreate(deadlineParent);
+        // Mark deadline changed by user
+        setIsUserChangeDeadline(true);
     };
     const handleChangeDateCreate = (date) => {
         const dateCreate = moment(date).format('YYYY-MM-DD HH:mm:ss');
@@ -604,17 +594,6 @@ const NewWorkComponent = (props) => {
                 login: userInfoAruze.login,
             };
             dispatch(getListDepartment({ ...newPayload }));
-            return;
-        }
-
-        if (params.fieldName === 's_user_id'){
-            setParamsFilter({
-                ...paramsFilter,
-                params: {
-                    ...paramsFilter.params,
-                    keyword: _.trim(String(params.inputValue)),
-                },
-            });
             return;
         }
 
@@ -762,6 +741,8 @@ const NewWorkComponent = (props) => {
             if (!isPlanned) setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
+            // deadline auto-filled from BE suggestion
+            setIsUserChangeDeadline(false);
         }
         if (!dataDeadline && !dataClone?.name_request) {
             setValue('date_assigned', '');
@@ -957,7 +938,38 @@ const NewWorkComponent = (props) => {
         </div>
     );
 
-    const handleClickSave = (params) => {
+    const handleClickSave = async (params) => {
+        // If user manually changed deadline, validate holiday before submit
+        try {
+            if (isUserChangeDeadline) {
+                const deadlineLocal = getValues('date_assigned');
+                if (deadlineLocal) {
+                    const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
+                    const payload = {
+                        data: {
+                            login: userInfo?.login || userInfoAruze?.login,
+                            params: { deadline_date: deadlineUtc },
+                        },
+                        key: 'request.request',
+                        method: 'validate_deadline_date_holiday',
+                    };
+                    const res = await commonApi(payload);
+                    const result = res?.data?.result;
+                    if (result?.DATA?.error === true) {
+                        toastFail(result?.DATA?.message_error);
+                        return; // stop submitting create_request
+                    }
+                    // Defensive: if API signals general ERROR
+                    if (result?.RESULT === 'ERROR') {
+                        toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+                        return;
+                    }
+                }
+            }
+        } catch (e) {
+            toastFail('Không kiểm tra được ngày nghỉ');
+            return;
+        }
         if (params.isSaveTemplate) {
             if (!params.name_clone || params.name_clone.trim() === '') {
                 return toastFail('Chưa nhập tên biểu mẫu');
@@ -1161,14 +1173,14 @@ const NewWorkComponent = (props) => {
                                         }}
                                     >
                                         <Grid item md={4} xs={12}>
-                                            <SelectFieldDefault
+                                            <SelectWithPagination
                                                 id='service_id'
                                                 require
                                                 label={t('Nhóm chức năng/nhiệm vụ')}
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                 handleChange={onChangeService}
+                                                value={watch('service_id')}
                                                 control={control}
-                                                dataOption={listConvertDataSearchService}
                                                 name='service_id'
                                                 error={_.get(errors, 'service_id', '')}
                                                 styles={{
@@ -1187,6 +1199,21 @@ const NewWorkComponent = (props) => {
                                                             },
                                                         };
                                                     },
+                                                }}
+                                                apiConfig={{
+                                                    customApi: getServiceInfoApi,
+                                                    transformData: (response) => {
+                                                        const records = response?.data?.result?.list_service || [];
+                                                        return convertDataList(records);
+                                                    },
+                                                    buildParams: (page, limit, search) => ({
+                                                        login: userInfoAruze.login,
+                                                        limit,
+                                                        page,
+                                                        department_id: userInfoAruze?.department_id,
+                                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                                    }),
+                                                    errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
                                                 }}
                                             />
                                         </Grid>
@@ -1285,9 +1312,8 @@ const NewWorkComponent = (props) => {
                                                     ''
                                                 )}
                                                 filter_conditions={{
-                                                    service_ids:
-                                                    getValues('service_id')?.id,
-                                                    user_id: getValues().user_id?.id,
+                                                    service_ids: watch('service_id')?.id,
+                                                    user_id: watch().user_id?.id,
                                                 }}
                                                 value={watch()?.assign_department_id}
                                                 ref={refDepartment}
@@ -1297,7 +1323,8 @@ const NewWorkComponent = (props) => {
                                                 handleChangeAssignDepartment={
                                                     handleChangeAssignDepartment
                                                 }
-                                            />
+                                            /> 
+                                            
                                         </Grid>
                                         <Grid item xs={12} md={4}>
                                             <SelectUserAssignment
@@ -1312,14 +1339,13 @@ const NewWorkComponent = (props) => {
                                                 error={_.get(errors, 'user_id', '')}
                                                 value={userID ?? null}
                                                 filter_conditions={{
-                                                    department_id:
-                                                        getValues().assign_department_id?.id,
+                                                    department_id: watch('assign_department_id')?.id
                                                 }}
                                                 ref={userRef}
                                             />
                                         </Grid>
                                         {!watch('isFrequency') && 
-                                            <Grid item xs={12} md={4}>
+                                            <Grid item xs={12} md={4} className='wrap-deadline'>
                                                 <DatePickerHelper
                                                     className={classes.serviceId}
                                                     id='date_assigned'
@@ -1513,36 +1539,33 @@ const NewWorkComponent = (props) => {
                                     >
                                         <Grid container spacing={2}>
                                             <Grid item xs={12} md={6}>
-                                                <SelectFieldDefault
-                                                    id='partner_department_id'
+                                                <SelectWithPagination
+                                                    name='partner_department_id'
                                                     require
+                                                    error={_.get(errors, 'partner_department_id', '')}
+                                                    control={control}
                                                     label={t('phong_ban_chu_tri')}
                                                     placeholder={t('chon_phong_ban_chu_tri')}
-                                                    control={control}
                                                     handleChange={handleClickPartnerDepartment}
-                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                                    disableLocalFilter
-                                                    triggerSearchOnBlur={true}
-                                                    name='partner_department_id'
-                                                    error={_.get(
-                                                        errors,
-                                                        'partner_department_id',
-                                                        ''
-                                                    )}
-                                                    dataOption={listConvertDataSearchDepartment}
-                                                    styles={{
-                                                        control: (base, state) => ({
-                                                            ...base,
-                                                            marginTop: 12,
-                                                            borderRadius: 8,
-                                                            minHeight: 40,
-                                                            boxShadow: 'none'
+                                                    labelMarginBottom={12}
+                                                    apiConfig={{
+                                                        customApi: getListDepartmentApi,
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.list_department || [];
+                                                            return convertDataListDescription(records);
+                                                        },
+                                                        buildParams: (page, limit, search) => ({
+                                                            login: userInfoAruze.login,
+                                                            limit,
+                                                            page,
+                                                            ...(search ? { key_word: search, keyword: search } : {}),
                                                         }),
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
                                                     }}
                                                 />
                                             </Grid>
                                             <Grid item xs={12} md={6}>
-                                                <SelectFieldDefault
+                                                <SelectWithPagination
                                                     id='s_user_id'
                                                     require
                                                     label={t('nguoi_chu_tri')}
@@ -1550,19 +1573,29 @@ const NewWorkComponent = (props) => {
                                                     control={control}
                                                     handleChange={handleClickSUserId}
                                                     name='s_user_id'
-                                                    onChangeSearch={_.debounce(onChangeSearch, 500)}
-                                                    disableLocalFilter
-                                                    triggerSearchOnBlur={true}
+                                                    value={getValues('s_user_id')}
                                                     error={_.get(errors, 's_user_id', '')}
-                                                    dataOption={dataOptionUsers}
-                                                    styles={{
-                                                        control: (base, state) => ({
-                                                            ...base,
-                                                            marginTop: 12,
-                                                            borderRadius: 8,
-                                                            minHeight: 40,
-                                                            boxShadow: 'none'
+                                                    labelMarginBottom={12}
+                                                    params={{
+                                                        partner_department_id: watch('partner_department_id'),
+                                                    }}
+                                                    apiConfig={{
+                                                        customApi: userDepartment2Api,
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA?.list_user || [];
+                                                            return convertDataList(records);
+                                                        },
+                                                        buildParams: (page, limit, search) => ({
+                                                            login: userInfoAruze.login,
+                                                            params:{
+                                                                limit,
+                                                                page,
+                                                                partner_department_id: getValues('partner_department_id')?.id,
+                                                                ...(search ? { keyword: search } : {}),
+                                                            }
+                                                            
                                                         }),
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
                                                     }}
                                                 />
                                             </Grid>
