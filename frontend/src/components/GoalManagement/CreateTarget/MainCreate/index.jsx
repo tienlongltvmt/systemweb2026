@@ -280,16 +280,16 @@ export default function MainCreate(props) {
                     <Box
                         className='wrap-goal'
                         style={{
-                            background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
+                            // background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
                             borderTopLeftRadius: '16px',
                             borderTopRightRadius: '16px',
                         }}
                     >
                         <Box
                             className='yearly-goal'
-                            style={{
-                                width: targetMonthList?.length > 0 ? '469px' : '100%',
-                            }}
+                            // style={{
+                            //     width: targetMonthList?.length > 0 ? '469px' : '100%',
+                            // }}
                         >
                             <Box className='search-crtl'>
                                 <InputSearchOutline
@@ -327,141 +327,139 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
-                        {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
-                            <Box className='monthly-goals'>
-                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Mục tiêu tháng</Typography>
-                                <Box className='wrap-month'>
-                                    {targetMonthList.map((item) => {
-                                        const { month } = item;
-                                        const yearByDetail = detailData?.year;
-                                        const now = new Date();
-                                        const currentMonth = now.getMonth(); // 0-based
-                                        const currentYear = now.getFullYear();
-                                        const isPast =
-                                            Number(yearByDetail) < currentYear ||
-                                            (Number(yearByDetail) === currentYear &&
-                                                Number(month) - 1 < currentMonth);
+                        <Box className='monthly-goals'>
+                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Mục tiêu tháng</Typography>
+                            <Box className='wrap-month'>
+                                {targetMonthList.map((item) => {
+                                    const { month } = item;
+                                    const yearByDetail = detailData?.year;
+                                    const now = new Date();
+                                    const currentMonth = now.getMonth(); // 0-based
+                                    const currentYear = now.getFullYear();
+                                    const isPast =
+                                        Number(yearByDetail) < currentYear ||
+                                        (Number(yearByDetail) === currentYear &&
+                                            Number(month) - 1 < currentMonth);
 
-                                        const disabled = isPast;
-                                        return (
-                                            <Box className='month-item' key={month}>
-                                                <Box
-                                                    display={'flex'}
-                                                    alignItems={'center'}
-                                                    justifyContent={'space-between'}
-                                                    mb={3}
+                                    const disabled = isPast;
+                                    return (
+                                        <Box className='month-item' key={month}>
+                                            <Box
+                                                display={'flex'}
+                                                alignItems={'center'}
+                                                justifyContent={'space-between'}
+                                                mb={3}
+                                            >
+                                                <Typography
+                                                    className='month-title'
+                                                    style={{
+                                                        fontWeight: '500',
+                                                        color: '#151515',
+                                                    }}
                                                 >
-                                                    <Typography
-                                                        className='month-title'
+                                                    Tháng {item.month}
+                                                </Typography>
+                                                {!isReadOnly && !isPast &&
+                                                    <Button
+                                                        onClick={() => handleCreateNewTask(item)}
+                                                        disabled={disabled || isReadOnly}
                                                         style={{
+                                                            padding: '0',
+                                                            background: 'transparent',
+                                                            color: '#005FAF',
+                                                            fontSize: '14px',
                                                             fontWeight: '500',
-                                                            color: '#151515',
+                                                            minWidth: 'unset',
+                                                            textTransform: 'capitalize',
+                                                            cursor: disabled ? 'none' : 'pointer',
                                                         }}
                                                     >
-                                                        Tháng {item.month}
-                                                    </Typography>
-                                                    {!isReadOnly && !isPast &&
-                                                        <Button
-                                                            onClick={() => handleCreateNewTask(item)}
-                                                            disabled={disabled || isReadOnly}
-                                                            style={{
-                                                                padding: '0',
-                                                                background: 'transparent',
-                                                                color: '#005FAF',
-                                                                fontSize: '14px',
-                                                                fontWeight: '500',
-                                                                minWidth: 'unset',
-                                                                textTransform: 'capitalize',
-                                                                cursor: disabled ? 'none' : 'pointer',
-                                                            }}
+                                                        <img src={icons?.iconPlusBlue} alt='#' />
+                                                    </Button>
+                                                }
+                                            </Box>
+
+                                            {item?.detailMonth?.length ? (
+                                                <Box
+                                                    className='tasks'
+                                                    display={'flex'}
+                                                    flexDirection={'column'}
+                                                    style={{
+                                                        gap: '16px',
+                                                        maxHeight: '400px',
+                                                        overflowY: 'auto',
+                                                    }}
+                                                >
+                                                    {item?.detailMonth?.map((task) => (
+                                                        <Box
+                                                            className='task-item'
+                                                            style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
+                                                            key={task.id}
                                                         >
-                                                            <img src={icons?.iconPlusBlue} alt='#' />
-                                                        </Button>
-                                                    }
-                                                </Box>
-
-                                                {item?.detailMonth?.length ? (
-                                                    <Box
-                                                        className='tasks'
-                                                        display={'flex'}
-                                                        flexDirection={'column'}
-                                                        style={{
-                                                            gap: '16px',
-                                                            maxHeight: '400px',
-                                                            overflowY: 'auto',
-                                                        }}
-                                                    >
-                                                        {item?.detailMonth?.map((task) => (
-                                                            <Box
-                                                                className='task-item'
-                                                                style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
-                                                                key={task.id}
-                                                            >
-                                                                <Typography
-                                                                    className='task-title'
-                                                                    style={{
-                                                                        color: '#000000',
-                                                                        display: '-webkit-box',
-                                                                        WebkitLineClamp: 2,
-                                                                        WebkitBoxOrient: 'vertical',
-                                                                        overflow: 'hidden'
-                                                                    }}
-                                                                    title={task.month_objective_name}
-                                                                >
-                                                                    {task.month_objective_name}
-                                                                </Typography>
-                                                                {!isReadOnly && !isPast &&
-                                                                    <img
-                                                                        ref={(el) => (triggerRefs.current[task.id] = el)}
-                                                                        onClick={() => toggleActions(task.id, item)}
-                                                                        src={icons?.iconMenuDots}
-                                                                        alt='#'
-                                                                        style={{ cursor: 'pointer' }}
-                                                                    />
-                                                                }
-
-
-                                                            </Box>
-                                                        ))}
-                                                    </Box>
-                                                ) : (
-                                                    <Box>
-                                                        {!isReadOnly && !isPast &&
                                                             <Typography
                                                                 className='task-title'
                                                                 style={{
-                                                                    color: '#677383',
-                                                                    fontSize: '12px',
+                                                                    color: '#000000',
+                                                                    display: '-webkit-box',
+                                                                    WebkitLineClamp: 2,
+                                                                    WebkitBoxOrient: 'vertical',
+                                                                    overflow: 'hidden'
                                                                 }}
+                                                                title={task.month_objective_name}
                                                             >
-                                                                Bạn chưa tạo mục tiêu tháng.
-                                                                <Button
-                                                                    style={{
-                                                                        padding: '0',
-                                                                        background: 'transparent',
-                                                                        color: '#005FAF',
-                                                                        fontSize: '12px',
-                                                                        fontWeight: '400',
-                                                                        minWidth: 'unset',
-                                                                        textTransform: 'capitalize',
-                                                                        cursor: 'pointer',
-                                                                    }}
-                                                                    onClick={() =>
-                                                                        handleCreateNewTask(item)
-                                                                    }
-                                                                >
-                                                                    Tạo ngay
-                                                                </Button>
+                                                                {task.month_objective_name}
                                                             </Typography>
-                                                        }
-                                                    </Box>
-                                                )}
-                                            </Box>
-                                        );
-                                    })}
-                                </Box>
+                                                            {!isReadOnly && !isPast &&
+                                                                <img
+                                                                    ref={(el) => (triggerRefs.current[task.id] = el)}
+                                                                    onClick={() => toggleActions(task.id, item)}
+                                                                    src={icons?.iconMenuDots}
+                                                                    alt='#'
+                                                                    style={{ cursor: 'pointer' }}
+                                                                />
+                                                            }
+
+
+                                                        </Box>
+                                                    ))}
+                                                </Box>
+                                            ) : (
+                                                <Box>
+                                                    {!isReadOnly && !isPast &&
+                                                        <Typography
+                                                            className='task-title'
+                                                            style={{
+                                                                color: '#677383',
+                                                                fontSize: '12px',
+                                                            }}
+                                                        >
+                                                            Bạn chưa tạo mục tiêu tháng.
+                                                            <Button
+                                                                style={{
+                                                                    padding: '0',
+                                                                    background: 'transparent',
+                                                                    color: '#005FAF',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: '400',
+                                                                    minWidth: 'unset',
+                                                                    textTransform: 'capitalize',
+                                                                    cursor: 'pointer',
+                                                                }}
+                                                                onClick={() =>
+                                                                    handleCreateNewTask(item)
+                                                                }
+                                                            >
+                                                                Tạo ngay
+                                                            </Button>
+                                                        </Typography>
+                                                    }
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    );
+                                })}
                             </Box>
-                        )}
+                        </Box>
                     </Box>
                 </Box>
 

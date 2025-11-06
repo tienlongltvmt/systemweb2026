@@ -36,7 +36,6 @@ export default function NewAdditionList(props) {
     } = props;
 
     const schema = Yup.object().shape({
-        targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
         targetName: Yup.string().required('Tên mục tiêu là bắt buộc'),
     });
 
@@ -49,7 +48,7 @@ export default function NewAdditionList(props) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetCode: '', targetName: '' },
+        defaultValues: { targetName: '' },
     });
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
@@ -158,7 +157,6 @@ export default function NewAdditionList(props) {
         const dataEdit = childData.find((item) => item.id === itemId);
 
         const { year_objective_code, year_objective_name } = dataEdit;
-        setValue('targetCode', year_objective_code);
         setValue('targetName', year_objective_name);
         setValue('targetId', itemId);
 
@@ -457,60 +455,27 @@ export default function NewAdditionList(props) {
                     width: '128px',
                 }}
             >
-                <Box>
-                    <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
-                        <Box
-                            style={{
-                                maxWidth: '172px',
-                                gap: '12px',
-                            }}
-                        >
-                            <TextFieldDefault
-                                title='Mã mục tiêu'
-                                placeholder='Mã mục tiêu'
-                                control={control}
-                                name='targetCode'
-                                labelMarginBottom={8}
-                                error=''
-                                disabled
-                                customTitleStyle={{
-                                    fontWeight: 500,
-                                    color: '#151515',
-                                    fontSize: 14,
-                                }}
-                                textFieldStyle={{
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: 8,
-                                    padding: '1px 12px',
-                                }}
-                                titleWrapperStyle={{ marginBottom: 8 }}
-                                value={getValues('targetCode')}
-                            />
-                        </Box>
-
-                        <Box flex={1}>
-                            <TextFieldDefault
-                                title='Tên mục tiêu'
-                                placeholder='Tên mục tiêu'
-                                control={control}
-                                name='targetName'
-                                labelMarginBottom={8}
-                                customTitleStyle={{
-                                    fontWeight: 500,
-                                    color: '#151515',
-                                    fontSize: 14,
-                                }}
-                                textFieldStyle={{
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: 8,
-                                    padding: '1px 12px',
-                                }}
-                                titleWrapperStyle={{ marginBottom: 8 }}
-                                error={_.get(errors, 'targetName', '')}
-                                value={getValues('targetName')}
-                            />
-                        </Box>
-                    </Box>
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Tên mục tiêu'
+                        placeholder='Tên mục tiêu'
+                        control={control}
+                        name='targetName'
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={_.get(errors, 'targetName', '')}
+                        value={getValues('targetName')}
+                    />
                 </Box>
             </CommonDialog>
 
