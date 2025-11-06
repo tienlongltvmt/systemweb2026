@@ -27,7 +27,7 @@ class KpiObjectiveYearMonthItem(models.Model):
                                         ('10', _('Tháng 10')),
                                         ('11', _('Tháng 11')),
                                         ('12', _('Tháng 12')), ],
-                             string=_('Tháng'), required=True)
+                             string=_('Tháng'))
     plan_item_ids = fields.One2many('kpi.plan.month.item', 'objective_month_item_id')
 
     # điều kiện sửa/xóa: Mục tiêu ở trạng thái nháp + ko phải ở quá khứ

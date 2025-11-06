@@ -17,14 +17,17 @@ class KpiObjectiveYearMain(models.Model):
     department_id = fields.Many2one('hr.department', 'Đơn vị', tracking=True,
                                     required=True)
     old_version_id = fields.Many2one('kpi.objective.year.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
-    year = fields.Integer(string='Year', required=True)
+    version = fields.Char(string='Version', required=True)
+    code = fields.Char(string='Mã', required=True)
+    year = fields.Integer(string='Year')
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
-                                        ('wait', _('Chờ duyệt')),
+                                        ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
-                                        ('inactive', _('Hết hiệu lực'))],
-                             string=_('Trạng thái'), compute='_compute_state',
-                             store=True)
+                                        ('inactive', _('Hết hiệu lực')),
+                                        ('refuse', _('Từ chối')),
+                                        ('cancel', _('Hủy'))],
+                             default='draft',
+                             string=_('Trạng thái'))
     request_ids = fields.One2many('request.request',
                                   'kpi_objective_year_main_id',
                                   string="Tờ trình")
@@ -34,33 +37,14 @@ class KpiObjectiveYearMain(models.Model):
     objective_month_ids = fields.One2many('kpi.objective.year.month.main',
                                           'kpi_objective_year_main_id',
                                           string="Mục tiêu tháng")
-    name = fields.Char(string="Tên", compute='_compute_name', store=True)
-
-    @api.depends('department_id', 'year')
-    def _compute_name(self):
-        for rec in self:
-            department_short_name = rec.department_id.name_short or ''
-            rec.name = f"Mục tiêu {department_short_name} {rec.year}"
-
-    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
-    def _compute_state(self):
-        for rec in self:
-            state = 'draft'
-            if rec.request_ids:
-                state = 'wait'
-                if rec.request_ids[0].status in ['flag_cancel', 'refuse_done',
-                                                 'flag_reject']:
-                    state = 'inactive'
-                elif rec.request_ids[0].status in ['closed']:
-                    if rec.request_ids[0].flag_closed_change_status in [
-                        'refuse_request_request',
-                        'refuse_after_approved_request_request']:
-                        state = 'inactive'
-                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
-                        state = 'wait'
-                    else:
-                        state = 'active'
-            rec.sudo().state = state
+    name = fields.Char(string="Tên", required=True)
+    service_id = fields.Many2one('generic.service', string='Nhóm chức năng')
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
+                                       string='Kỳ năm', required=True)
+    edit_type = fields.Selection(selection=[('year', _('Kỳ năm')),
+                                            ('month', _('Kỳ kế hoạch'))],
+                                 default='year',
+                                 string='Loại chỉnh sửa')
 
     def _get_published_model_action(self):
         published_model_action = super(KpiObjectiveYearMain,
@@ -70,7 +54,9 @@ class KpiObjectiveYearMain(models.Model):
             'get_objective_year_by_request_type',
             'create_update_objective_year_item',
             'create_objective',
+            'check_create',
             'create_request',
+            'update_objective',
             'get_objective_year_item_list',
             'get_list',
             'apply_objective_year_for_month',
@@ -96,6 +82,10 @@ class KpiObjectiveYearMain(models.Model):
             'create_update_objective_year_item': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'create_objective': [
+                'kpi_management.res_permissions_kpi_objective_setting'],
+            'update_objective': [
+                'kpi_management.res_permissions_kpi_objective_setting'],
+            'check_create': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'create_request': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
@@ -126,34 +116,75 @@ class KpiObjectiveYearMain(models.Model):
         })
         return published_action_permissions
 
+    def check_create(self, department_id=False, yearly_period_id=False):
+        """
+            API check tồn tại bản ghi Mục tiêu chưa:
+            case 1: Tồn tại bản ghi ở trang thái ĐANG SOẠN THẢO
+            case 2: Tồn tại bản ghi ở trang thái CHỜ DUYỆT hoặc ĐÃ DUYỆT
+            case 3: Chưa tồn tại bản ghi nào
+        """
+        if not department_id or not yearly_period_id:
+            raise ValidationError('Thiếu dữ liệu đơn vị hoặc kỳ năm!')
+        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
+                                    ('department_id', '=', department_id),
+                                    ('yearly_period_id', '=',
+                                     yearly_period_id)], limit=1)
+        if not exist_record:
+            data = {'case': 3}
+        else:
+            if exist_record.state == 'draft':
+                data = {'case': 1, 'record_id': exist_record.id}
+            else:
+                data = {
+                    'case': 2,
+                    'record_data': {
+                        'id': exist_record.id,
+                        'year': exist_record.yearly_period_id.year,
+                        'department': {
+                            'id': exist_record.department_id.id,
+                            'name': exist_record.department_id.name,
+                            'code': exist_record.department_id.code,
+                        },
+                    }
+                }
+        return data
+
     # danh sách CNNV
     def get_request_types_for_objective(self, filter_conditions,
                                         objective_id=False,
-                                        order='code asc', include_objectives=False):
+                                        order='code asc',
+                                        include_objectives=False):
         domain = [('active', '=', True)]
         keyword = filter_conditions.get('keyword', False)
+        service_id = filter_conditions.get('service_id', False)
         if keyword:
-            domain.extend(['|', '|', '|', '|', '|', ('name', 'ilike', keyword.strip()),
-                           ('code', 'ilike', keyword.strip()),
-                           ('parent_id.name', 'ilike', keyword.strip()),
-                           ('child_ids.name', 'ilike', keyword.strip()),
-                           ('child_ids.name', 'ilike', keyword.strip()),
-                           ('parent_id.code', 'ilike', keyword.strip())])
+            domain.extend(
+                ['|', '|', '|', '|', '|', ('name', 'ilike', keyword.strip()),
+                 ('code', 'ilike', keyword.strip()),
+                 ('parent_id.name', 'ilike', keyword.strip()),
+                 ('child_ids.name', 'ilike', keyword.strip()),
+                 ('child_ids.name', 'ilike', keyword.strip()),
+                 ('parent_id.code', 'ilike', keyword.strip())])
+        if service_id:
+            domain.extend([('service_ids', 'in', [service_id])])
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
         objective_year_items = []
         # # Bổ sung thông tin mục tiêu năm (cho màn overview của Mục tiêu)
         if include_objectives:
-            objective_year_items_result = self.get_objective_year_item_list({'objective_id': objective_id})
-            objective_year_items = objective_year_items_result.get('records', [])
+            objective_year_items_result = self.get_objective_year_item_list(
+                {'objective_id': objective_id})
+            objective_year_items = objective_year_items_result.get('records',
+                                                                   [])
         data = self.env[
             'request.type'].build_request_type_tree_for_objective(
             request_types, objective_count_data, objective_year_items)
         return data
 
     # lấy dữ liệu mục tiêu năm theo chức năng nhiệm vụ
-    def get_objective_year_by_request_type(self, type_id, objective_id, sort='create_date desc'):
+    def get_objective_year_by_request_type(self, type_id, objective_id,
+                                           sort='create_date desc'):
         if not type_id or not objective_id:
             raise ValidationError(
                 'Thiếu dữ liệu ID chức năng nhiệm vụ hoặc mục tiêu!')
@@ -225,24 +256,151 @@ class KpiObjectiveYearMain(models.Model):
 
     # Tạo mục tiêu
     def create_objective(self, data):
-        year = data.get('year', False)
-        department_id = data.get('department_id', False)
-        # Mục tiêu
         objective_vals = {
-            'year': year,
-            'department_id': department_id,
-            'version': self._generate_objective_code(department_id, year),
+            'code': data.get('code', False),
+            'name': data.get('name', False),
+            'version': data.get('version', False),
+            'service_id': data.get('service_id', False),
+            'edit_type': data.get('edit_type', 'year'),
+            'yearly_period_id': data.get('yearly_period_id', False),
+            'department_id': data.get('department_id', False),
         }
-        self._validate_objective_record(objective_vals)
         objective = self.create(objective_vals)
-        return {
-            'record': {
-                'id': objective.id or 0,
-                'year': objective.year or '',
-                'version': objective.version or '',
-                'name': objective.name or '',
+        obj_month_main_data = objective._create_obj_month_main()
+        objective_years = data.get('objective_years', [])
+        item_vals = []
+        for objective_year in objective_years:
+            item_val = {
+                'type_id': objective_year.get('type_id', False),
+                'year_objective_code': objective_year.get('code', False),
+                'year_objective_name': objective_year.get('name', False),
+                'objective_month_item_ids': []
             }
+            for objective_month_main in objective_year.get('detail_data', []):
+                monthly_period_id = objective_month_main.get(
+                    'monthly_period_id', False)
+                for objective_month_item in objective_month_main.get(
+                        'detail_data', []):
+                    obj_month_item_val = {
+                        'kpi_objective_year_month_main_id': obj_month_main_data.get(
+                            monthly_period_id, False),
+                        'month_objective_code': objective_month_item.get('code',
+                                                                         False),
+                        'month_objective_name': objective_month_item.get('name',
+                                                                         False),
+                    }
+                    item_val['objective_month_item_ids'].append(
+                        (0, 0, obj_month_item_val))
+            item_vals.append((0, 0, item_val))
+        if len(item_vals) > 0:
+            objective.item_ids = item_vals
+        return {
+            'record': objective.get_detail()
         }
+
+    def update_objective(self, data):
+        # data: dữ liệu của Mục tiêu sau khi cập nhật
+        objective_year_item_ids = []  # danh sách mục tiêu kỳ năm còn tồn tại sau cập nhập
+        objective_month_item_ids = []  # danh sách mục tiêu kỳ kế hoạch còn tồn tại sau cập nhập
+        objective_year_item_need_to_delete = []  # các bản ghi kỳ năm cần xóa
+        objective_month_item_need_to_delete = []  # các bản ghi kỳ kế hoạch cần xóa
+        objective_year_item_env = self.env['kpi.objective.year.item']
+        objective_month_item_env = self.env['kpi.objective.year.month.item']
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
+        update_val = {
+            'name': data.get('name', self.name),
+            'service_id': data.get('service_id', self.service_id.id),
+        }
+        self.write(update_val)
+        objective_year_item = data.get('objective_year_item', [])
+        if len(objective_year_item) == 0:
+            self.item_ids.unlink()  # Xóa toàn bộ mục tiêu năm
+        else:
+            for objective_year in objective_year_item:
+                objective_year_id = objective_year.get('id', False)
+                month_items = objective_year.get('month_items', [])
+                # id = false thì là tạo mới, khác false thì cập nhật
+                if not objective_year_id:
+                    objective_year_val = {
+                        'kpi_objective_year_main_id': self.id,
+                        'type_id': objective_year.get('type_id', False),
+                        'year_objective_code': objective_year.get('code', False),
+                        'year_objective_name': objective_year.get('name', False),
+                    }
+                    new_objective_year = objective_year_item_env.create(objective_year_val)
+                    objective_year_item_ids.append(new_objective_year.id)
+                    for month_item in month_items:
+                        new_month_item_id = self.create_objective_month_item(new_objective_year.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
+                        objective_month_item_ids.append(new_month_item_id)
+                else:
+                    for item in self.item_ids:
+                        if item.id == objective_year_id:
+                            objective_year_item_ids.append(objective_year_id)
+                            if item.year_objective_name != objective_year.get('name', item.year_objective_name):
+                                item.year_objective_name = objective_year.get('name', item.year_objective_name)
+                            for month_item in month_items:
+                                if not month_item.get('id', False):
+                                    new_month_item_id = self.create_objective_month_item(item.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
+                                    objective_month_item_ids.append(new_month_item_id)
+                                else:
+                                    for m_item_rec in item.objective_month_item_ids:
+                                        if m_item_rec.id == month_item.get('id', False):
+                                            if m_item_rec.month_objective_name != month_item.get('name', False):
+                                                m_item_rec.month_objective_name = month_item.get('name', False)
+                                            objective_month_item_ids.append(m_item_rec.id)
+                                            break
+                            break
+        # xóa các record thừa
+        for item in self.item_ids:
+            if item.id not in objective_year_item_ids:
+                objective_year_item_need_to_delete.append(item.id)
+            for m_item in item.objective_month_item_ids:
+                if m_item.id not in objective_month_item_ids:
+                    objective_month_item_need_to_delete.append(m_item.id)
+        objective_year_item_env.search(
+            [('id', 'in', objective_year_item_need_to_delete)]).unlink()
+        objective_month_item_env.search(
+            [('id', 'in', objective_month_item_need_to_delete)]).unlink()
+        return self.get_detail()
+
+    def get_obj_month_main_id_by_period_id(self, period_id):
+        obj_month_main_id = False
+        if period_id:
+            for obj_month_main in self.objective_month_ids:
+                if obj_month_main.monthly_period_id.id == period_id:
+                    obj_month_main_id = obj_month_main.id
+                    break
+        return obj_month_main_id
+
+    def create_objective_month_item(self, year_item_id, month_item_id, code, name):
+        record = self.env['kpi.objective.year.month.item'].create({
+            'kpi_objective_year_item_id': year_item_id,
+            'kpi_objective_year_month_main_id': month_item_id,
+            'month_objective_code': code,
+            'month_objective_name': name,
+        })
+        return record.id
+
+    def _create_obj_month_main(self):
+        """
+            Tạo bản ghi các cột kỳ kế hoạch /kỳ tháng (kpi.objective.year.month.main)
+        """
+        data = {}
+        if self.yearly_period_id and self.yearly_period_id.monthly_period_ids:
+            obj_month_main_vals = []
+            for period in self.yearly_period_id.monthly_period_ids:
+                obj_month_main_vals.append({
+                    'kpi_objective_year_main_id': self.id,
+                    'monthly_period_id': period.id
+                })
+            if len(obj_month_main_vals) > 0:
+                obj_month_main_records = self.env[
+                    'kpi.objective.year.month.main'].create(obj_month_main_vals)
+                for record in obj_month_main_records:
+                    # key: ID Kỳ kế hoạch, value: ID cột kỳ kế hoạch /kỳ tháng của Mục tiêu
+                    data[record.monthly_period_id.id] = record.id
+        return data
 
     def validate_duplicate_data(self, year, department_id):
         exist_record = self.search_count([('year', '=', year),
@@ -250,7 +408,6 @@ class KpiObjectiveYearMain(models.Model):
                                           ('state', '!=', 'inactive')])
         if exist_record > 0:
             raise ValidationError('Trùng dữ liệu mục tiêu!')
-
 
     # Áp dụng mục tiêu năm cho mục tiêu tháng
     def apply_objective_year_for_month(self, objective_year_id, months):
@@ -385,8 +542,8 @@ class KpiObjectiveYearMain(models.Model):
             last_index = 0
             if objective_month_main.item_ids:
                 last_month_item_record = \
-                objective_month_main.item_ids.sorted(key=lambda r: r.id,
-                                                     reverse=True)[0]
+                    objective_month_main.item_ids.sorted(key=lambda r: r.id,
+                                                         reverse=True)[0]
                 last_index = int(
                     last_month_item_record.month_objective_code.split(
                         '.')[-1])
@@ -429,30 +586,27 @@ class KpiObjectiveYearMain(models.Model):
     def get_detail(self):
         objective_data = self.get_objective_data()
         objective_year_item = []
-        months = self.objective_month_ids.mapped('month')
         for item in self.item_ids:
             item_vals = {
                 'id': item.id,
-                'type_id': item.type_id.id or 0,
-                'year_objective_code': item.year_objective_code or '',
-                'year_objective_name': item.year_objective_name or '',
-                'month_items': {}
+                'type_id': {
+                    'id': item.type_id.id or 0,
+                    'name': item.type_id.name or '',
+                    'code': item.type_id.code or '',
+                },
+                'code': item.year_objective_code or '',
+                'name': item.year_objective_name or '',
+                'month_items': []
             }
             for month_item in item.objective_month_item_ids:
                 month_item_vals = {
-                    'id': month_item.id,
-                    'month_objective_code': month_item.month_objective_code,
-                    'month_objective_name': month_item.month_objective_name,
-                    'month': month_item.month,
+                    'id': month_item.id or 0,
+                    'code': month_item.month_objective_code or '',
+                    'name': month_item.month_objective_name or '',
+                    'monthly_period_id': month_item.kpi_objective_year_month_main_id.monthly_period_id.get_detail(),
                 }
-                if month_item.month not in item_vals['month_items']:
-                    item_vals['month_items'][month_item.month] = [
-                        month_item_vals]
-                else:
-                    item_vals['month_items'][month_item.month].append(
-                        month_item_vals)
+                item_vals['month_items'].append(month_item_vals)
             objective_year_item.append(item_vals)
-        objective_data['months'] = months
         objective_data['objective_year_item'] = objective_year_item
         return objective_data
 
@@ -469,7 +623,8 @@ class KpiObjectiveYearMain(models.Model):
             'department_id': record_department_id,
             'old_version_id': self.id,
             'year': record_year,
-            'version': self._generate_objective_code(record_department_id, record_year)
+            'version': self._generate_objective_code(record_department_id,
+                                                     record_year)
         }
         objective_year_main = self.create(objective_year_main_vals)
         # tạo mục tiêu tháng
@@ -534,7 +689,7 @@ class KpiObjectiveYearMain(models.Model):
         sheet.write(3, 7, 'Đơn vị')
         sheet.write(3, 8, self.department_id.name)
         sheet.write(3, 11, 'Năm')
-        sheet.write(3, 12, self.year)
+        sheet.write(3, 12, self.yearly_period_id.year)
         sheet.write(4, 7, 'Version')
         sheet.write(4, 8, self.version)
         sheet.write(4, 11, 'Version sao chép:')
@@ -583,7 +738,8 @@ class KpiObjectiveYearMain(models.Model):
         return self.state == 'draft'
 
     # tìm kiếm mục tiêu năm
-    def get_objective_year_item_list(self, filter_conditions, sort='create_date DESC'):
+    def get_objective_year_item_list(self, filter_conditions,
+                                     sort='create_date DESC'):
         domain = []
         type_id = filter_conditions.get('type_id', False)
         keyword = filter_conditions.get('keyword', False)
@@ -620,9 +776,12 @@ class KpiObjectiveYearMain(models.Model):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
 
     # danh sách mục tiêu
-    def get_list(self, filter_conditions, limit=20, page=1, sort='create_date DESC'):
+    def get_list(self, filter_conditions, limit=20, page=1,
+                 sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
+        service_ids = filter_conditions.get('service_ids', False)
+        yearly_period_ids = filter_conditions.get('yearly_period_ids', False)
         year = filter_conditions.get('year', False)
         from_date_str = filter_conditions.get('from_date', False)
         to_date_str = filter_conditions.get('to_date', False)
@@ -630,11 +789,16 @@ class KpiObjectiveYearMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
-            domain.extend(['|', ('version', 'ilike',
-                                      keyword.strip()),
-                           ('request_ids.name', 'ilike', keyword.strip())])
+            domain.extend(['|', '|', '|', ('version', 'ilike', keyword.strip()),
+                           ('name', 'ilike', keyword.strip()),
+                           ('code', 'ilike', keyword.strip()),
+                           ('create_uid.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
+        if service_ids:
+            domain.extend([('service_id', 'in', service_ids)])
+        if yearly_period_ids:
+            domain.extend([('yearly_period_id', 'in', yearly_period_ids)])
         if year:
             domain.extend([('year', '=', year)])
         if state_list:
@@ -647,7 +811,9 @@ class KpiObjectiveYearMain(models.Model):
             from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
             domain.extend([('create_date', '>=', from_date)])
         if to_date_str:
-            to_date = datetime.strptime(to_date_str, '%Y-%m-%d') + relativedelta(days=1) - diff_tz
+            to_date = datetime.strptime(to_date_str,
+                                        '%Y-%m-%d') + relativedelta(
+                days=1) - diff_tz
             domain.extend([('create_date', '<', to_date)])
         offset = limit * (page - 1)
         objective_list = self.search(domain, offset=offset, limit=limit,
@@ -663,39 +829,7 @@ class KpiObjectiveYearMain(models.Model):
         }
 
     def get_data_for_list(self):
-        objective_year = []
-        for line in self.item_ids:
-            if line.type_id.parent_id:
-                type_id = {
-                    'id': line.type_id.id or 0,
-                    'code': line.type_id.code or '',
-                    'name': line.type_id.name or '',
-                }
-                parent_type_id = {
-                    'id': line.type_id.parent_id.id or 0,
-                    'code': line.type_id.parent_id.code or '',
-                    'name': line.type_id.parent_id.name or '',
-                }
-            else:
-                parent_type_id = {
-                    'id': line.type_id.id or 0,
-                    'code': line.type_id.code or '',
-                    'name': line.type_id.name or '',
-                }
-                type_id = {
-                    'id': 0,
-                    'code': '',
-                    'name': '',
-                }
-            objective_year.append({
-                'id': line.id or 0,
-                'type_id': type_id,
-                'parent_type_id': parent_type_id,
-                'year_objective_code': line.year_objective_code,
-                'year_objective_name': line.year_objective_name,
-            })
         objective_data = self.get_objective_data()
-        objective_data['objective_year'] = objective_year
         return objective_data
 
     def get_objective_data(self):
@@ -703,6 +837,14 @@ class KpiObjectiveYearMain(models.Model):
             'id': self.id or 0,
             'version': self.version or '',
             'name': self.name or '',
+            'code': self.code or '',
+            'edit_type': self.edit_type or '',
+            'service_id': {
+                'id': self.service_id.id or 0,
+                'name': self.service_id.name or '',
+                'code': self.service_id.code or '',
+            },
+            'yearly_period_id': self.yearly_period_id.get_detail(),
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
@@ -778,7 +920,8 @@ class KpiObjectiveYearMain(models.Model):
     # Tạo tờ trình
     def create_request(self):
         if self.state != 'draft':
-            raise ValidationError('Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
+            raise ValidationError(
+                'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
             raise ValidationError('Mục tiêu đã được trình!')
         # ít nhất 1 tháng trong năm có mục tiêu
