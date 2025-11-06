@@ -27,6 +27,8 @@ class KpiObjectiveYearMain(models.Model):
                                         ('refuse', _('Từ chối')),
                                         ('cancel', _('Hủy'))],
                              default='draft',
+                             compute='_compute_state',
+                             store=True,
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request',
                                   'kpi_objective_year_main_id',
@@ -45,6 +47,33 @@ class KpiObjectiveYearMain(models.Model):
                                             ('month', _('Kỳ kế hoạch'))],
                                  default='year',
                                  string='Loại chỉnh sửa')
+    inactive = fields.Boolean(string='Hết hiệu lực', default=False) # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
+
+    @api.depends('request_ids', 'request_ids.status',
+                 'request_ids.flag_closed_change_status', 'inactive')
+    def _compute_state(self):
+        for rec in self:
+            state = 'draft'
+            if rec.inactive:
+                state = 'inactive'
+            else:
+                if rec.request_ids:
+                    if rec.request_ids[0].status in ['started', 'doing']:
+                        state = 'wait'
+                    elif rec.request_ids[0].status == 'flag_reject':
+                        state = 'refuse'
+                    elif rec.request_ids[0].status == 'flag_cancel':
+                        state = 'cancel'
+                    elif rec.request_ids[0].status == 'closed':
+                        if rec.request_ids[0].flag_closed_change_status == 'refuse_request_request':
+                            state = 'refuse'
+                        elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
+                            state = 'wait'
+                        elif rec.request_ids[0].flag_closed_change_status == 'refuse_after_approved_request_request':
+                            state = 'cancel'
+                        else:
+                            state = 'active'
+            rec.sudo().state = state
 
     def _get_published_model_action(self):
         published_model_action = super(KpiObjectiveYearMain,
@@ -54,6 +83,7 @@ class KpiObjectiveYearMain(models.Model):
             'get_objective_year_by_request_type',
             'create_update_objective_year_item',
             'create_objective',
+            'create_new_version',
             'check_create',
             'create_request',
             'update_objective',
@@ -82,6 +112,8 @@ class KpiObjectiveYearMain(models.Model):
             'create_update_objective_year_item': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'create_objective': [
+                'kpi_management.res_permissions_kpi_objective_setting'],
+            'create_new_version': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
             'update_objective': [
                 'kpi_management.res_permissions_kpi_objective_setting'],
@@ -133,19 +165,11 @@ class KpiObjectiveYearMain(models.Model):
             data = {'case': 3}
         else:
             if exist_record.state == 'draft':
-                data = {'case': 1, 'record_id': exist_record.id}
+                data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
                 data = {
                     'case': 2,
-                    'record_data': {
-                        'id': exist_record.id,
-                        'year': exist_record.yearly_period_id.year,
-                        'department': {
-                            'id': exist_record.department_id.id,
-                            'name': exist_record.department_id.name,
-                            'code': exist_record.department_id.code,
-                        },
-                    }
+                    'current_version_data': exist_record.get_detail()
                 }
         return data
 
@@ -259,6 +283,7 @@ class KpiObjectiveYearMain(models.Model):
         objective_vals = {
             'code': data.get('code', False),
             'name': data.get('name', False),
+            'old_version_id': data.get('old_version_id', False),
             'version': data.get('version', False),
             'service_id': data.get('service_id', False),
             'edit_type': data.get('edit_type', 'year'),
@@ -297,6 +322,49 @@ class KpiObjectiveYearMain(models.Model):
         return {
             'record': objective.get_detail()
         }
+
+    def create_new_version(self, edit_type, code, name, version):
+        new_version_val = {
+            'code': code,
+            'name': name,
+            'version': version,
+            'service_id': self.service_id.id,
+            'old_version_id': self.id,
+            'edit_type': edit_type,
+            'yearly_period_id': self.yearly_period_id.id,
+            'department_id': self.department_id.id,
+            'objective_years': []
+        }
+        for item in self.item_ids:
+            item_val = {
+                "name": item.year_objective_name,
+                "code": item.year_objective_code,
+                "type_id": item.type_id.id,
+                'detail_data': []
+            }
+            month_items_dict = self.group_by_month_item_by_period(item.objective_month_item_ids)
+            for monthly_period_id in month_items_dict:
+                item_val['detail_data'].append({
+                    'monthly_period_id': monthly_period_id,
+                    'detail_data': month_items_dict[monthly_period_id]
+                })
+            new_version_val['objective_years'].append(item_val)
+        new_version_data = self.create_objective(new_version_val)
+        return new_version_data
+
+    def group_by_month_item_by_period(self, month_item_ids):
+        data = {}
+        for month_item in month_item_ids:
+            month_item_data = {
+                "name": month_item.month_objective_name,
+                "code": month_item.month_objective_code
+            }
+            if month_item.kpi_objective_year_month_main_id.monthly_period_id.id not in data:
+                data[month_item.kpi_objective_year_month_main_id.monthly_period_id.id] = [month_item_data]
+            else:
+                data[month_item.kpi_objective_year_month_main_id.monthly_period_id.id].append(month_item_data)
+        return data
+
 
     def update_objective(self, data):
         # data: dữ liệu của Mục tiêu sau khi cập nhật
@@ -919,6 +987,13 @@ class KpiObjectiveYearMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        # kiểm tra trạng thái tờ trình các bản ghi mục tiêu khác
+        to_do_objectives = self.search_count([('state', 'in', ['draft', 'wait']),
+                                        ('yearly_period_id', '=', self.yearly_period_id.id),
+                                        ('id', '!=', self.id),
+                                        ('department_id', '=', self.department_id.id)])
+        if to_do_objectives > 0:
+            raise ValidationError('Bạn đang có mục tiêu chưa được duyệt, vui lòng kiểm tra lại!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
@@ -942,16 +1017,17 @@ class KpiObjectiveYearMain(models.Model):
             create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
-        request_vals = create_request_rule._prepare_base_request_vals()
+        request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
         name_request = create_request_rule.get_name_request(year, False,
                                                             self.version)
         request_vals['name_request'] = name_request
         request_vals['kpi_objective_year_main_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
-        attachment_file_data = self._create_export_excel_file()
-        attachment_file_b64data = base64.b64encode(
-            attachment_file_data.read())
-        file_name = f"Muctieu_{self.version}"
-        request.create_attachment_request(f"{file_name}.xlsx",
-                                          attachment_file_b64data, None)
+        # attachment_file_data = self._create_export_excel_file()
+        # attachment_file_b64data = base64.b64encode(
+        #     attachment_file_data.read())
+        # file_name = f"Muctieu_{self.version}"
+        # request.create_attachment_request(f"{file_name}.xlsx",
+        #                                   attachment_file_b64data, None)
+        request.action_start()
         return request.id
