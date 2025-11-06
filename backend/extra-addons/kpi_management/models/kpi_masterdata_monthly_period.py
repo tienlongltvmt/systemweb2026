@@ -39,9 +39,13 @@ class KPIMasterDataMonthlyPeriod(models.Model):
         periods = self.search(domain, order=sort)
         data = []
         for period in periods:
-            period_data = period.get_base_data()
-            period_data['modify_deadline'] = period.modify_deadline
+            period_data = period.get_detail()
             data.append(period_data)
         return {
             'records': data
         }
+
+    def get_detail(self):
+        data = self.get_base_data()
+        data['modify_deadline'] = self.modify_deadline or ''
+        return data

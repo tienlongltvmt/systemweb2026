@@ -10,6 +10,7 @@ class KPIMasterDataYearlyPeriod(models.Model):
     _rec_name = 'year'
 
     year = fields.Integer(string='Năm', required=True)
+    monthly_period_ids = fields.One2many('kpi.masterdata.monthly.period', 'yearly_period_id')
 
     def _get_published_model_action(self):
         published_model_action = super(KPIMasterDataYearlyPeriod,
@@ -41,10 +42,14 @@ class KPIMasterDataYearlyPeriod(models.Model):
         total_record = self.search_count(domain)
         data = []
         for period in periods:
-            period_data = period.get_base_data()
-            period_data['year'] = period.year
+            period_data = period.get_detail()
             data.append(period_data)
         return {
             'records': data,
             'total_record': total_record,
         }
+
+    def get_detail(self):
+        data = self.get_base_data()
+        data['year'] = self.year
+        return data
