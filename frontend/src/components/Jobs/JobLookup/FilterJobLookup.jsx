@@ -1,5 +1,4 @@
 import SelectFieldSearch from '@commons/SelectFieldSearch';
-import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import CustomPopover from '@newCommon/CustomPopover';
@@ -124,20 +123,6 @@ const FilterJobLookup = props => {
             : []
     });
 
-    const resetAdvanceFilter = (defaultFilter) => ({
-        ...defaultFilter,
-        createDate: [],
-        deadline: [],
-        departmentApprove: [],
-        departmentImplement: [],
-        assign: '',
-        implement: '',
-        typeId: '',
-        project: [],
-        nature: '',
-        status: '',
-    });
-
     const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions));
 
     const updateFilter = (key, value) => {
@@ -145,7 +130,7 @@ const FilterJobLookup = props => {
     };
 
     const resetFilters = () => {
-        setFilters(resetAdvanceFilter(filters));
+        setFilters(initialFilters(isRedirectSummary, stateOptions));
         // Khôi phục danh sách người dùng đầy đủ sau khi làm mới
         setUsersDataAssgin(usersDataAssignAll);
         setUsersDataImplement(usersDataImplementAll);
@@ -451,7 +436,7 @@ const FilterJobLookup = props => {
 
     const handleChangeWorkType = (value) => {
         updateFilter('workType', value);
-        // updateFilter('state', []);
+        updateFilter('state', []);
     };
 
 
@@ -704,7 +689,7 @@ const FilterJobLookup = props => {
                         </Grid>
                     )}
 
-                    <Grid className='hihi' item xs={12} sm={6} md={6} lg={3}>
+                    <Grid item xs={12} sm={6} md={6} lg={3}>
                         <NewTopicTreeSelect
                             require={false}
                             handleChange={(val) => updateFilter('typeId', val)}
@@ -737,7 +722,7 @@ const FilterJobLookup = props => {
 
                     {isFilterVisible('assign') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectWithPagination
+                            <SelectFieldSearch
                                 name='assign'
                                 error=''
                                 control={control}
@@ -745,32 +730,18 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.assign}
                                 setValue={(val) => updateFilter('assign', val)}
+                                dataOption={usersDataAssgin}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                onBlur={() => setUsersDataAssgin(usersDataAssignAll)}
                                 labelMarginBottom={12}
-                                apiConfig={{
-                                    key: 'res.users',
-                                    method: 'get_users',
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.DATA?.records || [];
-                                        return records.map(val => ({
-                                            id: val.id,
-                                            value: val.id,
-                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
-                                        }));
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        limit,
-                                        page,
-                                        ...(search ? { name: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
-                                }}
                             />
                         </Grid>
                     )}
 
                     {isFilterVisible('implement') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectWithPagination
+                            <SelectFieldSearch
                                 name='implement'
                                 error=''
                                 control={control}
@@ -778,32 +749,18 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.implement}
                                 setValue={(val) => updateFilter('implement', val)}
+                                dataOption={usersDataImplement}
+                                onChangeSearch={_.debounce(onChangeSearch, 700)}
+                                isSearching={isSearching}
+                                onBlur={() => setUsersDataImplement(usersDataImplementAll)}
                                 labelMarginBottom={12}
-                                apiConfig={{
-                                    key: 'res.users',
-                                    method: 'get_users',
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.DATA?.records || [];
-                                        return records.map(val => ({
-                                            id: val.id,
-                                            value: val.id,
-                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
-                                        }));
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        limit,
-                                        page,
-                                        ...(search ? { name: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách người dùng'
-                                }}
                             />
                         </Grid>
                     )}
 
-                    {isFilterVisible('departmentApprove') && (
+                     {isFilterVisible('departmentApprove') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectWithPagination
+                            <SelectFieldSearch
                                 isMulti
                                 name='departmentApprove'
                                 error=''
@@ -812,28 +769,18 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentApprove}
                                 setValue={(val) => updateFilter('departmentApprove', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
                                 labelMarginBottom={12}
-                                apiConfig={{
-                                    customApi: getListDepartmentApi,
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.list_department || [];
-                                        return convertDataListDescription(records);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        login: userInfo.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                                }}
                             />
                         </Grid>
                     )}
 
                     {isFilterVisible('departmentImplement') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectWithPagination
+                            <SelectFieldSearch
                                 isMulti
                                 name='departmentImplement'
                                 error=''
@@ -842,25 +789,14 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentImplement}
                                 setValue={(val) => updateFilter('departmentImplement', val)}
+                                dataOption={departments}
+                                isSearching={isSearching}
+                                onChangeSearch={_.debounce(onChangeSearch, 200)}
+                                onBlur={() => setDepartments(departmentsAll)}
                                 labelMarginBottom={12}
-                                apiConfig={{
-                                    customApi: getListDepartmentApi,
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.list_department || [];
-                                        return convertDataListDescription(records);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        login: userInfo.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                                }}
                             />
                         </Grid>
                     )}
-
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
