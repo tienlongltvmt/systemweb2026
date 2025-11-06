@@ -704,62 +704,33 @@ const FilterJobLookup = props => {
                         </Grid>
                     )}
 
-                           {isFilterVisible('departmentApprove') && (
-                               <Grid item xs={12} sm={6} md={6} lg={3}>
-                                   <SelectWithPagination
-                                       isMulti
-                                       name='departmentApprove'
-                                       error=''
-                                       control={control}
-                                       label={t('don_vi_yeu_cau')}
-                                       placeholder={t('tat_ca')}
-                                       value={filters.departmentApprove}
-                                       setValue={(val) => updateFilter('departmentApprove', val)}
-                                       labelMarginBottom={12}
-                                       apiConfig={{
-                                           customApi: getListDepartmentApi,
-                                           transformData: (response) => {
-                                               const records = response?.data?.result?.list_department || [];
-                                               return convertDataListDescription(records);
-                                           },
-                                           buildParams: (page, limit, search) => ({
-                                               login: userInfo.login,
-                                               limit,
-                                               page,
-                                               ...(search ? { key_word: search, keyword: search } : {}),
-                                           }),
-                                           errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                                       }}
-                                   />
-                               </Grid>
-                           )}
+                    <Grid className='hihi' item xs={12} sm={6} md={6} lg={3}>
+                        <NewTopicTreeSelect
+                            require={false}
+                            handleChange={(val) => updateFilter('typeId', val)}
+                            control={control}
+                            typeProps={true}
+                            name='request_type_id'
+                            id='request_type_id'
+                            textFieldStyle={{
+                                marginTop: 12,
+                                minHeight: 40,
+                                height: 40,
+                                padding: '4px 26px 7px 15px',
+                            }}
+                            styleLabel={{
+                                fontSize: 14,
+                                fontWeight: 500,
+                            }}
+                        />
+                    </Grid>
 
-                    {isFilterVisible('departmentImplement') && (
+                    {isFilterVisible('project') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectWithPagination
-                                isMulti
-                                name='departmentImplement'
-                                error=''
+                            <SelectionProjectFilter
                                 control={control}
-                                label={t('don_vi_thuc_hien')}
-                                placeholder={t('tat_ca')}
-                                value={filters.departmentImplement}
-                                setValue={(val) => updateFilter('departmentImplement', val)}
-                                labelMarginBottom={12}
-                                apiConfig={{
-                                    customApi: getListDepartmentApi,
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.list_department || [];
-                                        return convertDataListDescription(records);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        login: userInfo.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                                }}
+                                listSelected={filters.project}
+                                setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
                             />
                         </Grid>
                     )}
@@ -830,36 +801,66 @@ const FilterJobLookup = props => {
                         </Grid>
                     )}
 
-                    <Grid item xs={12} sm={6} md={6} lg={3}>
-                        <NewTopicTreeSelect
-                            require={false}
-                            handleChange={(val) => updateFilter('typeId', val)}
-                            control={control}
-                            typeProps={true}
-                            name='request_type_id'
-                            id='request_type_id'
-                            textFieldStyle={{
-                                marginTop: 12,
-                                minHeight: 40,
-                                height: 40,
-                                padding: '4px 26px 7px 15px',
-                            }}
-                            styleLabel={{
-                                fontSize: 14,
-                                fontWeight: 500,
-                            }}
-                        />
-                    </Grid>
-
-                    {isFilterVisible('project') && (
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectionProjectFilter
+                    {isFilterVisible('departmentApprove') && (
+                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                            <SelectWithPagination
+                                isMulti
+                                name='departmentApprove'
+                                error=''
                                 control={control}
-                                listSelected={filters.project}
-                                setListSelected={(value, item, options) => handleProjectManagement(value, item, options)}
+                                label={t('don_vi_yeu_cau')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentApprove}
+                                setValue={(val) => updateFilter('departmentApprove', val)}
+                                labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return convertDataListDescription(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
+                                }}
                             />
                         </Grid>
                     )}
+
+                    {isFilterVisible('departmentImplement') && (
+                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                            <SelectWithPagination
+                                isMulti
+                                name='departmentImplement'
+                                error=''
+                                control={control}
+                                label={t('don_vi_thuc_hien')}
+                                placeholder={t('tat_ca')}
+                                value={filters.departmentImplement}
+                                setValue={(val) => updateFilter('departmentImplement', val)}
+                                labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return convertDataListDescription(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
+                                }}
+                            />
+                        </Grid>
+                    )}
+
                 </Grid>
 
                 <div className={classes.boxButtonFilter}>
