@@ -23,6 +23,7 @@
         'views/kpi_plan.xml',
         'views/kpi_assign.xml',
         'views/kpi_config.xml',
+        'views/kpi_period.xml',
     ],
     'installable': True,
     'auto_install': False,

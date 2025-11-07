@@ -7,6 +7,7 @@
             <tree>
                 <field name="version"/>
                 <field name="year"/>
+                <field name="service_id"/>
                 <field name="department_id"/>
                 <field name="state"/>
                 <field name="old_version_id"/>
@@ -25,6 +26,7 @@
                     <group>
                         <field name="version"/>
                         <field name="year"/>
+                        <field name="service_id"/>
                         <field name="department_id"/>
                         <field name="state"/>
                         <field name="old_version_id"/>

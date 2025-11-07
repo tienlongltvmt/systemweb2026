@@ -7,9 +7,9 @@ class RequestRequest(models.Model):
     kpi_objective_year_main_id = fields.Many2one('kpi.objective.year.main',
                                                  string='Mục tiêu')
     kpi_plan_id = fields.Many2one('kpi.plan.month.main',
-                                                 string='Kế hoạch tháng')
+                                  string='Kế hoạch tháng')
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
-                                  string='Bảng giao KPI')
+                                    string='Bảng giao KPI')
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
@@ -20,7 +20,29 @@ class RequestRequest(models.Model):
         result['kpi_objective_year_main_id'] = api_vals.get(
             'kpi_objective_year_main_id', False)
         result['kpi_plan_id'] = api_vals.get('kpi_plan_id', False)
-        result['execution_start_date'] = api_vals.get('execution_start_date', False)
+        result['execution_start_date'] = api_vals.get('execution_start_date',
+                                                      False)
         result['execution_end_date'] = api_vals.get('execution_end_date', False)
         result['kpi_assign_id'] = api_vals.get('kpi_assign_id', False)
         return result
+
+    def write(self, vals):
+        res = super(RequestRequest, self).write(vals)
+        if 'status' in vals or 'flag_closed_change_status' in vals:
+            for request in self:
+                if request.kpi_objective_year_main_id and request.status == 'closed' and request.flag_closed_change_status not in [
+                    'refuse_request_request', 'save_request_request',
+                    'refuse_after_approved_request_request']:
+                    request.inactive_old_objective()
+        return res
+
+    def inactive_old_objective(self):
+        if self.kpi_objective_year_main_id:
+            active_objectives = self.env['kpi.objective.year.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_objective_year_main_id.department_id.id),
+                 ('id', '!=', self.kpi_objective_year_main_id.id),
+                 ('yearly_period_id', '=',
+                  self.kpi_objective_year_main_id.yearly_period_id.id)])
+            if active_objectives:
+                active_objectives.write({'inactive': True})
