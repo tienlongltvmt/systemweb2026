@@ -34,6 +34,7 @@ import { UNIT_TYPE } from "../constant";
 import { createKpiListDashboard } from "@services/actions/teamLeaderKpiAction";
 import { commonApi } from "@services/apis/common";
 import { convertDataList } from "@constants/shared";
+import PopupSelectYear from "./PopupSelectYear";
 
 export default function PlanList() {
     const history = useHistory();
@@ -398,13 +399,18 @@ export default function PlanList() {
                 total={totalDataTable} 
             />
 
+            <PopupSelectYear
+                open={openApplyMonth} 
+                onClose={handleClosePopup} 
+            />
+
             {/* Popup chọn tháng để tạo bảng KPI */}
-            <PopupPlanningPeriod 
+            {/* <PopupPlanningPeriod 
                 open={openApplyMonth} 
                 onClose={handleClosePopup} 
                 onContinue={handleContinueProcessing}
                 unitType={unitType}
-            />
+            /> */}
 
             {/* Modal xác nhận xóa KPI */}
             <CommonDialog

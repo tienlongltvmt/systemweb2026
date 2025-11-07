@@ -123,7 +123,17 @@ import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNe
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
+import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
 export const ADMIN_ROUTES = [
+    {
+        id: 1017,
+        pathRoute: `${PATH_ROUTE.createKPI}/:id`,
+        name: 'Thêm mới bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: CreateKPI,
+    },
+
     {
         id: 1009,
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,

@@ -1,0 +1,159 @@
+.wrap-create-kpi {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    .rounded {
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+    }
+
+    .header-area {
+        .flex-elm {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .flex-input {
+            display: flex;
+            align-items: start;
+            gap: 24px;
+            max-width: 834px;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+    }
+
+    .wrap-rounded {
+        background: #f6f6f6;
+        padding: 12px;
+        padding-bottom: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .wrap-drag-drop {
+        display: flex;
+        gap: 12px;
+        justify-content: space-between;
+        flex: 1;
+
+        @media (max-width: 991.8px) {
+            flex-direction: column;
+        }
+
+        .zone-left {
+            flex: 1;
+            padding: 12px;
+            background: #fff;
+
+            .list-item {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+
+                .flex-title {
+                    display: flex;
+                    align-items: center;
+                    gap: 16px;
+                }
+
+                .arrow-icon {
+                    width: 24px;
+                    height: 24px;
+                }
+
+                .parent-item {
+                    position: relative;
+
+                    .parent-styl {
+                        background: #F2F6FA;
+                        padding: 10.5px;
+                        border-radius: 12px;
+                    }
+
+                    .child-list {
+                        display: flex;
+                        flex-direction: column;
+
+                        @media (max-width: 1199px) {
+                            padding-left: 20px;
+                        }
+                    }
+
+                    .grand-child-item {
+                        justify-content: space-between;
+                        padding: 11px 0;
+
+                        .grand-child-title {
+                            display: flex;
+                            align-items: center;
+                            gap: 16px;
+                            flex: 1;
+
+                            @media (max-width: 1199px) {
+                                flex-direction: column;
+                                align-items: start;
+                                gap: 8px;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        .zone-right {
+            width: 665px;
+            padding: 12px;
+            background: #fff;
+            overflow: hidden;
+            transition: width 220ms ease, opacity 220ms ease, padding 220ms ease;
+
+            @media (max-width: 991.8px) {
+                width: 100% !important;
+            }
+
+            .grid-head {
+                border-top: 1px solid #e3e3e3;
+                border-bottom: 1px solid #e3e3e3;
+                padding: 10px;
+                margin: 10px 0 30px 0;
+            }
+
+            .list-kpi {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+
+                .kpi-item {
+                    padding: 10px 0;
+                }
+            }
+        }
+    }
+
+    .wrap-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 28px 20px;
+        background: #fff;
+        border-top: 1px solid #e3e3e3;
+
+        @media (max-width: 991.8px) {
+            flex-direction: column;
+            align-items: start;
+        }
+
+        .bottom-right {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+    }
+}
