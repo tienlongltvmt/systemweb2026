@@ -162,7 +162,7 @@ function OtherInfo({ dataSource }) {
                                         marginTop: 16
                                     }}>
                                         <p className={classes.totalBudgetTitle}>Tổng giá trị ngân sách</p>
-                                        <p className={classes.totalBudgetValue}>{formatDotVN(dataSource?.total_fund_exclude)}</p>
+                                        <p className={classes.totalBudgetValue}>{formatDotVN(dataSource?.total_fund_include)}</p>
                                     </div>
                                     <div className={classes.totalBudget} style={{
                                         marginBottom: 16,
