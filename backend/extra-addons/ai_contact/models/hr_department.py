@@ -34,8 +34,11 @@ class HrDepartment(models.Model):
     def get_contact_department_list(self, filter_conditions, limit=20, page=1, sort=False, hierarchy=False):
         domain = []
         keyword = filter_conditions.get('keyword', False)
+        org_level = filter_conditions.get('org_level', False)
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
+        if org_level:
+            domain.extend([('org_level', '=', org_level)])
         offset = limit * (page - 1)
 
         data = []
