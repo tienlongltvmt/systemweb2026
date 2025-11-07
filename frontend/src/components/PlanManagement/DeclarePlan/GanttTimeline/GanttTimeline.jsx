@@ -3,7 +3,7 @@ import "./index.scss";
 
 export const GanttTimeline = ({
     tree,
-    startDate="2025-09-20", 
+    startDate="2025-09-19", 
     endDate="2025-12-11",
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
@@ -52,20 +52,22 @@ export const GanttTimeline = ({
   }, []);
 
 
-  // --- Flatten cây ---
-  const flattenTree = (nodes) =>
-    nodes.reduce((acc, node) => {
-      acc.push(node);
-      if (node.children && node.isExpanded !== false) {
-        acc.push(...flattenTree(node.children));
-      }
-      return acc;
-    }, []);
+// --- Flatten cây (giữ lại level) ---
+const flattenTree = (nodes, level = 1) =>
+  nodes.reduce((acc, node) => {
+    acc.push({ ...node, level }); // giữ lại cấp hiện tại
+    if (node.children && node.isExpanded !== false) {
+      acc.push(...flattenTree(node.children, level + 1)); // đệ quy tăng level
+    }
+    return acc;
+  }, []);
+
 
   const flatNodes = useMemo(() => flattenTree(tree), [tree]);
 
   // --- Hàm chia task thành các chunk ---
-  const getTaskChunks = (task) => {
+  const getTaskChunks = (node) => {
+    const {task , level} = node;
     if (!task || !task.startDate || !task.endDate) return [];
     const taskStart = new Date(task.startDate);
     const taskEnd = new Date(task.endDate);
@@ -115,7 +117,7 @@ export const GanttTimeline = ({
           chunkSize === 7
             ? `Tuần ${Math.floor((chunkStart - taskStart) / (7 * msPerDay)) + 1}`
             : `Tháng ${chunkStart.getMonth() + 1}`;
-        chunks.push({ left, width, label, origStart: chunkStart, origEnd: chunkEnd });
+        chunks.push({ left, width, label, origStart: chunkStart, origEnd: chunkEnd, level });
       }
 
       // next chunkStart = chunkStart + chunkSize days
@@ -165,7 +167,7 @@ export const GanttTimeline = ({
   return result;
 }, [start, end]);
 
-
+const levelColors = ["#005FAF", "#005FAF",  "#005FAF",  "#005FAF" ];
 
   return (
     <div className="gantt-main">
@@ -199,23 +201,27 @@ export const GanttTimeline = ({
       {/* --- Body --- */}
       <div className="gantt-body" ref={bodyRef}>
         {flatNodes.map((node) => {
-          const chunks = getTaskChunks(node.task);
+          const chunks = getTaskChunks(node);
+
           return (
-            <div key={node.id} className="gantt-row">
-              {days.map((day) => (
+            <div key={node.id} className="gantt-row" >
+              {days.map((day,index) => (
                 <div
                   key={day.date.toISOString()}
-                  className={`day-cell ${day.isWeekend ? "weekend" : ""}`}
+                  className={`day-cell ${day.isWeekend ? "weekend" : ""}`} // ${node.level === 1 ? "day-level-1" : ""}
+                  style={{borderLeft: index === 0 ? '1px solid #e5e7eb' : 'none'}}
                 />
               ))}
 
               {chunks.map((chunk, i) => (
                 <div
                   key={i}
-                  className="task-bar"
+                  className={`task-bar`}
                   style={{
                     left: `${chunk.left}px`,
                     width: `${chunk.width}px`,
+                    background: levelColors[node.level - 1],
+                    // marginTop: node.level === 1 ? 12 : 0,
                   }}
                   title={node.task.assignee}
                 >

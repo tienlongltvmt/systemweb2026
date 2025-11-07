@@ -1,20 +1,35 @@
+.root-gant-chart{
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  background: #F6F6F6;
+  border-radius: 16px;
+}
+
 .gantt-container {
   display: flex;
-  height: 100vh;
   overflow: hidden;
-  background: #ffffff; // --background
+  gap: 12px;
 
   // --- SIDEBAR ---
   .gantt-sidebar {
-    width: 360px;
-    border-right: 1px solid #e5e7eb;
+    width: 460px;
+    // border-right: 1px solid #e5e7eb;
+    // padding: 12px 12px 12px 0;
+    border-radius: 12px 12px 0 0;
+    background: #ffffff;
     display: flex;
     flex-direction: column;
-    background: #f9fafb;
 
     .sidebar-header {
       padding: 16px;
-      border-bottom: 1px solid #e5e7eb;
+      // border-bottom: 1px solid #e5e7eb;
+
+      .header-text {
+        font-size: 12px;
+        font-weight: 500;
+        color: #677383;
+      }
 
       .search-box {
         display: flex;
@@ -43,18 +58,22 @@
     .sidebar-content {
       flex: 1;
       overflow-y: auto;
-      padding: 8px 0;
+      padding: 20px 16px 0 20px;
 
       .tree-item {
+        // margin-bottom: 12px;
         .tree-item-header {
           display: flex;
           align-items: center;
-          padding: 8px 12px;
+          padding: 15px 0 15px 12px;
+          border-radius: 12px;
+          // max-height: 45px;
           cursor: pointer;
-          transition: background 0.2s;
+          // height: var(--row-height);
+          //transition: background 0.2s;
 
           &:hover {
-            background: #f3f4f6;
+            // background: #f3f4f6;
           }
 
           .expand-icon {
@@ -76,9 +95,9 @@
           }
 
           .item-icon {
-            width: 16px;
-            height: 16px;
-            margin-right: 8px;
+            width: 18px;
+            height: 18px;
+            margin-right: 5px;
             color: #2563eb;
           }
 
@@ -97,7 +116,6 @@
         }
 
         .tree-children {
-          padding-left: 24px;
 
           &.collapsed {
             display: none;
@@ -114,11 +132,12 @@
     flex-direction: column;
     overflow: hidden;
     background: #ffffff;
-
+    padding: 12px;
+    border-radius: 16px 16px 0 0;
     // --- HEADER (cuộn ngang được) ---
   .gantt-header {
     position: relative;
-    background: #f3f4f6;
+    // background: #f3f4f6;
     border-bottom: 1px solid #e5e7eb;
     overflow-x: hidden;
 
@@ -137,7 +156,7 @@
         font-size: 13px;
         color: #111827;
         border-right: 1px solid #d1d5db;
-        background: #f3f4f6;
+        // background: #f3f4f6;
         height: 24px;
         line-height: 24px;
       }
@@ -148,7 +167,7 @@
       position: relative;
       display: flex;
       width: max-content;
-      border-top: 1px solid #e5e7eb;
+      // border-top: 1px solid #e5e7eb;
 
       .day-cell {
         min-width: var(--cell-width, 40px);
@@ -158,11 +177,15 @@
         font-size: 12px;
         font-weight: 500;
         color: #111827;
-        border-right: 1px solid #e5e7eb;
+        // border-right: 1px solid #e5e7eb;
 
-        &.weekend {
-          background: #f9fafb;
-          color: #6b7280;
+        // &.weekend {
+        //   background: #D9D9D9;
+        //   opacity: 0.3;
+        // }
+
+        &.day-level-1 {
+          margin-top: 12px;
         }
       }
     }
@@ -178,12 +201,11 @@
       .gantt-row {
         display: flex;
         width: max-content; // để align với header
-        min-height: 40px;
-        transition: background 0.2s;
+        min-height: 49px;
         position: relative;
 
         &:hover {
-          background: #f3f4f6;
+          // background: #f3f4f6;
         }
 
         &.hidden {
@@ -197,7 +219,11 @@
           position: relative;
 
           &.weekend {
-            background: #f9fafb;
+            background-color: rgba(217, 217, 217, 0.3); /* tương đương opacity 0.3 */
+          }
+
+          &.day-level-1 {
+            margin-top: 12px;
           }
 
           &:last-child {
@@ -208,13 +234,13 @@
         // --- Task bar ---
         .task-bar {
           position: absolute;
+          max-height: 45px;
           height: 24px;
-          top: 8px;
-          background: #2563eb;
-          border-radius: 4px;
+          border-radius: 6px;
+          opacity: 50%;
           display: flex;
           align-items: center;
-          padding: 0 8px;
+          top: 35px;
           color: #ffffff;
           font-size: 12px;
           white-space: nowrap;
@@ -234,3 +260,20 @@
     }
   }
 }
+
+.wrap-declare-chart{
+  display: flex;
+  flex-direction: column;
+  
+  height: 100%;
+}
+
+.wrap-rounded {
+  background: #f6f6f6;
+  border-radius: 16px 16px 0 0;
+    padding: 12px;
+    padding-bottom: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }

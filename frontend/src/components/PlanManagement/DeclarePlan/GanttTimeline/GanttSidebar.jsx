@@ -1,6 +1,9 @@
 import { ChevronRight, Search, FileText, FolderOpen } from "lucide-react";
 import React, { useState } from "react";
 import "./index.scss";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import InputSearchComponent from '@commons/InputSearchComponent';
 
 export const GanttSidebar = ({
   tree,
@@ -8,7 +11,17 @@ export const GanttSidebar = ({
   searchTerm,
   onSearchChange,
 }) => {
-  const renderTreeItem = (node, level = 0) => {
+
+  const {
+          formState: { errors },
+          handleSubmit,
+          control,
+      } = useForm({
+          resolver: yupResolver({}),
+          defaultValues: {},
+      });
+  
+  const renderTreeItem = (node, level = 0, index = 0) => {
     const hasChildren = node.children && node.children.length > 0;
     const isExpanded = node.isExpanded !== false;
 
@@ -17,7 +30,7 @@ export const GanttSidebar = ({
         <div
           className="tree-item-header"
           onClick={() => hasChildren && onToggleNode(node.id)}
-          style={{ paddingLeft: `${level * 12 + 12}px` }}
+          style={{ marginLeft: `${level * 15}px`, backgroundColor: level === 1 ? '#F2F6FA' : 'unset' }} 
         >
           <div
             className={`expand-icon ${isExpanded ? "expanded" : ""} ${
@@ -26,21 +39,18 @@ export const GanttSidebar = ({
           >
             {hasChildren && <ChevronRight size={16} />}
           </div>
-          <div className="item-icon">
-            {node.type === "group" ? (
-              <FolderOpen size={16} />
-            ) : (
-              <FileText size={16} />
-            )}
-          </div>
-          <div className={`item-title ${node.type === "group" ? "bold" : ""}`}>
+          {node.type === "task" &&  <div className="item-icon">
+              <FileText size={16} style={{marginRight: 8}} />
+            </div>
+          }
+          <div className={`item-title ${node.type === "group" ? "bold" : ""}`} title={node.title}>
             {node.title}
           </div>
         </div>
 
         {hasChildren && (
           <div className={`tree-children ${!isExpanded ? "collapsed" : ""}`}>
-            {node.children.map((child) => renderTreeItem(child, level + 1))}
+            {node.children.map((child) => renderTreeItem(child, child?.level))}
           </div>
         )}
       </div>
@@ -50,20 +60,21 @@ export const GanttSidebar = ({
   return (
     <div className="gantt-sidebar">
       <div className="sidebar-header">
-        <span >Chi tiết kế hoạch/Mục tiêu/Công việc</span>
-        <div className="search-box">
-          <Search size={16} style={{ color: "hsl(var(--muted-foreground))" }} />
-          <input
-            type="text"
-            placeholder="Tìm kiếm"
-            value={searchTerm}
-            onChange={(e) => onSearchChange(e.target.value)}
-          />
-        </div>
+        <span className="header-text" >Chi tiết kế hoạch/Mục tiêu/Công việc</span>
+        <InputSearchComponent
+            name='contentSearch'
+            error=''
+            control={control}
+            isNoLabel={true}
+            placeholder='Từ khoá tìm kiếm'
+            // value={searchParams.searchText}
+            // handleOnChange={onChangeTextSearch}
+            style={{marginTop: '10px'}}
+        />
       </div>
 
       <div className="sidebar-content">
-        {tree.map((node) => renderTreeItem(node))}
+        {tree.map((node, index) => renderTreeItem(node, node?.level , index))}
       </div>
     </div>
   );
