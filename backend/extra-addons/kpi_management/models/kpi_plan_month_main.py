@@ -273,33 +273,30 @@ class KpiPlanMonthMain(models.Model):
                             'obj_month_items': objectives_dict[obj_year_item_id]['obj_month_items'],
                         })
             else: # 3.1
-                child_department_plans = self.search([('state', '=', 'active'), ('department_id', 'in', child_departments.ids)])
-                if len(child_department_plans) != len(child_departments): #3.1.1
-                    child_department_has_plan = []
+                active_plan_count = 0
+                child_department_plan_items = []
+                for department in child_departments:
+                    department_val = {
+                        'department': {
+                            'id': department.id,
+                            'name': department.name or '',
+                            'code': department.code or '',
+                        },
+                        'plan_state': '',
+                    }
+                    child_department_plan = self.search([('department_id', '=', department.id), ('monthly_period_id', '=', monthly_period_id)], limit=1, order='create_date DESC')
+                    if not child_department_plan:
+                        child_department_plans_summary['no_plan'].append(department_val)
+                    else:
+                        child_department_plans_summary['has_plan'].append(department_val)
+                        if child_department_plan.state == 'active':
+                            active_plan_count += 1
+                    for plan_item in child_department_plan.item_ids:
+                        child_department_plan_items.append(plan_item)
+                if active_plan_count != len(child_departments): #3.1.1
                     case_type = 'error'
-                    for plan in child_department_plans:
-                        child_department_plans_summary['has_plan'].append({
-                            'department': {
-                                'id': plan.department_id.id,
-                                'name': plan.department_id.name or '',
-                                'code': plan.department_id.code or '',
-                            },
-                            'plan_state': plan.state,
-                        })
-                        child_department_has_plan.append(plan.department_id.id)
-                    for department in child_departments:
-                        if department.id not in child_department_has_plan:
-                            child_department_plans_summary['no_plan'].append({
-                                'department': {
-                                    'id': department.id,
-                                    'name': department.name or '',
-                                    'code': department.code or '',
-                                },
-                                'plan_state': '',
-                            })
                 else: # 3.1.2
-                    plan_items = child_department_plans.item_ids
-                    objectives_data = self.group_by_plan_items(plan_items)
+                    objectives_data = self.group_by_plan_items(child_department_plan_items)
             data = {
                 'case': case,
                 'case_type': case_type,
@@ -318,7 +315,10 @@ class KpiPlanMonthMain(models.Model):
 
     def group_by_plan_items(self, items):
         data = [] # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ > Công việc cha (nếu có)
-        objective_year_items = items.mapped('objective_year_item_id')
+        objective_year_items = []
+        for item in items:
+            if item.objective_year_item_id not in objective_year_items:
+                objective_year_items.append(item.objective_year_item_id)
         for objective_year_item in objective_year_items:
             objective_year_item_val = {
                 'obj_year_item_id': objective_year_item.id,
