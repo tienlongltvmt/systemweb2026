@@ -14,6 +14,7 @@ class KPIAssignMonthItem(models.Model):
                                               'Mục tiêu cụ thể trong tháng')
     assign_ratio = fields.Float('Trọng số')
     assign_amount = fields.Float('Chỉ tiêu giao')
+    amount = fields.Float('Giá trị')
     note = fields.Char(string="Thông tin tham chiếu/Ghi chú")
     employee_id = fields.Many2one('hr.employee', 'Nhân viên')
     department_id = fields.Many2one('hr.department', 'Phòng ban/Đơn vị')
