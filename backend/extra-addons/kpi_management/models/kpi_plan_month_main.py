@@ -234,8 +234,19 @@ class KpiPlanMonthMain(models.Model):
             objectives_data = []
             child_department_plans_summary = {'has_plan': [], 'no_plan': []}
             child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
-            division_objective = self.env['kpi.objective.year.month.main'].search([('kpi_objective_year_main_id.state', '=', 'active'), ('monthly_period_id', '=', monthly_period_id), ('kpi_objective_year_main_id.department_id', 'parent_of', department_id)], limit=1)
             if not child_departments:
+                current_department = self.env['hr.department'].browse(department_id)
+                if not current_department:
+                    raise ValidationError(f'Không tìm thấy phòng ban với ID {department_id}!')
+                division_department = current_department.get_org_level_3(current_department)
+                if not division_department:
+                    raise ValidationError(f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
+                division_objective = self.env[
+                    'kpi.objective.year.month.main'].search(
+                    [('kpi_objective_year_main_id.state', '=', 'active'),
+                     ('monthly_period_id', '=', monthly_period_id),
+                     ('kpi_objective_year_main_id.department_id', '=',
+                      division_department.id)], limit=1)
                 if not division_objective or not division_objective.item_ids:
                     raise ValidationError('Chưa có mục tiêu Khối!')
                 else: # 3.2
