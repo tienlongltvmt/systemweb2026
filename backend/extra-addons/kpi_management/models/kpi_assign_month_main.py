@@ -35,6 +35,12 @@ class KPIAssignMonthMain(models.Model):
                    ('employee', _('Nhân viên/cá nhân')), ],
         string=_('Loại bảng giao'))
     name = fields.Char(string="Tên")
+    monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
+                                        string='Kỳ kế hoạch')
+    inactive = fields.Boolean(string='Hết hiệu lực',
+                              default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
+    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
+    code = fields.Char(string='Mã', required=True)
 
     def _generate_assign_name(self, employee_id, department_id, month, year):
         if employee_id:
@@ -45,25 +51,128 @@ class KPIAssignMonthMain(models.Model):
             department = self.env['hr.department'].browse(department_id)
             return f"Bảng giao {department.name_short}-{month}/{year}"
 
-    @api.depends('request_ids', 'request_ids.status', 'request_ids.flag_closed_change_status')
+    @api.depends('request_ids', 'request_ids.status',
+                 'request_ids.flag_closed_change_status', 'inactive')
     def _compute_state(self):
         for rec in self:
             state = 'draft'
-            if rec.request_ids:
-                state = 'wait'
-                if rec.request_ids[0].status in ['flag_cancel', 'refuse_done',
-                                                 'flag_reject']:
-                    state = 'inactive'
-                elif rec.request_ids[0].status in ['closed']:
-                    if rec.request_ids[0].flag_closed_change_status in [
-                        'refuse_request_request',
-                        'refuse_after_approved_request_request']:
-                        state = 'inactive'
-                    elif rec.request_ids[0].flag_closed_change_status == 'save_request_request':
+            if rec.inactive:
+                state = 'inactive'
+            else:
+                if rec.request_ids:
+                    if rec.request_ids[0].status in ['started', 'doing']:
                         state = 'wait'
-                    else:
-                        state = 'active'
+                    elif rec.request_ids[0].status == 'flag_reject':
+                        state = 'refuse'
+                    elif rec.request_ids[0].status == 'flag_cancel':
+                        state = 'cancel'
+                    elif rec.request_ids[0].status == 'closed':
+                        if rec.request_ids[
+                            0].flag_closed_change_status == 'refuse_request_request':
+                            state = 'refuse'
+                        elif rec.request_ids[
+                            0].flag_closed_change_status == 'save_request_request':
+                            state = 'wait'
+                        elif rec.request_ids[
+                            0].flag_closed_change_status == 'refuse_after_approved_request_request':
+                            state = 'cancel'
+                        else:
+                            state = 'active'
             rec.sudo().state = state
+
+    def check_create(self, department_id=False, monthly_period_id=False):
+        """
+            API check tồn tại bản ghi Kế hoạch chưa:
+            case 1: Tồn tại bản ghi ở trang thái ĐANG SOẠN THẢO => Chuyển đến màn chỉnh sửa
+            case 2: Tồn tại bản ghi ở trang thái CHỜ DUYỆT hoặc ĐÃ DUYỆT => Luồng nâng version
+            case 3: Chưa tồn tại bản ghi nào
+                3.1 Nếu có đơn vị con:
+                    3.1.1: Nếu tồn tại bản ghi kế hoạch đơn vị con đang ở trạng thái ĐANG SOẠN THẢO hoặc CHƯA CÓ => hệ thống thông báo lỗi và summary data bản ghi
+                    3.1.2: Tạo mới và copy nội dụng các  bản ghi version của đơn vị con mới nhất được duyệt
+                3.2 Nếu không có đơn vị con => Hệ thống hiển thị màn hình tạo kế hoạch công việc, hệ thống liệt kê toàn bộ bảng mục tiêu công việc của Khối mà đơn vị trực thuộc trên danh mục Mục tiêu để NSD lựa chọn kéo công việc vào kế hoạch
+        """
+        if not department_id or not monthly_period_id:
+            raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
+        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
+                                    ('department_id', '=', department_id),
+                                    ('monthly_period_id', '=',
+                                     monthly_period_id)], limit=1, order='create_date DESC')
+        if not exist_record:
+            case = 3
+            case_type = 'create'
+            objectives_data = []
+            child_department_plans_summary = {'has_plan': [], 'no_plan': []}
+            child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
+            division_objective = self.env['kpi.objective.year.month.main'].search([('kpi_objective_year_main_id.state', '=', 'active'), ('monthly_period_id', '=', monthly_period_id), ('kpi_objective_year_main_id.department_id', 'parent_of', department_id)], limit=1)
+            if not child_departments:
+                if not division_objective or not division_objective.item_ids:
+                    raise ValidationError('Chưa có mục tiêu Khối!')
+                else: # 3.2
+                    objectives_dict = {}
+                    for item in division_objective.item_ids:
+                        item_data = {
+                            'id': item.id,
+                            'name': item.month_objective_name or '',
+                            'code': item.month_objective_code or '',
+                        }
+                        if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
+                            objectives_dict[item.kpi_objective_year_item_id.id] = {
+                                'name': item.kpi_objective_year_item_id.year_objective_name or '',
+                                'code': item.kpi_objective_year_item_id.year_objective_code or '',
+                                'obj_month_items': [item_data]
+                            }
+                        else:
+                            objectives_dict[item.kpi_objective_year_item_id.id]['obj_month_items'].append(item_data)
+                    for obj_year_item_id in objectives_dict:
+                        objectives_data.append({
+                            'obj_year_item_id': obj_year_item_id,
+                            'obj_year_item_name': objectives_dict[obj_year_item_id]['name'],
+                            'obj_year_item_code': objectives_dict[obj_year_item_id]['code'],
+                            'obj_month_items': objectives_dict[obj_year_item_id]['obj_month_items'],
+                        })
+            else: # 3.1
+                child_department_plans = self.search([('state', '=', 'active'), ('department_id', 'in', child_departments.ids)])
+                if len(child_department_plans) != len(child_departments): #3.1.1
+                    child_department_has_plan = []
+                    case_type = 'error'
+                    for plan in child_department_plans:
+                        child_department_plans_summary['has_plan'].append({
+                            'department': {
+                                'id': plan.department_id.id,
+                                'name': plan.department_id.name or '',
+                                'code': plan.department_id.code or '',
+                            },
+                            'plan_state': plan.state,
+                        })
+                        child_department_has_plan.append(plan.department_id.id)
+                    for department in child_departments:
+                        if department.id not in child_department_has_plan:
+                            child_department_plans_summary['no_plan'].append({
+                                'department': {
+                                    'id': department.id,
+                                    'name': department.name or '',
+                                    'code': department.code or '',
+                                },
+                                'plan_state': '',
+                            })
+                else: # 3.1.2
+                    plan_items = child_department_plans.item_ids
+                    objectives_data = self.group_by_plan_items(plan_items)
+            data = {
+                'case': case,
+                'case_type': case_type,
+                'child_department_plans_summary': child_department_plans_summary,
+                'objectives_data': objectives_data
+            }
+        else:
+            if exist_record.state == 'draft':
+                data = {'case': 1, 'record_id': exist_record.get_detail()}
+            else:
+                data = {
+                    'case': 2,
+                    'current_version_data': exist_record.get_detail()
+                }
+        return data
 
     def _get_published_model_action(self):
         published_model_action = super(KPIAssignMonthMain,
@@ -659,6 +768,7 @@ class KPIAssignMonthMain(models.Model):
                  sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
+        monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
         year = filter_conditions.get('year', False)
         month = filter_conditions.get('month', False)
         state_list = filter_conditions.get('state_list', False)
@@ -672,9 +782,9 @@ class KPIAssignMonthMain(models.Model):
                 ['|', ('version', 'ilike', keyword.strip()),
                  ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
-            domain.extend(
-                ['|', ('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
-                  'in', department_ids), ('department_id', 'in', department_ids),])
+            domain.extend([('department_id', 'in', department_ids)])
+        if department_ids:
+            domain.extend([('monthly_period_id', 'in', monthly_period_ids)])
         if year:
             domain.extend(
                 [('kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year',
@@ -703,11 +813,43 @@ class KPIAssignMonthMain(models.Model):
         total_record = self.search_count(domain)
         data = []
         for assign in assign_list:
-            assign_data = assign.get_detail()
+            assign_data = assign.get_assign_data()
             data.append(assign_data)
         return {
             'records': data,
             'total_record': total_record,
+        }
+
+    def get_assign_data(self):
+        return {
+            'id': self.id or 0,
+            'version': self.version or '',
+            'name': self.name or '',
+            'code': self.code or '',
+            'monthly_period_id': self.monthly_period_id.get_detail(),
+            'yearly_period_id': self.monthly_period_id.yearly_period_id.get_detail(),
+            'old_version_id': {
+                'id': self.old_version_id.id or 0,
+                'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
+            },
+            'state': self.state or '',
+            'create_date': self.create_date or '',
+            'create_uid': {
+                'id': self.create_uid.id or 0,
+                'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
+            'request_id': {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+            },
+            'department_id': {
+                'id': self.department_id.id or 0,
+                'name': self.department_id.name or '',
+                'code': self.department_id.code or '',
+            },
         }
 
     def _generate_assign_code(self, department_id, year, month, assign_target):
@@ -757,7 +899,7 @@ class KPIAssignMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
-            raise ValidationError('Kế hoạch đã được trình!')
+            raise ValidationError('Bảng giao đã được trình!')
         # tất cả các giao KPI con phải "Đã giao" cho ít nhất 1 nhân viên/phòng ban
         # kpi_data = self.group_by_kpi_data(self.kpi_plan_id.item_ids.target_kpi_ids)
         # for rec in kpi_data:
@@ -783,12 +925,13 @@ class KPIAssignMonthMain(models.Model):
         request_vals['name_request'] = name_request
         request_vals['kpi_assign_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
-        attachment_file_data = self._create_export_excel_file()
-        attachment_file_b64data = base64.b64encode(
-            attachment_file_data.read())
-        file_name = f"Banggiao_{self.version}"
-        request.create_attachment_request(f"{file_name}.xlsx",
-                                          attachment_file_b64data, None)
+        # attachment_file_data = self._create_export_excel_file()
+        # attachment_file_b64data = base64.b64encode(
+        #     attachment_file_data.read())
+        # file_name = f"Banggiao_{self.version}"
+        # request.create_attachment_request(f"{file_name}.xlsx",
+        #                                   attachment_file_b64data, None)
+        request.action_start()
         return request.id
 
     # ------------------ Xử lý bảng giao cá nhân -------------------------------

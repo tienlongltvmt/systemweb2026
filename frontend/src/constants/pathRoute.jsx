@@ -22,6 +22,7 @@ export const PATH_ROUTE = {
     reportSumaryDepartment: '/request/sumary-by-department',
     reportDetailDepartment: '/request/detail-by-department',
     reportPersonalDetail: '/request/personal-details',
+    gantChart: '/request/gant-chart',
     progress: '/progress',
     news: '/news',
     videos: '/news/videos',

@@ -101,20 +101,24 @@ class KPIMasterDataCreateRequestRule(models.Model):
         else:
             return ''
 
-    def _prepare_base_request_vals(self, edit_type='year'):
+    def _prepare_base_request_vals(self, edit_type=''):
         assign_user_id = False
         assign_department_id = False
         attribute_ids = []
         attribute_value_ids = []
-        attribute_value_code_param = 'yearly_period_edit_type_attribute_code'
         if edit_type == 'month':
             attribute_value_code_param = 'monthly_period_edit_type_attribute_code'
-        attribute_value_code = self.env['ir.config_parameter'].sudo().get_param(attribute_value_code_param, False)
-        if attribute_value_code:
-            attribute_value = self.env['bas.attribute.value'].search([('code', '=', attribute_value_code)], limit=1)
-            if attribute_value:
-                attribute_value_ids = [attribute_value.id]
-                attribute_ids = [attribute_value.attribute_id.id]
+        elif edit_type == 'year':
+            attribute_value_code_param = 'yearly_period_edit_type_attribute_code'
+        else:
+            attribute_value_code_param = False
+        if attribute_value_code_param:
+            attribute_value_code = self.env['ir.config_parameter'].sudo().get_param(attribute_value_code_param, False)
+            if attribute_value_code:
+                attribute_value = self.env['bas.attribute.value'].search([('code', '=', attribute_value_code)], limit=1)
+                if attribute_value:
+                    attribute_value_ids = [attribute_value.id]
+                    attribute_ids = [attribute_value.attribute_id.id]
         has_workflow = self.env['request.request'].has_workflow(type_id=self.type_id.id, category_id=self.category_id.id, attribute_ids=attribute_ids, attribute_value_ids=attribute_value_ids)
         if not has_workflow:
             assign_department_id = self.assign_department_id.id

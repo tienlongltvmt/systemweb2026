@@ -35,6 +35,14 @@
                                 </tree>
                             </field>
                         </page>
+                        <page name="related_plan_ids" string="Kế hoạch đơn vị con">
+                            <field name="related_plan_ids">
+                                <tree editable="bottom">
+                                    <field name="version"/>
+                                    <field name="department_id"/>
+                                </tree>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
             </form>
