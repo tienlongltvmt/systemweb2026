@@ -30,13 +30,18 @@ class RequestRequest(models.Model):
         res = super(RequestRequest, self).write(vals)
         if 'status' in vals or 'flag_closed_change_status' in vals:
             for request in self:
-                if request.kpi_objective_year_main_id and request.status == 'closed' and request.flag_closed_change_status not in [
+                if request.status == 'closed' and request.flag_closed_change_status not in [
                     'refuse_request_request', 'save_request_request',
                     'refuse_after_approved_request_request']:
-                    request.inactive_old_objective()
+                    if request.kpi_objective_year_main_id:
+                        request.inactive_old_kpi_objective()
+                    if request.kpi_plan_id:
+                        request.inactive_old_kpi_plan()
+                    if request.kpi_assign_id:
+                        request.inactive_old_kpi_assign()
         return res
 
-    def inactive_old_objective(self):
+    def inactive_old_kpi_objective(self):
         if self.kpi_objective_year_main_id:
             active_objectives = self.env['kpi.objective.year.main'].search(
                 [('state', '=', 'active'), ('department_id', '=',
@@ -46,3 +51,25 @@ class RequestRequest(models.Model):
                   self.kpi_objective_year_main_id.yearly_period_id.id)])
             if active_objectives:
                 active_objectives.write({'inactive': True})
+
+    def inactive_old_kpi_plan(self):
+        if self.kpi_plan_id:
+            active_plan = self.env['kpi.plan.month.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_plan_id.department_id.id),
+                 ('id', '!=', self.kpi_plan_id.id),
+                 ('monthly_period_id', '=',
+                  self.kpi_plan_id.monthly_period_id.id)])
+            if active_plan:
+                active_plan.write({'inactive': True})
+
+    def inactive_old_kpi_assign(self):
+        if self.kpi_assign_id:
+            active_assign = self.env['kpi.assign.month.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_assign_id.department_id.id),
+                 ('id', '!=', self.kpi_assign_id.id),
+                 ('monthly_period_id', '=',
+                  self.kpi_assign_id.monthly_period_id.id)])
+            if active_assign:
+                active_assign.write({'inactive': True})
