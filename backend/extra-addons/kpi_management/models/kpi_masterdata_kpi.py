@@ -82,37 +82,41 @@ class KPIMasterDataKpi(models.Model):
         total_record = self.search_count(domain)
         data = []
         for kpi in kpi_list:
-            data.append({
-                'id': kpi.id or 0,
-                'kpi_code': kpi.kpi_code or '',
-                'kpi_name': kpi.kpi_name or '',
-                'formula': kpi.formula or '',
-                'frequency': kpi.frequency or '',
-                'ratio': kpi.ratio,
-                'kpi_type': kpi.kpi_type or '',
-                'kpi_category': {
-                    'id': kpi.kpi_category_id.id or 0,
-                    'name': kpi.kpi_category_id.name or '',
-                    'code': kpi.kpi_category_id.code or '',
-                    'valid_from': kpi.kpi_category_id.valid_from or '',
-                    'valid_to': kpi.kpi_category_id.valid_to or '',
-                    'active': kpi.kpi_category_id.active,
-                },
-                'kpi_unit': {
-                    'id': kpi.kpi_unit_id.id or 0,
-                    'name': kpi.kpi_unit_id.name or '',
-                    'valid_from': kpi.kpi_unit_id.valid_from or '',
-                    'valid_to': kpi.kpi_unit_id.valid_to or '',
-                    'active': kpi.kpi_unit_id.active,
-                },
-                'valid_from': kpi.valid_from or '',
-                'valid_to': kpi.valid_to or '',
-                'active': kpi.active,
-            })
+            data.append(kpi.get_detail())
         return {
             'records': data,
             'total_record': total_record,
         }
+
+    def get_detail(self):
+        return {
+            'id': self.id or 0,
+            'kpi_code': self.kpi_code or '',
+            'kpi_name': self.kpi_name or '',
+            'formula': self.formula or '',
+            'frequency': self.frequency or '',
+            'ratio': self.ratio,
+            'kpi_type': self.kpi_type or '',
+            'kpi_category': {
+                'id': self.kpi_category_id.id or 0,
+                'name': self.kpi_category_id.name or '',
+                'code': self.kpi_category_id.code or '',
+                'valid_from': self.kpi_category_id.valid_from or '',
+                'valid_to': self.kpi_category_id.valid_to or '',
+                'active': self.kpi_category_id.active,
+            },
+            'kpi_unit': {
+                'id': self.kpi_unit_id.id or 0,
+                'name': self.kpi_unit_id.name or '',
+                'valid_from': self.kpi_unit_id.valid_from or '',
+                'valid_to': self.kpi_unit_id.valid_to or '',
+                'active': self.kpi_unit_id.active,
+            },
+            'valid_from': self.valid_from or '',
+            'valid_to': self.valid_to or '',
+            'active': self.active,
+        }
+
 
     def create_kpi(self, data):
         kpi_name = data.get('kpi_name', False)

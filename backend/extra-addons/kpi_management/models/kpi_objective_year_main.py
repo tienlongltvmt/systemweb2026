@@ -279,7 +279,7 @@ class KpiObjectiveYearMain(models.Model):
         }
 
     # Tạo mục tiêu
-    def create_objective(self, data):
+    def create_objective(self, data, submit=False):
         objective_vals = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -319,6 +319,8 @@ class KpiObjectiveYearMain(models.Model):
             item_vals.append((0, 0, item_val))
         if len(item_vals) > 0:
             objective.item_ids = item_vals
+        if submit:
+            objective.create_request()
         return {
             'record': objective.get_detail()
         }
