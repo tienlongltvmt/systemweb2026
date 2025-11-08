@@ -22,25 +22,13 @@ export default function Header(props) {
 
     return (
         <Box className='header-area' mb={3}>
-            <Box className='flex-elm'>
-                <TypographySystem
-                    variant="h1" tag="h1">
-                    Khai báo bảng giao KPI
-                </TypographySystem>
-
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 24px',
-                        height: 'auto',
-                        alignSelf: 'start',
-                    }}
-                    title='Tổng quan'
-                    // onClick={handleOpenOverview}
-                />
-            </Box>
+            <TypographySystem
+                variant="h1" 
+                tag="h1"
+                style={{marginBottom: '22px'}}
+            >
+                Khai báo bảng giao kết quả công việc
+            </TypographySystem>
 
             <Box className='flex-input'>
                 <Box flex={1}>

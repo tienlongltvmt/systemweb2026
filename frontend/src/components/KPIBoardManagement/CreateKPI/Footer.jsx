@@ -10,12 +10,31 @@ import Checkbox from '@newCommon/Checkbox';
 import { TextFieldDefault } from '@helpers/index';
 
 export default function Footer(props) {
-    const { onSubmit } = props;
+    const { onSubmit, zoneLeftRef, onSaveDraft } = props;
     const { control } = useForm({
         resolver: yupResolver(),
     });
 
     const [showFormName, setShowFormName] = useState(false);
+
+    /* Hàm xử lý lưu nháp */
+    const handleSaveDraft = async () => {
+        if (!zoneLeftRef?.current) {
+            return;
+        }
+
+        const isValid = await zoneLeftRef.current.validate();
+        
+        if (!isValid) {
+            return;
+        }
+
+        // Lấy giá trị form và truyền ra component cha
+        const formValues = zoneLeftRef.current.getFormValues();
+        if (onSaveDraft) {
+            onSaveDraft(formValues);
+        }
+    };
 
     return (
         <Box className='wrap-bottom'>
@@ -88,6 +107,36 @@ export default function Footer(props) {
                     }}
                     title='Hủy'
                     onClick={() => onCancel && onCancel()}
+                />
+
+                <ButtonContainer
+                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                    style={{
+                        backgroundColor: '#005FAF',
+                        borderRadius: '50px',
+                        padding: '10px 46px',
+                        height: 'auto',
+                    }}
+                    title='Tổng quan'
+                />
+
+                <ButtonIconText
+                    style={{
+                        alignTtems: 'center',
+                        width: 'unset',
+                        height: 'unset',
+                        padding: '9px 28px',
+                        background: 'transparent',
+                        borderRadius: '50px',
+                        border: '1px solid #005FAF',
+                    }}
+                    styleTitle={{
+                        color: '#005FAF',
+                        fontSize: '16px',
+                        fontWeight: '600',
+                    }}
+                    title='Lưu nháp'
+                    onClick={handleSaveDraft}
                 />
 
                 <ButtonContainer

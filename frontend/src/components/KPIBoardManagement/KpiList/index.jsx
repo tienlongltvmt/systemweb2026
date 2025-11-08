@@ -62,6 +62,9 @@ export default function PlanList() {
     // Modal thêm mới kế hoạch
     const [openApplyMonth, setOpenApplyMonth] = useState(false);
 
+    // Popup chọn thông tin khai báo
+    const [openPopupSelectYear, setPopupSelectYear] = useState(false);
+
     // Modal xác nhận xóa KPI
     const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState("");
@@ -240,8 +243,14 @@ export default function PlanList() {
     };
 
     // ===================== ADD NEW KPI =====================
-    const handAddNew = () => setOpenApplyMonth(true);
-    const handleClosePopup = () => setOpenApplyMonth(false);
+    const handAddNew = () => setPopupSelectYear(true);
+    const handleClosePopup = () => setPopupSelectYear(false);
+
+    /* Hàm xử lý data từ PopupSelectYear */
+    const handleSubmitSelectYear = useCallback((data) => {
+        console.log('[KpiList] Data from PopupSelectYear:', data);
+        // Xử lý data ở đây
+    }, []);
 
     const handleContinueProcessing = _.throttle(({ year, month }) => {
         setOpenApplyMonth(false);
@@ -400,8 +409,9 @@ export default function PlanList() {
             />
 
             <PopupSelectYear
-                open={openApplyMonth} 
-                onClose={handleClosePopup} 
+                open={openPopupSelectYear} 
+                onClose={handleClosePopup}
+                onSubmit={handleSubmitSelectYear}
             />
 
             {/* Popup chọn tháng để tạo bảng KPI */}

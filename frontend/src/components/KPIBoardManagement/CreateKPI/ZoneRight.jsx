@@ -1,66 +1,9 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { Box, Collapse, Grid } from '@material-ui/core';
+import React from 'react';
+import { Box, Grid } from '@material-ui/core';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import TypographySystem from '@newCommon/Typography';
 
-const data = [
-    {
-        id: 1,
-        group: 'Công nghệ thông tin',
-        items: [
-            {
-                id: 1464,
-                kpi_request: 'Số lần xảy ra sự cố mất ATTT cấp độ nghiêm',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-            {
-                id: 1532,
-                kpi_request: 'Tỷ lệ downtime ngoài kế hoạch máy chủ EW',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-            {
-                id: 1465,
-                kpi_request: 'Tỷ lệ các CRs được hoàn thành đúng tiến độ',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-            {
-                id: 164,
-                kpi_request: 'Tỷ lệ hoàn thành các hạng mục dự án CNNT',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-        ],
-    },
-    {
-        id: 2,
-        group: 'Nhân sự',
-        items: [
-            {
-                id: 1054,
-                kpi_request: 'Tỷ lệ các CRs được hoàn thành đúng tiến độ',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-            {
-                id: 1312,
-                kpi_request: 'Tỷ lệ hoàn thành các hạng mục dự án CNNT',
-                weight: 20,
-                target: 2465,
-                value: 2465,
-            },
-        ],
-    },
-];
-
-export default function ZoneRight() {
+export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
     return (
         <Box className='zone-right rounded'>
             <Box style={{ marginBottom: 12 }}>
@@ -85,7 +28,7 @@ export default function ZoneRight() {
                     {/* Header */}
                     <Grid container className='grid-head'>
                         <Grid item xs={6}>
-                            <Box display={'flex'} alignItems={'center'} style={{gap: '8px'}}>
+                            <Box display={'flex'} alignItems={'center'} style={{ gap: '8px' }}>
                                 <svg
                                     width='19'
                                     height='19'
@@ -114,27 +57,46 @@ export default function ZoneRight() {
 
                         <Grid item xs={2}>
                             <TypographySystem variant='contentMedium' tag='p' align='center'>
-                                Trọng số
+                                Đơn vị tính
                             </TypographySystem>
                         </Grid>
 
                         <Grid item xs={2}>
                             <TypographySystem variant='contentMedium' tag='p' align='center'>
-                                Mục tiêu giao
+                                Loại KPI
                             </TypographySystem>
                         </Grid>
 
                         <Grid item xs={2}>
                             <TypographySystem variant='contentMedium' tag='p' align='center'>
-                                Giá trị
+                                Cách đo lường
                             </TypographySystem>
                         </Grid>
                     </Grid>
 
                     {/* Nội dung */}
-                    <Box className='list-kpi'>
-                        {data.map((section) => (
-                            <Box key={section.id} className='group-kpi'>
+                    <Box
+                        className='list-kpi'
+                        onDragOver={(e) => {
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = 'move';
+                        }}
+                    >
+                        {kpiList.map((section) => (
+                            <Box
+                                key={section.id}
+                                className='group-kpi'
+                                onDragOver={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    e.dataTransfer.dropEffect = 'move';
+                                }}
+                                onDrop={(e) => {
+                                    e.preventDefault();
+                                    e.stopPropagation();
+                                    onDropToKpiList && onDropToKpiList(e, section.id);
+                                }}
+                            >
                                 <TypographySystem
                                     variant='h3'
                                     tag='h3'
@@ -152,100 +114,170 @@ export default function ZoneRight() {
                                     {section.group}
                                 </TypographySystem>
 
-                                {section.items.map((item) => (
-                                    <Grid container key={item.id} className='kpi-item'>
-                                        <Grid item xs={6}>
-                                            <Box display={'flex'} style={{ gap: '12px' }}>
-                                                <svg
-                                                    width='15'
-                                                    height='22'
-                                                    viewBox='0 0 15 22'
-                                                    fill='none'
-                                                    mlns='http://www.w3.org/2000/svg'
-                                                    style={{ cursor: 'move' }}
-                                                >
-                                                    <path
-                                                        d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M10.1777 0.521484H10.137C9.55839 0.521484 9.08936 0.990519 9.08936 1.5691C9.08936 2.14769 9.55839 2.61672 10.137 2.61672H10.1777C10.7562 2.61672 11.2253 2.14769 11.2253 1.5691C11.2253 0.990519 10.7562 0.521484 10.1777 0.521484Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M4.8383 6.80664H4.79762C4.21904 6.80664 3.75 7.27568 3.75 7.85426C3.75 8.43284 4.21904 8.90188 4.79762 8.90188H4.8383C5.41689 8.90188 5.88592 8.43284 5.88592 7.85426C5.88592 7.27568 5.41689 6.80664 4.8383 6.80664Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M10.1777 6.80664H10.137C9.55839 6.80664 9.08936 7.27568 9.08936 7.85426C9.08936 8.43284 9.55839 8.90188 10.137 8.90188H10.1777C10.7562 8.90188 11.2253 8.43284 11.2253 7.85426C11.2253 7.27568 10.7562 6.80664 10.1777 6.80664Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M4.8383 13.0908H4.79762C4.21904 13.0908 3.75 13.5599 3.75 14.1384C3.75 14.717 4.21904 15.1861 4.79762 15.1861H4.8383C5.41689 15.1861 5.88592 14.717 5.88592 14.1384C5.88592 13.5599 5.41689 13.0908 4.8383 13.0908Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M10.1777 13.0908H10.137C9.55839 13.0908 9.08936 13.5599 9.08936 14.1384C9.08936 14.717 9.55839 15.1861 10.137 15.1861H10.1777C10.7562 15.1861 11.2253 14.717 11.2253 14.1384C11.2253 13.5599 10.7562 13.0908 10.1777 13.0908Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
-                                                        fill='#87909C'
-                                                    />
-                                                    <path
-                                                        d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
-                                                        fill='#87909C'
-                                                    />
-                                                </svg>
+                                {section.items.length === 0 ? (
+                                    <Box
+                                        style={{
+                                            padding: '20px',
+                                            textAlign: 'center',
+                                            color: '#999',
+                                            fontStyle: 'italic',
+                                            border: '2px dashed #e3e3e3',
+                                            borderRadius: '4px',
+                                        }}
+                                        onDragOver={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            e.dataTransfer.dropEffect = 'move';
+                                        }}
+                                        onDrop={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            onDropToKpiList && onDropToKpiList(e, section.id);
+                                        }}
+                                    >
+                                        Thả KPI vào đây để trả về danh mục này
+                                    </Box>
+                                ) : (
+                                    section.items.map((item) => (
+                                        <Grid
+                                            container
+                                            key={item.id}
+                                            className='kpi-item'
+                                            draggable
+                                            onDragStart={(e) => {
+                                                e.dataTransfer.effectAllowed = 'move';
+                                                e.dataTransfer.setData(
+                                                    'application/json',
+                                                    JSON.stringify({
+                                                        source: 'kpi-list',
+                                                        kpi: item,
+                                                        groupId: section.id,
+                                                    })
+                                                );
+                                                e.currentTarget.style.opacity = '0.5';
+                                            }}
+                                            onDragEnd={(e) => {
+                                                e.currentTarget.style.opacity = '1';
+                                            }}
+                                            onTouchStart={(e) => {
+                                                e.preventDefault();
+                                                const dragData = JSON.stringify({
+                                                    source: 'kpi-list',
+                                                    kpi: item,
+                                                    groupId: section.id,
+                                                });
+                                                e.target.setAttribute('data-drag', dragData);
+                                                e.target.style.opacity = '0.5';
+                                            }}
+                                            onTouchMove={(e) => {
+                                                e.preventDefault();
+                                            }}
+                                            onTouchEnd={(e) => {
+                                                e.preventDefault();
+                                                e.target.style.opacity = '1';
+                                            }}
+                                            onDragOver={(e) => {
+                                                e.preventDefault();
+                                                e.dataTransfer.dropEffect = 'move';
+                                            }}
+                                            onDrop={(e) => {
+                                                e.preventDefault();
+                                                onDropToKpiList && onDropToKpiList(e);
+                                            }}
+                                        >
+                                            <Grid item xs={6}>
+                                                <Box display={'flex'} style={{ gap: '12px' }}>
+                                                    <svg
+                                                        width='15'
+                                                        height='22'
+                                                        viewBox='0 0 15 22'
+                                                        fill='none'
+                                                        xmlns='http://www.w3.org/2000/svg'
+                                                        style={{ cursor: 'move' }}
+                                                    >
+                                                        <path
+                                                            d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M10.1777 0.521484H10.137C9.55839 0.521484 9.08936 0.990519 9.08936 1.5691C9.08936 2.14769 9.55839 2.61672 10.137 2.61672H10.1777C10.7562 2.61672 11.2253 2.14769 11.2253 1.5691C11.2253 0.990519 10.7562 0.521484 10.1777 0.521484Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M4.8383 6.80664H4.79762C4.21904 6.80664 3.75 7.27568 3.75 7.85426C3.75 8.43284 4.21904 8.90188 4.79762 8.90188H4.8383C5.41689 8.90188 5.88592 8.43284 5.88592 7.85426C5.88592 7.27568 5.41689 6.80664 4.8383 6.80664Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M10.1777 6.80664H10.137C9.55839 6.80664 9.08936 7.27568 9.08936 7.85426C9.08936 8.43284 9.55839 8.90188 10.137 8.90188H10.1777C10.7562 8.90188 11.2253 8.43284 11.2253 7.85426C11.2253 7.27568 10.7562 6.80664 10.1777 6.80664Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M4.8383 13.0908H4.79762C4.21904 13.0908 3.75 13.5599 3.75 14.1384C3.75 14.717 4.21904 15.1861 4.79762 15.1861H4.8383C5.41689 15.1861 5.88592 14.717 5.88592 14.1384C5.88592 13.5599 5.41689 13.0908 4.8383 13.0908Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M10.1777 13.0908H10.137C9.55839 13.0908 9.08936 13.5599 9.08936 14.1384C9.08936 14.717 9.55839 15.1861 10.137 15.1861H10.1777C10.7562 15.1861 11.2253 14.717 11.2253 14.1384C11.2253 13.5599 10.7562 13.0908 10.1777 13.0908Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
+                                                            fill='#87909C'
+                                                        />
+                                                        <path
+                                                            d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
+                                                            fill='#87909C'
+                                                        />
+                                                    </svg>
+                                                    <TypographySystem
+                                                        variant='contentMedium'
+                                                        tag='p'
+                                                        title={item.kpi_request}
+                                                        style={{
+                                                            whiteSpace: 'nowrap',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis',
+                                                            display: 'block',
+                                                            maxWidth: '100%',
+                                                            color: '#005faf',
+                                                        }}
+                                                    >
+                                                        {item.kpi_request}
+                                                    </TypographySystem>
+                                                </Box>
+                                            </Grid>
+
+                                            <Grid item xs={2}>
                                                 <TypographySystem
                                                     variant='contentMedium'
                                                     tag='p'
-                                                    title={item.kpi_request}
-                                                    style={{
-                                                        whiteSpace: 'nowrap',
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis',
-                                                        display: 'block',
-                                                        maxWidth: '100%',
-                                                        color: '#005faf',
-                                                    }}
+                                                    align='center'
                                                 >
-                                                    {item.kpi_request}
+                                                    {item.unit_measure}
                                                 </TypographySystem>
-                                            </Box>
-                                        </Grid>
+                                            </Grid>
 
-                                        <Grid item xs={2}>
-                                            <TypographySystem
-                                                variant='contentMedium'
-                                                tag='p'
-                                                align='center'
-                                            >
-                                                {item.weight}
-                                            </TypographySystem>
-                                        </Grid>
+                                            <Grid item xs={2}>
+                                                <TypographySystem
+                                                    variant='contentMedium'
+                                                    tag='p'
+                                                    align='center'
+                                                >
+                                                    {item.kpi_type}
+                                                </TypographySystem>
+                                            </Grid>
 
-                                        <Grid item xs={2}>
-                                            <TypographySystem
-                                                variant='contentMedium'
-                                                tag='p'
-                                                align='center'
-                                            >
-                                                {item.target}
-                                            </TypographySystem>
+                                            <Grid item xs={2}>
+                                                <TypographySystem
+                                                    variant='contentMedium'
+                                                    tag='p'
+                                                    align='center'
+                                                >
+                                                    {item.measurement_method}
+                                                </TypographySystem>
+                                            </Grid>
                                         </Grid>
-
-                                        <Grid item xs={2}>
-                                            <TypographySystem
-                                                variant='contentMedium'
-                                                tag='p'
-                                                align='center'
-                                            >
-                                                {item.value}
-                                            </TypographySystem>
-                                        </Grid>
-                                    </Grid>
-                                ))}
+                                    ))
+                                )}
                             </Box>
                         ))}
                     </Box>
