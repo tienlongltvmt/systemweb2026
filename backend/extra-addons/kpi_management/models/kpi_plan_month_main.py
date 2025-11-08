@@ -142,7 +142,7 @@ class KpiPlanMonthMain(models.Model):
         return published_action_permissions
 
     # Tạo kế hoạch
-    def create_plan(self, data):
+    def create_plan(self, data, submit=False):
         plan_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -164,9 +164,48 @@ class KpiPlanMonthMain(models.Model):
             items_data.append((0, 0, item_val))
         plan_val['item_ids'] = items_data
         plan = self.create(plan_val)
+        if submit:
+            plan.create_request()
         return {
             'record': plan.get_detail()
         }
+
+    def get_lastest_child_plans(self, departments, monthly_period_id):
+        active_plan_count = 0
+        child_department_plan_items = []
+        objective_year_item_list = []
+        child_department_plans_summary = {'has_plan': [], 'no_plan': []}
+        related_plan_ids = []
+        for department in departments:
+            department_val = {
+                'department': {
+                    'id': department.id,
+                    'name': department.name or '',
+                    'code': department.code or '',
+                },
+                'plan_state': '',
+            }
+            child_department_plan = self.search(
+                [('department_id', '=', department.id),
+                 ('monthly_period_id', '=', monthly_period_id)], limit=1,
+                order='create_date DESC')
+            if not child_department_plan:
+                child_department_plans_summary['no_plan'].append(department_val)
+            else:
+                related_plan_ids.append(child_department_plan.id)
+                child_dep_plan_objective_year_items = child_department_plan.kpi_objective_month_main_id.item_ids.mapped(
+                    'kpi_objective_year_item_id')
+                for oyi in child_dep_plan_objective_year_items:
+                    if oyi not in objective_year_item_list:
+                        objective_year_item_list.append(oyi)
+                department_val['plan_state'] = child_department_plan.state
+                child_department_plans_summary['has_plan'].append(
+                    department_val)
+                if child_department_plan.state == 'active':
+                    active_plan_count += 1
+            for plan_item in child_department_plan.item_ids:
+                child_department_plan_items.append(plan_item)
+        return active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids
 
     def create_new_version(self, code, name, version):
         plan_val = {
@@ -178,12 +217,36 @@ class KpiPlanMonthMain(models.Model):
             'department_id': self.department_id.id,
         }
         items_data = []
-        for item in self.item_ids:
-            item_val = {
-                'request_id': item.request_id.id,
-                'objective_month_item_id': item.objective_month_item_id.id
-            }
-            items_data.append((0, 0, item_val))
+        # Nếu có đơn vị con thì copy kế hoạch đơn vị con đã duyệt, nếu không có thì clone từ bản cũ
+        if not self.department_id.child_ids:
+            plan_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            plan_val['related_plan_ids'] = [(6, 0, self.related_plan_ids.ids)]
+            for item in self.item_ids:
+                item_val = {
+                    'request_id': item.request_id.id,
+                    'objective_month_item_id': item.objective_month_item_id.id
+                }
+                items_data.append((0, 0, item_val))
+        else:
+            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids = self.get_lastest_child_plans(
+                self.department_id.child_ids, self.monthly_period_id.id)
+            if active_plan_count != len(self.department_id.child_ids):
+                raise ValidationError('Kế hoạch của đơn vị cấp dưới chưa có hiệu lực!')
+            plan_val['related_plan_ids'] = [(6, 0, related_plan_ids)]
+            item_group_by_data = {}
+            for item in child_department_plan_items:
+                if item.objective_month_item_id.id not in item_group_by_data:
+                    item_group_by_data[item.objective_month_item_id.id] = [item.request_id.id]
+                else:
+                    if item.request_id.id not in item_group_by_data[item.objective_month_item_id.id]:
+                        item_group_by_data[item.objective_month_item_id.id].append(item.request_id.id)
+            for objective_month_item_id in item_group_by_data:
+                for request_id in item_group_by_data[objective_month_item_id]:
+                    item_val = {
+                        'request_id': request_id,
+                        'objective_month_item_id': objective_month_item_id
+                    }
+                    items_data.append((0, 0, item_val))
         plan_val['item_ids'] = items_data
         plan = self.create(plan_val)
         return {
@@ -237,7 +300,6 @@ class KpiPlanMonthMain(models.Model):
             objective_month_main_id = False
             related_plan_ids = []
             objectives_data = []
-            objective_year_item_list = []
             child_department_plans_summary = {'has_plan': [], 'no_plan': []}
             child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
             if not child_departments:
@@ -249,7 +311,7 @@ class KpiPlanMonthMain(models.Model):
                     raise ValidationError(f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
                 division_objective = self.env[
                     'kpi.objective.year.month.main'].search(
-                    [('kpi_objective_year_main_id.state', '=', 'active'),
+                    [('kpi_objective_year_main_id.state', 'in', ['active', 'wait']),
                      ('monthly_period_id', '=', monthly_period_id),
                      ('kpi_objective_year_main_id.department_id', '=',
                       division_department.id)], limit=1)
@@ -280,32 +342,7 @@ class KpiPlanMonthMain(models.Model):
                             'obj_month_items': objectives_dict[obj_year_item_id]['obj_month_items'],
                         })
             else: # 3.1
-                active_plan_count = 0
-                child_department_plan_items = []
-                for department in child_departments:
-                    department_val = {
-                        'department': {
-                            'id': department.id,
-                            'name': department.name or '',
-                            'code': department.code or '',
-                        },
-                        'plan_state': '',
-                    }
-                    child_department_plan = self.search([('department_id', '=', department.id), ('monthly_period_id', '=', monthly_period_id)], limit=1, order='create_date DESC')
-                    if not child_department_plan:
-                        child_department_plans_summary['no_plan'].append(department_val)
-                    else:
-                        related_plan_ids.append(child_department_plan.id)
-                        child_dep_plan_objective_year_items = child_department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id')
-                        for oyi in child_dep_plan_objective_year_items:
-                            if oyi not in objective_year_item_list:
-                                objective_year_item_list.append(oyi)
-                        department_val['plan_state'] = child_department_plan.state
-                        child_department_plans_summary['has_plan'].append(department_val)
-                        if child_department_plan.state == 'active':
-                            active_plan_count += 1
-                    for plan_item in child_department_plan.item_ids:
-                        child_department_plan_items.append(plan_item)
+                active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids = self.get_lastest_child_plans(child_departments, monthly_period_id)
                 if active_plan_count != len(child_departments): #3.1.1
                     case_type = 'error'
                 else: # 3.1.2
@@ -322,8 +359,17 @@ class KpiPlanMonthMain(models.Model):
             if exist_record.state == 'draft':
                 data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
+                child_department_plans_summary = {'has_plan': [], 'no_plan': []}
+                case_type = 'can_upgrade'
+                if exist_record.department_id.child_ids:
+                    active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids = self.get_lastest_child_plans(
+                        exist_record.department_id.child_ids, monthly_period_id)
+                    if active_plan_count != len(exist_record.department_id.child_ids):
+                        case_type = 'error'
                 data = {
                     'case': 2,
+                    'case_type': case_type,
+                    'child_department_plans_summary': child_department_plans_summary,
                     'current_version_data': exist_record.get_detail()
                 }
         return data
