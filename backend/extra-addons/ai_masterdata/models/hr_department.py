@@ -22,4 +22,11 @@ class HrDepartment(models.Model):
 
         return department.org_level_4
 
+    def get_org_level_3(self, department):
+        if department.org_level <= 3:
+            org_level_3 = department
+        else:
+            org_level_3 = self.get_org_level_3(department.parent_id)
+        return org_level_3
+
 
