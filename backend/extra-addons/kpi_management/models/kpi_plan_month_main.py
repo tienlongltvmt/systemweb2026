@@ -41,6 +41,7 @@ class KpiPlanMonthMain(models.Model):
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
     department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
     code = fields.Char(string='Mã', required=True)
+    related_plan_ids = fields.Many2many('kpi.plan.month.main', 'child_plan_month_main_rel', 'parent_plan_id', 'child_plan_id', string='Kế hoạch đơn vị con')
 
     @api.depends('request_ids', 'request_ids.status',
                  'request_ids.flag_closed_change_status', 'inactive')
@@ -148,6 +149,8 @@ class KpiPlanMonthMain(models.Model):
             'old_version_id': data.get('old_version_id', False),
             'version': data.get('version', False),
             'monthly_period_id': data.get('monthly_period_id', False),
+            'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
+            'related_plan_ids': [(6, 0, data.get('related_plan_ids', []))],
             'department_id': data.get('department_id', False),
         }
         items_data = []
@@ -231,7 +234,10 @@ class KpiPlanMonthMain(models.Model):
         if not exist_record:
             case = 3
             case_type = 'create'
+            objective_month_main_id = False
+            related_plan_ids = []
             objectives_data = []
+            objective_year_item_list = []
             child_department_plans_summary = {'has_plan': [], 'no_plan': []}
             child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
             if not child_departments:
@@ -251,6 +257,7 @@ class KpiPlanMonthMain(models.Model):
                     raise ValidationError('Chưa có mục tiêu Khối!')
                 else: # 3.2
                     objectives_dict = {}
+                    objective_month_main_id = division_objective.id
                     for item in division_objective.item_ids:
                         item_data = {
                             'id': item.id,
@@ -288,6 +295,12 @@ class KpiPlanMonthMain(models.Model):
                     if not child_department_plan:
                         child_department_plans_summary['no_plan'].append(department_val)
                     else:
+                        related_plan_ids.append(child_department_plan.id)
+                        child_dep_plan_objective_year_items = child_department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id')
+                        for oyi in child_dep_plan_objective_year_items:
+                            if oyi not in objective_year_item_list:
+                                objective_year_item_list.append(oyi)
+                        department_val['plan_state'] = child_department_plan.state
                         child_department_plans_summary['has_plan'].append(department_val)
                         if child_department_plan.state == 'active':
                             active_plan_count += 1
@@ -296,10 +309,12 @@ class KpiPlanMonthMain(models.Model):
                 if active_plan_count != len(child_departments): #3.1.1
                     case_type = 'error'
                 else: # 3.1.2
-                    objectives_data = self.group_by_plan_items(child_department_plan_items)
+                    objectives_data = self.group_by_plan_items(child_department_plan_items, objective_year_item_list, monthly_period_id)
             data = {
                 'case': case,
                 'case_type': case_type,
+                'objective_month_main_id': objective_month_main_id,
+                'related_plan_ids': related_plan_ids,
                 'child_department_plans_summary': child_department_plans_summary,
                 'objectives_data': objectives_data
             }
@@ -313,12 +328,14 @@ class KpiPlanMonthMain(models.Model):
                 }
         return data
 
-    def group_by_plan_items(self, items):
+    def group_by_plan_items(self, items, objective_year_items=[], monthly_period_id=False):
         data = [] # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ > Công việc cha (nếu có)
-        objective_year_items = []
-        for item in items:
-            if item.objective_year_item_id not in objective_year_items:
-                objective_year_items.append(item.objective_year_item_id)
+        if self.kpi_objective_month_main_id:
+            objective_year_items = self.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id')
+        if self.related_plan_ids:
+            objective_year_items = self.related_plan_ids.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id')
+        if self.monthly_period_id:
+            monthly_period_id = self.monthly_period_id.id
         for objective_year_item in objective_year_items:
             objective_year_item_val = {
                 'obj_year_item_id': objective_year_item.id,
@@ -327,33 +344,34 @@ class KpiPlanMonthMain(models.Model):
                 'obj_month_items': [],
             }
             for objective_month_item in objective_year_item.objective_month_item_ids:
-                objective_month_item_val = {
-                    'id': objective_month_item.id,
-                    'name': objective_month_item.month_objective_name or '',
-                    'code': objective_month_item.month_objective_code or '',
-                    'requests': []
-                }
-                for plan_item in items:
-                    if plan_item.objective_year_item_id == objective_year_item and plan_item.objective_month_item_id == objective_month_item:
-                        request_val = {
-                            'id': plan_item.request_id.id,
-                            'item_id': plan_item.id,
-                            'item_create_uid': {
-                                'id': plan_item.create_uid.id,
-                                'name': plan_item.create_uid.name,
-                            },
-                            'name': plan_item.request_id.name or '',
-                            'date_assigned': plan_item.request_id.date_assigned or '',
-                            'deadline_date': plan_item.request_id.deadline_date or '',
-                            'name_request': plan_item.request_id.name_request or '',
-                            'parent': {
-                                'id': plan_item.request_id.parent_id.id or 0,
-                                'name': plan_item.request_id.parent_id.name or '',
-                                'name_request': plan_item.request_id.parent_id.name_request or '',
+                if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
+                    objective_month_item_val = {
+                        'id': objective_month_item.id,
+                        'name': objective_month_item.month_objective_name or '',
+                        'code': objective_month_item.month_objective_code or '',
+                        'requests': []
+                    }
+                    for plan_item in items:
+                        if plan_item.objective_year_item_id == objective_year_item and plan_item.objective_month_item_id == objective_month_item:
+                            request_val = {
+                                'id': plan_item.request_id.id,
+                                'item_id': plan_item.id,
+                                'item_create_uid': {
+                                    'id': plan_item.create_uid.id,
+                                    'name': plan_item.create_uid.name,
+                                },
+                                'name': plan_item.request_id.name or '',
+                                'date_assigned': plan_item.request_id.date_assigned or '',
+                                'deadline_date': plan_item.request_id.deadline_date or '',
+                                'name_request': plan_item.request_id.name_request or '',
+                                'parent': {
+                                    'id': plan_item.request_id.parent_id.id or 0,
+                                    'name': plan_item.request_id.parent_id.name or '',
+                                    'name_request': plan_item.request_id.parent_id.name_request or '',
+                                }
                             }
-                        }
-                        objective_month_item_val['requests'].append(request_val)
-                objective_year_item_val['obj_month_items'].append(objective_month_item_val)
+                            objective_month_item_val['requests'].append(request_val)
+                    objective_year_item_val['obj_month_items'].append(objective_month_item_val)
             data.append(objective_year_item_val)
         return data
 
