@@ -154,7 +154,6 @@ export const getUserMenu = (getAll = false) => {
 export const setUserMenu = async (value, payload) => {
     let menu = {};
     const menuNow = getUserMenu(true);
-    console.log(payload?.params?.application, 'payload?.params?.application');
     
     if(payload?.params?.application != 'employeeInfo' || payload?.params?.application != 'timemanagement' || payload?.params?.application != undefined || payload?.params?.application != 'undefined') {
         menu = {
@@ -603,7 +602,7 @@ export const updateUserProfileLogin = (updates) => {
         localStorage.setItem('USER_PROFILE_LOGIN', JSON.stringify(newData));
         return newData;
     } catch (error) {
-        console.error("Error updating user profile:", error);
+        console.error('Error updating user profile:', error);
         return false;
     }
 };
@@ -660,4 +659,20 @@ export const getLanguageStorage = () => {
         return JSON.parse(value);
     }
     return '';
+};
+
+export const convertDataListDescriptionYear = (listData, noneCode = false) => {
+  const newData =
+      listData.length > 0
+          ? listData.map((item) => {
+                const data = {
+                    id: item.id,
+                    value: item.id,
+                    label: item.code,
+                    data: item,
+                };
+                return data;
+            })
+          : [];
+  return newData;
 };
