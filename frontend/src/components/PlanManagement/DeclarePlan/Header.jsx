@@ -59,14 +59,16 @@ export default function Header(props) {
             // Kỳ lập kế hoạch: Lấy từ planTimeFromQuery (đã format MM/YYYY)
             setValue('planning', planTimeFromQuery || '');
             
-            // Mã version: Tự động tính theo format KH.[Kỳ năm].[YYY]
-            // Trường hợp tạo mới: YYY luôn là 001
+            // Mã version: Tự động tính theo format KH.[Kỳ năm tháng].[YY]
+            // Trường hợp tạo mới: YY luôn là 01
             let autoVersion = '';
             if (planTimeFromQuery) {
-                // Extract năm từ "MM/YYYY" → "YYYY"
-                const yearMatch = planTimeFromQuery.split('/')[1];
-                if (yearMatch) {
-                    autoVersion = `KH.${yearMatch}.001`;
+                // Extract tháng và năm từ "MM/YYYY" → "YYYYMM"
+                const parts = planTimeFromQuery.split('/');
+                const monthMatch = parts[0];
+                const yearMatch = parts[1];
+                if (yearMatch && monthMatch) {
+                    autoVersion = `KH.${yearMatch}${monthMatch}.01`;
                 }
             }
             setValue('oldVersion', autoVersion);

@@ -32,6 +32,7 @@ import _ from 'lodash';
 
 export default function MainCreate(props) {
     const {
+        parentRecordId,
         handleClickTargetYear,
         onSearchFunction,
         onLoadTargetMonthlyData,
@@ -84,7 +85,7 @@ export default function MainCreate(props) {
     const [monthInfoToEdit, setMonthInfoToEdit] = useState('');
     const [filteredObjectiveData, setFilteredObjectiveData] = useState(objectiveData);
 
-    const [selectedTarget, setSelectedTarget] = useState(initialSelectedTarget);
+    const [selectedTarget, setSelectedTarget] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
@@ -97,13 +98,10 @@ export default function MainCreate(props) {
         }
     }, [selectedTarget]);
 
-    // Khi có initialSelectedTarget (back từ view), cần trigger click lại để active
+    // Khi có initialSelectedTarget (back từ view), restore NGAY
     useEffect(() => {
-        if (initialSelectedTarget && initialSelectedTarget.id) {
-            // Delay nhỏ để đảm bảo dataSrc đã load xong
-            setTimeout(() => {
-                setSelectedTarget(initialSelectedTarget);
-            }, 100);
+        if (initialSelectedTarget) {
+            setSelectedTarget(initialSelectedTarget);
         }
     }, [initialSelectedTarget]);
 
@@ -129,8 +127,12 @@ export default function MainCreate(props) {
             return [];
         }
 
-        // Nếu KHÔNG có selectedTargetYearId → Hiển thị 12 cột RỖNG từ API
-        if (!selectedTargetYearId) {
+        // Kiểm tra xem có mục tiêu năm nào không (từ objectiveData hoặc childData)
+        const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
+
+        // Nếu KHÔNG có mục tiêu năm HOẶC không có selectedTargetYearId → Hiển thị 12 cột RỖNG
+        if (!hasYearlyObjectives || !selectedTargetYearId) {
+            console.log('[MainCreate] No yearly objectives or no selection, clearing month data');
             return monthListBase.map(item => ({
                 ...item,
                 detailMonth: [] // Clear data, chỉ giữ structure
@@ -165,7 +167,7 @@ export default function MainCreate(props) {
         // Không có objectiveData hoặc không có detail_data
         // → Hiển thị 12 cột rỗng từ API
         return monthListBase;
-    }, [baseTargetMonthList, objectiveData, selectedTargetYearId]);
+    }, [baseTargetMonthList, objectiveData, selectedTargetYearId, childData]);
 
     const recordId = componentType === COMPONENT_TYPE.TARGET_SUBMENU
                 ? dataTargetSubmenu?.nodeRootId : detailData?.id;
@@ -238,6 +240,20 @@ export default function MainCreate(props) {
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
+        console.log('[MainCreate] handleSubItemClick:', {
+            subItemId,
+            subItemData,
+            hasChildren: subItemData?.children?.length > 0,
+            previousSelectedTarget: selectedTarget?.id
+        });
+        
+        // CLEAR selectedTargetYearId khi click vào chức năng nhiệm vụ mới
+        // Điều này đảm bảo "Kỳ kế hoạch" sẽ được clear khi chuyển chức năng nhiệm vụ
+        if (selectedTarget?.id !== subItemId) {
+            console.log('[MainCreate] Clearing selectedTargetYearId due to new task function');
+            setSelectedTargetId(null);
+        }
+        
         setSelectedTarget(subItemData);
 
         //call api o day detailData
@@ -434,6 +450,7 @@ export default function MainCreate(props) {
                             }
 
                             <NewAdditionList
+                                recordId={parentRecordId}
                                 isReadOnly={isReadOnly}
                                 isYearObjectiveDisabled={isYearObjectiveDisabled}
                                 handleClickTargetYear={handleClickTargetYear}
@@ -455,8 +472,9 @@ export default function MainCreate(props) {
                             className='monthly-goals'
                             style={{
                                 position: 'relative',
-                                opacity: !selectedTarget ? 0.5 : 1,
-                                pointerEvents: !selectedTarget ? 'none' : 'auto',
+                                // Disabled khi không có mục tiêu năm (từ cả objectiveData và childData) HOẶC không select mục tiêu năm nào
+                                opacity: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 0.5 : 1,
+                                pointerEvents: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 'none' : 'auto',
                             }}
                         >
                             <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Kỳ kế hoạch</Typography>
@@ -482,8 +500,8 @@ export default function MainCreate(props) {
                                     }
 
                                     // Disable nếu isPast HOẶC chưa chọn mục tiêu năm HOẶC không có mục tiêu năm nào
-                                    const hasYearlyObjectives = objectiveData?.objective_years?.length > 0;
-                                    const disabled = isPast || !selectedTarget || !hasYearlyObjectives;
+                                    const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
+                                    const disabled = isPast || !selectedTargetYearId || !hasYearlyObjectives;
                                     return (
                                         <Box className='month-item' key={month}>
                                             <Box

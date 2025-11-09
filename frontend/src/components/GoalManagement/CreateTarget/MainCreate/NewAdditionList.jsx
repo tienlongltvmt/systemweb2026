@@ -23,6 +23,7 @@ import { toastSuccess } from '@commons/utils';
 
 export default function NewAdditionList(props) {
     const {
+        recordId,
         handleClickTargetYear,
         onTargetClick,
         selectedTarget = {},
@@ -68,55 +69,174 @@ export default function NewAdditionList(props) {
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const childData = useSelector((state) => state?.targetList?.childData);
+    
+    // Ref để track displayData length trước đó
+    const previousDisplayDataLengthRef = useRef(0);
+    // Ref để track xem đã auto-select cho selectedTarget này chưa
+    const hasAutoSelectedRef = useRef({});
 
     // Ưu tiên hiển thị data từ objectiveData state (khi đang tạo mới)
     // Nếu không có thì dùng childData từ Redux (khi view/edit existing)
-    const displayData = objectiveData?.objective_years !== undefined && objectiveData?.objective_years !== null
-        ? objectiveData.objective_years
-            .filter(year => !selectedTarget?.id || year.type_id === selectedTarget.id)
-            .map(year => ({
-                id: year.temp_id || year.id,
-                year_objective_name: year.name,
-                year_objective_code: year.code,
-                type_id: year.type_id,
-                ...year
-            }))
-        : childData;
+    // Dùng useMemo để tránh re-calculate liên tục
+    const displayData = React.useMemo(() => {
+        // Kiểm tra xem có đang ở mode CREATE với objectiveData không
+        const isCreateMode = objectiveData?.objective_years !== undefined && 
+                            objectiveData?.objective_years !== null &&
+                            objectiveData?.objective_years?.length > 0;
+        
+        let data;
+        let source;
+        
+        if (isCreateMode) {
+            // CREATE mode: filter objectiveData.objective_years theo selectedTarget
+            data = objectiveData.objective_years
+                .filter(year => !selectedTarget?.id || year.type_id === selectedTarget.id)
+                .map(year => ({
+                    id: year.temp_id || year.id,
+                    year_objective_name: year.name,
+                    year_objective_code: year.code,
+                    type_id: year.type_id,
+                    ...year
+                }));
+            source = 'objectiveData';
+        } else {
+            // EDIT/VIEW mode: dùng childData từ Redux (đã được load bởi getChildTarget API)
+            data = childData;
+            source = 'childData';
+        }
+        
+        console.log('[NewAdditionList] displayData computed:', {
+            selectedTargetId: selectedTarget?.id,
+            dataLength: data?.length,
+            source,
+            isCreateMode,
+            objectiveYearsLength: objectiveData?.objective_years?.length,
+            childDataLength: childData?.length
+        });
+        
+        return data;
+    }, [objectiveData?.objective_years, childData, selectedTarget?.id]);
 
     const year_props = detailData?.year || '2025';
+    
+    // Track selectedTargetYearId changes để debug
+    useEffect(() => {
+        console.log('[NewAdditionList] selectedTargetYearId changed:', {
+            selectedTargetYearId,
+            isSelectedTargetYear: isSelectedTargetYear?.id,
+            displayDataLength: displayData?.length
+        });
+    }, [selectedTargetYearId]);
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
         }
     }, [dataTargetSubmenu]);
+    
+    // Reset hasAutoSelectedRef khi component unmount HOẶC khi recordId thay đổi
+    useEffect(() => {
+        return () => {
+            hasAutoSelectedRef.current = {};
+        };
+    }, []);
+    
+    // Reset hasAutoSelectedRef khi recordId thay đổi (chuyển bản ghi)
+    const previousRecordIdRef = useRef(recordId);
+    useEffect(() => {
+        if (previousRecordIdRef.current !== recordId && previousRecordIdRef.current !== undefined) {
+            // Clear hasAutoSelectedRef để cho phép auto-select cho bản ghi mới
+            hasAutoSelectedRef.current = {};
+            // Reset previousSelectedTargetRef để trigger isNewTarget
+            previousSelectedTargetRef.current = null;
+        }
+        previousRecordIdRef.current = recordId;
+    }, [recordId]);
+    
+    // Reset hasAutoSelectedRef khi selectedTarget thay đổi (click chức năng nhiệm vụ mới)
+    // Điều này cho phép auto-select lại ngay cả khi click qua lại giữa các chức năng nhiệm vụ
+    useEffect(() => {
+        if (selectedTarget?.id && previousSelectedTargetRef.current !== selectedTarget?.id) {
+            // Xóa flag auto-select của target cũ để cho phép re-select
+            if (previousSelectedTargetRef.current) {
+                delete hasAutoSelectedRef.current[previousSelectedTargetRef.current];
+            }
+        }
+    }, [selectedTarget?.id]);
 
     // Auto-select item đầu tiên khi click vào chức năng nhiệm vụ mới
     useEffect(() => {
+        console.log('[NewAdditionList] useEffect triggered:', {
+            selectedTargetId: selectedTarget?.id,
+            previousTargetId: previousSelectedTargetRef.current,
+            hasAutoSelected: hasAutoSelectedRef.current,
+            displayDataLength: displayData?.length,
+            childDataLength: childData?.length
+        });
+        
+        // CHỈ auto-select khi có selectedTarget
+        if (!selectedTarget?.id) {
+            console.log('[NewAdditionList] No selectedTarget, skip');
+            return;
+        }
+        
         // Kiểm tra xem có phải là chức năng nhiệm vụ mới không
         const isNewTarget = selectedTarget?.id !== previousSelectedTargetRef.current;
         
-        if (isNewTarget) {
-            if (displayData?.length > 0) {
-                // Có mục tiêu năm → Auto-select item đầu tiên
-                handleTargetClick(displayData[0]);
-            } else {
-                // Không có mục tiêu năm → Reset selection để ẩn cột tháng
-                onTargetClick?.(null);
-            }
-            // Cập nhật previousSelectedTargetRef
+        // Kiểm tra xem đã auto-select cho selectedTarget này chưa
+        const alreadyAutoSelected = hasAutoSelectedRef.current[selectedTarget?.id];
+        
+        console.log('[NewAdditionList] Checks:', { isNewTarget, alreadyAutoSelected });
+        
+        // CHỈ auto-select khi là target mới VÀ chưa từng auto-select
+        if (isNewTarget && !alreadyAutoSelected) {
+            // Cập nhật previousSelectedTargetRef NGAY để tránh trigger lại
             previousSelectedTargetRef.current = selectedTarget?.id;
+            
+            // Function để thử auto-select
+            const tryAutoSelect = (attemptCount = 0) => {
+                const currentData = displayData;
+                console.log('[NewAdditionList] tryAutoSelect attempt', attemptCount, 'dataLength:', currentData?.length);
+                
+                if (currentData?.length > 0) {
+                    // Có mục tiêu năm → Auto-select item đầu tiên
+                    console.log('[NewAdditionList] Auto-selecting first item:', currentData[0]);
+                    handleTargetClick(currentData[0]);
+                    // Đánh dấu đã auto-select cho target này
+                    hasAutoSelectedRef.current[selectedTarget?.id] = true;
+                } else if (attemptCount < 10) {
+                    // Retry sau 300ms nếu data chưa có (tăng lên 10 lần và 300ms)
+                    console.log('[NewAdditionList] displayData empty, retry', attemptCount + 1);
+                    setTimeout(() => tryAutoSelect(attemptCount + 1), 300);
+                } else {
+                    // Không có mục tiêu năm sau 10 lần thử → Reset selection
+                    console.log('[NewAdditionList] No displayData after retries, reset selection');
+                    onTargetClick?.(null);
+                    hasAutoSelectedRef.current[selectedTarget?.id] = true;
+                }
+            };
+            
+            // Bắt đầu thử auto-select sau delay dài hơn để chờ API
+            const timer = setTimeout(() => tryAutoSelect(), 300);
+            
+            return () => clearTimeout(timer);
         }
-    }, [selectedTarget?.id, displayData?.length]);
+    }, [selectedTarget?.id]); // CHỈ depend on selectedTarget?.id, KHÔNG depend on displayData?.length để tránh re-trigger
 
 
 
 
     const handleTargetClick = (target) => {
         if (!target) return;
+        console.log('[NewAdditionList] handleTargetClick called:', {
+            target,
+            targetId: target.id,
+            currentSelectedTargetYearId: selectedTargetYearId
+        });
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         onTargetClick?.(target);
+        console.log('[NewAdditionList] After callbacks, new selectedTargetYearId should be:', target.id);
     };
 
     const toggleActions = (itemId) => {
@@ -301,6 +421,7 @@ export default function NewAdditionList(props) {
                                 className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
                                 onClick={() => handleTargetClick(item)}
                                 style={{ cursor: 'pointer' }}
+                                data-selected={selectedTargetYearId === item.id ? 'true' : 'false'}
                             >
                                 <Typography
                                     style={{
