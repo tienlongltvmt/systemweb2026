@@ -27,8 +27,9 @@ export default function AddNewTarget(props) {
     const isDisabled = disabled || isReadOnly || isYearObjectiveDisabled;
 
     const schema = Yup.object().shape({
-        targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
-                        .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
+        targetName: Yup.string()
+                        .required('Tên mục tiêu là bắt buộc')
+                        .max(255, 'Tên mục tiêu không được vượt quá 255 ký tự'),
     });
 
     const {
@@ -48,15 +49,24 @@ export default function AddNewTarget(props) {
 
     const handleAddNewTarget = (values) => {
         const { targetName } = values;
+        console.log('[AddNewTarget] handleAddNewTarget called:', { targetName, selectedTarget, isDisabled });
+        
+        if (!targetName || !targetName.trim()) {
+            console.log('[AddNewTarget] Empty name, skipping');
+            return;
+        }
         
         // Thêm vào state thay vì call API
         if (handleAddYearObjectiveToState) {
+            console.log('[AddNewTarget] Adding to state...');
             // Sinh mã tạm thời, sẽ được replace bằng mã chính xác khi save
             const tempId = handleAddYearObjectiveToState({
                 name: targetName,
                 code: `TEMP${Date.now()}`, // Mã tạm, sẽ được generate lại khi save
                 type_id: selectedTarget?.id,
             });
+            
+            console.log('[AddNewTarget] Added with tempId:', tempId);
             
             // Clear form
             setValue('targetName', '');
@@ -89,7 +99,7 @@ export default function AddNewTarget(props) {
 
     return (
         <Box className={`wrap-add ${className || ''}`}>
-            <Box flex={1} className='g-input' display="flex" alignItems="flex-end" style={{ gap: '12px' }}>
+            <Box flex={1} className='g-input' display="flex" alignItems="flex-start" style={{ gap: '12px' }}>
                 <Box className='l-elm' flex={1}>
                     <TextFieldDefault
                         title='Thêm mục tiêu'
@@ -97,7 +107,7 @@ export default function AddNewTarget(props) {
                         control={control}
                         name='targetName'
                         labelMarginBottom={8}
-                        maxLength={250}
+                        maxLength={255}
                         error={_.get(errors, 'targetName', '')}
                         disabled={isDisabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
@@ -110,7 +120,7 @@ export default function AddNewTarget(props) {
                     />
                 </Box>
                 
-                <Box>
+                <Box style={{ marginTop: '30px' }}>
                     <ButtonContainer
                         onClick={handleSubmit(handleAddNewTarget)}
                         disabled={isDisabled}
