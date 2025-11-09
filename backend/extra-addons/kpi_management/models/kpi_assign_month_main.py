@@ -41,6 +41,10 @@ class KPIAssignMonthMain(models.Model):
     name = fields.Char(string="Tên")
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
                                         string='Kỳ kế hoạch')
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
+                                       string='Kỳ năm',
+                                       related='monthly_period_id.yearly_period_id',
+                                       store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
     department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
@@ -50,7 +54,7 @@ class KPIAssignMonthMain(models.Model):
                                           'parent_assign_id', 'child_assign_id',
                                           string='Bảng giao đơn vị con')
     kpi_objective_month_main_id = fields.Many2one(
-        'kpi.objective.year.month.main', 'Mục tiêu tháng')
+        'kpi.objective.year.month.main', 'Mục tiêu tháng của Khối')
 
     def _generate_assign_name(self, employee_id, department_id, month, year):
         if employee_id:
