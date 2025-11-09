@@ -50,20 +50,21 @@ const reducer = (state = initialState, action) => {
             };
         }
         case planListTypes.FETCH_PLAN_LIST_SUCCESS: {
+            const records = action.payload.params.DATA?.records || [];
             return {
                 ...state,
                 status: statusDefault,
-                planList: action.payload.params.DATA?.records?.map((item) => ({
+                planList: records.map((item) => ({
                     ...item,
                     children:
-                        item.items.length > 0
+                        item.items && item.items.length > 0
                             ? item.items.map((child) => ({
                                 ...child,
-                                department_id: item.department_id.name,
+                                department_id: item.department_id?.name || '',
                             }))
                             : [],
                 })),
-                totalData: action.payload.params.DATA.total_record,
+                totalData: action.payload.params.DATA?.total_record || 0,
             };
         }
         case planListTypes.FETCH_PLAN_LIST_FAILED: {

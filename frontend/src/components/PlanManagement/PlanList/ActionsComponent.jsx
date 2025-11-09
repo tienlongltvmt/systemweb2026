@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { Box } from '@material-ui/core';
-import PopupPlanningPeriod from './PopupPlanningPeriod';
+import PopupSelectYear from './PopupSelectYear';
 import icons from '@assets/icon';
 import { useHistory } from 'react-router-dom';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -113,7 +113,7 @@ export default function ActionsComponent(props) {
                     />
                 </Box>
             </Box>
-            <PopupPlanningPeriod
+            <PopupSelectYear
                 open={openApplyMonth}
                 onClose={setOpenApplyMonth}
                 onContinue={handleCreate}

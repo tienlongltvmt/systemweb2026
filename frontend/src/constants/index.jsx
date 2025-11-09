@@ -236,7 +236,7 @@ export const ADMIN_ROUTES = [
 
     {
         id: 1003,
-        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id`,
+        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id?`,
         name: 'Khai báo kế hoạch',
         exact: true,
         module: 'admin',

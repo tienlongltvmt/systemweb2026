@@ -200,7 +200,12 @@ export default function PlanList() {
 
     useEffect(()=>{
             if(userInfo?.department_id){
-                const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+                const departmentData = {
+                    id: userInfo?.department_id,
+                    code: userProfile?.department_code,
+                    name: userProfile?.department_name
+                };
+                const newData = convertDataList([departmentData]);
                 setSearchParams({
                     ...searchParams,
                     unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
@@ -226,6 +231,7 @@ export default function PlanList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}
