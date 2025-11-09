@@ -6,7 +6,7 @@ from odoo.exceptions import ValidationError
 
 class KpiObjectiveYearMonthMain(models.Model):
     _name = 'kpi.objective.year.month.main'
-    _rec_name = 'month'
+    _rec_name = 'monthly_period_id'
     _description = 'Mục tiêu tháng'
 
     kpi_objective_year_main_id = fields.Many2one(
