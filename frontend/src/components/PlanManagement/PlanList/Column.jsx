@@ -88,18 +88,6 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
                         onClick={() => handleDeletePlan(row)}
                         isDisabled={isDisabled}
                     />
-
-                    <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
-                        titleTooltip='Sao chép'
-                        onClick={() => handleClonePlan(row)}
-                    />
-
-                    <ButtonIcon
-                        iconSvg={icons?.ExportExcelV2}
-                        titleTooltip='Xuất Excel'
-                        onClick={() => handleExportExcel(row)}
-                    />
                 </Box>
             );
         },

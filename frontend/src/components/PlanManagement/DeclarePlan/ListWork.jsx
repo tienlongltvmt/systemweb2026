@@ -1,5 +1,26 @@
+/**
+ * ListWork Component - Danh sách công việc có thể kéo sang Mainleft
+ * 
+ * Props:
+ * - movedRequestIds: Set<id> - IDs đã kéo sang Mainleft (để ẩn)
+ * - onDropToPool: Function - Handler khi kéo draft items từ Mainleft về
+ * - draftRequests: Object - Draft requests ở Mainleft (để check)
+ * 
+ * Chức năng:
+ * 1. Hiển thị danh sách tasks từ API (workListStore)
+ * 2. Filter ẩn tasks đã kéo sang (movedRequestIds)
+ * 3. Hỗ trợ cấu trúc cha-con với chevron
+ * 4. Khi kéo task con → pass parentRequest để tạo cấu trúc ở Mainleft
+ * 5. Accept drop từ Mainleft để hiển thị lại task
+ * 
+ * Filter logic:
+ * - Ẩn task nếu ID trong movedRequestIds
+ * - Ẩn parent nếu tất cả children đã moved
+ * - Giữ parent nếu còn children (để hiển thị children còn lại)
+ */
+
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, Tooltip } from '@material-ui/core';
 import ReactDOM from 'react-dom';
 import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
@@ -10,17 +31,87 @@ import { useSelector } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { PAGE_ROOT } from '../constant';
 import { useHistory } from 'react-router-dom';
+import moment from 'moment';
 
 export default function ListWork(props) {
-    const { getWorkList, componentType, id, isReadOnly } = props;
+    const { 
+        getWorkList, 
+        componentType, 
+        id, 
+        isReadOnly, 
+        movedRequestIds = new Set(), 
+        onDropToPool, 
+        draftRequests = {},
+        planTimeFromQuery // Format: "MM/YYYY"
+    } = props;
     const history = useHistory();
 
     const workListStore = useSelector((state) => state?.planList?.workList);
+    const detailData = useSelector((state) => state?.planList?.detailData);
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [compensatedHeight, setCompensatedHeight] = useState(0);
+    const [expandedItems, setExpandedItems] = useState({});
+
+    /**
+     * Tự động mở dropdown của parent khi drop child về ListWork
+     * @param {number} parentId - ID của parent cần expand
+     */
+    const autoExpandParent = (parentId) => {
+        setExpandedItems(prev => ({
+            ...prev,
+            [parentId]: true
+        }));
+    };
+
+    /**
+     * Filter workList để ẩn các items đã kéo sang Mainleft
+     * Logic:
+     * - Ẩn items có ID trong movedRequestIds
+     * - Ẩn parent nếu tất cả children đã moved
+     * - Giữ parent nếu còn children chưa moved (để hiển thị children còn lại)
+     */
+    const filteredWorkList = React.useMemo(() => {
+        if (!workListStore || !Array.isArray(workListStore)) return workListStore;
+        
+        const filterRequests = (requests, parentRequest = null) => {
+            return requests.map(request => {
+                // Clone request để không mutate original
+                const clonedRequest = { ...request };
+                const hadChildren = clonedRequest.children && clonedRequest.children.length > 0;
+                
+                // Nếu có children, filter children
+                if (hadChildren) {
+                    const filteredChildren = filterRequests(clonedRequest.children, clonedRequest)
+                        .filter(child => !movedRequestIds.has(child.id));
+                    clonedRequest.children = filteredChildren;
+                }
+                
+                return { ...clonedRequest, hadChildren };
+            }).filter(request => {
+                // Ẩn item nếu:
+                // 1. Bản thân nó đã moved VÀ không có children còn lại
+                if (movedRequestIds.has(request.id)) {
+                    if (request.children && request.children.length > 0) {
+                        return true; // Giữ parent để hiển thị children
+                    }
+                    return false; // Ẩn nếu không có children
+                }
+                
+                // 2. HOẶC: Item có children ban đầu nhưng giờ tất cả children đã moved
+                if (request.hadChildren && (!request.children || request.children.length === 0)) {
+                    return false; // Ẩn parent khi hết children
+                }
+                
+                return true;
+            });
+        };
+
+        const filtered = filterRequests([...workListStore]);
+        return filtered;
+    }, [workListStore, movedRequestIds]);
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // header chung
@@ -125,11 +216,249 @@ export default function ListWork(props) {
         });
     };
 
+    /**
+     * Format date sang DD/MM/YYYY
+     * @param {string} date - Date string cần format
+     * @returns {string} Date đã format hoặc '-'
+     */
+    const formatDate = (date) => {
+        if (!date) return '-';
+        return moment(date).format('DD/MM/YYYY');
+    };
+
+    /**
+     * Kiểm tra xem deadline_date có cùng tháng/năm với kỳ lập kế hoạch không
+     * @param {string} deadlineDate - Ngày hoàn thành
+     * @returns {boolean} True nếu cùng tháng và cùng năm
+     */
+    const isSameMonthAsPlanPeriod = (deadlineDate) => {
+        if (!deadlineDate) return false;
+        
+        const deadlineMoment = moment(deadlineDate);
+        const deadlineMonth = deadlineMoment.month(); // 0-11
+        const deadlineYear = deadlineMoment.year();
+        
+        let planMonth, planYear;
+        
+        // Lấy tháng/năm từ detailData (nếu có id)
+        if (detailData?.monthly_period_id?.start_date) {
+            const planMoment = moment(detailData.monthly_period_id.start_date);
+            planMonth = planMoment.month(); // 0-11
+            planYear = planMoment.year();
+        } 
+        // Lấy từ planTimeFromQuery (nếu không có id, format: "MM/YYYY")
+        else if (planTimeFromQuery) {
+            const [monthStr, yearStr] = planTimeFromQuery.split('/');
+            planMonth = parseInt(monthStr) - 1; // Convert to 0-11
+            planYear = parseInt(yearStr);
+        } 
+        else {
+            return false;
+        }
+        
+        // So sánh cả tháng VÀ năm
+        return deadlineMonth === planMonth && deadlineYear === planYear;
+    };
+
+    /**
+     * Toggle mở/đóng dropdown của task cha
+     */
+    const toggleExpand = (itemId) => {
+        setExpandedItems(prev => ({
+            ...prev,
+            [itemId]: !prev[itemId]
+        }));
+    };
+
+    /**
+     * Render task item đệ quy (cả parent và children)
+     * @param {Object} item - Task cần render
+     * @param {number} level - Cấp độ (0: root, 1: con, ...)
+     * @param {Object} parentItem - Parent task (nếu có)
+     * 
+     * Drag data bao gồm:
+     * - source: 'pool' (từ ListWork)
+     * - request: item data
+     * - parentRequest: parent info (để tạo cấu trúc cha-con ở Mainleft)
+     */
+    const renderTaskItem = (item, level = 0, parentItem = null) => {
+        const hasChildren = item?.children && item.children.length > 0;
+        const isExpanded = expandedItems[item.id];
+        const isHighlight = isSameMonthAsPlanPeriod(item.deadline_date);
+
+        return (
+            <React.Fragment key={item.id}>
+                <Box
+                    className='t-row'
+                    style={{ 
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
+                        background: isHighlight ? '#FFEDED' : 'transparent'
+                    }}
+                    draggable
+                    onDragStart={(e) => {
+                        e.dataTransfer.setData(
+                            'application/json',
+                            JSON.stringify({ 
+                                source: 'pool', 
+                                request: item,
+                                parentRequest: parentItem // Pass parent info
+                            })
+                        );
+                    }}
+                    onTouchStart={(e) => {
+                        e.preventDefault();
+                        const dragData = JSON.stringify({
+                            source: 'pool',
+                            request: item,
+                            parentRequest: parentItem,
+                        });
+                        e.target.setAttribute('data-drag', dragData);
+                        e.target.style.opacity = '0.5';
+                    }}
+                    onTouchMove={(e) => {
+                        e.preventDefault();
+                    }}
+                    onTouchEnd={(e) => {
+                        e.preventDefault();
+                        e.target.style.opacity = '1';
+                    }}
+                >
+                    <Box className='col-code-work' style={{ minWidth: '210px' }}>
+                        <svg
+                            width='15'
+                            height='22'
+                            viewBox='0 0 15 22'
+                            fill='none'
+                            xmlns='http://www.w3.org/2000/svg'
+                            style={{ cursor: 'move', flexShrink: 0 }}
+                        >
+                            <path
+                                d='M4.8383 0.52124H4.79762C4.21904 0.52124 3.75 0.990275 3.75 1.56886C3.75 2.14744 4.21904 2.61648 4.79762 2.61648H4.8383C5.41689 2.61648 5.88592 2.14744 5.88592 1.56886C5.88592 0.990275 5.41689 0.52124 4.8383 0.52124Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M10.1777 0.52124H10.137C9.55839 0.52124 9.08936 0.990275 9.08936 1.56886C9.08936 2.14744 9.55839 2.61648 10.137 2.61648H10.1777C10.7562 2.61648 11.2253 2.14744 11.2253 1.56886C11.2253 0.990275 10.7562 0.52124 10.1777 0.52124Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M4.8383 6.80615H4.79762C4.21904 6.80615 3.75 7.27519 3.75 7.85377C3.75 8.43236 4.21904 8.90139 4.79762 8.90139H4.8383C5.41689 8.90139 5.88592 8.43236 5.88592 7.85377C5.88592 7.27519 5.41689 6.80615 4.8383 6.80615Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M10.1777 6.80615H10.137C9.55839 6.80615 9.08936 7.27519 9.08936 7.85377C9.08936 8.43236 9.55839 8.90139 10.137 8.90139H10.1777C10.7562 8.90139 11.2253 8.43236 11.2253 7.85377C11.2253 7.27519 10.7562 6.80615 10.1777 6.80615Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M4.8383 13.0911H4.79762C4.21904 13.0911 3.75 13.5601 3.75 14.1387C3.75 14.7173 4.21904 15.1863 4.79762 15.1863H4.8383C5.41689 15.1863 5.88592 14.7173 5.88592 14.1387C5.88592 13.5601 5.41689 13.0911 4.8383 13.0911Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M10.1777 13.0911H10.137C9.55839 13.0911 9.08936 13.5601 9.08936 14.1387C9.08936 14.7173 9.55839 15.1863 10.137 15.1863H10.1777C10.7562 15.1863 11.2253 14.7173 11.2253 14.1387C11.2253 13.5601 10.7562 13.0911 10.1777 13.0911Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
+                                fill='#87909C'
+                            />
+                            <path
+                                d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
+                                fill='#87909C'
+                            />
+                        </svg>
+
+                        <Box style={{ 
+                            display: 'flex', 
+                            alignItems: 'center',
+                            marginLeft: '4px',
+                            flex: 1,
+                            overflow: 'visible'
+                        }}>
+                            {hasChildren ? (
+                                <svg
+                                    width='16'
+                                    height='16'
+                                    viewBox='0 0 16 16'
+                                    fill='none'
+                                    xmlns='http://www.w3.org/2000/svg'
+                                    style={{ 
+                                        cursor: 'pointer',
+                                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                        transition: 'transform 0.2s',
+                                        flexShrink: 0
+                                    }}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        toggleExpand(item.id);
+                                    }}
+                                >
+                                    <path
+                                        d='M6 4L10 8L6 12'
+                                        stroke='#87909C'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                        strokeLinejoin='round'
+                                    />
+                                </svg>
+                            ) : (
+                                <Box style={{ width: '16px', flexShrink: 0 }} />
+                            )}
+
+                            <Typography className='txt-code-work' style={{ marginLeft: '4px' }}>
+                                <img
+                                    src={getIconByType(item?.type)}
+                                    alt={item?.type || '#'}
+                                />
+                                {item.name}
+                            </Typography>
+                        </Box>
+                    </Box>
+
+                    <span className='dot'></span>
+
+                    <Tooltip title={item.name_request || ''} placement="top">
+                        <Typography
+                            className='txt-name-work'
+                            style={{ 
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer'
+                            }}
+                        >
+                            {item.name_request}
+                        </Typography>
+                    </Tooltip>
+
+                    <Typography
+                        className='txt-complete-date'
+                        style={{ 
+                            width: '110px',
+                            color: isHighlight ? '#EE0000' : '#677383',
+                            fontSize: '12px',
+                            fontWeight: isHighlight ? 600 : 400,
+                            flexShrink: 0,
+                            alignSelf: 'start',
+                            textAlign: 'center'
+                        }}
+                    >
+                        {formatDate(item.deadline_date)}
+                    </Typography>
+                </Box>
+
+                {/* Render task con nếu được mở */}
+                {hasChildren && isExpanded && item.children.map((childItem) => 
+                    renderTaskItem(childItem, level + 1, item)
+                )}
+            </React.Fragment>
+        );
+    };
+
     return (
         <>
             <Box
                 className='list-work'
                 onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => onDropToPool && onDropToPool(e, autoExpandParent)}
                 onTouchStart={(e) => e.preventDefault()}
                 onTouchMove={(e) => e.preventDefault()}
                 style={{
@@ -188,7 +517,7 @@ export default function ListWork(props) {
                 </Typography>
 
                 <Box className='t-head'>
-                    <Typography className='t-col code-work'>
+                    <Typography className='t-col code-work' style={{ minWidth: '210px' }}>
                         <svg
                             width='19'
                             height='19'
@@ -213,6 +542,10 @@ export default function ListWork(props) {
                     </Typography>
 
                     <Typography className='t-col name-work'>Tên công việc</Typography>
+
+                    <Typography className='t-col complete-date' style={{ width: '110px', justifyContent: 'center', whiteSpace: 'nowrap' }}>
+                        Ngày hoàn thành
+                    </Typography>
                 </Box>
 
                 <Box
@@ -228,97 +561,8 @@ export default function ListWork(props) {
                         flex: 1,
                     }}
                 >
-                    {workListStore?.length > 0 &&
-                        workListStore.map((item, index) => (
-                            <Box
-                                className='t-row'
-                                key={item.id}
-                                draggable
-                                onDragStart={(e) => {
-                                    e.dataTransfer.setData(
-                                        'application/json',
-                                        JSON.stringify({ source: 'pool', request: item })
-                                    );
-                                }}
-                                onTouchStart={(e) => {
-                                    e.preventDefault();
-                                    const dragData = JSON.stringify({
-                                        source: 'pool',
-                                        request: item,
-                                    });
-                                    e.target.setAttribute('data-drag', dragData);
-                                    e.target.style.opacity = '0.5';
-                                }}
-                                onTouchMove={(e) => {
-                                    e.preventDefault();
-                                }}
-                                onTouchEnd={(e) => {
-                                    e.preventDefault();
-                                    e.target.style.opacity = '1';
-                                }}
-                            >
-                                <Box className='col-code-work' key={item.id}>
-                                    <svg
-                                        width='15'
-                                        height='22'
-                                        viewBox='0 0 15 22'
-                                        fill='none'
-                                        xmlns='http://www.w3.org/2000/svg'
-                                        style={{ cursor: 'move' }}
-                                    >
-                                        <path
-                                            d='M4.8383 0.52124H4.79762C4.21904 0.52124 3.75 0.990275 3.75 1.56886C3.75 2.14744 4.21904 2.61648 4.79762 2.61648H4.8383C5.41689 2.61648 5.88592 2.14744 5.88592 1.56886C5.88592 0.990275 5.41689 0.52124 4.8383 0.52124Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M10.1777 0.52124H10.137C9.55839 0.52124 9.08936 0.990275 9.08936 1.56886C9.08936 2.14744 9.55839 2.61648 10.137 2.61648H10.1777C10.7562 2.61648 11.2253 2.14744 11.2253 1.56886C11.2253 0.990275 10.7562 0.52124 10.1777 0.52124Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M4.8383 6.80615H4.79762C4.21904 6.80615 3.75 7.27519 3.75 7.85377C3.75 8.43236 4.21904 8.90139 4.79762 8.90139H4.8383C5.41689 8.90139 5.88592 8.43236 5.88592 7.85377C5.88592 7.27519 5.41689 6.80615 4.8383 6.80615Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M10.1777 6.80615H10.137C9.55839 6.80615 9.08936 7.27519 9.08936 7.85377C9.08936 8.43236 9.55839 8.90139 10.137 8.90139H10.1777C10.7562 8.90139 11.2253 8.43236 11.2253 7.85377C11.2253 7.27519 10.7562 6.80615 10.1777 6.80615Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M4.8383 13.0911H4.79762C4.21904 13.0911 3.75 13.5601 3.75 14.1387C3.75 14.7173 4.21904 15.1863 4.79762 15.1863H4.8383C5.41689 15.1863 5.88592 14.7173 5.88592 14.1387C5.88592 13.5601 5.41689 13.0911 4.8383 13.0911Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M10.1777 13.0911H10.137C9.55839 13.0911 9.08936 13.5601 9.08936 14.1387C9.08936 14.7173 9.55839 15.1863 10.137 15.1863H10.1777C10.7562 15.1863 11.2253 14.7173 11.2253 14.1387C11.2253 13.5601 10.7562 13.0911 10.1777 13.0911Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
-                                            fill='#87909C'
-                                        />
-                                        <path
-                                            d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
-                                            fill='#87909C'
-                                        />
-                                    </svg>
-
-                                    <Typography className='txt-code-work'>
-                                        <img
-                                            src={getIconByType(item?.type)}
-                                            alt={item?.type || '#'}
-                                        />
-                                        {item.name}
-                                    </Typography>
-                                </Box>
-
-                                <span className='dot'></span>
-
-                                <Typography
-                                    className='txt-name-work'
-                                    style={{ wordBreak: 'break-all' }}
-                                >
-                                    {item.name_request}
-                                </Typography>
-                            </Box>
-                        ))}
+                    {filteredWorkList?.length > 0 &&
+                        filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
             </Box>
 

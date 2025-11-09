@@ -1,0 +1,84 @@
+.popup-confirm3 {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    .error-message {
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 150%;
+        color: #EE0000;
+        margin-top: 12px;
+    }
+
+    .units-section {
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #151515;
+            margin-bottom: 12px;
+        }
+
+        .units-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+
+            .unit-item {
+                padding: 16px;
+                background: #F2F6FA;
+                border-radius: 12px;
+                font-size: 16px;
+                color: #151515;
+                font-weight: 500;
+
+                &.with-status {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+
+                    .unit-name {
+                        font-size: 16px;
+                        color: #151515;
+                        font-weight: 500;
+                    }
+
+                    .status-badge {
+                        padding: 6px 12px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 500;
+                        white-space: nowrap;
+
+                        &.pending {
+                            background: #FFF0E4;
+                            color: #EE6300;
+                        }
+
+                        &.approved {
+                            background: #E0F5EB;
+                            color: #00882D;
+                        }
+
+                        &.draft {
+                            background: #E8F4FF;
+                            color: #0066CC;
+                        }
+
+                        &.rejected {
+                            background: #FFEDED;
+                            color: #EE0000;
+                        }
+
+                        &.default {
+                            background: #F2F6FA;
+                            color: #677383;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
