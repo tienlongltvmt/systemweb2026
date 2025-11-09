@@ -7,6 +7,8 @@ import {
     API_GET_DELETE_PLAN_LIST,
     API_GET_OBJECTIVE_MONTH_ITEM_DETAIL,
     API_ADD_PLAN,
+    API_UPDATE_PLAN,
+    API_CREATE_NEW_VERSION_PLAN,
     API_TREE_LIST_PLAN,
     API_CLONE_PLAN,
     API_GET_KPI_LIST_PLAN,
@@ -15,6 +17,7 @@ import {
     API_UPDATE_REQUEST,
     API_DELETE_JOBS,
     API_CREATE_REQUEST,
+    API_CHECK_CREATE_PLAN,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -46,6 +49,16 @@ export const fetchObjectiveMonthItemDetail = (data) => {
 //DELETE plan
 export const addPlanApi = (data) => {
     return axiosBodyToAPI('POST', API_ADD_PLAN, data);
+};
+
+//UPDATE plan
+export const updatePlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_PLAN, data);
+};
+
+//CREATE NEW VERSION plan
+export const createNewVersionPlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_NEW_VERSION_PLAN, data);
 };
 
 //search plan
@@ -83,7 +96,12 @@ export const deleteJobsApi = (data) => {
     return axiosBodyToAPI('POST', API_DELETE_JOBS, data);
 };
 
-//delete Jobs
+//create request
 export const createRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_REQUEST, data);
+};
+
+//check create plan
+export const checkCreatePlanApi = (data) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_PLAN, data);
 };
