@@ -1086,7 +1086,7 @@ class KPIAssignMonthMain(models.Model):
         #             objective_month_name = rec.get('name', '')
         #             raise ValidationError(f'KPI {kpi_name} của mục tiêu {objective_month_name} chưa được giao!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
-        author_department = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
+        author_department = self.department_id
         year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
         month = self.kpi_plan_id.kpi_objective_month_main_id.month
         create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(

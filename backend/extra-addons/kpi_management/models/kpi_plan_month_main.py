@@ -947,7 +947,7 @@ class KpiPlanMonthMain(models.Model):
         #     if request_count == 0:
         #         raise ValidationError(f'Chưa gán công việc cho mục tiêu {objective_month_item.month_objective_code}!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
-        author_department = self.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
+        author_department = self.department_id
         year = self.kpi_objective_month_main_id.kpi_objective_year_main_id.year
         month = self.kpi_objective_month_main_id.month
         create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
@@ -972,14 +972,15 @@ class KpiPlanMonthMain(models.Model):
         return request.id
 
     def get_request_for_plan(self, filter_conditions=None):
-        # 1: công việc do người dùng là người tạo và có trạng thái = "Chờ tiếp nhận"
-        # 2: công việc có trạng thái "chờ tiếp nhận" và có đơn vị xử lý là đơn vị của người tạo kế hoạch
+        # Lọc: ((Là người tạo và chưa có đơn vị thực hiện) hoặc đơn vị thực hiện là đơn vị làm kế hoạch) và (Loại là task hoặc dịch vụ hỗ trợ) và trạng thái khác Hủy/ Từ chối
+        #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu, nhóm theo công việc cha
         request_env = self.env['request.request']
         department_id = filter_conditions.get('department_id', False)
         monthly_period_id = filter_conditions.get('monthly_period_id', False)
         keyword = filter_conditions.get('keyword', False)
-
-        domain = [('type', 'in', ['task', 'service_desk'])]
+        if not department_id or not monthly_period_id:
+            raise ValidationError('Thiếu tham số ID đơn vị hoặc Kỳ kế hoạch!')
+        domain = [('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
                              ('assign_department', '=', False),
                              ('assign_department', '=', department_id)]
