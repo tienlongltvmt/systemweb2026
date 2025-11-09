@@ -51,9 +51,10 @@ export default function AddNewTarget(props) {
         
         // Thêm vào state thay vì call API
         if (handleAddYearObjectiveToState) {
+            // Sinh mã tạm thời, sẽ được replace bằng mã chính xác khi save
             const tempId = handleAddYearObjectiveToState({
                 name: targetName,
-                code: `MTN${Date.now()}`,
+                code: `TEMP${Date.now()}`, // Mã tạm, sẽ được generate lại khi save
                 type_id: selectedTarget?.id,
             });
             
