@@ -178,7 +178,7 @@ class KpiObjectiveYearMain(models.Model):
                                         objective_id=False,
                                         order='code asc',
                                         include_objectives=False):
-        domain = [('active', '=', True)]
+        domain = [('active', '=', True), ('parent_id', '=', False)] # chỉ lấy level 1
         keyword = filter_conditions.get('keyword', False)
         service_id = filter_conditions.get('service_id', False)
         if keyword:
