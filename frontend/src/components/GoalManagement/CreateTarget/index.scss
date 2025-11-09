@@ -74,16 +74,16 @@
         gap: 12px;
         overflow-x: hidden;
         @media (max-width: 1280px) {
-            flex-direction: column;
+            flex-direction: row;
             background: #fff;
             .yearly-goal {
-                width: 100% !important;
+                width: 100%;
             }
         }
     }
 
     .yearly-goal {
-        width: 469px;
+        width: 469px !important;
         flex-shrink: 0;
         padding: 16px 18px;
         background: #fff;
@@ -119,4 +119,9 @@
             }
         }
     }
+    @media (max-width: 1199px) {
+    .wrap-add .g-input {
+        flex-direction: row;
+    }
+}
 }
