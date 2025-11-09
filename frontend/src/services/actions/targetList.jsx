@@ -441,3 +441,8 @@ export const submitObjectiveRequestFailed = (error) => ({
         error,
     },
 });
+
+// Clear target detail data
+export const clearTargetDetailData = () => ({
+    type: targetListTypes.CLEAR_TARGET_DETAIL_DATA,
+});

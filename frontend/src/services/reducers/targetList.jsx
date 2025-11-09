@@ -431,6 +431,17 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        case targetListTypes.CLEAR_TARGET_DETAIL_DATA: {
+            return {
+                ...state,
+                detailData: [],
+                childData: [],
+                targetMonthList: [],
+                listMissionFunction: [],
+                status: statusDefault,
+            };
+        }
+
         case 'RESET': {
             return {
                 ...initialState,
