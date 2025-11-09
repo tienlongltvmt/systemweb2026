@@ -111,6 +111,7 @@ function Detail(props) {
     const [isShowReasonUrgency, setIsShowReasonUrgency] = useState(false);
     const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
     const [dataPayload, setDataPayload] = useState(null);
+    const [objectiveData, setObjectiveData] = useState(null);
     // History SLA
     const [idSLA, setIdSLA] = useState(0);
     const [keySLA, setKeySLA] = useState('');
@@ -203,6 +204,15 @@ function Detail(props) {
         const res = await apiGetDetailRequestV2(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
+            
+            // Lưu objective_data nếu có
+            const objectiveDataFromAPI = res?.data?.result?.DATA?.DATA?.objective_data;
+            if (objectiveDataFromAPI && objectiveDataFromAPI.id !== 0) {
+                setObjectiveData(objectiveDataFromAPI);
+            } else {
+                setObjectiveData(null);
+            }
+            
             setLoadingGetDetail(false);
         } else {
           if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
@@ -1027,6 +1037,7 @@ function Detail(props) {
                             loadingTab={loadingTab}
                             getValues={getValues}
                             setValue={setValue}
+                            objectiveData={objectiveData}
                         />
                     </Box>
             }

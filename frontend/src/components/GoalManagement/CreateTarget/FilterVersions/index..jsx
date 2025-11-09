@@ -8,16 +8,18 @@ import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { useSelector } from 'react-redux';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 import { TextFieldDefault } from '@helpers/index';
+import { convertDataListDescription, convertDataListDescriptionYear, convertDataListDetail } from '@constants/shared';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 export default function FilterVersions(props) {
-    const { dataTargetSubmenu, componentType } = props;
+    const { dataTargetSubmenu, componentType, objectiveData } = props;
     const {
         formState: { errors },
         handleSubmit,
         setValue,
         getValues,
         control,
-        watch, 
+        watch,
     } = useForm({
         resolver: yupResolver({}),
     });
@@ -31,47 +33,109 @@ export default function FilterVersions(props) {
                 setValue('target', dataTargetSubmenu?.year);
                 setValue('oldVersion', dataTargetSubmenu?.version);
             }
-            // if (componentType === COMPONENT_TYPE.COPPY) {
-                setValue('cloneVersion', detailData?.old_version_id?.version );
-            // }
+            
+            // Set Phiên bản sao chép từ old_version_id
+            if (detailData?.old_version_id?.version) {
+                setValue('cloneVersion', detailData.old_version_id.version);
+            }
+            
+            // Set Mã phiên bản
+            if (detailData?.version) {
+                setValue('oldVersion', detailData.version);
+            }
             
             setValue('target', detailData?.year);
-            setValue('oldVersion', detailData?.version);
-            
         }
     }, [detailData, dataTargetSubmenu]);
+
+    // Set giá trị cho Kỳ năm và Đơn vị từ objectiveData hoặc detailData
+    useEffect(() => {
+        const sourceData = objectiveData || detailData;
+        
+        if (sourceData) {
+            // Set Mã phiên bản từ objectiveData hoặc detailData
+            if (sourceData.version) {
+                setValue('oldVersion', sourceData.version);
+            }
+            
+            // Set Phiên bản sao chép - CHỈ từ detailData.old_version_id.version
+            if (detailData?.old_version_id?.version) {
+                setValue('cloneVersion', detailData.old_version_id.version);
+            } else {
+                setValue('cloneVersion', ''); // Để trống nếu không có
+            }
+            
+            // Set Kỳ năm - chỉ pick field cần thiết
+            if (detailData?.yearly_period_id && typeof detailData.yearly_period_id === 'object') {
+                const termObj = {
+                    id: detailData.yearly_period_id.id,
+                    value: detailData.yearly_period_id.id,
+                    label: detailData.yearly_period_id.description || detailData.yearly_period_id.code || detailData.yearly_period_id.year,
+                };
+                setValue('term', termObj);
+            } else if (sourceData.yearly_period_id) {
+                const yearLabel = sourceData.year || detailData?.year || `Kỳ ${sourceData.yearly_period_id}`;
+                const termValue = { 
+                    id: sourceData.yearly_period_id,
+                    value: sourceData.yearly_period_id,
+                    label: yearLabel,
+                };
+                setValue('term', termValue);
+            }
+            
+            // Set Đơn vị - chỉ pick field cần thiết theo format [code] - name
+            if (sourceData.department_id) {
+                const unitValue = typeof sourceData.department_id === 'object' 
+                    ? {
+                        id: sourceData.department_id.id,
+                        value: sourceData.department_id.id,
+                        label: sourceData.department_id.label,
+                    }
+                    : { 
+                        id: sourceData.department_id,
+                        value: sourceData.department_id,
+                        label: sourceData.department_code && sourceData.department_name 
+                            ? `[${sourceData.department_code}] - ${sourceData.department_name}`
+                            : sourceData.department_name || sourceData.department_code || `ID: ${sourceData.department_id}`,
+                    };
+                setValue('unit', unitValue);
+            }
+        }
+    }, [objectiveData, detailData]);
 
     return (
         <Box className='filter-versions'>
             <Box className='wrapper-filter'>
-                <DatePickerHelper
-                    title='Năm kế hoạch'
+                <SelectWithPagination
+                    name='term'
                     control={control}
-                    name='target'
-                    error=''
-                    disabled={true}
-                    FormatDateConfig='YYYY'
+                    label='Kỳ năm'
+                    isDisable={true}
                     labelMarginBottom={8}
-                    defaultValue={new Date(year, 0, 1)}
-                    onlyYearPicker
-                    isShowIcon={true}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: '8px',
-                        paddingLeft: '12px',
-                    }}
-                    styleTitle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        lineHeight: 1.5,
+                    value={watch('term') || null}
+                    apiConfig={{
+                        key: 'kpi.masterdata.yearly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertDataListDescriptionYear(records);
+                        },
+                        buildParams: (page, limit, search) => ({
+                            limit: limit,
+                            page: page,
+                            filter_conditions: {
+                                keyword: search ? search : ''
+                            }
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
                     }}
                 />
 
                 <TextFieldDefault
-                    title='Version sao chép'
+                    title='Phiên bản sao chép'
                     control={control}
                     name='cloneVersion'
-                    defaultValue={getValues('cloneVersion')}
+                    value={watch('cloneVersion') || ''}
                     labelMarginBottom={8}
                     customTitleStyle={{
                         fontWeight: 500,
@@ -88,10 +152,10 @@ export default function FilterVersions(props) {
                 />
 
                 <TextFieldDefault
-                    title='Mã version'
+                    title='Mã phiên bản'
                     control={control}
                     name='oldVersion'
-                    defaultValue={getValues('oldVersion')}
+                    value={watch('oldVersion') || objectiveData?.version || ''}
                     labelMarginBottom={8}
                     customTitleStyle={{
                         fontWeight: 500,
@@ -104,8 +168,37 @@ export default function FilterVersions(props) {
                         padding: '0px 12px',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
-                    error={''}
                     disabled
+                />
+                <SelectWithPagination
+                    name='unit'
+                    control={control}
+                    label='Đơn vị'
+                    placeholder='Tất cả'
+                    labelMarginBottom={8}
+                    isDisable={true}
+                    value={watch('unit') || null}
+                    filter_conditions={{
+                        hierarchy: true,
+                    }}
+                    apiConfig={{
+                        key: 'hr.department',
+                        method: 'get_contact_department_list',
+                        transformData: (response) => {
+                            const { data = {} } = response;
+                            const dataDepartment = data?.result?.DATA?.records || [];
+                            return convertDataListDetail(dataDepartment);
+                        },
+                        buildParams: (page, limit, search) => ({
+                            limit,
+                            page,
+                            filter_conditions : {
+                                keyword: search ? search : '',
+                                org_level: 3
+                            }
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                    }}
                 />
             </Box>
         </Box>
