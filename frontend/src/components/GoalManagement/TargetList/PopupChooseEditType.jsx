@@ -43,8 +43,9 @@ const options = [
 ];
 
 export default function PopupChooseEditType(props) {
-    const { open, onClose, onOpenConfirm } = props;
+    const { open, onClose, onOpenConfirm, existingData, userInfo, onCreateNewVersion } = props;
     const classes = useStyles();
+    
 
     const {
         formState: { errors },
@@ -55,7 +56,7 @@ export default function PopupChooseEditType(props) {
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
-            editType: null,
+            editType: 'term', // Auto-select "Chỉnh sửa mục tiêu kỳ năm"
         },
     });
 
@@ -65,13 +66,63 @@ export default function PopupChooseEditType(props) {
     const handleCloseDialog = () => {
         // Reset form về giá trị mặc định khi đóng
         reset({
-            editType: null,
+            editType: 'term', // Auto-select lại khi mở popup lần sau
         });
         onClose && onClose();
     };
 
+    // Function tăng version number
+    const incrementVersion = (version) => {
+        if (!version) return '001';
+        
+        // Tách version thành các phần (ví dụ: "MT.2025.001" -> ["MT", "2025", "001"])
+        const parts = version.split('.');
+        
+        // Lấy phần số cuối cùng
+        const lastPart = parts[parts.length - 1];
+        
+        // Tăng số lên 1
+        const incremented = String(Number(lastPart) + 1).padStart(lastPart.length, '0');
+        
+        // Ghép lại
+        parts[parts.length - 1] = incremented;
+        return parts.join('.');
+    };
+
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = () => {
+        const selectedEditType = value; // "term" hoặc "plan"
+        
+        if (!selectedEditType) {
+            console.warn('Vui lòng chọn loại chỉnh sửa');
+            return;
+        }
+        
+        // Map từ value sang edit_type
+        const editTypeMap = {
+            'term': 'year',  // Chỉnh sửa mục tiêu kỳ năm
+            'plan': 'month'  // Chỉnh sửa mục tiêu kỳ kế hoạch
+        };
+        
+        // Tạo object data theo format yêu cầu
+        const upgradeData = {
+            login: userInfo?.login || '',
+            id: existingData?.id || null,
+            params: {
+                code: existingData?.code || '',
+                name: existingData?.name || '',
+                version: incrementVersion(existingData?.version || ''),
+                edit_type: editTypeMap[selectedEditType]
+            }
+        };
+        
+        
+        // Gọi callback về component cha để dispatch action
+        if (onCreateNewVersion) {
+            onCreateNewVersion(upgradeData);
+        }
+        
+        handleCloseDialog();
     };
 
     const handleChange = (event) => {

@@ -3,23 +3,51 @@ import { Box } from '@material-ui/core';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
 
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getServiceInfoApi } from '@services/apis/config';
+import {
+    convertDataList,
+    convertDataListDescription,
+    convertDataListDetail,
+    convertDataListDescriptionYear
+} from '@constants/shared';
+import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 
 export default function PopupSelectYear(props) {
-    const { open, onClose, onOpenConfirm } = props;
+    const { open, onClose, onOpenConfirm, onSubmit } = props;
+    const userInfo = getUserInfoAruze();
+
+    // Validation schema
+    const schema = yup.object().shape({
+        term: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ năm', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        unit: yup.mixed().nullable().test('required', 'Vui lòng chọn đơn vị', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm CNNV', (value) => {
+            return value !== null && value !== undefined;
+        }),
+    });
 
     const {
         formState: { errors },
         control,
         reset,
+        getValues,
+        handleSubmit,
+        trigger,
     } = useForm({
-        resolver: yupResolver({}),
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
+        resolver: yupResolver(schema),
         defaultValues: {
             term: null,
             unit: null,
-            group_task: []
+            service_id: null
         },
     });
 
@@ -29,18 +57,30 @@ export default function PopupSelectYear(props) {
         reset({
             term: null,
             unit: null,
-            group_task: []
+            service_id: null
         });
         onClose && onClose();
     };
 
-    // Hàm xử lý khi click button "Tạo"
-    const handleCreate = () => {
+    // Hàm xử lý khi click button "Tạo" - với validation
+    const handleCreate = async (data) => {
+
+        const { term, unit, service_id } = data;
+
+        // Truyền đầy đủ thông tin về component cha để generate code/name/version
+        onSubmit && onSubmit({
+            department_id: Number(unit.id),
+            department_name: unit.data?.name || unit.label || unit.name,
+            department_code: unit.data?.code || unit.code || 'CNTT',
+            yearly_period_id: Number(term.id),
+            yearly_period_year: term.data?.year || new Date().getFullYear(),
+            service_id: Number(service_id.id),
+        });
+
         // Đóng dialog hiện tại
         handleCloseDialog();
-        // Mở dialog xác nhận
-        onOpenConfirm && onOpenConfirm();
     };
+
 
 
     return (
@@ -61,30 +101,32 @@ export default function PopupSelectYear(props) {
             primaryButton={{
                 text: 'Tạo',
                 variant: 'contained',
-                onClick: handleCreate,
+                onClick: handleSubmit(handleCreate),
                 width: '138px',
             }}
         >
             <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
                 <SelectWithPagination
                     name='term'
-                    error={errors?.term?.message || ''}
+                    error={errors?.term || ''}
                     control={control}
                     label='Chọn kỳ năm'
                     placeholder='Chọn kỳ năm'
                     require
                     labelMarginBottom={12}
                     apiConfig={{
-                        // customApi: getListDepartmentApi,
+                        key: 'kpi.masterdata.yearly.period',
+                        method: 'get_list',
                         transformData: (response) => {
-                            const records = response?.data?.result?.list_department || [];
-                            return convertDataListDescription(records);
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertDataListDescriptionYear(records);
                         },
                         buildParams: (page, limit, search) => ({
-                            // login: userInfo.login,
-                            // limit,
-                            // page,
-                            ...(search ? { key_word: search, keyword: search } : {}),
+                            limit: limit,
+                            page: page,
+                            filter_conditions: {
+                                keyword: search ? search : ''
+                            }
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
                     }}
@@ -92,46 +134,55 @@ export default function PopupSelectYear(props) {
 
                 <SelectWithPagination
                     name='unit'
-                    error={errors?.unit?.message || ''}
+                    error={errors?.unit || ''}
                     control={control}
                     label='Đơn vị'
                     placeholder='Chọn đơn vị'
                     require
                     labelMarginBottom={12}
+                    filter_conditions={{
+                        hierarchy: true,
+                    }}
                     apiConfig={{
-                        // customApi: getListDepartmentApi,
+                        key: 'hr.department',
+                        method: 'get_contact_department_list',
                         transformData: (response) => {
-                            const records = response?.data?.result?.list_department || [];
-                            return convertDataListDescription(records);
+                            const { data = {} } = response;
+                            const dataDepartment = data?.result?.DATA?.records || [];
+                            return convertDataListDescription(dataDepartment);
                         },
                         buildParams: (page, limit, search) => ({
-                            // login: userInfo.login,
-                            // limit,
-                            // page,
-                            ...(search ? { key_word: search, keyword: search } : {}),
+                            limit,
+                            page,
+                            filter_conditions : {
+                                keyword: search ? search : '',
+                                org_level: 3
+                            }
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
                     }}
                 />
 
                 <SelectWithPagination
-                    isMulti
-                    name='group_task'
-                    error={errors?.group_cnnv?.message || ''}
+                    require
+                    name='service_id'
+                    id="service_id"
+                    error={errors?.service_id || ''}
                     control={control}
                     label='Nhóm CNNV'
-                    placeholder='Chọn 1 hoặc nhiều nhóm CNNV'
+                    placeholder='Chọn 1 nhóm CNNV'
                     labelMarginBottom={12}
                     apiConfig={{
-                        // customApi: getListDepartmentApi,
+                        customApi: getServiceInfoApi,
                         transformData: (response) => {
-                            const records = response?.data?.result?.list_department || [];
-                            return convertDataListDescription(records);
+                            const records = response?.data?.result?.list_service || [];
+                            return convertDataList(records);
                         },
                         buildParams: (page, limit, search) => ({
-                            // login: userInfo.login,
-                            // limit,
-                            // page,
+                            login: userInfo.login,
+                            limit,
+                            page,
+                            department_id: userInfo?.department_id,
                             ...(search ? { key_word: search, keyword: search } : {}),
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'

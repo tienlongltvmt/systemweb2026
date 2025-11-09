@@ -85,6 +85,7 @@ const Footer = (props) => {
         loadingTab,
         getValues,
         setValue,
+        objectiveData,
     } = props;
     const { t } = useTranslation();
     const workFlowStatus = useSelector((s) => s.workFlow.status);
@@ -732,6 +733,32 @@ const Footer = (props) => {
                             width: '100%',
                         }}
                     >
+                        {/* Button Xem trước - Hiển thị nếu có objectiveData.id !== 0 */}
+                        {objectiveData && objectiveData.id !== 0 && (
+                            <Button
+                                size='medium'
+                                variant='outline'
+                                onClick={() => {
+                                    // Navigate sang màn preview target
+                                    history.push({
+                                        pathname: `${PATH_ROUTE.previewTarget}/${objectiveData.id}`,
+                                        search: `?service_id=${objectiveData.service_id}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
+                                        state: {
+                                            backUrl: window.location.pathname, // URL hiện tại
+                                        }
+                                    });
+                                }}
+                                style={{
+                                    minWidth: 120,
+                                    maxWidth: 150,
+                                    height: 36,
+                                    margin: '0 4px',
+                                }}
+                            >
+                                Xem trước
+                            </Button>
+                        )}
+                        
                         {listActions &&
                             !isCheckProfilePage &&
                             // [...listActions]

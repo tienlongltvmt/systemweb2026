@@ -6,13 +6,25 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 
 export default function PopupConfirm2(props) {
-    const { open, onClose } = props;
+    const { open, onClose, onOpenConfirm, existingData } = props;
+
+    // Debug log
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
         onClose && onClose();
     };
+    
+    const handleEdit = () => {
+        onOpenConfirm && onOpenConfirm();
+    };
 
+    // Extract thông tin từ existingData
+    const year = existingData?.yearly_period_id?.year || '...';
+    const version = existingData?.version || '...';
+    const departmentCode = existingData?.department_id?.code || '...';
+    const departmentName = existingData?.department_id?.name || '...';
+    
 
     return (
         <CommonDialog
@@ -33,7 +45,7 @@ export default function PopupConfirm2(props) {
             primaryButton={{
                 text: 'Nâng cấp',
                 variant: 'contained',
-                // onClick: handleEdit,
+                onClick: handleEdit,
                 width: '160px',
             }}
         >
@@ -46,12 +58,16 @@ export default function PopupConfirm2(props) {
                 textAlign: 'center',
                 margin: '0 auto'
             }}>
-                Đã tồn tại bảng mục tiêu <Typography component={'span'} style={{
+                Đã tồn tại bảng mục tiêu kỳ năm{' '}
+                <Typography component={'span'} style={{
                     fontSize: '16px',
                     fontWeight: 600,
                     lineHeight: '150%',
                     color: '#151515',
-                }}>kỳ năm 2025 - Phiên bản 001 của đơn vị [CNTT] - Công nghệ thông tin</Typography>, bạn có muốn tạo phiên bản mục tiêu mới không?
+                }}>
+                    {year} - Phiên bản {version} của đơn vị [{departmentCode}] - {departmentName}
+                </Typography>
+                , bạn có muốn tạo phiên bản mục tiêu mới không?
             </Typography>
         </CommonDialog>
     );

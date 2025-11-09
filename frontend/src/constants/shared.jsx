@@ -533,6 +533,23 @@ export const convertDataListDescription = (listData, noneCode = false) => {
     return newData;
 };
 
+
+export const convertDataListDescriptionYear = (listData, noneCode = false) => {
+    const newData =
+        listData.length > 0
+            ? listData.map((item) => {
+                  const data = {
+                      id: item.id,
+                      value: item.id,
+                      label: item.description,
+                      data: item,
+                  };
+                  return data;
+              })
+            : [];
+    return newData;
+};
+
 export const listDefaultDocumentType = [
     {
         id: 1,
