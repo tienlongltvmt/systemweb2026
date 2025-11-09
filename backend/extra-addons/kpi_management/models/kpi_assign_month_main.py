@@ -109,6 +109,11 @@ class KPIAssignMonthMain(models.Model):
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
         if not exist_record:
+            lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
+                                          ('department_id', '=', department_id),
+                                          ('monthly_period_id', '=',
+                                           monthly_period_id)], limit=1,
+                                         order='create_date DESC')
             case = 3
             case_type = 'create'
             objective_month_main_id = False
@@ -167,6 +172,8 @@ class KPIAssignMonthMain(models.Model):
             data = {
                 'case': case,
                 'case_type': case_type,
+                'lastest_version': lastest_record.version or '',
+                'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
                 'related_assign_ids': related_assign_ids,
                 'child_department_assign_summary': child_department_assign_summary,
