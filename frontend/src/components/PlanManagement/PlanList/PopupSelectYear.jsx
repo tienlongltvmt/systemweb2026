@@ -295,16 +295,16 @@ export default function PopupSelectYear(props) {
                 return;
             }
 
-            // Tính version mới: KH.2025.001 → KH.2025.002
+            // Tính version mới: KH.202501.01 → KH.202501.02
             const oldVersion = currentVersionData.version || '';
             let newVersion = oldVersion;
             
             // Extract số cuối và increment
             const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
             if (versionMatch) {
-                const prefix = versionMatch[1]; // "KH.2025."
+                const prefix = versionMatch[1]; // "KH.202501."
                 const number = parseInt(versionMatch[2]); // 1
-                newVersion = `${prefix}${String(number + 1).padStart(3, '0')}`; // "KH.2025.002"
+                newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
             }
 
             setIsLoading(true);

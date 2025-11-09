@@ -195,7 +195,7 @@ const FooterCpn = ({
                         onClick={() => {
                             onTogglePreview && onTogglePreview();
                         }}
-                        title={isPreviewMode ? 'Đóng xem trước' : 'Xem trước'}
+                        title={isPreviewMode ? 'Đóng xem tổng quan' : 'Xem tổng quan'}
                     />
                 )}
 
