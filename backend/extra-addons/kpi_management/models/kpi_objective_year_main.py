@@ -160,7 +160,7 @@ class KpiObjectiveYearMain(models.Model):
         exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
                                     ('department_id', '=', department_id),
                                     ('yearly_period_id', '=',
-                                     yearly_period_id)], limit=1)
+                                     yearly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
             data = {'case': 3}
         else:
@@ -279,7 +279,7 @@ class KpiObjectiveYearMain(models.Model):
         }
 
     # Tạo mục tiêu
-    def create_objective(self, data):
+    def create_objective(self, data, submit=False):
         objective_vals = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -319,6 +319,8 @@ class KpiObjectiveYearMain(models.Model):
             item_vals.append((0, 0, item_val))
         if len(item_vals) > 0:
             objective.item_ids = item_vals
+        if submit:
+            objective.create_request()
         return {
             'record': objective.get_detail()
         }
@@ -366,7 +368,7 @@ class KpiObjectiveYearMain(models.Model):
         return data
 
 
-    def update_objective(self, data):
+    def update_objective(self, data, submit=False):
         # data: dữ liệu của Mục tiêu sau khi cập nhật
         objective_year_item_ids = []  # danh sách mục tiêu kỳ năm còn tồn tại sau cập nhập
         objective_month_item_ids = []  # danh sách mục tiêu kỳ kế hoạch còn tồn tại sau cập nhập
@@ -430,6 +432,8 @@ class KpiObjectiveYearMain(models.Model):
             [('id', 'in', objective_year_item_need_to_delete)]).unlink()
         objective_month_item_env.search(
             [('id', 'in', objective_month_item_need_to_delete)]).unlink()
+        if submit:
+            self.create_request()
         return self.get_detail()
 
     def get_obj_month_main_id_by_period_id(self, period_id):

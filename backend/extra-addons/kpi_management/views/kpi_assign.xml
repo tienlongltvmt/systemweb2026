@@ -5,10 +5,15 @@
         <field name="model">kpi.assign.month.main</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="kpi_plan_id"/>
                 <field name="version"/>
-                <field name="old_version_id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="yearly_period_id"/>
+                <field name="monthly_period_id"/>
+                <field name="department_id"/>
                 <field name="state"/>
+                <field name="kpi_objective_month_main_id" optional="hide"/>
+                <field name="old_version_id" optional="hide"/>
             </tree>
         </field>
     </record>
@@ -22,20 +27,49 @@
                 </header>
                 <sheet>
                     <group>
-                        <field name="kpi_plan_id"/>
                         <field name="version"/>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="yearly_period_id"/>
+                        <field name="monthly_period_id"/>
+                        <field name="department_id"/>
+                        <field name="kpi_objective_month_main_id"/>
                         <field name="old_version_id"/>
                     </group>
                     <notebook>
                         <page name="detail" string="Chi tiết">
                             <field name="item_ids">
-                                <tree editable="bottom">
+                                <tree>
                                     <field name="kpi_id"/>
                                     <field name="assign_ratio"/>
                                     <field name="assign_amount"/>
-                                    <field name="note"/>
-                                    <field name="employee_id"/>
+                                    <field name="amount"/>
+                                    <field name="objective_month_item_id"/>
+                                    <field name="objective_year_item_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="related_assign_ids"
+                              string="Bảng giao đơn vị con">
+                            <field name="related_assign_ids">
+                                <tree editable="bottom">
+                                    <field name="version"/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="yearly_period_id"/>
+                                    <field name="monthly_period_id"/>
                                     <field name="department_id"/>
+                                    <field name="state"/>
+                                    <field name="kpi_objective_month_main_id"/>
+                                    <field name="old_version_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="request_ids" string="Tờ trình">
+                            <field name="request_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="name_request"/>
                                 </tree>
                             </field>
                         </page>

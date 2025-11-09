@@ -123,7 +123,17 @@ import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNe
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
+import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
 export const ADMIN_ROUTES = [
+     {
+        id: 1017,
+        pathRoute: PATH_ROUTE.gantChart,
+        name: 'TestGantChart',
+        exact: true,
+        module: 'admin',
+        component: GanttChart,
+    },
+
     {
         id: 1009,
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,
