@@ -56,11 +56,15 @@ const TaskList = ({
                 // Mở rộng category đầu tiên
                 setExpandedCategories([firstCategory.id]);
 
-                // Lấy subItem đầu tiên
+                // Lấy subItem đầu tiên (nếu có)
                 const firstSubItem = firstCategory.children?.[0];
                 if (firstSubItem) {
                     setActiveSubItem(firstSubItem.id);
                     handleSubItemClick(firstSubItem.id, firstSubItem);
+                } else if (firstCategory.children?.length === 0) {
+                    // Nếu không có children, set active parent
+                    setActiveParentItem(firstCategory.id);
+                    onSubItemClick?.(firstCategory.id, firstCategory);
                 }
             }
         }
@@ -71,16 +75,15 @@ const TaskList = ({
         if (componentType === COMPONENT_TYPE.CREATE && dataSrc?.length > 0 && !selectedSubItemId) {
             const firstCategory = dataSrc[0];
             if (firstCategory) {
-                // Mở rộng category đầu tiên
-                setExpandedCategories([firstCategory.id]);
-
                 // Lấy subItem đầu tiên (nếu có)
                 const firstSubItem = firstCategory.children?.[0];
                 if (firstSubItem) {
+                    // Có children - mở rộng và select child đầu tiên
+                    setExpandedCategories([firstCategory.id]);
                     setActiveSubItem(firstSubItem.id);
                     handleSubItemClick(firstSubItem.id, firstSubItem);
                 } else if (firstCategory.children?.length === 0) {
-                    // Nếu không có children, select parent
+                    // Không có children - select parent và KHÔNG mở rộng
                     setActiveParentItem(firstCategory.id);
                     onSubItemClick?.(firstCategory.id, firstCategory);
                 }
