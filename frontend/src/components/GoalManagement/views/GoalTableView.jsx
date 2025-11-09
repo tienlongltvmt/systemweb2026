@@ -556,13 +556,17 @@ export default function GoalTableView(props) {
                                                         color: '#000000',
                                                         lineHeight: '150%',
                                                         letterSpacing: '0px',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        wordBreak: 'break-word'
                                                     }}
+                                                    title={goal.code ? `${goal.code} - ${goal.title}` : goal.title}
                                                 >
-                                                    {goal.title}
+                                                    {goal.code ? `${goal.code} - ${goal.title}` : goal.title}
                                                 </Typography>
-                                                {goal.code ? (
-                                                    <Typography className={classes.goalCode}>{goal.code}</Typography>
-                                                ) : null}
                                             </Box>
                                         ) : null}
                                     </TableCell>
@@ -586,13 +590,17 @@ export default function GoalTableView(props) {
                                                                 color: '#000000',
                                                                 lineHeight: '150%',
                                                                 letterSpacing: '0px',
+                                                                display: '-webkit-box',
+                                                                WebkitLineClamp: 3,
+                                                                WebkitBoxOrient: 'vertical',
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                wordBreak: 'break-word'
                                                             }}
+                                                            title={g.code ? `${g.code} - ${g.title}` : g.title}
                                                         >
-                                                            {g.title}
+                                                            {g.code ? `${g.code} - ${g.title}` : g.title}
                                                         </Typography>
-                                                        {g.code ? (
-                                                            <Typography className={classes.goalCode}>{g.code}</Typography>
-                                                        ) : null}
                                                     </Box>
                                                 ))
                                             ) : (

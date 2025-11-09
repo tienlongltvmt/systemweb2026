@@ -13,36 +13,72 @@ const TaskList = ({
     componentType = COMPONENT_TYPE.CREATE,
     selectedSubItemId = '',
     dataTargetSubmenu,
+    parentRecordId, // Thêm prop để detect khi chuyển bản ghi
 }) => {
     // Logic mới: KHÔNG còn cha-con, chỉ có flat list
     const [activeItem, setActiveItem] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const [compensatedHeight, setCompensatedHeight] = useState(0);
-
-    // Auto-select item đầu tiên cho tất cả các mode
-    useEffect(() => {
-        // CHỈ auto-select khi KHÔNG có restoration data
-        if (dataSrc?.length > 0 && !selectedSubItemId) {
-            const firstItem = dataSrc[0];
-            if (firstItem) {
-                console.log('[TaskList] Auto-selecting first item:', firstItem);
-                setActiveItem(firstItem.id);
-                onSubItemClick?.(firstItem.id, firstItem);
-            }
-        }
-    }, [componentType, dataSrc]);
     
-    // Restore active item khi quay lại từ view
+    // Ref để track đã auto-select cho parentRecordId hiện tại chưa
+    const hasAutoSelectedRef = React.useRef({});
+    const previousRecordIdRef = React.useRef(parentRecordId);
+    const previousSelectedSubItemIdRef = React.useRef(selectedSubItemId);
+
+    // Reset activeItem khi chuyển bản ghi (parentRecordId thay đổi)
     useEffect(() => {
-        if (selectedSubItemId && dataSrc?.length > 0) {
+        if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
+            console.log('[TaskList] Record changed, resetting activeItem and auto-select flag');
+            setActiveItem(null);
+            // Clear flag để cho phép auto-select lại cho bản ghi mới
+            delete hasAutoSelectedRef.current[previousRecordIdRef.current];
+        }
+        previousRecordIdRef.current = parentRecordId;
+    }, [parentRecordId]);
+
+    // Auto-select item đầu tiên CHỈ 1 LẦN cho mỗi parentRecordId
+    useEffect(() => {
+        // CHỈ auto-select khi:
+        // 1. Có dataSrc
+        // 2. KHÔNG có selectedSubItemId (không phải restore)
+        // 3. Chưa auto-select cho parentRecordId này
+        // 4. activeItem chưa được set (để tránh re-trigger)
+        if (dataSrc?.length > 0 && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeItem) {
+            const firstItem = dataSrc[0];
+            console.log('[TaskList] Auto-selecting first item (once):', firstItem);
+            setActiveItem(firstItem.id);
+            onSubItemClick?.(firstItem.id, firstItem);
+            // Đánh dấu đã auto-select cho parentRecordId này
+            hasAutoSelectedRef.current[parentRecordId] = true;
+        }
+    }, [dataSrc, selectedSubItemId, parentRecordId, activeItem]);
+    
+    // Restore active item khi quay lại từ view (CHỈ khi selectedSubItemId thay đổi THỰC SỰ)
+    useEffect(() => {
+        // CHỈ restore khi:
+        // 1. selectedSubItemId có giá trị (không null/undefined)
+        // 2. selectedSubItemId THAY ĐỔI (khác với giá trị trước)
+        // 3. Khác với activeItem hiện tại
+        // 4. previousSelectedSubItemIdRef có giá trị (không phải lần đầu mount)
+        const hasChanged = selectedSubItemId && 
+                          selectedSubItemId !== previousSelectedSubItemIdRef.current &&
+                          previousSelectedSubItemIdRef.current !== undefined;
+        const needsUpdate = selectedSubItemId && activeItem !== selectedSubItemId;
+        
+        if (hasChanged && needsUpdate && dataSrc?.length > 0) {
             const item = dataSrc?.find(item => item.id === selectedSubItemId);
             if (item) {
-                console.log('[TaskList] Restoring item:', item);
+                console.log('[TaskList] Restoring item (changed):', item);
                 setActiveItem(selectedSubItemId);
                 onSubItemClick?.(selectedSubItemId, item);
             }
         }
-    }, [selectedSubItemId]);
+        
+        // Cập nhật ref SAU KHI check
+        if (selectedSubItemId !== previousSelectedSubItemIdRef.current) {
+            previousSelectedSubItemIdRef.current = selectedSubItemId;
+        }
+    }, [selectedSubItemId, activeItem, dataSrc]);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({

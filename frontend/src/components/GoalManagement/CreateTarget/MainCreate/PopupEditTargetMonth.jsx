@@ -15,8 +15,9 @@ import * as _ from 'lodash';
 const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit, selectedTargetYearId, handleEditMonthObjectiveInState})=>{
     
     const schema = Yup.object().shape({
-        targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
-                        .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
+        targetName: Yup.string()
+                        .required('Tên mục tiêu là bắt buộc')
+                        .max(255, 'Tên mục tiêu không được vượt quá 255 ký tự'),
     });
 
     const {
@@ -136,7 +137,7 @@ const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit,
                                     control={control}
                                     name='targetName'
                                     labelMarginBottom={8}
-                                    maxLength={250}
+                                    maxLength={255}
                                     require
                                     error={_.get(errors, 'targetName', '')}
                                     customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}

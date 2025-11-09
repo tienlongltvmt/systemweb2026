@@ -11,7 +11,7 @@ import { icons } from '@assets/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import BoxStatus from '@helpers/BoxStatus';
 import { LoadingHelper, LoadingPageComponent } from '@helpers/index';
-import { toastSuccess } from '@commons/utils';
+import { toastSuccess, toastFail } from '@commons/utils';
 import './index.scss';
 import useToggle from '@newCommon/useToggle';
 import { useParams } from 'react-router-dom';
@@ -62,6 +62,16 @@ export default function CreateTarget() {
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
+
+    // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
+    const previousIdRef = useRef(id);
+    useEffect(() => {
+        if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
+            console.log('[CreateTarget] Record ID changed, resetting selectedTarget');
+            setSelectedTarget(null);
+        }
+        previousIdRef.current = id;
+    }, [id]);
 
     // Callback để nhận selectedTarget từ MainCreate
     const handleSelectedTargetChange = (target) => {
@@ -209,14 +219,19 @@ export default function CreateTarget() {
 
     // Get list chức năng nhiệm vụ và danh sách tháng
     useEffect(() => {
+        // CLEAR DATA NGAY LẬP TỨC để tránh auto-select trên data cũ
+        console.log('[CreateTarget] useEffect triggered, clearing old data first');
+        dispatch(clearTargetDetailData());
+        
         // Kiểm tra xem có đang back từ màn view không
         const isBackFromView = location?.state?.fromView === true;
         const preserveData = location?.state?.preserveData;
         
-        // Nếu back từ màn view, restore lại objectiveData và selectedTarget đã sửa
+        // Nếu back từ màn view, restore lại objectiveData (KHÔNG restore selectedTarget)
+        // TaskList sẽ tự auto-select chức năng nhiệm vụ đầu tiên
         if (isBackFromView && preserveData) {
             setObjectiveData(preserveData.objectiveData || objectiveData);
-            setSelectedTarget(preserveData.selectedTarget || null);
+            // KHÔNG restore selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
         }
         
         // Chỉ gọi API khi đã có serviceId (tránh call với service_id: null)
@@ -235,7 +250,6 @@ export default function CreateTarget() {
                 id: Number(id),
             };
             dispatch(getDetailTargetAction({ params }));
-        } else {
         }
 
         // Load danh sách kỳ tháng (monthly periods)
@@ -248,14 +262,8 @@ export default function CreateTarget() {
                 },
             };
             dispatch(getMonthlyPeriodList(monthlyParams));
-        } else {
         }
-        
-        // Cleanup: Clear state khi component unmount
-        return () => {
-            dispatch(clearTargetDetailData());
-        };
-    }, []);
+    }, [id]); // Refresh data khi chuyển bản ghi
 
     // Không cần resetKey nữa, sẽ pass recordId xuống để detect thay đổi
     // const [resetKey, setResetKey] = useState(0);
@@ -570,9 +578,9 @@ export default function CreateTarget() {
     const handleAddYearObjectiveToState = (yearObjective) => {
         const tempId = Date.now(); // Tạo temp_id để track
         
-        setObjectiveData(prev => {
-            // Tính sequence number dựa trên tổng số mục tiêu năm hiện có (không reset theo type)
-            const currentMaxSequence = prev.objective_years.reduce((max, year) => {
+        const newYearObjective = (() => {
+            // Tính sequence number dựa trên tổng số mục tiêu năm hiện có
+            const currentMaxSequence = objectiveData.objective_years.reduce((max, year) => {
                 const seq = extractSequenceNumber(year.code || year.objective_year_code);
                 return seq > max ? seq : max;
             }, 0);
@@ -580,18 +588,21 @@ export default function CreateTarget() {
             const autoCode = generateYearObjectiveCode(sequenceNumber);
             
             return {
-                ...prev,
-                objective_years: [...prev.objective_years, {
-                    name: yearObjective.name,
-                    code: autoCode,
-                    type_id: yearObjective.type_id,
-                    temp_id: tempId,
-                    detail_data: []
-                }]
+                name: yearObjective.name,
+                code: autoCode,
+                type_id: yearObjective.type_id,
+                temp_id: tempId,
+                detail_data: []
             };
-        });
+        })();
         
-        // Auto-select mục tiêu vừa thêm
+        setObjectiveData(prev => ({
+            ...prev,
+            objective_years: [...prev.objective_years, newYearObjective]
+        }));
+        
+        // Auto-select mục tiêu vừa thêm (set state để trigger auto-select trong NewAdditionList)
+        console.log('[CreateTarget] Added new yearly objective, auto-selecting:', newYearObjective);
         setSelectedTargetId(tempId);
         
         return tempId;
@@ -862,6 +873,27 @@ export default function CreateTarget() {
 
     // Xác nhận lưu mục tiêu mới cho tháng đã chọn
     const handleConfirmCreateNewTask = () => {
+        // Validate từng input
+        const errors = {};
+        let hasError = false;
+        
+        newMonthGoals.forEach((goal, index) => {
+            const trimmedGoal = (goal || '').trim();
+            
+            if (trimmedGoal.length === 0) {
+                errors[index] = 'Tên mục tiêu là bắt buộc';
+                hasError = true;
+            } else if (trimmedGoal.length > 255) {
+                errors[index] = 'Tên mục tiêu không được vượt quá 255 ký tự';
+                hasError = true;
+            }
+        });
+        
+        if (hasError) {
+            setMonthGoalErrors(errors);
+            return;
+        }
+        
         const sanitizedGoals = newMonthGoals
             .map((g) => (g || '').trim())
             .filter((g) => g.length > 0);
@@ -940,6 +972,9 @@ export default function CreateTarget() {
         handleCloseCreateNewTaskModal();
     };
 
+    // State để lưu validation errors cho từng input
+    const [monthGoalErrors, setMonthGoalErrors] = useState({});
+
     // Handlers for dynamic goal inputs in create-new-task modal
     const handleChangeGoalInput = (index, value) => {
         setNewMonthGoals((prev) => {
@@ -947,6 +982,15 @@ export default function CreateTarget() {
             next[index] = value;
             return next;
         });
+        
+        // Clear error khi user nhập
+        if (monthGoalErrors[index]) {
+            setMonthGoalErrors(prev => {
+                const next = { ...prev };
+                delete next[index];
+                return next;
+            });
+        }
     };
 
     const handleAddGoalInput = () => {
@@ -955,6 +999,12 @@ export default function CreateTarget() {
 
     const handleRemoveGoalInput = (index) => {
         setNewMonthGoals((prev) => prev.filter((_, i) => i !== index));
+        // Clear error của input bị xóa
+        setMonthGoalErrors(prev => {
+            const next = { ...prev };
+            delete next[index];
+            return next;
+        });
     };
 
     const renderTitle = () => {
@@ -1105,21 +1155,10 @@ export default function CreateTarget() {
                             <Box
                                 key={index}
                                 display='flex'
-                                alignItems='center'
-                                style={{ gap: 8, marginBottom: 12 }}
+                                flexDirection='column'
+                                style={{ marginBottom: 12 }}
                             >
-                                {/* <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
-                                    <Box style={{ width: '200px' }}>
-                                        <InputSearchComponent
-                                            value={goal}
-                                            setValue={(val) => handleChangeGoalInput(index, val)}
-                                            placeholder={'Mã mục tiêu'}
-                                            isNoLabel
-                                            showSearchIcon={false}
-                                            style={{ height: 40 }}
-                                        />
-                                    </Box>
-
+                                <Box display='flex' alignItems='center' style={{ gap: 8 }}>
                                     <Box style={{ flex: 1 }}>
                                         <InputSearchComponent
                                             value={goal}
@@ -1127,28 +1166,36 @@ export default function CreateTarget() {
                                             placeholder={'Nhập mục tiêu'}
                                             isNoLabel
                                             showSearchIcon={false}
-                                            style={{ height: f40 }}
+                                            style={{ 
+                                                height: 40,
+                                                border: monthGoalErrors[index] ? '1px solid #E53935' : undefined
+                                            }}
+                                            maxLength={255}
                                         />
                                     </Box>
-                                </Box> */}
-                                <Box style={{ flex: 1 }}>
-                                    <InputSearchComponent
-                                        value={goal}
-                                        setValue={(val) => handleChangeGoalInput(index, val)}
-                                        placeholder={'Nhập mục tiêu'}
-                                        isNoLabel
-                                        showSearchIcon={false}
-                                        style={{ height: 40 }}
-                                    />
-                                </Box>
 
-                                {index > 0 && (
-                                    <img
-                                        src={icons?.iconClose2}
-                                        alt='remove'
-                                        style={{ cursor: 'pointer' }}
-                                        onClick={() => handleRemoveGoalInput(index)}
-                                    />
+                                    {index > 0 && (
+                                        <img
+                                            src={icons?.iconClose2}
+                                            alt='remove'
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleRemoveGoalInput(index)}
+                                        />
+                                    )}
+                                </Box>
+                                
+                                {/* Error message inline */}
+                                {monthGoalErrors[index] && (
+                                    <Typography
+                                        style={{
+                                            color: '#E53935',
+                                            fontSize: '12px',
+                                            marginTop: '4px',
+                                            marginLeft: '4px'
+                                        }}
+                                    >
+                                        {monthGoalErrors[index]}
+                                    </Typography>
                                 )}
                             </Box>
                         ))}

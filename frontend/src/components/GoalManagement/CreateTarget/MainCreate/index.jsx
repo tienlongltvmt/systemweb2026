@@ -91,6 +91,16 @@ export default function MainCreate(props) {
     const childData = useSelector((state) => state?.targetList?.childData);
     const baseTargetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
 
+    // Reset selectedTarget khi chuyển bản ghi (parentRecordId thay đổi)
+    const previousRecordIdRef = useRef(parentRecordId);
+    useEffect(() => {
+        if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
+            console.log('[MainCreate] Record changed, resetting selectedTarget');
+            setSelectedTarget(null);
+        }
+        previousRecordIdRef.current = parentRecordId;
+    }, [parentRecordId]);
+
     // Notify parent khi selectedTarget thay đổi
     useEffect(() => {
         if (selectedTarget && onSelectedTargetChange) {
@@ -181,13 +191,23 @@ export default function MainCreate(props) {
 
     // Search mục tiêu năm ở client-side
     const handleSearchTargetYearly = () => {
+        console.log('[MainCreate] handleSearchTargetYearly called:', { targetYearly, objectiveData });
+        
         if (!targetYearly || targetYearly.trim() === '') {
             // Nếu không có search text, hiển thị tất cả
             setFilteredObjectiveData(objectiveData);
             // Auto-select item đầu tiên nếu có
             if (objectiveData?.objective_years?.length > 0) {
                 const firstItem = objectiveData.objective_years[0];
-                handleClickTargetYear?.(firstItem.temp_id || firstItem.id);
+                console.log('[MainCreate] Search cleared, auto-selecting first item:', firstItem);
+                // Pass full object để auto-select đúng
+                const targetObject = {
+                    id: firstItem.temp_id || firstItem.id,
+                    year_objective_name: firstItem.name,
+                    year_objective_code: firstItem.code,
+                    ...firstItem
+                };
+                handleTargetClick(targetObject);
             }
             return;
         }
@@ -209,7 +229,15 @@ export default function MainCreate(props) {
         // Auto-select item đầu tiên trong kết quả search nếu có
         if (filteredYears.length > 0) {
             const firstItem = filteredYears[0];
-            handleClickTargetYear?.(firstItem.temp_id || firstItem.id);
+            console.log('[MainCreate] Search result, auto-selecting first item:', firstItem);
+            // Pass full object để auto-select đúng
+            const targetObject = {
+                id: firstItem.temp_id || firstItem.id,
+                year_objective_name: firstItem.name,
+                year_objective_code: firstItem.code,
+                ...firstItem
+            };
+            handleTargetClick(targetObject);
         }
     };
 
@@ -243,15 +271,15 @@ export default function MainCreate(props) {
         console.log('[MainCreate] handleSubItemClick:', {
             subItemId,
             subItemData,
-            hasChildren: subItemData?.children?.length > 0,
             previousSelectedTarget: selectedTarget?.id
         });
         
-        // CLEAR selectedTargetYearId khi click vào chức năng nhiệm vụ mới
-        // Điều này đảm bảo "Kỳ kế hoạch" sẽ được clear khi chuyển chức năng nhiệm vụ
-        if (selectedTarget?.id !== subItemId) {
+        // CLEAR selectedTargetYearId CHỈ KHI:
+        // 1. selectedTarget ĐÃ TỒN TẠI (không phải lần đầu select)
+        // 2. VÀ đang chuyển sang chức năng nhiệm vụ KHÁC
+        if (selectedTarget?.id && selectedTarget.id !== subItemId) {
             console.log('[MainCreate] Clearing selectedTargetYearId due to new task function');
-            setSelectedTargetId(null);
+            onLoadTargetMonthlyData?.(null); // Clear selection
         }
         
         setSelectedTarget(subItemData);
@@ -401,11 +429,11 @@ export default function MainCreate(props) {
                                 dataSrc={listMissionFunction}
                                 componentType={componentType}
                                 selectedSubItemId={selectedTarget?.id || dataTargetSubmenu?.type_id?.id}
-                                selectedParentId={selectedTarget?.parent_id?.id || selectedTarget?.parent_id || dataTargetSubmenu?.parent_type_id?.id}
                                 dataTargetSubmenu={dataTargetSubmenu}
                                 onSubItemClick={handleSubItemClick}
                                 footerRef={zoneBottomRef}
                                 filterVersionsRef={filterVersionsRef}
+                                parentRecordId={parentRecordId}
                             />
                         </Box>
                     </Box>
@@ -519,7 +547,8 @@ export default function MainCreate(props) {
                                                 >
                                                     {description || `Tháng ${item.month}`}
                                                 </Typography>
-                                                {!isReadOnly && !isPast && selectedTarget && hasYearlyObjectives &&
+                                                {/* CHỈ hiển thị button + khi có mục tiêu năm VÀ đã select mục tiêu năm */}
+                                                {!isReadOnly && !isPast && hasYearlyObjectives && selectedTargetYearId &&
                                                     <Button
                                                         onClick={() => !disabled && handleCreateNewTask(item)}
                                                         disabled={disabled || isReadOnly}
@@ -559,30 +588,34 @@ export default function MainCreate(props) {
                                                         
                                                         return (
                                                             <Box
+                                                                key={task.id || task.temp_id}
                                                                 className='task-item'
                                                                 style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
-                                                                key={task.id || task.temp_id}
+                                                                title={displayText}
                                                             >
-                                                                <Typography
-                                                                    className='task-title'
-                                                                    style={{
-                                                                        color: '#000000',
-                                                                        display: '-webkit-box',
-                                                                        WebkitLineClamp: 2,
-                                                                        WebkitBoxOrient: 'vertical',
-                                                                        overflow: 'hidden'
-                                                                    }}
-                                                                    title={displayText}
-                                                                >
-                                                                    {displayText}
-                                                                </Typography>
+                                                                <Box style={{ flex: 1, minWidth: 0 }}>
+                                                                    <Typography
+                                                                        className='task-title'
+                                                                        style={{
+                                                                            color: '#000000',
+                                                                            display: '-webkit-box',
+                                                                            WebkitLineClamp: 3,
+                                                                            WebkitBoxOrient: 'vertical',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            wordBreak: 'break-word'
+                                                                        }}
+                                                                    >
+                                                                        {displayText}
+                                                                    </Typography>
+                                                                </Box>
                                                                 {!isReadOnly && !isPast &&
                                                                     <img
                                                                         ref={(el) => (triggerRefs.current[task.id || task.temp_id] = el)}
                                                                         onClick={() => toggleActions(task.id || task.temp_id, item)}
                                                                         src={icons?.iconMenuDots}
                                                                         alt='#'
-                                                                        style={{ cursor: 'pointer' }}
+                                                                        style={{ cursor: 'pointer', flexShrink: 0 }}
                                                                     />
                                                                 }
                                                             </Box>
@@ -599,7 +632,7 @@ export default function MainCreate(props) {
                                                                 fontSize: '12px',
                                                             }}
                                                         >
-                                                            {(selectedTarget && hasYearlyObjectives) ? (
+                                                            {(hasYearlyObjectives && selectedTargetYearId) ? (
                                                                 <>
                                                                     Bạn chưa tạo mục tiêu tháng.
                                                                     <Button
