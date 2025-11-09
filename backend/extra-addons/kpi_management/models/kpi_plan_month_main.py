@@ -295,6 +295,10 @@ class KpiPlanMonthMain(models.Model):
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
+            lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
+                                    ('department_id', '=', department_id),
+                                    ('monthly_period_id', '=',
+                                     monthly_period_id)], limit=1, order='create_date DESC')
             case = 3
             case_type = 'create'
             objective_month_main_id = False
@@ -350,6 +354,8 @@ class KpiPlanMonthMain(models.Model):
             data = {
                 'case': case,
                 'case_type': case_type,
+                'lastest_version': lastest_record.version or '',
+                'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
                 'related_plan_ids': related_plan_ids,
                 'child_department_plans_summary': child_department_plans_summary,
@@ -978,7 +984,8 @@ class KpiPlanMonthMain(models.Model):
         department_id = filter_conditions.get('department_id', False)
         monthly_period_id = filter_conditions.get('monthly_period_id', False)
         keyword = filter_conditions.get('keyword', False)
-        if not department_id or not monthly_period_id:
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not department_id or not monthly_period:
             raise ValidationError('Thiếu tham số ID đơn vị hoặc Kỳ kế hoạch!')
         domain = [('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
@@ -989,11 +996,53 @@ class KpiPlanMonthMain(models.Model):
             domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
                                               ('name_request', 'ilike',
                                                keyword)]])
-        request_records = request_env.search(domain)
-        results = []
-        for request in request_records:
-            results.append(request.get_request_data_for_list(get_children=True,
-                                                             limit_recs=False))
+        # dùng query để sort
+        query = self.env['request.request']._where_calc(domain)
+        tables, where_clause, where_params = query.get_sql()
+        query = f'''
+            SELECT request_request.id FROM request_request request_request
+            WHERE {where_clause}
+            GROUP BY request_request.id, request_request.deadline_date
+            ORDER BY CASE 
+                WHEN request_request.deadline_date BETWEEN '{monthly_period.start_date}' AND '{monthly_period.to_date}' THEN 0
+                ELSE 1
+            END,
+            request_request.deadline_date;
+        '''
+        self._cr.execute(query, where_params)
+        query_result = self._cr.fetchall()
+        record_ids = []
+        if query_result and query_result is not None:
+            record_ids = [rec[0] for rec in query_result]
+        request_records = request_env.browse(record_ids)
+        data_group = {}
+        for rec in request_records:
+            if rec.parent_id:
+                parent = rec.parent_id
+                if parent.id not in data_group:
+                    data_group[parent.id] = {
+                        'id': parent.id,
+                        'name': parent.name or '',
+                        'name_request': parent.name_request or '',
+                        'deadline_date': parent.deadline_date or '',
+                        'children': []
+                    }
+                data_group[parent.id]['children'].append({
+                    'id': rec.id,
+                    'name': rec.name or '',
+                    'name_request': rec.name_request or '',
+                    'deadline_date': rec.deadline_date or '',
+                })
+            else:
+                if rec.id not in data_group:
+                    data_group[rec.id] = {
+                        'id': rec.id,
+                        'name': rec.name or '',
+                        'name_request': rec.name_request or '',
+                        'deadline_date': rec.deadline_date or '',
+                        'children': []
+                    }
+        results = list(data_group.values())
         return {
             'data': results,
         }
