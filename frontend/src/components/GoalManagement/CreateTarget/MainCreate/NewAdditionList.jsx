@@ -395,7 +395,7 @@ export default function NewAdditionList(props) {
 
                     <Box
                         style={{
-                            maxHeight: '350px',
+                            maxHeight: '450px', // Tăng lên để tận dụng hết không gian vertical
                             overflowY: 'auto',
                         }}
                     >
