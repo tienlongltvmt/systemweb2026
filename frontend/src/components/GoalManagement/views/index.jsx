@@ -302,6 +302,7 @@ export default function ObjectiveDetailView() {
                 : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
             
             // Truyền lại componentType, departmentInfo, editType và objectiveData để màn create/edit hiển thị đúng
+            // KHÔNG truyền selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
             history.push(editUrl, {
                 componentType: stateData.componentType,
                 departmentInfo: stateData.departmentInfo,
@@ -312,7 +313,7 @@ export default function ObjectiveDetailView() {
                     listMissionFunction: listMissionFunction,
                     detailData: detailData,
                     targetMonthList: targetMonthList,
-                    selectedTarget: stateData.selectedTarget,
+                    // KHÔNG truyền selectedTarget để TaskList auto-select item đầu tiên
                 }
             });
         }

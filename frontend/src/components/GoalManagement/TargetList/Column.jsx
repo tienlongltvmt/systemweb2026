@@ -183,7 +183,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         render: (row) => {
             return (
                 <Box>
-                    {row?.yearly_period_id?.year ?? ''}
+                    {row?.yearly_period_id?.description ?? ''}
                 </Box>
             );
         },
