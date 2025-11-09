@@ -1,0 +1,44 @@
+/* Force sticky columns - Override Material-UI */
+table.MuiTable-root td.goal-table-sticky-col-1,
+td.goal-table-sticky-col-1.MuiTableCell-root,
+.goal-table-sticky-col-1 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    left: 0px !important;
+    background: #fff !important;
+    z-index: 10 !important;
+}
+
+table.MuiTable-root td.goal-table-sticky-col-2,
+td.goal-table-sticky-col-2.MuiTableCell-root,
+.goal-table-sticky-col-2 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    left: 180px !important;
+    background: #fff !important;
+    z-index: 9 !important;
+}
+
+/* Header sticky */
+table.MuiTable-root th.goal-table-header-sticky-col-1,
+th.goal-table-header-sticky-col-1.MuiTableCell-root,
+.goal-table-header-sticky-col-1 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0px !important;
+    left: 0px !important;
+    background: #F6F8FA !important;
+    z-index: 12 !important;
+}
+
+table.MuiTable-root th.goal-table-header-sticky-col-2,
+th.goal-table-header-sticky-col-2.MuiTableCell-root,
+.goal-table-header-sticky-col-2 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 0px !important;
+    left: 180px !important;
+    background: #F6F8FA !important;
+    z-index: 11 !important;
+}
+

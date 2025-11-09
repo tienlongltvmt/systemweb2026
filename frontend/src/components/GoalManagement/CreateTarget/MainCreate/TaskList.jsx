@@ -38,7 +38,16 @@ const TaskList = ({
         }
     }, [selectedParentId, selectedSubItemId]);
 
+    // Set activeSubItem từ selectedSubItemId khi restore từ view
+    useEffect(() => {
+        if (selectedSubItemId && selectedParentId) {
+            setActiveSubItem(selectedSubItemId);
+            setExpandedCategories([selectedParentId]);
+        }
+    }, [selectedSubItemId, selectedParentId]);
 
+
+    // Auto-select item đầu tiên cho EDIT/DETAIL mode
     useEffect(() => {
         if ([COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType) && detailData?.id) {
             // Lấy category đầu tiên từ dataSrc
@@ -56,6 +65,28 @@ const TaskList = ({
             }
         }
     }, [componentType, detailData, dataSrc]);
+
+    // Auto-select item đầu tiên cho CREATE mode (khi tạo mới, không restore từ view)
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.CREATE && dataSrc?.length > 0 && !selectedSubItemId) {
+            const firstCategory = dataSrc[0];
+            if (firstCategory) {
+                // Mở rộng category đầu tiên
+                setExpandedCategories([firstCategory.id]);
+
+                // Lấy subItem đầu tiên (nếu có)
+                const firstSubItem = firstCategory.children?.[0];
+                if (firstSubItem) {
+                    setActiveSubItem(firstSubItem.id);
+                    handleSubItemClick(firstSubItem.id, firstSubItem);
+                } else if (firstCategory.children?.length === 0) {
+                    // Nếu không có children, select parent
+                    setActiveParentItem(firstCategory.id);
+                    onSubItemClick?.(firstCategory.id, firstCategory);
+                }
+            }
+        }
+    }, [componentType, dataSrc, selectedSubItemId]);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({
@@ -98,6 +129,8 @@ const TaskList = ({
         //clear active subitem
         setActiveSubItem(null);
 
+        const wasExpanded = expandedCategories.includes(categoryId);
+
         setExpandedCategories((prev) =>
             prev.includes(categoryId)
                 ? prev.filter((id) => id !== categoryId)
@@ -106,15 +139,23 @@ const TaskList = ({
 
         if(dataSrc?.length <= 0) return;
         const parentItem = dataSrc.find(item => item.id === categoryId);
+        
         if(parentItem && parentItem?.children?.length <= 0){
-            
-            //set active menu parent
+            //set active menu parent (không có children)
             setActiveParentItem(categoryId); 
             onSubItemClick?.(categoryId, parentItem);
-        }else {
+        } else {
             setActiveParentItem(categoryId);
+            
+            // Auto-select child đầu tiên khi expand CHA
+            if (!wasExpanded && parentItem?.children?.length > 0) {
+                const firstChild = parentItem.children[0];
+                setTimeout(() => {
+                    setActiveSubItem(firstChild.id);
+                    onSubItemClick?.(firstChild.id, firstChild);
+                }, 50);
+            }
         }
-
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
