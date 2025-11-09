@@ -24,6 +24,7 @@ import {
     createObjective,
     updateObjective,
     submitObjectiveRequest,
+    clearTargetDetailData,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -249,7 +250,22 @@ export default function CreateTarget() {
             dispatch(getMonthlyPeriodList(monthlyParams));
         } else {
         }
+        
+        // Cleanup: Clear state khi component unmount
+        return () => {
+            dispatch(clearTargetDetailData());
+        };
     }, []);
+
+    // Không cần resetKey nữa, sẽ pass recordId xuống để detect thay đổi
+    // const [resetKey, setResetKey] = useState(0);
+    // const previousIdRef = useRef(id);
+    // useEffect(() => {
+    //     if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
+    //         setResetKey(prev => prev + 1);
+    //     }
+    //     previousIdRef.current = id;
+    // }, [id]);
 
     // Map detailData vào objectiveData khi có thay đổi
     useEffect(() => {
@@ -509,13 +525,16 @@ export default function CreateTarget() {
 
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
+        console.log('[CreateTarget] handleLoadTargetMonthlyData called:', target);
         if (!target) {
             // Reset khi không có target (không có mục tiêu năm)
+            console.log('[CreateTarget] Reset selectedTargetId to null');
             setSelectedTargetId(null);
             return;
         }
         
         const newId = target.id || target.temp_id;
+        console.log('[CreateTarget] setSelectedTargetId to:', newId);
         setSelectedTargetId(newId);
     };
 
@@ -1008,6 +1027,7 @@ export default function CreateTarget() {
             />
 
             <MainCreate
+                    parentRecordId={id}
                     isReadOnly={isReadOnly}
                     isYearObjectiveDisabled={isYearObjectiveDisabled}
                     handleClickTargetYear={handleClickTargetYear}

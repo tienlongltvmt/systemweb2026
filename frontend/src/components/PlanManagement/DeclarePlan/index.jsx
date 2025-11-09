@@ -918,13 +918,15 @@ export default function DeclarePlan() {
         );
         
         // Tính version tự động cho trường hợp tạo mới
-        // Format: KH.[Kỳ năm].001
-        let autoVersion = 'KH01';
+        // Format: KH.[Kỳ năm tháng].[YY]
+        let autoVersion = '';
         if (!id && queryParamsData.planTime) {
-            // Extract năm từ "MM/YYYY" → "YYYY"
-            const yearMatch = queryParamsData.planTime.split('/')[1];
-            if (yearMatch) {
-                autoVersion = `KH.${yearMatch}.001`;
+            // Extract tháng và năm từ "MM/YYYY" → "YYYYMM"
+            const parts = queryParamsData.planTime.split('/');
+            const monthMatch = parts[0];
+            const yearMatch = parts[1];
+            if (yearMatch && monthMatch) {
+                autoVersion = `KH.${yearMatch}${monthMatch}.01`;
             }
         }
         
